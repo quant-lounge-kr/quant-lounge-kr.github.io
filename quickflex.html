@@ -980,6 +980,93 @@ body.lg-open .view[data-view="lounge"]{flex:1 1 auto;min-height:0;display:flex;f
 .nt-add:active{transform:scale(.96)}
 .nt-add[hidden]{display:none}
 
+/* ---------- 📊 관리자 실시간 접속 현황 ---------- */
+.st-card{min-width:0;padding:11px 11px 12px;border-radius:15px;border:1px solid var(--line-2);
+  background:linear-gradient(180deg,rgba(var(--fg-rgb),.055),rgba(var(--fg-rgb),.016));
+  box-shadow:0 16px 34px -30px rgba(0,0,0,.6)}
+html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -30px rgba(15,23,42,.35)}
+.st-top{display:flex;align-items:center;gap:6px;margin:0 1px 9px;min-width:0}
+.st-live{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:5px;font-size:8px;
+  font-weight:800;letter-spacing:.03em;color:var(--mint-tx);background:rgba(var(--mint-rgb),.12);
+  border:1px solid rgba(var(--mint-rgb),.26)}
+.st-live i{width:4px;height:4px;border-radius:50%;background:var(--mint);flex:none;
+  animation:stPulse 1.9s ease-out infinite}
+@keyframes stPulse{0%{box-shadow:0 0 0 0 rgba(var(--mint-rgb),.55)}70%{box-shadow:0 0 0 5px rgba(var(--mint-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--mint-rgb),0)}}
+@media(prefers-reduced-motion:reduce){.st-live i{animation:none}}
+.st-upd{margin-left:auto;flex:none;font-size:8.5px;font-weight:600;color:var(--tx-3);letter-spacing:-.01em;white-space:nowrap}
+.st-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.st-kpi{min-width:0;padding:8px 8px 7px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(var(--fg-rgb),.035)}
+.st-kpi.g{border-color:rgba(var(--mint-rgb),.26);background:linear-gradient(160deg,rgba(var(--mint-rgb),.14),rgba(var(--mint-rgb),.028))}
+.st-kpi.c{border-color:rgba(var(--cyan-rgb),.24);background:linear-gradient(160deg,rgba(var(--cyan-rgb),.12),rgba(var(--cyan-rgb),.025))}
+.st-kpi.a{border-color:rgba(var(--amber-rgb),.26);background:linear-gradient(160deg,rgba(var(--amber-rgb),.13),rgba(var(--amber-rgb),.026))}
+.st-kl{font-size:8.5px;font-weight:700;color:var(--tx-3);letter-spacing:-.03em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.st-kv{display:flex;align-items:baseline;gap:1px;margin-top:3px;line-height:1;font-variant-numeric:tabular-nums;
+  font-size:19px;font-weight:800;letter-spacing:-.05em;color:var(--tx)}
+.st-kv b{font-size:9px;font-weight:700;color:var(--tx-3);letter-spacing:-.01em;margin-left:1px}
+.st-kpi.g .st-kv{color:var(--mint-tx)}
+.st-kpi.a .st-kv{color:var(--amber-tx)}
+.st-ks{margin-top:4px;font-size:8.5px;font-weight:650;color:var(--tx-3);letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-bd{display:inline-flex;align-items:center;gap:1px;padding:1px 5px;border-radius:5px;font-size:8.5px;font-weight:750;
+  letter-spacing:-.01em;white-space:nowrap}
+.st-bd.up{color:var(--mint-tx);background:rgba(var(--mint-rgb),.13);border:1px solid rgba(var(--mint-rgb),.26)}
+.st-bd.down{color:var(--rose-tx-b);background:rgba(var(--rose-rgb),.12);border:1px solid rgba(var(--rose-rgb),.26)}
+.st-bd.flat{color:var(--tx-3);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.st-excl{display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 9px;border-radius:10px;
+  border:1px dashed var(--line-2);background:rgba(var(--fg-rgb),.022);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.st-exl{flex:1;min-width:0}
+.st-exl b{display:block;font-size:9.5px;font-weight:750;color:var(--tx-2);letter-spacing:-.02em}
+.st-exl span{display:block;margin-top:1px;font-size:8px;font-weight:600;color:var(--tx-3);letter-spacing:-.01em}
+.st-sw{position:relative;flex:none;width:36px;height:21px;border-radius:999px;border:1px solid var(--line-2);
+  background:rgba(var(--fg-rgb),.13);transition:.16s}
+.st-sw span{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 5px rgba(0,0,0,.3);transition:.16s}
+.st-sw.on{background:linear-gradient(135deg,var(--mint-hi),var(--mint));border-color:transparent}
+.st-sw.on span{left:17px}
+.st-h{display:flex;align-items:center;gap:5px;margin:10px 0 5px;font-size:9.5px;font-weight:750;
+  color:var(--tx-2);letter-spacing:-.03em}
+.st-h span{margin-left:auto;font-weight:600;color:var(--tx-3);font-size:8px;letter-spacing:-.01em}
+.st-tabs{display:flex;flex-wrap:wrap;gap:3px}
+.st-tb{display:inline-flex;align-items:center;gap:3px;height:23px;padding:0 7px;border-radius:999px;
+  font-size:9px;font-weight:650;color:var(--tx-3);background:rgba(var(--fg-rgb),.042);
+  border:1px solid var(--line);letter-spacing:-.03em;white-space:nowrap}
+.st-tb b{font-weight:800;color:var(--tx-2);font-variant-numeric:tabular-nums}
+.st-tb.on{color:var(--mint-tx);border-color:rgba(var(--mint-rgb),.3);background:rgba(var(--mint-rgb),.1)}
+.st-tb.on b{color:var(--mint-tx)}
+.st-tb.zero{opacity:.62}
+.st-osbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:rgba(var(--fg-rgb),.07);margin:3px 0 6px}
+.st-osbar i{display:block;height:100%;transition:width .25s}
+.st-osi{background:linear-gradient(90deg,var(--mint-hi),var(--mint))}
+.st-osa{background:linear-gradient(90deg,var(--cyan-tx),var(--cyan))}
+.st-osp{background:linear-gradient(90deg,var(--violet-tx),var(--violet))}
+.st-leg{display:flex;flex-wrap:wrap;gap:2px 11px;font-size:8.5px;font-weight:600;color:var(--tx-3);letter-spacing:-.01em}
+.st-leg span{display:inline-flex;align-items:center;gap:0;white-space:nowrap}
+.st-leg b{font-weight:800;color:var(--tx-2);font-variant-numeric:tabular-nums;margin-left:3px}
+.st-dot{width:6px;height:6px;border-radius:2px;display:inline-block;margin-right:4px;flex:none}
+.st-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;align-items:end;height:82px;margin-top:2px}
+.st-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0;height:100%}
+.st-cv{font-size:8px;font-weight:750;color:var(--tx-2);letter-spacing:-.02em;line-height:1.1;
+  font-variant-numeric:tabular-nums;min-height:9px}
+.st-bar-w{width:100%;flex:1 1 auto;display:flex;align-items:flex-end;justify-content:center;min-height:0}
+.st-bar{display:block;width:64%;max-width:20px;min-height:3px;border-radius:5px 5px 3px 3px;
+  background:linear-gradient(180deg,rgba(var(--mint-rgb),.8),rgba(var(--mint-rgb),.28))}
+.st-col.today .st-bar{background:linear-gradient(180deg,var(--mint-hi),var(--mint));
+  box-shadow:0 4px 10px -6px rgba(var(--mint-rgb),.95)}
+.st-col.zero .st-bar{background:rgba(var(--fg-rgb),.09);min-height:3px}
+.st-cl{font-size:8px;font-weight:650;color:var(--tx-3);letter-spacing:-.01em;line-height:1.1}
+.st-col.today .st-cl{color:var(--mint-tx);font-weight:800}
+.st-empty{margin:8px 0 0;padding:12px 10px;border-radius:11px;border:1px dashed var(--line-2);
+  font-size:10px;line-height:1.6;color:var(--tx-3);text-align:center;letter-spacing:-.01em}
+.st-empty b{color:var(--tx-2)}
+.st-retry{display:block;margin:6px auto 0;height:26px;padding:0 11px;border-radius:8px;font-size:9.5px;font-weight:750;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line-2);letter-spacing:-.02em}
+.st-skel{height:74px;border-radius:11px;background:linear-gradient(90deg,rgba(var(--fg-rgb),.04),rgba(var(--fg-rgb),.08),rgba(var(--fg-rgb),.04));
+  background-size:200% 100%;animation:stSkel 1.3s linear infinite}
+@keyframes stSkel{0%{background-position:0 0}100%{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.st-skel{animation:none}}
+@media(max-width:359px){.st-kv{font-size:17px}.st-kpi{padding:7px 6px 6px}}
 .ncard{min-width:0;margin-bottom:7px;border-radius:13px;border:1px solid var(--line);overflow:hidden;
   background:linear-gradient(180deg,rgba(var(--fg-rgb),.038),rgba(var(--fg-rgb),.016))}
 .ncard.pin{border-color:rgba(var(--amber-rgb),.3);background:linear-gradient(180deg,rgba(var(--amber-rgb),.1),rgba(var(--amber-rgb),.026))}
@@ -2392,6 +2479,11 @@ html.theme-light .chip.over{color:#b45309}
       <div class="nt-pane" id="ntPane" hidden>
         <div class="nt-scroll" id="ntScroll">
           <div class="nt-wrap">
+            <section class="nt-sec" id="ntStatsSec" hidden>
+              <div class="nt-h"><h3>📊 실시간 접속 현황</h3><span class="nt-c" id="ntStatsUpdated"></span></div>
+              <div id="ntStatsCard"></div>
+            </section>
+
             <section class="nt-sec">
               <div class="nt-h"><h3>📢 공지사항</h3><span class="nt-c" id="ntNoticeCount"></span>
                 <button class="nt-add" id="ntAdd" hidden>+ 공지 등록</button></div>
@@ -4809,6 +4901,7 @@ function goTab(t){
   else if(t==='lounge') lgEnter();
   else if(t==='more'){ $('#goalInp2').value=state.goal?won(state.goal):''; renderPresetList(); renderWageUI(); renderMoreRows(); }
   if(prev==='lounge'&&t!=='lounge') lgLeave();
+  stOnTab();
   try{ window.scrollTo(0,0); }catch(e){}
 }
 
@@ -6912,6 +7005,7 @@ function ntPaintRep(){
 function ntAdminChanged(){
   ntPaintNotices(); ntPaintInq(true); ntPaintRep(); ntPaintBlk(); ntFormState();
   if(LGS.admin) ntFetchRep();
+  stAdminChanged();
 }
 
 /* ---- 신고 · 차단 시트 ---- */
@@ -7059,6 +7153,7 @@ function ntEnter(){
   ntSync();
   ntPaintNotices(); ntPaintInq(true); ntPaintRep(); ntPaintBlk(); ntFormState();
   ntFetch();
+  stEnter();
 }
 function ntBoot(){
   ntLoadPrefs();
@@ -7231,6 +7326,299 @@ function bindBoard(){
       if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); bdCmSend(); }
     });
   }
+}
+
+/* ---------------- 접속·방문 현황 (모든 기기 핑 · 관리자 전용 화면) ---------------- */
+var ST_PATH='/posts/_stats';
+var ST_EXCL_KEY='quickflex.statsExclSelf.v1';
+var ST_UV_KEY='quickflex.uvSent.v1';
+var ST_DAY_KEY='quickflex.statsDaySent.v1';
+var ST_ON_MS=75000;      /* 현재 접속: 최근 75초 이내 핑 */
+var ST_PING_MS=30000;    /* 접속 핑 주기 */
+var ST_REFRESH_MS=20000; /* 관리자 카드 갱신 주기 */
+var ST={excl:true,uv:false,day:'',data:null,loaded:false,err:'',sig:'',busy:false,
+  pingT:0,pingTimer:null,fetchTimer:null,tabTimer:null,bound:false};
+
+function stTodayKey(){
+  /* Asia/Seoul 기준 날짜 (기기 시간대와 무관) */
+  var d=new Date(Date.now()+9*3600*1000);
+  return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+}
+function stDayShift(key,delta){
+  var p=String(key).split('-');
+  var t=new Date(Date.UTC(Number(p[0])||1970,(Number(p[1])||1)-1,Number(p[2])||1));
+  t.setUTCDate(t.getUTCDate()+delta);
+  return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate());
+}
+function stWeekLabel(key){
+  var p=String(key).split('-');
+  var t=new Date(Date.UTC(Number(p[0])||1970,(Number(p[1])||1)-1,Number(p[2])||1));
+  return DOW[t.getUTCDay()];
+}
+function stClock(t){
+  var d=new Date(Number(t)||Date.now());
+  return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+function stOs(){
+  var ua=String(navigator.userAgent||''), plat=String(navigator.platform||'');
+  if(/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  if(/Macintosh/i.test(ua)&&typeof navigator.maxTouchPoints==='number'&&navigator.maxTouchPoints>1) return 'ios'; /* iPadOS */
+  if(/Android/i.test(ua)) return 'android';
+  if(/Mobi/i.test(ua)) return 'android';
+  return 'pc';
+}
+function stLoadPrefs(){
+  try{
+    var v=localStorage.getItem(ST_EXCL_KEY);
+    ST.excl=(v===null)?true:(v==='1');
+    ST.uv=(localStorage.getItem(ST_UV_KEY)==='1');
+    ST.day=localStorage.getItem(ST_DAY_KEY)||'';
+  }catch(e){ ST.excl=true; }
+}
+function stSavePrefs(){
+  try{ localStorage.setItem(ST_EXCL_KEY,ST.excl?'1':'0'); }catch(e){}
+}
+/* ---- 핑: 가볍게 PUT만 하고 응답은 버린다 ---- */
+function stPut(path,payload,ms){
+  var o={method:'PUT',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
+  if(typeof AbortController!=='undefined'){
+    var ctrl=new AbortController();
+    o.signal=ctrl.signal;
+    setTimeout(function(){ try{ ctrl.abort(); }catch(e){} },ms||8000);
+  }
+  return fetch(LG_API+path,o);
+}
+function stPing(force){
+  if(!LGS.cid) return;
+  if(!force&&document.visibilityState&&document.visibilityState!=='visible') return;
+  var now=Date.now();
+  if(!force&&now-ST.pingT<5000) return;
+  ST.pingT=now;
+  try{
+    stPut(ST_PATH+'/online/'+encodeURIComponent(LGS.cid)+'.json',{ts:now,tab:(TAB||'home'),os:stOs()},7000)
+      .catch(function(){});
+  }catch(e){}
+}
+function stDailyPing(){
+  if(!LGS.cid) return;
+  var day=stTodayKey();
+  if(ST.day===day) return;
+  try{
+    stPut(ST_PATH+'/daily/'+day+'/'+encodeURIComponent(LGS.cid)+'.json',{ts:Date.now(),os:stOs()},8000)
+      .then(function(r){
+        if(r&&r.ok){ ST.day=day; try{ localStorage.setItem(ST_DAY_KEY,day); }catch(e){} }
+      },function(){});
+  }catch(e){}
+}
+function stUvPing(){
+  if(!LGS.cid||ST.uv) return;
+  try{
+    stPut(ST_PATH+'/uv/'+encodeURIComponent(LGS.cid)+'.json',{firstTs:Date.now(),os:stOs()},8000)
+      .then(function(r){
+        if(r&&r.ok){ ST.uv=true; try{ localStorage.setItem(ST_UV_KEY,'1'); }catch(e){} }
+      },function(){});
+  }catch(e){}
+}
+/* ---- 집계 ---- */
+function stDayMap(day){
+  var d=ST.data||{}, m=d.daily;
+  var o=(m&&typeof m==='object'&&!Array.isArray(m))?m[day]:null;
+  return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};
+}
+function stOsOf(o){
+  var v=o&&typeof o==='object'?o.os:'';
+  return (v==='ios')?'ios':((v==='android')?'android':'pc');
+}
+function stModel(){
+  var d=(ST.data&&typeof ST.data==='object')?ST.data:{};
+  var now=Date.now(), today=stTodayKey(), yest=stDayShift(today,-1);
+  var cid=LGS.cid||'', excl=!!ST.excl, k, o;
+  var online=(d.online&&typeof d.online==='object'&&!Array.isArray(d.online))?d.online:{};
+  var uv=(d.uv&&typeof d.uv==='object'&&!Array.isArray(d.uv))?d.uv:{};
+  var cur=0, tabs={home:0,stats:0,car:0,lounge:0,more:0}, osCur={ios:0,android:0,pc:0};
+  for(k in online){
+    if(excl&&k===cid) continue;
+    o=online[k]; if(!o||typeof o!=='object') continue;
+    var ts=Number(o.ts)||0;
+    if(!ts||now-ts>ST_ON_MS||ts-now>120000) continue;
+    cur++;
+    var tb=String(o.tab||'home');
+    if(!(tb in tabs)) tb='home';
+    tabs[tb]++;
+    osCur[stOsOf(o)]++;
+  }
+  function dayCount(day){
+    var m=stDayMap(day), n=0, kk;
+    for(kk in m){ if(excl&&kk===cid) continue; if(m[kk]) n++; }
+    return n;
+  }
+  function dayOs(day){
+    var m=stDayMap(day), r={ios:0,android:0,pc:0}, kk;
+    for(kk in m){ if(excl&&kk===cid) continue; if(m[kk]) r[stOsOf(m[kk])]++; }
+    return r;
+  }
+  var td=dayCount(today), yd=dayCount(yest), uvn=0;
+  for(k in uv){ if(excl&&k===cid) continue; if(uv[k]) uvn++; }
+  var osDay=dayOs(today), osTot=osDay.ios+osDay.android+osDay.pc;
+  var week=[], i, key;
+  for(i=6;i>=0;i--){
+    key=stDayShift(today,-i);
+    week.push({key:key,label:stWeekLabel(key),n:dayCount(key),today:(i===0)});
+  }
+  return {online:cur,tabs:tabs,today:td,yest:yd,uv:uvn,diff:td-yd,
+    os:(osTot?osDay:osCur),osLive:!osTot,week:week,now:now};
+}
+/* ---- 렌더 ---- */
+function stCardHTML(m){
+  var os=m.os, osT=os.ios+os.android+os.pc;
+  function pct(n){ return osT?Math.round(n*1000/osT)/10:0; }
+  function barW(n){ var p=pct(n); return p<=0?0:Math.max(3,p); }
+  var dcls=m.diff>0?'up':(m.diff<0?'down':'flat');
+  var darw=m.diff>0?'▲':(m.diff<0?'▼':'–');
+  var dtx=(m.diff>0?'+'+won(m.diff):(m.diff<0?won(m.diff):'0'))+'명';
+  var TABS=[['home','🏠','홈'],['stats','📈','통계'],['car','🚚','차량'],['lounge','💬','수다방'],['more','⋯','더보기']];
+  var tbH=TABS.map(function(a){
+    var n=m.tabs[a[0]]||0;
+    return '<span class="st-tb'+(n?' on':' zero')+'">'+a[1]+' '+a[2]+' <b>'+n+'</b></span>';
+  }).join('');
+  var maxN=1, i;
+  for(i=0;i<m.week.length;i++) if(m.week[i].n>maxN) maxN=m.week[i].n;
+  var weekH=m.week.map(function(w){
+    var hp=w.n?Math.max(7,Math.round(w.n*100/maxN)):0;
+    return '<div class="st-col'+(w.today?' today':'')+(w.n?'':' zero')+'" title="'+esc(w.key)+' · '+w.n+'명">'+
+      '<span class="st-cv">'+(w.n?w.n:'')+'</span>'+
+      '<span class="st-bar-w"><i class="st-bar" style="height:'+hp+'%"></i></span>'+
+      '<span class="st-cl">'+esc(w.label)+'</span></div>';
+  }).join('');
+  var none=(!m.online&&!m.today&&!m.uv&&!osT);
+  return '<div class="st-card">'+
+    '<div class="st-top"><span class="st-live"><i></i>LIVE</span>'+
+      '<span class="st-upd">'+ST_REFRESH_MS/1000+'초마다 자동 갱신</span></div>'+
+    '<div class="st-kpis">'+
+      '<div class="st-kpi g"><div class="st-kl">🟢 현재 접속</div>'+
+        '<div class="st-kv">'+won(m.online)+'<b>명</b></div>'+
+        '<div class="st-ks">75초 이내</div></div>'+
+      '<div class="st-kpi c"><div class="st-kl">📅 오늘 방문</div>'+
+        '<div class="st-kv">'+won(m.today)+'<b>명</b></div>'+
+        '<div class="st-ks"><span class="st-bd '+dcls+'">'+darw+' '+dtx+'</span></div></div>'+
+      '<div class="st-kpi a"><div class="st-kl">🏆 누적 방문</div>'+
+        '<div class="st-kv">'+won(m.uv)+'<b>명</b></div>'+
+        '<div class="st-ks">전체 방문 기기</div></div>'+
+    '</div>'+
+    '<div class="st-excl" data-stself="1" role="button" tabindex="0" aria-pressed="'+(ST.excl?'true':'false')+'">'+
+      '<div class="st-exl"><b>내 기기 빼고 보기</b><span>이 기기 1대를 모든 숫자에서 제외</span></div>'+
+      '<button class="st-sw'+(ST.excl?' on':'')+'" id="stSelfSw" role="switch" aria-checked="'+(ST.excl?'true':'false')+'" aria-label="내 기기 빼고 보기"><span></span></button>'+
+    '</div>'+
+    '<div class="st-h">지금 보고 있는 탭<span>현재 접속 '+won(m.online)+'명 기준</span></div>'+
+    '<div class="st-tabs">'+tbH+'</div>'+
+    '<div class="st-h">기기 비율<span>'+(m.osLive?'현재 접속 기준':'오늘 방문 기준')+'</span></div>'+
+    '<div class="st-osbar">'+
+      '<i class="st-osi" style="width:'+barW(os.ios)+'%"></i>'+
+      '<i class="st-osa" style="width:'+barW(os.android)+'%"></i>'+
+      '<i class="st-osp" style="width:'+barW(os.pc)+'%"></i>'+
+    '</div>'+
+    '<div class="st-leg">'+
+      '<span><i class="st-dot st-osi"></i>iOS <b>'+pct(os.ios)+'%</b></span>'+
+      '<span><i class="st-dot st-osa"></i>갤럭시 <b>'+pct(os.android)+'%</b></span>'+
+      '<span><i class="st-dot st-osp"></i>PC <b>'+pct(os.pc)+'%</b></span>'+
+    '</div>'+
+    '<div class="st-h">최근 7일 방문<span>일별 고유 기기</span></div>'+
+    '<div class="st-chart">'+weekH+'</div>'+
+    (none?('<p class="st-empty"><b>'+(ST.excl?'아직 이 기기 말고는 집계된 기기가 없어요.':'아직 집계된 기기가 없어요.')+'</b><br>'+
+      (ST.excl?'스위치를 끄면 이 기기까지 포함해 볼 수 있어요.':'앱을 연 기기부터 30초마다 자동으로 집계돼요.')+'</p>'):'')+
+  '</div>';
+}
+function stPaint(force){
+  var sec=$('#ntStatsSec'), box=$('#ntStatsCard'), upd=$('#ntStatsUpdated');
+  if(!sec||!box) return;
+  if(!LGS.admin){ sec.hidden=true; box.innerHTML=''; ST.sig=''; return; }
+  sec.hidden=false;
+  if(upd) upd.textContent=ST.loaded?('기준 '+stClock(Date.now())):(ST.err?'연결 실패':'불러오는 중…');
+  var body;
+  if(!ST.loaded&&ST.err){
+    body='<div class="st-card"><p class="st-empty"><b>접속 현황을 불러오지 못했어요.</b><br>잠시 뒤 다시 시도해 주세요.</p>'+
+      '<button class="st-retry" data-stretry="1">다시 시도</button></div>';
+    if(force||body!==ST.sig){ ST.sig=body; box.innerHTML=body; }
+    return;
+  }
+  if(!ST.loaded){
+    if(force||ST.sig!=='skel'){ ST.sig='skel'; box.innerHTML='<div class="st-card"><div class="st-skel"></div></div>'; }
+    return;
+  }
+  var m=stModel();
+  var sig=JSON.stringify([m.online,m.tabs,m.today,m.yest,m.uv,m.os,ST.excl,
+    m.week.map(function(w){ return w.n; })]);
+  if(!force&&sig===ST.sig) return;
+  ST.sig=sig;
+  box.innerHTML=stCardHTML(m);
+}
+function stFetch(force){
+  if(!LGS.admin) return;
+  if(ST.busy) return;
+  ST.busy=true;
+  lgApi(ST_PATH+'.json').then(function(d){
+    ST.busy=false; ST.loaded=true; ST.err='';
+    ST.data=(d&&typeof d==='object'&&!Array.isArray(d))?d:null;
+    stPaint(!!force);
+  },function(){
+    ST.busy=false;
+    ST.err='접속 현황을 불러오지 못했어요';
+    stPaint(!!force);
+  });
+}
+function stToggleSelf(){
+  ST.excl=!ST.excl;
+  stSavePrefs();
+  ST.sig='';
+  stPaint(true);
+  toast(ST.excl?'내 기기를 뺀 숫자로 볼게요':'전체 기기 숫자로 볼게요');
+}
+function stEnter(){
+  if(!LGS.admin){ stPaint(); return; }
+  stPaint();
+  stFetch();
+}
+function stAdminChanged(){
+  ST.sig='';
+  if(LGS.admin){ stPaint(); stFetch(); }
+  else stPaint();
+}
+function stOnTab(){
+  clearTimeout(ST.tabTimer);
+  ST.tabTimer=setTimeout(function(){ if(!document.hidden) stPing(true); },1500);
+}
+function stBind(){
+  if(ST.bound) return;
+  var box=$('#ntStatsCard');
+  if(!box) return;
+  ST.bound=true;
+  box.addEventListener('click',function(e){
+    if(e.target.closest('[data-stretry]')){ ST.err=''; ST.loaded=false; ST.sig=''; stPaint(); stFetch(true); return; }
+    if(e.target.closest('[data-stself]')){ stToggleSelf(); return; }
+  });
+  box.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-stself]')){ e.preventDefault(); stToggleSelf(); }
+  });
+}
+function stBoot(){
+  if(!LGS.cid) lgLoadPrefs();
+  stLoadPrefs();
+  stBind();
+  stPing(true);
+  stDailyPing();
+  stUvPing();
+  clearInterval(ST.pingTimer);
+  ST.pingTimer=setInterval(function(){ if(document.hidden) return; stPing(); stDailyPing(); },ST_PING_MS);
+  clearInterval(ST.fetchTimer);
+  ST.fetchTimer=setInterval(function(){
+    if(document.hidden) return;
+    if(LGS.admin&&TAB==='lounge'&&BD.sec==='notice') stFetch();
+  },ST_REFRESH_MS);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden) return;
+    stPing(true); stDailyPing();
+    if(LGS.admin&&TAB==='lounge'&&BD.sec==='notice') stFetch();
+  });
 }
 
 /* ---------------- 관리자 모드 (코드 해시 인증 · 공지 · 차단) ---------------- */
@@ -7594,6 +7982,7 @@ function boot(){
   renderHero(); renderCalendar(); renderPanel();
   renderStats(); renderCar();
   ntBoot();
+  stBoot();
   goTab('home');
   if(window.matchMedia('(min-width:900px)').matches){
     // 데스크톱에서는 오늘 선택 상태로 시작
