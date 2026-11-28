@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-13">
+<meta name="qf-ver" content="2026.11.28-14">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3020,7 +3020,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
         <span class="lv-em" id="homeLvEm" aria-hidden="true">🌱</span>
         <span class="lv-tx"><b id="homeLvLv">Lv.1</b><span id="homeLvName">새내기 퀵플렉서</span></span>
         <span class="lv-bar" aria-hidden="true"><i id="homeLvFill" style="width:0%"></i></span>
-        <span class="lv-nx" id="homeLvNx">다음 25 EXP</span>
+        <span class="lv-nx" id="homeLvNx">다음 100 EXP</span>
       </button>
       <button class="lv-ft" id="homeFtChip" type="button" aria-haspopup="dialog" aria-label="오늘의 퀵플렉서 운세 보기">
         <em aria-hidden="true">🔮</em><b>운세</b>
@@ -3500,7 +3500,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
         <div class="pf-tier"><span id="pfTier">🌱 새내기 퀵플렉서</span><em id="pfExp">0 EXP</em></div>
         <div class="pf-bar"><i id="pfFill" style="width:0%"></i></div>
         <div class="pf-foot">
-          <span class="pf-nx" id="pfNx">다음 레벨까지 25 EXP</span>
+          <span class="pf-nx" id="pfNx">다음 레벨까지 100 EXP</span>
           <button class="pf-open" id="pfLevelBtn" type="button">레벨표 보기</button>
         </div>
         <div class="pf-auth" id="pfAuth"></div>
@@ -4079,7 +4079,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
         <button type="button" id="authTabIn" data-auth-tab="in" class="on" role="tab" aria-selected="true">로그인</button>
         <button type="button" id="authTabUp" data-auth-tab="up" role="tab" aria-selected="false">회원가입</button>
       </div>
-      <p class="auth-note">로그인은 선택이에요. 비회원도 정산·수다방·백업을 그대로 쓸 수 있고, 로그인하면 기록을 계정에 백업해 두었다가 다른 기기에서도 불러올 수 있어요. 로그인하면 🔐 +300 EXP, 처음 회원가입하면 🎉 +5,000 EXP 축하 보너스를 드러요.</p>
+      <p class="auth-note">로그인은 선택이에요. 비회원도 정산·수다방·백업을 그대로 쓸 수 있고, 로그인하면 기록을 계정에 백업해 두었다가 다른 기기에서도 불러올 수 있어요. 로그인하면 🔐 +500 EXP, 처음 회원가입하면 🎉 +5,000 EXP 축하 보너스를 드러요.</p>
       <label class="auth-f"><span>이메일</span>
         <input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="이메일">
       </label>
@@ -4207,7 +4207,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-13';
+const QF_VER = '2026.11.28-14';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -11713,8 +11713,8 @@ var LV_TIERS=[
   {min:85,max:99,e:'💎',n:'레전드 킹'},
   {min:100,max:100,e:'👑',n:'전설의 백레벨'}
 ];
-function lvExpAt(l){ l=Math.max(1,Math.min(LV_MAX,Math.floor(Number(l)||1))); return 25*(l-1)*(l-1); }
-function lvFromExp(x){ x=Math.max(0,Math.floor(Number(x)||0)); return Math.min(LV_MAX,Math.floor(Math.sqrt(x/25))+1); }
+function lvExpAt(l){ l=Math.max(1,Math.min(LV_MAX,Math.floor(Number(l)||1))); return 100*(l-1)*(l-1); }
+function lvFromExp(x){ x=Math.max(0,Math.floor(Number(x)||0)); return Math.min(LV_MAX,Math.floor(Math.sqrt(x/100))+1); }
 function lvTierOf(l){ for(var i=0;i<LV_TIERS.length;i++){ if(l>=LV_TIERS[i].min&&l<=LV_TIERS[i].max) return LV_TIERS[i]; } return LV_TIERS[0]; }
 function lvSelf(){ try{ return calcLevelInfo().lv; }catch(e){ return 1; } }
 function lvChatCount(){ try{ return Math.max(0,parseInt(localStorage.getItem(LV_CHAT_KEY),10)||0); }catch(e){ return 0; } }
@@ -11741,8 +11741,8 @@ function lvParts(){
   }catch(e){}
   return {deliveries:deliveries,workDays:workDays,inspDays:inspDays,chats:lvChatCount()};
 }
-/* v2026.11.28-12 · 로그인 보너스 +300 EXP / 회원가입 보너스 +5,000 EXP (분리) */
-var LV_LOGIN_EXP=300;
+/* v2026.11.28-14 · 로그인 보너스 +500 EXP / 회원가입 보너스 +5,000 EXP (분리) */
+var LV_LOGIN_EXP=500;
 var LV_SIGNUP_EXP=5000;
 var LV_SIGNUP_KEY='quickflex.signupBonus.v1';
 function lvSignedIn(){
@@ -11770,7 +11770,7 @@ function calcLevelInfo(){
   var p=lvParts();
   var loginExp=lvLoginExp();
   var signupExp=lvSignupExp();
-  var exp=p.deliveries*1+p.workDays*30+p.inspDays*20+p.chats*10+loginExp+signupExp;
+  var exp=p.deliveries*5+p.workDays*200+p.inspDays*150+p.chats*50+loginExp+signupExp;
   var lv=lvFromExp(exp), tier=lvTierOf(lv);
   var base=lvExpAt(lv), next=(lv>=LV_MAX)?base:lvExpAt(lv+1);
   var span=Math.max(1,next-base);
@@ -11820,10 +11820,10 @@ function lvRender(){
     '<div class="lv-hero-foot"><span>'+(info.lv>=LV_MAX?'최고 레벨이에요':'다음 레벨 Lv.'+(info.lv+1)+'까지')+'</span>'+
       '<b>'+(info.lv>=LV_MAX?'MAX':(won(info.remain)+' EXP'))+'</b></div>'+
     '<div class="lv-parts">'+
-      '<span class="lv-part">📦 배송 <b>'+won(p.deliveries)+'</b><em>+'+won(p.deliveries)+'</em></span>'+
-      '<span class="lv-part">🗓️ 근무 <b>'+won(p.workDays)+'</b><em>+'+won(p.workDays*30)+'</em></span>'+
-      '<span class="lv-part">🧾 점검 <b>'+won(p.inspDays)+'</b><em>+'+won(p.inspDays*20)+'</em></span>'+
-      '<span class="lv-part">💬 수다방 <b>'+won(p.chats)+'</b><em>+'+won(p.chats*10)+'</em></span>'+
+      '<span class="lv-part">📦 배송 <b>'+won(p.deliveries)+'</b><em>+'+won(p.deliveries*5)+'</em></span>'+
+      '<span class="lv-part">🗓️ 근무 <b>'+won(p.workDays)+'</b><em>+'+won(p.workDays*200)+'</em></span>'+
+      '<span class="lv-part">🧾 점검 <b>'+won(p.inspDays)+'</b><em>+'+won(p.inspDays*150)+'</em></span>'+
+      '<span class="lv-part">💬 수다방 <b>'+won(p.chats)+'</b><em>+'+won(p.chats*50)+'</em></span>'+
       (info.loginExp>0
         ? '<span class="lv-part on">🔐 로그인 <b>+'+won(info.loginExp)+'</b></span>'
         : '<span class="lv-part">🔐 로그인하면 <em>+'+won(LV_LOGIN_EXP)+' EXP</em></span>')+
@@ -11835,10 +11835,10 @@ function lvRender(){
     '<div class="lv-tiers">'+lvTierRowsHTML(info)+'</div>';
   h+='<div class="lv-sec-t">EXP 얻는 법 <span>기록할수록 쌓여요</span></div>'+
     '<ul class="lv-guide">'+
-      '<li>📦 배송 1건 기록<em>+1 EXP</em></li>'+
-      '<li>🗓️ 근무 기록 1일 (배송·근무시간)<em>+30 EXP</em></li>'+
-      '<li>🧾 일상점검 완료 1일<em>+20 EXP</em></li>'+
-      '<li>💬 수다방 글 1회<em>+10 EXP</em></li>'+
+      '<li>📦 배송 1건 기록<em>+5 EXP</em></li>'+
+      '<li>🗓️ 근무 기록 1일 (배송·근무시간)<em>+200 EXP</em></li>'+
+      '<li>🧾 일상점검 완료 1일<em>+150 EXP</em></li>'+
+      '<li>💬 수다방 글 1회<em>+50 EXP</em></li>'+
       '<li class="lv-guide-login'+(info.loginExp>0?' on':'')+'">🔐 로그인 상태 보너스<em>+'+won(LV_LOGIN_EXP)+' EXP</em></li>'+
       '<li class="lv-guide-signup'+(info.signupExp>0?' on':'')+'">🎉 회원가입 축하 보너스<em>+'+won(LV_SIGNUP_EXP)+' EXP</em></li>'+
     '</ul>';
