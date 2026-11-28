@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🛰️ RADAR 추적 끝판왕 v8 — OSINT · PUBLIC INFO TRACKER</title>
-<meta name="radar-version" content="8.0">
-<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 RADAR 추적 끝판왕 v8. 2단계 자동 연쇄 피벗 추적·동일인 연결고리 확정(이메일·핵들 교차 증거) · 이메일 역추적 풀세트(Gravatar·GitHub 커밋 역검색) · 활동 지문(키워드 TOP 8·지역·직업·KST 시간대) · 인앱 심층 스니펫(네이버·디시·FM·클리앙) · 자동 결론 엔진(VERDICT) · A vs B 교차 비교 · 관계도 그래프 · 코인 지갑 · 타임머신 · 사진 EXIF.">
+<title>🛰️ RADAR 추적 끝판왕 v9 · 인연 추적 — OSINT · PUBLIC INFO TRACKER</title>
+<meta name="radar-version" content="9.0">
+<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 RADAR 추적 끝판왕 v9. 인연 추적(한글 이름→두벌식·로마자 아이디 추론·일괄 스캔, 기억 조각 교차 스코어링, 삭제된 흔적 타임머신) · 2단계 자동 연쇄 피벗·동일인 연결고리 확정 · 이메일 역추적 풀세트(Gravatar·GitHub 커밋 역검색) · 활동 지문 · 인앱 심층 스니펫 · 자동 결론 엔진(VERDICT) · A vs B 교차 비교 · 관계도 그래프 · 코인 지갑 · 타임머신 · 사진 EXIF."">
 <meta name="theme-color" content="#070b10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b10'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2310b981' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2322d3ee' stroke-width='1.5' opacity='.5'/%3E%3Cpath d='M32 32 L32 11 A21 21 0 0 1 50 22 Z' fill='%2310b981' opacity='.35'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2310b981'/%3E%3C/svg%3E">
 <style>
@@ -709,7 +709,7 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
 @media (max-width:600px){ .v6-metrics{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
 /* ================= v7 ================= */
-.v7-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 13px;padding:5px;border:1px solid var(--line);border-radius:13px;background:rgba(10,17,25,.85)}
+.v7-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 13px;padding:5px;border:1px solid var(--line);border-radius:13px;background:rgba(10,17,25,.85)}
 .v7-mode{appearance:none;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--dim);border-radius:9px;padding:10px 8px;font:700 12.5px/1.2 var(--sans);min-width:0;transition:.16s}
 .v7-mode:hover{color:#cfe0d9;background:rgba(255,255,255,.03)}
 .v7-mode.on{color:#eafff7;border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.2),rgba(16,185,129,.05))}
@@ -955,6 +955,65 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
 .v9-im-h{font:700 10px/1 var(--mono);letter-spacing:.1em;color:#8fe9f7;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .v9-im-body{display:flex;flex-direction:column;gap:5px;margin-top:7px;min-width:0}
 
+/* ===== 인연 추적 ===== */
+@media (max-width:430px){ .v7-mode{font-size:11px;padding:9px 3px;letter-spacing:-.02em} }
+.love-form{display:flex;flex-direction:column;gap:9px;margin-top:2px;min-width:0}
+.love-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.love-f>span{font:700 9.5px/1 var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.love-f input{width:100%;height:42px;background:#080f16;border:1px solid #1b2b37;border-radius:10px;padding:0 12px;color:#e6f6f8;font:12.5px/1 var(--sans);outline:none;min-width:0}
+.love-f input:focus{border-color:rgba(245,184,61,.6)}
+.love-f input::placeholder{color:#4d6272}
+.love-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.love-prev{margin:0;min-height:14px;font:10.5px/1.4 var(--mono);letter-spacing:.02em;color:var(--dim2);overflow-wrap:anywhere}
+.love-prev b{color:#ffd699}
+.love-out{margin-top:13px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.love-sum{border:1px solid rgba(245,184,61,.34);border-radius:14px;padding:12px;background:radial-gradient(120% 130% at 0% 0%,rgba(245,184,61,.12),rgba(8,15,22,.94) 62%);min-width:0}
+.love-sum-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.love-sum-h>b{font:700 14px/1.3 var(--sans);color:#ffe9c4;overflow-wrap:anywhere}
+.love-badge{font:700 10px/1.2 var(--mono);letter-spacing:.02em;padding:5px 7px;border-radius:999px;border:1px solid rgba(16,185,129,.4);background:rgba(16,185,129,.1);color:#a8f0d5;max-width:100%;overflow-wrap:anywhere}
+.love-badge.alt{border-color:rgba(34,211,238,.34);background:rgba(34,211,238,.08);color:#b8f1ff}
+.love-sum-s{margin-top:7px;font:10.5px/1.45 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.love-sum-s b{color:#ffd699}
+.love-sec{border:1px solid #16242f;border-radius:13px;background:rgba(8,15,22,.82);padding:11px 12px;min-width:0}
+.love-sec-h{display:flex;align-items:center;gap:7px;font:700 11.5px/1.3 var(--sans);color:#eafff7;flex-wrap:wrap}
+.love-sec-h b{font:800 10px/1 var(--mono);color:#03170f;background:linear-gradient(180deg,#3ee2a8,#10b981);padding:3px 6px;border-radius:999px}
+.love-cands{display:flex;flex-direction:column;gap:7px;margin-top:9px;min-width:0}
+.love-cand{border:1px solid #182731;border-radius:10px;background:rgba(255,255,255,.015);padding:9px 10px;min-width:0}
+.love-cand.hit{border-color:rgba(16,185,129,.42);background:rgba(16,185,129,.06)}
+.love-cand-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+.love-cand-h b{font:700 12.5px/1.3 var(--mono);color:#eafff7;overflow-wrap:anywhere}
+.love-why{font:9px/1 var(--mono);letter-spacing:.04em;color:#7f97a8;border:1px solid #1d2f3d;padding:3px 5px;border-radius:5px;white-space:nowrap}
+.love-n{margin-left:auto;font:700 9.5px/1 var(--mono);color:#3ee2a8;white-space:nowrap}
+.love-plats{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px;min-width:0}
+.love-plat{font:700 9px/1 var(--mono);letter-spacing:.02em;padding:5px 6px;border-radius:6px;border:1px solid #1d2f3d;background:rgba(255,255,255,.02);color:#64798a;white-space:nowrap;text-decoration:none}
+.love-plat.hit{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.12);color:#bff3e4}
+.love-plat.no{opacity:.4;text-decoration:line-through}
+.love-cand-a{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.love-frags-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;min-width:0}
+.love-frag-chip{font:700 9.5px/1.2 var(--mono);padding:5px 7px;border-radius:999px;border:1px dashed rgba(245,184,61,.45);background:rgba(245,184,61,.08);color:#ffdfae}
+.love-list{display:flex;flex-direction:column;gap:7px;margin-top:9px;min-width:0}
+.love-frag{border:1px solid #182731;border-radius:10px;background:rgba(255,255,255,.015);padding:9px 10px;min-width:0}
+.love-frag.hi{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08)}
+.love-frag.mid{border-color:rgba(245,184,61,.34);background:rgba(245,184,61,.05)}
+.love-frag.lo{opacity:.82}
+.love-frag-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.love-fbadge{font:700 9px/1 var(--mono);letter-spacing:.02em;padding:4px 6px;border-radius:5px;border:1px solid rgba(245,184,61,.4);background:rgba(245,184,61,.1);color:#ffdfae;white-space:nowrap}
+.love-frag.hi .love-fbadge{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.14);color:#bff3e4}
+.love-ft{min-width:0;flex:1 1 120px;font:700 11.5px/1.35 var(--sans);color:#eafff7;overflow-wrap:anywhere;white-space:normal}
+.love-fs{margin-top:4px;font-size:10.5px;line-height:1.45;color:#9fb4c4;overflow-wrap:anywhere}
+.love-frag-f{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;min-width:0}
+.love-hit{font:700 8.5px/1 var(--mono);padding:3px 5px;border-radius:5px;border:1px solid rgba(34,211,238,.34);background:rgba(34,211,238,.08);color:#b8f1ff}
+.love-fa{margin-left:auto;font:700 9.5px/1 var(--mono);color:#22d3ee;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);padding:5px 7px;border-radius:7px;white-space:nowrap}
+.love-mail{border:1px solid #182731;border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.015);min-width:0}
+.love-mail-h b{font:700 11px/1.3 var(--mono);color:#eafff7;overflow-wrap:anywhere}
+.love-mail-b{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;min-width:0}
+.love-wb{border:1px solid #182731;border-radius:10px;padding:9px 10px;background:rgba(255,255,255,.015);min-width:0}
+.love-wb.on{border-color:rgba(34,211,238,.42);background:rgba(34,211,238,.06)}
+.love-wb-h{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font:700 10.5px/1.3 var(--mono);color:#8fe9f7}
+.love-wb.on .love-wb-h{color:#bff3e4}
+.love-wb-h b{font:800 10px/1 var(--mono);color:#03170f;background:linear-gradient(180deg,#8fe9f7,#22d3ee);padding:3px 6px;border-radius:999px}
+.love-wb-s{margin-top:5px;font:9.5px/1.4 var(--mono);color:var(--dim2);overflow-wrap:anywhere}
+
 /* 사용법 시트 */
 .sheet{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -993,7 +1052,7 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
       <div class="radar" aria-hidden="true"><span class="sat">🛰️</span><i></i><i></i><b></b></div>
       <div class="brand-t">
         <h1>RADAR <em>끝판왕</em></h1>
-        <p>v8 · ULTIMATE TRACKER</p>
+        <p>v9 · ULTIMATE + 인연 추적</p>
       </div>
     </div>
     <div class="hd-r">
@@ -1028,12 +1087,13 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
   <section class="pane" id="p-dossier" role="tabpanel" aria-labelledby="tab-dossier">
     <div class="panel doss-hero">
       <div class="panel-h">
-        <h2>원클릭 종합 프로파일러</h2>
+        <h2>추적 콘솔</h2>
         <span class="kbd">1 INPUT → 1 REPORT</span>
       </div>
       <div class="v7-modes" role="tablist" aria-label="추적 모드">
         <button class="v7-mode on" type="button" role="tab" id="v7ModeSingle" data-testid="v7-mode-single" data-v7mode="single" aria-selected="true">🎯 단일 추적</button>
-        <button class="v7-mode" type="button" role="tab" id="v7ModeCompare" data-testid="v7-mode-compare" data-v7mode="compare" aria-selected="false">⚖️ A vs B 비교</button>
+        <button class="v7-mode" type="button" role="tab" id="v7ModeCompare" data-testid="v7-mode-compare" data-v7mode="compare" aria-selected="false">⚖️ A vs B</button>
+        <button class="v7-mode" type="button" role="tab" id="v7ModeLove" data-testid="v7-mode-love" data-v7mode="love" aria-selected="false">💝 인연 추적</button>
       </div>
       <form class="qhero" id="dossForm" autocomplete="off" novalidate>
         <div class="inp-wrap">
@@ -1090,6 +1150,45 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
           </div>
         </div>
         <p class="hint"><span aria-hidden="true">▸</span><span>아이디끼리 비교하면 <b>공통 발견 플랫폼 · 24시간 활동 코사인/피크 유사도 · 공통 이메일·핸들</b>을, 도메인끼리 비교하면 <b>같은 등록기관(RDAP) · 공통 네임서버 · IP 대역 · 같은 CDN/서버</b>를 대조해 <b>연관성 0~100%</b>로 보여 줍니다. 동명이인·유사 사이트 판별용입니다.</span></p>
+      </div>
+
+      <div id="loveWrap" hidden>
+        <form class="love-form" id="loveForm" autocomplete="off" novalidate>
+          <label class="love-f"><span>이름 (한글)</span>
+            <input id="loveName" type="text" data-testid="love-name" placeholder="예: 이종환" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="한글 이름">
+          </label>
+          <div class="love-grid">
+            <label class="love-f"><span>숫자 (출생연도·학번·생일)</span>
+              <input id="loveNums" type="text" data-testid="love-nums" placeholder="예: 94 · 1994 · 0803" spellcheck="false" autocapitalize="none" aria-label="숫자 단서">
+            </label>
+            <label class="love-f"><span>별명 / 영문 힌트</span>
+              <input id="loveHint" type="text" data-testid="love-hint" placeholder="예: 종환이 · jh" spellcheck="false" autocapitalize="none" aria-label="별명 또는 영문 힌트">
+            </label>
+          </div>
+          <div class="love-grid">
+            <label class="love-f"><span>학교 (초·중·고·대)</span>
+              <input id="loveSchool" type="text" data-testid="love-school" placeholder="예: ○○고" spellcheck="false" autocapitalize="none" aria-label="학교">
+            </label>
+            <label class="love-f"><span>지역 / 동네</span>
+              <input id="loveRegion" type="text" data-testid="love-region" placeholder="예: 동탄" spellcheck="false" autocapitalize="none" aria-label="지역 또는 동네">
+            </label>
+          </div>
+          <label class="love-f"><span>시절·특징 키워드</span>
+            <input id="loveKw" type="text" data-testid="love-kw" placeholder="예: 축구부, 2012, 사진반" spellcheck="false" autocapitalize="none" aria-label="시절 특징 키워드">
+          </label>
+          <p class="love-prev" id="lovePrev" aria-live="polite"></p>
+          <button class="btn cta" id="loveBtn" type="submit" data-testid="love-btn">인연 추적 시작 <span class="ar" aria-hidden="true">→</span></button>
+        </form>
+        <div class="chips">
+          <span class="chips-l">빠른 예시</span>
+          <div class="chips-list">
+            <button class="chip" type="button" data-love-name="이종환" data-love-nums="94">이종환 · 94</button>
+            <button class="chip" type="button" data-love-name="김민수">김민수</button>
+            <button class="chip" type="button" data-love-name="이순신" data-love-region="아산" data-love-kw="임진왜란">이순신 · 아산 · 임진왜란</button>
+          </div>
+        </div>
+        <p class="hint"><span aria-hidden="true">▸</span><span>이름을 <b>두벌식 영타·로마자·숫자 조합</b>으로 바꿔 후보를 만들고 <b>GitHub·네이버 블로그·벨로그·유튜브·티스토리·레딧</b>을 한 번에 훑습니다. 학교·지역·시절을 더하면 <b>기억 조각 교차 점수</b>로 동명이인을 걸러 내고, 상위 결과는 <b>🕰️ 타임머신</b>으로 삭제된 흔적까지 확인합니다.</span></p>
+        <div class="love-out" id="loveOut" aria-live="polite"></div>
       </div>
     </div>
 
@@ -1552,9 +1651,15 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
         <li data-testid="help-v8-snippet"><b>📡</b><div><strong>인앱 심층 스니펫</strong><span>로그인 장벽 탓에 앱에서 못 보던 <b>네이버 블로그·카페·지식iN · 디시 · FM코리아 · 클리앙</b> 글과 뉴스·웹·Reddit을 제목·요약·플랫폼 배지로 앱 안에서 바로 읽습니다. 빈 칸이 생기면 플랫폼 직접 검색 칩으로 메꿉니다.</span></div></li>
         <li data-testid="help-v8-finger"><b>🔬</b><div><strong>활동 지문 (키워드·지역·시간대)</strong><span>프로필·게시물·커밋·스니펫의 실제 단어 빈도로 <b>활동 키워드 TOP 8</b>, 추정 <b>지역·직업·관심</b>, <b>KST 활동 시간대</b>(주로 야간·심야, 피크 시각)를 뽑아 판정 바로 아래에 붙입니다.</span></div></li>
       </ol>
+      <div class="help-h">💝 인연 추적 · 이름만으로 찾기</div>
+      <ol class="help-steps" data-testid="help-love" data-count="3">
+        <li data-testid="help-love-id"><b>🧬</b><div><strong>한글 이름 → 예상 아이디 추론 & 일괄 스캔</strong><span>종합 탭의 <b>💝 인연 추적</b> 모드에서 이름(한글)만 넣으면 <b>두벌식 영타</b>(이종환→dlwhdghks)·<b>로마자</b>·숫자(94/1994/0803)·이니셜 조합으로 후보 <b>최대 14개</b>를 만들어 GitHub·네이버 블로그·벨로그·유튜브·티스토리·레딧을 한 번에 조회합니다. 실제 계정이 있으면 초록 칩으로 뜨고, 누르면 그 아이디로 심층 추적이 이어집니다.</span></div></li>
+        <li data-testid="help-love-frag"><b>🎯</b><div><strong>다중 기억 조각 교차 스코어링</strong><span>학교·지역/동네·시절 키워드를 더하면 ‘이름+단서’ 검색을 동시에 돌려, 제목·요약·URL에 <b>실제로 걸린 조각 수</b>로 <b>🎯 3/3 · 2/3 · 1/3 일치</b> 배지를 붙이고 정렬합니다. 동명이인은 자동으로 아래로 밀립니다.</span></div></li>
+        <li data-testid="help-love-wb"><b>🕰️</b><div><strong>삭제된 옛날 흔적 자동 타임머신</strong><span>상위 블로그·웹 결과와 발견된 프로필 페이지를 <b>인터넷 아카이브</b>에 자동 조회해 <b>🕰️ 아카이브 복원 가능 · 날짜</b>와 web.archive.org 링크를 결과 카드 안에 바로 붙입니다.</span></div></li>
+      </ol>
       <div class="help-h">5개 탭 한 줄 안내</div>
       <ul class="help-tabs" data-testid="help-tabs">
-        <li data-testid="help-tab"><span>🎯 종합</span><em>1개만 넣으면 종류를 판별해 판정 리포트 1장</em></li>
+        <li data-testid="help-tab"><span>🎯 종합</span><em>단일 추적 · A vs B · 💝 인연 추적(이름만으로 찾기)</em></li>
         <li data-testid="help-tab"><span>🔍 스캔·검색</span><em>22곳 계정 스캔 · 🧬 부계정 변형 · 뉴스·웹 검색</em></li>
         <li data-testid="help-tab"><span>🚨 사기·보안</span><em>사기 사이트 · 유출 비번 · 지갑 · 사업자번호 · 타임머신</em></li>
         <li data-testid="help-tab"><span>📡 감시·케이스</span><em>새 언급 알림 + 저장한 케이스 보관함</em></li>
@@ -1562,6 +1667,7 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
       </ul>
       <div class="help-h">이런 걸 넣어 보세요</div>
       <div class="help-ex" data-testid="help-examples">
+        <button class="chip" type="button" data-love-fill="이종환" data-love-nums="94" data-testid="help-example">💝 이름 → 인연 추적</button>
         <button class="chip" type="button" data-help-fill="torvalds" data-testid="help-example">@아이디 → 2단계 피벗</button>
         <button class="chip" type="button" data-help-fill="torvalds@linux-foundation.org" data-testid="help-example">이메일 → Gravatar 역추적</button>
         <button class="chip" type="button" data-help-fill="MrBeast" data-testid="help-example">@MrBeast</button>
@@ -6492,11 +6598,12 @@ var v7CmpBusy = false;
 var v7CmpLast = null;
 
 function v7SetMode(m){
-  var mode = (m === 'compare') ? 'compare' : 'single';
+  var mode = (m === 'compare' || m === 'love') ? m : 'single';
   var single = mode === 'single';
   var f = $('#dossForm'); if(f) f.hidden = !single;
-  ['#dossDtype', '#dossChips', '#dossHint'].forEach(function(sel){ var el = $(sel); if(el) el.hidden = !single; });
-  var w = $('#v7CmpWrap'); if(w) w.hidden = single;
+  ['#dossDtype', '#dossChips', '#dossHint', '#dossClueWrap'].forEach(function(sel){ var el = $(sel); if(el) el.hidden = !single; });
+  var w = $('#v7CmpWrap'); if(w) w.hidden = mode !== 'compare';
+  var lw = $('#loveWrap'); if(lw) lw.hidden = mode !== 'love';
   $$('.v7-mode').forEach(function(b){
     var on = b.getAttribute('data-v7mode') === mode;
     b.classList.toggle('on', on);
@@ -6875,6 +6982,39 @@ function runCompare(rawA, rawB){
         if($('#v7CmpB')) $('#v7CmpB').value = parts[1] || '';
         runCompare(parts[0] || '', parts[1] || '');
       });
+    });
+    /* 인연 추적 */
+    var lf = $('#loveForm');
+    if(lf) lf.addEventListener('submit', function(e){ e.preventDefault(); runLove(); });
+    var ln = $('#loveName');
+    if(ln) ln.addEventListener('input', function(){
+      var q = v9HangulToQwerty(this.value), r = v9Romanize(this.value);
+      var p = $('#lovePrev');
+      if(p) p.innerHTML = this.value ? ('두벌식 <b>' + esc(q) + '</b>' + (r ? ' · 로마자 <b>' + esc(r) + '</b>' : '')) : '';
+    });
+    $$('[data-love-name]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var n = $('#loveName');
+        if(n){ n.value = b.getAttribute('data-love-name') || ''; n.dispatchEvent(new Event('input')); }
+        var map = { loveNums:'data-love-nums', loveSchool:'data-love-school', loveRegion:'data-love-region', loveKw:'data-love-kw', loveHint:'data-love-hint' };
+        Object.keys(map).forEach(function(id){
+          var el = $('#' + id);
+          if(el) el.value = b.getAttribute(map[id]) || '';
+        });
+        runLove();
+      });
+    });
+    var lo = $('#loveOut');
+    if(lo) lo.addEventListener('click', function(e){
+      var nx = e.target.closest ? e.target.closest('[data-next]') : null;
+      if(!nx) return;
+      var nv = nx.getAttribute('data-next') || '';
+      if(!nv) return;
+      v7SetMode('single');
+      setTab('dossier');
+      var di = $('#dossInput');
+      if(di){ di.value = nv; di.dispatchEvent(new Event('input')); }
+      runDossier(nv);
     });
     v7SetMode('single');
   }
@@ -7471,6 +7611,19 @@ function v8HelpClose(){
   var hc = $('#helpClose'); if(hc) hc.addEventListener('click', v8HelpClose);
   $$('[data-help-close]').forEach(function(el){ el.addEventListener('click', v8HelpClose); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') v8HelpClose(); });
+  $$('[data-love-fill]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-love-fill') || '';
+      var n2 = b.getAttribute('data-love-nums') || '';
+      v8HelpClose();
+      setTab('dossier');
+      v7SetMode('love');
+      var n = $('#loveName');
+      if(n){ n.value = v; n.dispatchEvent(new Event('input')); }
+      var el = $('#loveNums'); if(el) el.value = n2;
+      toast('💝 인연 추적에 이름을 채웠습니다 — 시작을 누르세요');
+    });
+  });
   $$('[data-help-fill]').forEach(function(b){
     b.addEventListener('click', function(){
       var v = b.getAttribute('data-help-fill') || '';
@@ -8135,6 +8288,465 @@ function v9SnippetsHTML(list, q){
   return '<div class="v9-snip" data-testid="v9-snippet-list" data-count="' + list.length + '">' + head + '</div>' + more +
     '<div class="v9-note">' + list.length + '건 수집 · 앱 안에서 제목·요약까지 읽고, 원문은 필요할 때만 엽니다.</div>' +
     v9PlatLinks(q);
+}
+
+/* ================= 인연 추적 (기억 조각) — 이름만으로 찾기 ================= */
+
+/* --- 두벌식 한글 → QWERTY 영타 --- */
+var V9_CHO_KEY  = ['r','R','s','e','E','f','a','q','Q','t','T','d','w','W','c','z','x','v','g'];
+var V9_JUNG_KEY = ['k','o','i','O','j','p','u','P','h','hk','ho','hl','y','n','nj','np','nl','b','m','ml','l'];
+var V9_JONG_KEY = ['','r','R','rt','s','sw','sg','e','f','fr','fa','fq','ft','fx','fv','fg','a','q','qt','t','T','d','w','c','z','x','v','g'];
+var V9_JAMO_KEY = {
+  'ㄱ':'r','ㄲ':'R','ㄴ':'s','ㄷ':'e','ㄸ':'E','ㄹ':'f','ㅁ':'a','ㅂ':'q','ㅃ':'Q','ㅅ':'t','ㅆ':'T','ㅇ':'d','ㅈ':'w','ㅉ':'W','ㅊ':'c','ㅋ':'z','ㅌ':'x','ㅍ':'v','ㅎ':'g',
+  'ㅏ':'k','ㅐ':'o','ㅑ':'i','ㅒ':'O','ㅓ':'j','ㅔ':'p','ㅕ':'u','ㅖ':'P','ㅗ':'h','ㅘ':'hk','ㅙ':'ho','ㅚ':'hl','ㅛ':'y','ㅜ':'n','ㅝ':'nj','ㅞ':'np','ㅟ':'nl','ㅠ':'b','ㅡ':'m','ㅢ':'ml','ㅣ':'l'
+};
+function v9HangulToQwerty(str){
+  var s = String(str == null ? '' : str), out = '';
+  for(var i = 0; i < s.length; i++){
+    var c = s.charCodeAt(i), ch = s.charAt(i);
+    if(c >= 0xAC00 && c <= 0xD7A3){
+      var idx = c - 0xAC00;
+      var l = Math.floor(idx / 588), v = Math.floor((idx % 588) / 28), t = idx % 28;
+      out += V9_CHO_KEY[l] + V9_JUNG_KEY[v] + V9_JONG_KEY[t];
+    }else if(c >= 0x3131 && c <= 0x3163){
+      out += V9_JAMO_KEY[ch] || '';
+    }else if(/[A-Za-z0-9._-]/.test(ch)){
+      out += ch;
+    }
+  }
+  return out;
+}
+
+/* --- 간이 로마자 (개정 로마자 표기 근사) --- */
+var V9_R_CHO  = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+var V9_R_JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+var V9_R_JONG = ['','k','k','ks','n','nj','nh','t','l','lk','lm','lb','ls','lt','lp','lh','m','p','ps','t','t','ng','t','t','k','t','p','t'];
+function v9RomanSyl(ch){
+  var c = ch.charCodeAt(0);
+  if(c < 0xAC00 || c > 0xD7A3) return /[A-Za-z]/.test(ch) ? ch.toLowerCase() : '';
+  var idx = c - 0xAC00;
+  return V9_R_CHO[Math.floor(idx / 588)] + V9_R_JUNG[Math.floor((idx % 588) / 28)] + V9_R_JONG[idx % 28];
+}
+function v9Romanize(str){
+  var s = String(str || ''), out = '';
+  for(var i = 0; i < s.length; i++) out += v9RomanSyl(s.charAt(i));
+  return out.toLowerCase().replace(/[^a-z]/g, '');
+}
+var V9_SURNAME = {
+  '김':['kim','gim'], '이':['lee','yi','i'], '박':['park','bak'], '최':['choi','choe'], '정':['jung','jeong'],
+  '강':['kang','gang'], '조':['cho','jo'], '윤':['yoon','yun'], '장':['jang'], '임':['lim','im'],
+  '한':['han'], '오':['oh','o'], '서':['seo','suh'], '신':['shin','sin'], '권':['kwon','gwon'],
+  '황':['hwang'], '안':['an','ahn'], '송':['song'], '유':['yoo','yu'], '홍':['hong'],
+  '전':['jeon','jun'], '고':['ko','go'], '문':['moon','mun'], '손':['son'], '양':['yang'],
+  '배':['bae'], '백':['baek','back'], '허':['heo','huh'], '남':['nam'], '심':['sim'],
+  '노':['no','roh'], '하':['ha'], '곽':['kwak'], '성':['sung','seong'], '차':['cha'],
+  '주':['joo','ju'], '우':['woo','wu'], '구':['koo','gu'], '민':['min'], '류':['ryu','yoo'],
+  '나':['na'], '진':['jin'], '지':['ji'], '엄':['eom','um'], '채':['chae'],
+  '원':['won'], '천':['cheon'], '방':['bang'], '공':['kong','gong'], '현':['hyun','hyeon'],
+  '함':['ham'], '변':['byun','byeon'], '염':['yeom'], '여':['yeo'], '추':['chu'],
+  '도':['do'], '소':['so'], '석':['seok'], '선':['sun','seon'], '설':['seol'],
+  '마':['ma'], '길':['gil'], '연':['yeon'], '위':['wi'], '표':['pyo'],
+  '명':['myung','myeong'], '기':['ki','gi'], '반':['ban'], '라':['ra','la'], '왕':['wang'],
+  '금':['keum','geum'], '옥':['ok'], '육':['yook','yuk'], '인':['in'], '맹':['maeng'],
+  '제':['je'], '모':['mo'], '탁':['tak'], '국':['kuk','guk'], '어':['eo'],
+  '은':['eun'], '편':['pyeon'], '용':['yong'], '예':['ye'], '경':['kyung','gyeong'],
+  '봉':['bong'], '사':['sa'], '부':['bu'], '가':['ga'], '복':['bok'],
+  '태':['tae'], '목':['mok'], '형':['hyung','hyeong'], '피':['pi'], '두':['du'],
+  '감':['gam'], '음':['eum'], '빈':['bin'], '동':['dong'], '온':['on'], '호':['ho'], '범':['beom']
+};
+function v9SurnameInfo(name){
+  var n = String(name || '').replace(/\s+/g, '');
+  var sur = n.charAt(0) || '', given = n.slice(1);
+  var rr = V9_SURNAME[sur] || [v9Romanize(sur) || ''];
+  var givenRoman = v9Romanize(given);
+  var initials = '';
+  for(var i = 0; i < given.length; i++){
+    var r = v9RomanSyl(given.charAt(i));
+    if(r) initials += r.charAt(0);
+  }
+  return { han:sur, given:given, rr:rr.filter(Boolean), givenRoman:givenRoman, givenInitials:initials, givenQwerty:v9HangulToQwerty(given) };
+}
+function v9NumSuffixes(raw){
+  var out = [];
+  String(raw || '').split(/[^0-9]+/).forEach(function(d){
+    if(!d) return;
+    if(out.indexOf(d) < 0) out.push(d);
+    if(d.length === 4 && /^(19|20)/.test(d)){
+      var t = d.slice(2);
+      if(out.indexOf(t) < 0) out.push(t);
+    }
+  });
+  return out.slice(0, 4);
+}
+function v9LoveCandidates(name, nums, hint){
+  var n = String(name || '').replace(/\s+/g, '');
+  if(!n) return [];
+  var out = [], seen = {};
+  function push(v, why){
+    v = String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9._-]/g, '').replace(/^[._-]+|[._-]+$/g, '');
+    if(v.length < 4 || v.length > 30) return;
+    if(seen[v]) return;
+    seen[v] = 1;
+    out.push({ id:v, why:why || '' });
+  }
+  var qw = v9HangulToQwerty(n);
+  var rw = v9Romanize(n);
+  var si = v9SurnameInfo(n);
+  var ds = v9NumSuffixes(nums);
+  push(qw, '두벌식 영타');
+  push(rw, '로마자');
+  si.rr.forEach(function(s){ push(s + si.givenRoman, '성(' + s + ')+이름'); });
+  push(si.givenRoman, '이름(성 제외)');
+  push(si.givenQwerty, '이름 두벌식');
+  ds.forEach(function(d){
+    push(qw + d, '두벌식+' + d);
+    push(si.rr[0] + si.givenRoman + d, '성+이름+' + d);
+  });
+  si.rr.forEach(function(s){
+    push(s + si.givenInitials, '성(' + s + ')+이니셜');
+  });
+  push(si.rr[0] + '.' + si.givenInitials, '성.이니셜');
+  push(si.rr[0] + '_' + si.givenInitials, '성_이니셜');
+  push(si.givenRoman + si.rr[0], '이름+성');
+  push(si.givenRoman + '.' + si.rr[0], '이름.성');
+  push(si.givenRoman + '_' + si.rr[0], '이름_성');
+  ds.forEach(function(d){ push(si.givenRoman + d, '이름+' + d); });
+  if(hint){
+    var h = String(hint).replace(/\s+/g, '');
+    push(h, '별명·영문 힌트');
+    ds.forEach(function(d){ push(h + d, '힌트+' + d); });
+  }
+  return out.slice(0, 14);
+}
+
+/* --- 후보 일괄 스캔 --- */
+var V9_LOVE_PLATS = [
+  { k:'github',     name:'GitHub',      tag:'GH' },
+  { k:'naver_blog', name:'네이버 블로그', tag:'NB' },
+  { k:'velog',      name:'벨로그',       tag:'VG' },
+  { k:'youtube',    name:'유튜브',       tag:'YT' },
+  { k:'tistory',    name:'티스토리',     tag:'TS' },
+  { k:'reddit',     name:'레딧',         tag:'RD' }
+];
+function v9LoveCheck(p, id){
+  if(p.k === 'github'){
+    return v8Ungh(id).then(function(r){
+      if(r.state === 'found') return { k:'github', name:'GitHub', state:'found', title:r.title || ('@' + id), sub:r.sub || '', href:'https://github.com/' + encodeURIComponent(id) };
+      return { k:'github', name:'GitHub', state:(r.state === 'none' ? 'none' : 'limited'), sub:r.note || '' };
+    }, function(){ return { k:'github', name:'GitHub', state:'limited' }; });
+  }
+  return wFetch('handle', { site:p.k, id:id }, 12000).then(function(d){
+    if(!d) return { k:p.k, name:p.name, state:'limited' };
+    if(d.status === 'found'){
+      if(p.k === 'naver_blog'){
+        var t = String(d.title || '').trim();
+        if(!t || t.toLowerCase() === String(id).toLowerCase()) return { k:p.k, name:p.name, state:'limited', sub:'RSS 제목 없음' };
+      }
+      return { k:p.k, name:p.name, state:'found', title:d.title || '', sub:d.desc || '', href:d.url || '' };
+    }
+    if(d.status === 'none') return { k:p.k, name:p.name, state:'none' };
+    return { k:p.k, name:p.name, state:'limited', sub:'HTTP ' + (d.code || '—') };
+  }, function(){ return { k:p.k, name:p.name, state:'limited' }; });
+}
+function v9Pool(items, limit, fn, onEach){
+  var i = 0, res = new Array((items || []).length);
+  function next(){
+    if(i >= items.length) return Promise.resolve();
+    var idx = i++;
+    return Promise.resolve(fn(items[idx], idx)).then(function(v){
+      res[idx] = v;
+      if(onEach) try{ onEach(v, idx); }catch(e){}
+      return next();
+    }, function(){ return next(); });
+  }
+  var ws = [];
+  for(var k = 0; k < Math.min(limit, items.length); k++) ws.push(next());
+  return Promise.all(ws).then(function(){ return res; });
+}
+function v9LoveScanOne(cand, onEach){
+  var st = { status:{}, found:[] };
+  V9_LOVE_PLATS.forEach(function(p){ st.status[p.k] = 'pending'; });
+  return Promise.all(V9_LOVE_PLATS.map(function(p){
+    return v9LoveCheck(p, cand.id).then(function(r){
+      st.status[p.k] = r.state || 'limited';
+      if(r.state === 'found') st.found.push(r);
+      if(onEach) try{ onEach(st); }catch(e){}
+      return r;
+    });
+  })).then(function(){ return st; });
+}
+function v9LoveEmailTrace(cands, onEach){
+  var list = (cands || []).slice(0, 3);
+  var jobs = [];
+  list.forEach(function(c, i){
+    jobs.push({ id:c.id, email:c.id + '@gmail.com' });
+    if(i < 2) jobs.push({ id:c.id, email:c.id + '@naver.com' });
+  });
+  return v9Pool(jobs, 3, function(j){
+    return v9EmailTrace(j.email).then(function(et){
+      var hits = 0;
+      if(et){
+        if(et.gravatar && et.gravatar.exists) hits++;
+        hits += ((et.githubMatches || []).length ? 1 : 0);
+        hits += ((et.webMentions || []).length ? 1 : 0);
+      }
+      return { id:j.id, email:j.email, ok:!!et, hits:hits, et:et ? {
+        gravatar: et.gravatar || null,
+        githubMatches: (et.githubMatches || []).slice(0, 2),
+        webMentions: (et.webMentions || []).slice(0, 3),
+        pivotHandles: (et.pivotHandles || []).slice(0, 4)
+      } : null };
+    }, function(){ return { id:j.id, email:j.email, ok:false, hits:0, et:null }; });
+  }, function(r){ if(onEach) try{ onEach(r); }catch(e){} });
+}
+
+/* --- 기억 조각 교차 스코어링 --- */
+function v9FragTokens(v){
+  return String(v || '').toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').split(' ').filter(function(t){ return t.length >= 1; });
+}
+function v9FragHit(text, frag){
+  var hay = String(text || '').toLowerCase();
+  var toks = v9FragTokens(frag);
+  if(!toks.length) return false;
+  for(var i = 0; i < toks.length; i++){ if(hay.indexOf(toks[i]) >= 0) return true; }
+  return false;
+}
+function v9LoveFragments(name, school, region, kw, onTick){
+  var frags = [];
+  if(school) frags.push({ k:'학교', v:school });
+  if(region) frags.push({ k:'지역', v:region });
+  if(kw) frags.push({ k:'시절', v:kw });
+  var qs = [];
+  function addQ(q){ q = String(q || '').trim(); if(q && qs.indexOf(q) < 0) qs.push(q); }
+  addQ(name + (school ? ' ' + school : ''));
+  if(region) addQ(name + ' ' + region);
+  if(kw) addQ(name + ' ' + kw);
+  if(school && region) addQ(name + ' ' + school + ' ' + region);
+  if(qs.length < 4) addQ(name);
+  qs = qs.slice(0, 4);
+  if(onTick) onTick('검색 ' + qs.length + '개 실행');
+  return Promise.all(qs.map(function(q){
+    return wFetch('search', { q:q }, 22000).then(function(d){
+      return { q:q, ok:true, news:(d && d.news) || [], web:(d && d.web) || [], kr:(d && d.kr) || [] };
+    }, function(){ return { q:q, ok:false, news:[], web:[], kr:[] }; });
+  })).then(function(batches){
+    var out = [], seen = {};
+    batches.forEach(function(b){
+      ['kr', 'news', 'web'].forEach(function(k){
+        (b[k] || []).forEach(function(x){
+          if(!x) return;
+          var url = String(x.url || ''), title = String(x.title || '');
+          var key = v9Low(url || title);
+          if(!key || seen[key]) return;
+          seen[key] = 1;
+          var hay = title + ' ' + String(x.snippet || '') + ' ' + url;
+          var matched = [];
+          frags.forEach(function(f){ if(v9FragHit(hay, f.v)) matched.push(f); });
+          out.push({
+            title:title || '(제목 없음)', url:url, snippet:String(x.snippet || ''),
+            plat:v9PlatOf(url, x.source || (k === 'kr' ? '한국 커뮤니티' : k === 'news' ? '뉴스' : '웹')),
+            matched:matched, score:matched.length, frags:frags.length, q:b.q
+          });
+        });
+      });
+    });
+    out.sort(function(a, b){
+      if(b.score !== a.score) return b.score - a.score;
+      if(!!b.snippet - !!a.snippet) return (b.snippet ? 1 : 0) - (a.snippet ? 1 : 0);
+      return 0;
+    });
+    if(onTick) onTick('결과 ' + out.length + '건 · 조각 일치 정렬');
+    return { list: out.slice(0, 24), frags: frags, queries: qs, total: out.length };
+  });
+}
+
+/* --- 아카이브 자동 복원 --- */
+function v9LoveWayback(urls, onTick){
+  var list = v9Uniq(urls).slice(0, 3);
+  if(!list.length) return Promise.resolve([]);
+  if(onTick) onTick('아카이브 조회 ' + list.length + '개');
+  return v9Pool(list, 2, function(u){
+    return v6WaybackFetch(u).then(function(d){
+      var c = d && d.closest;
+      var snaps = (d && d.snapshots) || [];
+      return {
+        url:u,
+        host:v9HostOf(u),
+        available:!!(c && c.available) || snaps.length > 0,
+        date:(c && c.timestamp) ? v6WbDate(c.timestamp) : (snaps[0] ? v6WbDate(snaps[0].timestamp) : ''),
+        link:(c && c.url) ? c.url : (snaps[0] ? (snaps[0].archiveUrl || '') : ''),
+        count:snaps.length
+      };
+    }, function(){ return { url:u, host:v9HostOf(u), available:false, date:'', link:'', count:0 }; });
+  });
+}
+
+/* --- 인연 추적 렌더 --- */
+var v9LoveState = null;
+var v9LoveBusy = false;
+var v9LoveTimer = null;
+
+function v9LoveSchedule(){
+  if(v9LoveTimer) return;
+  v9LoveTimer = setTimeout(function(){ v9LoveTimer = null; v9LoveRender(); }, 140);
+}
+function v9LoveSummaryHTML(st){
+  return '<div class="love-sum" data-testid="love-summary" data-name="' + esc(st.name) + '">' +
+    '<div class="love-sum-h"><span>💝 인연 추적</span><b>' + esc(st.name) + '</b>' +
+      '<span class="love-badge" data-testid="love-hangul" data-qwerty="' + esc(st.qw || '') + '">두벌식 → ' + esc(st.qw || '—') + '</span>' +
+      (st.rw ? '<span class="love-badge alt">로마자 → ' + esc(st.rw) + '</span>' : '') +
+    '</div>' +
+    '<div class="love-sum-s">아이디 후보 <b>' + (st.cands || []).length + '</b>개 · ' + esc(st.statusText || '준비 중') + '</div>' +
+  '</div>';
+}
+function v9LoveCandHTML(st){
+  var list = st.cands || [];
+  if(!list.length) return '';
+  var rows = list.map(function(c){
+    var s = st.scan[c.id];
+    var found = (s && s.found) || [];
+    var chips = V9_LOVE_PLATS.map(function(p){
+      var f = null;
+      found.forEach(function(x){ if(x.k === p.k) f = x; });
+      if(f) return '<a class="love-plat hit" href="' + esc(f.href || '#') + '" target="_blank" rel="noopener noreferrer" title="' + esc(String(f.title || '') + ' ' + String(f.sub || '')) + '">' + esc(p.name) + ' ✓</a>';
+      var stt = (s && s.status) ? s.status[p.k] : 'pending';
+      return '<span class="love-plat' + (stt === 'none' ? ' no' : '') + '">' + esc(p.name) + (stt === 'pending' ? ' …' : '') + '</span>';
+    }).join('');
+    var n = found.length;
+    return '<div class="love-cand' + (n ? ' hit' : '') + '" data-testid="love-cand" data-id="' + esc(c.id) + '" data-found="' + n + '">' +
+      '<div class="love-cand-h"><b>@' + esc(c.id) + '</b><span class="love-why">' + esc(c.why) + '</span>' +
+        (n ? '<span class="love-n">' + n + '곳 발견</span>' : '') + '</div>' +
+      '<div class="love-plats">' + chips + '</div>' +
+      (n ? '<div class="love-cand-a"><button class="v8-chip" type="button" data-next="' + esc(c.id) + '" data-next-kind="id">🧬 이 아이디로 심층 추적</button></div>' : '') +
+    '</div>';
+  }).join('');
+  return '<div class="love-sec" data-testid="love-candidates" data-count="' + list.length + '">' +
+    '<div class="love-sec-h">🧬 이름으로 만든 아이디 후보 <b>' + list.length + '</b></div>' +
+    '<div class="love-cands">' + rows + '</div>' +
+    '<div class="dc-note">두벌식·로마자·숫자·이니셜 조합으로 만들었습니다 · 초록 칩이 실제로 존재하는 계정입니다.</div>' +
+  '</div>';
+}
+function v9LoveFragHTML(st){
+  var f = st.frag;
+  if(!f) return '';
+  var fragChips = (f.frags || []).map(function(x){ return '<span class="love-frag-chip">' + esc(x.k) + ' · ' + esc(x.v) + '</span>'; }).join('');
+  var rows = (f.list || []).map(function(r){
+    var badge = f.frags.length ? ('🎯 ' + r.score + '/' + r.frags + ' 일치') : '이름 일치';
+    var cls = f.frags.length ? (r.score >= 2 ? ' hi' : (r.score ? ' mid' : ' lo')) : ' lo';
+    var mch = (r.matched || []).map(function(m){ return '<span class="love-hit">' + esc(m.k) + '</span>'; }).join('');
+    return '<div class="love-frag' + cls + '" data-testid="love-frag" data-score="' + r.score + '" data-matched="' + (r.matched || []).length + '" data-plat="' + esc(r.plat) + '">' +
+      '<div class="love-frag-h"><span class="love-fbadge">' + esc(badge) + '</span><span class="v9-plat">' + esc(r.plat) + '</span><b class="love-ft">' + esc(v7Trim(r.title, 110)) + '</b></div>' +
+      (r.snippet ? '<div class="love-fs">' + esc(v7Trim(r.snippet, 170)) + '</div>' : '') +
+      '<div class="love-frag-f">' + mch + (r.url ? '<a class="love-fa" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">원문 ↗</a>' : '') + '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="love-sec" data-testid="love-frags" data-count="' + (f.list || []).length + '" data-frags="' + (f.frags || []).length + '">' +
+    '<div class="love-sec-h">🎯 기억 조각 교차 스코어링 <b>' + (f.list || []).length + '</b></div>' +
+    (fragChips ? '<div class="love-frags-row">' + fragChips + '</div>' : '<div class="dc-note">학교·지역·시절 단서를 넣으면 동명이인을 조각 일치 수로 걸러 냅니다.</div>') +
+    '<div class="love-list">' + (rows || '<div class="dc-note">검색 결과가 없습니다.</div>') + '</div>' +
+    '<div class="dc-note">‘이름 + 단서’ 검색 ' + ((f.queries || []).length) + '개를 동시에 돌려, 제목·요약·URL에 실제로 걸린 조각 수로 정렬했습니다.</div>' +
+  '</div>';
+}
+function v9LoveEmailHTML(st){
+  var list = st.emails || [];
+  if(!list.length) return '';
+  var hits = list.filter(function(e){ return e && e.ok && e.hits > 0; });
+  var rows = hits.map(function(e){
+    var et = e.et || {};
+    var gv = et.gravatar;
+    var gm = (et.githubMatches || []);
+    return '<div class="love-mail" data-testid="love-mail" data-email="' + esc(e.email) + '" data-hits="' + e.hits + '">' +
+      '<div class="love-mail-h"><b>' + esc(e.email) + '</b></div>' +
+      '<div class="love-mail-b">' +
+        (gv && gv.exists ? '<a class="love-plat hit" href="' + esc(gv.profileUrl || '#') + '" target="_blank" rel="noopener noreferrer">Gravatar @' + esc(gv.preferredUsername || '✓') + '</a>' : '') +
+        gm.map(function(g){ return '<a class="love-plat hit" href="' + esc(g.url || ('https://github.com/' + g.login)) + '" target="_blank" rel="noopener noreferrer">GitHub @' + esc(g.login) + '</a>'; }).join('') +
+        ((et.webMentions || []).length ? '<span class="love-plat">웹 언급 ' + et.webMentions.length + '</span>' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="love-sec" data-testid="love-emails" data-count="' + list.length + '" data-hits="' + hits.length + '">' +
+    '<div class="love-sec-h">✉ 후보 이메일 역추적 <b>' + hits.length + '</b></div>' +
+    (rows ? '<div class="love-list">' + rows + '</div>' : '<div class="dc-note">후보 아이디의 gmail·naver 주소까지 Gravatar·GitHub·웹 흔적을 확인했지만 공개된 값이 없습니다.</div>') +
+  '</div>';
+}
+function v9LoveWbHTML(st){
+  var list = st.wb || [];
+  if(!list.length) return '';
+  var rows = list.map(function(w){
+    return '<div class="love-wb' + (w.available ? ' on' : '') + '" data-testid="love-wb" data-avail="' + (w.available ? '1' : '0') + '" data-url="' + esc(w.url) + '">' +
+      '<div class="love-wb-h"><span>' + (w.available ? '🕰️ 아카이브 복원 가능' : '🕰️ 저장본 없음') + '</span>' +
+        (w.date ? '<b>' + esc(w.date) + '</b>' : '') + '</div>' +
+      '<div class="love-wb-s">' + esc(v7Trim(w.host || w.url, 60)) + (w.count ? ' · 스냅샷 ' + w.count + '건' : '') + '</div>' +
+      (w.link ? '<a class="love-fa" href="' + esc(w.link) + '" target="_blank" rel="noopener noreferrer">web.archive.org에서 열기 ↗</a>' : '') +
+    '</div>';
+  }).join('');
+  return '<div class="love-sec" data-testid="love-wayback" data-count="' + list.length + '" data-avail="' + list.filter(function(w){ return w.available; }).length + '">' +
+    '<div class="love-sec-h">🕰️ 삭제된 옛날 흔적 타임머신 <b>' + list.filter(function(w){ return w.available; }).length + '</b></div>' +
+    '<div class="love-list">' + rows + '</div>' +
+  '</div>';
+}
+function v9LoveRender(){
+  var st = v9LoveState, box = $('#loveOut');
+  if(!st || !box) return;
+  box.innerHTML =
+    v9LoveSummaryHTML(st) +
+    v9LoveCandHTML(st) +
+    v9LoveFragHTML(st) +
+    v9LoveEmailHTML(st) +
+    v9LoveWbHTML(st) +
+    '<div class="dc-note" style="opacity:.8">공개된 정보만 조회합니다 · 이름만으로는 동명이인이 섞일 수 있으니 조각 단서로 좁혀 확인하세요.</div>';
+}
+function v9LoveFinish(st){
+  st.busy = false;
+  v9LoveBusy = false;
+  var btn = $('#loveBtn');
+  if(btn){ btn.disabled = false; btn.innerHTML = '인연 추적 시작 <span class="ar" aria-hidden="true">→</span>'; }
+  st.statusText = '완료 · 조각 결과 ' + ((st.frag && st.frag.list) || []).length + '건 · 아카이브 ' + (st.wb || []).filter(function(w){ return w.available; }).length + '건 복원 가능';
+  v9LoveRender();
+}
+function runLove(){
+  if(v9LoveBusy) return;
+  var name = val('loveName');
+  if(!name || !/[가-힣]/.test(name)){
+    toast('한글 이름을 넣어 주세요 (예: 이종환)');
+    var el = $('#loveName'); if(el) el.focus();
+    return;
+  }
+  var nums = val('loveNums'), hint = val('loveHint'), school = val('loveSchool'), region = val('loveRegion'), kw = val('loveKw');
+  v9LoveBusy = true;
+  var btn = $('#loveBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '추적 중 <span class="ar">···</span>'; }
+  var cands = v9LoveCandidates(name, nums, hint);
+  var st = v9LoveState = {
+    name:name, nums:nums, hint:hint, school:school, region:region, kw:kw,
+    qw:v9HangulToQwerty(name), rw:v9Romanize(name),
+    cands:cands, scan:{}, frag:null, emails:[], wb:[],
+    statusText:'아이디 후보 ' + cands.length + '개 생성 · 스캔 시작', busy:true
+  };
+  v9LoveRender();
+  var pScan = v9Pool(cands, 3, function(c){
+    return v9LoveScanOne(c, function(s){
+      st.scan[c.id] = s;
+      st.statusText = '계정 스캔 ' + Object.keys(st.scan).length + ' / ' + cands.length;
+      v9LoveSchedule();
+    });
+  }).then(function(){ return cands; });
+  var pFrag = v9LoveFragments(name, school, region, kw, function(msg){ st.statusText = msg; v9LoveSchedule(); })
+    .then(function(f){ st.frag = f; v9LoveSchedule(); return f; }, function(){ return null; });
+  var pEmail = pScan.then(function(){ return v9LoveEmailTrace(cands, function(r){ st.emails.push(r); v9LoveSchedule(); }); });
+  var pWb = Promise.all([pFrag, pScan]).then(function(){
+    var blogUrls = [], urls = [];
+    Object.keys(st.scan).forEach(function(id){
+      (st.scan[id].found || []).forEach(function(f){
+        if(f.href && /naver\.com|velog\.io|tistory\.com|brunch\.co\.kr/.test(f.href)) blogUrls.push(f.href);
+      });
+    });
+    ((st.frag && st.frag.list) || []).slice(0, 4).forEach(function(r){ if(r.url) urls.push(r.url); });
+    urls = blogUrls.concat(urls).filter(function(u){ return /^https?:\/\//i.test(u); });
+    return v9LoveWayback(urls, function(m){ st.statusText = m; v9LoveSchedule(); });
+  }).then(function(w){ st.wb = w || []; v9LoveSchedule(); return w; }, function(){ return []; });
+  Promise.all([pScan, pFrag, pEmail, pWb]).then(function(){ v9LoveFinish(st); toast('인연 추적 완료 · 후보 ' + st.cands.length + '개'); },
+    function(){ v9LoveFinish(st); toast('인연 추적 중 일부 조회가 실패했습니다'); });
 }
 
 /* ---------------- boot ---------------- */
