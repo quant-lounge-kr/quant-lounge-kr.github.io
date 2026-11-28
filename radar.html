@@ -7291,6 +7291,12 @@ function v8CaseSnap(res){
     sections:secs,
     verdict:res.verdict ? { score:res.verdict.score, level:res.verdict.level, lines:res.verdict.lines, tag:res.verdict.tag, unit:res.verdict.unit } : null,
     timeline:(res.timeline || []).slice(0, 30), clue:res.clue || '', watch:res.watch || null,
+    link: res.link ? { score:res.link.score, level:res.link.level, items:res.link.items, nodes:res.link.nodes,
+      pivots:(res.link.pivots || []).map(function(p){
+        return { kind:p.kind, value:p.value, ok:p.ok, et:p.et || null,
+          found:(p.found || []).map(function(r){ return { k:r.k, name:r.name, tag:r.tag, title:r.title, bio:r.bio, href:r.href }; }) };
+      }) } : null,
+    finger: res.finger || null,
     kr: [], yt: null,
     graph:res.graph ? { center:res.graph.center, accounts:res.graph.accounts, emails:res.graph.emails, handles:res.graph.handles, domains:res.graph.domains } : null
   };
