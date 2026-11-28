@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🛰️ RADAR v3 — OSINT · PUBLIC INFO INSPECTOR</title>
-<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드. 아이디 스캔(22곳) · 실시간 뉴스·웹 검색 · 전화·이메일·단축URL 추적 · IP·도메인 조회 · 사진 EXIF 분석.">
+<title>🛰️ RADAR v4 — OSINT · PUBLIC INFO INSPECTOR</title>
+<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 v4. 원클릭 종합 프로파일러 · 아이디 스캔(22곳) · 실시간 뉴스·웹 검색 · 사기 사이트·도메인 나이(RDAP) 판별 · 감시 목록(NEW 알림) · 사진 편집·AI 흔적·SHA-256·EXIF · IP·도메인 조회.">
 <meta name="theme-color" content="#070b10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b10'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2310b981' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2322d3ee' stroke-width='1.5' opacity='.5'/%3E%3Cpath d='M32 32 L32 11 A21 21 0 0 1 50 22 Z' fill='%2310b981' opacity='.35'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2310b981'/%3E%3C/svg%3E">
 <style>
@@ -469,6 +469,153 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
   .qbtns .btn{flex:1 1 46%}
   .tab .t-l{font-size:10.5px}
 }
+/* ================= v4 ================= */
+.tab .t-n{
+  display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 4px;margin-left:2px;
+  border-radius:99px;background:#ef4444;color:#fff;font:700 9px/1 var(--mono);letter-spacing:0;
+}
+.tab .t-n[hidden]{display:none}
+
+/* ---------- sub tabs (scan pane) ---------- */
+.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;padding:5px;border:1px solid var(--line);border-radius:13px;background:rgba(10,17,25,.85)}
+.subt{
+  appearance:none;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--dim);
+  border-radius:9px;padding:10px 8px;font:700 12.5px/1.2 var(--sans);transition:.16s;min-width:0;
+}
+.subt:hover{color:#cfe0d9;background:rgba(255,255,255,.03)}
+.subt.on{color:#eafff7;border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.2),rgba(16,185,129,.05))}
+.subpane{min-width:0}
+
+/* ---------- dossier ---------- */
+.doss-hero{padding-bottom:15px}
+.dtype{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.dtype-l{font:9.5px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--dim2);flex:0 0 auto}
+.dtype-hint{font-size:11.5px;color:var(--dim2);line-height:1.45;min-width:0;flex:1 1 200px;overflow-wrap:anywhere}
+.doss-out{display:flex;flex-direction:column;gap:13px;margin-top:14px}
+.doss-out:empty{display:none}
+.doss-card{
+  border:1px solid rgba(16,185,129,.34);border-radius:16px;padding:16px;
+  background:linear-gradient(180deg,rgba(16,185,129,.1),rgba(10,18,26,.94));
+  box-shadow:0 0 40px -26px rgba(16,185,129,1);min-width:0;
+}
+.dc-top{display:flex;flex-direction:column;gap:7px;min-width:0}
+.dc-kindrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc-kind{font:9.5px/1 var(--mono);letter-spacing:.16em;color:var(--em);border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.1);padding:5px 8px;border-radius:999px}
+.dc-time{font:9.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim2);margin-left:auto}
+.dc-target{font:700 19px/1.3 var(--mono);color:#eafff7;overflow-wrap:anywhere;word-break:break-word;letter-spacing:-.01em}
+.dc-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-top:13px}
+.dc-m{background:#080f16;border:1px solid #152430;border-radius:10px;padding:9px 10px;min-width:0}
+.dc-m .k{font:9px/1.25 var(--mono);letter-spacing:.1em;color:var(--dim2);text-transform:uppercase}
+.dc-m .v{font:700 16px/1.25 var(--mono);color:#d8fff0;margin-top:5px;overflow-wrap:anywhere}
+.dc-m.good .v{color:#3ee2a8}
+.dc-m.warn .v{color:var(--warn)}
+.dc-m.bad .v{color:#ff7b7b}
+.dc-m.calm .v{color:#c8d8e4}
+.dc-sec{margin-top:14px;border-top:1px dashed #1b2c38;padding-top:12px;min-width:0}
+.dc-sec>h5{margin:0 0 9px;font:10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8fb0a8;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dc-sec>h5 .n{margin-left:auto;color:#3ee2a8;letter-spacing:0;font-weight:700}
+.dc-list{display:flex;flex-direction:column;gap:6px}
+.dc-item{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid #16242f;border-radius:9px;background:rgba(8,15,22,.8);min-width:0}
+.dc-item .ic{flex:0 0 22px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:700 8.5px/1 var(--mono);color:#9fe9d1;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25)}
+.dc-item .tx{min-width:0;flex:1 1 auto}
+.dc-item .tx b{display:block;font:600 12.5px/1.4 var(--sans);color:#e4f4ee;overflow-wrap:anywhere}
+.dc-item .tx span{display:block;font-size:11px;color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.dc-item .go{flex:0 0 auto;font:10px/1 var(--mono);color:var(--cyan,#22d3ee);padding:4px 2px;white-space:nowrap}
+.dc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.dc-actions .btn{flex:1 1 0;min-width:0;padding:0 10px;font-size:12.5px;height:42px}
+.dc-actions .btn.primary{flex:1 1 130px}
+.dc-note{font-size:11px;color:var(--dim2);margin-top:10px;line-height:1.5}
+.dphase{display:flex;flex-direction:column;gap:7px}
+.phase-row{display:flex;align-items:center;gap:8px;font:11px/1.3 var(--mono);color:var(--dim);min-width:0}
+.phase-row .dot{width:7px;height:7px;border-radius:50%;background:#22323f;flex:0 0 7px}
+.phase-row[data-s="run"] .dot{background:var(--cy);box-shadow:0 0 8px var(--cy);animation:pulse 1.1s ease-in-out infinite}
+.phase-row[data-s="ok"] .dot{background:var(--em);box-shadow:0 0 8px var(--em)}
+.phase-row[data-s="wn"] .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.phase-row .lb{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.phase-row .vl{color:#c9e8dd;flex:0 0 auto}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+/* ---------- shield: rdap signal ---------- */
+.sig{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.sig-light{width:15px;height:15px;border-radius:50%;flex:0 0 15px;margin-top:4px;background:currentColor;box-shadow:0 0 14px currentColor}
+.sig.high{color:#ef4444}
+.sig.medium{color:#f5b83d}
+.sig.low{color:#10b981}
+.sig-body{min-width:0;flex:1 1 auto}
+.sig-t{font:700 13px/1.35 var(--sans);color:#e6f6ef;overflow-wrap:anywhere}
+.sig-t b{color:inherit}
+.sig-s{font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.rdap-age{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:9px}
+.rdap-age b{font:700 27px/1 var(--mono);color:#eafff7;letter-spacing:-.01em}
+.rdap-age span{font:10.5px/1 var(--mono);letter-spacing:.1em;color:var(--dim2)}
+.sig.high .rdap-age b{color:#ff9a9a}
+.sig.medium .rdap-age b{color:#ffd699}
+.sig.low .rdap-age b{color:#8ef7cf}
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.step{border:1px solid #16242f;border-radius:10px;background:rgba(8,15,22,.75);padding:11px;min-width:0}
+.step-h{display:flex;align-items:center;gap:7px;font:9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8fb0a8;flex-wrap:wrap}
+.step-h .num{width:17px;height:17px;flex:0 0 17px;border-radius:50%;display:grid;place-items:center;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.4);color:#7ef0c6;font-size:9px;letter-spacing:0}
+.step-b{margin-top:9px;font-size:12px;color:#c8dbe3;overflow-wrap:anywhere;min-width:0}
+.step-b .big{font:700 17px/1.3 var(--mono);color:#eafff7;overflow-wrap:anywhere}
+.linkgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.linkgrid .btn{height:40px;font-size:12px;padding:0 8px;border-radius:10px}
+
+/* ---------- watchlist ---------- */
+.wl-meta{font:10.5px/1.4 var(--mono);letter-spacing:.06em;color:var(--dim2);margin-top:13px}
+.wl-list{display:flex;flex-direction:column;gap:11px;margin-top:11px}
+.wl-list:empty{display:none}
+.wl{border:1px solid var(--line);border-radius:13px;background:#0a121a;padding:12px;min-width:0}
+.wl.hasnew{border-color:rgba(239,68,68,.42);background:linear-gradient(180deg,rgba(239,68,68,.07),rgba(10,18,26,.9))}
+.wl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.wl-t{font:700 14px/1.3 var(--mono);color:#e6f6ef;overflow-wrap:anywhere;min-width:0}
+.wl-kind{font:8.5px/1 var(--mono);letter-spacing:.1em;color:var(--cy);border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.07);padding:4px 6px;border-radius:999px}
+.wl-new{font:700 10px/1 var(--mono);letter-spacing:.04em;color:#fff;background:#ef4444;padding:5px 7px;border-radius:999px;box-shadow:0 0 14px -4px rgba(239,68,68,.9)}
+.wl-new.zero{background:#1b2a35;color:#7b8fa0;box-shadow:none;font-weight:600}
+.wl-sub{font:10px/1.4 var(--mono);letter-spacing:.04em;color:var(--dim2);margin-top:6px;overflow-wrap:anywhere}
+.wl-body{margin-top:10px;border-top:1px dashed #1b2c38;padding-top:10px}
+.wl-body:empty{display:none}
+.wl-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.wl-actions .btn{height:36px;font-size:12px;border-radius:9px;padding:0 11px}
+.wl-actions .btn.del{color:#f0a1a1;border-color:rgba(239,68,68,.3)}
+.wl-empty{border:1px dashed #22333f;border-radius:12px;padding:16px;text-align:center;font-size:12px;color:var(--dim2);line-height:1.6}
+
+/* ---------- intel: trace ---------- */
+.trace-box{border:1px solid rgba(245,184,61,.3);border-radius:13px;padding:13px;background:linear-gradient(180deg,rgba(245,184,61,.07),rgba(10,18,26,.9));min-width:0}
+.trace-box.clean{border-color:rgba(16,185,129,.4);background:linear-gradient(180deg,rgba(16,185,129,.09),rgba(10,18,26,.9))}
+.trace-verdict{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.trace-verdict b{font:700 13.5px/1.3 var(--sans);color:#ffe0a8}
+.trace-box.clean .trace-verdict b{color:#8ef7cf}
+.trace-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.trace-tag{font:600 11px/1 var(--mono);letter-spacing:.03em;padding:6px 9px;border-radius:999px;border:1px solid rgba(245,184,61,.45);background:rgba(245,184,61,.12);color:#ffe0a8}
+.trace-src{font:10px/1.5 var(--mono);color:var(--dim2);margin-top:9px;overflow-wrap:anywhere}
+.sha-row{margin-top:11px;border:1px solid #16242f;border-radius:10px;background:#080f16;padding:10px 11px;min-width:0}
+.sha-row .k{font:9px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim2)}
+.sha-row .v{font:600 11.5px/1.5 var(--mono);color:#bfe9dc;margin-top:5px;overflow-wrap:anywhere;word-break:break-all}
+.rev{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.rev .btn{height:40px;font-size:12px;padding:0 8px;border-radius:10px;background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.34);color:#b8f1ff}
+.rev .btn:hover{background:rgba(34,211,238,.17);border-color:rgba(34,211,238,.6);color:#e6fdff}
+
+@media (max-width:600px){
+  .dc-target{font-size:17px}
+  .dc-metrics{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+  .dc-m .v{font-size:14.5px}
+  .dc-actions .btn{flex:1 1 46%}
+  .dc-actions .btn.primary{flex:1 1 100%}
+  .wl-actions .btn{flex:1 1 46%}
+  .linkgrid{grid-template-columns:1fr}
+  .rev{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .dtype-hint{font-size:11px}
+  .tabs .t-e{font-size:7.5px;letter-spacing:.06em}
+  .tab .t-l{font-size:10px;gap:2px}
+  .subt{font-size:12px;padding:9px 5px}
+  .watch-form .net-btns{flex:1 1 100%}
+}
+@media (max-width:380px){
+  .tab .t-l{font-size:9.5px}
+  .tab .t-e{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -489,145 +636,205 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
     </div>
   </div>
 
-  <nav class="tabs" role="tablist" aria-label="RADAR 모드">
-    <button class="tab" role="tab" id="tab-scan" data-tab="scan" aria-selected="true" aria-controls="p-scan">
-      <span class="t-l"><span aria-hidden="true">🔍</span>아이디</span><span class="t-e">SCAN</span>
+    <nav class="tabs" role="tablist" aria-label="RADAR 모드">
+    <button class="tab" role="tab" id="tab-dossier" data-tab="dossier" aria-selected="true" aria-controls="p-dossier">
+      <span class="t-l"><span aria-hidden="true">🎯</span>종합</span><span class="t-e">DOSSIER</span>
     </button>
-    <button class="tab" role="tab" id="tab-search" data-tab="search" aria-selected="false" aria-controls="p-search" tabindex="-1">
-      <span class="t-l"><span aria-hidden="true">🔎</span>검색</span><span class="t-e">SEARCH</span>
+    <button class="tab" role="tab" id="tab-scan" data-tab="scan" aria-selected="false" aria-controls="p-scan" tabindex="-1">
+      <span class="t-l"><span aria-hidden="true">🔍</span>스캔·검색</span><span class="t-e">SCAN</span>
     </button>
-    <button class="tab" role="tab" id="tab-tools" data-tab="tools" aria-selected="false" aria-controls="p-tools" tabindex="-1">
-      <span class="t-l"><span aria-hidden="true">📞</span>전화·링크</span><span class="t-e">TOOLS</span>
+    <button class="tab" role="tab" id="tab-shield" data-tab="shield" aria-selected="false" aria-controls="p-shield" tabindex="-1">
+      <span class="t-l"><span aria-hidden="true">🚨</span>사기·번호</span><span class="t-e">SHIELD</span>
     </button>
-    <button class="tab" role="tab" id="tab-net" data-tab="net" aria-selected="false" aria-controls="p-net" tabindex="-1">
-      <span class="t-l"><span aria-hidden="true">🌐</span>IP·도메인</span><span class="t-e">NET</span>
+    <button class="tab" role="tab" id="tab-watch" data-tab="watch" aria-selected="false" aria-controls="p-watch" tabindex="-1">
+      <span class="t-l"><span aria-hidden="true">📡</span>감시<span class="t-n" id="tabWatchN" hidden>0</span></span><span class="t-e">WATCH</span>
     </button>
-    <button class="tab" role="tab" id="tab-exif" data-tab="exif" aria-selected="false" aria-controls="p-exif" tabindex="-1">
-      <span class="t-l"><span aria-hidden="true">📸</span>EXIF</span><span class="t-e">EXIF</span>
+    <button class="tab" role="tab" id="tab-intel" data-tab="intel" aria-selected="false" aria-controls="p-intel" tabindex="-1">
+      <span class="t-l"><span aria-hidden="true">📸</span>사진·NET</span><span class="t-e">INTEL</span>
     </button>
   </nav>
 </header>
 
 <main>
-  <!-- ================= SCAN ================= -->
-  <section class="pane" id="p-scan" role="tabpanel" aria-labelledby="tab-scan">
-    <div class="panel">
+  <!-- ================= DOSSIER ================= -->
+  <section class="pane" id="p-dossier" role="tabpanel" aria-labelledby="tab-dossier">
+    <div class="panel doss-hero">
       <div class="panel-h">
-        <h2>아이디 · 닉네임 스캔</h2>
-        <span class="kbd">@ 자동 정리 · ENTER</span>
+        <h2>원클릭 종합 프로파일러</h2>
+        <span class="kbd">1 INPUT → 1 REPORT</span>
       </div>
-      <form class="scan-form" id="scanForm" autocomplete="off" novalidate>
+      <form class="qhero" id="dossForm" autocomplete="off" novalidate>
         <div class="inp-wrap">
-          <span class="at" aria-hidden="true">@</span>
-          <input id="scanInput" type="text" placeholder="아이디 또는 닉네임 (예: octocat)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="아이디 또는 닉네임">
-          <button class="clr" id="scanClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+          <span class="at" aria-hidden="true">◎</span>
+          <input id="dossInput" type="text" placeholder="이름 · 아이디 · 전화번호 · 이메일 · URL/도메인" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="종합 추적 대상">
+          <button class="clr" id="dossClear" type="button" aria-label="입력 지우기" hidden>✕</button>
         </div>
-        <button class="btn primary" id="scanBtn" type="submit">스캔 시작 <span class="ar" aria-hidden="true">→</span></button>
+        <button class="btn cta" id="dossBtn" type="submit">종합 추적 시작 <span class="ar" aria-hidden="true">→</span></button>
       </form>
-      <div class="chips" id="recentWrap" hidden>
-        <span class="chips-l">최근</span>
-        <div class="chips-list" id="recentChips"></div>
-        <button class="chips-c" id="recentClear" type="button">전체 삭제</button>
+
+      <div class="dtype">
+        <span class="dtype-l">입력 자동 판별</span>
+        <span class="pill" id="dossTypePill" data-testid="doss-type">대기</span>
+        <span class="dtype-hint" id="dossTypeHint">아무거나 1개만 넣으면 종류를 스스로 판별해 알맞은 조회를 전부 돌립니다.</span>
       </div>
-      <p class="hint"><span aria-hidden="true">▸</span><span>공개 API <b>22곳</b>(직접 호출 14 + 중계 서버 8)을 동시에 조회합니다. 로그인·비공개 정보 접근은 하지 않으며, 막히는 곳은 “제한됨”으로 정직하게 표시하고 직접 확인 링크를 드립니다.</span></p>
-    </div>
 
-    <div class="prog" id="scanProg" hidden>
-      <div class="prog-top">
-        <span class="q" id="progQ">@</span>
-        <span class="prog-meta" id="progMeta">0 / 0</span>
-        <span class="prog-pct" id="progPct">0%</span>
+      <div class="chips">
+        <span class="chips-l">빠른 예시</span>
+        <div class="chips-list">
+          <button class="chip" type="button" data-quick="MrBeast">MrBeast</button>
+          <button class="chip" type="button" data-quick="coupang.com">coupang.com</button>
+          <button class="chip" type="button" data-quick="0507-1234-5678">0507-1234-5678</button>
+          <button class="chip" type="button" data-quick="test@gmail.com">test@gmail.com</button>
+        </div>
       </div>
-      <div class="bar"><i id="progFill"></i></div>
-      <div class="term" id="termLog" aria-live="polite"><span class="caret" id="termCaret">▌</span></div>
+      <p class="hint"><span aria-hidden="true">▸</span><span>아이디·키워드 → <b>22곳 계정 + 뉴스·웹</b> · 전화번호 → <b>번호 체계 + 사기/스팸 이력</b> · 이메일 → <b>일회용 판별 + MX + 노출</b> · 도메인/URL → <b>단축 추적 + RDAP 도메인 나이 + 사이트 점검 + 피해 검색</b>을 한 번에 돌려 보고서 1장으로 합칩니다.</span></p>
     </div>
 
-    <div class="filters" id="scanFilters" hidden>
-      <button class="flt on" type="button" data-f="all">전체 <b id="fAll">0</b></button>
-      <button class="flt" type="button" data-f="found">존재함만 <b id="fFound">0</b></button>
-      <button class="flt" type="button" data-f="none">미등록 <b id="fNone">0</b></button>
-      <button class="flt" type="button" data-f="manual">직접확인 <b id="fManual">0</b></button>
+    <div class="doss-out" id="dossOut" aria-live="polite"></div>
+  </section>
+
+  <!-- ================= SCAN & SEARCH ================= -->
+  <section class="pane" id="p-scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+    <div class="subtabs" role="tablist" aria-label="스캔·검색 모드">
+      <button class="subt on" type="button" role="tab" id="subIds" data-sub="ids" aria-selected="true">아이디 22곳 스캔</button>
+      <button class="subt" type="button" role="tab" id="subWeb" data-sub="web" aria-selected="false" tabindex="-1">뉴스·웹 정밀검색</button>
     </div>
 
-    <div class="scan-status" id="scanStatus" aria-live="polite"></div>
-
-    <div class="two">
+    <div class="subpane" id="sub-ids">
       <div class="panel">
         <div class="panel-h">
-          <h3>실시간 자동 조회</h3>
-          <span class="badge b-live sp">LIVE API</span>
+          <h2>아이디 · 닉네임 스캔</h2>
+          <span class="kbd">@ 자동 정리 · ENTER</span>
         </div>
-        <p class="sub">github · gitlab · bluesky · mastodon · dev.to · codeberg · hacker news · npm · huggingface · keybase · codeforces · lichess · chess.com · vimeo + 중계(youtube · naver · tistory · velog · brunch · reddit · tiktok · instagram)</p>
-        <div class="src-list" id="liveList"></div>
+        <form class="scan-form" id="scanForm" autocomplete="off" novalidate>
+          <div class="inp-wrap">
+            <span class="at" aria-hidden="true">@</span>
+            <input id="scanInput" type="text" placeholder="아이디 또는 닉네임 (예: octocat)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="아이디 또는 닉네임">
+            <button class="clr" id="scanClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+          </div>
+          <button class="btn primary" id="scanBtn" type="submit">스캔 시작 <span class="ar" aria-hidden="true">→</span></button>
+        </form>
+        <div class="chips" id="recentWrap" hidden>
+          <span class="chips-l">최근</span>
+          <div class="chips-list" id="recentChips"></div>
+          <button class="chips-c" id="recentClear" type="button">전체 삭제</button>
+        </div>
+        <p class="hint"><span aria-hidden="true">▸</span><span>공개 API <b>22곳</b>(직접 호출 14 + 중계 서버 8)을 동시에 조회합니다. 로그인·비공개 정보 접근은 하지 않으며, 막히는 곳은 “제한됨”으로 정직하게 표시하고 직접 확인 링크를 드립니다.</span></p>
       </div>
+
+      <div class="prog" id="scanProg" hidden>
+        <div class="prog-top">
+          <span class="q" id="progQ">@</span>
+          <span class="prog-meta" id="progMeta">0 / 0</span>
+          <span class="prog-pct" id="progPct">0%</span>
+        </div>
+        <div class="bar"><i id="progFill"></i></div>
+        <div class="term" id="termLog" aria-live="polite"><span class="caret" id="termCaret">▌</span></div>
+      </div>
+
+      <div class="filters" id="scanFilters" hidden>
+        <button class="flt on" type="button" data-f="all">전체 <b id="fAll">0</b></button>
+        <button class="flt" type="button" data-f="found">존재함만 <b id="fFound">0</b></button>
+        <button class="flt" type="button" data-f="none">미등록 <b id="fNone">0</b></button>
+        <button class="flt" type="button" data-f="manual">직접확인 <b id="fManual">0</b></button>
+      </div>
+
+      <div class="scan-status" id="scanStatus" aria-live="polite"></div>
+
+      <div class="two">
+        <div class="panel">
+          <div class="panel-h">
+            <h3>실시간 자동 조회</h3>
+            <span class="badge b-live sp">LIVE API</span>
+          </div>
+          <p class="sub">github · gitlab · bluesky · mastodon · dev.to · codeberg · hacker news · npm · huggingface · keybase · codeforces · lichess · chess.com · vimeo + 중계(youtube · naver · tistory · velog · brunch · reddit · tiktok · instagram)</p>
+          <div class="src-list" id="liveList"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h">
+            <h3>원클릭 직접 확인</h3>
+            <span class="badge b-manual sp">MANUAL</span>
+          </div>
+          <p class="sub">CORS·로그인 정책상 자동 판별 불가 → 새 탭에서 직접 확인</p>
+          <div class="src-list" id="manualList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subpane" id="sub-web" hidden>
       <div class="panel">
         <div class="panel-h">
-          <h3>원클릭 직접 확인</h3>
-          <span class="badge b-manual sp">MANUAL</span>
+          <h2>이름 · 키워드 통합 검색</h2>
+          <span class="kbd">NEWS · WEB · SNS</span>
         </div>
-        <p class="sub">CORS·로그인 정책상 자동 판별 불가 → 새 탭에서 직접 확인</p>
-        <div class="src-list" id="manualList"></div>
+        <form class="qhero" id="qForm" autocomplete="off" novalidate>
+          <div class="inp-wrap">
+            <span class="at" aria-hidden="true">🔎</span>
+            <input id="qInput" type="search" placeholder="이름 · 닉네임 · 키워드 (예: 이순신)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="검색어">
+            <button class="clr" id="qClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+          </div>
+          <button class="btn primary" id="qBtn" type="submit">지금 바로 검색 <span class="ar" aria-hidden="true">→</span></button>
+        </form>
+        <p class="hint"><span aria-hidden="true">▸</span><span>중계 서버가 <b>실시간 뉴스·웹</b> 결과를 앱 화면 안에 바로 띄웁니다. 응답이 없으면 안내와 함께 바로열기 링크를 보여 줍니다.</span></p>
+        <div class="plats" id="plats">
+          <a class="plat dis" data-plat="google" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">G</span><span>구글</span></a>
+          <a class="plat dis" data-plat="naver" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">N</span><span>네이버</span></a>
+          <a class="plat dis" data-plat="instagram" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">IG</span><span>인스타그램</span></a>
+          <a class="plat dis" data-plat="facebook" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">FB</span><span>페이스북</span></a>
+          <a class="plat dis" data-plat="x" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">X</span><span>X (트위터)</span></a>
+          <a class="plat dis" data-plat="blog" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">NB</span><span>블로그·카페</span></a>
+          <a class="plat dis" data-plat="youtube" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">YT</span><span>유튜브</span></a>
+        </div>
       </div>
+
+      <div class="panel inapp" id="inApp" hidden>
+        <div class="panel-h">
+          <h3>인앱 실시간 검색 결과</h3>
+          <span class="badge b-live sp" id="inAppBadge">LIVE</span>
+        </div>
+        <p class="sub" id="inAppSub">뉴스 · 웹 · 위키백과 · GitHub · Bluesky</p>
+        <div id="inAppList"></div>
+      </div>
+
+      <details class="panel dorkwrap" id="dorkWrap">
+        <summary>고급 검색어 빌더 — 지역 · 학교 · 제외어</summary>
+        <div class="fields">
+          <label class="fld"><span>이름 / 닉네임</span><input id="sName" type="text" placeholder="예: 이순신" autocomplete="off" spellcheck="false"></label>
+          <label class="fld"><span>지역 / 동네</span><input id="sRegion" type="text" placeholder="예: 동탄" autocomplete="off" spellcheck="false"></label>
+          <label class="fld"><span>학교 / 직장</span><input id="sOrg" type="text" placeholder="예: ○○대학교" autocomplete="off" spellcheck="false"></label>
+          <label class="fld"><span>추가 키워드</span><input id="sExtra" type="text" placeholder="예: 사진작가" autocomplete="off" spellcheck="false"></label>
+          <label class="fld wide excl"><span>제외 단어</span><input id="sExcl" type="text" placeholder="쉼표로 구분 · 예: 동명이인, 페이스북" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="dork">
+          <div class="dork-h">
+            <span class="tag">QUERY PREVIEW</span>
+            <button class="btn ghost sm" id="copyQ" type="button">쿼리 복사</button>
+          </div>
+          <code id="dorkOut" class="empty">이름이나 키워드를 입력하면 Google 고급 검색어가 생성됩니다.</code>
+        </div>
+      </details>
     </div>
   </section>
 
-  <!-- ================= SEARCH ================= -->
-  <section class="pane" id="p-search" role="tabpanel" aria-labelledby="tab-search" hidden>
+  <!-- ================= SHIELD ================= -->
+  <section class="pane" id="p-shield" role="tabpanel" aria-labelledby="tab-shield" hidden>
     <div class="panel">
       <div class="panel-h">
-        <h2>이름 · 키워드 통합 검색</h2>
-        <span class="kbd">NEWS · WEB · SNS</span>
+        <h2>수상한 사이트 · 쇼핑몰 · 링크 판별기</h2>
+        <span class="kbd">URL · DOMAIN · SHOP NAME</span>
       </div>
-      <form class="qhero" id="qForm" autocomplete="off" novalidate>
+      <form class="scan-form" id="shieldForm" autocomplete="off" novalidate>
         <div class="inp-wrap">
-          <span class="at" aria-hidden="true">🔎</span>
-          <input id="qInput" type="search" placeholder="이름 · 닉네임 · 키워드 (예: 이순신)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="검색어">
-          <button class="clr" id="qClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+          <span class="at" aria-hidden="true">🚨</span>
+          <input id="shieldInput" type="text" placeholder="URL · 도메인 · 쇼핑몰 이름 (예: coupang.com)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="판별할 사이트 또는 쇼핑몰">
+          <button class="clr" id="shieldClear" type="button" aria-label="입력 지우기" hidden>✕</button>
         </div>
-        <button class="btn primary" id="qBtn" type="submit">지금 바로 검색 <span class="ar" aria-hidden="true">→</span></button>
+        <button class="btn primary" id="shieldBtn" type="submit">종합 판별 <span class="ar" aria-hidden="true">→</span></button>
       </form>
-      <p class="hint"><span aria-hidden="true">▸</span><span>중계 서버가 <b>실시간 뉴스·웹</b> 결과를 앱 화면 안에 바로 띄웁니다. 응답이 없으면 안내와 함께 바로열기 링크를 보여 줍니다.</span></p>
-      <div class="plats" id="plats">
-        <a class="plat dis" data-plat="google" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">G</span><span>구글</span></a>
-        <a class="plat dis" data-plat="naver" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">N</span><span>네이버</span></a>
-        <a class="plat dis" data-plat="instagram" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">IG</span><span>인스타그램</span></a>
-        <a class="plat dis" data-plat="facebook" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">FB</span><span>페이스북</span></a>
-        <a class="plat dis" data-plat="x" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">X</span><span>X (트위터)</span></a>
-        <a class="plat dis" data-plat="blog" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">NB</span><span>블로그·카페</span></a>
-        <a class="plat dis" data-plat="youtube" href="#" target="_blank" rel="noopener noreferrer"><span class="pi">YT</span><span>유튜브</span></a>
-      </div>
+      <p class="hint"><span aria-hidden="true">▸</span><span>① 단축 URL 리다이렉트 추적 → ② RDAP 실제 도메인 생성일·경과일·위험도 → ③ “대상 + 사기 피해 먹튀” 실시간 검색 → ④ 경찰청·더치트·서울시 피해쇼핑몰 바로열기. 쇼핑몰 <b>이름</b>만 넣어도 ③④는 바로 확인됩니다.</span></p>
+      <div class="tool-out" id="shieldOut" aria-live="polite"></div>
     </div>
 
-    <div class="panel inapp" id="inApp" hidden>
-      <div class="panel-h">
-        <h3>인앱 실시간 검색 결과</h3>
-        <span class="badge b-live sp" id="inAppBadge">LIVE</span>
-      </div>
-      <p class="sub" id="inAppSub">뉴스 · 웹 · 위키백과 · GitHub · Bluesky</p>
-      <div id="inAppList"></div>
-    </div>
-
-    <details class="panel dorkwrap" id="dorkWrap">
-      <summary>고급 검색어 빌더 — 지역 · 학교 · 제외어</summary>
-      <div class="fields">
-        <label class="fld"><span>이름 / 닉네임</span><input id="sName" type="text" placeholder="예: 이순신" autocomplete="off" spellcheck="false"></label>
-        <label class="fld"><span>지역 / 동네</span><input id="sRegion" type="text" placeholder="예: 동탄" autocomplete="off" spellcheck="false"></label>
-        <label class="fld"><span>학교 / 직장</span><input id="sOrg" type="text" placeholder="예: ○○대학교" autocomplete="off" spellcheck="false"></label>
-        <label class="fld"><span>추가 키워드</span><input id="sExtra" type="text" placeholder="예: 사진작가" autocomplete="off" spellcheck="false"></label>
-        <label class="fld wide excl"><span>제외 단어</span><input id="sExcl" type="text" placeholder="쉼표로 구분 · 예: 동명이인, 페이스북" autocomplete="off" spellcheck="false"></label>
-      </div>
-      <div class="dork">
-        <div class="dork-h">
-          <span class="tag">QUERY PREVIEW</span>
-          <button class="btn ghost sm" id="copyQ" type="button">쿼리 복사</button>
-        </div>
-        <code id="dorkOut" class="empty">이름이나 키워드를 입력하면 Google 고급 검색어가 생성됩니다.</code>
-      </div>
-    </details>
-  </section>
-
-  <!-- ================= TOOLS ================= -->
-  <section class="pane" id="p-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
     <div class="panel">
       <div class="panel-h">
         <h2>📞 전화번호 판별 · 조회</h2>
@@ -680,14 +887,62 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
     </div>
   </section>
 
-  <!-- ================= NET ================= -->
-  <section class="pane" id="p-net" role="tabpanel" aria-labelledby="tab-net" hidden>
+  <!-- ================= WATCHLIST ================= -->
+  <section class="pane" id="p-watch" role="tabpanel" aria-labelledby="tab-watch" hidden>
     <div class="panel">
       <div class="panel-h">
-        <h2>IP · 도메인 조회</h2>
-        <span class="kbd">DNS over HTTPS</span>
+        <h2>관심 대상 감시</h2>
+        <span class="kbd">localStorage · radar.watchlist.v1</span>
       </div>
-      <p class="sub">IP 주소 또는 도메인을 입력하세요. 도메인은 실제 A/AAAA/MX/TXT 레코드를 조회한 뒤 서버 위치·통신사까지 추적합니다.</p>
+      <form class="scan-form" id="watchForm" autocomplete="off" novalidate>
+        <div class="inp-wrap">
+          <span class="at" aria-hidden="true">📡</span>
+          <input id="watchInput" type="text" placeholder="인물 · 업체 · 키워드 · 도메인 (예: 쿠팡)" spellcheck="false" autocapitalize="none" enterkeyhint="done" aria-label="감시할 대상">
+          <button class="clr" id="watchClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+        </div>
+        <div class="net-btns">
+          <button class="btn primary" id="watchAdd" type="submit">감시 등록 <span class="ar" aria-hidden="true">+</span></button>
+          <button class="btn ghost" id="watchScanAll" type="button">전체 새로고침</button>
+        </div>
+      </form>
+      <div class="chips">
+        <span class="chips-l">빠른 추가</span>
+        <div class="chips-list">
+          <button class="chip" type="button" data-wquick="쿠팡">쿠팡</button>
+          <button class="chip" type="button" data-wquick="MrBeast">MrBeast</button>
+          <button class="chip" type="button" data-wquick="coupang.com">coupang.com</button>
+        </div>
+      </div>
+      <p class="hint"><span aria-hidden="true">▸</span><span>앱을 열거나 <b>전체 새로고침</b>을 누르면 등록한 대상의 최신 뉴스·웹 언급(도메인은 RDAP까지)을 자동 확인합니다. 이전에 본 적 없는 새 기사·언급이 뜨면 <b>NEW N건</b> 배지로 표시하고, 누르면 새 결과만 펼쳐 보여 줍니다.</span></p>
+      <div class="wl-meta" id="watchMeta">등록된 대상 없음 · 위에서 추가하세요</div>
+      <div class="wl-list" id="watchList"></div>
+    </div>
+  </section>
+
+  <!-- ================= INTEL ================= -->
+  <section class="pane" id="p-intel" role="tabpanel" aria-labelledby="tab-intel" hidden>
+    <div class="panel">
+      <div class="panel-h">
+        <h2>사진 도용 · 조작 감별기 + EXIF</h2>
+        <span class="exif-badge sp"><b>100%</b> 브라우저 내부 · 서버 전송 없음</span>
+      </div>
+
+      <label class="drop" id="drop" for="exifFile">
+        <span class="di" aria-hidden="true">📸</span>
+        <span class="dt">사진을 <b>드래그 앤 드롭</b>하거나 클릭해 선택</span>
+        <span class="ds">JPEG / PNG · 파일은 기기를 떠나지 않습니다<br>편집·AI 흔적 · SHA-256 지문 · 촬영 정보 · GPS를 한 번에</span>
+        <input id="exifFile" type="file" accept="image/*">
+      </label>
+
+      <div class="exif-out" id="exifOut" hidden></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>IP · 도메인 정밀 조회</h2>
+        <span class="kbd">IPWHO · DoH · RDAP</span>
+      </div>
+      <p class="sub">IP 주소 또는 도메인을 입력하세요. 도메인은 실제 A/AAAA/MX/TXT 레코드를 조회한 뒤 서버 위치·통신사·등록 정보까지 추적합니다.</p>
       <form class="scan-form" id="netForm" autocomplete="off" novalidate>
         <div class="inp-wrap">
           <span class="at" aria-hidden="true">⌖</span>
@@ -699,29 +954,10 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
           <button class="btn ghost" id="myIpBtn" type="button">내 현재 IP 조회</button>
         </div>
       </form>
-      <p class="hint"><span aria-hidden="true">▸</span><span>ipwho.is · ipapi.co(폴백) · dns.google — 모두 공개 네트워크 정보 조회 서비스입니다. 합법적인 공개 정보 확인 용도로만 사용하세요.</span></p>
+      <p class="hint"><span aria-hidden="true">▸</span><span>ipwho.is · ipapi.co(폴백) · dns.google · RDAP — 모두 공개 네트워크 정보 조회 서비스입니다. 합법적인 공개 정보 확인 용도로만 사용하세요.</span></p>
     </div>
 
     <div class="net-out" id="netOut" aria-live="polite"></div>
-  </section>
-
-  <!-- ================= EXIF ================= -->
-  <section class="pane" id="p-exif" role="tabpanel" aria-labelledby="tab-exif" hidden>
-    <div class="panel">
-      <div class="panel-h">
-        <h2>사진 메타데이터 분석</h2>
-        <span class="exif-badge sp"><b>100%</b> 브라우저 내부 분석 · 서버 전송 없음</span>
-      </div>
-
-      <label class="drop" id="drop" for="exifFile">
-        <span class="di" aria-hidden="true">📸</span>
-        <span class="dt">사진을 <b>드래그 앤 드롭</b>하거나 클릭해 선택</span>
-        <span class="ds">JPEG / PNG · 파일은 기기를 떠나지 않습니다<br>원본 파일일수록 EXIF·GPS가 남아 있습니다</span>
-        <input id="exifFile" type="file" accept="image/*">
-      </label>
-
-      <div class="exif-out" id="exifOut" hidden></div>
-    </div>
   </section>
 </main>
 
@@ -811,7 +1047,7 @@ setInterval(pingWorker, 60000);
 /* ---------------- tabs ---------------- */
 var tabs = $$('.tab');
 function setTab(name){
-  if(!name) name = 'scan';
+  if(!name) name = 'dossier';
   var found = false;
   tabs.forEach(function(t){
     var on = t.dataset.tab === name;
@@ -819,7 +1055,7 @@ function setTab(name){
     t.setAttribute('aria-selected', on ? 'true' : 'false');
     t.tabIndex = on ? 0 : -1;
   });
-  if(!found) name = 'scan';
+  if(!found) name = 'dossier';
   $$('.pane').forEach(function(p){ p.hidden = p.id !== 'p-' + name; });
   try{ if(('#'+name) !== location.hash) history.replaceState(null, '', '#'+name); }catch(e){}
 }
@@ -833,7 +1069,7 @@ tabs.forEach(function(t){
     n.focus(); setTab(n.dataset.tab);
   });
 });
-setTab((location.hash || '').replace('#',''));
+setTab((location.hash || '').replace('#','') || 'dossier');
 
 /* ---------------- scan: fetch helpers ---------------- */
 var TIMEOUT = 9000;
@@ -2168,8 +2404,10 @@ function runNet(raw){
         }
         html += renderDNS(v, recs, status === 3 ? '존재하지 않는 도메인' : '레코드 응답 없음');
         html += '<div id="siteCard"></div>';
+        html += '<div id="netRdap"></div>';
         netOut.innerHTML = html;
         workerSite(v);
+        netRdapCard(v);
       }
 
       if(firstIP) geoLookup(firstIP).then(done, function(){ done(null); });
@@ -2291,6 +2529,12 @@ function parseExif(buffer){
           var n = u32(at + i * 8), d = u32(at + i * 8 + 4);
           arr.push([n > 2147483647 ? n - 4294967296 : n, d > 2147483647 ? d - 4294967296 : d]);
         }
+        return count === 1 ? arr[0] : arr;
+      case 11:
+        for(i = 0; i < count; i++) arr.push(view.getFloat32(at + i * 4, le));
+        return count === 1 ? arr[0] : arr;
+      case 12:
+        for(i = 0; i < count; i++) arr.push(view.getFloat64(at + i * 8, le));
         return count === 1 ? arr[0] : arr;
       default:
         return null;
@@ -2529,7 +2773,7 @@ function handleFile(file){
     imageSize(file).then(function(size){
       lastObjectURL = size.url || '';
       try{
-        renderExif(file, buffer, size, format);
+        renderExifV4(file, buffer, size, format);
       }catch(err){
         out.innerHTML = '<div class="nodata"><span aria-hidden="true">⚠</span><span><b>분석 실패</b><br>이 파일의 메타데이터를 읽을 수 없습니다. 손상되었거나 지원하지 않는 형식일 수 있습니다.</span></div>';
       }
@@ -2569,11 +2813,1168 @@ window.addEventListener('online', syncOnline);
 window.addEventListener('offline', syncOnline);
 syncOnline();
 
+/* ================= v4 modules ================= */
+/* ================= v4: shared helpers ================= */
+function clockStamp(){
+  var d = new Date();
+  var p = function(n){ return ('0' + n).slice(-2); };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function wSearch(q){
+  return wFetch('search', { q:q }, 22000).then(function(d){
+    return { news: (d && d.news) || [], web: (d && d.web) || [], ok:true };
+  }, function(){ return { news: [], web: [], ok:false }; });
+}
+function rdapOf(domain){
+  return wFetch('rdap', { domain: domain }, 20000).then(function(d){
+    if(!d || d.error || !d.domain) return null;
+    return d;
+  }, function(){ return null; });
+}
+function hostOfDomain(u){
+  var s = String(u || '').trim();
+  if(!s) return '';
+  if(!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try{ return new URL(s).hostname.replace(/^www\./i, '').toLowerCase(); }catch(e){ return ''; }
+}
+function riskMeta(r){
+  if(r === 'high') return { cls:'high', label:'고위험 · 신규 개설', pill:'bad' };
+  if(r === 'medium') return { cls:'medium', label:'주의 · 최근 개설', pill:'hot' };
+  return { cls:'low', label:'오래된 도메인', pill:'ok' };
+}
+function renderRdap(d, testid, num){
+  var numTxt = String(num == null ? '2' : num);
+  if(!d){
+    return '<div class="step" data-testid="' + esc(testid || 'rdap-card') + '">' +
+      '<div class="step-h"><span class="num">' + esc(numTxt) + '</span><span>RDAP 도메인 등록 정보</span></div>' +
+      '<div class="step-b"><span style="color:#d7b06a">RDAP 정보를 가져오지 못했습니다. (지원하지 않는 TLD이거나 일시 오류) 도메인 나이는 등록기관 페이지에서 확인해 주세요.</span></div>' +
+    '</div>';
+  }
+  var m = riskMeta(d.risk);
+  var created = String(d.created || '').slice(0, 10) || '—';
+  var expires = String(d.expires || '').slice(0, 10) || '—';
+  var age = (typeof d.ageDays === 'number') ? d.ageDays : 0;
+  return '<div class="step" data-testid="' + esc(testid || 'rdap-card') + '">' +
+    '<div class="step-h"><span class="num">' + esc(numTxt) + '</span><span>RDAP 도메인 등록 정보</span><span class="wl-kind" style="margin-left:auto">' + esc(String(d.tld || '').toUpperCase() || 'TLD') + '</span></div>' +
+    '<div class="sig ' + m.cls + '" data-risk="' + esc(d.risk || 'low') + '">' +
+      '<span class="sig-light" aria-hidden="true"></span>' +
+      '<div class="sig-body">' +
+        '<div class="sig-t">' + esc(m.label) + '</div>' +
+        '<div class="rdap-age"><b data-testid="rdap-age">' + esc(String(age)) + '일</b><span>DOMAIN AGE</span></div>' +
+        '<div class="sig-s">생성 ' + esc(created) + ' · 만료 ' + esc(expires) + '<br>등록기관 ' + esc(d.registrar || '—') + '</div>' +
+      '</div>' +
+    '</div>' +
+    (d.nameservers && d.nameservers.length ? '<div class="trace-src">NS: ' + esc(d.nameservers.slice(0, 3).join(' · ')) + '</div>' : '') +
+  '</div>';
+}
+function copyText(text, okMsg){
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? (okMsg || '복사했습니다') : '복사 실패 · 직접 선택해 주세요');
+    return ok;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){ toast(okMsg || '복사했습니다'); return true; }, function(){ return fallback(); });
+  }
+  return Promise.resolve(fallback());
+}
+
+/* ================= v4: input type detection ================= */
+function detectType(raw){
+  var v = String(raw == null ? '' : raw).trim();
+  if(!v) return { type:'none', value:'', label:'대기', hint:'아무거나 1개만 넣으면 종류를 스스로 판별해 알맞은 조회를 전부 돌립니다.' };
+  if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){
+    return { type:'email', value:v.toLowerCase(), label:'이메일', hint:'이메일 — 일회용 판별 · MX 확인 · 공개 노출 검색' };
+  }
+  var only = v.replace(/[\s().\-]/g, '');
+  if(/^\+?\d{7,15}$/.test(only) && /^(\+?82|0)/.test(only.replace(/^\+82/, '0')) && /^\+?\d+$/.test(only.replace(/^\+82/, '0'))){
+    return { type:'phone', value:v, label:'전화번호', hint:'전화번호 — 번호 체계 · 사기/스팸 이력 · 웹 노출' };
+  }
+  if(/^https?:\/\/\S+$/i.test(v)){
+    return { type:'url', value:v, label:'URL', hint:'URL — 단축 리다이렉트 추적 · 도메인 나이 · 사이트 점검' };
+  }
+  if(/^www\.\S+$/i.test(v)){
+    return { type:'url', value:'https://' + v, label:'URL', hint:'URL — 단축 리다이렉트 추적 · 도메인 나이 · 사이트 점검' };
+  }
+  if(/^[a-z0-9][a-z0-9.\-]*\.[a-z]{2,}(\/\S*)?$/i.test(v) && !/\s/.test(v)){
+    return { type:'domain', value:v.replace(/\/.*$/, ''), label:'도메인', hint:'도메인 — 단축 추적 · RDAP 도메인 나이 · 위험도 · 피해 검색' };
+  }
+  if(/^@?[A-Za-z0-9._\-]{2,64}$/.test(v)){
+    return { type:'id', value:v.replace(/^@+/, ''), label:'아이디', hint:'아이디 — 22곳 계정 스캔 · 뉴스·웹 흔적 · 연관 링크' };
+  }
+  return { type:'keyword', value:v, label:'키워드', hint:'키워드 — 실시간 뉴스·웹 흔적 · 계정 후보 검색' };
+}
+
+/* ================= v4: dossier ================= */
+var dossBusy = false;
+var dossLast = null;
+
+function dossTypeUI(t){
+  var pill = $('#dossTypePill');
+  var hint = $('#dossTypeHint');
+  if(!pill || !hint) return;
+  pill.textContent = t.label;
+  pill.className = 'pill' + (t.type === 'none' ? '' : ' ok');
+  hint.textContent = t.hint;
+}
+
+function dossProgress(kind, target, phases){
+  var box = $('#dossOut');
+  box.innerHTML =
+    '<div class="doss-card" data-testid="dossier-card">' +
+      '<div class="dc-top">' +
+        '<div class="dc-kindrow"><span class="dc-kind">' + esc(kind) + ' · TRACKING</span><span class="dc-time">' + esc(clockStamp()) + '</span></div>' +
+        '<div class="dc-target">' + esc(target) + '</div>' +
+      '</div>' +
+      '<div class="dphase" id="dossPhases">' +
+        phases.map(function(p){
+          return '<div class="phase-row" data-p="' + esc(p.k) + '" data-s="idle"><span class="dot" aria-hidden="true"></span><span class="lb">' + esc(p.label) + '</span><span class="vl">대기</span></div>';
+        }).join('') +
+      '</div>' +
+      '<div class="dc-note">공개 API만 조회합니다 · 완료되면 보고서 1장으로 합쳐 보여 줍니다</div>' +
+    '</div>';
+}
+function dossPhase(k, state, value){
+  var row = $('#dossPhases .phase-row[data-p="' + k + '"]');
+  if(!row) return;
+  row.setAttribute('data-s', state);
+  var vl = row.querySelector('.vl');
+  if(vl && value != null) vl.textContent = value;
+}
+
+function dossItemHTML(it){
+  return '<div class="dc-item">' +
+    (it.ic ? '<span class="ic">' + esc(it.ic) + '</span>' : '') +
+    '<div class="tx"><b>' + esc(it.title || '(제목 없음)') + '</b>' + (it.sub ? '<span>' + esc(it.sub) + '</span>' : '') + '</div>' +
+    (it.href ? '<a class="go" href="' + esc(it.href) + '" target="_blank" rel="noopener noreferrer">열기 ↗</a>' : '') +
+  '</div>';
+}
+
+function dossierText(res){
+  var L = [];
+  L.push('[RADAR 종합 리포트]');
+  L.push('대상: ' + res.target + '  (' + res.kind + ')');
+  L.push('시각: ' + clockStamp() + ' KST');
+  if(res.sub) L.push('구분: ' + res.sub);
+  L.push('');
+  L.push('■ 핵심 지표');
+  (res.metrics || []).forEach(function(m){ L.push('- ' + m.k + ': ' + m.v); });
+  (res.sections || []).forEach(function(s){
+    L.push('');
+    L.push('■ ' + s.t + (s.n != null ? ' (' + s.n + ')' : ''));
+    if(s.note) L.push('  ' + s.note);
+    (s.items || []).forEach(function(it){
+      L.push('- ' + (it.title || '') + (it.sub ? ' — ' + it.sub : '') + (it.href ? '  ' + it.href : ''));
+    });
+    if(!(s.items || []).length && !s.note) L.push('- 없음');
+  });
+  if(res.note){ L.push(''); L.push('※ ' + res.note); }
+  L.push('');
+  L.push('※ 공개된 정보만 조회한 결과입니다. 판단의 참고용으로만 사용하세요.');
+  return L.join('\n');
+}
+
+function renderDossier(res){
+  dossLast = res;
+  var text = dossierText(res);
+  res.text = text;
+  var metrics = (res.metrics || []).map(function(m){
+    return '<div class="dc-m ' + esc(m.cls || 'calm') + '"><div class="k">' + esc(m.k) + '</div><div class="v">' + esc(String(m.v)) + '</div></div>';
+  }).join('');
+  var sections = (res.sections || []).map(function(s){
+    var items = (s.items || []).map(dossItemHTML).join('');
+    return '<div class="dc-sec">' +
+      '<h5>' + (s.htmlT || esc(s.t)) + (s.n != null ? '<span class="n">' + esc(String(s.n)) + '</span>' : '') + '</h5>' +
+      (s.note && !(s.items || []).length ? '<div class="dc-note">' + esc(s.note) + '</div>' : items) +
+      '</div>';
+  }).join('');
+  var extraBtns = (res.actions || []).map(function(b, i){
+    return '<button class="btn ghost" type="button" data-act="' + esc(b.act) + '">' + esc(b.label) + '</button>';
+  }).join('');
+  $('#dossOut').innerHTML =
+    '<div class="doss-card" data-testid="dossier-card">' +
+      '<div class="dc-top">' +
+        '<div class="dc-kindrow"><span class="dc-kind">' + esc(res.kind) + '</span>' +
+          (res.risk ? '<span class="pill ' + riskMeta(res.risk).pill + '">' + esc(riskMeta(res.risk).label) + '</span>' : '') +
+          '<span class="dc-time">' + esc(clockStamp()) + '</span>' +
+        '</div>' +
+        '<div class="dc-target" data-testid="dossier-target">' + esc(res.target) + '</div>' +
+      '</div>' +
+      (metrics ? '<div class="dc-metrics">' + metrics + '</div>' : '') +
+      sections +
+      '<div class="dc-actions">' +
+        '<button class="btn primary" type="button" id="dossCopy" data-act="copy">📟 리포트 복사</button>' +
+        '<button class="btn" type="button" id="dossWatch" data-act="watch">📡 감시 등록</button>' +
+        extraBtns +
+        '<button class="btn ghost" type="button" data-act="again">↻ 다시 조회</button>' +
+      '</div>' +
+      (res.note ? '<div class="dc-note">' + esc(res.note) + '</div>' : '') +
+      '<div class="dc-note" style="opacity:.75">공개 정보만 조회 · 로그인·비공개 데이터 접근 없음</div>' +
+    '</div>';
+}
+
+/* ================= v4: dossier runner ================= */
+function probeAll(id, onEach){
+  return Promise.all(PROBES.map(function(p){
+    var guard = new Promise(function(resolve){
+      setTimeout(function(){ resolve({ state:'limited', note:'응답 지연 · 링크에서 직접 확인' }); }, TIMEOUT + 1600);
+    });
+    return Promise.race([
+      p.run(id).catch(function(){ return { state:'limited', note:'조회 중 오류 · 링크에서 직접 확인' }; }),
+      guard
+    ]).then(function(res){
+      res = (res && res.state) ? res : { state:'limited', note:'알 수 없는 응답' };
+      res.k = p.k; res.name = p.name; res.tag = p.tag; res.href = p.href(id);
+      if(onEach) onEach(res);
+      return res;
+    });
+  }));
+}
+function newsItems(list, n){
+  return (list || []).slice(0, n || 6).map(function(x){
+    return { title:x.title, sub:[x.source, x.date].filter(Boolean).join(' · ') + (x.snippet ? ' — ' + String(x.snippet).slice(0, 90) : ''), href:x.url };
+  });
+}
+var FRAUD_RE = /사기|먹튀|피해|환불|사칭|주의|경고|유의|scam|fraud|fake|phishing|cheat/i;
+function fraudFilter(list){
+  return (list || []).filter(function(x){
+    return FRAUD_RE.test(String((x.title || '') + ' ' + (x.snippet || '') + ' ' + (x.source || '')));
+  });
+}
+function trimS(s, n){ var v = String(s == null ? '' : s); return v.length > (n || 100) ? v.slice(0, (n || 100) - 1) + '…' : v; }
+
+function dossIdFlow(t){
+  var isKw = t.type === 'keyword';
+  var id = isKw ? t.value : (normId(t.value) || t.value);
+  dossProgress(isKw ? 'KEYWORD' : 'IDENTITY', id, [
+    { k:'scan', label:(isKw ? '계정 후보 스캔' : '계정 스캔') + ' (22곳)' },
+    { k:'news', label:'실시간 뉴스 검색' },
+    { k:'web',  label:'웹 흔적 검색' }
+  ]);
+  var done = 0, found = [], none = 0, lim = 0;
+  dossPhase('scan', 'run', '0 / ' + PROBES.length);
+  var pScan = probeAll(id, function(r){
+    done++;
+    if(r.state === 'found') found.push(r);
+    else if(r.state === 'none') none++;
+    else lim++;
+    dossPhase('scan', 'run', done + ' / ' + PROBES.length + ' · 발견 ' + found.length);
+  }).then(function(){
+    dossPhase('scan', found.length ? 'ok' : 'wn', found.length + '곳 발견 · ' + none + ' 미등록 · ' + lim + ' 제한');
+    return true;
+  });
+
+  dossPhase('news', 'run', '조회 중');
+  dossPhase('web', 'run', '조회 중');
+  var pSearch = wSearch(id).then(function(d){
+    dossPhase('news', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + '건') : '응답 없음');
+    dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? (d.web.length + '건') : '응답 없음');
+    return d;
+  });
+
+  Promise.all([pScan, pSearch]).then(function(arr){
+    var d = arr[1];
+    var res = {
+      kind: isKw ? 'KEYWORD · 종합' : 'IDENTITY · 종합',
+      target: id,
+      sub: '22곳 계정 스캔 + 실시간 뉴스·웹',
+      watch: { value: id, type: isKw ? 'keyword' : 'id' },
+      metrics: [
+        { k:'계정 발견', v: found.length + ' / ' + PROBES.length, cls: found.length ? 'good' : 'calm' },
+        { k:'미등록', v: none, cls: 'calm' },
+        { k:'확인 불가', v: lim, cls: lim ? 'warn' : 'calm' },
+        { k:'뉴스', v: d.news.length, cls: d.news.length ? 'good' : 'calm' },
+        { k:'웹', v: d.web.length, cls: d.web.length ? 'good' : 'calm' }
+      ],
+      sections: [
+        { t:'발견된 계정', n: found.length, items: found.sort(function(a, b){ return (b.state === 'found') - (a.state === 'found'); }).map(function(r){
+            return { ic:r.tag, title:r.title || ('@' + id), sub:trimS(r.bio, 110), href:r.href };
+          }) },
+        { t:'실시간 뉴스', n: d.news.length, items: newsItems(d.news, 6) },
+        { t:'웹 흔적', n: d.web.length, items: newsItems(d.web, 6) },
+        { t:'직접 확인 링크', n: MANUAL.length, items: MANUAL.map(function(m){
+            return { ic:m.tag, title:m.name, sub:'새 탭에서 직접 확인', href:m.url(id) };
+          }) }
+      ],
+      actions: [
+        { act:'scan', label:'🔍 22곳 상세 스캔' },
+        { act:'search', label:'🔎 뉴스·웹 정밀검색' }
+      ],
+      note: (found.length ? '' : '공개 API에서 이 아이디의 계정을 찾지 못했습니다. 직접 확인 링크로 로그인 벽 안쪽을 확인해 보세요. ')
+    };
+    renderDossier(res);
+    dossDone();
+  }, function(){ toast('종합 조회 중 오류가 발생했습니다'); dossDone(); });
+}
+
+function dossPhoneFlow(t){
+  var p = parsePhone(t.value);
+  var dg = telDigits(p);
+  var shown = (p.intl && !p.intlKr) ? p.raw : fmtPhone(dg);
+  dossProgress('PHONE · 종합', shown, [
+    { k:'sys',  label:'번호 체계 판별' },
+    { k:'spam', label:'사기·스팸 이력 검색' },
+    { k:'web',  label:'공개 웹·뉴스 노출' }
+  ]);
+  dossPhase('sys', 'ok', p.kind);
+  var pSpam = wSearch(shown + ' 사기 스팸').then(function(d){
+    dossPhase('spam', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + d.web.length + '건') : '응답 없음');
+    return d;
+  });
+  dossPhase('web', 'run', '조회 중');
+  var pWeb = wSearch(shown).then(function(d){
+    dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + d.web.length + '건') : '응답 없음');
+    return d;
+  });
+  Promise.all([pSpam, pWeb]).then(function(arr){
+    var sp = arr[0], web = arr[1];
+    var spamAll = sp.news.concat(sp.web);
+    var spamHit = fraudFilter(spamAll);
+    var webAll = web.news.concat(web.web);
+    renderDossier({
+      kind: 'PHONE · 종합',
+      target: shown,
+      sub: '번호 체계 + 사기/스팸 + 공개 노출',
+      watch: { value: shown, type:'phone' },
+      metrics: [
+        { k:'번호 종류', v: p.kind, cls: p.kind === '미분류' ? 'warn' : 'good' },
+        { k:'사기·스팸', v: spamHit.length ? (spamHit.length + '건') : '없음', cls: spamHit.length ? 'bad' : 'calm' },
+        { k:'웹 노출', v: webAll.length, cls: webAll.length ? 'warn' : 'calm' },
+        { k:'정규화', v: dg }
+      ],
+      sections: [
+        { t:'번호 판별', n: 2, items: [
+          { ic:'☎', title:p.kind + ' · ' + p.label, sub:p.note },
+          { ic:'#', title:'정규화 ' + dg, sub:(p.intlKr ? '+82 한국 번호 · ' : '') + '표기 ' + shown }
+        ] },
+        { t:'사기·스팸 검색 “' + shown + ' 사기 스팸”', htmlT:'사기·스팸 검색 <span style="text-transform:none">“' + esc(shown) + ' 사기 스팸”</span>', n: spamHit.length, items: newsItems(spamHit, 6),
+          note: !sp.ok ? '중계 서버 응답 없음 · 아래 경찰청·더치트에서 직접 조회하세요.' : (spamHit.length ? '' : '‘사기·스팸’ 키워드가 포함된 결과가 없습니다. 공식 조회로 교차 확인하세요.') },
+        { t:'공개 웹·뉴스 노출', n: webAll.length, items: newsItems(webAll, 6),
+          note: web.ok ? '' : '중계 서버 응답 없음' },
+        { t:'공식 조회 바로열기', n: 4, items: [
+          { ic:'🚨', title:'경찰청 사기번호 조회', sub:'최근 3개월 3회 이상 신고 이력 대조', href:'https://cyberbureau.police.go.kr/prevention/fraudNumber.do' },
+          { ic:'TC', title:'더치트', sub:'피해자 등록 사기 이력 검색', href:'https://thecheat.co.kr/' },
+          { ic:'NC', title:'네이버 번호 검색', sub:'블로그·카페 언급', href:'https://search.naver.com/search.naver?query=' + encodeURIComponent(shown) },
+          { ic:'G', title:'구글 번호 검색', sub:'웹 전체 언급', href:'https://www.google.com/search?q=' + encodeURIComponent('"' + shown + '"') }
+        ] }
+      ],
+      actions: [{ act:'shield', label:'🚨 사기·번호 탭에서 상세' }],
+      note: '번호 체계는 접두어 기반 추정입니다. 실제 발신자와 다를 수 있습니다.'
+    });
+    dossDone();
+  }, function(){ toast('번호 조회 중 오류'); dossDone(); });
+}
+
+function dossEmailFlow(t){
+  var e = emailParts(t.value);
+  if(!e){ toast('이메일 형식이 올바르지 않습니다'); dossDone(); return; }
+  var disp = DISPOSABLE.indexOf(e.domain) > -1;
+  var role = /^(info|admin|support|contact|help|noreply|no-reply|sales|postmaster|webmaster)$/i.test(e.local);
+  var full = e.local + '@' + e.domain;
+  dossProgress('EMAIL · 종합', full, [
+    { k:'fmt', label:'형식·일회용 판별' },
+    { k:'mx',  label:'MX 메일 서버 확인' },
+    { k:'web', label:'공개 웹 노출 검색' }
+  ]);
+  dossPhase('fmt', disp ? 'wn' : 'ok', disp ? '일회용 도메인' : (role ? '역할 계정' : '일반 도메인'));
+  dossPhase('mx', 'run', '조회 중');
+  var pMx = doh(e.domain, 'MX').then(function(d){
+    if(!d){ dossPhase('mx', 'wn', 'DNS 응답 없음'); return []; }
+    if(d.Status === 3){ dossPhase('mx', 'wn', 'NXDOMAIN'); return []; }
+    var ans = (d.Answer || []).filter(function(a){ return a && String(a.type) === '15'; });
+    dossPhase('mx', ans.length ? 'ok' : 'wn', ans.length ? (ans.length + '건') : 'MX 없음');
+    return ans;
+  });
+  dossPhase('web', 'run', '조회 중');
+  var pWeb = wSearch(full).then(function(d){
+    dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + d.web.length + '건') : '응답 없음');
+    return d;
+  });
+  Promise.all([pMx, pWeb]).then(function(arr){
+    var mx = arr[0], d = arr[1];
+    var all = d.news.concat(d.web);
+    var mxItems = (mx || []).slice(0, 4).map(function(a){
+      return { ic:'MX', title:String(a.data || '').replace(/\.$/, ''), sub:'TTL ' + (a.TTL || '—') };
+    });
+    renderDossier({
+      kind: 'EMAIL · 종합',
+      target: full,
+      sub: '일회용 판별 + MX + 공개 노출',
+      watch: { value: full, type:'email' },
+      metrics: [
+        { k:'형식', v:'정상', cls:'good' },
+        { k:'일회용', v: disp ? 'YES' : 'NO', cls: disp ? 'bad' : 'calm' },
+        { k:'MX', v: (mx && mx.length) ? mx.length + '건' : '없음', cls: (mx && mx.length) ? 'good' : 'warn' },
+        { k:'웹 노출', v: all.length, cls: all.length ? 'warn' : 'calm' }
+      ],
+      sections: [
+        { t:'도메인·계정 성격', n: 2, items: [
+          { ic:'@', title:e.domain, sub: mxProvider((mx && mx[0] && mx[0].data) || '') || '자체 메일 서버' },
+          { ic:'!', title:(disp ? '일회용 임시메일 도메인' : '일반 도메인') + (role ? ' · 역할 계정' : ''), sub: disp ? '실제 수신이 어렵거나 폐기될 수 있습니다' : '실사용 메일함일 가능성이 있습니다' }
+        ] },
+        { t:'MX 레코드', n: (mx || []).length, items: mxItems, note: mxItems.length ? '' : 'MX 레코드가 없습니다. 메일을 받지 않는 도메인일 수 있습니다.' },
+        { t:'공개 웹 노출', n: all.length, items: newsItems(all, 6), note: d.ok ? '' : '중계 서버 응답 없음' },
+        { t:'직접 확인', n: 2, items: [
+          { ic:'HIBP', title:'유출 이력 조회', sub:'haveibeenpwned.com', href:'https://haveibeenpwned.com/account/' + encodeURIComponent(full) },
+          { ic:'G', title:'구글 정확 검색', sub:'"' + full + '"', href:'https://www.google.com/search?q=' + encodeURIComponent('"' + full + '"') }
+        ] }
+      ],
+      actions: [{ act:'shield', label:'🚨 사기·번호 탭에서 상세' }]
+    });
+    dossDone();
+  }, function(){ toast('이메일 조회 중 오류'); dossDone(); });
+}
+
+function dossDomainFlow(t){
+  var host = (t.type === 'url') ? hostOfDomain(t.value) : String(t.value).replace(/^www\./i, '').toLowerCase();
+  if(!host || isDomain(host) === false){
+    toast('도메인 형식으로 확인되지 않습니다');
+    dossDone();
+    return;
+  }
+  var phases = [];
+  if(t.type === 'url') phases.push({ k:'expand', label:'단축 URL 리다이렉트 추적' });
+  phases.push({ k:'rdap', label:'RDAP 도메인 나이·위험도' });
+  phases.push({ k:'dns', label:'DNS·서버 위치' });
+  phases.push({ k:'site', label:'사이트 응답 점검' });
+  phases.push({ k:'fraud', label:'사기 피해 검색' });
+  dossProgress('DOMAIN · 종합', host, phases);
+
+  var pExpand = Promise.resolve(null);
+  if(t.type === 'url'){
+    dossPhase('expand', 'run', '추적 중');
+    pExpand = wFetch('expand', { url:t.value }, 28000).then(function(d){
+      dossPhase('expand', (d && !d.error) ? 'ok' : 'wn', (d && d.finalUrl) ? hostOfDomain(d.finalUrl) : '실패');
+      return d;
+    }, function(){ dossPhase('expand', 'wn', '응답 없음'); return null; });
+  }
+  dossPhase('rdap', 'run', '조회 중');
+  var pRdap = rdapOf(host).then(function(d){
+    dossPhase('rdap', d ? 'ok' : 'wn', d ? (d.ageDays + '일 · ' + riskMeta(d.risk).label) : '정보 없음');
+    return d;
+  });
+  dossPhase('dns', 'run', '조회 중');
+  var pDns = Promise.all([doh(host, 'A'), doh(host, 'AAAA'), doh(host, 'MX'), doh(host, 'NS')]).then(function(arr){
+    var recs = {}, status = 0;
+    ['A','AAAA','MX','NS'].forEach(function(tp, i){
+      var d = arr[i];
+      if(!d){ recs[tp] = []; return; }
+      if(typeof d.Status === 'number') status = d.Status;
+      recs[tp] = (d.Answer || []).filter(function(a){ return a && a.type; });
+    });
+    var ips = (recs.A || []).map(function(a){ return a.data; }).filter(isIPv4);
+    dossPhase('dns', ips.length ? 'ok' : 'wn', ips.length ? ips[0] : (status === 3 ? 'NXDOMAIN' : 'A 없음'));
+    return { recs:recs, ips:ips, status:status };
+  });
+  dossPhase('site', 'run', '점검 중');
+  var pSite = wFetch('site', { domain:host }, 20000).then(function(d){
+    dossPhase('site', (d && !d.error) ? 'ok' : 'wn', (d && d.status) ? ('HTTP ' + d.status) : '응답 없음');
+    return d;
+  }, function(){ dossPhase('site', 'wn', '응답 없음'); return null; });
+  dossPhase('fraud', 'run', '검색 중');
+  var pFraud = wSearch(host + ' 사기 피해 먹튀').then(function(d){
+    dossPhase('fraud', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + d.web.length + '건') : '응답 없음');
+    return d;
+  });
+  var pWeb = wSearch(host);
+
+  Promise.all([pExpand, pRdap, pDns, pSite, pFraud, pWeb]).then(function(arr){
+    var ex = arr[0], rd = arr[1], dns = arr[2], site = arr[3], fraud = arr[4], web = arr[5];
+    var pGeoSrc = dns.ips.length ? geoLookup(dns.ips[0]) : Promise.resolve(null);
+    pGeoSrc.then(function(g){
+      var fraudAll = fraud.news.concat(fraud.web);
+      var fraudHit = fraudFilter(fraudAll);
+      var webAll = web.news.concat(web.web);
+      var sections = [];
+
+      if(t.type === 'url'){
+        var risky = /bit\.ly|t\.co|han\.gl|me2\.do|url\.kr|goo\.gl|tinyurl|ow\.ly|is\.gd|buff\.ly|dlvr\.it|cutt\.ly|vo\.la/i.test(t.value);
+        sections.push({ t:'① 단축 URL 리다이렉트 추적', n: 1, items: ex && !ex.error ? [
+          { ic:'↗', title:hostOfDomain(ex.finalUrl) || ex.finalUrl || '—', sub:(ex.redirected ? '리다이렉트 발생' : '리다이렉트 없음') + ' · HTTP ' + (ex.status || '—') + ' · ' + (ex.ms || '—') + 'ms' + (risky ? ' · 단축 URL' : ''), href:ex.finalUrl || t.value }
+        ] : [{ ic:'↗', title:'추적 실패', sub:(ex && ex.error) || '중계 서버 응답 없음' }],
+          note: ex && !ex.error ? '입력 ' + t.value + ' → 최종 ' + (ex.finalUrl || '—') : '' });
+      }
+      sections.push({ t:(t.type === 'url' ? '② ' : '') + 'RDAP 도메인 등록 정보', n: 1, items: rd ? [
+        { ic:'RD', title: rd.ageDays + '일 · ' + riskMeta(rd.risk).label, sub:'생성 ' + String(rd.created || '').slice(0, 10) + ' · 등록기관 ' + (rd.registrar || '—') },
+        { ic:'NS', title:(rd.nameservers || []).slice(0, 2).join(' · ') || '네임서버 정보 없음', sub:'만료 ' + String(rd.expires || '').slice(0, 10) }
+      ] : [{ ic:'RD', title:'RDAP 정보 없음', sub:'지원하지 않는 TLD이거나 일시 오류' }] });
+      sections.push({ t:'DNS · 서버 위치', n: dns.ips.length, items: [
+        { ic:'A', title:dns.ips.length ? dns.ips.slice(0, 3).join(', ') : (dns.status === 3 ? 'NXDOMAIN · 존재하지 않는 도메인' : 'A 레코드 없음'),
+          sub: g ? [g.country, g.city, g.isp].filter(Boolean).join(' · ') : '위치 정보 없음' },
+        { ic:'MX', title:(dns.recs.MX || []).slice(0, 2).map(function(a){ return String(a.data).replace(/\.$/, ''); }).join(', ') || 'MX 없음', sub:'네임서버 ' + ((dns.recs.NS || []).slice(0, 2).map(function(a){ return String(a.data).replace(/\.$/, ''); }).join(', ') || '—') }
+      ] });
+      sections.push({ t:'사이트 응답 점검', n: 1, items: [
+        { ic:'HTTP', title:(site && !site.error) ? ('HTTP ' + (site.status || '—') + ' · ' + (site.ms || '—') + 'ms') : '점검 실패',
+          sub:(site && !site.error) ? ((site.title || '(제목 없음)') + ' · ' + (site.server || 'server ?')) : ((site && site.error) || '중계 서버 응답 없음'),
+          href:(site && site.finalUrl) || ('https://' + host) }
+      ] });
+      sections.push({ t:'사기 피해 검색 “' + host + ' 사기 피해 먹튀”', htmlT:'사기 피해 검색 <span style="text-transform:none">“' + esc(host) + ' 사기 피해 먹튀”</span>', n: fraudHit.length, items: newsItems(fraudHit, 6),
+        note: !fraud.ok ? '중계 서버 응답 없음 · 아래 공식 조회 버튼을 이용하세요.' : (fraudHit.length ? '' : '‘사기·먹튀·피해’ 키워드가 포함된 결과가 없습니다. 전체 검색 결과 ' + fraudAll.length + '건은 아래 웹 언급에서 볼 수 있습니다.') });
+      sections.push({ t:'웹 언급', n: webAll.length, items: newsItems(webAll, 5) });
+      sections.push({ t:'공식 조회 바로열기', n: 3, items: [
+        { ic:'🚨', title:'경찰청 사기번호 조회', sub:'전화·계좌·이메일 신고 이력', href:'https://cyberbureau.police.go.kr/prevention/fraudNumber.do' },
+        { ic:'TC', title:'더치트', sub:'도메인·계좌 피해 사례', href:'https://thecheat.co.kr/' },
+        { ic:'SC', title:'서울시 전자상거래센터', sub:'피해 쇼핑몰 목록', href:'https://ecc.seoul.go.kr/' }
+      ] });
+
+      renderDossier({
+        kind: 'DOMAIN · 종합',
+        target: host,
+        sub: (t.type === 'url' ? '단축 추적 + ' : '') + 'RDAP + DNS + 사이트 + 피해 검색',
+        risk: rd ? rd.risk : null,
+        watch: { value: host, type:'domain' },
+        metrics: [
+          { k:'도메인 나이', v: rd ? (rd.ageDays + '일') : '—', cls: rd ? (rd.risk === 'low' ? 'good' : rd.risk === 'medium' ? 'warn' : 'bad') : 'calm' },
+          { k:'위험도', v: rd ? ({ high:'높음', medium:'주의', low:'낮음' }[rd.risk] || rd.risk) : '—', cls: rd ? (rd.risk === 'low' ? 'good' : rd.risk === 'medium' ? 'warn' : 'bad') : 'calm' },
+          { k:'HTTP', v:(site && site.status) ? site.status : '—', cls:(site && site.status && site.status < 400) ? 'good' : 'warn' },
+          { k:'사기·피해', v: fraudHit.length ? (fraudHit.length + '건') : '없음', cls: fraudHit.length ? 'bad' : 'good' },
+          { k:'웹 언급', v: webAll.length, cls: webAll.length ? 'warn' : 'calm' }
+        ],
+        sections: sections,
+        actions: [{ act:'shield', label:'🚨 사기·번호 탭에서 판별' }],
+        note: rd ? ('도메인 생성일 ' + String(rd.created || '').slice(0, 10) + ' 기준입니다. 신규 도메인일수록 주의하세요.') : ''
+      });
+      dossDone();
+    });
+  }, function(){ toast('도메인 조회 중 오류'); dossDone(); });
+}
+
+function dossDone(){
+  dossBusy = false;
+  var btn = $('#dossBtn');
+  if(btn){ btn.disabled = false; btn.innerHTML = '종합 추적 시작 <span class="ar" aria-hidden="true">→</span>'; }
+}
+function runDossier(raw){
+  var v = String(raw == null ? '' : raw).trim();
+  if(!v){
+    var inp = $('#dossInput');
+    if(inp){ inp.focus(); inp.parentNode.style.borderColor = 'rgba(239,68,68,.6)'; setTimeout(function(){ inp.parentNode.style.borderColor = ''; }, 900); }
+    toast('이름·아이디·전화번호·이메일·URL 중 하나를 입력해 주세요');
+    return;
+  }
+  if(dossBusy) return;
+  dossBusy = true;
+  var btn = $('#dossBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '추적 중 <span class="ar">···</span>'; }
+  var inp = $('#dossInput');
+  if(inp && inp.value !== v){ inp.value = v; }
+  var clr = $('#dossClear'); if(clr) clr.hidden = false;
+  var t = detectType(v);
+  dossTypeUI(t);
+  if(t.type === 'id' || t.type === 'keyword') dossIdFlow(t);
+  else if(t.type === 'phone') dossPhoneFlow(t);
+  else if(t.type === 'email') dossEmailFlow(t);
+  else if(t.type === 'domain' || t.type === 'url') dossDomainFlow(t);
+  else { toast('판별할 수 없는 입력입니다'); dossDone(); }
+}
+
+/* ---------- dossier bindings ---------- */
+(function(){
+  var form = $('#dossForm'), inp = $('#dossInput'), clr = $('#dossClear');
+  if(form) form.addEventListener('submit', function(e){ e.preventDefault(); runDossier(inp ? inp.value : ''); });
+  if(inp) inp.addEventListener('input', function(){
+    if(clr) clr.hidden = !this.value;
+    dossTypeUI(detectType(this.value));
+  });
+  if(clr) clr.addEventListener('click', function(){ if(inp){ inp.value = ''; } this.hidden = true; dossTypeUI(detectType('')); inp.focus(); });
+  $$('[data-quick]').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(inp) inp.value = b.getAttribute('data-quick');
+      if(clr) clr.hidden = false;
+      dossTypeUI(detectType(inp.value));
+      runDossier(inp.value);
+    });
+  });
+  var out = $('#dossOut');
+  if(out) out.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(!b) return;
+    var act = b.getAttribute('data-act');
+    if(act === 'copy'){
+      if(!dossLast) return;
+      copyText(dossierText(dossLast), '리포트를 복사했습니다');
+    }else if(act === 'watch'){
+      if(!dossLast || !dossLast.watch) return;
+      var added = watchAddItem(dossLast.watch.value, dossLast.watch.type);
+      if(added) toast('감시 목록에 등록했습니다 · 📡 감시 탭에서 확인하세요');
+    }else if(act === 'again'){
+      runDossier(dossLast ? dossLast.target : (inp ? inp.value : ''));
+    }else if(act === 'scan'){
+      var v = dossLast ? dossLast.target : '';
+      setTab('scan');
+      var sub = $('#subIds'); if(sub) sub.click();
+      var si = $('#scanInput'); if(si){ si.value = v; }
+      runScan(v);
+    }else if(act === 'search'){
+      var q = dossLast ? dossLast.target : '';
+      setTab('scan');
+      var sw = $('#subWeb'); if(sw) sw.click();
+      var qi = $('#qInput'); if(qi){ qi.value = q; }
+      runSearch(q);
+    }else if(act === 'shield'){
+      var sv = dossLast ? dossLast.target : '';
+      setTab('shield');
+      var sh = $('#shieldInput'); if(sh){ sh.value = sv; $('#shieldClear').hidden = !sv; }
+      runShield(sv);
+    }
+  });
+})();
+
+/* ================= v4: shield (scam site checker) ================= */
+var shieldBusy = false;
+
+function shieldStepHTML(num, title, body, id){
+  return '<div class="step"' + (id ? ' id="' + id + '"' : '') + '>' +
+    '<div class="step-h"><span class="num">' + esc(String(num)) + '</span><span>' + esc(title) + '</span></div>' +
+    '<div class="step-b">' + body + '</div>' +
+  '</div>';
+}
+function shieldSkeleton(t, host){
+  var steps = '';
+  var n = 1;
+  var numExpand = (t.type === 'url') ? n++ : 0;
+  var numRdap = host ? n++ : 0;
+  var numSearch = n++;
+  var numOfficial = n;
+  if(t.type === 'url'){
+    steps += shieldStepHTML(numExpand, '단축 URL 리다이렉트 추적', '<span style="color:#7d8fa0">추적 중…</span>', 'shStep1');
+  }
+  if(host){
+    steps += shieldStepHTML(numRdap, 'RDAP 도메인 실제 생성일 · 위험도', '<span style="color:#7d8fa0">조회 중…</span>', 'shStep2');
+  }
+  steps += shieldStepHTML(numSearch, '사기 피해 · 먹튀 실시간 검색', '<span style="color:#7d8fa0">검색 중…</span>', 'shStep3');
+  steps += shieldStepHTML(numOfficial, '공식 조회 바로열기', '<span style="color:#7d8fa0">준비 중…</span>', 'shStep4');
+  $('#shieldOut').innerHTML =
+    '<div class="card-sub" data-testid="shield-card">' +
+      '<div class="badges" style="margin-top:0">' +
+        '<span class="pill ok">대상 ' + esc(t.label) + '</span>' +
+        (host ? '<span class="pill">' + esc(host) + '</span>' : '<span class="pill">이름 기반 검색</span>') +
+        '<span class="pill">' + esc(clockStamp()) + '</span>' +
+      '</div>' +
+      '<div class="steps">' + steps + '</div>' +
+      '<div class="dc-note" id="shVerdict"></div>' +
+    '</div>';
+  var s4 = $('#shStep4');
+  if(s4) s4.querySelector('.step-b').innerHTML = shieldOfficialLinks(host || t.value, host);
+  var s2 = $('#shStep2');
+  if(s2) s2.setAttribute('data-num', String(numRdap));
+}
+
+function shieldOfficialLinks(q, host){
+  var items = [
+    { ic:'🚨', title:'경찰청 사기번호 조회', sub:'전화·계좌·이메일 신고 이력', href:'https://cyberbureau.police.go.kr/prevention/fraudNumber.do' },
+    { ic:'TC', title:'더치트', sub:'피해자 등록 사기 이력', href:'https://thecheat.co.kr/' },
+    { ic:'SC', title:'서울시 전자상거래센터', sub:'피해 쇼핑몰 · 사기사이트 정보', href:'https://ecc.seoul.go.kr/' }
+  ];
+  if(host){
+    items.push({ ic:'G', title:'구글 “' + host + ' 사기”', sub:'웹 전체 피해 후기', href:'https://www.google.com/search?q=' + encodeURIComponent(host + ' 사기') });
+  }else{
+    items.push({ ic:'G', title:'구글 “' + q + ' 사기”', sub:'웹 전체 피해 후기', href:'https://www.google.com/search?q=' + encodeURIComponent(q + ' 사기') });
+  }
+  return '<div class="linkgrid">' + items.map(function(it){
+    return '<a class="btn" href="' + esc(it.href) + '" target="_blank" rel="noopener noreferrer">' + esc(it.ic) + ' ' + esc(it.title) + ' ↗</a>';
+  }).join('') + '</div>' +
+  '<div class="trace-src">경찰청 조회는 최근 3개월 내 3회 이상 신고된 번호·계좌와 비교합니다. 결과가 없어도 안전을 보장하지 않습니다.</div>';
+}
+
+function runShield(raw){
+  var v = String(raw == null ? '' : raw).trim();
+  if(!v){ var i = $('#shieldInput'); if(i){ i.focus(); } toast('URL·도메인 또는 쇼핑몰 이름을 입력해 주세요'); return; }
+  if(shieldBusy) return;
+  shieldBusy = true;
+  var btn = $('#shieldBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '판별 중 <span class="ar">···</span>'; }
+  var inp = $('#shieldInput');
+  if(inp && inp.value !== v) inp.value = v;
+  var clr = $('#shieldClear'); if(clr) clr.hidden = false;
+
+  var t = detectType(v);
+  var host = (t.type === 'domain') ? v.replace(/^www\./i, '').toLowerCase()
+           : (t.type === 'url') ? hostOfDomain(v) : '';
+  shieldSkeleton(t, host);
+
+  var doneN = 0;
+  var total = 1 + (host ? 1 : 0) + (t.type === 'url' ? 1 : 0);
+  var finish = function(){
+    doneN++;
+    if(doneN >= total && btn){ btn.disabled = false; btn.innerHTML = '종합 판별 <span class="ar" aria-hidden="true">→</span>'; shieldBusy = false; }
+  };
+
+  /* ---- step 1: expand ---- */
+  if(t.type === 'url'){
+    wFetch('expand', { url:v }, 28000).then(function(d){
+      var el = $('#shStep1');
+      if(el){
+        if(!d || d.error){
+          el.querySelector('.step-b').innerHTML = '<span style="color:#d7b06a">추적 실패 · ' + esc((d && d.error) || '중계 서버 응답 없음') + '</span><div class="linkgrid"><a class="btn" href="' + esc(v) + '" target="_blank" rel="noopener noreferrer">그래도 열기 ↗</a></div>';
+        }else{
+          var risky = /bit\.ly|t\.co|han\.gl|me2\.do|url\.kr|goo\.gl|tinyurl|ow\.ly|is\.gd|buff\.ly|dlvr\.it|cutt\.ly|vo\.la/i.test(v);
+          el.querySelector('.step-b').innerHTML =
+            '<div class="badges" style="margin-top:0">' +
+              '<span class="pill ' + (d.redirected ? 'hot' : 'ok') + '">' + (d.redirected ? '리다이렉트 발생' : '리다이렉트 없음') + '</span>' +
+              (risky ? '<span class="pill hot">단축 URL</span>' : '') +
+              '<span class="pill">HTTP ' + esc(String(d.status || '—')) + '</span>' +
+              '<span class="pill">' + esc(String(d.ms || '—')) + 'ms</span>' +
+            '</div>' +
+            '<div class="big" style="margin-top:9px">' + esc(hostOfDomain(d.finalUrl) || d.finalUrl || '—') + '</div>' +
+            '<div class="trace-src">최종 목적지 ' + esc(d.finalUrl || '—') + (d.title ? '<br>제목 ' + esc(d.title) : '') + '</div>' +
+            '<div class="linkgrid"><a class="btn" href="' + esc(d.finalUrl || v) + '" target="_blank" rel="noopener noreferrer">목적지 열기 ↗</a></div>';
+        }
+      }
+      finish();
+    }, function(){
+      var el = $('#shStep1');
+      if(el) el.querySelector('.step-b').innerHTML = '<span style="color:#d7b06a">추적 실패 · 중계 서버 응답 없음</span>';
+      finish();
+    });
+  }
+
+  /* ---- step 2: rdap ---- */
+  var rdapP = Promise.resolve(null);
+  if(host){
+    rdapP = rdapOf(host).then(function(d){
+      var el = $('#shStep2');
+      if(el){
+        var inner = renderRdap(d, 'rdap-card', el.getAttribute('data-num') || 2);
+        el.outerHTML = inner;
+      }
+      finish();
+      return d;
+    });
+  }
+
+  /* ---- step 3: fraud search ---- */
+  var q = host || v;
+  var fraudP = wSearch(q + ' 사기 피해 먹튀').then(function(d){
+    var el = $('#shStep3');
+    var all = d.news.concat(d.web);
+    var hit = fraudFilter(all);
+    if(el){
+      el.querySelector('.step-b').innerHTML = hit.length
+        ? '<div class="dc-list">' + newsItems(hit, 7).map(dossItemHTML).join('') + '</div>'
+        : '<span style="color:#7d8fa0">' + (d.ok ? ('‘사기·먹튀·피해’ 키워드가 포함된 결과가 없습니다. (전체 검색 ' + all.length + '건) 아래 공식 조회로 교차 확인하세요.') : '중계 서버 응답 없음 · 아래 공식 조회를 이용하세요.') + '</span>';
+    }
+    return hit.length;
+  }, function(){ return 0; });
+
+  /* ---- step 4 + verdict ---- */
+  Promise.all([rdapP, fraudP]).then(function(arr){
+    var rd = arr[0], fraudN = arr[1] || 0;
+    var vd = $('#shVerdict');
+    if(vd){
+      var parts = [];
+      if(rd){
+        if(rd.risk === 'high') parts.push('<b style="color:#ff9a9a">신규 개설 도메인(' + rd.ageDays + '일) — 고위험</b>');
+        else if(rd.risk === 'medium') parts.push('<b style="color:#ffd699">최근 개설 도메인(' + rd.ageDays + '일) — 주의</b>');
+        else parts.push('<b style="color:#8ef7cf">오래된 도메인(' + rd.ageDays + '일) — 위험 신호 낮음</b>');
+      }else if(host){
+        parts.push('RDAP 도메인 나이 확인 불가');
+      }
+      if(fraudN) parts.push('피해·먹튀 검색 <b style="color:#ff9a9a">' + fraudN + '건</b>');
+      else parts.push('피해·먹튀 검색 결과 없음');
+      parts.push('공식 조회 3곳으로 교차 확인 권장');
+      vd.innerHTML = '판정 요약 · ' + parts.join(' · ');
+    }
+    finish();
+  });
+}
+
+(function(){
+  var form = $('#shieldForm'), inp = $('#shieldInput'), clr = $('#shieldClear');
+  if(form) form.addEventListener('submit', function(e){ e.preventDefault(); runShield(inp ? inp.value : ''); });
+  if(inp) inp.addEventListener('input', function(){ if(clr) clr.hidden = !this.value; });
+  if(clr) clr.addEventListener('click', function(){ if(inp) inp.value = ''; this.hidden = true; inp.focus(); });
+})();
+
+/* ================= v4: watchlist ================= */
+var WATCH_KEY = 'radar.watchlist.v1';
+var WATCH_TYPES = { id:'아이디', keyword:'키워드', domain:'도메인', url:'URL', phone:'전화번호', email:'이메일' };
+
+function watchLoad(){
+  try{
+    var a = JSON.parse(localStorage.getItem(WATCH_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(function(x){ return x && x.id && x.value; }) : [];
+  }catch(e){ return []; }
+}
+function watchSave(list){
+  try{ localStorage.setItem(WATCH_KEY, JSON.stringify(list)); }catch(e){ toast('저장 공간을 사용할 수 없습니다'); }
+}
+function watchUid(){
+  return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+function watchStamp(ts){
+  if(!ts) return '';
+  var d = new Date(ts);
+  var p = function(n){ return ('0' + n).slice(-2); };
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function watchTotalNew(list){
+  return (list || watchLoad()).reduce(function(s, x){ return s + (x.newCount || 0); }, 0);
+}
+function updateWatchBadge(){
+  var n = watchTotalNew();
+  var el = $('#tabWatchN');
+  if(el){
+    el.textContent = n > 99 ? '99+' : String(n);
+    el.hidden = n <= 0;
+  }
+}
+
+function watchAddItem(value, type){
+  var v = String(value == null ? '' : value).trim();
+  if(!v) return false;
+  var t = type || detectType(v).type;
+  var list = watchLoad();
+  var dup = list.some(function(x){ return String(x.value).toLowerCase() === v.toLowerCase(); });
+  if(dup){ renderWatch(); return false; }
+  var item = { id: watchUid(), value: v, type: t, added: Date.now(), lastRun: null, seen: [], items: [], newItems: [], newCount: 0 };
+  list.unshift(item);
+  watchSave(list);
+  renderWatch();
+  watchScanOne(item.id, true);
+  return true;
+}
+
+function watchCard(it){
+  var n = it.newCount || 0;
+  var typeLabel = WATCH_TYPES[it.type] || '키워드';
+  var last = it.lastRun ? ('마지막 확인 ' + watchStamp(it.lastRun) + ' · 결과 ' + ((it.items || []).length) + '건') : '아직 확인 전';
+  return '<div class="wl' + (n ? ' hasnew' : '') + '" data-id="' + esc(it.id) + '" data-testid="watch-item">' +
+    '<div class="wl-head">' +
+      '<span class="wl-t" data-testid="watch-value">' + esc(it.value) + '</span>' +
+      '<span class="wl-kind">' + esc(typeLabel) + '</span>' +
+      '<span class="wl-new' + (n ? '' : ' zero') + '" data-testid="watch-new" data-wact="open" role="button" tabindex="0">' + (n ? ('NEW ' + n + '건') : 'NEW 0') + '</span>' +
+    '</div>' +
+    '<div class="wl-sub">' + esc(last) + '</div>' +
+    '<div class="wl-body" data-wbody="' + esc(it.id) + '" hidden></div>' +
+    '<div class="wl-actions">' +
+      '<button class="btn ghost" type="button" data-wact="open">새 결과 보기</button>' +
+      '<button class="btn ghost" type="button" data-wact="rescan">지금 확인</button>' +
+      '<button class="btn ghost del" type="button" data-wact="del">삭제</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderWatch(){
+  var box = $('#watchList');
+  var meta = $('#watchMeta');
+  if(!box) return;
+  var list = watchLoad();
+  box.innerHTML = list.length
+    ? list.map(watchCard).join('')
+    : '<div class="wl-empty">아직 등록한 대상이 없습니다.<br>인물 · 업체 · 키워드 · 도메인을 추가하면 새 언급이 뜰 때 <b>NEW</b>로 알려 드립니다.</div>';
+  if(meta){
+    meta.textContent = list.length
+      ? ('등록 ' + list.length + '건 · NEW ' + watchTotalNew(list) + '건 · 자동 확인은 앱을 열 때 실행됩니다')
+      : '등록된 대상 없음 · 위에서 추가하세요';
+  }
+  updateWatchBadge();
+}
+
+function watchScanOne(id, quiet){
+  var list = watchLoad();
+  var it = null;
+  list.forEach(function(x){ if(x.id === id) it = x; });
+  if(!it) return Promise.resolve(false);
+  var q = it.value;
+  var pSearch = wSearch(q);
+  var isHost = (it.type === 'domain' || it.type === 'url');
+  var pRdap = isHost ? rdapOf(hostOfDomain(q)) : Promise.resolve(null);
+  return Promise.all([pSearch, pRdap]).then(function(arr){
+    var d = arr[0], rd = arr[1];
+    var results = [];
+    (d.news || []).forEach(function(x){
+      results.push({ kind:'NEWS', title:x.title, sub:[x.source, x.date].filter(Boolean).join(' · '), href:x.url, key:'n:' + (x.url || x.title) });
+    });
+    (d.web || []).forEach(function(x){
+      results.push({ kind:'WEB', title:x.title, sub:[x.source, x.date].filter(Boolean).join(' · '), href:x.url, key:'w:' + (x.url || x.title) });
+    });
+    if(rd){
+      results.push({ kind:'RDAP', title:'도메인 ' + rd.ageDays + '일 · ' + riskMeta(rd.risk).label, sub:'생성 ' + String(rd.created || '').slice(0, 10) + ' · ' + (rd.registrar || '—'), href:'https://' + hostOfDomain(q), key:'rdap:' + String(rd.created) + '/' + String(rd.updated) });
+    }
+    var seen = it.seen || [];
+    var seenMap = {};
+    seen.forEach(function(k){ seenMap[k] = 1; });
+    var fresh = results.filter(function(r){ return !seenMap[r.key]; });
+    var keys = results.map(function(r){ return r.key; });
+    it.seen = seen.concat(keys.filter(function(k){ return seen.indexOf(k) < 0; })).slice(-400);
+    it.items = results.slice(0, 40);
+    it.newItems = fresh.slice(0, 15);
+    it.newCount = fresh.length;
+    it.lastRun = Date.now();
+    it.fail = !d.ok && !rd;
+    watchSave(list);
+    renderWatch();
+    if(!quiet && fresh.length) toast('“' + q + '” 새 결과 ' + fresh.length + '건');
+    return true;
+  }, function(){
+    it.lastRun = Date.now();
+    it.newCount = 0;
+    watchSave(list);
+    renderWatch();
+    return false;
+  });
+}
+
+function watchScanAll(quiet){
+  var list = watchLoad();
+  if(!list.length){ if(!quiet) toast('감시 목록이 비어 있습니다'); return Promise.resolve(); }
+  var meta = $('#watchMeta');
+  if(meta) meta.textContent = '확인 중… · ' + list.length + '건';
+  var btn = $('#watchScanAll');
+  if(btn){ btn.disabled = true; btn.innerHTML = '확인 중 <span class="ar">···</span>'; }
+  return Promise.all(list.map(function(x){ return watchScanOne(x.id, true); })).then(function(){
+    if(btn){ btn.disabled = false; btn.textContent = '전체 새로고침'; }
+    var n = watchTotalNew();
+    if(!quiet) toast(n ? ('새 결과 ' + n + '건을 찾았습니다') : '새 결과가 없습니다');
+  });
+}
+
+function watchOpenBody(id){
+  var block = document.querySelector('[data-wbody="' + id + '"]');
+  if(!block) return;
+  if(!block.hidden){ block.hidden = true; return; }
+  var list = watchLoad();
+  var it = null;
+  list.forEach(function(x){ if(x.id === id) it = x; });
+  if(!it) return;
+  var items = (it.newCount && (it.newItems || []).length) ? it.newItems : (it.items || []);
+  var label = (it.newCount && (it.newItems || []).length) ? ('이전에 본 적 없는 새 결과 ' + it.newCount + '건') : ('최근 결과 ' + items.length + '건');
+  block.innerHTML = items.length
+    ? '<div class="dc-note" style="margin:0 0 8px">' + esc(label) + '</div><div class="dc-list">' +
+        items.map(function(r){ return dossItemHTML({ ic:r.kind, title:r.title, sub:r.sub, href:r.href }); }).join('') + '</div>'
+    : '<div class="dc-note" style="margin:0">' + (it.lastRun ? '새 결과가 없습니다. “지금 확인”으로 다시 조회할 수 있습니다.' : '아직 확인 전입니다. “지금 확인”을 눌러 주세요.') + '</div>';
+  block.hidden = false;
+}
+
+(function(){
+  var form = $('#watchForm'), inp = $('#watchInput'), clr = $('#watchClear');
+  if(form) form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = inp ? inp.value.trim() : '';
+    if(!v){ if(inp) inp.focus(); toast('감시할 대상을 입력해 주세요'); return; }
+    var added = watchAddItem(v, detectType(v).type);
+    if(added){ if(inp) inp.value = ''; if(clr) clr.hidden = true; toast('감시 목록에 등록했습니다'); }
+    else toast('이미 감시 중인 대상입니다');
+  });
+  if(inp) inp.addEventListener('input', function(){ if(clr) clr.hidden = !this.value; });
+  if(clr) clr.addEventListener('click', function(){ if(inp) inp.value = ''; this.hidden = true; inp.focus(); });
+  $$('[data-wquick]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-wquick');
+      var added = watchAddItem(v, detectType(v).type);
+      if(added) toast('“' + v + '” 감시를 시작합니다');
+      else toast('이미 감시 중인 대상입니다');
+    });
+  });
+  var scanAll = $('#watchScanAll');
+  if(scanAll) scanAll.addEventListener('click', function(){ watchScanAll(false); });
+  var listBox = $('#watchList');
+  if(listBox){
+    listBox.addEventListener('click', function(e){
+      var t = e.target.closest ? e.target.closest('[data-wact]') : null;
+      if(!t) return;
+      var card = t.closest('.wl');
+      if(!card) return;
+      var id = card.getAttribute('data-id');
+      var act = t.getAttribute('data-wact');
+      if(act === 'open') watchOpenBody(id);
+      else if(act === 'rescan'){ watchScanOne(id, false).then(function(){ updateWatchBadge(); }); }
+      else if(act === 'del'){
+        var list = watchLoad().filter(function(x){ return x.id !== id; });
+        watchSave(list); renderWatch(); toast('감시에서 삭제했습니다');
+      }
+    });
+  }
+  renderWatch();
+  setTimeout(function(){ if(watchLoad().length) watchScanAll(true); }, 1400);
+})();
+
+/* ================= v4: image forensics + sha256 + reverse ================= */
+function bufToText(buffer, max){
+  var len = Math.min(buffer.byteLength, max || 1500000);
+  var bytes = new Uint8Array(buffer, 0, len);
+  var parts = [];
+  var chunk = 8192;
+  for(var i = 0; i < len; i += chunk){
+    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunk, len))));
+  }
+  return parts.join('');
+}
+
+var EDIT_TOOLS = [
+  { name:'Adobe Photoshop', re:/adobe photoshop|photoshop/i, cat:'편집' },
+  { name:'Adobe Lightroom', re:/lightroom/i, cat:'편집' },
+  { name:'Adobe Illustrator', re:/adobe illustrator/i, cat:'편집' },
+  { name:'Adobe Firefly', re:/firefly/i, cat:'AI' },
+  { name:'Canva', re:/canva/i, cat:'편집' },
+  { name:'GIMP', re:/\bgimp\b/i, cat:'편집' },
+  { name:'PicsArt', re:/picsart/i, cat:'편집' },
+  { name:'Snapseed', re:/snapseed/i, cat:'편집' },
+  { name:'VSCO', re:/\bvsco\b/i, cat:'편집' },
+  { name:'Facetune', re:/facetune/i, cat:'편집' },
+  { name:'Pixelmator', re:/pixelmator/i, cat:'편집' },
+  { name:'Affinity', re:/affinity (photo|designer)/i, cat:'편집' },
+  { name:'Capture One', re:/capture one/i, cat:'편집' },
+  { name:'Figma', re:/figma/i, cat:'편집' },
+  { name:'Remove.bg', re:/remove\.bg/i, cat:'편집' },
+  { name:'Remini', re:/remini/i, cat:'AI' },
+  { name:'Topaz', re:/topaz (photo|gigapixel|sharpen)/i, cat:'AI' },
+  { name:'Midjourney', re:/midjourney/i, cat:'AI' },
+  { name:'DALL·E', re:/dall[-· ]?e\b|dall-e/i, cat:'AI' },
+  { name:'Stable Diffusion', re:/stable diffusion|stable-diffusion/i, cat:'AI' },
+  { name:'ComfyUI', re:/comfyui/i, cat:'AI' },
+  { name:'Automatic1111', re:/automatic1111|a1111/i, cat:'AI' },
+  { name:'NovelAI', re:/novelai/i, cat:'AI' },
+  { name:'Leonardo.ai', re:/leonardo\.ai|leonardo ai/i, cat:'AI' },
+  { name:'Ideogram', re:/ideogram/i, cat:'AI' },
+  { name:'Krea', re:/\bkrea\b/i, cat:'AI' },
+  { name:'Playground AI', re:/playground ai/i, cat:'AI' },
+  { name:'OpenAI', re:/openai|chatgpt/i, cat:'AI' },
+  { name:'Bing Image Creator', re:/bing image creator|designer\.microsoft/i, cat:'AI' },
+  { name:'Craiyon', re:/craiyon/i, cat:'AI' },
+  { name:'Runway', re:/runway ?ml/i, cat:'AI' }
+];
+
+function analyzeTraces(file, buffer){
+  var name = String((file && file.name) || '');
+  var text = bufToText(buffer, 1500000);
+  var hay = name + '\n' + text;
+  var lower = hay.toLowerCase();
+  var list = [], seen = {};
+  EDIT_TOOLS.forEach(function(t){
+    if(t.re.test(lower) && !seen[t.name]){ seen[t.name] = 1; list.push(t); }
+  });
+  var creator = '';
+  var m1 = hay.match(/<xmp:CreatorTool>([^<]{1,90})</i) || hay.match(/CreatorTool="([^"]{1,90})"/i);
+  if(m1) creator = m1[1].trim();
+  var m2 = hay.match(/<tiff:Software>([^<]{1,90})</i) || hay.match(/<Software>([^<]{1,90})</i);
+  var software = m2 ? m2[1].trim() : '';
+  var c2pa = /c2pa|contentcredentials|content credentials/i.test(lower);
+  var screenshots = /screenshot|화면 ?캡처|스크린샷|kakaotalk|인스타|instagram|naver ?blog/i.test(name);
+  return { list:list, creator:creator, software:software, c2pa:c2pa, screenshot:screenshots, fileName:name };
+}
+
+function traceHTML(tr){
+  var n = tr.list.length;
+  var clean = !n;
+  var tags = tr.list.map(function(t){
+    return '<span class="trace-tag">' + esc(t.name) + ' · ' + esc(t.cat) + '</span>';
+  }).join('');
+  var verdict = clean
+    ? '<b>편집·AI 도구 흔적 없음</b><span class="pill ok">원본 가능</span>'
+    : '<b>편집·AI 도구 흔적 ' + n + '건</b><span class="pill hot">원본 아닐 수 있음</span>';
+  var srcs = [];
+  if(tr.creator) srcs.push('XMP CreatorTool: ' + tr.creator);
+  if(tr.software) srcs.push('Software 태그: ' + tr.software);
+  if(tr.c2pa) srcs.push('C2PA 콘텐츠 자격 증명(생성·편집 이력) 포함');
+  if(tr.screenshot) srcs.push('파일명이 캡처·메신저 경유 패턴');
+  return '<div class="trace-box' + (clean ? ' clean' : '') + '" data-testid="trace-card">' +
+    '<div class="trace-verdict">' + verdict + '</div>' +
+    (tags ? '<div class="trace-list">' + tags + '</div>' : '') +
+    '<div class="trace-src">검사 위치 · 파일명 · EXIF Software · XMP CreatorTool · 원본 바이너리 문자열' +
+      (srcs.length ? '<br>' + srcs.map(esc).join('<br>') : '') +
+      (clean ? '<br>※ SNS·메신저를 거친 사진은 흔적이 지워져 “원본”처럼 보일 수 있습니다.' : '') +
+    '</div>' +
+    '<div class="trace-src">파일명 <b style="color:#cfe3df">' + esc(tr.fileName || '—') + '</b></div>' +
+  '</div>';
+}
+
+function sha256Hex(buffer){
+  if(!(window.crypto && window.crypto.subtle && window.crypto.subtle.digest)) return Promise.resolve('');
+  return window.crypto.subtle.digest('SHA-256', buffer).then(function(h){
+    var b = new Uint8Array(h), s = '';
+    for(var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
+    return s;
+  }, function(){ return ''; });
+}
+
+function reverseHTML(){
+  return '<div class="exif-sec" data-testid="reverse-block">' +
+    '<h4>이미지 역추적 · 도용 확인</h4>' +
+    '<p class="sub" style="margin:0">아래 사이트에 이 사진을 업로드하면 같은 이미지가 쓰인 다른 페이지를 찾아 줍니다.</p>' +
+    '<div class="rev">' +
+      '<a class="btn" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">구글 렌즈 ↗</a>' +
+      '<a class="btn" href="https://yandex.com/images/" target="_blank" rel="noopener noreferrer">얀덱스 이미지 ↗</a>' +
+      '<a class="btn" href="https://www.bing.com/visualsearch" target="_blank" rel="noopener noreferrer">Bing 비주얼 ↗</a>' +
+      '<a class="btn" href="https://tineye.com/" target="_blank" rel="noopener noreferrer">TinEye ↗</a>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderExifV4(file, buffer, size, format){
+  renderExif(file, buffer, size, format);
+  var out = $('#exifOut');
+  if(!out) return;
+  var tr = analyzeTraces(file, buffer);
+  var base = out.innerHTML;
+  var top = traceHTML(tr) +
+    '<div class="sha-row" data-testid="sha-row">' +
+      '<div class="k">SHA-256 · 이미지 지문 (Web Crypto)</div>' +
+      '<div class="v" id="imgSha" data-testid="img-sha">계산 중…</div>' +
+    '</div>';
+  out.innerHTML = top + base + reverseHTML();
+  sha256Hex(buffer).then(function(hex){
+    var el = $('#imgSha');
+    if(el) el.textContent = hex || '계산 불가 · HTTPS 또는 localhost에서 열어 주세요';
+  });
+}
+
+/* ---------- RDAP card inside NET pane ---------- */
+function netRdapCard(domain){
+  var el = document.getElementById('netRdap');
+  if(!el) return;
+  el.innerHTML = '<div class="step"><div class="step-h"><span class="num">RD</span><span>RDAP 도메인 등록 정보</span></div><div class="step-b" style="color:#7d8fa0">조회 중…</div></div>';
+  rdapOf(domain).then(function(d){
+    el.innerHTML = d ? renderRdap(d, 'net-rdap', 'RD')
+      : '<div class="step" data-testid="net-rdap"><div class="step-h"><span class="num">RD</span><span>RDAP 도메인 등록 정보</span></div><div class="step-b" style="color:#d7b06a">RDAP 정보를 가져오지 못했습니다. (지원하지 않는 TLD 또는 일시 오류)</div></div>';
+  }, function(){
+    el.innerHTML = '<div class="step" data-testid="net-rdap"><div class="step-h"><span class="num">RD</span><span>RDAP 도메인 등록 정보</span></div><div class="step-b" style="color:#d7b06a">RDAP 응답 없음</div></div>';
+  });
+}
+
+/* ================= v4: sub tabs (scan pane) ================= */
+(function(){
+  var subs = $$('.subt');
+  if(!subs.length) return;
+  function setSub(name){
+    subs.forEach(function(b){
+      var on = b.getAttribute('data-sub') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    var ids = $('#sub-ids'), web = $('#sub-web');
+    if(ids) ids.hidden = name !== 'ids';
+    if(web) web.hidden = name !== 'web';
+  }
+  subs.forEach(function(b){
+    b.addEventListener('click', function(){ setSub(b.getAttribute('data-sub')); });
+    b.addEventListener('keydown', function(e){
+      if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var n = subs[(subs.indexOf(b) + (e.key === 'ArrowRight' ? 1 : subs.length - 1)) % subs.length];
+      n.focus(); setSub(n.getAttribute('data-sub'));
+    });
+  });
+})();
+
+
 /* ---------------- boot ---------------- */
 buildLive('');
 buildManual('');
 renderRecent();
 updateFilterCounts();
+if(typeof dossTypeUI === 'function') dossTypeUI(detectType(''));
+if(typeof renderWatch === 'function') renderWatch();
 
 })();
 </script>
