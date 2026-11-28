@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-14">
+<meta name="qf-ver" content="2026.11.28-15">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -4207,7 +4207,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-14';
+const QF_VER = '2026.11.28-15';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -12262,6 +12262,25 @@ function nickMirror(v){
   try{ localStorage.setItem(AUTH_NICK_LS,v); }catch(e){}
   if(AUTH.uid){ AUTH.nick=v; authSave(); }
 }
+function qfNickLocal(){
+  var n=lgCleanNick(LGS.nick||'');
+  if(n) return n;
+  n=lgCleanNick(AUTH.nick||'');
+  if(n) return n;
+  try{ n=lgCleanNick(localStorage.getItem(AUTH_NICK_LS)||''); }catch(e){ n=''; }
+  return n;
+}
+/* 서버(번들·계정 응답) 닉네임 병합: 로컬에 유효한 닉네임이 있으면 빈 값으로 덮어쓰지 않는다.
+   서버 닉네임은 로컬이 비어 있을 때만 채운다. */
+function qfNickMerge(serverNick){
+  var srv=lgCleanNick(serverNick||'');
+  var next=qfNickLocal()||srv;
+  if(!next) return '';
+  if(lgCleanNick(LGS.nick||'')!==next){ LGS.nick=next; lgSavePrefs(); }
+  nickMirror(next);
+  try{ lgRenderNick(); }catch(e){}
+  return next;
+}
 function authLoggedIn(){ return !!(AUTH&&AUTH.uid&&AUTH.email); }
 function authLoad(){
   try{
@@ -12333,10 +12352,14 @@ function authSignIn(email,pw){
 function authReset(email){ return authCall('sendOobCode',{requestType:'PASSWORD_RESET',email:email}); }
 
 /* ---- 계정 동기화 ---- */
+function qfSyncQs(){
+  return AUTH.idToken?('?auth='+encodeURIComponent(AUTH.idToken)):'';
+}
 function qfSyncPath(){
-  var q='';
-  if(AUTH.idToken) q='?auth='+encodeURIComponent(AUTH.idToken);
-  return QF_FB_DB+'/posts/_users/'+encodeURIComponent(AUTH.uid)+'/sync.json'+q;
+  return QF_FB_DB+'/users/'+encodeURIComponent(AUTH.uid)+'/sync.json'+qfSyncQs();
+}
+function qfSyncPathLegacy(){
+  return QF_FB_DB+'/posts/_users/'+encodeURIComponent(AUTH.uid)+'/sync.json'+qfSyncQs();
 }
 function authRefresh(){
   if(!AUTH.refreshToken) return Promise.reject(new Error('NO_REFRESH'));
@@ -12357,7 +12380,7 @@ function authEnsureToken(){
 }
 function qfBundle(){
   var info=calcLevelInfo();
-  var b={ver:QF_VER,at:Date.now(),nick:(LGS.nick||AUTH.nick||''),level:info.lv,exp:info.exp,
+  var b={ver:QF_VER,at:Date.now(),nick:(LGS.nick||AUTH.nick||qfNickLocal()||''),level:info.lv,exp:info.exp,
     loginExp:info.loginExp,signupExp:info.signupExp,signupBonus:lvSignupBonusOn(),data:{}};
   try{ b.data.settle=JSON.parse(JSON.stringify(state)); }catch(e){}
   try{ b.data.car=JSON.parse(JSON.stringify(car)); }catch(e){}
@@ -12385,34 +12408,60 @@ function qfSyncUI(state){
   var lt=$('#lgLoginTx');
   if(lt&&authLoggedIn()) lt.textContent=(state==='busy')?'동기화 중':'동기화됨';
 }
+function qfSyncPutRaw(b){
+  if(!AUTH.uid) return Promise.reject(new Error('NO_AUTH'));
+  return authEnsureToken().then(function(){
+    return fetch(qfSyncPath(),{method:'PUT',headers:{'Content-Type':'application/json'},
+      cache:'no-store',body:JSON.stringify(b)}).then(function(r){
+        if(!r.ok){ var e=new Error('SYNC_'+r.status); e.code='SYNC_'+r.status; throw e; }
+        return b;
+      },function(){
+        var e=new Error('SYNC_NET'); e.code='SYNC_NET'; throw e;
+      });
+  });
+}
 function qfSyncPut(){
   if(!AUTH.uid) return Promise.reject(new Error('NO_AUTH'));
   qfSyncUI('busy');
-  return authEnsureToken().then(function(){
-    var b=qfBundle();
-    return fetch(qfSyncPath(),{method:'PUT',headers:{'Content-Type':'application/json'},
-      cache:'no-store',body:JSON.stringify(b)}).then(function(r){
-        if(!r.ok) throw new Error('SYNC_'+r.status);
-        AUTH.syncAt=Date.now(); authSave(); qfSyncUI('ok'); authPaint();
-        return b;
-      },function(){
-        qfSyncUI('err');
-        var e=new Error('SYNC_NET'); e.code='SYNC_NET'; throw e;
-      });
-  }).catch(function(e){ if(!e.code){ e.code='SYNC_'+((e&&e.message)||'ERR'); } qfSyncUI('err'); throw e; });
+  var b=qfBundle();
+  return qfSyncPutRaw(b).then(function(){
+    AUTH.syncAt=Date.now(); authSave(); qfSyncUI('ok'); authPaint();
+    return b;
+  },function(e){
+    qfSyncUI('err');
+    if(!e.code){ e.code='SYNC_'+((e&&e.message)||'ERR'); }
+    throw e;
+  });
+}
+function qfSyncGetOnce(url){
+  return fetch(url,{cache:'no-store'}).then(function(r){
+    if(!r.ok){ var e=new Error('SYNC_'+r.status); e.code='SYNC_'+r.status; throw e; }
+    return r.text().then(function(t){
+      if(!t) return null;
+      try{ return JSON.parse(t); }catch(e2){ return null; }
+    });
+  });
 }
 function qfSyncGet(){
   if(!AUTH.uid) return Promise.reject(new Error('NO_AUTH'));
   return authEnsureToken().then(function(){
-    return fetch(qfSyncPath(),{cache:'no-store'}).then(function(r){
-      if(!r.ok) throw new Error('SYNC_'+r.status);
-      return r.json();
-    });
+    return qfSyncGetOnce(qfSyncPath());
+  }).then(function(b){
+    if(b) return b;
+    /* 기존 계정 호환: 새 경로가 비어 있으면 구경로(/posts/_users/{uid})를 1회 확인해 옮겨 온다 */
+    return qfSyncGetOnce(qfSyncPathLegacy()).then(function(old){
+      if(!old) return b;
+      return qfSyncPutRaw(old).then(function(){ return old; },function(){ return old; });
+    },function(){ return b; });
   }).then(function(b){ lvApplySignupFlag(b); return b; });
 }
 function qfApplyBundle(b){
-  if(!b||typeof b!=='object'||!b.data||typeof b.data!=='object') return 0;
-  var d=b.data, n=0;
+  if(!b||typeof b!=='object') return 0;
+  var n=0;
+  /* 번들 닉네임: 비어 있으면 로컬 닉네임을 지우지 않고, 로컬이 비었을 때만 서버 값을 채운다 */
+  try{ if(qfNickMerge(b.nick)) n++; }catch(e){}
+  if(!b.data||typeof b.data!=='object') return n;
+  var d=b.data;
   if(d.settle&&typeof d.settle==='object'&&d.settle.days){
     try{
       var local=(state&&state.days)?JSON.parse(JSON.stringify(state)):normalize({});
@@ -12542,10 +12591,12 @@ function authSubmit(){
   var flow=isUp?authSignUp(email,pw,nick):authSignIn(email,pw);
   flow.then(function(){
     if(isUp) lvSetSignupBonus(true);
-    if(!LGS.nick&&AUTH.nick){ LGS.nick=AUTH.nick; lgSavePrefs(); lgRenderNick(); }
-    if(AUTH.nick) nickMirror(AUTH.nick);
+    /* 닉네임: 회원가입 시 입력한 값은 그대로 적용, 로그인 시 빈 값으로 기존 닉네임을 지우지 않음 */
+    if(isUp&&nick){ LGS.nick=nick; lgSavePrefs(); nickMirror(nick); lgRenderNick(); }
+    else { qfNickMerge(AUTH.nick); }
     authSave(); authPaint();
     return qfSyncGet().then(function(b){
+      if(b&&typeof b.nick==='string'&&qfNickMerge(b.nick)){ authSave(); authPaint(); }
       var d=(b&&b.data)||{};
       var has=!!(d.settle&&d.settle.days&&Object.keys(d.settle.days).length)||!!(d.insp&&d.insp.data&&Object.keys(d.insp.data).length);
       if(has){
@@ -12648,7 +12699,10 @@ function lvBoot(){
 function lvRestoreSignupBonus(){
   try{
     if(!authLoggedIn()||lvSignupBonusOn()) return;
-    qfSyncGet().then(function(){ lvRefresh(); },function(){});
+    qfSyncGet().then(function(b){
+      if(b&&typeof b.nick==='string'&&qfNickMerge(b.nick)){ authSave(); authPaint(); }
+      lvRefresh();
+    },function(){});
   }catch(e){}
 }
 
