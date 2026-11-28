@@ -1203,6 +1203,28 @@ body.lg-open .view[data-view="lounge"]{flex:1 1 auto;min-height:0;display:flex;f
 #wageCard .defh-state{margin-left:4px}
 #mDefhWrap .defh-row{margin-top:2px}
 
+/* 더보기 · 3단 세그먼트 탭바 */
+.more-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;
+  margin:-2px 0 12px;border-radius:14px;background:rgba(var(--fg-rgb),.042);
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.035)}
+.more-seg-b{position:relative;height:38px;border-radius:11px;font-size:11.5px;font-weight:700;
+  color:var(--tx-3);letter-spacing:-.03em;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:color .15s,background .16s,box-shadow .18s,transform .12s}
+.more-seg-b.on{color:var(--on-accent);font-weight:750;
+  background:linear-gradient(135deg,var(--mint-hi),var(--mint));
+  box-shadow:0 8px 18px -13px rgba(var(--mint-rgb),.95),inset 0 1px 0 rgba(255,255,255,.22)}
+.more-seg-b:active{transform:scale(.975)}
+.msec[hidden]{display:none}
+.msec:not([hidden]){animation:msecIn .2s cubic-bezier(.22,1,.36,1)}
+@keyframes msecIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.menu-card>.mrow:first-child{border-top:0}
+html.theme-light .more-seg{background:rgba(15,23,42,.038);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+@media(min-width:900px){
+  .more-seg{max-width:520px}
+}
+html.theme-light .more-seg-b.on{box-shadow:0 8px 18px -13px rgba(13,148,136,.85)}
+
 /* 더보기 */
 .more-card{padding:14px 15px 15px;margin-bottom:11px}
 .more-h{display:flex;align-items:baseline;gap:8px;margin-bottom:11px}
@@ -2074,8 +2096,14 @@ html.theme-light .chip.over{color:#b45309}
       <span>설정과 데이터</span>
     </div>
 
+    <div class="more-seg" id="moreSeg" role="tablist" aria-label="더보기 섹션">
+      <button class="more-seg-b on" type="button" data-sec="settle" role="tab" id="moreSegSettle" aria-selected="true" aria-controls="msecSettle">정산 설정</button>
+      <button class="more-seg-b" type="button" data-sec="data" role="tab" id="moreSegData" aria-selected="false" aria-controls="msecData" tabindex="-1">데이터 관리</button>
+      <button class="more-seg-b" type="button" data-sec="etc" role="tab" id="moreSegEtc" aria-selected="false" aria-controls="msecEtc" tabindex="-1">기타</button>
+    </div>
+
+    <div class="msec" id="msecSettle" data-mpane="settle" role="tabpanel" aria-labelledby="moreSegSettle">
     <div class="menu-card">
-      <div class="menu-sec-t">정산 설정</div>
       <button class="mrow" id="mPreset">
         <span class="mrow-ic">🏷️</span>
         <span class="mrow-t">단가 프리셋 관리</span>
@@ -2101,9 +2129,10 @@ html.theme-light .chip.over{color:#b45309}
         <span class="mrow-ar">›</span>
       </button>
     </div>
+    </div>
 
+    <div class="msec" id="msecData" data-mpane="data" role="tabpanel" aria-labelledby="moreSegData" hidden>
     <div class="menu-card">
-      <div class="menu-sec-t">데이터 관리</div>
       <button class="mrow" id="csvBtn2">
         <span class="mrow-ic">📄</span>
         <span class="mrow-t">CSV 내보내기 (복사)</span>
@@ -2120,9 +2149,10 @@ html.theme-light .chip.over{color:#b45309}
         <span class="mrow-ar">›</span>
       </button>
     </div>
+    </div>
 
+    <div class="msec" id="msecEtc" data-mpane="etc" role="tabpanel" aria-labelledby="moreSegEtc" hidden>
     <div class="menu-card">
-      <div class="menu-sec-t">기타</div>
       <button class="mrow soon" data-soon>
         <span class="mrow-ic">✅</span>
         <span class="mrow-t">운수종사자 일상점검</span>
@@ -2141,6 +2171,7 @@ html.theme-light .chip.over{color:#b45309}
         <span class="mrow-badge">미개발</span>
         <span class="mrow-ar">›</span>
       </button>
+    </div>
     </div>
 
     <p class="more-foot" id="moreFoot">퀵플렉스 정산 · QUICKFLEX<br>아이폰은 공유 → 홈 화면에 추가</p>
@@ -3627,6 +3658,20 @@ function renderMoreRows(){
   var pv2=$('#mPeriodV');
   if(pv2) pv2.textContent=spSummary(SP);
 }
+var moreCur='settle';
+function moreSec(s){
+  if(['settle','data','etc'].indexOf(s)<0) s='settle';
+  moreCur=s;
+  Array.prototype.forEach.call(document.querySelectorAll('#moreSeg .more-seg-b'),function(b){
+    var on=b.getAttribute('data-sec')===s;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-selected',on?'true':'false');
+    if(on) b.removeAttribute('tabindex'); else b.setAttribute('tabindex','-1');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.view[data-view="more"] [data-mpane]'),function(p){
+    p.hidden=p.getAttribute('data-mpane')!==s;
+  });
+}
 function bindMore(){
   MS_IDS.forEach(function(id){
     var w=$('#'+id);
@@ -3640,6 +3685,21 @@ function bindMore(){
   var b3=$('#mDefh'); if(b3) b3.addEventListener('click',function(){ openMS('mDefhWrap'); });
   var b3p=$('#mPeriod'); if(b3p) b3p.addEventListener('click',function(){ openPeriodSheet(); });
   var b4=$('#mJson'); if(b4) b4.addEventListener('click',function(){ openMS('mJsonWrap'); });
+
+  var mseg=$('#moreSeg');
+  if(mseg){
+    mseg.addEventListener('click',function(e){
+      var b=e.target.closest('.more-seg-b'); if(!b) return;
+      moreSec(b.getAttribute('data-sec'));
+    });
+    mseg.addEventListener('keydown',function(e){
+      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End') return;
+      var bs=Array.prototype.slice.call(mseg.querySelectorAll('.more-seg-b'));
+      var i=bs.indexOf(document.activeElement); if(i<0) i=0;
+      var n=e.key==='Home'?0:e.key==='End'?bs.length-1:(e.key==='ArrowRight'?(i+1)%bs.length:(i-1+bs.length)%bs.length);
+      e.preventDefault(); bs[n].focus(); moreSec(bs[n].getAttribute('data-sec'));
+    });
+  }
 
   var gq=$('#goalQuick');
   if(gq) gq.addEventListener('click',function(e){
@@ -4192,7 +4252,7 @@ function goTab(t){
   if(t==='stats') renderStats();
   else if(t==='car') renderCar();
   else if(t==='lounge') lgEnter();
-  else if(t==='more'){ $('#goalInp2').value=state.goal?won(state.goal):''; renderPresetList(); renderWageUI(); renderMoreRows(); }
+  else if(t==='more'){ $('#goalInp2').value=state.goal?won(state.goal):''; renderPresetList(); renderWageUI(); renderMoreRows(); moreSec(moreCur); }
   if(prev==='lounge'&&t!=='lounge') lgLeave();
   try{ window.scrollTo(0,0); }catch(e){}
 }
