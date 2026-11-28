@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
+<meta name="qf-ver" content="2026.11.28-1">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2116,6 +2117,52 @@ html.theme-light .tax-rows b.minus{color:#b45309}
 html.theme-light .wk.today .bwrap i{background:linear-gradient(180deg,#f59e0b,rgba(245,158,11,.35))}
 html.theme-light .dp-foot .exp b{color:#b45309}
 html.theme-light .chip.over{color:#b45309}
+
+/* ---------- 새 버전 알림 배너 ---------- */
+.qf-upd{
+  display:flex;align-items:center;gap:8px;
+  margin:8px 0 0;padding:6px 6px 6px 10px;
+  border-radius:12px;
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.16),rgba(var(--cyan-rgb),.09));
+  border:1px solid rgba(var(--mint-rgb),.32);
+  box-shadow:0 12px 26px -22px rgba(var(--mint-rgb),.9), inset 0 1px 0 rgba(var(--fg-rgb),.06);
+  animation:qfUpdIn .32s ease-out;
+}
+@keyframes qfUpdIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.qf-upd-sp{font-size:12px;line-height:1;flex:none;filter:saturate(1.1)}
+.qf-upd-tx{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0}
+.qf-upd-tx b{
+  font-size:12.5px;font-weight:680;letter-spacing:-.015em;color:var(--mint-tx);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.qf-upd-tx span{font-size:10.5px;font-weight:550;color:var(--tx-2);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.qf-upd-go{
+  flex:none;height:26px;padding:0 11px;border-radius:999px;
+  font-size:11.5px;font-weight:750;letter-spacing:-.01em;color:var(--on-accent);
+  background:linear-gradient(135deg,var(--mint-hi),var(--mint) 58%,var(--cyan));
+  box-shadow:0 6px 14px -9px rgba(var(--mint-rgb),.95), inset 0 1px 0 rgba(255,255,255,.32);
+  transition:transform .15s,filter .15s;
+}
+.qf-upd-go:active{transform:scale(.96);filter:brightness(1.04)}
+.qf-upd-x{
+  flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  font-size:15px;line-height:1;color:var(--tx-3);transition:.15s;
+}
+.qf-upd-x:active{background:rgba(var(--fg-rgb),.08);color:var(--tx)}
+html.theme-light .qf-upd{
+  background:linear-gradient(135deg,rgba(13,148,136,.10),rgba(56,189,248,.07));
+  border-color:rgba(13,148,136,.22);
+  box-shadow:0 10px 22px -20px rgba(15,23,42,.55), inset 0 1px 0 #fff;
+}
+html.theme-light .qf-upd-tx b{color:#0f766e}
+html.theme-light .qf-upd-tx span{color:#64748b}
+html.theme-light .qf-upd-go{color:#04211e;box-shadow:0 6px 14px -10px rgba(13,148,136,.9), inset 0 1px 0 rgba(255,255,255,.45)}
+html.theme-light .qf-upd-x{color:#94a3b8}
+@media(max-width:479px){
+  .qf-upd{padding-left:9px;gap:7px}
+  .qf-upd-tx span{display:none}
+  .qf-upd-go{padding:0 10px;font-size:11px}
+}
 </style>
 
 </head>
@@ -2150,6 +2197,15 @@ html.theme-light .chip.over{color:#b45309}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
       </button>
       <button class="today-btn" id="todayBtn">오늘</button>
+    </div>
+    <div class="qf-upd" id="qfUpd" hidden role="status" aria-live="polite">
+      <span class="qf-upd-sp" aria-hidden="true">✨</span>
+      <div class="qf-upd-tx">
+        <b>새 버전이 나왔어요</b>
+        <span id="qfUpdVer"></span>
+      </div>
+      <button class="qf-upd-go" id="qfUpdGo" type="button">지금 업데이트</button>
+      <button class="qf-upd-x" id="qfUpdX" type="button" aria-label="업데이트 알림 닫기" title="닫기">×</button>
     </div>
   </div>
 </header>
@@ -3003,6 +3059,9 @@ html.theme-light .chip.over{color:#b45309}
 <script>
 (function(){
 'use strict';
+
+/* ---------------- build version ---------------- */
+const QF_VER = '2026.11.28-1';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8074,6 +8133,73 @@ function bgmInit(){
   document.addEventListener('click',firstTouch,{passive:true});
 }
 
+/* ---------------- 새 버전 자동 체크 ---------------- */
+var QF_UPD_URL='quickflex-version.json';
+var QF_UPD_MIN=60000;      /* 화면 복귀 시 재확인 최소 간격(60초) */
+var QF_UPD_EVERY=300000;   /* 주기 확인(5분) */
+var QF_UPD_KEY='quickflex.upd.dismissed.v1';
+var qfUpdNew='', qfUpdAt=0, qfUpdBusy=false;
+
+function qfUpdClosed(ver){
+  try{ return sessionStorage.getItem(QF_UPD_KEY)===(ver||''); }catch(e){ return false; }
+}
+function qfUpdClose(ver){
+  try{ sessionStorage.setItem(QF_UPD_KEY,ver||''); }catch(e){}
+}
+function qfUpdShow(ver){
+  var el=$('#qfUpd'); if(!el) return;
+  qfUpdNew=ver;
+  var vv=$('#qfUpdVer'); if(vv) vv.textContent='v'+ver;
+  el.setAttribute('data-ver',ver);
+  el.hidden=false;
+}
+function qfUpdHide(){
+  var el=$('#qfUpd'); if(!el) return;
+  el.hidden=true;
+}
+function qfUpdApply(){
+  var v=qfUpdNew||String(Date.now());
+  /* 캐시를 우회해 최신 파일을 받아오도록 쿼리를 붙여 새로고침 */
+  location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash);
+}
+function qfCheckVersion(){
+  if(qfUpdBusy) return;
+  qfUpdBusy=true;
+  qfUpdAt=Date.now();
+  var done=function(){ qfUpdBusy=false; };
+  try{
+    if(typeof fetch!=='function'){ done(); return; }
+    fetch(QF_UPD_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r||!r.ok) throw new Error('http '+((r&&r.status)||0));
+      return r.json();
+    }).then(function(d){
+      done();
+      var ver=(d&&d.ver)?String(d.ver):'';
+      if(!ver||ver===QF_VER) return;
+      if(qfUpdClosed(ver)) return;
+      qfUpdShow(ver);
+    }).catch(function(){ done(); });
+  }catch(e){ done(); }
+}
+function qfVerInit(){
+  var go=$('#qfUpdGo'), x=$('#qfUpdX');
+  if(go) go.addEventListener('click',function(e){ e.preventDefault(); qfUpdApply(); });
+  if(x) x.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    qfUpdClose(qfUpdNew); qfUpdHide();
+  });
+  /* 앱 로드가 끝난 뒤 3초 뒤 첫 확인 */
+  setTimeout(qfCheckVersion,3000);
+  try{
+    setInterval(qfCheckVersion,QF_UPD_EVERY);
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState!=='visible') return;
+      if(Date.now()-qfUpdAt<QF_UPD_MIN) return;
+      qfCheckVersion();
+    });
+  }catch(e){}
+}
+
 /* ---------------- boot ---------------- */
 function boot(){
   initTheme();
@@ -8098,6 +8224,7 @@ function boot(){
   }
 }
 boot();
+qfVerInit();
 
 })();
 </script>
