@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-3">
+<meta name="qf-ver" content="2026.11.28-4">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -271,6 +271,120 @@ svg{display:block}
 .stat b{display:block;font-size:14px;font-weight:670;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat b span{font-size:10px;font-weight:500;color:var(--tx-3);margin-left:1px}
 .stat s{display:block;font-size:10px;color:var(--tx-2);text-decoration:none;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 오늘 날씨 바 ---------- */
+.wx{
+  position:relative;display:flex;align-items:center;gap:7px;
+  margin:0 0 10px;padding:0 8px 0 11px;min-height:40px;
+  border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,var(--card-a),var(--card-b));
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.045),0 18px 34px -34px rgba(0,0,0,.9);
+  font-size:11px;letter-spacing:-.015em;color:var(--tx-2)
+}
+.wx::after{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:74px;pointer-events:none;
+  background:radial-gradient(70px 44px at 6% 50%,rgba(var(--cyan-rgb),.1),transparent 72%)
+}
+.wx-ic{position:relative;flex:none;font-size:15px;line-height:1}
+.wx-tx{position:relative;display:flex;align-items:baseline;gap:6px;flex:1 1 auto;min-width:0;white-space:nowrap}
+.wx-temp{flex:none;font-size:13.5px;font-weight:700;letter-spacing:-.03em;color:var(--tx)}
+.wx-sub{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;font-weight:500;letter-spacing:-.01em;color:var(--tx-3)}
+.wx-chips{display:flex;align-items:center;gap:3px;flex:none}
+.wx-chip{
+  display:none;align-items:center;height:19px;padding:0 6px;border-radius:999px;
+  font-style:normal;font-size:9px;font-weight:700;letter-spacing:-.01em;white-space:nowrap
+}
+.wx-chip.on{display:inline-flex}
+.wx-chip.rain{color:var(--cyan-tx);background:rgba(var(--cyan-rgb),.13);box-shadow:inset 0 0 0 1px rgba(var(--cyan-rgb),.26)}
+.wx-chip.ice{color:var(--violet-tx);background:rgba(var(--violet-rgb),.13);box-shadow:inset 0 0 0 1px rgba(var(--violet-rgb),.26)}
+.wx-loc{
+  position:relative;flex:none;display:inline-flex;align-items:center;gap:3px;max-width:104px;
+  height:26px;padding:0 7px 0 8px;border-radius:8px;
+  font-size:10.5px;font-weight:650;letter-spacing:-.01em;color:var(--tx-2);
+  background:rgba(var(--fg-rgb),.055);border:1px solid var(--line);transition:.15s
+}
+.wx-loc:active{transform:scale(.96);background:rgba(var(--fg-rgb),.1)}
+.wx-loc b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-loc svg{flex:none;width:9px;height:9px;opacity:.55}
+.wx-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+.wx-opt{
+  display:flex;align-items:center;gap:6px;min-width:0;height:40px;padding:0 10px;border-radius:11px;
+  font-size:11.5px;font-weight:600;letter-spacing:-.015em;color:var(--tx-2);text-align:left;
+  background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);transition:.15s
+}
+.wx-opt:active{transform:scale(.98);background:rgba(var(--fg-rgb),.08)}
+.wx-opt>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-opt .ck{margin-left:auto;flex:none;font-style:normal;font-size:9px;font-weight:700;color:var(--mint-tx);opacity:0}
+.wx-opt.on{color:var(--mint-tx);background:rgba(var(--mint-rgb),.09);border-color:rgba(var(--mint-rgb),.26)}
+.wx-opt.on .ck{opacity:1}
+.wx-opt.gps{grid-column:1/-1}
+
+/* ---------- 운수종사자 일상점검 ---------- */
+.insp-sheet{max-width:520px}
+.insp-desc{word-break:keep-all}
+.insp-body{padding:2px 16px 12px}
+.insp-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.insp-meta input{
+  height:38px;padding:0 11px;border-radius:10px;font-size:12px;letter-spacing:-.01em;
+  background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);color:var(--tx)
+}
+.insp-meta input::placeholder{color:var(--tx-3)}
+.insp-meta input:focus{border-color:rgba(var(--mint-rgb),.4);background:rgba(var(--mint-rgb),.05)}
+.insp-day{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.insp-nav{
+  flex:none;width:36px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:17px;line-height:1;color:var(--tx-2);background:rgba(var(--fg-rgb),.045);border:1px solid var(--line)
+}
+.insp-nav:active{background:rgba(var(--fg-rgb),.1);transform:scale(.96)}
+.insp-date{
+  position:relative;flex:1;min-width:0;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-size:12.5px;font-weight:650;letter-spacing:-.02em;color:var(--tx);
+  background:rgba(var(--mint-rgb),.07);border:1px solid rgba(var(--mint-rgb),.22)
+}
+.insp-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0}
+.insp-quick{display:flex;gap:6px;margin-bottom:4px}
+.insp-quick button{
+  flex:1;min-width:0;height:34px;padding:0 6px;border-radius:10px;font-size:10.5px;font-weight:650;
+  letter-spacing:-.02em;color:var(--tx-2);background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.13s
+}
+.insp-quick button:active{transform:scale(.97)}
+.insp-quick #inspAll{color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border-color:rgba(var(--mint-rgb),.26)}
+.insp-quick #inspClear{color:var(--tx-3);flex:0 0 62px}
+.insp-grp{display:flex;align-items:center;gap:6px;margin:13px 0 2px;font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:var(--mint-tx)}
+.insp-grp em{font-style:normal;font-size:9.5px;font-weight:600;color:var(--tx-3)}
+.insp-grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.insp-item{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid var(--line)}
+.insp-item:last-child{border-bottom:0}
+.insp-n{flex:none;width:15px;text-align:center;font-size:9.5px;font-weight:700;color:var(--tx-3)}
+.insp-t{flex:1;min-width:0;font-size:11px;line-height:1.45;letter-spacing:-.02em;color:var(--tx-2)}
+.insp-seg{flex:none;display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
+.insp-seg button{
+  width:26px;height:23px;border-radius:7px;font-size:12px;font-weight:700;line-height:1;
+  color:var(--tx-3);transition:.13s
+}
+.insp-seg button:active{transform:scale(.93)}
+.insp-seg button[data-v="o"].on{background:rgba(var(--mint-rgb),.18);color:var(--mint-tx);box-shadow:inset 0 0 0 1px rgba(var(--mint-rgb),.3)}
+.insp-seg button[data-v="x"].on{background:rgba(var(--rose-rgb),.18);color:var(--rose-tx);box-shadow:inset 0 0 0 1px rgba(var(--rose-rgb),.3)}
+.insp-seg button[data-v="m"].on{background:rgba(var(--fg-rgb),.12);color:var(--tx-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.insp-seg button[data-v="m"]{font-size:9.5px}
+.insp-note-toggle{
+  display:flex;align-items:center;gap:6px;width:100%;margin-top:14px;padding:11px 2px;
+  border-top:1px solid var(--line);font-size:11.5px;font-weight:650;letter-spacing:-.02em;color:var(--tx-2)
+}
+.insp-note-toggle em{margin-left:auto;font-style:normal;font-size:9.5px;font-weight:600;color:var(--rose-tx);letter-spacing:-.01em}
+.insp-note-toggle .chev{width:12px;height:12px;flex:none;opacity:.6;transition:transform .2s}
+.insp-note-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.insp-note textarea{
+  width:100%;min-height:74px;padding:10px 11px;border-radius:11px;font-size:11.5px;line-height:1.55;
+  letter-spacing:-.01em;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);color:var(--tx);resize:vertical
+}
+.insp-note textarea:focus{border-color:rgba(var(--mint-rgb),.4)}
+.insp-foot-note{margin:12px 0 0;font-size:9px;line-height:1.6;letter-spacing:-.01em;color:rgba(var(--tx3-rgb),.9)}
+.insp-bar{flex:none;padding:10px 16px calc(14px + var(--safe-b));border-top:1px solid var(--line)}
+.ml-rv.ok{color:var(--mint-tx)}
+.ml-rv.bad{color:var(--rose-tx)}
 
 /* ---------- calendar ---------- */
 .cal{margin-top:10px;padding:12px 9px 9px}
@@ -2358,6 +2472,22 @@ html.theme-light .rp-a .ipb{color:#b91c1c;background:#fdeced;border-color:rgba(2
   <div class="layout">
     <div class="col-l">
 
+      <div class="wx" id="weatherBar">
+        <span class="wx-ic" id="wxIc" aria-hidden="true">🌤️</span>
+        <span class="wx-tx" aria-live="polite">
+          <b class="wx-temp" id="wxTemp">–°</b>
+          <span class="wx-sub" id="wxSub">오늘 날씨 확인 중</span>
+        </span>
+        <span class="wx-chips" aria-hidden="true">
+          <em class="wx-chip rain" id="wxChipRain">☔ 우천 주의</em>
+          <em class="wx-chip ice" id="wxChipIce">❄️ 결빙 주의</em>
+        </span>
+        <button class="wx-loc" id="wxLocBtn" type="button" aria-haspopup="dialog" aria-label="날씨 지역 바꾸기">
+          <b id="wxLocName">서울</b>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+        </button>
+      </div>
+
       <section class="hero card">
         <div class="hero-top">
           <div class="hero-lab" id="heroLab"><b>11월</b> 예상 수입</div>
@@ -2887,10 +3017,10 @@ html.theme-light .rp-a .ipb{color:#b91c1c;background:#fdeced;border-color:rgba(2
         <div class="ml-body" id="mlEtcBody" aria-hidden="true">
           <div class="ml-body-in">
             <div class="ml-rows">
-              <button class="ml-row soon" data-soon>
+              <button class="ml-row" id="mInspRow">
                 <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.4H6.6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-12a2 2 0 0 0-2-2H15"/><rect x="9" y="2.6" width="6" height="3.6" rx="1.3"/><path d="M8.4 12.2l2.4 2.4 4.6-4.8"/></svg></span>
                 <span class="ml-rn">운수종사자 일상점검</span>
-                <span class="ml-badge">미개발</span>
+                <span class="ml-rv" id="mInspV">미점검</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
               <button class="ml-row urgent" id="mIns">
@@ -2962,6 +3092,52 @@ html.theme-light .rp-a .ipb{color:#b91c1c;background:#fdeced;border-color:rgba(2
       <button class="ghost-btn" id="addPreset" style="margin-top:8px;width:100%">＋ 프리셋 추가</button>
       <p class="sc-note">단가를 바꿔도 이미 입력한 날짜의 금액은 그대로 남아요.</p>
     </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mWxWrap" hidden>
+  <div class="modal-bg" data-wxclose="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="날씨 지역 선택">
+    <div class="m-head"><b>날씨 지역</b><button class="icon-btn" data-wxclose="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <p class="sheet-desc">홈 상단에 오늘 날씨를 보여줄 지역이에요.<br>고르면 바로 바뀌고 이 기기에 저장돼요.</p>
+      <div class="wx-grid" id="wxList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mInspWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet insp-sheet" role="dialog" aria-modal="true" aria-label="운수종사자 일상점검">
+    <div class="m-head"><b>운수종사자 일상점검</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body insp-body">
+      <p class="sheet-desc insp-desc">차량 상태 11개 항목을 ○·×·미로 표시해 두면 돼요.</p>
+      <div class="insp-meta">
+        <input id="inspCar" maxlength="14" autocomplete="off" placeholder="차량번호" aria-label="차량번호">
+        <input id="inspName" maxlength="12" autocomplete="off" placeholder="운수종사자명" aria-label="운수종사자명">
+      </div>
+      <div class="insp-day">
+        <button class="insp-nav" id="inspPrev" type="button" aria-label="이전 날">‹</button>
+        <div class="insp-date"><span id="inspDateTx">—</span><input type="date" id="inspDateInp" aria-label="점검 날짜"></div>
+        <button class="insp-nav" id="inspNext" type="button" aria-label="다음 날">›</button>
+      </div>
+      <div class="insp-quick">
+        <button id="inspAll" type="button">✅ 전체 양호(○)</button>
+        <button id="inspOff" type="button">휴무·미운행(미)</button>
+        <button id="inspClear" type="button">초기화</button>
+      </div>
+      <div id="inspList"></div>
+      <button class="insp-note-toggle" id="inspNoteToggle" type="button" aria-expanded="false" aria-controls="inspNoteBox">
+        <span>불량 조치 기록</span>
+        <em id="inspNoteN"></em>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+      </button>
+      <div class="insp-note" id="inspNoteBox" hidden>
+        <textarea id="inspNote" maxlength="300" rows="3" placeholder="불량 항목 조치 내용을 적어두세요. 예) 좌측 후미등 전구 교체"></textarea>
+      </div>
+      <p class="insp-foot-note">화물자동차 운수사업법 시행규칙 [별지 제14호의5서식] 11개 항목 · 기록은 이 기기에만 저장돼요.</p>
+    </div>
+    <div class="insp-bar"><button class="sheet-btn" id="inspImage" type="button">📄 월간 점검표 이미지 저장</button></div>
   </div>
 </div>
 
@@ -3226,7 +3402,7 @@ html.theme-light .rp-a .ipb{color:#b91c1c;background:#fdeced;border-color:rgba(2
 <div class="modal-wrap" id="rcWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal rc-modal" role="dialog" aria-label="정산 영수증">
-    <div class="m-head"><b>정산 영수증</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-head"><b id="rcTitle">정산 영수증</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
     <div class="m-body rc-body">
       <div class="rc-prev"><canvas id="rcCanvas" width="1080" height="1350" style="display:none"></canvas><img id="rcImg" alt="정산 영수증 이미지"></div>
       <div class="rc-actions">
@@ -3250,7 +3426,7 @@ html.theme-light .rp-a .ipb{color:#b91c1c;background:#fdeced;border-color:rgba(2
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-3';
+const QF_VER = '2026.11.28-4';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -4033,7 +4209,7 @@ function refresh(){
 /* ---------------- selection / sheet ---------------- */
 function isMobile(){ return window.matchMedia('(max-width:899px)').matches; }
 function syncLock(){
-  var open=$('#panel').classList.contains('open')||!$('#rcWrap').hidden;
+  var open=$('#panel').classList.contains('open')||!$('#rcWrap').hidden||!!document.querySelector('.modal-wrap:not([hidden])');
   document.body.classList.toggle('locked',open);
   document.body.classList.toggle('sheet-open',open);
 }
@@ -4466,10 +4642,11 @@ function bindWage(){
 }
 
 /* ---------------- 더보기 메뉴 · 시트 ---------------- */
-var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap'];
+var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mInspWrap'];
 function openMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mPresetWrap') renderPresetList();
+  if(id==='mInspWrap') inspPrepare();
   if(id==='mDefhWrap') renderWageUI();
   if(id==='mGoalWrap'){
     var gi=$('#goalInp2');
@@ -4613,11 +4790,13 @@ function bindMore(){
   var b3=$('#mDefh'); if(b3) b3.addEventListener('click',function(){ openMS('mDefhWrap'); });
   var b3p=$('#mPeriod'); if(b3p) b3p.addEventListener('click',function(){ openPeriodSheet(); });
   var b4=$('#mJson'); if(b4) b4.addEventListener('click',function(){ openMS('mJsonWrap'); });
+  var bi=$('#mInspRow'); if(bi) bi.addEventListener('click',function(){ openMS('mInspWrap'); });
 
   Array.prototype.forEach.call(document.querySelectorAll('#moreList .ml-head'),function(h){
     h.addEventListener('click',function(){ moreGroupToggle(h); });
   });
   bindIns();
+  bindInsp();
 
   var gq=$('#goalQuick');
   if(gq) gq.addEventListener('click',function(e){
@@ -4717,6 +4896,7 @@ function bindPeriodSheet(){
 }
 /* ---------------- receipt ---------------- */
 var RC_W=1080, RC_H=1350;
+var rcMode='receipt';
 var RC_FONT='"Noto Sans CJK KR","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif';
 
 function rcFont(w,s){ return w+' '+s+'px '+RC_FONT; }
@@ -4928,7 +5108,20 @@ function drawReceipt(a,y,m){
   rcText(ctx,'QF '+String(y).slice(2)+pad(m+1)+' · '+won(a.count)+'건',RX,1276,rcFont(500,13),'rgba(102,116,138,.7)','right',0.6);
 }
 
-function receiptName(){ return '퀵플렉스-정산-'+view.y+'-'+pad(view.m+1)+'.png'; }
+function receiptName(){
+  if(rcMode==='insp'){
+    var d=inspParse(inspDate||inspTodayKey());
+    return '퀵플렉스-일상점검-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'.png';
+  }
+  return '퀵플렉스-정산-'+view.y+'-'+pad(view.m+1)+'.png';
+}
+function rcShareInfo(){
+  if(rcMode==='insp'){
+    var d=inspParse(inspDate||inspTodayKey());
+    return {title:'퀵플렉스 일상점검표',text:d.getFullYear()+'년 '+(d.getMonth()+1)+'월 운수종사자 일상점검표'};
+  }
+  return {title:'퀵플렉스 정산 영수증',text:view.y+'년 '+(view.m+1)+'월 정산 영수증'};
+}
 function isIOS(){
   var ua=navigator.userAgent||'';
   if(/iPad|iPhone|iPod/.test(ua)) return true;
@@ -4965,6 +5158,8 @@ function rcImage(){
 function openReceipt(){
   var a=periodData(view.y,view.m);
   if(!a.count&&!a.gross&&!a.hours&&!a.exp){ toast('이번 달 기록이 없어요'); return; }
+  rcMode='receipt';
+  var tt=$('#rcTitle'); if(tt) tt.textContent='정산 영수증';
   var img=$('#rcImg');
   if(img) img.removeAttribute('src');
   drawReceipt(a,view.y,view.m);
@@ -5005,7 +5200,8 @@ function saveReceipt(){
     try{ file=new File([blob],name,{type:'image/png'}); }catch(e){ file=null; }
     if(file){
       try{
-        navigator.share({files:[file],title:'퀵플렉스 정산 영수증',text:(view.y)+'년 '+(view.m+1)+'월 정산 영수증'})
+        var si=rcShareInfo();
+        navigator.share({files:[file],title:si.title,text:si.text})
           .then(function(){ toast('이미지를 저장했어요'); })
           .catch(function(err){
             if(err&&err.name==='AbortError') return;
@@ -5045,7 +5241,8 @@ function shareReceipt(){
     try{ ok=navigator.canShare({files:[file]}); }catch(e){ ok=false; }
     if(ok){
       try{
-        navigator.share({files:[file],title:'퀵플렉스 정산 영수증',text:(view.y)+'년 '+(view.m+1)+'월 정산 영수증'})
+        var si2=rcShareInfo();
+        navigator.share({files:[file],title:si2.title,text:si2.text})
           .catch(function(err){
             if(err&&err.name==='AbortError') return;
             downloadBlob(blob,name); toast('공유 대신 이미지로 저장했어요');
@@ -8736,6 +8933,608 @@ function bgmInit(){
   document.addEventListener('click',firstTouch,{passive:true});
 }
 
+/* ---------------- 오늘 날씨 (Open-Meteo · 무료·키 불필요) ---------------- */
+var WX_LOC_KEY='quickflex.weatherLoc.v1';
+var WX_CACHE_KEY='quickflex.weatherCache.v1';
+var WX_TTL=15*60*1000;
+var WX_REGIONS=[
+  {id:'seoul',  name:'서울',                short:'서울',        lat:37.5665, lon:126.9780},
+  {id:'ggs',    name:'경기 남부 · 동탄·수원', short:'동탄·수원',  lat:37.2100, lon:127.0700},
+  {id:'ggn',    name:'경기 북부 · 고양·의정부',short:'고양·의정부',lat:37.6980, lon:126.9330},
+  {id:'incheon',name:'인천',                short:'인천',        lat:37.4563, lon:126.7052},
+  {id:'daejeon',name:'대전·세종',           short:'대전·세종',   lat:36.4150, lon:127.3370},
+  {id:'daegu',  name:'대구',                short:'대구',        lat:35.8714, lon:128.6014},
+  {id:'busan',  name:'부산',                short:'부산',        lat:35.1796, lon:129.0756},
+  {id:'gwangju',name:'광주',                short:'광주',        lat:35.1595, lon:126.8526},
+  {id:'gangwon',name:'강원 · 원주·춘천',   short:'원주·춘천',  lat:37.6120, lon:127.8250},
+  {id:'jeju',   name:'제주',                short:'제주',        lat:33.4996, lon:126.5312}
+];
+var WX_WMO={
+  0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',
+  51:'🌦️',53:'🌦️',55:'🌦️',56:'🌧️',57:'🌧️',
+  61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',
+  71:'🌨️',73:'🌨️',75:'🌨️',77:'🌨️',
+  80:'🌦️',81:'🌧️',82:'⛈️',85:'🌨️',86:'🌨️',
+  95:'⛈️',96:'⛈️',99:'⛈️'
+};
+var WX_WET=[51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99];
+var wxState={loc:null,key:'',rec:null,req:0};
+var WX_DEFAULT={id:'seoul',label:'서울',lat:37.5665,lon:126.9780};
+
+function wxRegion(id){
+  for(var i=0;i<WX_REGIONS.length;i++){ if(WX_REGIONS[i].id===id) return WX_REGIONS[i]; }
+  return null;
+}
+function wxKey(loc){
+  if(!loc) return '';
+  if(loc.id==='gps') return 'gps:'+(+loc.lat).toFixed(2)+','+(+loc.lon).toFixed(2);
+  return loc.id;
+}
+function wxWet(code){ return WX_WET.indexOf(Number(code))>=0; }
+function wxLocLoad(){
+  try{
+    var o=JSON.parse(localStorage.getItem(WX_LOC_KEY)||'null');
+    if(o&&o.id){
+      if(o.id==='gps'&&o.lat!=null&&o.lon!=null){
+        return {id:'gps',label:'내 위치',lat:+o.lat,lon:+o.lon};
+      }
+      var r=wxRegion(o.id);
+      if(r) return {id:r.id,label:r.short,lat:r.lat,lon:r.lon};
+    }
+  }catch(e){}
+  return {id:WX_DEFAULT.id,label:WX_DEFAULT.label,lat:WX_DEFAULT.lat,lon:WX_DEFAULT.lon};
+}
+function wxLocSave(loc){
+  try{ localStorage.setItem(WX_LOC_KEY,JSON.stringify({id:loc.id,lat:loc.lat,lon:loc.lon,at:Date.now()})); }catch(e){}
+}
+function wxCacheRead(){
+  try{
+    var o=JSON.parse(localStorage.getItem(WX_CACHE_KEY)||'null');
+    return (o&&o.key)?o:null;
+  }catch(e){ return null; }
+}
+function wxCacheFresh(k){
+  var o=wxCacheRead();
+  if(!o||o.key!==k||!o.at) return null;
+  return (Date.now()-o.at<=WX_TTL)?o:null;
+}
+function wxCachePut(rec){
+  try{ localStorage.setItem(WX_CACHE_KEY,JSON.stringify(rec)); }catch(e){}
+}
+function wxChip(rain,ice){
+  var a=$('#wxChipRain'), b=$('#wxChipIce');
+  if(a) a.classList.toggle('on',!!rain);
+  if(b) b.classList.toggle('on',!!ice);
+}
+function wxPaint(rec){
+  if(!rec) return;
+  wxState.rec=rec;
+  var ic=$('#wxIc'), tp=$('#wxTemp'), sb=$('#wxSub'), nm=$('#wxLocName'), bar=$('#weatherBar');
+  var rain=(rec.pop!=null&&rec.pop>=40)||wxWet(rec.code);
+  var ice=(rec.min!=null&&Math.round(rec.min)<=0);
+  if(ic) ic.textContent=WX_WMO[Number(rec.code)]||'🌡️';
+  if(tp) tp.textContent=(rec.temp!=null?Math.round(rec.temp):'–')+'°';
+  var bits=[];
+  if(rec.min!=null) bits.push('최저 '+Math.round(rec.min)+'°');
+  if(rec.max!=null) bits.push('최고 '+Math.round(rec.max)+'°');
+  /* 우천 칩이 뜨면 강수 %는 줄에서 빼서 한 줄에 들어오게 한다 */
+  if(rec.pop!=null&&!rain) bits.push('강수 '+Math.round(rec.pop)+'%');
+  if(sb) sb.textContent=bits.length?bits.join(' · '):'오늘 날씨';
+  wxChip(rain, ice);
+  if(nm&&rec.label) nm.textContent=rec.label;
+  if(bar) bar.setAttribute('title',(rec.label||'오늘')+' '+(bits.join(' · ')||''));
+}
+function wxPending(k){
+  if(wxState.rec&&wxState.rec.key===k) return;   /* 다른 지역의 예전 값은 지우지 않음 */
+  var tp=$('#wxTemp'), sb=$('#wxSub');
+  if(tp) tp.textContent='–°';
+  if(sb) sb.textContent='오늘 날씨 확인 중';
+  wxChip(false,false);
+}
+function wxFail(k){
+  var o=wxCacheRead();
+  if(o&&o.key===k){ wxPaint(o); return; }   /* 만료된 캐시라도 있으면 조용히 그대로 */
+  var tp=$('#wxTemp'), sb=$('#wxSub');
+  if(tp) tp.textContent='–°';
+  if(sb) sb.textContent='날씨 연결 대기 중 · 지역 선택';
+  wxChip(false,false);
+}
+function wxFetch(loc,k){
+  if(typeof fetch!=='function'){ wxFail(k); return; }
+  var seq=++wxState.req;
+  var url='https://api.open-meteo.com/v1/forecast?latitude='+(+loc.lat).toFixed(4)+
+    '&longitude='+(+loc.lon).toFixed(4)+
+    '&current=temperature_2m,weather_code'+
+    '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max'+
+    '&timezone=Asia%2FSeoul&forecast_days=1';
+  fetch(url,{cache:'no-store'}).then(function(r){
+    if(!r||!r.ok) throw new Error('http');
+    return r.json();
+  }).then(function(d){
+    if(seq!==wxState.req) return;
+    var cur=(d&&d.current)||{}, day=(d&&d.daily)||{};
+    var first=function(a){ return (a&&a.length&&a[0]!=null)?+a[0]:null; };
+    var rec={
+      key:k, at:Date.now(), label:loc.label,
+      temp:(cur.temperature_2m!=null?+cur.temperature_2m:null),
+      code:(cur.weather_code!=null?+cur.weather_code:null),
+      min:first(day.temperature_2m_min),
+      max:first(day.temperature_2m_max),
+      pop:first(day.precipitation_probability_max)
+    };
+    if(rec.temp==null&&rec.min==null){ wxFail(k); return; }
+    wxCachePut(rec); wxPaint(rec);
+  }).catch(function(){
+    if(seq===wxState.req) wxFail(k);
+  });
+}
+function wxRefresh(loc,force){
+  if(!loc) return;
+  wxState.loc=loc;
+  var k=wxKey(loc);
+  wxState.key=k;
+  var nm=$('#wxLocName'); if(nm) nm.textContent=loc.label;
+  var c=force?null:wxCacheFresh(k);
+  if(c){ wxPaint(c); return; }
+  wxPending(k);
+  wxFetch(loc,k);
+}
+function wxUnlock(){
+  var any=false;
+  Array.prototype.forEach.call(document.querySelectorAll('.modal-wrap'),function(w){
+    if(!w.hidden) any=true;
+  });
+  if(!any) document.body.classList.remove('locked');
+}
+function wxRenderList(){
+  var cur=(wxState.loc&&wxState.loc.id)||'seoul';
+  var h='';
+  WX_REGIONS.forEach(function(r){
+    h+='<button type="button" class="wx-opt'+(r.id===cur?' on':'')+'" data-wx="'+r.id+'"><span>'+r.name+'</span><em class="ck">✓</em></button>';
+  });
+  h+='<button type="button" class="wx-opt gps'+(cur==='gps'?' on':'')+'" data-wx="gps"><span>📍 내 위치 (GPS)</span><em class="ck">✓</em></button>';
+  var l=$('#wxList'); if(l) l.innerHTML=h;
+}
+function wxOpenPicker(){
+  wxRenderList();
+  var w=$('#mWxWrap'); if(!w||!w.hidden) return;
+  w.hidden=false; document.body.classList.add('locked');
+}
+function wxClosePicker(){
+  var w=$('#mWxWrap'); if(!w||w.hidden) return;
+  w.hidden=true; wxUnlock();
+}
+function wxGeo(cb){
+  if(!navigator.geolocation){ toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
+  toast('내 위치를 확인하는 중이에요');
+  navigator.geolocation.getCurrentPosition(function(p){
+    var la=Math.round(p.coords.latitude*10000)/10000;
+    var lo=Math.round(p.coords.longitude*10000)/10000;
+    cb(la,lo);
+  },function(){
+    toast('위치 권한을 허용하면 내 위치 날씨를 볼 수 있어요');
+  },{enableHighAccuracy:false,maximumAge:600000,timeout:9000});
+}
+function wxPick(id){
+  if(id==='gps'){
+    wxClosePicker();
+    wxGeo(function(la,lo){
+      var loc={id:'gps',label:'내 위치',lat:la,lon:lo};
+      wxLocSave(loc); wxRefresh(loc,true);
+    });
+    return;
+  }
+  var r=wxRegion(id); if(!r) return;
+  var loc={id:r.id,label:r.short,lat:r.lat,lon:r.lon};
+  wxLocSave(loc); wxClosePicker(); wxRefresh(loc,true);
+}
+function wxBoot(){
+  var bar=$('#weatherBar'); if(!bar) return;
+  var lb=$('#wxLocBtn');
+  if(lb) lb.addEventListener('click',function(e){ e.preventDefault(); wxOpenPicker(); });
+  var list=$('#wxList');
+  if(list) list.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-wx]'):null;
+    if(!b) return;
+    wxPick(b.getAttribute('data-wx'));
+  });
+  var w=$('#mWxWrap');
+  if(w) w.addEventListener('click',function(e){
+    if(!e.target.closest) return;
+    if(e.target.closest('[data-wxclose]')){ wxClosePicker(); return; }
+    if(e.target.classList&&e.target.classList.contains('modal-bg')) wxClosePicker();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'||e.key==='Esc') wxClosePicker();
+  });
+  wxRefresh(wxLocLoad());
+  try{
+    setInterval(function(){
+      if(document.visibilityState==='hidden') return;
+      wxRefresh(wxState.loc||wxLocLoad());
+    },WX_TTL);
+  }catch(e){}
+}
+
+/* ---------------- 운수종사자 일상점검 (공식 11항목) ---------------- */
+var INSP_KEY='quickflex.insp.v1';
+var INSP_META_KEY='quickflex.inspMeta.v1';
+var INSP_GROUPS=['외관점검','상태점검','기타점검'];
+var INSP_ITEMS=[
+  {g:0,t:'번호판·전면유리·후사경 청결 상태'},
+  {g:0,t:'후미등·차폭등 등 등화장치 작동 상태'},
+  {g:0,t:'와이퍼(창닦이기) 작동 상태'},
+  {g:0,t:'적재함·측면보호대·후부반사판·연결장치 부착 및 훼손'},
+  {g:1,t:'타이어 손상 및 마모(1.6mm 이상) 여부'},
+  {g:1,t:'화물·적재함 지지대(판스프링) 고정 상태'},
+  {g:1,t:'바퀴 너트 등 균열 여부'},
+  {g:2,t:'냉각수·공기압·엔진오일 등 차량 이상 여부(계기판)'},
+  {g:2,t:'좌석안전띠 상태'},
+  {g:2,t:'소화기 비치 여부'},
+  {g:2,t:'안전삼각대 등 비치 여부'}
+];
+var inspData={}, inspMeta={vehicle:'',name:''}, inspDate='';
+
+function inspLoad(){
+  try{
+    var o=JSON.parse(localStorage.getItem(INSP_KEY)||'{}');
+    inspData=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};
+  }catch(e){ inspData={}; }
+  try{
+    var mm=JSON.parse(localStorage.getItem(INSP_META_KEY)||'{}');
+    inspMeta={vehicle:(mm&&mm.vehicle)?String(mm.vehicle):'',name:(mm&&mm.name)?String(mm.name):''};
+  }catch(e){ inspMeta={vehicle:'',name:''}; }
+}
+function inspSaveMeta(){
+  try{ localStorage.setItem(INSP_META_KEY,JSON.stringify(inspMeta)); }catch(e){}
+}
+function inspTodayKey(){
+  var n=new Date(); return dkey(n.getFullYear(),n.getMonth(),n.getDate());
+}
+function inspParse(k){
+  var p=String(k||'').split('-');
+  if(p.length!==3) return new Date();
+  return new Date(+p[0],+p[1]-1,+p[2]);
+}
+function inspRec(k){
+  var r=inspData[k], items=[];
+  for(var i=0;i<INSP_ITEMS.length;i++){
+    var v=(r&&r.items&&r.items[i])||'';
+    items.push((v==='o'||v==='x'||v==='m')?v:'');
+  }
+  return {items:items,note:(r&&r.note)?String(r.note):''};
+}
+function inspStats(rec){
+  var x=0,o=0,mi=0;
+  (rec.items||[]).forEach(function(v){ if(v==='x')x++; else if(v==='o')o++; else if(v==='m')mi++; });
+  return {x:x,o:o,m:mi,filled:x+o+mi};
+}
+function inspPut(k,rec){
+  var any=false;
+  rec.items.forEach(function(v){ if(v) any=true; });
+  if(!any&&!rec.note) delete inspData[k];
+  else inspData[k]=rec;
+  try{ localStorage.setItem(INSP_KEY,JSON.stringify(inspData)); }catch(e){}
+  inspRefreshRow();
+}
+function inspRefreshRow(){
+  var el=$('#mInspV'); if(!el) return;
+  var s=inspStats(inspRec(inspTodayKey()));
+  var txt='미점검', cls='';
+  if(s.x>0){ txt='불량 '+s.x+'건'; cls='bad'; }
+  else if(s.filled&&s.m===INSP_ITEMS.length){ txt='미운행'; cls=''; }
+  else if(s.filled===INSP_ITEMS.length){ txt='오늘 완료 ○'; cls='ok'; }
+  else if(s.filled){ txt=s.filled+'/'+INSP_ITEMS.length+' 점검'; cls=''; }
+  el.textContent=txt;
+  el.className='ml-rv'+(cls?' '+cls:'');
+}
+function inspBuild(){
+  var box=$('#inspList');
+  if(!box) return;
+  var h='', gi=-1;
+  INSP_ITEMS.forEach(function(it,i){
+    if(it.g!==gi){
+      gi=it.g;
+      var cnt=INSP_ITEMS.filter(function(x){ return x.g===gi; }).length;
+      h+='<div class="insp-grp"><span>'+INSP_GROUPS[gi]+'</span><em>'+cnt+'항목</em></div>';
+    }
+    h+='<div class="insp-item" data-i="'+i+'">'+
+       '<span class="insp-n">'+(i+1)+'</span>'+
+       '<span class="insp-t">'+it.t+'</span>'+
+       '<span class="insp-seg" role="group" aria-label="'+(i+1)+'번 항목 점검 결과">'+
+         '<button type="button" data-v="o" aria-label="양호">○</button>'+
+         '<button type="button" data-v="x" aria-label="불량">×</button>'+
+         '<button type="button" data-v="m" aria-label="미운행">미</button>'+
+       '</span></div>';
+  });
+  box.innerHTML=h;
+}
+function inspPaint(){
+  var rec=inspRec(inspDate);
+  Array.prototype.forEach.call(document.querySelectorAll('#inspList .insp-item'),function(row){
+    var i=+row.getAttribute('data-i'), v=rec.items[i]||'';
+    Array.prototype.forEach.call(row.querySelectorAll('.insp-seg button'),function(b){
+      var on=b.getAttribute('data-v')===v;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  });
+  var ta=$('#inspNote');
+  if(ta&&ta.value!==rec.note) ta.value=rec.note;
+  var s=inspStats(rec);
+  var n=$('#inspNoteN');
+  if(n) n.textContent=s.x?('불량 '+s.x+'건 · 조치를 적어두세요'):'';
+  var box=$('#inspNoteBox'), tog=$('#inspNoteToggle');
+  if(box&&s.x>0) box.hidden=false;
+  var open=box?!box.hidden:false;
+  if(tog){
+    tog.setAttribute('aria-expanded',open?'true':'false');
+    tog.classList.toggle('open',open);
+  }
+}
+function inspRenderDate(){
+  var d=inspParse(inspDate);
+  var tx=d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' ('+DOW[d.getDay()]+')';
+  var el=$('#inspDateTx'); if(el) el.textContent=tx;
+  var inp=$('#inspDateInp'); if(inp) inp.value=inspDate;
+}
+function inspShift(n){
+  var d=inspParse(inspDate||inspTodayKey());
+  d.setDate(d.getDate()+n);
+  inspDate=dkey(d.getFullYear(),d.getMonth(),d.getDate());
+  inspRenderDate(); inspPaint();
+}
+function inspSetAll(v){
+  var rec=inspRec(inspDate);
+  for(var i=0;i<INSP_ITEMS.length;i++) rec.items[i]=v;
+  inspPut(inspDate,rec);
+  if(v) inspPaint();
+  else {
+    var box=$('#inspNoteBox'); if(box) box.hidden=true;
+    inspPaint();
+  }
+}
+function inspPrepare(){
+  inspLoad();
+  if(!inspDate) inspDate=inspTodayKey();
+  var c=$('#inspCar'), n=$('#inspName');
+  if(c) c.value=inspMeta.vehicle||'';
+  if(n) n.value=inspMeta.name||'';
+  inspBuild();
+  inspRenderDate();
+  var box=$('#inspNoteBox'); if(box) box.hidden=true;
+  inspPaint();
+  inspRefreshRow();
+}
+function bindInsp(){
+  var list=$('#inspList');
+  if(list) list.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.insp-seg button'):null;
+    if(!b) return;
+    var row=b.closest('.insp-item'); if(!row) return;
+    var i=+row.getAttribute('data-i'), v=b.getAttribute('data-v');
+    var rec=inspRec(inspDate);
+    rec.items[i]=(rec.items[i]===v)?'':v;
+    inspPut(inspDate,rec);
+    inspPaint();
+  });
+  var all=$('#inspAll');
+  if(all) all.addEventListener('click',function(){ inspSetAll('o'); toast('11개 항목을 모두 양호(○)로 표시했어요'); });
+  var off=$('#inspOff');
+  if(off) off.addEventListener('click',function(){ inspSetAll('m'); toast('휴무·미운행(미)으로 표시했어요'); });
+  var clr=$('#inspClear');
+  if(clr) clr.addEventListener('click',function(){
+    inspPut(inspDate,{items:INSP_ITEMS.map(function(){return '';}),note:''});
+    var box=$('#inspNoteBox'); if(box) box.hidden=true;
+    inspPaint();
+    toast('이 날 점검을 지웠어요');
+  });
+  var pv=$('#inspPrev'); if(pv) pv.addEventListener('click',function(){ inspShift(-1); });
+  var nx=$('#inspNext'); if(nx) nx.addEventListener('click',function(){ inspShift(1); });
+  var di=$('#inspDateInp');
+  if(di) di.addEventListener('change',function(){
+    if(!di.value) return;
+    inspDate=di.value;
+    inspRenderDate(); inspPaint();
+  });
+  var tog=$('#inspNoteToggle');
+  if(tog) tog.addEventListener('click',function(){
+    var box=$('#inspNoteBox'); if(!box) return;
+    box.hidden=!box.hidden;
+    tog.setAttribute('aria-expanded',box.hidden?'false':'true');
+    tog.classList.toggle('open',!box.hidden);
+    if(!box.hidden){ var ta=$('#inspNote'); if(ta) setTimeout(function(){ ta.focus(); },60); }
+  });
+  var nt=$('#inspNote');
+  if(nt) nt.addEventListener('input',function(){
+    var rec=inspRec(inspDate);
+    rec.note=nt.value;
+    inspPut(inspDate,rec);
+  });
+  var car=$('#inspCar');
+  if(car) car.addEventListener('input',function(){ inspMeta.vehicle=car.value.trim(); inspSaveMeta(); });
+  var nm=$('#inspName');
+  if(nm) nm.addEventListener('input',function(){ inspMeta.name=nm.value.trim(); inspSaveMeta(); });
+  var im=$('#inspImage');
+  if(im) im.addEventListener('click',inspImage);
+}
+function inspWrapText(ctx,text,maxW){
+  var out=[], line='';
+  for(var i=0;i<text.length;i++){
+    var ch=text.charAt(i);
+    if(ch==='\n'){ out.push(line); line=''; continue; }
+    if(line&&ctx.measureText(line+ch).width>maxW){ out.push(line); line=ch; }
+    else line+=ch;
+  }
+  if(line) out.push(line);
+  return out;
+}
+function inspFitText(ctx,text,maxW){
+  if(ctx.measureText(text).width<=maxW) return text;
+  var t=text;
+  while(t.length>1&&ctx.measureText(t+'…').width>maxW) t=t.slice(0,-1);
+  return t+'…';
+}
+function drawInspSheet(y,m){
+  var cv=$('#rcCanvas'), ctx=cv.getContext('2d');
+  var W=1080, MX=44;
+  var nDays=new Date(y,m+1,0).getDate();
+  var ITW=330, dayW=(W-MX*2-ITW)/31;
+  var TOP=158, THEAD=34, GRP=26, ROW=46;
+  var tableH=THEAD+INSP_GROUPS.length*GRP+INSP_ITEMS.length*ROW;
+  var footY=TOP+tableH+30;
+  var H=footY+112;
+  cv.width=W; cv.height=H;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  var gr=ctx.createLinearGradient(0,0,W,0);
+  gr.addColorStop(0,'#2dd4bf'); gr.addColorStop(1,'#38bdf8');
+  ctx.fillStyle=gr; ctx.fillRect(0,0,W,6);
+
+  rcText(ctx,'운수종사자 일상점검표',MX,70,rcFont(700,33),'#0f172a','left',-0.8);
+  rcText(ctx,'화물자동차 운수사업법 시행규칙 [별지 제14호의5서식]',MX,92,rcFont(400,11.5),'#64748b','left',0);
+  rcText(ctx,y+'년 '+(m+1)+'월',W-MX,64,rcFont(700,25),'#0f766e','right',-0.6);
+  rcText(ctx,'QUICKFLEX · 일상점검',W-MX,86,rcFont(500,10.5),'#94a3b8','right',1.2);
+
+  function metaBox(x,w,lab,val){
+    rcRound(ctx,x,104,w,34,8);
+    ctx.fillStyle='#f8fafc'; ctx.fill();
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1; ctx.stroke();
+    rcText(ctx,lab,x+12,126,rcFont(500,10),'#94a3b8','left',0.6);
+    rcText(ctx,val||'—',x+w-12,127,rcFont(700,13),val?'#0f172a':'#cbd5e1','right',-0.2);
+  }
+  metaBox(MX,250,'차량번호',inspMeta.vehicle);
+  metaBox(MX+262,250,'운수종사자명',inspMeta.name);
+  rcText(ctx,'○ 양호   × 불량   미 미운행',W-MX,126,rcFont(500,11),'#64748b','right',0.4);
+
+  var x0=MX, y0=TOP, tw=W-MX*2;
+  /* 오늘 열 강조 */
+  var now=new Date();
+  var tcol=(now.getFullYear()===y&&now.getMonth()===m)?now.getDate():-1;
+  if(tcol>0&&tcol<=nDays){
+    ctx.fillStyle='rgba(45,212,191,.10)';
+    ctx.fillRect(x0+ITW+(tcol-1)*dayW,y0,dayW,tableH);
+  }
+  ctx.fillStyle='#f1f5f9'; ctx.fillRect(x0,y0,tw,THEAD);
+
+  var layout=[], yy=y0+THEAD;
+  for(var g=0;g<INSP_GROUPS.length;g++){
+    layout.push({grp:g,y:yy}); yy+=GRP;
+    for(var ii=0;ii<INSP_ITEMS.length;ii++){
+      if(INSP_ITEMS[ii].g!==g) continue;
+      layout.push({item:ii,y:yy}); yy+=ROW;
+    }
+  }
+  layout.forEach(function(r){
+    if(r.grp==null) return;
+    ctx.fillStyle='#f0fdfa'; ctx.fillRect(x0,r.y,tw,GRP);
+  });
+
+  /* 격자 */
+  ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1;
+  for(var c=0;c<=31;c++){
+    var cx=Math.round(x0+ITW+c*dayW)+0.5;
+    ctx.beginPath(); ctx.moveTo(cx,y0); ctx.lineTo(cx,y0+tableH); ctx.stroke();
+  }
+  ctx.beginPath();
+  layout.forEach(function(r){
+    var ly=Math.round(r.y)+0.5;
+    ctx.moveTo(x0,ly); ctx.lineTo(x0+tw,ly);
+  });
+  ctx.moveTo(x0,Math.round(y0+THEAD)+0.5); ctx.lineTo(x0+tw,Math.round(y0+THEAD)+0.5);
+  var yb=Math.round(y0+tableH)+0.5;
+  ctx.moveTo(x0,yb); ctx.lineTo(x0+tw,yb);
+  ctx.stroke();
+
+  /* 헤더 */
+  rcText(ctx,'점검 항목',x0+12,y0+22,rcFont(600,10.5),'#475569','left',0.2);
+  for(var d=1;d<=31;d++){
+    var dcx=x0+ITW+(d-1)*dayW+dayW/2;
+    var wd=new Date(y,m,d).getDay();
+    var col=(d>nDays)?'#d7dee7':(wd===0?'#dc2626':(wd===6?'#1d4ed8':'#475569'));
+    rcText(ctx,String(d),dcx,y0+22,rcFont(600,9.5),col,'center',0);
+  }
+
+  /* 항목 + 표시 */
+  var pre=y+'-'+pad(m+1)+'-';
+  layout.forEach(function(r){
+    if(r.grp!=null){
+      rcText(ctx,INSP_GROUPS[r.grp],x0+12,r.y+17,rcFont(700,10.5),'#0f766e','left',0.2);
+      return;
+    }
+    var it=INSP_ITEMS[r.item];
+    rcText(ctx,String(r.item+1),x0+9,r.y+ROW/2+4,rcFont(600,9.5),'#94a3b8','center',0);
+    ctx.font=rcFont(500,10.5);
+    var lines=inspWrapText(ctx,it.t,ITW-46);
+    var ly2=r.y+ROW/2+(lines.length>1?-2:3.5);
+    lines.slice(0,2).forEach(function(t,k){
+      rcText(ctx,t,x0+24,ly2+k*13,rcFont(500,10.5),'#334155','left',-0.1);
+    });
+    for(var dd=1;dd<=nDays;dd++){
+      var rr=inspData[pre+pad(dd)];
+      var v=rr&&rr.items?rr.items[r.item]:'';
+      if(v!=='o'&&v!=='x'&&v!=='m') continue;
+      var mcx=x0+ITW+(dd-1)*dayW+dayW/2, mcy=r.y+ROW/2;
+      if(v==='o') rcText(ctx,'○',mcx,mcy+5,rcFont(700,13),'#0f766e','center',0);
+      else if(v==='x') rcText(ctx,'×',mcx,mcy+5.5,rcFont(700,14),'#dc2626','center',0);
+      else rcText(ctx,'미',mcx,mcy+4,rcFont(600,9),'#94a3b8','center',0);
+    }
+  });
+
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1.2;
+  ctx.strokeRect(x0+0.5,y0+0.5,tw-1,tableH-1);
+
+  /* 불량 조치 기록 */
+  rcText(ctx,'불량 조치 기록',MX,footY+4,rcFont(700,12),'#0f172a','left',0.3);
+  var notes=[];
+  for(var nd=1;nd<=nDays;nd++){
+    var r2=inspData[pre+pad(nd)];
+    if(!r2) continue;
+    var xs=[];
+    (r2.items||[]).forEach(function(v,idx){ if(v==='x') xs.push(idx+1); });
+    var nt=String(r2.note||'').replace(/\s+/g,' ').trim();
+    if(!xs.length&&!nt) continue;
+    notes.push((m+1)+'/'+nd+'  '+(xs.length?('불량 '+xs.join('·')+'번'):'메모')+(nt?(' — '+nt):''));
+  }
+  ctx.font=rcFont(400,10);
+  if(!notes.length){
+    rcText(ctx,'이번 달 불량 기록 없음',MX,footY+26,rcFont(400,10.5),'#94a3b8','left',0);
+  }else{
+    var fy=footY+24;
+    for(var ni=0;ni<notes.length&&ni<4;ni++){
+      rcText(ctx,inspFitText(ctx,notes[ni],W-MX*2),MX,fy,rcFont(400,10),'#475569','left',0);
+      fy+=15;
+    }
+    if(notes.length>4) rcText(ctx,'외 '+(notes.length-4)+'일',W-MX,fy-15,rcFont(400,10),'#94a3b8','right',0);
+  }
+
+  var today=new Date();
+  rcText(ctx,'퀵플렉스 정산 · QUICKFLEX',W-MX,H-18,rcFont(600,9.5),'#cbd5e1','right',1);
+  rcText(ctx,today.getFullYear()+'.'+pad(today.getMonth()+1)+'.'+pad(today.getDate())+' 출력',MX,H-18,rcFont(500,9),'#cbd5e1','left',0);
+}
+function inspImage(){
+  var d=inspParse(inspDate||inspTodayKey());
+  rcMode='insp';
+  var tt=$('#rcTitle'); if(tt) tt.textContent='운수종사자 일상점검표';
+  var img=$('#rcImg'); if(img) img.removeAttribute('src');
+  try{ drawInspSheet(d.getFullYear(),d.getMonth()); }
+  catch(e){ toast('점검표를 만들 수 없어요'); return; }
+  rcImage();
+  if(isIOS()){
+    rcHint(isStandalone()
+      ? '이미지를 <b>꾹 누르면 “사진에 저장”</b>이 떠요. 안 보이면 <b>공유하기</b>를 눌러주세요.'
+      : '이미지를 <b>꾹 누르면 “사진에 저장”</b>이 떠요. 안 되면 <b>공유하기 → 이미지 저장</b>을 눌러주세요.');
+  }else{
+    rcHint(null);
+  }
+  var meta=$('#rcMeta');
+  if(meta){
+    meta.textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 · '+INSP_ITEMS.length+'항목 × 1~31일 · 1080×'+$('#rcCanvas').height+' PNG';
+  }
+  $('#rcWrap').hidden=false;
+  syncLock();
+}
+
 /* ---------------- 새 버전 자동 체크 ---------------- */
 var QF_UPD_URL='quickflex-version.json';
 var QF_UPD_MIN=60000;      /* 화면 복귀 시 재확인 최소 간격(60초) */
@@ -8819,6 +9618,8 @@ function boot(){
   renderStats(); renderCar();
   ntBoot();
   stBoot();
+  wxBoot();
+  inspLoad(); inspRefreshRow();
   goTab('home');
   if(window.matchMedia('(min-width:900px)').matches){
     // 데스크톱에서는 오늘 선택 상태로 시작
