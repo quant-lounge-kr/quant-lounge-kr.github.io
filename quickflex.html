@@ -1203,27 +1203,144 @@ body.lg-open .view[data-view="lounge"]{flex:1 1 auto;min-height:0;display:flex;f
 #wageCard .defh-state{margin-left:4px}
 #mDefhWrap .defh-row{margin-top:2px}
 
-/* 더보기 · 3단 세그먼트 탭바 */
-.more-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;
-  margin:-2px 0 12px;border-radius:14px;background:rgba(var(--fg-rgb),.042);
-  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.035)}
-.more-seg-b{position:relative;height:38px;border-radius:11px;font-size:11.5px;font-weight:700;
-  color:var(--tx-3);letter-spacing:-.03em;white-space:nowrap;
-  display:inline-flex;align-items:center;justify-content:center;
-  transition:color .15s,background .16s,box-shadow .18s,transform .12s}
-.more-seg-b.on{color:var(--on-accent);font-weight:750;
-  background:linear-gradient(135deg,var(--mint-hi),var(--mint));
-  box-shadow:0 8px 18px -13px rgba(var(--mint-rgb),.95),inset 0 1px 0 rgba(255,255,255,.22)}
-.more-seg-b:active{transform:scale(.975)}
-.msec[hidden]{display:none}
-.msec:not([hidden]){animation:msecIn .2s cubic-bezier(.22,1,.36,1)}
-@keyframes msecIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.menu-card>.mrow:first-child{border-top:0}
-html.theme-light .more-seg{background:rgba(15,23,42,.038);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
-@media(min-width:900px){
-  .more-seg{max-width:520px}
+/* 더보기 · 나열식 아코디언 리스트 */
+.more-list{margin:0 0 4px}
+.ml-group+.ml-group{margin-top:1px}
+.ml-head{display:flex;align-items:center;gap:13px;width:100%;padding:11px 6px;text-align:left;
+  border-radius:14px;-webkit-tap-highlight-color:transparent;transition:background .14s}
+.ml-head:active{background:rgba(var(--fg-rgb),.045)}
+.ml-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:rgba(var(--mint-rgb),.14);color:var(--mint-tx);
+  box-shadow:inset 0 0 0 1px rgba(var(--mint-rgb),.2)}
+.ml-ic svg{width:18px;height:18px;display:block}
+.ml-ic.b{background:rgba(var(--cyan-rgb),.13);color:var(--cyan-tx);
+  box-shadow:inset 0 0 0 1px rgba(var(--cyan-rgb),.2)}
+.ml-ic.a{background:rgba(var(--amber-rgb),.13);color:var(--amber-tx);
+  box-shadow:inset 0 0 0 1px rgba(var(--amber-rgb),.2)}
+.ml-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ml-t{font-size:14px;font-weight:700;line-height:1.25;letter-spacing:-.035em;color:var(--tx)}
+.ml-s{font-size:10.5px;font-weight:500;line-height:1.35;letter-spacing:-.015em;color:var(--tx-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-ar{flex:none;width:22px;height:22px;display:grid;place-items:center;
+  color:rgba(var(--gray-rgb),.62);transition:transform .3s cubic-bezier(.22,1,.36,1),color .2s}
+.ml-ar svg{width:15px;height:15px;display:block}
+.ml-group.open .ml-ar{transform:rotate(180deg);color:var(--mint-tx)}
+.ml-body{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),opacity .2s ease,visibility 0s linear .32s}
+.ml-group.open .ml-body{grid-template-rows:1fr;opacity:1;visibility:visible;
+  transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),opacity .26s ease .04s,visibility 0s}
+.ml-body-in{overflow:hidden;min-height:0}
+.ml-rows{display:flex;flex-direction:column;padding:1px 0 9px}
+.ml-row{display:flex;align-items:center;gap:11px;width:100%;padding:8px 6px 8px 51px;text-align:left;
+  border-radius:12px;-webkit-tap-highlight-color:transparent;transition:background .13s}
+.ml-row:active{background:rgba(var(--fg-rgb),.045)}
+.ml-ric{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:rgba(var(--fg-rgb),.05);color:rgba(var(--gray-rgb),.92);
+  box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb),.055)}
+.ml-ric svg{width:14px;height:14px;display:block}
+.ml-rn{flex:1;min-width:0;font-size:12.5px;font-weight:600;letter-spacing:-.025em;color:var(--tx);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml-rv{flex:none;max-width:44%;font-size:10.5px;font-weight:650;letter-spacing:-.02em;color:var(--tx-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ml-rd{flex:none;width:14px;height:14px;display:grid;place-items:center;color:rgba(var(--gray-rgb),.5)}
+.ml-rd svg{width:12px;height:12px;display:block}
+.ml-badge{flex:none;padding:2px 7px;border-radius:666px;font-size:8.5px;font-weight:750;
+  color:rgba(var(--slate-rgb),.9);background:rgba(var(--slate-rgb),.1);
+  box-shadow:inset 0 0 0 1px rgba(var(--slate-rgb),.2);letter-spacing:-.01em}
+.ml-row.danger .ml-rn{color:var(--rose-tx)}
+.ml-row.danger .ml-ric{color:var(--rose-tx);background:rgba(var(--rose-rgb),.1);
+  box-shadow:inset 0 0 0 1px rgba(var(--rose-rgb),.22)}
+.ml-row.soon .ml-rn{color:var(--tx-2)}
+.ml-row.soon .ml-ric{opacity:.72}
+html.theme-light .ml-ic{background:#e5f6f2;color:#0f766e;box-shadow:inset 0 0 0 1px rgba(13,148,136,.14)}
+html.theme-light .ml-ic.b{background:#e8f1fe;color:#1d4ed8;box-shadow:inset 0 0 0 1px rgba(37,99,235,.14)}
+html.theme-light .ml-ic.a{background:#fdf0dc;color:#b45309;box-shadow:inset 0 0 0 1px rgba(217,119,6,.16)}
+html.theme-light .ml-ric{background:#f4f7fb;color:#64748b;box-shadow:inset 0 0 0 1px #e6ecf4}
+html.theme-light .ml-rd{color:#94a3b8}
+html.theme-light .ml-row.danger .ml-rn{color:#dc2626}
+html.theme-light .ml-row.danger .ml-ric{color:#dc2626;background:#fdeced;box-shadow:inset 0 0 0 1px rgba(220,38,38,.16)}
+@media(prefers-reduced-motion:reduce){
+  .ml-body,.ml-ar{transition:none}
 }
-html.theme-light .more-seg-b.on{box-shadow:0 8px 18px -13px rgba(13,148,136,.85)}
+@media(min-width:900px){
+  .more-list{max-width:560px}
+  .more-foot{max-width:560px}
+}
+
+/* 더보기 · 긴급출동 보험 연락처 */
+.ml-row.urgent .ml-ric{color:var(--rose-tx);background:rgba(var(--rose-rgb),.1);
+  box-shadow:inset 0 0 0 1px rgba(var(--rose-rgb),.22)}
+html.theme-light .ml-row.urgent .ml-ric{color:#dc2626;background:#fdeced;box-shadow:inset 0 0 0 1px rgba(220,38,38,.16)}
+.ins-note{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:15px;margin:2px 0 17px;
+  background:linear-gradient(135deg,rgba(var(--amber-rgb),.14),rgba(var(--amber-rgb),.045));
+  border:1px solid rgba(var(--amber-rgb),.22)}
+.ins-note-ic{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:rgba(var(--amber-rgb),.18);color:var(--amber-tx)}
+.ins-note-ic svg{width:15px;height:15px;display:block}
+.ins-note p{margin:0;font-size:11.5px;font-weight:650;line-height:1.4;letter-spacing:-.025em;color:var(--amber-tx-d)}
+.ins-lab{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:10px;font-weight:750;
+  color:var(--tx-3);letter-spacing:.005em}
+.ins-lab span{margin-left:auto;font-size:9px;font-weight:500;color:rgba(var(--tx3-rgb),.8)}
+.ins-lab+.ins-list,.ins-lab+.ins-quick{margin-bottom:18px}
+.ins-mine{padding:13px;border-radius:16px;margin-bottom:18px;
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.13),rgba(var(--mint-rgb),.04));
+  border:1px solid rgba(var(--mint-rgb),.22)}
+.ins-mine-top{display:flex;align-items:center;gap:11px}
+.ins-nm{flex:1;min-width:0}
+.ins-nm b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.03em;color:var(--tx);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins-nm span{display:block;margin-top:1px;font-size:10.5px;color:var(--tx-3);letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums}
+.ins-change{flex:none;height:28px;padding:0 10px;border-radius:9px;font-size:10.5px;font-weight:650;
+  letter-spacing:-.02em;color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.ins-change:active{transform:scale(.96)}
+.ins-call-big{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:42px;
+  margin-top:11px;border-radius:13px;font-size:12.5px;font-weight:750;letter-spacing:-.02em;
+  color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));
+  text-decoration:none;box-shadow:0 12px 24px -18px rgba(var(--mint-rgb),.95)}
+.ins-call-big svg{width:14px;height:14px}
+.ins-call-big:active{transform:scale(.99)}
+.ins-empty{display:flex;align-items:center;gap:11px;width:100%;padding:13px;border-radius:16px;
+  margin-bottom:18px;text-align:left;background:rgba(var(--fg-rgb),.035);
+  border:1px dashed rgba(var(--fg-rgb),.16);transition:background .13s}
+.ins-empty:active{background:rgba(var(--fg-rgb),.06)}
+.ins-empty .t{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--tx-2);letter-spacing:-.025em}
+.ins-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ins-q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  height:54px;border-radius:13px;background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);
+  text-decoration:none;color:var(--tx);transition:transform .12s,background .13s}
+.ins-q:active{transform:scale(.97);background:rgba(var(--fg-rgb),.075)}
+.ins-q b{font-size:13px;font-weight:750;letter-spacing:-.025em;color:var(--tx);font-variant-numeric:tabular-nums}
+.ins-q span{font-size:9.5px;font-weight:500;letter-spacing:-.01em;color:var(--tx-3);text-decoration:none}
+.ins-q.sos b{color:var(--rose-tx)}
+.ins-list{display:flex;flex-direction:column;gap:1px}
+.ins-row{display:flex;align-items:center;border-radius:13px;transition:background .13s}
+.ins-row:active{background:rgba(var(--fg-rgb),.045)}
+.ins-pick{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:8px 4px;text-align:left}
+.ins-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-size:9.5px;font-weight:800;letter-spacing:-.03em;line-height:1;
+  background:rgba(var(--c),.14);color:rgb(var(--d));box-shadow:inset 0 0 0 1px rgba(var(--c),.24)}
+.ins-ic svg{width:15px;height:15px;display:block}
+.ins-info{flex:1;min-width:0}
+.ins-info b{display:block;font-size:12.5px;font-weight:650;letter-spacing:-.025em;color:var(--tx);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins-info span{display:block;margin-top:1px;font-size:10.5px;color:var(--tx-3);letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums}
+.ins-info em{display:block;margin-top:1px;font-style:normal;font-size:9.5px;color:rgba(var(--tx3-rgb),.85);letter-spacing:-.01em}
+.ins-row.on .ins-info b{color:var(--mint-tx)}
+.ins-row.on .ins-ic{box-shadow:inset 0 0 0 1.5px rgba(var(--mint-rgb),.55)}
+.ins-call{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  color:var(--mint-tx);background:rgba(var(--mint-rgb),.12);text-decoration:none;
+  box-shadow:inset 0 0 0 1px rgba(var(--mint-rgb),.2);transition:transform .12s}
+.ins-call svg{width:15px;height:15px;display:block}
+.ins-call:active{transform:scale(.93)}
+html.theme-light .ins-note{background:#fdf6e7;border-color:rgba(217,119,6,.2)}
+html.theme-light .ins-note-ic{background:#fbe8c6;color:#b45309}
+html.theme-light .ins-note p{color:#92400e}
+html.theme-light .ins-mine{background:linear-gradient(135deg,#eafaf6,#f5fdfb);border-color:rgba(13,148,136,.2)}
+html.theme-light .ins-ic{background:rgba(var(--c),.11);color:rgb(var(--c));box-shadow:inset 0 0 0 1px rgba(var(--c),.2)}
+html.theme-light .ins-q{background:#f5f8fc;border-color:#e6ecf4}
+html.theme-light .ins-q.sos b{color:#dc2626}
 
 /* 더보기 */
 .more-card{padding:14px 15px 15px;margin-bottom:11px}
@@ -2096,82 +2213,114 @@ html.theme-light .chip.over{color:#b45309}
       <span>설정과 데이터</span>
     </div>
 
-    <div class="more-seg" id="moreSeg" role="tablist" aria-label="더보기 섹션">
-      <button class="more-seg-b on" type="button" data-sec="settle" role="tab" id="moreSegSettle" aria-selected="true" aria-controls="msecSettle">정산 설정</button>
-      <button class="more-seg-b" type="button" data-sec="data" role="tab" id="moreSegData" aria-selected="false" aria-controls="msecData" tabindex="-1">데이터 관리</button>
-      <button class="more-seg-b" type="button" data-sec="etc" role="tab" id="moreSegEtc" aria-selected="false" aria-controls="msecEtc" tabindex="-1">기타</button>
-    </div>
+    <div class="more-list" id="moreList">
+      <div class="ml-group" id="mlSettle">
+        <button class="ml-head" type="button" id="mlSettleBtn" aria-expanded="false" aria-controls="mlSettleBody">
+          <span class="ml-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg></span>
+          <span class="ml-tx">
+            <span class="ml-t">정산 설정</span>
+            <span class="ml-s">단가 프리셋 · 월 목표 · 근무시간 · 정산 기간</span>
+          </span>
+          <span class="ml-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span>
+        </button>
+        <div class="ml-body" id="mlSettleBody" aria-hidden="true">
+          <div class="ml-body-in">
+            <div class="ml-rows">
+              <button class="ml-row" id="mPreset">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 3.6H5.4a1.8 1.8 0 0 0-1.8 1.8v5.8c0 .5.2.9.5 1.3l7.4 7.4a1.8 1.8 0 0 0 2.6 0l5.8-5.8a1.8 1.8 0 0 0 0-2.6L12.5 4.1a1.8 1.8 0 0 0-1.3-.5Z"/><circle cx="8" cy="8" r="1.3"/></svg></span>
+                <span class="ml-rn">단가 프리셋 관리</span>
+                <span class="ml-rv" id="mPresetV">—</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row" id="mGoal">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+                <span class="ml-rn">월 목표 금액</span>
+                <span class="ml-rv" id="mGoalV">—</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row" id="mDefh">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3.2 2"/></svg></span>
+                <span class="ml-rn">기본 근무시간 (고정)</span>
+                <span class="ml-rv" id="mDefhV">—</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row" id="mPeriod">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="5.4" width="16.4" height="14.6" rx="3"/><path d="M8.2 3.4v3.4M15.8 3.4v3.4M3.8 9.8h16.4"/><path d="M8.4 14.2h2.2"/></svg></span>
+                <span class="ml-rn">정산 기간 설정</span>
+                <span class="ml-rv" id="mPeriodV">—</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div class="msec" id="msecSettle" data-mpane="settle" role="tabpanel" aria-labelledby="moreSegSettle">
-    <div class="menu-card">
-      <button class="mrow" id="mPreset">
-        <span class="mrow-ic">🏷️</span>
-        <span class="mrow-t">단가 프리셋 관리</span>
-        <span class="mrow-v" id="mPresetV">—</span>
-        <span class="mrow-ar">›</span>
-      </button>
-      <button class="mrow" id="mGoal">
-        <span class="mrow-ic">🎯</span>
-        <span class="mrow-t">월 목표 금액</span>
-        <span class="mrow-v" id="mGoalV">—</span>
-        <span class="mrow-ar">›</span>
-      </button>
-      <button class="mrow" id="mDefh">
-        <span class="mrow-ic">⏱️</span>
-        <span class="mrow-t">기본 근무시간 (고정)</span>
-        <span class="mrow-v" id="mDefhV">—</span>
-        <span class="mrow-ar">›</span>
-      </button>
-      <button class="mrow" id="mPeriod">
-        <span class="mrow-ic">📅</span>
-        <span class="mrow-t">정산 기간 설정</span>
-        <span class="mrow-v" id="mPeriodV">—</span>
-        <span class="mrow-ar">›</span>
-      </button>
-    </div>
-    </div>
+      <div class="ml-group" id="mlData">
+        <button class="ml-head" type="button" id="mlDataBtn" aria-expanded="false" aria-controls="mlDataBody">
+          <span class="ml-ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.4" rx="7.4" ry="2.9"/><path d="M4.6 6.4v5.2c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9V6.4"/><path d="M4.6 11.6v5.2c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9v-5.2"/></svg></span>
+          <span class="ml-tx">
+            <span class="ml-t">데이터 관리</span>
+            <span class="ml-s">CSV · JSON 백업 · 초기화</span>
+          </span>
+          <span class="ml-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span>
+        </button>
+        <div class="ml-body" id="mlDataBody" aria-hidden="true">
+          <div class="ml-body-in">
+            <div class="ml-rows">
+              <button class="ml-row" id="csvBtn2">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6 3.6H7.2a2 2 0 0 0-2 2v12.8a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8.8Z"/><path d="M13.4 3.8v5.1h5.2"/><path d="M8.8 13.4h6.4M8.8 16.8h4.4"/></svg></span>
+                <span class="ml-rn">CSV 내보내기 (복사)</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row" id="mJson">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8.4V6.6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v10.8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.8"/><path d="M17.6 8.4H14a3.6 3.6 0 0 0 0 7.2h3.6"/></svg></span>
+                <span class="ml-rn">JSON 백업 · 복원</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row danger" id="mClear">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6.8h14.8M9.4 6.8V4.9a1.3 1.3 0 0 1 1.3-1.3h2.6a1.3 1.3 0 0 1 1.3 1.3v1.9"/><path d="M6.6 6.8l.9 12a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8l.9-12"/><path d="M10.4 10.6v5.6M13.6 10.6v5.6"/></svg></span>
+                <span class="ml-rn">정산 기록 전체 삭제</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div class="msec" id="msecData" data-mpane="data" role="tabpanel" aria-labelledby="moreSegData" hidden>
-    <div class="menu-card">
-      <button class="mrow" id="csvBtn2">
-        <span class="mrow-ic">📄</span>
-        <span class="mrow-t">CSV 내보내기 (복사)</span>
-        <span class="mrow-ar">›</span>
-      </button>
-      <button class="mrow" id="mJson">
-        <span class="mrow-ic">💾</span>
-        <span class="mrow-t">JSON 백업 · 복원</span>
-        <span class="mrow-ar">›</span>
-      </button>
-      <button class="mrow danger" id="mClear">
-        <span class="mrow-ic">🗑️</span>
-        <span class="mrow-t">정산 기록 전체 삭제</span>
-        <span class="mrow-ar">›</span>
-      </button>
-    </div>
-    </div>
-
-    <div class="msec" id="msecEtc" data-mpane="etc" role="tabpanel" aria-labelledby="moreSegEtc" hidden>
-    <div class="menu-card">
-      <button class="mrow soon" data-soon>
-        <span class="mrow-ic">✅</span>
-        <span class="mrow-t">운수종사자 일상점검</span>
-        <span class="mrow-badge">미개발</span>
-        <span class="mrow-ar">›</span>
-      </button>
-      <button class="mrow soon" data-soon>
-        <span class="mrow-ic">☎️</span>
-        <span class="mrow-t">긴급출동 · 보험 연락처</span>
-        <span class="mrow-badge">미개발</span>
-        <span class="mrow-ar">›</span>
-      </button>
-      <button class="mrow soon" data-soon>
-        <span class="mrow-ic">🤖</span>
-        <span class="mrow-t">AI 정산서 비교</span>
-        <span class="mrow-badge">미개발</span>
-        <span class="mrow-ar">›</span>
-      </button>
-    </div>
+      <div class="ml-group" id="mlEtc">
+        <button class="ml-head" type="button" id="mlEtcBtn" aria-expanded="false" aria-controls="mlEtcBody">
+          <span class="ml-ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.3"/><circle cx="16" cy="8" r="2.3"/><circle cx="8" cy="16" r="2.3"/><circle cx="16" cy="16" r="2.3"/></svg></span>
+          <span class="ml-tx">
+            <span class="ml-t">기타</span>
+            <span class="ml-s">일상점검 · 긴급출동 · AI 정산서</span>
+          </span>
+          <span class="ml-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span>
+        </button>
+        <div class="ml-body" id="mlEtcBody" aria-hidden="true">
+          <div class="ml-body-in">
+            <div class="ml-rows">
+              <button class="ml-row soon" data-soon>
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.4H6.6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-12a2 2 0 0 0-2-2H15"/><rect x="9" y="2.6" width="6" height="3.6" rx="1.3"/><path d="M8.4 12.2l2.4 2.4 4.6-4.8"/></svg></span>
+                <span class="ml-rn">운수종사자 일상점검</span>
+                <span class="ml-badge">미개발</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row urgent" id="mIns">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 4.2h2.9l1.5 3.7-1.9 1.4a10.4 10.4 0 0 0 5.8 5.8l1.4-1.9 3.7 1.5v2.9a2 2 0 0 1-2.2 2A15.6 15.6 0 0 1 4.4 6.4a2 2 0 0 1 2-2.2Z"/><path d="M15.4 4.6v3M13.9 6.1h3"/></svg></span>
+                <span class="ml-rn">긴급출동 · 보험 연락처</span>
+                <span class="ml-rv" id="mInsV">미설정</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row soon" data-soon>
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l1.7 4.1 4.1 1.7-4.1 1.7L12 15l-1.7-4.1L6.2 9.2l4.1-1.7Z"/><path d="M17.8 14.4l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9Z"/></svg></span>
+                <span class="ml-rn">AI 정산서 비교</span>
+                <span class="ml-badge">미개발</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <p class="more-foot" id="moreFoot">퀵플렉스 정산 · QUICKFLEX<br>아이폰은 공유 → 홈 화면에 추가</p>
@@ -2312,6 +2461,32 @@ html.theme-light .chip.over{color:#b45309}
       <div class="bd-lab">백업에서 복원<span>붙여넣고 불러오기</span></div>
       <textarea id="jsonBox" class="bd-ta" placeholder="여기에 백업 JSON을 붙여넣으세요"></textarea>
       <button class="sheet-btn gh" id="mLoad" style="margin-top:8px">불러오기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mInsWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="긴급출동 · 보험 연락처">
+    <div class="m-head"><b>긴급출동 · 보험 연락처</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <div class="ins-note">
+        <span class="ins-note-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 7.4v5.2M12 16.4h.01"/><circle cx="12" cy="12" r="8.4" stroke-width="1.7"/></svg></span>
+        <p>긴급출동이 필요할 때 바로 전화하세요</p>
+      </div>
+
+      <div class="ins-lab">내 보험사</div>
+      <div id="insMine"></div>
+
+      <div class="ins-lab">긴급 연락처</div>
+      <div class="ins-quick">
+        <a class="ins-q sos" href="tel:112"><b>112</b><span>경찰</span></a>
+        <a class="ins-q sos" href="tel:119"><b>119</b><span>소방·구급</span></a>
+        <a class="ins-q" href="tel:15882504"><b>1588-2504</b><span>도로공사</span></a>
+      </div>
+
+      <div class="ins-lab" id="insAllLab" style="margin-top:18px">전체 보험사<span>행을 누르면 내 보험사로 저장</span></div>
+      <div class="ins-list" id="insList"></div>
     </div>
   </div>
 </div>
@@ -3625,7 +3800,7 @@ function bindWage(){
 }
 
 /* ---------------- 더보기 메뉴 · 시트 ---------------- */
-var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap'];
+var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap'];
 function openMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mPresetWrap') renderPresetList();
@@ -3658,19 +3833,106 @@ function renderMoreRows(){
   var pv2=$('#mPeriodV');
   if(pv2) pv2.textContent=spSummary(SP);
 }
-var moreCur='settle';
-function moreSec(s){
-  if(['settle','data','etc'].indexOf(s)<0) s='settle';
-  moreCur=s;
-  Array.prototype.forEach.call(document.querySelectorAll('#moreSeg .more-seg-b'),function(b){
-    var on=b.getAttribute('data-sec')===s;
-    b.classList.toggle('on',on);
-    b.setAttribute('aria-selected',on?'true':'false');
-    if(on) b.removeAttribute('tabindex'); else b.setAttribute('tabindex','-1');
+/* ---------------- 긴급출동 · 보험 연락처 ---------------- */
+var INS_KEY='quickflex.insurer.v1';
+var INSURERS=[
+  {id:'samsung',name:'삼성화재',tel:'1588-5114',ini:'삼',c:'37,99,235',d:'147,197,253'},
+  {id:'hyundai',name:'현대해상',tel:'1588-5656',ini:'H',c:'249,115,22',d:'253,186,116'},
+  {id:'kb',name:'KB손해보험',tel:'1544-0114',ini:'KB',c:'202,138,4',d:'253,224,71'},
+  {id:'db',name:'DB손해보험',tel:'1588-0100',ini:'DB',c:'22,163,74',d:'134,239,172'},
+  {id:'meritz',name:'메리츠화재',tel:'1566-7711',ini:'m',c:'220,38,38',d:'252,165,165'},
+  {id:'hanwha',name:'한화손해보험',tel:'1566-8000',ini:'한',c:'234,88,12',d:'253,186,116'},
+  {id:'lotte',name:'롯데손해보험',tel:'1588-3344',ini:'롯',c:'225,29,72',d:'251,113,133'},
+  {id:'yebyeol',name:'예별손해보험',tel:'1588-5959',sub:'(구)MG손해보험',ini:'',c:'120,113,108',d:'214,211,209'},
+  {id:'heungkuk',name:'흥국화재',tel:'1688-1688',ini:'흥',c:'219,39,119',d:'249,168,196'},
+  {id:'axa',name:'AXA손해보험',tel:'1566-1566',ini:'AXA',c:'29,78,216',d:'147,197,253'},
+  {id:'hana',name:'하나손해보험',tel:'1566-3000',ini:'하',c:'13,148,136',d:'94,234,212'},
+  {id:'carrot',name:'캐롯손해보험',tel:'1566-0300',ini:'C',c:'245,158,11',d:'253,224,71'}
+];
+var insId='';
+try{ insId=localStorage.getItem(INS_KEY)||''; }catch(e){ insId=''; }
+function insFind(id){
+  for(var i=0;i<INSURERS.length;i++){ if(INSURERS[i].id===id) return INSURERS[i]; }
+  return null;
+}
+function insTel(t){ return 'tel:'+String(t).replace(/[^0-9]/g,''); }
+var INS_BADGE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l7 2.8v5.2c0 4.2-2.9 7.6-7 9.2-4.1-1.6-7-5-7-9.2V6.2Z"/></svg>';
+var INS_TEL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 4.2h2.9l1.5 3.7-1.9 1.4a10.4 10.4 0 0 0 5.8 5.8l1.4-1.9 3.7 1.5v2.9a2 2 0 0 1-2.2 2A15.6 15.6 0 0 1 4.4 6.4a2 2 0 0 1 2-2.2Z"/></svg>';
+var INS_CHEV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
+function insBadge(x){
+  return '<span class="ins-ic" style="--c:'+x.c+';--d:'+x.d+'">'+(x.ini?x.ini:INS_BADGE_SVG)+'</span>';
+}
+function renderInsMine(){
+  var box=$('#insMine'); if(!box) return;
+  var cur=insFind(insId);
+  if(cur){
+    box.innerHTML='<div class="ins-mine"><div class="ins-mine-top">'+insBadge(cur)+
+      '<span class="ins-nm"><b>'+cur.name+'</b><span>'+cur.tel+'</span></span>'+
+      '<button class="ins-change" type="button" id="insChange">변경</button></div>'+
+      '<a class="ins-call-big" href="'+insTel(cur.tel)+'">'+INS_TEL_SVG+' 바로 전화</a></div>';
+  }else{
+    box.innerHTML='<button class="ins-empty" type="button" id="insPick">'+
+      '<span class="ins-ic" style="--c:120,113,108;--d:214,211,209">'+INS_BADGE_SVG+'</span>'+
+      '<span class="t">보험사를 선택하세요</span><span class="ml-rd">'+INS_CHEV_SVG+'</span></button>';
+  }
+}
+function renderInsList(){
+  var box=$('#insList'); if(!box) return;
+  var h='';
+  for(var i=0;i<INSURERS.length;i++){
+    var x=INSURERS[i];
+    h+='<div class="ins-row'+(x.id===insId?' on':'')+'">'+
+      '<button class="ins-pick" type="button" data-ins="'+x.id+'" aria-label="'+x.name+'를 내 보험사로 설정">'+insBadge(x)+
+      '<span class="ins-info"><b>'+x.name+'</b><span>'+x.tel+'</span>'+(x.sub?'<em>'+x.sub+'</em>':'')+'</span></button>'+
+      '<a class="ins-call" href="'+insTel(x.tel)+'" aria-label="'+x.name+' '+x.tel+'로 전화 걸기">'+INS_TEL_SVG+'</a></div>';
+  }
+  box.innerHTML=h;
+}
+function renderIns(){
+  var v=$('#mInsV');
+  var cur=insFind(insId);
+  if(v) v.textContent=cur?cur.name:'미설정';
+  renderInsMine();
+  renderInsList();
+}
+function bindIns(){
+  var open=$('#mIns');
+  if(open) open.addEventListener('click',function(){ renderIns(); openMS('mInsWrap'); });
+  var mine=$('#insMine');
+  if(mine) mine.addEventListener('click',function(e){
+    if(!e.target.closest('#insChange')&&!e.target.closest('#insPick')) return;
+    var lab=$('#insAllLab');
+    if(lab&&lab.scrollIntoView) lab.scrollIntoView({behavior:'smooth',block:'start'});
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.view[data-view="more"] [data-mpane]'),function(p){
-    p.hidden=p.getAttribute('data-mpane')!==s;
+  var list=$('#insList');
+  if(list) list.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ins]'); if(!b) return;
+    var id=b.getAttribute('data-ins'), x=insFind(id); if(!x) return;
+    insId=id;
+    try{ localStorage.setItem(INS_KEY,id); }catch(err){}
+    renderIns();
+    toast(x.name+'를 내 보험사로 저장했어요');
   });
+  renderIns();
+}
+
+var moreOpenGroup='';
+function moreGroupSet(id,open){
+  var g=$('#'+id); if(!g) return;
+  g.classList.toggle('open',!!open);
+  if(open) moreOpenGroup=id; else if(moreOpenGroup===id) moreOpenGroup='';
+  var h=g.querySelector('.ml-head');
+  if(h) h.setAttribute('aria-expanded',open?'true':'false');
+  var b=g.querySelector('.ml-body');
+  if(b) b.setAttribute('aria-hidden',open?'false':'true');
+}
+function moreGroupToggle(h){
+  var g=h.closest('.ml-group'); if(!g) return;
+  var open=!g.classList.contains('open');
+  Array.prototype.forEach.call(document.querySelectorAll('#moreList .ml-group'),function(o){
+    if(o!==g) moreGroupSet(o.id,false);
+  });
+  moreGroupSet(g.id,open);
 }
 function bindMore(){
   MS_IDS.forEach(function(id){
@@ -3686,20 +3948,10 @@ function bindMore(){
   var b3p=$('#mPeriod'); if(b3p) b3p.addEventListener('click',function(){ openPeriodSheet(); });
   var b4=$('#mJson'); if(b4) b4.addEventListener('click',function(){ openMS('mJsonWrap'); });
 
-  var mseg=$('#moreSeg');
-  if(mseg){
-    mseg.addEventListener('click',function(e){
-      var b=e.target.closest('.more-seg-b'); if(!b) return;
-      moreSec(b.getAttribute('data-sec'));
-    });
-    mseg.addEventListener('keydown',function(e){
-      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End') return;
-      var bs=Array.prototype.slice.call(mseg.querySelectorAll('.more-seg-b'));
-      var i=bs.indexOf(document.activeElement); if(i<0) i=0;
-      var n=e.key==='Home'?0:e.key==='End'?bs.length-1:(e.key==='ArrowRight'?(i+1)%bs.length:(i-1+bs.length)%bs.length);
-      e.preventDefault(); bs[n].focus(); moreSec(bs[n].getAttribute('data-sec'));
-    });
-  }
+  Array.prototype.forEach.call(document.querySelectorAll('#moreList .ml-head'),function(h){
+    h.addEventListener('click',function(){ moreGroupToggle(h); });
+  });
+  bindIns();
 
   var gq=$('#goalQuick');
   if(gq) gq.addEventListener('click',function(e){
@@ -4252,7 +4504,7 @@ function goTab(t){
   if(t==='stats') renderStats();
   else if(t==='car') renderCar();
   else if(t==='lounge') lgEnter();
-  else if(t==='more'){ $('#goalInp2').value=state.goal?won(state.goal):''; renderPresetList(); renderWageUI(); renderMoreRows(); moreSec(moreCur); }
+  else if(t==='more'){ $('#goalInp2').value=state.goal?won(state.goal):''; renderPresetList(); renderWageUI(); renderMoreRows(); }
   if(prev==='lounge'&&t!=='lounge') lgLeave();
   try{ window.scrollTo(0,0); }catch(e){}
 }
