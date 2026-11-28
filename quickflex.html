@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-5">
+<meta name="qf-ver" content="2026.11.28-6">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2621,7 +2621,8 @@ html.theme-light .cl-row.minus b{color:#b45309}
       </div>
       <div class="bp-list" id="bpList">
         <button class="bp-item on" type="button" data-bp="0"><em>1</em>택배기사 대박났다</button>
-        <button class="bp-item" type="button" data-bp="1"><em>2</em>행복을 배송합니다</button>
+        <button class="bp-item" type="button" data-bp="1"><em>2</em>배송 전쟁터</button>
+        <button class="bp-item" type="button" data-bp="2"><em>3</em>행복을 배송합니다</button>
       </div>
     </div>
     <div class="monthbar">
@@ -3726,7 +3727,7 @@ html.theme-light .cl-row.minus b{color:#b45309}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-5';
+const QF_VER = '2026.11.28-6';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9105,6 +9106,7 @@ function initTheme(){
 var BGM_KEY='quickflex.bgmOff.v1';
 var QF_PLAYLIST=[
   {src:'quickflex-bgm-1.mp3',title:'택배기사 대박났다'},
+  {src:'quickflex-bgm-2.mp3',title:'배송 전쟁터'},
   {src:'quickflex-bgm.mp3',title:'행복을 배송합니다'}
 ];
 var bgmAudio=null, bgmBad=false, bgmArmed=false, bgmIdx=0, bgmWanted=false, bgmErrs=0;
@@ -9247,7 +9249,7 @@ function bgmInit(){
   bgmAudio.addEventListener('play',bgmPaint);
   bgmAudio.addEventListener('playing',bgmPaint);
   bgmAudio.addEventListener('pause',bgmPaint);
-  /* 곡이 끝나면 다음 곡으로 (1 → 2 → 1 무한 순환) */
+  /* 곡이 끝나면 다음 곡으로 (1 → 2 → 3 → 1 무한 순환) */
   bgmAudio.addEventListener('ended',function(){
     bgmLoad(bgmIdx+1,false);
     if(bgmPlay()) setTimeout(bgmPaint,60);
