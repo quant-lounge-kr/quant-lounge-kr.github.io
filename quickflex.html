@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-10">
+<meta name="qf-ver" content="2026.11.28-11">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2712,7 +2712,7 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 }
 /* /COMPACT_HOME_V9 */
 
-/* ================= v2026.11.28-10 · 레벨 · 관리자 뱃지 · 로그인 ================= */
+/* ================= v2026.11.28-11 · 레벨 · 관리자 뱃지 · 로그인 ================= */
 /* 뱃지 (관리자 · 레벨) */
 .ch-adm{display:inline-flex;align-items:center;gap:2px;height:16px;padding:0 6px;border-radius:6px;flex:none;
   font-size:8.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1;
@@ -2834,6 +2834,9 @@ html.theme-light .bp-mode.one{color:#6d28d9}
   font-size:9px;font-weight:650;color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);letter-spacing:-.01em}
 .lv-part b{font-weight:800;color:var(--tx)}
 .lv-part em{font-style:normal;color:var(--mint-tx-b);font-weight:700}
+.lv-part.on{background:linear-gradient(135deg,rgba(var(--mint-rgb),.18),rgba(var(--mint-rgb),.05));
+  border-color:rgba(var(--mint-rgb),.38);color:var(--mint-tx-b)}
+.lv-part.on b{color:var(--mint-tx-b)}
 .lv-sec-t{display:flex;align-items:baseline;gap:6px;margin:16px 0 8px;font-size:11px;font-weight:750;
   color:var(--tx-2);letter-spacing:-.02em}
 .lv-sec-t span{font-size:9px;font-weight:500;color:var(--tx-3)}
@@ -2852,6 +2855,8 @@ html.theme-light .bp-mode.one{color:#6d28d9}
   background:rgba(var(--fg-rgb),.03);border:1px solid var(--line);font-size:10.5px;font-weight:600;
   color:var(--tx-2);letter-spacing:-.01em}
 .lv-guide li em{font-style:normal;margin-left:auto;font-weight:800;color:var(--mint-tx-b);font-variant-numeric:tabular-nums}
+.lv-guide li.on{background:linear-gradient(135deg,rgba(var(--mint-rgb),.14),rgba(var(--mint-rgb),.03));
+  border-color:rgba(var(--mint-rgb),.34)}
 html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
 @media(max-width:430px){
   .lv-chip{gap:6px;padding:7px 9px}
@@ -4125,7 +4130,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-10';
+const QF_VER = '2026.11.28-11';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -11607,7 +11612,7 @@ function bindNew(){
   });
 }
 
-/* ================= v2026.11.28-10 · 레벨(Lv.1~100) · 관리자 뱃지 · 로그인 ================= */
+/* ================= v2026.11.28-11 · 레벨(Lv.1~100) · 관리자 뱃지 · 로그인 ================= */
 /* ---- 레벨 · EXP ---- */
 var LV_CHAT_KEY='quickflex.chatExpCount.v1';
 var LV_MAX=100;
@@ -11647,16 +11652,30 @@ function lvParts(){
   }catch(e){}
   return {deliveries:deliveries,workDays:workDays,inspDays:inspDays,chats:lvChatCount()};
 }
+/* v2026.11.28-11 · 로그인 보너스 +300 EXP */
+var LV_LOGIN_EXP=300;
+function lvLoginExp(){
+  var on=false;
+  try{ on=authLoggedIn(); }catch(e){}
+  if(!on){
+    try{
+      var d=JSON.parse(localStorage.getItem('quickflex.auth.v1')||'null');
+      if(d&&typeof d==='object'&&d.uid) on=true;
+    }catch(e){}
+  }
+  return on?LV_LOGIN_EXP:0;
+}
 function calcLevelInfo(){
   var p=lvParts();
-  var exp=p.deliveries*1+p.workDays*30+p.inspDays*20+p.chats*10;
+  var loginExp=lvLoginExp();
+  var exp=p.deliveries*1+p.workDays*30+p.inspDays*20+p.chats*10+loginExp;
   var lv=lvFromExp(exp), tier=lvTierOf(lv);
   var base=lvExpAt(lv), next=(lv>=LV_MAX)?base:lvExpAt(lv+1);
   var span=Math.max(1,next-base);
   var cur=(lv>=LV_MAX)?span:Math.min(span,Math.max(0,exp-base));
   var pct=(lv>=LV_MAX)?100:Math.min(100,Math.floor(cur/span*1000)/10);
   return {exp:exp,lv:lv,tier:tier,base:base,next:next,cur:cur,span:span,pct:pct,
-    remain:(lv>=LV_MAX)?0:Math.max(0,next-exp),parts:p,max:LV_MAX};
+    remain:(lv>=LV_MAX)?0:Math.max(0,next-exp),parts:p,loginExp:loginExp,max:LV_MAX};
 }
 function lvRefresh(){
   var info; try{ info=calcLevelInfo(); }catch(e){ return; }
@@ -11703,6 +11722,9 @@ function lvRender(){
       '<span class="lv-part">🗓️ 근무 <b>'+won(p.workDays)+'</b><em>+'+won(p.workDays*30)+'</em></span>'+
       '<span class="lv-part">🧾 점검 <b>'+won(p.inspDays)+'</b><em>+'+won(p.inspDays*20)+'</em></span>'+
       '<span class="lv-part">💬 수다방 <b>'+won(p.chats)+'</b><em>+'+won(p.chats*10)+'</em></span>'+
+      (info.loginExp>0
+        ? '<span class="lv-part on">🔐 로그인 <b>+'+won(info.loginExp)+'</b></span>'
+        : '<span class="lv-part">🔐 로그인하면 <em>+'+won(LV_LOGIN_EXP)+' EXP</em></span>')+
     '</div></div>';
   h+='<div class="lv-sec-t">티어 칭호 <span>Lv.1 ~ Lv.100</span></div>'+
     '<div class="lv-tiers">'+lvTierRowsHTML(info)+'</div>';
@@ -11712,8 +11734,9 @@ function lvRender(){
       '<li>🗓️ 근무 기록 1일 (배송·근무시간)<em>+30 EXP</em></li>'+
       '<li>🧾 일상점검 완료 1일<em>+20 EXP</em></li>'+
       '<li>💬 수다방 글 1회<em>+10 EXP</em></li>'+
+      '<li class="lv-guide-login'+(info.loginExp>0?' on':'')+'">🔐 로그인 · 회원가입 보너스<em>+'+won(LV_LOGIN_EXP)+' EXP</em></li>'+
     '</ul>';
-  h+='<p class="note">레벨은 이 기기에 기록된 배송·근무·점검·수다방 활동으로 계산해요. 로그인하면 계정에도 함께 저장돼 다른 기기에서 이어집니다.</p>';
+  h+='<p class="note">레벨은 이 기기에 기록된 배송·근무·점검·수다방 활동으로 계산해요. 로그인하면 로그인 보너스 +'+won(LV_LOGIN_EXP)+' EXP가 더해지고, 기록도 계정에 저장돼 다른 기기에서 이어집니다.</p>';
   body.innerHTML=h;
 }
 function lvOpen(){ openMS('mLevelWrap'); }
