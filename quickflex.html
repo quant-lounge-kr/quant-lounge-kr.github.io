@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-15">
+<meta name="qf-ver" content="2026.11.28-16">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -4207,7 +4207,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-15';
+const QF_VER = '2026.11.28-16';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -7405,6 +7405,36 @@ function lgFetch(silent){
   lgFetchMeta();
 }
 
+/* ---- 5초 전송 쿨타임 (도배 방지 · 채팅·게시판 글·댓글 공통) ---- */
+var QF_CD_KEY='quickflex.lastPostAt.v1';
+var QF_CD_MS=5000;
+var QF_CD={mem:0};
+function qfCdLast(){
+  var t=0;
+  try{ t=parseInt(localStorage.getItem(QF_CD_KEY),10)||0; }catch(e){ t=0; }
+  return Math.max(t||0,QF_CD.mem||0);
+}
+function qfCdLeftMs(){
+  var at=qfCdLast(); if(!at) return 0;
+  var left=at+QF_CD_MS-Date.now();
+  return left>0?left:0;
+}
+function qfCdLeftSec(){ return Math.ceil(qfCdLeftMs()/1000); }
+function qfCdBlocked(){
+  var left=qfCdLeftMs(); if(left<=0) return false;
+  toast('⏱️ 도배 방지를 위해 '+Math.ceil(left/1000)+'초 뒤에 다시 보낼 수 있어요');
+  return true;
+}
+function qfCdMark(){
+  var now=Date.now();
+  QF_CD.mem=now;
+  try{ localStorage.setItem(QF_CD_KEY,String(now)); }catch(e){}
+  if(LGS) LGS.cooldown=now+QF_CD_MS;
+}
+function lgCoolLeftSec(){
+  return Math.max(Math.ceil((LGS.cooldown-Date.now())/1000),qfCdLeftSec(),0);
+}
+
 /* ---- 보내기 · 리액션 · 삭제 ---- */
 function lgCertValue(){
   var k=lgToday(), c=dCount(k), h=dHours(k), parts=[];
@@ -7443,7 +7473,7 @@ function lgCountCh(){
   var n=String(t.value||'').length;
   var ch=$('#lgCh');
   if(ch){ ch.textContent=n+'/250'; ch.classList.toggle('warn',n>=230); }
-  var left=Math.ceil((LGS.cooldown-Date.now())/1000);
+  var left=lgCoolLeftSec();
   var b=$('#lgSend');
   if(b) b.disabled=(left>0)||!String(t.value||'').trim();
   var note=$('#lgNote');
@@ -7456,7 +7486,7 @@ function lgCoolTick(){
   clearInterval(lgCoolTimer);
   lgCountCh();
   lgCoolTimer=setInterval(function(){
-    if(Date.now()>=LGS.cooldown){ clearInterval(lgCoolTimer); lgCoolTimer=null; }
+    if(lgCoolLeftSec()<=0){ clearInterval(lgCoolTimer); lgCoolTimer=null; }
     lgCountCh();
   },300);
 }
@@ -7468,8 +7498,7 @@ function lgSend(){
   var text=String(box.value||'').replace(/[<>]/g,'').replace(/^\s+/,'').replace(/\s+$/,'');
   if(!text){ try{ box.focus(); }catch(e){} return; }
   if(text.length>250) text=text.slice(0,250);
-  var left=Math.ceil((LGS.cooldown-Date.now())/1000);
-  if(left>0){ toast('조금 천천히! '+left+'초 뒤에 보낼 수 있어요'); return; }
+  if(qfCdBlocked()){ lgCoolTick(); return; }
   var tag=(LG_TAGS[LGS.tag]?LGS.tag:'chat');
   var cv=lgCertValue();
   var badge=(tag==='cert'&&LGS.certOn&&cv)?cv:'';
@@ -7480,7 +7509,6 @@ function lgSend(){
   LGS.temp[tmp]={id:tmp,nick:LGS.nick,tag:tag,text:text,badge:badge,ts:now,day:day,cid:LGS.cid,
     isAdmin:admF,lv:lvNow,reactions:{fire:0,good:0,coffee:0}};
   box.value=''; lgAutoGrow(); lgCountCh();
-  LGS.cooldown=now+2000; lgCoolTick();
   lgPaint('bottom');
   var body={nick:LGS.nick,tag:tag,text:text,badge:badge,ts:now,day:day,isAdmin:admF,lv:lvNow,
     reactions:{fire:0,good:0,coffee:0},clientId:LGS.cid};
@@ -7489,6 +7517,7 @@ function lgSend(){
   .then(function(d){
     var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
     delete LGS.temp[tmp];
+    qfCdMark(); lgCoolTick();
     if(id){
       LGS.mine.push(id); if(LGS.mine.length>120) LGS.mine=LGS.mine.slice(-120);
       lgSavePrefs();
@@ -7576,7 +7605,7 @@ function lgNickSave(){
 function lgEnter(){
   document.body.classList.add('lg-open');
   LGS.armId=''; LGS.newCount=0;
-  lgRenderNick(); lgSyncTag(); lgCountCh(); lgStatusUI(); lgAutoGrow();
+  lgRenderNick(); lgSyncTag(); lgCountCh(); if(lgCoolLeftSec()>0) lgCoolTick(); lgStatusUI(); lgAutoGrow();
   lgRenderNotice(); lgComposeState();
   lgSetSec(BD.sec,true);
   voteConnect();
@@ -7981,6 +8010,7 @@ function bdwSubmit(){
   if(BDW.busy) return;
   if(!lgAgreed()){ lgAgreeOpen(); return; }
   if(LGS.blocked){ toast('관리자에 의해 글쓰기가 제한되었어요'); return; }
+  if(qfCdBlocked()) return;
   var nick=LGS.nick;
   if(!nick){
     var ni=$('#bdwNick');
@@ -8007,6 +8037,7 @@ function bdwSubmit(){
   .then(function(d){
     BDW.busy=false;
     if(btn){ btn.textContent='등록'; }
+    qfCdMark();
     bdCloseWrite();
     var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
     if(id){ BD.map[id]=bdNorm(id,payload); lvBumpChat(); }
@@ -8069,6 +8100,7 @@ function bdArmBan(id,btn){
 function bdCmSend(){
   var p=BD.map[BD.open]; if(!p) return;
   if(LGS.blocked){ toast('관리자에 의해 댓글쓰기가 제한되었어요'); return; }
+  if(qfCdBlocked()) return;
   if(!LGS.nick){
     toast('닉네임을 먼저 정해 주세요');
     var ni=$('#bdCmNick'); if(ni){ try{ ni.focus(); }catch(e){} }
@@ -8084,6 +8116,7 @@ function bdCmSend(){
     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cm)})
   .then(function(d){
     var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
+    qfCdMark();
     if(id) p.comments[id]={id:id,nick:cm.nick,text:t,ts:cm.ts,cid:LGS.cid,isAdmin:cm.isAdmin,lv:cm.lv};
     inp.value=''; bdCmCount();
     bdViewPaint(false);
