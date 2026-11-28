@@ -631,6 +631,14 @@ var esc = function(s){
   });
 };
 var num = function(n){ return (typeof n==='number' && isFinite(n)) ? n.toLocaleString('en-US') : '—'; };
+var absUrl = function(u, base){
+  var s = String(u == null ? '' : u).trim();
+  if(!s) return '';
+  if(/^https?:\/\//i.test(s)) return s;
+  if(s.indexOf('//') === 0) return 'https:' + s;
+  if(s.charAt(0) === '/') return (base || '') + s;
+  return s;
+};
 var stripHTML = function(s){
   return String(s==null?'':s).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
 };
@@ -870,7 +878,7 @@ var PROBES = [
       return fetchJSON('https://huggingface.co/api/users/' + encodeURIComponent(id) + '/overview').then(function(r){
         if(r.status === 200 && r.data && (r.data.fullname || r.data.avatarUrl || r.data.user || r.data.username)){
           var d = r.data;
-          return { state:'found', avatar:d.avatarUrl,
+          return { state:'found', avatar:absUrl(d.avatarUrl, 'https://huggingface.co'),
             title:(d.fullname ? d.fullname + ' · ' : '') + '@' + (d.user || d.username || id),
             bio:d.bio || (d.isPro ? 'PRO 계정' : ''),
             stats:[['MODELS', num(d.numModels)], ['FOLLOWERS', num(d.numFollowers)]] };
