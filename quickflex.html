@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-12">
+<meta name="qf-ver" content="2026.11.28-13">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2172,8 +2172,17 @@ body.bgm-open .top{z-index:80}   /* 일자 패널(z:70) 위로 팝오버가 보�
   box-shadow:0 10px 22px -12px rgba(var(--mint-rgb),.95),inset 0 1px 0 rgba(255,255,255,.3);transition:.15s}
 .bp-play svg{width:17px;height:17px}
 .bp-play:active{transform:scale(.94)}
-.bp-list{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:8px}
-.bp-item{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:9px;
+.bp-list{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:8px;
+  max-height:172px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:rgba(var(--fg-rgb),.2) transparent}
+.bp-list::-webkit-scrollbar{width:5px}
+.bp-list::-webkit-scrollbar-track{background:transparent}
+.bp-list::-webkit-scrollbar-thumb{background:rgba(var(--fg-rgb),.18);border-radius:3px}
+.bp-cred{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);
+  font-size:8.5px;line-height:1.55;color:var(--tx-3);letter-spacing:-.01em}
+.bp-cred span{color:var(--tx-3);opacity:.8}
+html.theme-light .bp-cred{color:#94a3b8;border-top-color:#e6ecf4}
+.bp-item{display:flex;align-items:center;gap:6px;height:26px;flex:0 0 auto;min-height:26px;padding:0 8px;border-radius:9px;
   font-size:10px;font-weight:600;letter-spacing:-.015em;color:var(--tx-2);text-align:left}
 .bp-item em{font-style:normal;font-size:9px;color:var(--tx-3);flex:none}
 .bp-item.on{color:var(--mint-tx);background:rgba(var(--mint-rgb),.12)}
@@ -2954,7 +2963,14 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
         <button class="bp-item" type="button" data-bp="1"><em>2</em>배송 전쟁터</button>
         <button class="bp-item" type="button" data-bp="2"><em>3</em>오늘도 배송 중</button>
         <button class="bp-item" type="button" data-bp="3"><em>4</em>행복을 배송합니다</button>
+        <button class="bp-item" type="button" data-bp="4"><em>5</em>The Entertainer</button>
+        <button class="bp-item" type="button" data-bp="5"><em>6</em>윌리엄 텔 서곡</button>
+        <button class="bp-item" type="button" data-bp="6"><em>7</em>환희의 송가</button>
+        <button class="bp-item" type="button" data-bp="7"><em>8</em>산왕의 궁전에서</button>
+        <button class="bp-item" type="button" data-bp="8"><em>9</em>Jingle Bells</button>
+        <button class="bp-item" type="button" data-bp="9"><em>10</em>Maple Leaf Rag</button>
       </div>
+      <div class="bp-cred">🎼 5~10번은 퍼블릭 도메인·CC0 공개 음원<br><span>Wikimedia Commons · US Marine Band · US Air Force Band · Musopen · James Brigham</span></div>
     </div>
     <div class="monthbar">
       <button class="nav" id="prevM" aria-label="이전 달">
@@ -4191,7 +4207,7 @@ html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-12';
+const QF_VER = '2026.11.28-13';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9741,7 +9757,13 @@ var QF_PLAYLIST=[
   {src:'quickflex-bgm-1.mp3',title:'택배기사 대박났다'},
   {src:'quickflex-bgm-2.mp3',title:'배송 전쟁터'},
   {src:'quickflex-bgm-3.mp3',title:'오늘도 배송 중'},
-  {src:'quickflex-bgm.mp3',title:'행복을 배송합니다'}
+  {src:'quickflex-bgm.mp3',title:'행복을 배송합니다'},
+  {src:'quickflex-bgm-5.mp3',title:'The Entertainer'},
+  {src:'quickflex-bgm-6.mp3',title:'윌리엄 텔 서곡'},
+  {src:'quickflex-bgm-7.mp3',title:'환희의 송가'},
+  {src:'quickflex-bgm-8.mp3',title:'산왕의 궁전에서'},
+  {src:'quickflex-bgm-9.mp3',title:'Jingle Bells'},
+  {src:'quickflex-bgm-10.mp3',title:'Maple Leaf Rag'}
 ];
 var bgmAudio=null, bgmBad=false, bgmArmed=false, bgmIdx=0, bgmWanted=false, bgmErrs=0;
 function bgmModeLoad(){
@@ -11681,11 +11703,14 @@ function bindNew(){
 var LV_CHAT_KEY='quickflex.chatExpCount.v1';
 var LV_MAX=100;
 var LV_TIERS=[
-  {min:1,max:9,e:'🌱',n:'새내기 퀵플렉서'},
-  {min:10,max:24,e:'📦',n:'베테랑 라이더'},
-  {min:25,max:49,e:'⚡',n:'로켓 에이스'},
-  {min:50,max:74,e:'🔥',n:'마스터 캡틴'},
-  {min:75,max:99,e:'💎',n:'레전드 킹'},
+  {min:1,max:4,e:'🌱',n:'새내기 퀵플렉서'},
+  {min:5,max:9,e:'🚶',n:'동네 탐험가'},
+  {min:10,max:19,e:'📦',n:'숙련 기사'},
+  {min:20,max:34,e:'🚚',n:'베테랑 라이더'},
+  {min:35,max:49,e:'⚡',n:'로켓 에이스'},
+  {min:50,max:69,e:'🔥',n:'불꽃 캡틴'},
+  {min:70,max:84,e:'🛡️',n:'그랜드 마스터'},
+  {min:85,max:99,e:'💎',n:'레전드 킹'},
   {min:100,max:100,e:'👑',n:'전설의 백레벨'}
 ];
 function lvExpAt(l){ l=Math.max(1,Math.min(LV_MAX,Math.floor(Number(l)||1))); return 25*(l-1)*(l-1); }
@@ -11806,7 +11831,7 @@ function lvRender(){
         ? '<span class="lv-part on">🎉 회원가입 <b>+'+won(info.signupExp)+'</b></span>'
         : '<span class="lv-part">🎉 회원가입하면 <em>+'+won(LV_SIGNUP_EXP)+' EXP</em></span>')+
     '</div></div>';
-  h+='<div class="lv-sec-t">티어 칭호 <span>Lv.1 ~ Lv.100</span></div>'+
+  h+='<div class="lv-sec-t">티어 칭호 <span>9단계 · Lv.1 ~ Lv.100</span></div>'+
     '<div class="lv-tiers">'+lvTierRowsHTML(info)+'</div>';
   h+='<div class="lv-sec-t">EXP 얻는 법 <span>기록할수록 쌓여요</span></div>'+
     '<ul class="lv-guide">'+
