@@ -1731,12 +1731,22 @@ function fmtPhone(d){
     if(d.length === 11) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
     return d.slice(0,3) + '-' + d.slice(3);
   }
-  if(/^(15|16|18)\d{2}/.test(d) && d.length === 8) return d.slice(0,4) + '-' + d.slice(4);
-  if(/^0(5|7|8)0/.test(d)){
+  if(/^05(05|07)/.test(d)){
     if(d.length === 12) return d.slice(0,4) + '-' + d.slice(4,8) + '-' + d.slice(8);
     if(d.length === 11) return d.slice(0,4) + '-' + d.slice(4,7) + '-' + d.slice(7);
     return d.slice(0,4) + '-' + d.slice(4);
   }
+  if(/^050/.test(d)){
+    if(d.length === 11) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
+    return d.slice(0,3) + '-' + d.slice(3);
+  }
+  if(/^0(70|80)/.test(d)){
+    var p3 = d.slice(0,3);
+    if(d.length === 11) return p3 + '-' + d.slice(3,7) + '-' + d.slice(7);
+    if(d.length === 10) return p3 + '-' + d.slice(3,6) + '-' + d.slice(6);
+    return p3 + '-' + d.slice(3);
+  }
+  if(/^(15|16|18)\d{2}/.test(d) && d.length === 8) return d.slice(0,4) + '-' + d.slice(4);
   if(d.length === 10) return d.slice(0,3) + '-' + d.slice(3,6) + '-' + d.slice(6);
   if(d.length === 11) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
   if(d.length === 8) return d.slice(0,4) + '-' + d.slice(4);
@@ -1916,7 +1926,7 @@ function runUrl(raw){
     out.innerHTML = bigCard(
       '<div class="big-num" data-testid="url-final">' + esc(hostOf(d.finalUrl) || d.finalUrl) + '</div>' +
       '<div class="badges">' +
-        '<span class="pill ' + (d.redirected ? 'hot' : 'ok') + '">' + (d.redirected ? '리다이렉트 ' + (1) : '리다이렉트 없음') + '</span>' +
+        '<span class="pill ' + (d.redirected ? 'hot' : 'ok') + '">' + (d.redirected ? '리다이렉트 발생' : '리다이렉트 없음') + '</span>' +
         '<span class="pill">HTTP ' + esc(String(d.status || '—')) + '</span>' +
         '<span class="pill">' + esc(String(ms)) + 'ms</span>' +
         (risky ? '<span class="pill hot">단축 URL</span>' : '') +
