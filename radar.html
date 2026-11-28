@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🛰️ RADAR v5 — OSINT · PUBLIC INFO INSPECTOR</title>
-<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 v5. 원클릭 종합 프로파일러 + 24시간 활동 히스토그램·연관 계정 연쇄 추적 · 숨은 서브도메인·기술 스택 인프라 투시 · 유출 비밀번호 진단(HIBP k-익명성) · 아이디 스캔(22곳) · 실시간 뉴스·웹 검색 · 사기 사이트·도메인 나이(RDAP) 판별 · 감시 목록(NEW 알림) · 사진 편집·AI 흔적·SHA-256·EXIF.">
+<title>🛰️ RADAR v6 — OSINT · PUBLIC INFO INSPECTOR</title>
+<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 v6. 인터랙티브 SVG 관계도 그래프 · 코인 지갑(BTC·ETH) 잔액·거래 추적 · 한국 사업자번호 체크섬 판별 · 삭제된 페이지 타임머신(Wayback) · 원클릭 종합 프로파일러 · 24시간 활동 히스토그램·연관 계정 연쇄 추적 · 숨은 서브도메인·기술 스택 인프라 투시 · 유출 비밀번호 진단(HIBP k-익명성) · 아이디 스캔(22곳) · 실시간 뉴스·웹 검색 · 사기 사이트·도메인 나이(RDAP) 판별 · 감시 목록 · 사진 편집·AI 흔적·SHA-256·EXIF.">
 <meta name="theme-color" content="#070b10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b10'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2310b981' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2322d3ee' stroke-width='1.5' opacity='.5'/%3E%3Cpath d='M32 32 L32 11 A21 21 0 0 1 50 22 Z' fill='%2310b981' opacity='.35'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2310b981'/%3E%3C/svg%3E">
 <style>
@@ -662,6 +662,51 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
   .v5-peak b{font-size:13px}
 }
 
+/* ================= v6: 관계도 · 지갑 · 사업자 · 타임머신 ================= */
+.v6-graph-card{margin-top:13px;border:1px solid #16242f;border-radius:12px;background:radial-gradient(circle at 50% 42%,rgba(16,185,129,.09),rgba(8,14,20,.92) 64%);padding:9px 7px 7px;min-width:0;overflow:hidden}
+.v6-graph-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font:9.5px/1.2 var(--mono);letter-spacing:.1em;color:#8fb0a8;text-transform:uppercase;padding:0 3px 4px;min-width:0}
+.v6-graph-h b{color:#3ee2a8;letter-spacing:.12em}
+.v6-graph-h span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim2)}
+.v6-graph-h .v6-graph-h-t{text-transform:none;letter-spacing:0}
+.v6-graph-h .n{margin-left:auto;color:#3ee2a8;letter-spacing:0;font-weight:700}
+.v6-svg{display:block;width:100%;height:auto;max-height:360px;overflow:hidden;touch-action:manipulation}
+.v6-edge{stroke-width:1;stroke-dasharray:none}
+.v6-node{cursor:pointer;outline:none}
+.v6-node circle{transition:fill-opacity .15s,stroke-width .15s}
+.v6-node:hover circle,.v6-node:focus-visible circle{fill-opacity:.46}
+.v6-node.sel circle{stroke-width:2.6;fill-opacity:.55}
+.v6-node text{font-family:var(--mono);font-size:10.5px;font-weight:600;fill:#c2d6e1;paint-order:stroke;stroke:#070b10;stroke-width:2.4px;stroke-linejoin:round;pointer-events:none}
+.v6-node.v6-c text{stroke:none;font-size:10px;font-weight:800;fill:#04160f}
+.v6-legend{display:flex;gap:6px;flex-wrap:wrap;padding:5px 3px 0}
+.v6-lg{display:inline-flex;align-items:center;gap:4px;font:9px/1 var(--mono);letter-spacing:.03em;color:var(--dim2)}
+.v6-lg i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.v6-tip{margin-top:8px;border:1px solid #22404b;border-radius:10px;background:#081218;padding:9px 10px;min-width:0}
+.v6-tip[hidden]{display:none}
+.v6-tip-h{display:flex;align-items:center;gap:6px;font:9px/1 var(--mono);letter-spacing:.1em;color:var(--dim2);text-transform:uppercase}
+.v6-tip-h i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.v6-tip-x{margin-left:auto;appearance:none;border:0;background:transparent;color:var(--dim2);font-size:12px;cursor:pointer;padding:2px 4px;border-radius:5px;line-height:1}
+.v6-tip-x:hover{background:rgba(255,255,255,.06);color:#dbe6ef}
+.v6-tip-v{font:700 12.5px/1.35 var(--mono);color:#dff7ef;margin-top:6px;overflow-wrap:anywhere;word-break:break-all}
+.v6-tip-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.v6-tip-a .btn{height:34px;font-size:11.5px;padding:0 10px;border-radius:9px;flex:1 1 44%;justify-content:center}
+.v6-w-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.v6-w-addr{font:600 11.5px/1.4 var(--mono);color:#bfe9dc;overflow-wrap:anywhere;word-break:break-all;min-width:0}
+.v6-tx{display:grid;gap:5px;margin-top:2px;min-width:0}
+.v6-txrow{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border:1px solid #16242f;border-radius:8px;background:rgba(8,14,20,.72);text-decoration:none;min-width:0}
+.v6-txrow:hover{border-color:#2b4b57;background:rgba(16,185,129,.06)}
+.v6-txrow b{font:600 10.5px/1.3 var(--mono);color:#9fe8d2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v6-txrow span{font:10px/1.3 var(--mono);color:var(--dim2)}
+.v6-biz-links{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+@media (max-width:600px){
+  .v6-graph-card{margin-top:11px;padding:8px 5px 6px}
+  .v6-node text{font-size:10px}
+  .v6-tip-a .btn{flex:1 1 100%}
+  .v6-biz-links{grid-template-columns:1fr}
+}
+.v5-chip.link.cur{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.1);color:#a8f0d5}
+.v6-metrics{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+@media (max-width:600px){ .v6-metrics{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
 </style>
 </head>
 <body>
@@ -672,7 +717,7 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
       <div class="radar" aria-hidden="true"><span class="sat">🛰️</span><i></i><i></i><b></b></div>
       <div class="brand-t">
         <h1>RADAR</h1>
-        <p>OSINT · PUBLIC INFO INSPECTOR · V5</p>
+        <p>OSINT · PUBLIC INFO INSPECTOR · V6</p>
       </div>
     </div>
     <div class="hd-r">
@@ -712,7 +757,7 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
       <form class="qhero" id="dossForm" autocomplete="off" novalidate>
         <div class="inp-wrap">
           <span class="at" aria-hidden="true">◎</span>
-          <input id="dossInput" type="text" placeholder="이름 · 아이디 · 전화번호 · 이메일 · URL/도메인" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="종합 추적 대상">
+          <input id="dossInput" type="text" placeholder="아이디 · 전화 · 이메일 · 도메인 · BTC/ETH 지갑 · 사업자번호" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="종합 추적 대상">
           <button class="clr" id="dossClear" type="button" aria-label="입력 지우기" hidden>✕</button>
         </div>
         <button class="btn cta" id="dossBtn" type="submit">종합 추적 시작 <span class="ar" aria-hidden="true">→</span></button>
@@ -731,9 +776,11 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
           <button class="chip" type="button" data-quick="coupang.com">coupang.com</button>
           <button class="chip" type="button" data-quick="0507-1234-5678">0507-1234-5678</button>
           <button class="chip" type="button" data-quick="test@gmail.com">test@gmail.com</button>
+          <button class="chip" type="button" data-quick="120-88-00767">120-88-00767</button>
+          <button class="chip" type="button" data-quick="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa">BTC 지갑</button>
         </div>
       </div>
-      <p class="hint"><span aria-hidden="true">▸</span><span>아이디·키워드 → <b>22곳 계정 + 뉴스·웹 + 24시간 활동 히스토그램 + 연관 계정 연쇄</b> · 전화번호 → <b>번호 체계 + 사기/스팸</b> · 이메일 → <b>일회용 판별 + MX + 노출</b> · 도메인 → <b>RDAP 나이 + DNS + 숨은 서브도메인·기술 스택 + 피해 검색</b>을 한 번에 돌려 보고서 1장으로 합칩니다.</span></p>
+      <p class="hint"><span aria-hidden="true">▸</span><span>아이디·키워드 → <b>22곳 계정 + 뉴스·웹 + 24시간 활동 히스토그램 + 연관 계정 연쇄</b> · 전화번호 → <b>번호 체계 + 사기/스팸</b> · 이메일 → <b>일회용 판별 + MX + 노출</b> · 도메인 → <b>RDAP 나이 + DNS + 숨은 서브도메인·기술 스택 + 타임머신 + 피해 검색</b> · BTC/ETH 지갑 → <b>잔액·입출금·거래·TXID</b> · 사업자번호 → <b>국세청 체크섬 + 웹 언급</b>을 한 번에 돌려 보고서 1장으로 합칩니다.</span></p>
     </div>
 
     <div class="doss-out" id="dossOut" aria-live="polite"></div>
@@ -899,6 +946,77 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
       <div class="tool-out" id="pwnOut" aria-live="polite"></div>
     </div>
 
+    <div class="panel" id="walletPanel">
+      <div class="panel-h">
+        <h2>🪙 코인 지갑 추적기 · BTC / ETH</h2>
+        <span class="kbd">MEMPOOL · BLOCKSCOUT · RPC</span>
+      </div>
+      <p class="sub">비트코인·이더리움 주소를 넣으면 <b>현재 잔액 · 총 입금/출금 · 거래 횟수 · 최근 TXID</b>를 공개 블록체인에서 바로 읽어 옵니다. 지갑 연결·로그인 없이 조회만 합니다.</p>
+      <form class="tool-form" id="walletForm" autocomplete="off" novalidate>
+        <div class="inp-wrap">
+          <span class="at" aria-hidden="true">🪙</span>
+          <input id="walletInput" type="text" placeholder="BTC 1A1z… · bc1… / ETH 0x…" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="BTC 또는 ETH 지갑 주소">
+          <button class="clr" id="walletClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+        </div>
+        <button class="btn primary" id="walletBtn" type="submit">조회 <span class="ar" aria-hidden="true">→</span></button>
+      </form>
+      <div class="chips">
+        <span class="chips-l">빠른 테스트</span>
+        <div class="chips-list">
+          <button class="chip" type="button" data-v6q="wallet" data-v="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa">사토시 지갑 · BTC</button>
+          <button class="chip" type="button" data-v6q="wallet" data-v="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">비탈릭 지갑 · ETH</button>
+        </div>
+      </div>
+      <div class="tool-out" id="walletOut" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" id="bizPanel">
+      <div class="panel-h">
+        <h2>🏢 한국 사업자번호 추적기</h2>
+        <span class="kbd">국세청 체크섬 · 10자리</span>
+      </div>
+      <p class="sub">10자리 사업자등록번호의 <b>국세청 체크섬(가중치 1·3·7·1·3·7·1·3·5)</b>을 즉시 계산해 유효/오류를 가리고, 같은 번호의 <b>공개 웹·뉴스 언급</b>을 찾은 뒤 홈택스·공정위·비즈노·DART로 바로 연결합니다.</p>
+      <form class="tool-form" id="bizForm" autocomplete="off" novalidate>
+        <div class="inp-wrap">
+          <span class="at" aria-hidden="true">🏢</span>
+          <input id="bizInput" type="text" inputmode="numeric" placeholder="사업자등록번호 10자리 (예: 120-88-00767)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="사업자등록번호 10자리">
+          <button class="clr" id="bizClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+        </div>
+        <button class="btn primary" id="bizBtn" type="submit">판별 <span class="ar" aria-hidden="true">→</span></button>
+      </form>
+      <div class="chips">
+        <span class="chips-l">빠른 테스트</span>
+        <div class="chips-list">
+          <button class="chip" type="button" data-v6q="biz" data-v="120-88-00767">쿠팡 120-88-00767</button>
+          <button class="chip" type="button" data-v6q="biz" data-v="123-45-67890">오류 번호 123-45-67890</button>
+        </div>
+      </div>
+      <div class="tool-out" id="bizOut" aria-live="polite"></div>
+    </div>
+
+    <div class="panel" id="wbPanel">
+      <div class="panel-h">
+        <h2>🕰️ 삭제된 페이지 타임머신</h2>
+        <span class="kbd">WAYBACK MACHINE</span>
+      </div>
+      <p class="sub">사이트가 <b>지금은 지웠거나 바꾼 화면</b>을 인터넷 아카이브의 저장본으로 되살립니다. 최근 저장 날짜 · 스냅샷 목록 · <b>지워지기 전 원본 화면</b> 바로열기를 제공합니다.</p>
+      <form class="tool-form" id="wbForm" autocomplete="off" novalidate>
+        <div class="inp-wrap">
+          <span class="at" aria-hidden="true">🕰️</span>
+          <input id="wbInput" type="text" placeholder="도메인 또는 페이지 URL (예: coupang.com)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="아카이브를 볼 도메인 또는 URL">
+          <button class="clr" id="wbClear" type="button" aria-label="입력 지우기" hidden>✕</button>
+        </div>
+        <button class="btn primary" id="wbBtn" type="submit">조회 <span class="ar" aria-hidden="true">→</span></button>
+      </form>
+      <div class="chips">
+        <span class="chips-l">빠른 예시</span>
+        <div class="chips-list">
+          <button class="chip" type="button" data-v6q="wb" data-v="coupang.com">coupang.com</button>
+        </div>
+      </div>
+      <div class="tool-out" id="wbOut" aria-live="polite"></div>
+    </div>
+
     <div class="panel">
       <div class="panel-h">
         <h2>📞 전화번호 판별 · 조회</h2>
@@ -1019,6 +1137,22 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
         </div>
       </form>
       <p class="hint"><span aria-hidden="true">▸</span><span>ipwho.is · ipapi.co(폴백) · dns.google · RDAP — 모두 공개 네트워크 정보 조회 서비스입니다. 합법적인 공개 정보 확인 용도로만 사용하세요.</span></p>
+    </div>
+
+    <div class="panel" id="wb2Panel">
+      <div class="panel-h">
+        <h2>🕰️ 지워진 페이지 · 사진 원본 타임머신</h2>
+        <span class="kbd">WAYBACK · ARCHIVE</span>
+      </div>
+      <p class="sub">도용·삭제된 사진이나 페이지가 <b>예전에 어떤 모습으로 공개돼 있었는지</b> 인터넷 아카이브 저장본으로 확인합니다. 삭제 전 화면을 증거로 남길 때 쓰세요.</p>
+      <form class="tool-form" id="wb2Form" autocomplete="off" novalidate>
+        <div class="inp-wrap">
+          <span class="at" aria-hidden="true">🕰️</span>
+          <input id="wb2Input" type="text" placeholder="도메인 또는 페이지 URL (예: coupang.com)" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="아카이브를 볼 도메인 또는 URL">
+        </div>
+        <button class="btn primary" id="wb2Btn" type="submit">조회 <span class="ar" aria-hidden="true">→</span></button>
+      </form>
+      <div class="tool-out" id="wb2Out" aria-live="polite"></div>
     </div>
 
     <div class="net-out" id="netOut" aria-live="polite"></div>
@@ -2960,6 +3094,16 @@ function detectType(raw){
   if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)){
     return { type:'email', value:v.toLowerCase(), label:'이메일', hint:'이메일 — 일회용 판별 · MX 확인 · 공개 노출 검색' };
   }
+  /* v6: 코인 지갑 · 사업자등록번호 */
+  if(/^0x[0-9a-fA-F]{40}$/.test(v)){
+    return { type:'eth', value:v, label:'ETH 지갑', hint:'ETH 지갑 — 잔액 · 총 입출금 · 거래 횟수 · 최근 TX (Ethereum)' };
+  }
+  if(/^(bc1[a-zA-HJ-NP-Z0-9]{20,}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(v)){
+    return { type:'btc', value:v, label:'BTC 지갑', hint:'BTC 지갑 — 잔액 · 총 입출금 · 거래 횟수 · 최근 TX (Bitcoin)' };
+  }
+  if(/^[1-9]\d{2}-?\d{2}-?\d{5}$/.test(v)){
+    return { type:'biz', value:v.replace(/-/g, ''), label:'사업자등록번호', hint:'사업자번호 — 국세청 체크섬 검증 · 웹 언급 · 홈택스·공정위 연결' };
+  }
   var only = v.replace(/[\s().\-]/g, '');
   if(/^\+?\d{7,15}$/.test(only) && /^(\+?82|0)/.test(only.replace(/^\+82/, '0')) && /^\+?\d+$/.test(only.replace(/^\+82/, '0'))){
     return { type:'phone', value:v, label:'전화번호', hint:'전화번호 — 번호 체계 · 사기/스팸 이력 · 웹 노출' };
@@ -3042,6 +3186,14 @@ function dossierText(res){
     });
     if(!(s.items || []).length && !s.note) L.push('- 없음');
   });
+  if(res.graph){
+    var gs = v6GraphNodes(res.graph);
+    if(gs.length){
+      L.push('');
+      L.push('■ 관계도 (' + gs.length + '개 연결)');
+      gs.forEach(function(g){ L.push('- [' + ((V6_CAT[g.cat] || {}).name || g.cat) + '] ' + g.label); });
+    }
+  }
   if(res.deep){
     var dp = res.deep;
     L.push('');
@@ -3107,6 +3259,7 @@ function renderDossier(res){
         '<div class="dc-target" data-testid="dossier-target">' + esc(res.target) + '</div>' +
       '</div>' +
       (metrics ? '<div class="dc-metrics">' + metrics + '</div>' : '') +
+      (res.graph ? v6GraphHTML(res.graph) : '') +
       sections +
       '<div class="dc-actions">' +
         '<button class="btn primary" type="button" id="dossCopy" data-act="copy">📋 리포트 복사</button>' +
@@ -3211,6 +3364,13 @@ function dossIdFlow(t){
       sub: '22곳 계정 스캔 + 실시간 뉴스·웹 + 24시간 활동·연관 계정',
       watch: { value: id, type: isKw ? 'keyword' : 'id' },
       metrics: metrics,
+      graph: {
+        center: id,
+        accounts: found.map(function(r){ return { label:(r.name || r.k || '계정'), sub:'@' + id, href:r.href, target:(v6HostOf(r.href) || id) }; }),
+        emails: deep.emails || [],
+        handles: deep.handles || [],
+        domains: v6DomainsOf((deep.urls || []).map(function(u){ return { href:u }; }), 4)
+      },
       sections: v5ProfileSections(deep).concat([
         { t:'발견된 계정', n: found.length, items: found.sort(function(a, b){ return (b.state === 'found') - (a.state === 'found'); }).map(function(r){
             return { ic:r.tag, title:r.title || ('@' + id), sub:trimS(r.bio, 110), href:r.href };
@@ -3368,6 +3528,7 @@ function dossDomainFlow(t){
   phases.push({ k:'dns', label:'DNS·서버 위치' });
   phases.push({ k:'site', label:'사이트 응답 점검' });
   phases.push({ k:'infra', label:'숨은 서브도메인 · 기술 스택' });
+  phases.push({ k:'wayback', label:'타임머신 아카이브 조회' });
   phases.push({ k:'fraud', label:'사기 피해 검색' });
   dossProgress('DOMAIN · 종합', host, phases);
 
@@ -3420,8 +3581,15 @@ function dossDomainFlow(t){
     else if(s.crt !== 'pending') dossPhase('infra', 'wn', '없음');
   });
 
-  Promise.all([pExpand, pRdap, pDns, pSite, pFraud, pWeb, infraS.first]).then(function(arr){
-    var ex = arr[0], rd = arr[1], dns = arr[2], site = arr[3], fraud = arr[4], web = arr[5];
+  dossPhase('wayback', 'run', '조회 중');
+  var pWb = v6WaybackFetch(host).then(function(d){
+    var has = d && d.closest && d.closest.available;
+    dossPhase('wayback', has ? 'ok' : 'wn', has ? v6WbDate(d.closest.timestamp) : '스냅샷 없음');
+    return d;
+  }, function(){ dossPhase('wayback', 'wn', '응답 없음'); return null; });
+
+  Promise.all([pExpand, pRdap, pDns, pSite, pFraud, pWeb, infraS.first, pWb]).then(function(arr){
+    var ex = arr[0], rd = arr[1], dns = arr[2], site = arr[3], fraud = arr[4], web = arr[5], wb = arr[7];
     var pGeoSrc = dns.ips.length ? geoLookup(dns.ips[0]) : Promise.resolve(null);
     pGeoSrc.then(function(g){
       var fraudAll = fraud.news.concat(fraud.web);
@@ -3460,12 +3628,15 @@ function dossDomainFlow(t){
         { ic:'SC', title:'서울시 전자상거래센터', sub:'피해 쇼핑몰 목록', href:'https://ecc.seoul.go.kr/' }
       ] });
 
+      sections.push({ t:'🕰️ 삭제된 페이지 타임머신 (Wayback)', html:'<div data-testid="doss-wayback">' + v6WaybackBody(wb) + '</div>' });
+
       renderDossier({
         kind: 'DOMAIN · 종합',
         target: host,
         sub: (t.type === 'url' ? '단축 추적 + ' : '') + 'RDAP + DNS + 사이트 + 인프라 + 피해 검색',
         risk: rd ? rd.risk : null,
         infraS: infraS,
+        graph: { center: host, domains: v6DomainPick(infraS.subdomains), ips: dns.ips },
         watch: { value: host, type:'domain' },
         metrics: [
           { k:'도메인 나이', v: rd ? (rd.ageDays + '일') : '—', cls: rd ? (rd.risk === 'low' ? 'good' : rd.risk === 'medium' ? 'warn' : 'bad') : 'calm' },
@@ -3494,7 +3665,7 @@ function runDossier(raw){
   if(!v){
     var inp = $('#dossInput');
     if(inp){ inp.focus(); inp.parentNode.style.borderColor = 'rgba(239,68,68,.6)'; setTimeout(function(){ inp.parentNode.style.borderColor = ''; }, 900); }
-    toast('이름·아이디·전화번호·이메일·URL 중 하나를 입력해 주세요');
+    toast('아이디·전화·이메일·도메인·지갑·사업자번호 중 하나를 입력해 주세요');
     return;
   }
   if(dossBusy) return;
@@ -3509,6 +3680,8 @@ function runDossier(raw){
   if(t.type === 'id' || t.type === 'keyword') dossIdFlow(t);
   else if(t.type === 'phone') dossPhoneFlow(t);
   else if(t.type === 'email') dossEmailFlow(t);
+  else if(t.type === 'btc' || t.type === 'eth') dossWalletFlow(t);
+  else if(t.type === 'biz') dossBizFlow(t);
   else if(t.type === 'domain' || t.type === 'url') dossDomainFlow(t);
   else { toast('판별할 수 없는 입력입니다'); dossDone(); }
 }
@@ -3733,7 +3906,7 @@ function runShield(raw){
 
 /* ================= v4: watchlist ================= */
 var WATCH_KEY = 'radar.watchlist.v1';
-var WATCH_TYPES = { id:'아이디', keyword:'키워드', domain:'도메인', url:'URL', phone:'전화번호', email:'이메일' };
+var WATCH_TYPES = { id:'아이디', keyword:'키워드', domain:'도메인', url:'URL', phone:'전화번호', email:'이메일', btc:'BTC 지갑', eth:'ETH 지갑', biz:'사업자번호' };
 
 function watchLoad(){
   try{
@@ -4654,6 +4827,788 @@ function runPwned(raw){
     }
   });
 })();
+
+/* ================= v6: 관계도 그래프 ================= */
+var V6_CAT = {
+  account:{ c:'#3ee2a8', ring:78,  name:'계정' },
+  email:  { c:'#22d3ee', ring:104, name:'이메일' },
+  handle: { c:'#a78bfa', ring:104, name:'연관 핸들' },
+  domain: { c:'#f5b83d', ring:116, name:'도메인' },
+  ip:     { c:'#fb7185', ring:134, name:'IP' },
+  wallet: { c:'#fbbf24', ring:130, name:'지갑' },
+  biz:    { c:'#60a5fa', ring:130, name:'사업자' }
+};
+var V6_ORDER = ['account','email','handle','domain','ip','wallet','biz'];
+var V6_NODES = [];
+var V6_CENTER = '';
+
+function v6TextW(str){
+  var v = String(str == null ? '' : str), w = 0, i;
+  for(i = 0; i < v.length; i++) w += (v.charCodeAt(i) > 255 ? 10.8 : 6.3);
+  return w;
+}
+function v6Clip(s, n){
+  var v = String(s == null ? '' : s);
+  n = n || 10;
+  return v.length > n ? v.slice(0, n - 1) + '…' : v;
+}
+function v6WalletHref(a){
+  var s = String(a || '').trim();
+  if(/^0x[0-9a-fA-F]{40}$/.test(s)) return 'https://etherscan.io/address/' + s;
+  if(/^(bc1[a-zA-HJ-NP-Z0-9]{20,}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(s)) return 'https://mempool.space/address/' + s;
+  return '';
+}
+function v6HostOf(u){
+  var s = String(u || '').trim();
+  if(!s) return '';
+  if(!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try{ return new URL(s).hostname.replace(/^www\./i, '').toLowerCase(); }catch(e){ return ''; }
+}
+function v6DomainsOf(list, n){
+  var out = [];
+  (list || []).forEach(function(x){
+    if(out.length >= (n || 4)) return;
+    var h = v6HostOf(x && (x.href || x.url));
+    if(h && out.indexOf(h) < 0) out.push(h);
+  });
+  return out;
+}
+function v6DomainPick(list){
+  var arr = (list || []).slice();
+  var core = arr.filter(function(x){ return (typeof v5SubRank === 'function') && v5SubRank(x) === 0; });
+  var rest = arr.filter(function(x){ return core.indexOf(x) < 0; });
+  return core.concat(rest).slice(0, 5);
+}
+function v6GraphNodes(src){
+  var out = [], seen = {};
+  function add(cat, label, sub, href, target){
+    var L = String(label == null ? '' : label).trim();
+    if(!L) return;
+    var key = cat + '|' + L.toLowerCase();
+    if(seen[key]) return;
+    seen[key] = 1;
+    out.push({ cat:cat, label:L, sub:String(sub || ''), href:String(href || ''), target:String(target || L) });
+  }
+  var s = src || {};
+  (s.accounts || []).slice(0, 6).forEach(function(a){ add('account', a.label, a.sub, a.href, a.target); });
+  (s.emails || []).slice(0, 4).forEach(function(e){
+    add('email', e, '', 'https://www.google.com/search?q=' + encodeURIComponent('"' + e + '"'), e);
+  });
+  (s.handles || []).slice(0, 4).forEach(function(h){
+    var b = String(h).replace(/^@+/, '');
+    add('handle', '@' + b, '', '', b);
+  });
+  (s.domains || []).slice(0, 5).forEach(function(d){
+    var h2 = String(d).replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+    add('domain', h2, '', 'https://' + h2, h2);
+  });
+  (s.ips || []).slice(0, 3).forEach(function(ip){ add('ip', ip, '', 'https://ipwho.is/' + ip, ip); });
+  (s.wallets || []).slice(0, 4).forEach(function(w){ add('wallet', w, '', v6WalletHref(w), w); });
+  (s.biz || []).slice(0, 2).forEach(function(b){
+    var dg = String(b).replace(/\D/g, '');
+    add('biz', v6BizFmt(dg), '', '', dg);
+  });
+  out.sort(function(a, b){ return V6_ORDER.indexOf(a.cat) - V6_ORDER.indexOf(b.cat); });
+  return out.slice(0, 16);
+}
+function v6GraphHTML(src){
+  var s = src || {};
+  var center = String(s.center || '').trim();
+  var nodes = v6GraphNodes(s);
+  if(!center || !nodes.length) return '';
+  V6_NODES = nodes;
+  V6_CENTER = center;
+  var n = nodes.length;
+  var pos = [], i;
+  var RMAX = 0;
+  for(i = 0; i < n; i++){
+    var cat = V6_CAT[nodes[i].cat] || V6_CAT.account;
+    var ang = (-90 + (i * 360 / n)) * Math.PI / 180;
+    var rad = cat.ring + (n > 9 ? ((i % 2) ? 11 : 0) : 0);
+    if(rad > RMAX) RMAX = rad;
+    pos.push({ x:Math.cos(ang) * rad, y:Math.sin(ang) * rad, cos:Math.cos(ang), cat:cat });
+  }
+  /* tight bounds so the diagram fills the card on a 390px phone */
+  var x0 = -32, x1 = 32, y0 = -32, y1 = 32;
+  for(i = 0; i < n; i++){
+    var p0 = pos[i], nd0 = nodes[i];
+    var nr0 = nd0.cat === 'account' ? 15 : 13;
+    var lbl0 = v6Clip(nd0.label, 10);
+    var lw = v6TextW(lbl0);
+    var side0 = Math.abs(p0.cos) < 0.28 ? 0 : (p0.cos > 0 ? 1 : -1);
+    if(p0.x - nr0 < x0) x0 = p0.x - nr0;
+    if(p0.x + nr0 > x1) x1 = p0.x + nr0;
+    if(p0.y - nr0 < y0) y0 = p0.y - nr0;
+    if(p0.y + nr0 > y1) y1 = p0.y + nr0;
+    if(side0 === 0){
+      if(p0.x - lw / 2 < x0) x0 = p0.x - lw / 2;
+      if(p0.x + lw / 2 > x1) x1 = p0.x + lw / 2;
+      if(p0.y + nr0 + 13 > y1) y1 = p0.y + nr0 + 13;
+    }else if(side0 > 0){
+      if(p0.x + nr0 + 5 + lw > x1) x1 = p0.x + nr0 + 5 + lw;
+    }else{
+      if(p0.x - nr0 - 5 - lw < x0) x0 = p0.x - nr0 - 5 - lw;
+    }
+  }
+  var PAD = 12;
+  x0 -= PAD; y0 -= PAD; x1 += PAD; y1 += PAD;
+  var vbW = x1 - x0, vbH = y1 - y0;
+  var cx = 0, cy = 0;
+  var h = [];
+  h.push('<svg class="v6-svg" viewBox="' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' ' + vbW.toFixed(1) + ' ' + vbH.toFixed(1) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(center) + ' 중심 관계도 ' + n + '개 연결" data-testid="v6-graph-svg" data-nodes="' + n + '">');
+  h.push('<defs><radialGradient id="v6g" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#6dffcf" stop-opacity=".96"/><stop offset="100%" stop-color="#0b9d70" stop-opacity=".9"/></radialGradient></defs>');
+  for(i = 0; i < n; i++){
+    h.push('<line class="v6-edge" x1="0" y1="0" x2="' + pos[i].x.toFixed(1) + '" y2="' + pos[i].y.toFixed(1) + '" stroke="' + pos[i].cat.c + '" stroke-opacity=".3"/>');
+  }
+  h.push('<g class="v6-node v6-c" data-v6node="-1" data-testid="v6-graph-center" role="button" tabindex="0" aria-label="중앙 검색 대상 ' + esc(center) + '">');
+  h.push('<circle cx="0" cy="0" r="32" fill="none" stroke="#3ee2a8" stroke-opacity=".3" stroke-dasharray="3 4"/>');
+  h.push('<circle cx="0" cy="0" r="21" fill="url(#v6g)" stroke="#0a1a16" stroke-width="2"/>');
+  h.push('<text x="0" y="3.5" text-anchor="middle">' + esc(String(n)) + '</text>');
+  h.push('</g>');
+  for(i = 0; i < n; i++){
+    var p = pos[i], nd = nodes[i];
+    var nr = nd.cat === 'account' ? 15 : 13;
+    var lbl = v6Clip(nd.label, 10);
+    var side = Math.abs(p.cos) < 0.28 ? 0 : (p.cos > 0 ? 1 : -1);
+    var tx, ty, anch;
+    if(side === 0){ tx = p.x; ty = p.y + nr + 12; anch = 'middle'; }
+    else { tx = p.x + side * (nr + 5); ty = p.y + 3.5; anch = side > 0 ? 'start' : 'end'; }
+    h.push('<g class="v6-node" data-v6node="' + i + '" data-testid="v6-graph-node" data-cat="' + esc(nd.cat) + '" role="button" tabindex="0" aria-label="' + esc(nd.cat + ' ' + nd.label) + '">');
+    h.push('<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + nr + '" fill="' + p.cat.c + '" fill-opacity=".22" stroke="' + p.cat.c + '" stroke-width="1.7"/>');
+    h.push('<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + p.cat.c + '"/>');
+    h.push('<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + anch + '">' + esc(lbl) + '</text>');
+    h.push('</g>');
+  }
+  h.push('</svg>');
+  var used = {}, legend = '';
+  nodes.forEach(function(nd){ used[nd.cat] = 1; });
+  V6_ORDER.forEach(function(k){
+    if(!used[k]) return;
+    legend += '<span class="v6-lg"><i style="background:' + V6_CAT[k].c + '"></i>' + esc(V6_CAT[k].name) + '</span>';
+  });
+  return '<div class="v6-graph-card" data-testid="v6-graph">' +
+    '<div class="v6-graph-h"><b>🕸️ 관계도</b><span class="v6-graph-h-t">' + esc(v6Clip(center, 20)) + ' 중심 · 노드를 누르면 연결 추적</span><span class="n">' + n + '</span></div>' +
+    h.join('') +
+    '<div class="v6-legend">' + legend + '</div>' +
+    '<div class="v6-tip" id="v6GraphTip" data-testid="v6-graph-tip" hidden></div>' +
+  '</div>';
+}
+function v6ShowTip(idx){
+  var tip = document.getElementById('v6GraphTip');
+  if(!tip) return;
+  var isC = idx < 0;
+  var nd = isC ? { cat:'center', label:V6_CENTER, sub:'검색 대상 (중앙 노드)', href:'', target:V6_CENTER } : V6_NODES[idx];
+  if(!nd) return;
+  var col = isC ? '#3ee2a8' : ((V6_CAT[nd.cat] || V6_CAT.account).c);
+  var nm = isC ? '중앙 · 검색 대상' : ((V6_CAT[nd.cat] || {}).name || '노드');
+  tip.hidden = false;
+  tip.innerHTML =
+    '<div class="v6-tip-h"><i style="background:' + col + '"></i><span>' + esc(nm) + '</span>' +
+      '<button type="button" class="v6-tip-x" data-v6act="close" aria-label="닫기">✕</button></div>' +
+    '<div class="v6-tip-v" data-testid="v6-tip-value">' + esc(nd.label) + '</div>' +
+    (nd.sub ? '<div class="dc-note" style="margin-top:4px">' + esc(nd.sub) + '</div>' : '') +
+    '<div class="v6-tip-a">' +
+      '<button type="button" class="btn primary" data-v6act="chain" data-v="' + esc(nd.target) + '">연쇄 추적하기 →</button>' +
+      (nd.href ? '<a class="btn" href="' + esc(nd.href) + '" target="_blank" rel="noopener noreferrer" data-testid="v6-tip-open">새 창 열기 ↗</a>' : '') +
+    '</div>';
+}
+function v6Chain(v){
+  v = String(v || '').trim();
+  if(!v) return;
+  setTab('dossier');
+  var inp = $('#dossInput');
+  if(inp) inp.value = v;
+  var clr = $('#dossClear'); if(clr) clr.hidden = !v;
+  dossTypeUI(detectType(v));
+  try{ window.scrollTo({ top:0, behavior:'smooth' }); }catch(e){ window.scrollTo(0, 0); }
+  if(dossBusy){ toast('지금 조회가 끝나면 바로 이어서 추적합니다'); return; }
+  runDossier(v);
+}
+
+/* ================= v6: 코인 지갑 (BTC · ETH) ================= */
+function v6WeiToEth(wei){
+  var s = String(wei == null ? '0' : wei);
+  var big;
+  try{ big = BigInt(s); }catch(e){ return '0.000000'; }
+  var neg = big < 0n ? (big = -big, '-') : '';
+  var whole = big / 1000000000000000000n;
+  var frac = big % 1000000000000000000n;
+  return neg + String(whole) + '.' + String(frac).padStart(18, '0').slice(0, 6);
+}
+function v6EthBrowser(addr){
+  var BS = 'https://eth.blockscout.com/api/v2/addresses/' + addr;
+  var RPC = 'https://ethereum-rpc.publicnode.com';
+  var pInfo = fetch(BS, { cache:'no-store', headers:{ 'Accept':'application/json' } })
+    .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  var pTxs = fetch(BS + '/transactions', { cache:'no-store', headers:{ 'Accept':'application/json' } })
+    .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  var pRpc = fetch(RPC, {
+    method:'POST', cache:'no-store',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify([
+      { jsonrpc:'2.0', id:1, method:'eth_getBalance', params:[addr, 'latest'] },
+      { jsonrpc:'2.0', id:2, method:'eth_getTransactionCount', params:[addr, 'latest'] }
+    ])
+  }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  return Promise.all([pInfo, pTxs, pRpc]).then(function(a){
+    var j = a[0], tj = a[1], rp = a[2];
+    var balHex = null, nonce = null;
+    if(Array.isArray(rp)){
+      rp.forEach(function(x){
+        if(x && x.id === 1 && x.result) balHex = x.result;
+        if(x && x.id === 2 && x.result) nonce = parseInt(x.result, 16);
+      });
+    }
+    var list = (tj && tj.items) || [];
+    var txs = list.slice(0, 6).map(function(t){
+      return {
+        txid: t.hash, confirmed: t.status === 'ok', time: t.timestamp || '',
+        valueEth: (t.value && String(t.value) !== '0') ? v6WeiToEth(t.value) : '',
+        from: (t.from && t.from.hash) || '', to: (t.to && t.to.hash) || ''
+      };
+    });
+    var bal = (j && j.coin_balance != null) ? v6WeiToEth(j.coin_balance) : (balHex ? v6WeiToEth(BigInt(balHex).toString()) : null);
+    if(bal == null) return { chain:'ETH', address:addr, error:'ETH 잔액을 읽지 못했습니다 (blockscout·RPC 모두 응답 없음)' };
+    var txCount = (j && j.tx_count != null) ? j.tx_count : (nonce != null ? nonce : null);
+    return {
+      chain:'ETH', address:addr, balance:bal, unit:'ETH',
+      isContract: (j && j.is_contract != null) ? !!j.is_contract : null,
+      name: (j && j.name) || '',
+      txCount: txCount, txs: txs,
+      source: (j ? 'blockscout' : 'ethereum-rpc') + ' (브라우저 직접)'
+    };
+  });
+}
+function v6WalletFetch(kind, addr){
+  return wFetch('wallet', { addr:addr }, 24000).then(function(d){ return d; }, function(){ return null; }).then(function(d){
+    var bad = !d || d.error || d.balance == null;
+    if(!bad) return d;
+    if(String(kind).toUpperCase() === 'ETH') return v6EthBrowser(addr);
+    return d || { chain:'BTC', address:addr, error:'중계 서버 응답 없음' };
+  }, function(){
+    if(String(kind).toUpperCase() === 'ETH') return v6EthBrowser(addr);
+    return { chain:'BTC', address:addr, error:'중계 서버 응답 없음' };
+  });
+}
+function v6Time(iso){
+  var s = String(iso || '');
+  if(!s) return '';
+  if(/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10) + ' ' + s.slice(11, 16) + ' UTC';
+  if(/^\d{10}$/.test(s)){ var d = new Date(parseInt(s, 10) * 1000); return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
+  return s;
+}
+function v6Metric(k, v, cls, testid){
+  return '<div class="dc-m ' + esc(cls || 'calm') + '"><div class="k">' + esc(k) + '</div><div class="v"' + (testid ? ' data-testid="' + esc(testid) + '"' : '') + '>' + esc(String(v)) + '</div></div>';
+}
+function v6KV(k, v){
+  return '<div><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>';
+}
+function v6WalletTxHTML(d){
+  d = d || {};
+  var chain = String(d.chain || '').toUpperCase();
+  var txs = d.txs || [];
+  if(!txs.length){
+    return '<div class="dc-note">' + (chain === 'ETH'
+      ? '최근 거래 목록은 이 조회 경로에서 제공되지 않았습니다. 아래 이더스캔에서 확인하세요.'
+      : '최근 거래 목록을 받지 못했습니다. 아래 멤풀 탐색기에서 확인하세요.') + '</div>';
+  }
+  return '<div class="v6-tx">' + txs.map(function(t){
+    var tid = String(t.txid || t.hash || '');
+    var link = chain === 'ETH' ? ('https://etherscan.io/tx/' + tid) : ('https://mempool.space/tx/' + tid);
+    var amt = chain === 'ETH'
+      ? (t.valueEth ? (t.valueEth + ' ETH') : '')
+      : (t.fee != null ? ('수수료 ' + num(t.fee) + ' sat') : '');
+    var meta = [v6Time(t.time), amt, t.confirmed === false ? '미확인' : ''].filter(Boolean).join(' · ');
+    return '<a class="v6-txrow" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" data-testid="wallet-tx">' +
+      '<b>' + esc(tid) + '</b><span>' + esc(meta || '—') + '</span></a>';
+  }).join('') + '</div>';
+}
+function v6WalletBody(d, withMetrics){
+  d = d || {};
+  var chain = String(d.chain || (String(d.address || '').indexOf('0x') === 0 ? 'ETH' : 'BTC')).toUpperCase();
+  var unit = d.unit || (chain === 'ETH' ? 'ETH' : 'BTC');
+  var addr = String(d.address || '');
+  var href = v6WalletHref(addr);
+  var bad = d.error || d.balance == null;
+  var head = '<div class="v6-w-top">' +
+      '<span class="pill ' + (bad ? 'bad' : 'ok') + '" data-testid="wallet-chain">' + esc(chain) + '</span>' +
+      '<span class="v6-w-addr" data-testid="wallet-addr">' + esc(addr) + '</span>' +
+    '</div>';
+  if(bad){
+    return '<div class="card-sub" data-testid="wallet-result" data-ok="0">' + head +
+      '<div class="dc-note" style="margin-top:9px">' + esc(d.error || '잔액을 읽지 못했습니다') + ' · 아래 탐색기에서 직접 확인하세요.</div>' +
+      '<div class="linkgrid">' + (href ? '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">탐색기에서 열기 ↗</a>' : '') +
+        '<a class="btn" href="https://mempool.space/" target="_blank" rel="noopener noreferrer">mempool.space ↗</a></div>' +
+    '</div>';
+  }
+  var metrics = withMetrics ? '<div class="dc-metrics v6-metrics">' +
+      v6Metric('잔액', d.balance + ' ' + unit, 'good', 'wallet-balance') +
+      v6Metric('총 입금', d.totalReceived != null ? (d.totalReceived + ' ' + unit) : '—', 'calm', 'wallet-in') +
+      v6Metric('총 출금', d.totalSent != null ? (d.totalSent + ' ' + unit) : '—', 'calm', 'wallet-out') +
+      v6Metric('거래 횟수', d.txCount != null ? num(d.txCount) : '—', 'good', 'wallet-txcount') +
+    '</div>' : '';
+  var facts = '<div class="v5-hash">' +
+    v6KV('주소', esc(addr)) +
+    v6KV('잔액', '<b style="color:#3ee2a8">' + esc(d.balance + ' ' + unit) + '</b>') +
+    (d.totalReceived != null ? v6KV('총 입금', esc(d.totalReceived + ' ' + unit)) : '') +
+    (d.totalSent != null ? v6KV('총 출금', esc(d.totalSent + ' ' + unit)) : '') +
+    v6KV('거래 횟수', esc(d.txCount != null ? num(d.txCount) : '—')) +
+    (chain === 'ETH' && d.isContract != null ? v6KV('유형', esc(d.isContract ? '컨트랙트' : '일반 지갑(EOA)')) : '') +
+    (d.name ? v6KV('ENS/이름', esc(d.name)) : '') +
+    v6KV('출처', esc(d.source || (chain === 'ETH' ? 'blockscout / ethereum-rpc' : 'mempool.space'))) +
+  '</div>';
+  var links = '<div class="linkgrid">' +
+    (chain === 'ETH'
+      ? '<a class="btn" href="https://etherscan.io/address/' + esc(addr) + '" target="_blank" rel="noopener noreferrer" data-testid="wallet-explorer">이더스캔에서 열기 ↗</a>'
+      : '<a class="btn" href="https://mempool.space/address/' + esc(addr) + '" target="_blank" rel="noopener noreferrer" data-testid="wallet-explorer">멤풀에서 열기 ↗</a>') +
+    '<a class="btn" href="https://blockchair.com/search?q=' + esc(addr) + '" target="_blank" rel="noopener noreferrer">블록체어 검색 ↗</a>' +
+  '</div>';
+  return '<div class="card-sub" data-testid="wallet-result" data-ok="1">' + head + metrics + facts + links +
+    '<div class="dc-note">공개 블록체인 원장에서 읽은 값입니다. 잔액·거래는 누구나 볼 수 있지만 소유자 신원은 별개입니다.</div>' +
+  '</div>';
+}
+function dossWalletFlow(t){
+  var kind = t.type === 'eth' ? 'ETH' : 'BTC';
+  var addr = String(t.value || '').trim();
+  dossProgress(kind + ' WALLET · 종합', addr, [
+    { k:'bal', label:'잔액 · 입출금 · 거래 횟수' },
+    { k:'tx',  label:'최근 거래 TXID' },
+    { k:'web', label:'주소 공개 언급 검색' }
+  ]);
+  dossPhase('bal', 'run', '조회 중');
+  var pW = v6WalletFetch(kind, addr).then(function(d){
+    var ok = d && !d.error && d.balance != null;
+    dossPhase('bal', ok ? 'ok' : 'wn', ok ? (d.balance + ' ' + (d.unit || kind)) : '조회 실패');
+    return d;
+  }, function(){ return { chain:kind, address:addr, error:'조회 실패' }; });
+  dossPhase('tx', 'run', '조회 중');
+  dossPhase('web', 'run', '조회 중');
+  var pWeb = wSearch(addr).then(function(d){
+    dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? ((d.news.length + d.web.length) + '건') : '응답 없음');
+    return d;
+  });
+  Promise.all([pW, pWeb]).then(function(arr){
+    var d = arr[0] || {}, web = arr[1] || { news:[], web:[], ok:false };
+    var ok = d && !d.error && d.balance != null;
+    var unit = d.unit || kind;
+    dossPhase('tx', ok ? ((d.txs || []).length ? 'ok' : 'wn') : 'wn', (d.txs || []).length ? ((d.txs || []).length + '건') : '—');
+    var cps = [];
+    (d.txs || []).forEach(function(tx){
+      [tx.from, tx.to].forEach(function(a){
+        var s = String(a || '');
+        if(!s || cps.length >= 4) return;
+        if(s.toLowerCase() === addr.toLowerCase()) return;
+        if(cps.indexOf(s) < 0) cps.push(s);
+      });
+    });
+    var all = (web.news || []).concat(web.web || []);
+    renderDossier({
+      kind: (d.chain || kind) + ' WALLET · 종합',
+      target: addr,
+      sub: '잔액 · 총 입출금 · 거래 횟수 · 최근 TX',
+      watch: { value: addr, type: kind === 'ETH' ? 'eth' : 'btc' },
+      graph: { center: addr, wallets: cps },
+      metrics: ok ? [
+        { k:'잔액 ' + unit, v: d.balance, cls:'good' },
+        { k:'거래 횟수', v: d.txCount != null ? num(d.txCount) : '—', cls:'good' },
+        { k:'총 입금', v: d.totalReceived != null ? d.totalReceived : '—', cls:'calm' },
+        { k:'총 출금', v: d.totalSent != null ? d.totalSent : '—', cls:'calm' }
+      ] : [
+        { k:'잔액', v:'—', cls:'warn' },
+        { k:'거래 횟수', v: d.txCount != null ? num(d.txCount) : '—', cls:'calm' }
+      ],
+      sections: [
+        { t:'🪙 지갑 상세', html: v6WalletBody(d, false) },
+        { t:'최근 거래', n: (d.txs || []).length, html: v6WalletTxHTML(d) },
+        { t:'주소 공개 언급', n: all.length, items: newsItems(all, 5), note: web.ok ? '' : '중계 서버 응답 없음' },
+        { t:'공식 탐색기', n: 3, items: [
+          { ic:'₿', title:'mempool.space', sub:'BTC 주소·TX 실시간 탐색', href:'https://mempool.space/address/' + addr },
+          { ic:'Ξ', title:'Etherscan', sub:'ETH 주소·TX 탐색', href:'https://etherscan.io/address/' + addr },
+          { ic:'BC', title:'Blockchair', sub:'멀티체인 주소 검색', href:'https://blockchair.com/search?q=' + encodeURIComponent(addr) }
+        ] }
+      ],
+      actions: [],
+      note: '블록체인 주소는 공개 원장입니다. 잔액·거래는 누구나 볼 수 있지만 소유자 신원은 별개입니다.'
+    });
+    dossDone();
+  }, function(){ toast('지갑 조회 중 오류가 발생했습니다'); dossDone(); });
+}
+
+/* ================= v6: 한국 사업자등록번호 ================= */
+function v6BizFmt(d){
+  var s = String(d == null ? '' : d).replace(/\D/g, '');
+  if(s.length !== 10) return String(d == null ? '' : d);
+  return s.slice(0, 3) + '-' + s.slice(3, 5) + '-' + s.slice(5);
+}
+function v6BizCheck(digits){
+  var s = String(digits == null ? '' : digits).replace(/\D/g, '');
+  if(s.length !== 10) return { ok:false, code:'len', msg:'10자리 숫자가 아닙니다', digits:s };
+  var w = [1,3,7,1,3,7,1,3,5], sum = 0, i;
+  for(i = 0; i < 9; i++) sum += parseInt(s.charAt(i), 10) * w[i];
+  sum += Math.floor(parseInt(s.charAt(8), 10) * 5 / 10);
+  var expect = (10 - (sum % 10)) % 10;
+  var got = parseInt(s.charAt(9), 10);
+  return { ok: expect === got, code: expect === got ? 'ok' : 'sum', sum:sum, expect:expect, got:got, digits:s };
+}
+function v6BizHits(list, digits){
+  var dg = String(digits || '').replace(/\D/g, '');
+  if(!dg) return [];
+  return (list || []).filter(function(x){
+    if(!x) return false;
+    var hay = String(x.title || '') + ' ' + String(x.snippet || '') + ' ' + String(x.url || '');
+    return hay.replace(/\D/g, '').indexOf(dg) >= 0;
+  });
+}
+function v6BizSearch(digits, fmt){
+  return Promise.all([wSearch(fmt), wSearch(digits + ' 사업자번호')]).then(function(arr){
+    var merged = [], seen = {}, ok = false, scanned = 0;
+    arr.forEach(function(d){
+      if(!d) return;
+      if(d.ok) ok = true;
+      (d.news || []).concat(d.web || []).forEach(function(x){
+        scanned++;
+        var key = String((x && (x.url || x.title)) || '') + '|' + String((x && x.title) || '');
+        if(seen[key]) return;
+        seen[key] = 1;
+        merged.push(x);
+      });
+    });
+    return { ok:ok, scanned:scanned, all:merged, hits:v6BizHits(merged, digits) };
+  });
+}
+function v6BizLinks(digits){
+  var dg = String(digits || '').replace(/\D/g, '');
+  return [
+    { ic:'🏛', title:'국세청 홈택스', sub:'사업자등록 상태·과세유형 조회', href:'https://www.hometax.go.kr/websquare/websquare.html?w2xPath=/ui/pp/index_pp.xml&menuCd=index3' },
+    { ic:'⚖', title:'공정위 통신판매사업자', sub:'통신판매업 신고 조회', href:'https://www.ftc.go.kr/bizCommPop.do?wrkr_no=' + dg },
+    { ic:'BZ', title:'비즈노 bizno.net', sub:'사업자번호 기반 기업 정보', href:'https://bizno.net/?query=' + dg },
+    { ic:'DART', title:'전자공시 DART', sub:'법인 공시·재무 확인', href:'https://dart.fss.or.kr/dsab007/main.do' }
+  ];
+}
+function v6BizBody(chk, fmt){
+  chk = chk || {};
+  var okv = !!chk.ok;
+  return '<div class="card-sub" data-testid="biz-result" data-ok="' + (okv ? '1' : '0') + '">' +
+    '<div class="v6-w-top"><span class="pill ' + (okv ? 'ok' : 'bad') + '" data-testid="biz-verdict">' + (okv ? '유효한 사업자번호' : '체크섬 불일치') + '</span>' +
+      '<span class="v6-w-addr" data-testid="biz-number">' + esc(fmt) + '</span></div>' +
+    '<div class="dc-metrics v6-metrics">' +
+      v6Metric('형식', chk.digits && chk.digits.length === 10 ? '10자리' : '오류', chk.digits && chk.digits.length === 10 ? 'good' : 'bad', 'biz-format') +
+      v6Metric('체크섬', okv ? '통과' : '불일치', okv ? 'good' : 'bad', 'biz-check') +
+      v6Metric('끝자리', chk.expect != null ? (chk.expect + ' / ' + chk.got) : '—', okv ? 'good' : 'warn', 'biz-last') +
+    '</div>' +
+    (chk.code === 'len'
+      ? '<div class="dc-note" style="color:#ffb4b4">10자리 사업자등록번호를 입력하세요. 예: 120-88-00767</div>'
+      : '<div class="v5-hash">' +
+          v6KV('가중치', esc('[1,3,7,1,3,7,1,3,5] + 십의자리 올림')) +
+          v6KV('검증 합계', esc(String(chk.sum))) +
+          v6KV('계산된 끝자리', esc(String(chk.expect)) + ' / 입력 ' + esc(String(chk.got))) +
+        '</div>' +
+        '<div class="dc-note">' + (okv
+          ? '국세청 체크섬을 통과했습니다. 형식이 맞다는 뜻이며, 실제 등록·휴업·폐업 여부는 홈택스에서 확인해야 합니다.'
+          : '끝자리가 체크섬 계산값과 다릅니다. 오타이거나 존재하지 않는 번호일 가능성이 큽니다.') + '</div>') +
+  '</div>';
+}
+function dossBizFlow(t){
+  var digits = String(t.value || '').replace(/\D/g, '').slice(0, 10);
+  var fmt = v6BizFmt(digits);
+  var chk = v6BizCheck(digits);
+  dossProgress('BIZ · 종합', fmt || String(t.value || ''), [
+    { k:'chk', label:'국세청 체크섬 검증' },
+    { k:'web', label:'번호 공개 언급 검색' }
+  ]);
+  dossPhase('chk', chk.ok ? 'ok' : 'wn', chk.code === 'len' ? '자리수 오류' : (chk.ok ? '체크섬 통과' : '체크섬 불일치'));
+  dossPhase('web', 'run', '조회 중');
+  var pWeb = v6BizSearch(digits, fmt).then(function(d){
+    dossPhase('web', d.ok ? 'ok' : 'wn', (d.hits || []).length ? ((d.hits || []).length + '건') : ('검색 ' + d.scanned + '건 · 일치 없음'));
+    return d;
+  });
+  pWeb.then(function(res){
+    var hits = res.hits || [];
+    renderDossier({
+      kind: 'BIZ · 종합',
+      target: fmt,
+      sub: '체크섬 검증 + 번호 직접 언급 + 국세청·공정위 연결',
+      risk: chk.ok ? 'low' : 'high',
+      watch: { value: fmt, type:'biz' },
+      graph: { center: fmt, domains: v6DomainsOf(hits, 4) },
+      metrics: [
+        { k:'번호 형식', v: digits.length === 10 ? '10자리' : '오류', cls: digits.length === 10 ? 'good' : 'bad' },
+        { k:'체크섬', v: chk.ok ? '통과' : '불일치', cls: chk.ok ? 'good' : 'bad' },
+        { k:'번호 언급', v: hits.length, cls: hits.length ? 'warn' : 'calm' },
+        { k:'검색량', v: res.scanned, cls:'calm' }
+      ],
+      sections: [
+        { t:'🏢 사업자번호 판별', html: v6BizBody(chk, fmt) },
+        { t:'번호가 적힌 공개 웹·뉴스', n: hits.length, items: newsItems(hits, 6),
+          note: res.ok || res.scanned ? '' : '중계 서버 응답 없음 · 아래 공식 조회로 확인하세요.' },
+        { t:'공식 조회 바로열기', n: 4, items: v6BizLinks(digits) }
+      ],
+      actions: [],
+      note: '체크섬은 형식 검증일 뿐 실제 등록 여부와 다릅니다. 국세청 홈택스에서 사업자 상태를 확인하세요.'
+    });
+    dossDone();
+  }, function(){ toast('사업자번호 조회 중 오류'); dossDone(); });
+}
+
+/* ================= v6: 타임머신 (Wayback Machine) ================= */
+function v6WbDate(ts){
+  var s = String(ts || '');
+  if(s.length < 8) return '—';
+  return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+}
+function v6WbAvailable(t, ts){
+  var u = 'https://archive.org/wayback/available?url=' + encodeURIComponent(t) + (ts ? ('&timestamp=' + ts) : '');
+  return fetch(u, { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    var c = j && j.archived_snapshots && j.archived_snapshots.closest;
+    if(!c || !c.available) return null;
+    return { timestamp:String(c.timestamp), date:v6WbDate(c.timestamp), url:String(c.url).replace(/^http:/, 'https:') };
+  }).catch(function(){ return null; });
+}
+function v6WbBrowserList(t){
+  var now = Date.now(), stamps = [], k;
+  for(k = 0; k < 7; k++) stamps.push(new Date(now - k * 365.25 * 86400000).toISOString().slice(0, 10).replace(/-/g, ''));
+  return Promise.all(stamps.map(function(ts){ return v6WbAvailable(t, ts); })).then(function(list){
+    var out = [], seen = {};
+    list.forEach(function(x){ if(x && !seen[x.timestamp]){ seen[x.timestamp] = 1; out.push(x); } });
+    out.sort(function(a, b){ return b.timestamp.localeCompare(a.timestamp); });
+    return out.map(function(x){ return { timestamp:x.timestamp, date:x.date, archiveUrl:x.url }; });
+  });
+}
+function v6WaybackFetch(target){
+  var t = String(target == null ? '' : target).trim();
+  if(!t) return Promise.resolve({ error:'도메인 또는 URL을 입력하세요' });
+  var pWorker = wFetch('wayback', { url:t }, 9000).then(function(d){
+    return (d && typeof d === 'object') ? d : null;
+  }, function(){ return null; });
+  var pBrowser = Promise.all([v6WbAvailable(t), v6WbBrowserList(t)]).then(function(a){
+    var c = a[0], list = a[1] || [];
+    return {
+      target:t,
+      closest: c ? { available:true, url:c.url, timestamp:c.timestamp, status:'200' } : null,
+      snapshots: list, snapshotCount: list.length
+    };
+  }, function(){ return { target:t, closest:null, snapshots:[], snapshotCount:0 }; });
+  var pGuard = new Promise(function(res){ setTimeout(function(){ res(null); }, 3500); });
+  return Promise.all([Promise.race([pWorker, pGuard]), pBrowser]).then(function(a){
+    var w = a[0], d = a[1] || { target:t };
+    if(w && !w.error){
+      if(w.closest && w.closest.available) d.closest = w.closest;
+      var ws = w.snapshots || [];
+      if(ws.length){
+        var merged = [], seen = {}, k;
+        for(k = 0; k < (d.snapshots || []).length; k++){ var a1 = d.snapshots[k]; if(a1 && !seen[a1.timestamp]){ seen[a1.timestamp] = 1; merged.push(a1); } }
+        for(k = 0; k < ws.length; k++){ var a2 = ws[k]; if(a2 && !seen[a2.timestamp]){ seen[a2.timestamp] = 1; merged.push(a2); } }
+        merged.sort(function(x, y){ return String(y.timestamp || '').localeCompare(String(x.timestamp || '')); });
+        d.snapshots = merged;
+        d.snapshotCount = Math.max(merged.length, w.snapshotCount || 0);
+      }
+    }
+    d.target = t;
+    if(!d.closest && !(d.snapshots || []).length){
+      d.error = (w && w.error) ? w.error : '아카이브 기록을 찾지 못했습니다';
+    }
+    return d;
+  });
+}
+function v6WaybackBody(d){
+  d = d || {};
+  if(d.error){
+    var dt = String(d.target || '');
+    return '<div class="card-sub" data-testid="wayback-result" data-ok="0">' +
+      '<div class="v6-w-top"><span class="pill bad">조회 실패</span><span class="v6-w-addr">' + esc(dt || '—') + '</span></div>' +
+      '<div class="dc-note" style="margin-top:9px">' + esc(d.error) + ' · 인터넷 아카이브에서 직접 확인하세요.</div>' +
+      '<div class="linkgrid"><a class="btn" href="https://web.archive.org/web/*/' + esc(dt) + '" target="_blank" rel="noopener noreferrer">Wayback에서 직접 열기 ↗</a></div>' +
+    '</div>';
+  }
+  var cl = d.closest || {};
+  var latestTs = cl.available ? String(cl.timestamp || '') : '';
+  var latestUrl = cl.available ? String(cl.url || '').replace(/^http:/, 'https:') : '';
+  var snaps = (d.snapshots || []).slice().sort(function(a, b){ return String(b.timestamp || '').localeCompare(String(a.timestamp || '')); });
+  var chips = [];
+  if(latestUrl) chips.push({ ts:latestTs, date:v6WbDate(latestTs), url:latestUrl, cur:true });
+  snaps.forEach(function(s){
+    var ts = String(s.timestamp || '');
+    if(!s.archiveUrl) return;
+    for(var q = 0; q < chips.length; q++){ if(chips[q].ts === ts) return; }
+    chips.push({ ts:ts, date:s.date || v6WbDate(ts), url:s.archiveUrl });
+  });
+  var list = chips.slice(0, 9).map(function(c){
+    return '<a class="v5-chip link' + (c.cur ? ' cur' : '') + '" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" data-testid="wayback-snapshot">' + esc(c.date) + (c.cur ? ' · 최신' : '') + '</a>';
+  }).join('');
+  return '<div class="card-sub" data-testid="wayback-result" data-ok="' + (latestTs ? '1' : '0') + '">' +
+    '<div class="v6-w-top"><span class="pill ' + (latestTs ? 'ok' : 'hot') + '" data-testid="wayback-state">' + (latestTs ? '아카이브 있음' : '스냅샷 없음') + '</span>' +
+      '<span class="v6-w-addr">' + esc(d.target || '—') + '</span></div>' +
+    '<div class="dc-metrics v6-metrics">' +
+      v6Metric('최근 저장', latestTs ? v6WbDate(latestTs) : '—', latestTs ? 'good' : 'calm', 'wayback-date') +
+      v6Metric('수집 스냅샷', d.snapshotCount != null ? num(d.snapshotCount) : (snaps.length || '—'), 'calm', 'wayback-count') +
+    '</div>' +
+    (latestUrl
+      ? '<div class="linkgrid"><a class="btn primary" href="' + esc(latestUrl) + '" target="_blank" rel="noopener noreferrer" data-testid="wayback-open">🕰️ 지워지기 전 원본 화면 열기 ↗</a></div>'
+      : '') +
+    (list ? '<div class="dc-note" style="margin-top:10px">아카이브 스냅샷</div><div class="v5-subs" data-testid="wayback-list">' + list + '</div>' : '') +
+    '<div class="linkgrid"><a class="btn" href="https://web.archive.org/web/*/' + esc(d.target || '') + '" target="_blank" rel="noopener noreferrer" data-testid="wayback-all">전체 아카이브 달력 보기 ↗</a></div>' +
+    '<div class="dc-note">인터넷 아카이브(Wayback Machine)에 남은 공개 기록입니다. 삭제·변경 전 화면을 확인하세요.</div>' +
+  '</div>';
+}
+
+/* ---------- v6: 사기·보안 탭 도구 (지갑 · 사업자 · 타임머신) ---------- */
+var v6Busy = {};
+function v6ToolBusy(key, btn, on){
+  v6Busy[key] = !!on;
+  if(!btn) return;
+  btn.disabled = !!on;
+  var idle = btn.getAttribute('data-idle') || btn.innerHTML;
+  if(on){ btn.setAttribute('data-idle', idle); btn.innerHTML = '조회 중 <span class="ar">···</span>'; }
+  else btn.innerHTML = idle;
+}
+function v6DetectCoin(raw){
+  var v = String(raw || '').trim();
+  if(/^0x[0-9a-fA-F]{40}$/.test(v)) return { type:'eth', value:v };
+  if(/^(bc1[a-zA-HJ-NP-Z0-9]{20,}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(v)) return { type:'btc', value:v };
+  return null;
+}
+function runWalletTool(raw){
+  var out = $('#walletOut'), btn = $('#walletBtn');
+  if(!out) return;
+  var hit = v6DetectCoin(raw);
+  if(!hit){
+    out.innerHTML = '<div class="card-sub" data-testid="wallet-result" data-ok="0"><span class="pill bad">형식 오류</span>' +
+      '<div class="dc-note" style="margin-top:8px">BTC(<b>1</b>·<b>3</b>·<b>bc1</b>로 시작) 또는 ETH(<b>0x</b> + 40자리) 주소를 넣어 주세요. 예: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa</div></div>';
+    return;
+  }
+  if(v6Busy.wallet) return;
+  v6ToolBusy('wallet', btn, true);
+  out.innerHTML = '<div class="card-sub"><div class="sub" style="margin:0">공개 체인에서 잔액·거래를 읽는 중…</div></div>';
+  v6WalletFetch(hit.type, hit.value).then(function(d){
+    out.innerHTML = v6WalletBody(d, true) +
+      '<div class="card-sub">' + '<div class="dc-note" style="margin-top:0">최근 거래</div>' + v6WalletTxHTML(d) + '</div>';
+  }, function(){
+    out.innerHTML = '<div class="card-sub" data-testid="wallet-result" data-ok="0"><span class="pill bad">조회 실패</span><div class="dc-note" style="margin-top:8px">잠시 후 다시 시도하거나 탐색기에서 직접 확인하세요.</div></div>';
+  }).then(function(){ v6ToolBusy('wallet', btn, false); });
+}
+function runBizTool(raw){
+  var out = $('#bizOut'), btn = $('#bizBtn');
+  if(!out) return;
+  var digits = String(raw || '').replace(/\D/g, '');
+  if(digits.length !== 10){
+    out.innerHTML = '<div class="card-sub" data-testid="biz-result" data-ok="0"><span class="pill bad">형식 오류</span>' +
+      '<div class="dc-note" style="margin-top:8px">10자리 사업자등록번호를 넣어 주세요. 하이픈은 있어도 됩니다. 예: 120-88-00767</div></div>';
+    return;
+  }
+  if(v6Busy.biz) return;
+  v6ToolBusy('biz', btn, true);
+  var fmt = v6BizFmt(digits);
+  var chk = v6BizCheck(digits);
+  out.innerHTML = v6BizBody(chk, fmt) + '<div class="card-sub"><div class="sub" style="margin:0">공개 웹·뉴스에서 번호 언급을 찾는 중…</div></div>';
+  var links = '<div class="linkgrid" data-testid="biz-links">' + v6BizLinks(digits).map(function(x){
+    return '<a class="btn" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer" title="' + esc(x.sub) + '">' + esc(x.ic + ' ' + x.title) + ' ↗</a>';
+  }).join('') + '</div>';
+  v6BizSearch(digits, fmt).then(function(d){
+    var hits = d.hits || [];
+    var body = hits.length
+      ? '<div class="v6-tx">' + newsItems(hits, 8).map(function(it){
+          return '<a class="v6-txrow" href="' + esc(it.href || '#') + '" target="_blank" rel="noopener noreferrer" data-testid="biz-hit">' +
+            '<b>' + esc(it.title || '(제목 없음)') + '</b><span>' + esc(it.sub || '') + '</span></a>';
+        }).join('') + '</div>'
+      : '<div class="dc-note">' + (d.ok || d.scanned
+        ? ('번호가 직접 적힌 공개 결과는 없습니다 (검색 ' + d.scanned + '건 확인). 아래 공식 조회로 교차 확인하세요.')
+        : '중계 서버 응답 없음 · 아래 공식 조회 버튼을 이용하세요.') + '</div>';
+    out.innerHTML = v6BizBody(chk, fmt) +
+      '<div class="card-sub" data-testid="biz-web">' +
+        '<div class="v6-w-top"><span class="pill ' + (hits.length ? 'hot' : 'ok') + '">번호 직접 언급 ' + hits.length + '건</span>' +
+          '<span class="pill">검색 ' + d.scanned + '건</span></div>' +
+        body + links +
+      '</div>';
+  }).then(function(){ v6ToolBusy('biz', btn, false); });
+}
+function runWaybackTool(raw, inputSel, outSel){
+  var out = $(outSel);
+  if(!out) return;
+  var v = String(raw == null ? '' : raw).trim();
+  if(!v){
+    out.innerHTML = '<div class="card-sub" data-testid="wayback-result" data-ok="0"><span class="pill bad">입력 필요</span><div class="dc-note" style="margin-top:8px">도메인 또는 페이지 URL을 넣어 주세요. 예: coupang.com</div></div>';
+    return;
+  }
+  if(v6Busy['wb' + outSel]) return;
+  v6Busy['wb' + outSel] = true;
+  var btn = $(inputSel === '#wbInput' ? '#wbBtn' : '#wb2Btn');
+  v6ToolBusy('wb' + outSel, btn, true);
+  out.innerHTML = '<div class="card-sub"><div class="sub" style="margin:0">인터넷 아카이브에서 저장 기록을 찾는 중…</div></div>';
+  v6WaybackFetch(v).then(function(d){
+    out.innerHTML = v6WaybackBody(d);
+  }).then(function(){
+    v6Busy['wb' + outSel] = false;
+    v6ToolBusy('wb' + outSel, btn, false);
+  });
+}
+
+/* ---------- v6 bindings ---------- */
+(function(){
+  function on(sel, ev, fn){ var el = $(sel); if(el) el.addEventListener(ev, fn); }
+  on('#walletForm', 'submit', function(e){ e.preventDefault(); var i = $('#walletInput'); runWalletTool(i ? i.value : ''); });
+  on('#walletClear', 'click', function(){ var i = $('#walletInput'); if(i){ i.value = ''; } this.hidden = true; var o = $('#walletOut'); if(o) o.innerHTML = ''; if(i) i.focus(); });
+  on('#walletInput', 'input', function(){ var c = $('#walletClear'); if(c) c.hidden = !this.value; var o = $('#walletOut'); if(o && this.value) o.innerHTML = ''; });
+  on('#bizForm', 'submit', function(e){ e.preventDefault(); var i = $('#bizInput'); runBizTool(i ? i.value : ''); });
+  on('#bizClear', 'click', function(){ var i = $('#bizInput'); if(i){ i.value = ''; } this.hidden = true; var o = $('#bizOut'); if(o) o.innerHTML = ''; if(i) i.focus(); });
+  on('#bizInput', 'input', function(){ var c = $('#bizClear'); if(c) c.hidden = !this.value; var o = $('#bizOut'); if(o && this.value) o.innerHTML = ''; });
+  on('#wbForm', 'submit', function(e){ e.preventDefault(); var i = $('#wbInput'); runWaybackTool(i ? i.value : '', '#wbInput', '#wbOut'); });
+  on('#wb2Form', 'submit', function(e){ e.preventDefault(); var i = $('#wb2Input'); runWaybackTool(i ? i.value : '', '#wb2Input', '#wb2Out'); });
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var q = t.closest('[data-v6q]');
+    if(q){
+      e.preventDefault();
+      var kind = q.getAttribute('data-v6q');
+      var val = q.getAttribute('data-v') || '';
+      if(kind === 'wallet'){
+        var wi = $('#walletInput'); if(wi) wi.value = val;
+        var wc = $('#walletClear'); if(wc) wc.hidden = false;
+        runWalletTool(val);
+      }else if(kind === 'biz'){
+        var bi = $('#bizInput'); if(bi) bi.value = val;
+        var bc = $('#bizClear'); if(bc) bc.hidden = false;
+        runBizTool(val);
+      }else if(kind === 'wb'){
+        var xi = $('#wbInput'); if(xi) xi.value = val;
+        runWaybackTool(val, '#wbInput', '#wbOut');
+      }
+      return;
+    }
+    var g = t.closest('[data-v6node]');
+    if(g){
+      var idx = parseInt(g.getAttribute('data-v6node'), 10);
+      var svg = g.closest('svg');
+      if(svg){
+        Array.prototype.forEach.call(svg.querySelectorAll('.v6-node.sel'), function(x){ x.classList.remove('sel'); });
+      }
+      g.classList.add('sel');
+      v6ShowTip(isNaN(idx) ? -1 : idx);
+      return;
+    }
+    var b = t.closest('[data-v6act]');
+    if(!b) return;
+    var act = b.getAttribute('data-v6act');
+    if(act === 'close'){
+      var tip = document.getElementById('v6GraphTip');
+      if(tip) tip.hidden = true;
+      return;
+    }
+    if(act === 'chain'){
+      e.preventDefault();
+      v6Chain(b.getAttribute('data-v'));
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var g = t.closest('[data-v6node]');
+    if(g){ e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles:true })); }
+  });
+})();
+
 
 /* ---------------- boot ---------------- */
 buildLive('');
