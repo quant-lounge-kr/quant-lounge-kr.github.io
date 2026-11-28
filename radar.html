@@ -3068,7 +3068,10 @@ function dossierText(res){
       if(hiSubs.length) L.push('- 핵심(admin·api·auth·pay·dev·mail): ' + hiSubs.slice(0, 10).join(', '));
     }
     if((inf.tech || []).length) L.push('- 기술 스택: ' + inf.tech.join(' · '));
-    L.push('- 출처: 중계 서버 인프라 + crt.sh 공개 인증서 로그');
+    var infSrc = ['중계 서버 인프라'];
+    if(inf.crt === 'ok') infSrc.push('crt.sh CT 로그');
+    if(inf.ht === 'ok') infSrc.push('hackertarget DNS');
+    L.push('- 출처: ' + infSrc.join(' + '));
   }
   if(res.note){ L.push(''); L.push('※ ' + res.note); }
   L.push('');
@@ -4485,7 +4488,7 @@ function v5InfraBodyHTML(s){
   var html = '<div class="badges" style="margin-top:0">' +
     '<span class="pill ' + (subs.length ? 'ok' : '') + '" data-testid="v5-subcount">서브도메인 ' + subs.length + '개</span>' +
     (s.httpStatus ? '<span class="pill ' + ((s.httpStatus < 400) ? 'ok' : 'hot') + '">HTTP ' + esc(String(s.httpStatus)) + '</span>' : '') +
-    (s.crt === 'pending' ? '<span class="pill">인증서 로그 조회 중…</span>' : (s.crt === 'fail' ? '<span class="pill hot">인증서 로그 응답 없음</span>' : '<span class="pill ok">crt.sh CT 로그</span>')) +
+    (s.crt === 'pending' ? '<span class="pill">인증서 로그 조회 중…</span>' : (s.crt === 'fail' ? (s.ht === 'ok' ? '<span class="pill hot">crt.sh 없음 · DNS 기록 사용</span>' : '<span class="pill hot">인증서 로그 응답 없음</span>') : '<span class="pill ok">crt.sh CT 로그</span>')) +
     (s.ht === 'ok' ? '<span class="pill ok">hackertarget DNS</span>' : '') +
   '</div>';
   if(subs.length){
@@ -4501,7 +4504,10 @@ function v5InfraBodyHTML(s){
   if(tech.length) html += '<div class="v5-tech" data-testid="v5-tech">' + tech.slice(0, 14).map(function(t){
     return '<span class="v5-tb" title="' + esc(v5TechCat(t)) + '">' + esc(t) + '</span>';
   }).join('') + '</div>';
-  html += '<div class="dc-note">출처: 중계 서버 인프라 조회 + crt.sh 공개 인증서 로그(CT) · 공개된 기록만 사용합니다.</div>';
+  var srcs = ['중계 서버 인프라'];
+  if(s.crt === 'ok') srcs.push('crt.sh CT 로그');
+  if(s.ht === 'ok') srcs.push('hackertarget DNS');
+  html += '<div class="dc-note">출처: ' + esc(srcs.join(' + ')) + ' · 공개된 기록만 사용합니다.</div>';
   return html;
 }
 function infraCard(domain){
