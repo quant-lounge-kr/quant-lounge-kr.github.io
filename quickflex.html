@@ -7556,14 +7556,27 @@ function stFetch(force){
   if(!LGS.admin) return;
   if(ST.busy) return;
   ST.busy=true;
-  lgApi(ST_PATH+'.json').then(function(d){
+  /* 필요한 만큼만 읽는다: 온라인 전체 · 누적 전체 · 최근 7일치 일별만 */
+  var from=stDayShift(stTodayKey(),-6);
+  Promise.all([
+    lgApi(ST_PATH+'/online.json'),
+    lgApi(ST_PATH+'/uv.json'),
+    lgApi(ST_PATH+'/daily.json?orderBy=%22%24key%22&startAt=%22'+encodeURIComponent(from)+'%22')
+  ]).then(function(a){
     ST.busy=false; ST.loaded=true; ST.err='';
-    ST.data=(d&&typeof d==='object'&&!Array.isArray(d))?d:null;
+    ST.data={online:a[0]||null,uv:a[1]||null,daily:a[2]||null};
     stPaint(!!force);
   },function(){
-    ST.busy=false;
-    ST.err='접속 현황을 불러오지 못했어요';
-    stPaint(!!force);
+    /* 범위 조회가 막히는 환경이면 전체 조회로 한 번 더 */
+    lgApi(ST_PATH+'.json').then(function(d){
+      ST.busy=false; ST.loaded=true; ST.err='';
+      ST.data=(d&&typeof d==='object'&&!Array.isArray(d))?d:null;
+      stPaint(!!force);
+    },function(){
+      ST.busy=false;
+      ST.err='접속 현황을 불러오지 못했어요';
+      stPaint(!!force);
+    });
   });
 }
 function stToggleSelf(){
