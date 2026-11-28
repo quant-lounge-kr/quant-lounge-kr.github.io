@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-6">
+<meta name="qf-ver" content="2026.11.28-7">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -488,6 +488,17 @@ svg{display:block}
 }
 .q{height:26px;padding:0 8px;border-radius:8px;font-size:10.5px;font-weight:600;color:var(--tx-2);background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);flex:none;transition:.13s}
 .q:active{background:rgba(var(--mint-rgb),.16);color:var(--mint-tx);transform:scale(.94)}
+/* 건수 퀵 스텝 (-10 / +10 / +50) */
+.qsteps{display:flex;align-items:center;gap:5px;margin-top:7px}
+.qstep{height:25px;min-width:40px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:680;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);transition:transform .12s,background .13s}
+.qstep.minus{color:var(--tx-3)}
+.qstep:active{background:rgba(var(--mint-rgb),.16);color:var(--mint-tx);border-color:rgba(var(--mint-rgb),.34);transform:scale(.95)}
+.row.rate-on .qsteps{display:none}
+html.theme-light .qstep{background:#f5f8fc;border-color:#e5ebf4;color:#475569}
+html.theme-light .qstep.minus{color:#94a3b8}
+html.theme-light .qstep:active{background:#e6f7f3;color:#0f766e;border-color:#b7e5db}
 .chip{
   margin-left:auto;height:24px;padding:0 7px;border-radius:7px;flex:none;
   font-size:10px;font-weight:600;color:var(--tx-2);letter-spacing:-.02em;
@@ -1767,6 +1778,52 @@ html.theme-light .ins-mine{background:linear-gradient(135deg,#eafaf6,#f5fdfb);bo
 html.theme-light .ins-ic{background:rgba(var(--c),.11);color:rgb(var(--c));box-shadow:inset 0 0 0 1px rgba(var(--c),.2)}
 html.theme-light .ins-q{background:#f5f8fc;border-color:#e6ecf4}
 html.theme-light .ins-q.sos b{color:#dc2626}
+
+/* 내 캠프 · 소장님 단축 전화 */
+.qc-list{display:flex;flex-direction:column;gap:8px}
+.qc-card{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:15px;
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.1),rgba(var(--mint-rgb),.03));
+  border:1px solid rgba(var(--mint-rgb),.2)}
+.qc-card .qc-t{flex:1;min-width:0}
+.qc-card b{display:block;font-size:13px;font-weight:700;letter-spacing:-.03em;color:var(--tx);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qc-card span{display:block;margin-top:1px;font-size:10.5px;color:var(--tx-3);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.qc-call{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+  color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));
+  text-decoration:none;box-shadow:0 10px 20px -14px rgba(var(--mint-rgb),.95);transition:transform .12s}
+.qc-call svg{width:18px;height:18px;display:block}
+.qc-call:active{transform:scale(.93)}
+.qc-del{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;
+  color:rgba(var(--rose-rgb),.75);background:rgba(var(--rose-rgb),.08)}
+.qc-del:active{transform:scale(.93)}
+.qc-empty{padding:13px;border-radius:14px;text-align:center;font-size:11px;line-height:1.65;
+  color:var(--tx-3);letter-spacing:-.01em;background:rgba(var(--fg-rgb),.03);
+  border:1px dashed rgba(var(--fg-rgb),.15)}
+.qc-compact{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.qc-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;
+  background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
+.qc-row .n{flex:1;min-width:0;font-size:12px;font-weight:650;letter-spacing:-.02em;color:var(--tx);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qc-row .n em{display:block;margin-top:1px;font-style:normal;font-size:10px;font-weight:500;
+  color:var(--tx-3);letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.qc-mini{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;
+  color:var(--mint-tx);background:rgba(var(--mint-rgb),.13);text-decoration:none;
+  box-shadow:inset 0 0 0 1px rgba(var(--mint-rgb),.24);transition:transform .12s}
+.qc-mini svg{width:15px;height:15px;display:block}
+.qc-mini:active{transform:scale(.93)}
+.qc-manage{width:100%;height:33px;border-radius:11px;font-size:11.5px;font-weight:650;letter-spacing:-.02em;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.04);border:1px dashed rgba(var(--fg-rgb),.18);transition:.13s}
+.qc-manage:active{background:rgba(var(--mint-rgb),.12);color:var(--mint-tx);border-color:rgba(var(--mint-rgb),.35)}
+.qc-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
+.qc-chip{height:27px;padding:0 10px;border-radius:999px;font-size:10.5px;font-weight:650;letter-spacing:-.02em;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);transition:.13s}
+.qc-chip:active{background:rgba(var(--mint-rgb),.16);color:var(--mint-tx);border-color:rgba(var(--mint-rgb),.35)}
+.qc-add{display:flex;flex-direction:column;gap:7px}
+html.theme-light .qc-card{background:linear-gradient(135deg,#eafaf6,#f6fdfb);border-color:rgba(13,148,136,.2)}
+html.theme-light .qc-row{background:#f6f9fd;border-color:#e6ecf4}
+html.theme-light .qc-chip{background:#f5f8fc;border-color:#e6ecf4}
+html.theme-light .qc-del{background:#fdeced;color:#dc2626}
+html.theme-light .qc-empty{background:#f8fafc;border-color:#e2e8f0}
 
 /* 더보기 */
 .more-card{padding:14px 15px 15px;margin-bottom:11px}
@@ -3212,7 +3269,7 @@ html.theme-light .cl-row.minus b{color:#b45309}
           <span class="ml-ic a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.3"/><circle cx="16" cy="8" r="2.3"/><circle cx="8" cy="16" r="2.3"/><circle cx="16" cy="16" r="2.3"/></svg></span>
           <span class="ml-tx">
             <span class="ml-t">기타</span>
-            <span class="ml-s">일상점검 · 긴급출동 · AI 정산서</span>
+            <span class="ml-s">일상점검 · 긴급출동 · 단축 전화 · AI 정산서</span>
           </span>
           <span class="ml-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span>
         </button>
@@ -3223,6 +3280,12 @@ html.theme-light .cl-row.minus b{color:#b45309}
                 <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.4H6.6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-12a2 2 0 0 0-2-2H15"/><rect x="9" y="2.6" width="6" height="3.6" rx="1.3"/><path d="M8.4 12.2l2.4 2.4 4.6-4.8"/></svg></span>
                 <span class="ml-rn">운수종사자 일상점검</span>
                 <span class="ml-rv" id="mInspV">미점검</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
+              <button class="ml-row" id="mQuickCall">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 4.2h2.9l1.5 3.7-1.9 1.4a10.4 10.4 0 0 0 5.8 5.8l1.4-1.9 3.7 1.5v2.9a2 2 0 0 1-2.2 2A15.6 15.6 0 0 1 4.4 6.4a2 2 0 0 1 2-2.2Z"/></svg></span>
+                <span class="ml-rn">📞 내 캠프 · 소장님 단축 전화</span>
+                <span class="ml-rv" id="mQuickCallV">바로 걸기</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
               <button class="ml-row urgent" id="mIns">
@@ -3547,6 +3610,9 @@ html.theme-light .cl-row.minus b{color:#b45309}
         <p>긴급출동이 필요할 때 바로 전화하세요</p>
       </div>
 
+      <div class="ins-lab">📞 내 현장 단축 번호<span>한 번에 걸기</span></div>
+      <div class="qc-compact" id="insQuickCall"></div>
+
       <div class="ins-lab">내 보험사</div>
       <div id="insMine"></div>
 
@@ -3559,6 +3625,30 @@ html.theme-light .cl-row.minus b{color:#b45309}
 
       <div class="ins-lab" id="insAllLab" style="margin-top:18px">전체 보험사<span>행을 누르면 내 보험사로 저장</span></div>
       <div class="ins-list" id="insList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mQuickCallWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="내 캠프 · 소장님 단축 전화">
+    <div class="m-head"><b>📞 내 캠프 · 소장님 단축 전화</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <p class="sheet-desc">캠프 관리자·소장님 번호를 저장해 두면 <b>한 번에</b> 걸 수 있어요.<br>번호는 이 기기에만 저장됩니다.</p>
+      <div class="qc-list" id="qcList"></div>
+      <div class="ins-lab" style="margin-top:16px">＋ 번호 추가<span>호칭 · 전화번호</span></div>
+      <div class="qc-chips" id="qcChips">
+        <button class="qc-chip" type="button" data-qcname="캠프 관리자">캠프 관리자</button>
+        <button class="qc-chip" type="button" data-qcname="대리점 소장님">대리점 소장님</button>
+        <button class="qc-chip" type="button" data-qcname="팀장님">팀장님</button>
+        <button class="qc-chip" type="button" data-qcname="캠프 사무실">캠프 사무실</button>
+      </div>
+      <div class="qc-add">
+        <input class="qf-inp" id="qcName" autocomplete="off" maxlength="20" placeholder="호칭 (예: 캠프 관리자)" aria-label="호칭">
+        <input class="qf-inp" id="qcTel" inputmode="tel" autocomplete="off" maxlength="13" placeholder="010-0000-0000" aria-label="전화번호">
+        <button class="qf-btn" id="qcAddBtn" type="button">＋ 번호 추가 저장</button>
+      </div>
+      <p class="bk-msg" id="qcMsg"></p>
     </div>
   </div>
 </div>
@@ -3727,7 +3817,7 @@ html.theme-light .cl-row.minus b{color:#b45309}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-6';
+const QF_VER = '2026.11.28-7';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -4356,8 +4446,13 @@ function rowHTML(pid,iid,r){
   h+='<div class="stepper"><button data-dec aria-label="하나 빼기">−</button>'+
      '<input data-count inputmode="numeric" pattern="[0-9]*" value="'+(count||'')+'" placeholder="0" aria-label="갯수">'+
      '<button data-inc aria-label="하나 더하기">+</button></div>';
-  h+='<button class="q" data-add="10">+10</button>';
-  h+='<button class="q" data-add="50">+50</button>';
+  var freshRow=/프레시|fresh/i.test(name||'');
+  var qsteps=freshRow?[-5,5,10]:[-10,10,50];
+  var qh='<div class="qsteps">';
+  qsteps.forEach(function(s){
+    qh+='<button class="qstep'+(s<0?' minus':'')+'" data-add="'+s+'" aria-label="'+Math.abs(s)+'건 '+(s<0?'빼기':'더하기')+'">'+(s<0?'−':'+')+Math.abs(s)+'</button>';
+  });
+  qh+='</div>';
   if(editing){
     h+='<span class="rt-edit"><input data-rate-input inputmode="numeric" value="'+rate+'" aria-label="단가"><span class="w">원</span>'+
        (preset?'<button class="rt-reset" data-rate-reset aria-label="프리셋 단가로">↺</button>':'')+'</span>';
@@ -4365,7 +4460,7 @@ function rowHTML(pid,iid,r){
     h+='<button class="chip'+(over?' over':'')+'" data-rate aria-label="단가 수정">'+(over?'':'')+won(rate)+'원</button>';
   }
   if(!pid) h+='<button class="r-del" data-del aria-label="삭제">✕</button>';
-  h+='</div></div>';
+  h+='</div>'+qh+'</div>';
   return h;
 }
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -4975,10 +5070,12 @@ function bindWage(){
 }
 
 /* ---------------- 더보기 메뉴 · 시트 ---------------- */
-var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap'];
+var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap'];
 function openMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mPresetWrap') renderPresetList();
+  if(id==='mInsWrap') renderQuickCalls();
+  if(id==='mQuickCallWrap') renderQuickCalls();
   if(id==='mInspWrap') inspPrepare();
   if(id==='mDefhWrap') renderWageUI();
   if(id==='mBackupWrap') bkOpen();
@@ -5017,6 +5114,7 @@ function renderMoreRows(){
     try{ lc=localStorage.getItem(BK_KEY)||''; }catch(e){ lc=''; }
     bv.textContent=lc?lc:'백업 · 복원';
   }
+  if(typeof renderQuickCalls==='function') renderQuickCalls();
 }
 /* ---------------- 긴급출동 · 보험 연락처 ---------------- */
 var INS_KEY='quickflex.insurer.v1';
@@ -5101,6 +5199,129 @@ function bindIns(){
   renderIns();
 }
 
+/* ---------------- 내 캠프 · 소장님 단축 전화 ---------------- */
+var QC_KEY='quickflex.quickCalls.v1';
+function qcDigits(t){ return String(t||'').replace(/[^0-9]/g,''); }
+function qcFmt(t){
+  var d=qcDigits(t).slice(0,12);
+  if(!d) return '';
+  if(d.slice(0,2)==='02'){
+    if(d.length<=2) return d;
+    if(d.length<=5) return d.slice(0,2)+'-'+d.slice(2);
+    if(d.length<=9) return d.slice(0,2)+'-'+d.slice(2,d.length-4)+'-'+d.slice(d.length-4);
+    return d.slice(0,2)+'-'+d.slice(2,d.length-4)+'-'+d.slice(d.length-4);
+  }
+  if(/^(15|16|18|13|19)/.test(d.slice(0,2))&&d.length<=8){
+    if(d.length<=4) return d;
+    return d.slice(0,4)+'-'+d.slice(4);
+  }
+  if(d.length<=3) return d;
+  if(d.length<=6) return d.slice(0,3)+'-'+d.slice(3);
+  if(d.length<=10) return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(d.length-4);
+  return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+}
+function qcTelHref(t){ return 'tel:'+qcDigits(t); }
+var quickCalls=(function(){
+  try{
+    var raw=localStorage.getItem(QC_KEY);
+    if(!raw) return [];
+    var arr=JSON.parse(raw);
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(function(x){return x&&typeof x==='object';}).map(function(x){
+      return {id:x.id||('qc'+Math.random().toString(36).slice(2,8)),
+              name:String(x.name||'').slice(0,20),tel:qcDigits(x.tel)};
+    }).filter(function(x){return x.tel;});
+  }catch(e){ return []; }
+})();
+function qcSave(){
+  try{ localStorage.setItem(QC_KEY,JSON.stringify(quickCalls)); }catch(e){}
+}
+function renderQuickCalls(){
+  var list=$('#qcList');
+  if(list){
+    if(!quickCalls.length){
+      list.innerHTML='<div class="qc-empty">아직 등록한 번호가 없어요.<br>캠프 관리자·소장님 번호를 아래에서 추가해 보세요.</div>';
+    }else{
+      list.innerHTML=quickCalls.map(function(c){
+        var nm=esc(c.name||'단축 번호'), tl=qcFmt(c.tel);
+        return '<div class="qc-card" data-qcid="'+c.id+'">'+
+          '<div class="qc-t"><b>'+nm+'</b><span>'+tl+'</span></div>'+
+          '<a class="qc-call" href="'+qcTelHref(c.tel)+'" aria-label="'+nm+' '+tl+'로 전화 걸기">'+INS_TEL_SVG+'</a>'+
+          '<button class="qc-del" type="button" data-qcdel="'+c.id+'" aria-label="'+nm+' 삭제">✕</button>'+
+        '</div>';
+      }).join('');
+    }
+  }
+  var comp=$('#insQuickCall');
+  if(comp){
+    if(!quickCalls.length){
+      comp.innerHTML='<div class="qc-empty">등록한 단축 번호가 없어요.<br>캠프 관리자·소장님 번호를 저장해 두면 한 번에 걸 수 있어요.</div>'+
+        '<button class="qc-manage" type="button" data-qcopen>＋ 번호 추가</button>';
+    }else{
+      comp.innerHTML=quickCalls.map(function(c){
+        var nm=esc(c.name||'단축 번호'), tl=qcFmt(c.tel);
+        return '<div class="qc-row" data-qcid="'+c.id+'">'+
+          '<span class="n">'+nm+'<em>'+tl+'</em></span>'+
+          '<a class="qc-mini" href="'+qcTelHref(c.tel)+'" aria-label="'+nm+' '+tl+'로 전화 걸기">'+INS_TEL_SVG+'</a>'+
+        '</div>';
+      }).join('')+'<button class="qc-manage" type="button" data-qcopen>＋ 번호 추가 · 관리</button>';
+    }
+  }
+  var v=$('#mQuickCallV');
+  if(v) v.textContent=quickCalls.length?(quickCalls.length+'개 등록'):'바로 걸기';
+}
+function qcAddFromForm(){
+  var nmEl=$('#qcName'), telEl=$('#qcTel'), msg=$('#qcMsg');
+  var dg=qcDigits(telEl?telEl.value:'');
+  var nm=(nmEl?nmEl.value:'').trim().slice(0,20);
+  if(dg.length<7){
+    if(msg) msg.textContent='전화번호를 확인해 주세요 (7자리 이상)';
+    toast('전화번호를 확인해 주세요');
+    if(telEl) telEl.focus();
+    return;
+  }
+  if(!nm) nm='단축 번호';
+  quickCalls.push({id:'qc'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,tel:dg});
+  qcSave();
+  renderQuickCalls();
+  if(nmEl) nmEl.value='';
+  if(telEl) telEl.value='';
+  if(msg) msg.textContent='';
+  toast(nm+' 저장했어요');
+}
+function bindQuickCall(){
+  var open=$('#mQuickCall');
+  if(open) open.addEventListener('click',function(){ openMS('mQuickCallWrap'); });
+  var tel=$('#qcTel');
+  if(tel) tel.addEventListener('input',function(){
+    var f=qcFmt(tel.value);
+    if(f!==tel.value) tel.value=f;
+  });
+  var add=$('#qcAddBtn');
+  if(add) add.addEventListener('click',function(e){ e.preventDefault(); qcAddFromForm(); });
+  if(tel) tel.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){ e.preventDefault(); qcAddFromForm(); }
+  });
+  document.addEventListener('click',function(e){
+    var o=e.target.closest('[data-qcopen]');
+    if(o){ openMS('mQuickCallWrap'); var ni=$('#qcName'); if(ni) ni.focus(); return; }
+    var ch=e.target.closest('[data-qcname]');
+    if(ch){ var ne=$('#qcName'); if(ne){ ne.value=ch.getAttribute('data-qcname'); ne.focus(); } return; }
+    var dl=e.target.closest('[data-qcdel]');
+    if(dl){
+      var id=dl.getAttribute('data-qcdel'), i=-1, k;
+      for(k=0;k<quickCalls.length;k++){ if(quickCalls[k].id===id){ i=k; break; } }
+      if(i<0) return;
+      var nm=quickCalls[i].name||'단축 번호';
+      quickCalls.splice(i,1);
+      qcSave(); renderQuickCalls();
+      toast(nm+'를 삭제했어요');
+      return;
+    }
+  });
+  renderQuickCalls();
+}
+
 var moreOpenGroup='';
 function moreGroupSet(id,open){
   var g=$('#'+id); if(!g) return;
@@ -5140,6 +5361,7 @@ function bindMore(){
     h.addEventListener('click',function(){ moreGroupToggle(h); });
   });
   bindIns();
+  bindQuickCall();
   bindInsp();
 
   var gq=$('#goalQuick');
