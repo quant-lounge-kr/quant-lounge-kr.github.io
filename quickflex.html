@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.29-3">
+<meta name="qf-ver" content="2026.11.29-4">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3170,6 +3170,96 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 .mg-log-row .s.up{color:var(--mint-tx)}.mg-log-row .s.dn{color:var(--rose-tx)}
 .mg-log-none{font-size:calc(10px * var(--fs-scale));font-weight:700;color:var(--tx-3)}
 
+/* 🚚 택배 레이싱 */
+.mg-racebox{padding:11px 11px 10px}
+.mg-race-hd{display:flex;align-items:center;gap:6px;margin:0 2px 7px}
+.mg-race-hd b{font-size:calc(11px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em}
+.mg-race-hd span{margin-left:auto;font-size:calc(9.5px * var(--fs-scale));font-weight:800;color:var(--tx-3);
+  letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mg-race-hd span.on{color:var(--mint-tx)}
+.mg-rtrack{position:relative;display:flex;flex-direction:column;gap:3px;padding:7px 6px 6px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(var(--fg-rgb),.075),rgba(var(--fg-rgb),.025));
+  border:1px solid var(--line);overflow:hidden}
+.mg-rlane{position:relative;display:flex;align-items:flex-end;gap:5px;height:42px}
+.mg-rno{flex:none;width:24px;height:18px;margin-bottom:5px;border-radius:6px;display:grid;place-items:center;
+  font-size:calc(9px * var(--fs-scale));font-weight:900;color:#fff;letter-spacing:-.02em;
+  box-shadow:0 3px 8px -6px rgba(0,0,0,.9)}
+.mg-rno.c1{background:linear-gradient(160deg,#60a5fa,#2563eb)}
+.mg-rno.c2{background:linear-gradient(160deg,#4ade80,#16a34a)}
+.mg-rno.c3{background:linear-gradient(160deg,#fbbf24,#d97706)}
+.mg-rno.c4{background:linear-gradient(160deg,#f87171,#dc2626)}
+.mg-rroad{position:relative;flex:1;min-width:0;height:22px;margin-bottom:2px;border-radius:7px;
+  background:repeating-linear-gradient(90deg,rgba(var(--fg-rgb),.09) 0 10px,rgba(var(--fg-rgb),.045) 10px 20px);
+  border:1px solid rgba(var(--fg-rgb),.06)}
+.mg-rroad:after{content:"";position:absolute;left:3px;right:3px;top:50%;height:1px;transform:translateY(-.5px);
+  background:repeating-linear-gradient(90deg,rgba(var(--fg-rgb),.2) 0 6px,transparent 6px 13px)}
+.mg-rfin{position:absolute;right:0;top:0;bottom:0;width:8px;border-radius:0 6px 6px 0;opacity:.92;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.92) 0 25%,rgba(30,41,59,.85) 0 50%) 0 0/8px 8px}
+.mg-rflag{position:absolute;right:-1px;bottom:100%;font-size:calc(10px * var(--fs-scale));line-height:1;
+  transform:translateY(-1px);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.mg-rtruck{position:absolute;bottom:0;left:1.5%;width:22px;height:19px;transform:translateX(-50%);z-index:2;
+  display:grid;place-items:center}
+.mg-rtruck b{font-size:calc(14px * var(--fs-scale));line-height:1;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.mg-rtruck.mine:after{content:"";position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
+  width:16px;height:2px;border-radius:2px;background:var(--mint-tx);opacity:.85}
+.mg-rtruck.win b{animation:mgRcWin .5s ease-in-out infinite alternate}
+@keyframes mgRcWin{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-4px) rotate(3deg)}}
+.mg-rbub{position:absolute;left:50%;bottom:calc(100% + 1px);transform:translateX(-50%);opacity:0;
+  white-space:nowrap;padding:2px 6px;border-radius:999px;font-size:calc(8px * var(--fs-scale));font-weight:900;
+  letter-spacing:-.02em;line-height:1.35;color:#0b1220;background:#f8fafc;
+  border:1px solid rgba(15,23,42,.14);box-shadow:0 6px 12px -8px rgba(0,0,0,.85);
+  pointer-events:none;transition:opacity .12s;z-index:3}
+.mg-rbub.on{opacity:1}
+.mg-rbub.e0{background:#fde68a;border-color:#f59e0b}
+.mg-rbub.e1{background:#fbcfe8;border-color:#ec4899}
+.mg-rbub.e2{background:#fecaca;border-color:#ef4444}
+.mg-rbub.e3{background:#fdba74;border-color:#f97316}
+.mg-rorder{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;min-height:0}
+.mg-rom{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;
+  font-size:calc(9px * var(--fs-scale));font-weight:900;color:var(--tx-2);letter-spacing:-.02em;
+  background:rgba(var(--fg-rgb),.06);border:1px solid var(--line);white-space:nowrap}
+.mg-rom em{font-style:normal;font-weight:900;padding:0 3px;border-radius:4px;background:rgba(var(--fg-rgb),.09);color:var(--tx-3)}
+.mg-rom.r1 em{background:rgba(245,158,11,.24);color:#f59e0b}
+.mg-rom.r2 em{background:rgba(148,163,184,.28);color:#94a3b8}
+.mg-rom.r3 em{background:rgba(180,120,70,.26);color:#c08457}
+.mg-rom.mine{color:var(--mint-tx);background:rgba(var(--mint-rgb),.14);border-color:rgba(var(--mint-rgb),.34)}
+.mg-rres{font-size:calc(11.5px * var(--fs-scale));font-weight:800;color:var(--tx-2);letter-spacing:-.02em;
+  text-align:center;line-height:1.5;margin-top:6px;word-break:keep-all}
+.mg-rres.win{color:var(--mint-tx)}.mg-rres.lose{color:var(--rose-tx)}.mg-rres.live{color:var(--amber-tx)}
+.mg-rres b{font-size:calc(14px * var(--fs-scale));font-weight:900;letter-spacing:-.03em}
+.mg-rmode{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mg-rmode button{appearance:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;margin:0;
+  border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.045);color:var(--tx-2);
+  font:inherit;cursor:pointer;transition:.13s}
+.mg-rmode button b{font-size:calc(11px * var(--fs-scale));font-weight:900;letter-spacing:-.03em;color:var(--tx);
+  white-space:nowrap}
+.mg-rmode button span{font-size:calc(9px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.mg-rmode button.on{border-color:rgba(var(--mint-rgb),.6);background:linear-gradient(135deg,rgba(var(--mint-rgb),.22),rgba(var(--cyan-rgb),.12))}
+.mg-rmode button.on b,.mg-rmode button.on span{color:var(--mint-tx)}
+.mg-rmode button:disabled{opacity:.55}
+.mg-rpicks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mg-rpick{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 9px;margin:0;
+  border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.045);color:var(--tx-2);
+  font:inherit;cursor:pointer;transition:.13s;min-width:0}
+.mg-rpick-h{display:flex;align-items:center;gap:5px;max-width:100%;font-size:calc(10.5px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.03em;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-rpick-h i{flex:none;width:7px;height:7px;border-radius:50%;display:block}
+.mg-rpick-t{font-size:calc(8px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mg-rpick.c1 i{background:#3b82f6}.mg-rpick.c2 i{background:#22c55e}
+.mg-rpick.c3 i{background:#f59e0b}.mg-rpick.c4 i{background:#ef4444}
+.mg-rpick.c1.on{border-color:rgba(59,130,246,.72);background:rgba(59,130,246,.16)}
+.mg-rpick.c2.on{border-color:rgba(34,197,94,.72);background:rgba(34,197,94,.16)}
+.mg-rpick.c3.on{border-color:rgba(245,158,11,.75);background:rgba(245,158,11,.17)}
+.mg-rpick.c4.on{border-color:rgba(239,68,68,.72);background:rgba(239,68,68,.16)}
+.mg-rpick:active{transform:scale(.985)}
+.mg-rpick:disabled{opacity:.55}
+.mg-go.race{border-color:rgba(var(--amber-rgb),.5);
+  background:linear-gradient(135deg,rgba(var(--amber-rgb),.62),rgba(var(--violet-rgb),.5));
+  box-shadow:0 16px 30px -20px rgba(var(--amber-rgb),1)}
+
 /* 레벨 모달 · 하루 999건 상한 표시 */
 .lv-part u{text-decoration:none;margin-left:4px;font-style:normal;font-size:calc(8.5px * var(--fs-scale));font-weight:800;
   color:var(--amber-tx);opacity:.95}
@@ -3178,6 +3268,11 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
   font-weight:700;line-height:1.6;color:var(--amber-tx);letter-spacing:-.01em;word-break:keep-all}
 .lv-cap.on{background:rgba(var(--amber-rgb),.16)}
 .lv-cap i{display:block;margin-top:2px;font-style:normal;font-weight:600;opacity:.85;line-height:1.5}
+.lv-adm{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:rgba(var(--violet-rgb),.14);
+  border:1px solid rgba(var(--violet-rgb),.34);font-size:calc(10.5px * var(--fs-scale));font-weight:900;
+  color:var(--violet-tx);letter-spacing:-.01em;line-height:1.45}
+.lv-adm i{display:block;margin-top:2px;font-style:normal;font-size:calc(9px * var(--fs-scale));font-weight:700;
+  color:var(--tx-3);line-height:1.5;letter-spacing:-.01em}
 .dp-cap{display:block;margin:0 0 8px;padding:8px 10px;border-radius:11px;
   background:rgba(var(--amber-rgb),.11);border:1px solid rgba(var(--amber-rgb),.28);font-size:calc(10px * var(--fs-scale));
   font-weight:700;line-height:1.55;color:var(--amber-tx);letter-spacing:-.01em;word-break:keep-all}
@@ -3665,8 +3760,8 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
     <div class="ch-room" id="chRoom">
       <button class="mg-bar" id="mgBar" type="button" aria-pressed="false" aria-controls="mgPane">
         <span class="mg-bar-ic" aria-hidden="true">🎮</span>
-        <span class="mg-bar-tx"><b>미니게임</b><span id="mgBarSub">홀짝 · 비트코인 선물</span></span>
-        <span class="mg-bar-tag" id="mgBarTag">2종 OPEN</span>
+        <span class="mg-bar-tx"><b>미니게임</b><span id="mgBarSub">홀짝 · 비트코인 선물 · 택배 레이싱</span></span>
+        <span class="mg-bar-tag" id="mgBarTag">3종 OPEN</span>
       </button>
       <div class="lg-seg" id="lgSeg" role="tablist" aria-label="수다방 보기">
         <button class="lg-seg-b on" data-sec="chat" role="tab" aria-selected="true">💬 실시간 채팅</button>
@@ -4792,7 +4887,7 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.29-3';
+const QF_VER = '2026.11.29-4';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8803,9 +8898,24 @@ function mgDelta(){ try{ var n=parseInt(localStorage.getItem(MG_EXP_KEY),10); re
 function mgDeltaAt(){ try{ var n=parseInt(localStorage.getItem(MG_EXP_AT),10); return isNaN(n)?0:n; }catch(e){ return 0; } }
 function mgSetDelta(v,at){ try{ localStorage.setItem(MG_EXP_KEY,String(Math.round(Number(v)||0))); localStorage.setItem(MG_EXP_AT,String(at||Date.now())); }catch(e){} }
 function mgBaseExp(){ try{ return Number(calcLevelInfo().baseExp)||0; }catch(e){ return 0; } }
-function mgUsableExp(){ try{ return Math.max(0,Number(calcLevelInfo().exp)||0); }catch(e){ return 0; } }
+/* 👑 관리자 모드에서는 보유 EXP를 999,999,999로 넉넉하게 쓴다 (실제 기록·동기화 값은 그대로 둔다) */
+var MG_ADMIN_EXP=999999999;
+function mgAdminExp(){
+  try{ if(typeof LGS!=='undefined'&&LGS&&LGS.admin===true) return true; }catch(e){}
+  try{
+    var k=(typeof ADMIN_KEY!=='undefined')?ADMIN_KEY:'quickflex.admin.v1';
+    var d=JSON.parse(localStorage.getItem(k)||'null');
+    return !!(d&&d.isAdmin===true);
+  }catch(e){}
+  return false;
+}
+function mgUsableExp(){
+  if(mgAdminExp()) return MG_ADMIN_EXP;
+  try{ return Math.max(0,Number(calcLevelInfo().exp)||0); }catch(e){ return 0; }
+}
 /* 게임 정산: delta 만큼 EXP 지갑을 움직이고, 총 EXP가 0 밑으로는 내려가지 않게 한다 */
 function mgSettle(delta){
+  if(mgAdminExp()){ mgPaintWallet(); try{ lvRefresh(); }catch(e){} return MG_ADMIN_EXP; }
   var base=mgBaseExp(), d=Math.max(-base, mgDelta()+Math.round(Number(delta)||0));
   mgSetDelta(d,Date.now());
   mgPaintWallet();
@@ -8814,13 +8924,24 @@ function mgSettle(delta){
   return Math.max(0,base+d);
 }
 function mgPaintWallet(){
+  var adm=mgAdminExp();
   var u=mgUsableExp(), lv=1;
-  try{ lv=calcLevelInfo().lv; }catch(e){}
+  try{ var li=calcLevelInfo(); lv=adm?li.viewLv:li.lv; }catch(e){}
   var d=mgDelta();
   var ex=$('#mgExp'); if(ex) ex.innerHTML=won(u)+'<i>EXP</i>';
   var lb=$('#mgLv'); if(lb) lb.textContent='Lv.'+lv;
   var dt=$('#mgDelta');
-  if(dt){ dt.textContent='게임 손익 '+(d>0?'+':'')+won(d)+' EXP'; dt.className='mg-dl'+(d>0?' up':(d<0?' dn':'')); }
+  if(dt){
+    if(adm){ dt.textContent='👑 관리자 모드'; dt.className='mg-dl up'; }
+    else{ dt.textContent='게임 손익 '+(d>0?'+':'')+won(d)+' EXP'; dt.className='mg-dl'+(d>0?' up':(d<0?' dn':'')); }
+  }
+  var w=$('.mg-wallet'); if(w) w.classList.toggle('adm',adm);
+}
+/* 관리자 모드를 켜고 끌 때 지갑·레벨·게임 화면을 바로 새로 그린다 */
+function mgAdminRefresh(){
+  try{ mgPaintWallet(); }catch(e){}
+  try{ mgRefreshGame(); }catch(e){}
+  try{ lvRefresh(); }catch(e){}
 }
 
 /* ---- 프레임워크: 로비 · 스테이지 · 게임 열기 ---- */
@@ -8828,6 +8949,7 @@ function mgBuildLobby(){
   var box=$('#mgLobby'); if(!box) return;
   var sub=$('#mgBarSub');
   if(sub) sub.textContent=MINIGAMES.map(function(g){ return g.name||g.id; }).join(' · ');
+  var tag=$('#mgBarTag'); if(tag) tag.textContent=MINIGAMES.length+'종 OPEN';
   box.innerHTML=MINIGAMES.map(function(g){
     return '<button class="mg-lobby-b" type="button" data-g="'+esc(g.id)+'" role="tab" aria-selected="false">'+
       '<span class="mg-lb-ic" aria-hidden="true">'+(g.icon||'🎮')+'</span>'+
@@ -9340,6 +9462,303 @@ mgDefine({
     var ln=root.querySelector('#mgBtcLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
   }
 });
+/* ---- 🚚 택배 레이싱 (3번째 미니게임 · 공평 25% · 4.5초 레이스) ---- */
+var MG_RC_KEY='qf_game_race_hist';
+var MG_RC_T=[
+  {no:1,nm:'번개 로켓차',cls:'c1',tag:'스타트 빠름'},
+  {no:2,nm:'골목 달인차',cls:'c2',tag:'꾸준한 페이스'},
+  {no:3,nm:'야간 폭주차',cls:'c3',tag:'막판 스퍼트'},
+  {no:4,nm:'오배완 전설차',cls:'c4',tag:'운 터지면 폭주'}
+];
+var MG_RC_EVT=[
+  {tx:'⚡ 내리막 부스터!',a:0.055,cls:'e0'},
+  {tx:'😍 이쁜여자 발견!',a:-0.062,cls:'e1'},
+  {tx:'🚦 신호 걸림!',a:-0.046,cls:'e2'},
+  {tx:'🔥 분노의 질주!!!',a:0.082,cls:'e3'}
+];
+var MG_RC_WIN=0.2, MG_RC_DUR=4500;
+function mgRcHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_RC_KEY)||'[]'); return Array.isArray(a)?a.slice(0,10):[]; }catch(e){ return []; } }
+function mgRcHistPush(r){ var a=mgRcHist(); a.unshift(r); a=a.slice(0,10); try{ localStorage.setItem(MG_RC_KEY,JSON.stringify(a)); }catch(e){} }
+function mgRcShuffle(){ var a=[0,1,2,3],i,j,t; for(i=3;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function mgRcModeName(m){ return m==='place'?'2등 안에 들기':'1등 맞히기'; }
+function mgRcOdds(m){ return m==='place'?1.8:3.8; }
+function mgRcFinals(order){ var g=[0,0.055,0.105,0.155], f=[0,0,0,0], k; for(k=0;k<4;k++) f[order[k]]=1-g[k]; return f; }
+mgDefine({
+  id:'racing', name:'택배 레이싱', icon:'🚚', tag:'1등 맞히면 3.8배',
+  state:{bet:50,pick:-1,mode:'win',running:false,last:null,raf:0,t0:0,prog:[0,0,0,0],fin:[0,0,0,0],order:[],events:[],bub:[-1,-1,-1,-1]},
+  mount:function(){
+    var lanes='',picks='',i,t;
+    for(i=0;i<4;i++){
+      t=MG_RC_T[i];
+      lanes+='<div class="mg-rlane" data-l="'+i+'">'+
+        '<span class="mg-rno '+t.cls+'">'+t.no+'</span>'+
+        '<div class="mg-rroad" data-road="'+i+'">'+
+          '<span class="mg-rfin" aria-hidden="true"></span>'+
+          '<span class="mg-rflag" aria-hidden="true">🏁</span>'+
+          '<div class="mg-rtruck" data-truck="'+i+'"><span class="mg-rbub"></span><b>🚚</b></div>'+
+        '</div></div>';
+      picks+='<button class="mg-rpick '+t.cls+'" type="button" data-pick="'+i+'" aria-pressed="false">'+
+        '<span class="mg-rpick-h"><i aria-hidden="true"></i>'+t.no+'번 · '+t.nm+'</span>'+
+        '<span class="mg-rpick-t">'+t.tag+'</span></button>';
+    }
+    return '<div class="mg-box mg-racebox">'+
+        '<div class="mg-race-hd"><b>🏁 4대의 배송 트럭</b><span id="mgRLive">출발 대기</span></div>'+
+        '<div class="mg-rtrack" id="mgRTrack">'+lanes+'</div>'+
+        '<div class="mg-rres" id="mgRRes">트럭을 고르고 레이스를 시작하세요</div>'+
+        '<div class="mg-rorder" id="mgROrder"></div>'+
+      '</div>'+
+      '<div class="mg-box">'+
+        '<div class="mg-lab">경기 방식</div>'+
+        '<div class="mg-rmode" role="group" aria-label="경기 방식">'+
+          '<button type="button" data-rmode="win" class="on" aria-pressed="true"><b>1등 맞히기</b><span>3.8배</span></button>'+
+          '<button type="button" data-rmode="place" aria-pressed="false"><b>2등 안에 들기</b><span>1.8배</span></button>'+
+        '</div>'+
+        '<div class="mg-lab" style="margin-top:11px">트럭 선택</div>'+
+        '<div class="mg-rpicks" id="mgRPicks">'+picks+'</div>'+
+        '<div class="mg-lab" style="margin-top:11px">거는 EXP <b id="mgRBetV">50</b></div>'+
+        '<div class="mg-chips" id="mgRBetChips" role="group" aria-label="거는 EXP 빠른 선택">'+
+          '<button type="button" data-rbet="10">10</button>'+
+          '<button type="button" data-rbet="50" class="on">50</button>'+
+          '<button type="button" data-rbet="100">100</button>'+
+          '<button type="button" data-rbet="500">500</button>'+
+          '<button type="button" data-rbet="max">최대</button>'+
+        '</div>'+
+        '<div class="mg-inrow"><input id="mgRBetIn" inputmode="numeric" autocomplete="off" placeholder="직접 입력" aria-label="거는 EXP 직접 입력"><span>EXP</span></div>'+
+      '</div>'+
+      '<div class="mg-action"><button class="mg-go race" id="mgRGo" type="button">🚚 레이스 시작</button></div>'+
+      '<div class="mg-box">'+
+        '<div class="mg-lab">최근 레이스 <span id="mgRLogN"></span></div>'+
+        '<div class="mg-log" id="mgRLog"><span class="mg-log-none">아직 레이스가 없어요</span></div>'+
+      '</div>'+
+      '<p class="mg-note" id="mgRNote">트럭 4대는 매번 똑같이 25% 확률로 1등이 돼요. 화면의 레이스는 그 결과를 그대로 보여줘요.</p>';
+  },
+  bind:function(root){
+    var self=this; this.root=root;
+    root.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b||b.disabled) return;
+      if(b.hasAttribute('data-pick')){ self.state.pick=Number(b.getAttribute('data-pick')); self.paint(root); return; }
+      if(b.hasAttribute('data-rmode')){ self.state.mode=(b.getAttribute('data-rmode')==='place')?'place':'win'; self.paint(root); return; }
+      if(b.hasAttribute('data-rbet')){
+        var v=b.getAttribute('data-rbet');
+        self.state.bet=(v==='max')?Math.max(1,mgUsableExp()):(parseInt(v,10)||0);
+        self.paint(root); return;
+      }
+      if(b.id==='mgRGo'){ self.start(root); return; }
+    });
+    var inp=root.querySelector('#mgRBetIn');
+    if(inp) inp.addEventListener('input',function(){
+      var v=parseInt(String(inp.value).replace(/[^0-9]/g,''),10);
+      self.state.bet=isNaN(v)?0:v; self.paint(root);
+    });
+  },
+  enter:function(root){
+    this.root=root||this.root;
+    var st=this.state;
+    if(!st.running){
+      if(st.last&&st.last.o&&st.last.o.length===4){
+        st.order=st.last.o.slice(); st.fin=mgRcFinals(st.order); st.prog=st.fin.slice();
+      }else if(!(st.prog&&st.prog.length===4)){
+        st.prog=[0,0,0,0]; st.fin=[0,0,0,0];
+      }
+    }
+    this.clearBubbles();
+    if(st.last&&st.last.o&&st.last.o.length===4){
+      var w=this.root?this.root.querySelector('.mg-rtruck[data-truck="'+(st.last.o[0]|0)+'"]'):null;
+      if(w) w.classList.add('win');
+    }
+    this.layout();
+    if(this.root) this.paint(this.root);
+  },
+  leave:function(){
+    var st=this.state;
+    if(st.running){ try{ this.finish(this.root); }catch(e){} }
+  },
+  start:function(root){
+    var self=this, st=this.state;
+    root=root||this.root; if(!root||st.running) return;
+    var u=mgUsableExp();
+    if(u<1){ toast('배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'); return; }
+    var bet=Math.floor(Number(st.bet)||0);
+    if(bet<1){ toast('거는 EXP를 1 이상으로 정해 주세요'); return; }
+    if(bet>u){ st.bet=u; self.paint(root); toast('보유 EXP('+won(u)+')까지만 걸 수 있어요'); return; }
+    if(!(st.pick>=0&&st.pick<=3)){ toast('트럭을 하나 골라 주세요'); return; }
+    var order=mgRcShuffle(), evOrder=mgRcShuffle(), evs=[], k;
+    for(k=0;k<4;k++) evs.push({i:k,truck:evOrder[k],at:0.12+Math.random()*0.54});
+    st.order=order; st.fin=mgRcFinals(order); st.events=evs;
+    st.prog=[0,0,0,0]; st.last=null; st.bet=bet;
+    st.running=true; st.t0=0;
+    this.clearBubbles(); this.layout(); this.paint(root);
+    try{
+      var box=root.querySelector('.mg-racebox');
+      if(box&&box.scrollIntoView) setTimeout(function(){ try{ box.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} },60);
+    }catch(e){}
+    var step=function(ts){
+      if(!st.running) return;
+      if(!st.t0) st.t0=ts;
+      var t=Math.min(1,(ts-st.t0)/MG_RC_DUR);
+      self.frame(t);
+      if(t<1) st.raf=requestAnimationFrame(step);
+      else self.finish(root);
+    };
+    st.raf=requestAnimationFrame(step);
+  },
+  frame:function(t){
+    var st=this.state, fin=st.fin, pr=st.prog, i, e;
+    for(i=0;i<4;i++){
+      var lead=0;
+      if(i===0) lead=0.055*Math.pow(1-t,1.6);
+      else if(i===2) lead=-0.05*Math.pow(1-t,1.6);
+      else if(i===3) lead=0.022*Math.sin(Math.PI*3*t)*(1-t);
+      var bump=0, act=-1;
+      for(e=0;e<st.events.length;e++){
+        var E=st.events[e]; if(E.truck!==i) continue;
+        var uu=t-E.at;
+        if(uu>0&&uu<MG_RC_WIN){
+          bump+=E.a*Math.sin(Math.PI*uu/MG_RC_WIN);
+          if(uu<=MG_RC_WIN*0.86) act=e;
+        }
+      }
+      var shape=t+lead+bump; if(shape<0) shape=0;
+      var v=fin[i]*shape;
+      if(v>fin[i]) v=fin[i];
+      if(v>pr[i]) pr[i]=v;
+      this.bubble(i,act);
+    }
+    this.layout();
+    var li=0;
+    for(i=1;i<4;i++) if(pr[i]>pr[li]) li=i;
+    var lv=this.root?this.root.querySelector('#mgRLive'):null;
+    if(lv){ lv.className='on'; lv.textContent='🏁 1위 '+(li+1)+'번 · '+Math.round(t*100)+'%'; }
+  },
+  bubble:function(i,evIdx){
+    var root=this.root; if(!root) return;
+    var lane=root.querySelector('.mg-rlane[data-l="'+i+'"]'); if(!lane) return;
+    var bub=lane.querySelector('.mg-rbub'); if(!bub) return;
+    if(evIdx<0){
+      if(bub.className!=='mg-rbub'){ bub.className='mg-rbub'; this.state.bub[i]=-1; }
+      return;
+    }
+    var ev=this.state.events[evIdx]; if(!ev) return;
+    var def=MG_RC_EVT[ev.i]; if(!def) return;
+    if(this.state.bub[i]!==evIdx){
+      this.state.bub[i]=evIdx;
+      bub.textContent=def.tx;
+      bub.className='mg-rbub on '+def.cls;
+    }
+    var road=lane.querySelector('.mg-rroad'); if(!road) return;
+    var rw=road.clientWidth||0, bw=bub.offsetWidth||0;
+    if(!rw||!bw) return;
+    var c=rw*(1.5+this.state.prog[i]*97)/100;
+    var left=Math.max(0,Math.min(c-bw/2,rw-bw));
+    var dx=left-(c-bw/2);
+    bub.style.transform='translateX(calc(-50% + '+dx.toFixed(1)+'px))';
+  },
+  layout:function(){
+    var root=this.root; if(!root) return;
+    var st=this.state;
+    for(var i=0;i<4;i++){
+      var el=root.querySelector('.mg-rtruck[data-truck="'+i+'"]');
+      if(el){ el.style.left=(1.5+st.prog[i]*97)+'%'; el.classList.toggle('mine',st.pick===i); }
+    }
+  },
+  clearBubbles:function(){
+    var root=this.root; if(!root) return;
+    this.state.bub=[-1,-1,-1,-1];
+    Array.prototype.forEach.call(root.querySelectorAll('.mg-rbub'),function(b){ b.className='mg-rbub'; b.textContent=''; b.style.transform=''; });
+    Array.prototype.forEach.call(root.querySelectorAll('.mg-rtruck'),function(el){ el.classList.remove('win'); });
+  },
+  finish:function(root){
+    var st=this.state;
+    if(!st.running) return;
+    if(st.raf){ try{ cancelAnimationFrame(st.raf); }catch(e){} st.raf=0; }
+    st.running=false;
+    st.prog=(st.fin||[1,1,1,1]).slice();
+    this.clearBubbles();
+    this.layout();
+    var w=this.root?this.root.querySelector('.mg-rtruck[data-truck="'+(st.order[0]|0)+'"]'):null;
+    if(w) w.classList.add('win');
+    this.settle();
+    this.paint(root||this.root);
+  },
+  settle:function(){
+    var st=this.state, order=st.order||[0,1,2,3], k, rank=0;
+    for(k=0;k<4;k++){ if(order[k]===st.pick){ rank=k+1; break; } }
+    var bet=Math.max(1,Math.floor(Number(st.bet)||0));
+    var odds=mgRcOdds(st.mode);
+    var win=st.mode==='place'?(rank>=1&&rank<=2):(rank===1);
+    var delta=win?Math.round(bet*(odds-1)):-bet;
+    mgSettle(delta);
+    var rec={w:order[0]+1,o:order.slice(),mode:st.mode,pick:st.pick,win:win?1:0,d:delta,t:Date.now()};
+    mgRcHistPush(rec);
+    st.last=rec;
+    toast(win?('🎉 '+(st.mode==='place'?'2등 안에 들었어요':'1등 적중!')+' · +'+won(delta)+' EXP'):
+              ('😢 아쉬워요 · '+won(delta)+' EXP'));
+  },
+  paint:function(root){
+    root=root||this.root; if(!root) return;
+    var st=this.state, u=mgUsableExp(), a=mgRcHist();
+    var bv=root.querySelector('#mgRBetV'); if(bv) bv.textContent=won(st.bet);
+    var inp=root.querySelector('#mgRBetIn');
+    if(inp&&document.activeElement!==inp) inp.value=st.bet?String(st.bet):'';
+    Array.prototype.forEach.call(root.querySelectorAll('[data-rmode]'),function(b){
+      var on=b.getAttribute('data-rmode')===st.mode;
+      b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.disabled=st.running;
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-pick]'),function(b){
+      var on=Number(b.getAttribute('data-pick'))===st.pick;
+      b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.disabled=st.running;
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-rbet]'),function(b){
+      var v=b.getAttribute('data-rbet');
+      var on=(v==='max')?(u>0&&Math.floor(st.bet)===u):(Math.floor(st.bet)===Number(v));
+      b.classList.toggle('on',on); b.disabled=st.running;
+    });
+    var go=root.querySelector('#mgRGo'), note=root.querySelector('#mgRNote');
+    if(go){
+      go.disabled=st.running||u<1;
+      go.textContent=st.running?'🏁 질주 중…':(st.pick>=0?('🚚 '+(st.pick+1)+'번 트럭에 걸기'):'🚚 레이스 시작');
+    }
+    if(note){
+      if(u<1){ note.className='mg-note warn'; note.textContent='배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'; }
+      else if(st.running){ note.className='mg-note'; note.textContent='레이스 중… 4.5초 뒤에 결과가 나와요.'; }
+      else { note.className='mg-note'; note.textContent='1등 맞히기 3.8배 · 2등 안에 들기 1.8배 · 트럭마다 1등 확률은 25%로 같아요.'; }
+    }
+    var res=root.querySelector('#mgRRes');
+    if(res){
+      if(st.running){ res.className='mg-rres live'; res.innerHTML='<b>레이스 진행 중…</b>'; }
+      else if(st.last){
+        var d=Number(st.last.d)||0;
+        res.className='mg-rres '+(st.last.win?'win':'lose');
+        res.innerHTML=(st.last.win?'🎉 <b>+'+won(d)+' EXP</b>':'😢 <b>'+won(d)+' EXP</b>')+
+          ' · '+mgRcModeName(st.last.mode)+' · '+(st.last.pick+1)+'번 트럭';
+      }else{ res.className='mg-rres'; res.textContent='트럭을 고르고 레이스를 시작하세요'; }
+    }
+    var ord=root.querySelector('#mgROrder');
+    if(ord){
+      if(st.last&&st.last.o&&st.last.o.length===4){
+        var md=['1위','2위','3위','4위'];
+        ord.innerHTML=st.last.o.map(function(ti,k){
+          var t=MG_RC_T[ti]||MG_RC_T[0];
+          return '<span class="mg-rom r'+(k+1)+(ti===st.last.pick?' mine':'')+'"><em>'+md[k]+'</em>'+t.no+'번</span>';
+        }).join('');
+      }else ord.innerHTML='';
+    }
+    var lv=root.querySelector('#mgRLive');
+    if(lv&&!st.running){ lv.className=''; lv.textContent=st.last?('지난 1위 '+st.last.w+'번'):'출발 대기'; }
+    var log=root.querySelector('#mgRLog');
+    if(log){
+      log.innerHTML=!a.length?'<span class="mg-log-none">아직 레이스가 없어요</span>':
+        a.map(function(r){
+          var d=Number(r.d)||0;
+          return '<div class="mg-log-row"><span class="d">'+r.w+'번 1위</span>'+
+            '<span class="l">'+(r.mode==='place'?'2등 안':'1등')+' · '+(Number(r.pick)+1)+'번</span>'+
+            '<span class="s'+(d>0?' up':(d<0?' dn':''))+'">'+(d>0?'+':'')+won(d)+'</span></div>';
+        }).join('');
+    }
+    var ln=root.querySelector('#mgRLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
+  }
+});
+
 /* ---- 세그먼트 전환 ---- */
 function lgSetSec(sec,initial){
   if(MG.on) mgShow(false);
@@ -10802,7 +11221,8 @@ function lgAdminTry(){
       LGS.lastSig='';
       lgRenderAdminBody(); lgRenderNotice(); lgPaint();
       ntAdminChanged();
-      toast('관리자 모드로 켰어요');
+      try{ mgAdminRefresh(); }catch(e){}
+      toast('관리자 모드로 켰어요 · 보유 EXP 999,999,999');
     }else{
       var er=$('#admErr'); if(er) er.hidden=false;
       try{ inp.select(); }catch(e){}
@@ -10895,6 +11315,7 @@ function bindAdminUI(){
         LGS.admin=false; lgAdminSave(); LGS.lastSig='';
         lgCloseAdmin(); lgRenderNotice(); lgPaint();
         ntAdminChanged();
+        try{ mgAdminRefresh(); }catch(e){}
         toast('관리자 모드를 껐어요');
         return;
       }
@@ -12996,23 +13417,31 @@ function calcLevelInfo(){
   var span=Math.max(1,next-base);
   var cur=(lv>=LV_MAX)?span:Math.min(span,Math.max(0,exp-base));
   var pct=(lv>=LV_MAX)?100:Math.min(100,Math.floor(cur/span*1000)/10);
+  /* 👑 관리자 모드: 화면에만 999,999,999 EXP를 보여준다 (exp·lv 원본은 동기화용으로 그대로) */
+  var adm=false; try{ adm=mgAdminExp(); }catch(e){}
+  var vExp=exp, vLv=lv, vTier=tier, vPct=pct, vRemain=(lv>=LV_MAX)?0:Math.max(0,next-exp);
+  if(adm){
+    vExp=MG_ADMIN_EXP; vLv=lvFromExp(vExp); vTier=lvTierOf(vLv); vPct=100;
+    vRemain=(vLv>=LV_MAX)?0:Math.max(0,lvExpAt(vLv+1)-vExp);
+  }
   return {exp:exp,baseExp:baseExp,gameExp:gameExp,lv:lv,tier:tier,base:base,next:next,cur:cur,span:span,pct:pct,
-    remain:(lv>=LV_MAX)?0:Math.max(0,next-exp),parts:p,loginExp:loginExp,signupExp:signupExp,max:LV_MAX};
+    remain:(lv>=LV_MAX)?0:Math.max(0,next-exp),parts:p,loginExp:loginExp,signupExp:signupExp,max:LV_MAX,
+    adm:adm,viewExp:vExp,viewLv:vLv,viewTier:vTier,viewPct:vPct,viewRemain:vRemain};
 }
 function lvRefresh(){
   var info; try{ info=calcLevelInfo(); }catch(e){ return; }
   var em=$('#homeLvEm'), lvb=$('#homeLvLv'), nm=$('#homeLvName'), fill=$('#homeLvFill'), nx=$('#homeLvNx');
-  if(em) em.textContent=info.tier.e;
-  if(lvb) lvb.textContent='Lv.'+info.lv;
-  if(nm) nm.textContent=info.tier.n;
-  if(fill) fill.style.width=info.pct+'%';
-  if(nx) nx.textContent=(info.lv>=LV_MAX)?'MAX':('다음 '+won(info.remain)+' EXP');
+  if(em) em.textContent=info.viewTier.e;
+  if(lvb) lvb.textContent='Lv.'+info.viewLv;
+  if(nm) nm.textContent=info.viewTier.n;
+  if(fill) fill.style.width=info.viewPct+'%';
+  if(nx) nx.textContent=(info.viewLv>=LV_MAX)?'MAX':('다음 '+won(info.viewRemain)+' EXP');
   var pl=$('#pfLv'), pe=$('#pfExp'), pt=$('#pfTier'), pf=$('#pfFill'), pn=$('#pfNx');
-  if(pl) pl.textContent='Lv.'+info.lv;
-  if(pt) pt.textContent=info.tier.e+' '+info.tier.n;
-  if(pe) pe.textContent=won(info.exp)+' EXP';
-  if(pf) pf.style.width=info.pct+'%';
-  if(pn) pn.textContent=(info.lv>=LV_MAX)?'최고 레벨 달성 👑':('다음 레벨까지 '+won(info.remain)+' EXP');
+  if(pl) pl.textContent='Lv.'+info.viewLv;
+  if(pt) pt.textContent=info.viewTier.e+' '+info.viewTier.n;
+  if(pe) pe.textContent=won(info.viewExp)+' EXP';
+  if(pf) pf.style.width=info.viewPct+'%';
+  if(pn) pn.textContent=(info.viewLv>=LV_MAX)?'최고 레벨 달성 👑':('다음 레벨까지 '+won(info.viewRemain)+' EXP');
   var w=$('#mLevelWrap');
   if(w&&!w.hidden) lvRender();
 }
@@ -13020,7 +13449,7 @@ function lvTierRowsHTML(info){
   var out='',i,t,on,rg;
   for(i=0;i<LV_TIERS.length;i++){
     t=LV_TIERS[i];
-    on=(info.lv>=t.min&&info.lv<=t.max);
+    on=(info.viewLv>=t.min&&info.viewLv<=t.max);
     rg=(t.min>=LV_MAX)?(won(lvExpAt(LV_MAX))+' EXP'):(won(lvExpAt(t.min))+' EXP~');
     out+='<div class="lv-tier'+(on?' on':'')+'">'+
       '<span class="t-em">'+t.e+'</span>'+
@@ -13033,12 +13462,13 @@ function lvRender(){
   var body=$('#lvBody'); if(!body) return;
   var info=calcLevelInfo(), p=info.parts, h='';
   h+='<div class="lv-hero">'+
-    '<div class="lv-hero-top"><span class="lv-big">Lv.'+info.lv+'</span>'+
-      '<span class="lv-name">'+info.tier.e+' '+info.tier.n+'</span>'+
-      '<span class="lv-exp">'+won(info.exp)+' EXP</span></div>'+
-    '<div class="pf-bar"><i style="width:'+info.pct+'%"></i></div>'+
-    '<div class="lv-hero-foot"><span>'+(info.lv>=LV_MAX?'최고 레벨이에요':'다음 레벨 Lv.'+(info.lv+1)+'까지')+'</span>'+
-      '<b>'+(info.lv>=LV_MAX?'MAX':(won(info.remain)+' EXP'))+'</b></div>'+
+    '<div class="lv-hero-top"><span class="lv-big">Lv.'+info.viewLv+'</span>'+
+      '<span class="lv-name">'+info.viewTier.e+' '+info.viewTier.n+'</span>'+
+      '<span class="lv-exp">'+won(info.viewExp)+' EXP</span></div>'+
+    (info.adm?'<div class="lv-adm">👑 관리자 모드<i>게임 판돈은 '+won(MG_ADMIN_EXP)+' EXP까지 자유롭게 걸 수 있어요. 실제 기록·동기화 값은 그대로예요.</i></div>':'')+
+    '<div class="pf-bar"><i style="width:'+info.viewPct+'%"></i></div>'+
+    '<div class="lv-hero-foot"><span>'+(info.viewLv>=LV_MAX?'최고 레벨이에요':'다음 레벨 Lv.'+(info.viewLv+1)+'까지')+'</span>'+
+      '<b>'+(info.viewLv>=LV_MAX?'MAX':(won(info.viewRemain)+' EXP'))+'</b></div>'+
     '<div class="lv-parts">'+
       '<span class="lv-part">📦 배송 <b>'+won(p.deliveries)+'</b><em>+'+won(p.deliveries*5)+'</em>'+
         (p.rawDeliveries>p.deliveries?'<u>하루 999건 상한</u>':'')+'</span>'+
@@ -13068,7 +13498,7 @@ function lvRender(){
       '<li>💬 수다방 글 1회<em>+50 EXP</em></li>'+
       '<li class="lv-guide-login'+(info.loginExp>0?' on':'')+'">🔐 로그인 상태 보너스<em>+'+won(LV_LOGIN_EXP)+' EXP</em></li>'+
       '<li class="lv-guide-signup'+(info.signupExp>0?' on':'')+'">🎉 회원가입 축하 보너스<em>+'+won(LV_SIGNUP_EXP)+' EXP</em></li>'+
-      '<li>🎮 미니게임 (홀짝 · 비트코인 선물)<em>걸어서 얻거나 잃은 만큼</em></li>'+
+      '<li>🎮 미니게임 (홀짝 · 비트코인 선물 · 택배 레이싱)<em>걸어서 얻거나 잃은 만큼</em></li>'+
       '<li>🛡️ 하루 배송 EXP 상한<em>하루 '+won(LV_DAY_CAP)+'건까지</em></li>'+
     '</ul>';
   h+='<p class="note">레벨은 이 기기에 기록된 배송·근무·점검·수다방 활동으로 계산해요. 배송 EXP는 하루 '+won(LV_DAY_CAP)+'건까지만 인정되고(수입·정산은 그대로), 미니게임에서 얻거나 잃은 EXP도 함께 반영돼요. 로그인하면 로그인 보너스 +'+won(LV_LOGIN_EXP)+' EXP, 처음 회원가입하면 축하 보너스 +'+won(LV_SIGNUP_EXP)+' EXP가 더해지고, 기록도 계정에 저장돼 다른 기기에서 이어집니다.</p>';
