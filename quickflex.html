@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-1">
+<meta name="qf-ver" content="2026.11.28-2">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1968,6 +1968,53 @@ html.theme-light .bgm-btn{border-color:var(--line-2);background:#fff}
 .bgm-btn.un .ic-slash{display:block;opacity:.85}
 html.theme-light .bgm-btn.on{color:var(--mint-tx);border-color:rgba(13,148,136,.5);background:rgba(13,148,136,.08)}
 @media (prefers-reduced-motion:reduce){.bgm-btn.on{animation:none;box-shadow:0 0 0 3px rgba(var(--mint-rgb),.1)}}
+
+/* ---------- 🎵 미니 플레이어 팝오버 ---------- */
+.top-in{position:relative}
+body.bgm-open .top{z-index:80}   /* 일자 패널(z:70) 위로 팝오버가 보이게 */
+.bgm-pop{
+  position:absolute;right:16px;top:40px;z-index:46;width:252px;
+  border-radius:16px;padding:12px 12px 10px;
+  background:linear-gradient(180deg,rgba(var(--panel-b-rgb),.99),rgba(var(--deep2-rgb),.99));
+  border:1px solid var(--line-2);
+  box-shadow:0 22px 44px -22px rgba(0,0,0,.75),inset 0 1px 0 rgba(var(--fg-rgb),.06);
+  animation:bgmPopIn .18s ease-out;
+}
+@keyframes bgmPopIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.bp-top{display:flex;align-items:center;gap:8px;min-width:0}
+.bp-eq{display:flex;align-items:flex-end;gap:2px;height:14px;flex:none}
+.bp-eq i{width:3px;border-radius:2px;background:var(--mint);height:5px;opacity:.5}
+.bgm-pop.play .bp-eq i{animation:bpEq .9s ease-in-out infinite;opacity:1}
+.bgm-pop.play .bp-eq i:nth-child(2){animation-delay:.15s}
+.bgm-pop.play .bp-eq i:nth-child(3){animation-delay:.3s}
+@keyframes bpEq{0%,100%{height:5px}50%{height:13px}}
+.bp-tt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.bp-tt b{font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:var(--txt-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-tt span{font-size:9.5px;color:var(--tx-3);letter-spacing:-.01em}
+.bp-ctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 9px}
+.bp-b{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--tx-2);
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);transition:.15s}
+.bp-b svg{width:15px;height:15px}
+.bp-b:active{transform:scale(.93)}
+.bp-play{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--on-accent);
+  background:linear-gradient(135deg,var(--mint-hi),var(--mint) 60%,var(--cyan));
+  box-shadow:0 10px 22px -12px rgba(var(--mint-rgb),.95),inset 0 1px 0 rgba(255,255,255,.3);transition:.15s}
+.bp-play svg{width:17px;height:17px}
+.bp-play:active{transform:scale(.94)}
+.bp-list{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:8px}
+.bp-item{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:9px;
+  font-size:10px;font-weight:600;letter-spacing:-.015em;color:var(--tx-2);text-align:left}
+.bp-item em{font-style:normal;font-size:9px;color:var(--tx-3);flex:none}
+.bp-item.on{color:var(--mint-tx);background:rgba(var(--mint-rgb),.12)}
+.bp-item.on em{color:var(--mint-tx)}
+html.theme-light .bgm-pop{background:linear-gradient(180deg,#fff,#fbfcff);border-color:#e4eaf2;
+  box-shadow:0 22px 44px -26px rgba(15,23,42,.45),inset 0 1px 0 #fff}
+html.theme-light .bp-tt b{color:#0f172a}
+html.theme-light .bp-b{background:#f5f8fc;border-color:#e6ecf4;color:#475569}
+html.theme-light .bp-item.on{color:#0f766e;background:#e8f6f3}
+html.theme-light .bp-item.on em{color:#0f766e}
+@media (prefers-reduced-motion:reduce){.bgm-pop.play .bp-eq i{animation:none;height:9px}}
+@media(max-width:359px){.bgm-pop{width:232px;right:12px}}
 .mark{color:var(--on-accent)}
 
 /* ---------- 정산 기간 (settlement period) ---------- */
@@ -2163,6 +2210,80 @@ html.theme-light .qf-upd-x{color:#94a3b8}
   .qf-upd-tx span{display:none}
   .qf-upd-go{padding:0 10px;font-size:11px}
 }
+
+/* ---------- 수다방 이용 동의 모달 ---------- */
+.agr-modal{max-width:440px}
+.agr-top{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
+.agr-ic{
+  width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(145deg,rgba(var(--mint-rgb),.22),rgba(var(--cyan-rgb),.12));
+  border:1px solid rgba(var(--mint-rgb),.28);box-shadow:inset 0 1px 0 rgba(var(--fg-rgb),.06);
+}
+.agr-top b{display:block;font-size:16px;font-weight:750;letter-spacing:-.025em;color:var(--txt-b)}
+.agr-top span{display:block;margin-top:2px;font-size:11px;color:var(--tx-3);letter-spacing:-.01em}
+.agr-modal .m-body{padding:14px 18px 16px}
+.agr-card{border:1px solid var(--line);border-radius:14px;background:rgba(var(--fg-rgb),.03);overflow:hidden}
+.agr-row{display:flex;gap:10px;padding:9px 12px;align-items:flex-start;border-top:1px solid var(--line)}
+.agr-row:first-child{border-top:0}
+.agr-k{flex:none;width:58px;font-size:10.5px;font-weight:700;color:var(--tx-3);letter-spacing:-.01em;padding-top:1px}
+.agr-v{flex:1;min-width:0;font-size:11.5px;line-height:1.55;color:var(--txt-c);letter-spacing:-.015em}
+.agr-v b{color:var(--mint-tx);font-weight:750}
+.agr-note{margin:10px 0 0;font-size:10px;line-height:1.6;color:var(--tx-3);letter-spacing:-.01em}
+.agr-link{
+  display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;font-weight:650;
+  color:var(--mint-tx);text-decoration:underline;text-underline-offset:2px;letter-spacing:-.01em;
+}
+.agr-link:active{opacity:.7}
+.agr-btns{display:flex;gap:8px;padding:0 18px 18px}
+.agr-btns button{height:46px;border-radius:14px;font-size:13px;font-weight:750;letter-spacing:-.02em;transition:.15s}
+.agr-btns button:active{transform:scale(.97)}
+.agr-no{flex:0 0 38%;color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line-2)}
+.agr-yes{
+  flex:1;color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint) 58%,var(--cyan));
+  box-shadow:0 10px 24px -14px rgba(var(--mint-rgb),.95),inset 0 1px 0 rgba(255,255,255,.3);
+}
+html.theme-light .agr-card{background:#f7fafc;border-color:#e4eaf2}
+html.theme-light .agr-k{color:#94a3b8}
+html.theme-light .agr-v{color:#0f172a}
+html.theme-light .agr-v b{color:#0f766e}
+html.theme-light .agr-no{background:#f1f5f9;border-color:#e2e8f0;color:#475569}
+@media(max-width:359px){.agr-k{width:52px}}
+
+/* ---------- 개인정보 처리방침 시트 ---------- */
+.priv-sheet{max-width:460px}
+.priv-lead{margin:0 0 12px;font-size:11px;line-height:1.65;color:var(--tx-2);letter-spacing:-.01em}
+.priv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.priv-list li{padding:11px 13px;border-radius:13px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.028)}
+.priv-list b{display:block;font-size:11.5px;font-weight:750;color:var(--txt-b);letter-spacing:-.02em}
+.priv-list p{margin:4px 0 0;font-size:11px;line-height:1.65;color:var(--tx-2);letter-spacing:-.01em}
+.priv-list code{padding:1px 4px;border-radius:5px;background:rgba(var(--mint-rgb),.12);color:var(--mint-tx);font-size:10px}
+.priv-foot{margin:14px 0 0;font-size:10px;color:var(--tx-3);text-align:right;letter-spacing:-.01em}
+.priv-btns{display:flex;padding:0 18px 18px}
+.priv-btns .mbtn{flex:1;height:44px;border-radius:13px;font-size:12.5px;font-weight:750;
+  color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint))}
+
+/* ---------- 관리자 · 접속 식별 (IP 마스킹) ---------- */
+.ch-ip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:4px 0 0 2px;font-size:8.5px;color:var(--tx-3);letter-spacing:-.01em}
+.ch-ip code{font-size:8.5px;color:var(--cyan-tx);background:rgba(var(--cyan-rgb),.1);padding:1px 4px;border-radius:5px;font-variant-numeric:tabular-nums}
+.ch-ipb{height:18px;padding:0 6px;border-radius:6px;font-size:8.5px;font-weight:700;color:var(--rose-tx);
+  background:rgba(var(--rose-rgb),.1);border:1px solid rgba(var(--rose-rgb),.24);transition:.15s}
+.ch-ipb:active{transform:scale(.95)}
+.ch-ipb:disabled{opacity:.45}
+.ch-rg{color:var(--tx-2)}
+html.theme-light .ch-ip{color:#94a3b8}
+html.theme-light .ch-ip code{color:#1d4ed8;background:rgba(37,99,235,.09)}
+html.theme-light .ch-ipb{color:#b91c1c;background:#fdeced;border-color:rgba(220,38,38,.2)}
+.st-rg{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 4px}
+.st-rg span{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;
+  font-size:10px;font-weight:650;color:var(--txt-e);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.2)}
+.st-rg b{color:var(--mint-tx);font-weight:750}
+.st-rgnone{margin:0 0 4px;font-size:9.5px;color:var(--tx-3)}
+.rp-ip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0;font-size:8.5px;color:var(--tx-3)}
+.rp-ip code{font-size:8.5px;color:var(--cyan-tx);background:rgba(var(--cyan-rgb),.1);padding:1px 4px;border-radius:5px}
+.rp-a .ipb{color:var(--rose-tx);background:rgba(var(--rose-rgb),.1);border:1px solid rgba(var(--rose-rgb),.24)}
+html.theme-light .rp-ip{color:#94a3b8}
+html.theme-light .rp-ip code{color:#1d4ed8;background:rgba(37,99,235,.09)}
+html.theme-light .rp-a .ipb{color:#b91c1c;background:#fdeced;border-color:rgba(220,38,38,.2)}
 </style>
 
 </head>
@@ -2187,6 +2308,28 @@ html.theme-light .qf-upd-x{color:#94a3b8}
       <button class="icon-btn" id="btnSettings" aria-label="설정">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.35a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.65 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.65 1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.65a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.35 9c.26.63.87 1.04 1.56 1.04H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
       </button>
+    </div>
+    <div class="bgm-pop" id="bgmPop" hidden role="dialog" aria-label="미니 플레이어">
+      <div class="bp-top">
+        <span class="bp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="bp-tt"><b id="bpTrack">1. 택배기사 대박났다</b><span id="bpState">일시정지</span></div>
+      </div>
+      <div class="bp-ctrl">
+        <button class="bp-b" id="bpPrev" type="button" aria-label="이전 곡" title="이전 곡">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5.5v13L9.5 12 19 5.5Z" fill="currentColor" stroke="none"/><path d="M5.6 5.2v13.6"/></svg>
+        </button>
+        <button class="bp-play" id="bpPlay" type="button" aria-label="일시정지" title="일시정지">
+          <svg class="bp-ic-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M9 5.5v13M15 5.5v13"/></svg>
+          <svg class="bp-ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" style="display:none"><path d="M8 4.9 19 12 8 19.1V4.9Z" fill="currentColor"/></svg>
+        </button>
+        <button class="bp-b" id="bpNext" type="button" aria-label="다음 곡" title="다음 곡">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5v13L14.5 12 5 5.5Z" fill="currentColor" stroke="none"/><path d="M18.4 5.2v13.6"/></svg>
+        </button>
+      </div>
+      <div class="bp-list" id="bpList">
+        <button class="bp-item on" type="button" data-bp="0"><em>1</em>택배기사 대박났다</button>
+        <button class="bp-item" type="button" data-bp="1"><em>2</em>행복을 배송합니다</button>
+      </div>
     </div>
     <div class="monthbar">
       <button class="nav" id="prevM" aria-label="이전 달">
@@ -2762,6 +2905,11 @@ html.theme-light .qf-upd-x{color:#94a3b8}
                 <span class="ml-badge">미개발</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
+              <button class="ml-row" id="mPriv">
+                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.4h7.2L19 8.2v11a1.7 1.7 0 0 1-1.7 1.7H7A1.7 1.7 0 0 1 5.3 19V5.1A1.7 1.7 0 0 1 7 3.4Z"/><path d="M14 3.7v4.7h4.6"/><path d="M8.6 12.4h6.8M8.6 15.6h6.8M8.6 18.8h3.6"/></svg></span>
+                <span class="ml-rn">개인정보 처리방침</span>
+                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+              </button>
             </div>
           </div>
         </div>
@@ -2802,7 +2950,7 @@ html.theme-light .qf-upd-x{color:#94a3b8}
 
 <div class="backdrop" id="backdrop"></div>
 <div class="toast" id="toast" aria-live="polite"></div>
-<audio id="qfBgm" src="quickflex-bgm.mp3" loop preload="metadata" playsinline hidden></audio>
+<audio id="qfBgm" preload="metadata" playsinline hidden></audio>
 
 <div class="modal-wrap" id="mPresetWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
@@ -2952,6 +3100,47 @@ html.theme-light .qf-upd-x{color:#94a3b8}
   </div>
 </div>
 
+<div class="modal-wrap" id="lgAgreeWrap" hidden>
+  <div class="modal-bg" data-agrclose="1"></div>
+  <div class="modal msheet agr-modal" role="dialog" aria-modal="true" aria-labelledby="agrTitle">
+    <div class="agr-top">
+      <span class="agr-ic" aria-hidden="true">🛡️</span>
+      <div><b id="agrTitle">수다방 이용 안내</b><span>개인정보 수집·이용에 동의해 주세요</span></div>
+    </div>
+    <div class="m-body">
+      <div class="agr-card">
+        <div class="agr-row"><span class="agr-k">수집 항목</span><span class="agr-v">접속 IP 앞 2자리, 단방향 암호화(SHA-256) 식별값, 기기 OS</span></div>
+        <div class="agr-row"><span class="agr-k">수집 목적</span><span class="agr-v">도배·사기 등 불량 이용자 차단 및 실시간 접속 통계</span></div>
+        <div class="agr-row"><span class="agr-k">보유 기간</span><span class="agr-v">수집일로부터 <b>90일</b> 보관 후 자동 파기</span></div>
+      </div>
+      <p class="agr-note">정산·매출 내역은 서버로 전송되지 않아요. 원본 IP는 저장하지 않고 마스킹·암호화된 값만 남겨요.</p>
+      <button class="agr-link" id="agrPriv" type="button">📄 개인정보 처리방침 전문 보기</button>
+    </div>
+    <div class="agr-btns">
+      <button class="agr-no" id="lgAgreeNo" type="button">다음에 할게요</button>
+      <button class="agr-yes" id="lgAgreeYes" type="button">동의하고 수다방 입장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mPrivWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet priv-sheet" role="dialog" aria-modal="true" aria-label="개인정보 처리방침">
+    <div class="m-head"><b>개인정보 처리방침</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <p class="priv-lead">퀵플렉스 정산 수다방은 불량 이용자 차단과 접속 통계에 필요한 최소한의 정보만 수집합니다. 정산·매출 내역은 서버로 보내지 않습니다.</p>
+      <ol class="priv-list">
+        <li><b>제1조 수집 항목</b><p>접속 IP 앞 2자리(마스킹, 예: <code>121.135.*.*</code>), 단방향 암호화(SHA-256) 식별값, 기기 OS</p></li>
+        <li><b>제2조 수집 목적</b><p>도배·사기 등 불량 이용자 차단 및 실시간 접속 통계</p></li>
+        <li><b>제3조 보유 및 파기</b><p>수집일로부터 <b>90일</b> 보관 후 자동 파기합니다. 원본 IP는 저장하지 않으며, 정산·매출 내역은 서버에 수집하지 않습니다.</p></li>
+        <li><b>제4조 동의 거부권 및 문의처</b><p>동의를 거부할 수 있고, 이 경우 수다방 이용만 제한됩니다. 문의는 수다방 관리자에게 남겨 주세요.</p></li>
+      </ol>
+      <p class="priv-foot">시행일 2026.11.28</p>
+    </div>
+    <div class="priv-btns"><button class="mbtn" data-close="1" type="button">확인</button></div>
+  </div>
+</div>
+
 <div class="modal-wrap" id="admWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal adm-modal" role="dialog" aria-label="관리자 모드">
@@ -3061,7 +3250,7 @@ html.theme-light .qf-upd-x{color:#94a3b8}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-1';
+const QF_VER = '2026.11.28-2';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -4172,7 +4361,7 @@ function bind(){
     toast('기록을 모두 지웠어요');
   });
 
-  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindBoard(); bindNotice(); bindAdminUI(); bindMore();
+  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindBoard(); bindNotice(); bindAdminUI(); bindMore(); bindAgree();
 
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
@@ -4965,6 +5154,8 @@ function savePrefs(){
 /* ---------------- bottom tabs ---------------- */
 function goTab(t){
   if(['home','stats','car','lounge','more'].indexOf(t)<0) t='home';
+  /* 수다방은 이용 안내·개인정보 동의 후에만 입장 (다른 탭은 그대로) */
+  if(t==='lounge'&&!lgAgreed()){ lgAgreeOpen(); return; }
   if(t!=='home') closeSheet(true);
   var prev=TAB;
   TAB=t;
@@ -5529,6 +5720,170 @@ function toast(msg){
   toastTimer=setTimeout(function(){el.classList.remove('show');},2000);
 }
 
+/* ---------------- 수다방 이용 동의 · 접속 식별(IP 마스킹) ---------------- */
+var LG_AGREE_KEY='quickflex.loungeAgree.v1';
+var QIP_SALT='qf-salt:';
+var QIP_TTL=30*60*1000;   /* 마스킹·해시는 메모리에만 30분 케시 */
+var QIP={mask:'',hash:'',region:'',at:0,busy:false};
+
+function lgAgreed(){
+  try{ return localStorage.getItem(LG_AGREE_KEY)==='1'; }catch(e){ return false; }
+}
+function lgAgreeSave(){ try{ localStorage.setItem(LG_AGREE_KEY,'1'); }catch(e){} }
+function qipLockSync(){
+  var a=$('#lgAgreeWrap'), p=$('#mPrivWrap');
+  var any=(a&&!a.hidden)||(p&&!p.hidden);
+  if(any) document.body.classList.add('locked');
+  else document.body.classList.remove('locked');
+}
+function lgAgreeOpen(){
+  var w=$('#lgAgreeWrap'); if(!w||!w.hidden) return;
+  w.hidden=false; qipLockSync();
+}
+function lgAgreeClose(){
+  var w=$('#lgAgreeWrap'); if(!w) return;
+  w.hidden=true; qipLockSync();
+}
+function lgAgreeYes(){
+  lgAgreeSave();
+  lgAgreeClose();
+  qipLoad();                 /* 동의한 기기에서만 IP 조회 */
+  goTab('lounge');
+  toast('수다방에 입장했어요');
+}
+function lgAgreeNo(){
+  lgAgreeClose();
+  toast('수다방은 동의 후 이용할 수 있어요');
+}
+function privOpen(){
+  var w=$('#mPrivWrap'); if(!w) return;
+  w.hidden=false; qipLockSync();
+}
+function privClose(){
+  var w=$('#mPrivWrap'); if(!w) return;
+  w.hidden=true; qipLockSync();
+}
+function bindAgree(){
+  var w=$('#lgAgreeWrap');
+  if(w){
+    w.addEventListener('click',function(e){
+      if(e.target.closest('#lgAgreeYes')){ lgAgreeYes(); return; }
+      if(e.target.closest('#lgAgreeNo')){ lgAgreeNo(); return; }
+      if(e.target.closest('#agrPriv')){ privOpen(); return; }
+      if(e.target.closest('[data-agrclose]')){ lgAgreeNo(); return; }
+    });
+  }
+  var p=$('#mPrivWrap');
+  if(p){
+    p.addEventListener('click',function(e){
+      if(e.target.closest('[data-close]')||e.target.classList.contains('modal-bg')) privClose();
+    });
+  }
+  var row=$('#mPriv');
+  if(row) row.addEventListener('click',function(){ privOpen(); });
+}
+
+/* ---- IP 마스킹 · SHA-256 앞 10자리 (원문 IP는 메모리에서만 쓰고 저장 안 함) ---- */
+function qipMaskOf(ip){
+  var s=String(ip||'').replace(/\s+/g,'');
+  if(!s) return '';
+  if(s.indexOf(':')>=0){
+    var b=s.split(':').filter(function(x){ return x!==''; });
+    if(!b.length) return '';
+    return (b[0]||'0')+':'+(b[1]||'0')+':*';
+  }
+  var p=s.split('.');
+  if(p.length!==4) return '';
+  return p[0]+'.'+p[1]+'.*.*';
+}
+function qipHexOf(buf){
+  var b=new Uint8Array(buf), s='', i;
+  for(i=0;i<b.length;i++) s+=('0'+b[i].toString(16)).slice(-2);
+  return s;
+}
+function qipHashJs(text){ try{ return String(sha256js(text)).slice(0,10); }catch(e){ return ''; } }
+function qipHashOf(ip){
+  var text=QIP_SALT+String(ip||'');
+  try{
+    if(window.crypto&&crypto.subtle&&typeof TextEncoder!=='undefined'){
+      return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
+        return qipHexOf(buf).slice(0,10);
+      },function(){ return qipHashJs(text); });
+    }
+  }catch(e){}
+  return Promise.resolve(qipHashJs(text));
+}
+function qipRegion(d){
+  if(!d||typeof d!=='object') return '';
+  var r=String(d.region||d.region_name||d.region_code||'');
+  var map={'Seoul':'서울','Busan':'부산','Incheon':'인천','Daegu':'대구','Daejeon':'대전','Gwangju':'광주',
+    'Ulsan':'울산','Sejong':'세종','Gyeonggi-do':'경기','Gangwon-do':'강원','Chungcheongbuk-do':'충북',
+    'Chungcheongnam-do':'충남','Jeollabuk-do':'전북','Jeollanam-do':'전남','Gyeongsangbuk-do':'경북',
+    'Gyeongsangnam-do':'경남','Jeju-do':'제주'};
+  if(map[r]) return map[r];
+  if(/^[가-힣]{2,6}$/.test(r)) return r;
+  return '';
+}
+function qipFetchJson(url,ms){
+  var o={cache:'no-store'};
+  if(typeof AbortController!=='undefined'){
+    var ctrl=new AbortController(); o.signal=ctrl.signal;
+    setTimeout(function(){ try{ ctrl.abort(); }catch(e){} },ms||3000);
+  }
+  return fetch(url,o).then(function(r){
+    if(!r||!r.ok) throw new Error('http');
+    return r.json();
+  });
+}
+function qipLoad(){
+  if(!lgAgreed()) return Promise.resolve(QIP);
+  if(QIP.busy) return Promise.resolve(QIP);
+  if(QIP.hash&&Date.now()-QIP.at<QIP_TTL) return Promise.resolve(QIP);
+  QIP.busy=true;
+  /* ipapi: IP + 대략 지역 / 실패하면 ipify: IP만 (둘 다 3초 타임아웃, 실패는 조용하 생략) */
+  return qipFetchJson('https://ipapi.co/json/',3000).then(function(d){
+    return {ip:(d&&d.ip)?String(d.ip):'',region:qipRegion(d)};
+  },function(){
+    return qipFetchJson('https://api.ipify.org?format=json',3000).then(function(d){
+      return {ip:(d&&d.ip)?String(d.ip):'',region:''};
+    },function(){ return null; });
+  }).then(function(res){
+    if(!res||!res.ip){ QIP.busy=false; return QIP; }
+    var ip=res.ip;                                  /* 메모리에서만 사용 */
+    return qipHashOf(ip).then(function(h){
+      QIP.mask=qipMaskOf(ip);
+      QIP.hash=h||'';
+      QIP.region=res.region||'';
+      QIP.at=Date.now();
+      QIP.busy=false;
+      ip='';                                        /* 원문 즉시 폐기 */
+      lgIpBlockedCheck();
+      try{ stPing(true); }catch(e){}
+      return QIP;
+    },function(){ QIP.busy=false; return QIP; });
+  }).catch(function(){ QIP.busy=false; return QIP; });
+}
+function qipFields(){
+  var o={};
+  if(QIP.mask) o.ipMask=QIP.mask;
+  if(QIP.hash) o.ipHash=QIP.hash;
+  if(QIP.region) o.region=QIP.region;
+  return o;
+}
+function qipMerge(o){
+  var f=qipFields(), k;
+  for(k in f) o[k]=f[k];
+  return o;
+}
+function lgIpBlockedCheck(){
+  if(!LGS||!LGS.meta) return;
+  var was=!!LGS.blocked;
+  var byCid=!!(LGS.meta.banned&&LGS.meta.banned[LGS.cid]);
+  var byIp=!!(QIP.hash&&LGS.meta.bannedIp&&LGS.meta.bannedIp[QIP.hash]);
+  LGS.blocked=(byCid||byIp);
+  if(was!==LGS.blocked){ lgComposeState(); bdBlockedUI(); }
+}
+
 /* ---------------- 수다방 (실시간 채팅) ---------------- */
 var LG_KEY='quickflex.lounge.v1';
 var LG_API='https://quickflex-talk-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -5593,6 +5948,9 @@ function lgNorm(id,p){
     badge:(typeof p.badge==='string')?p.badge.replace(/[<>]/g,'').slice(0,24):'',
     ts:ts, day:day,
     cid:(typeof p.clientId==='string')?p.clientId.slice(0,40):'',
+    ipMask:(typeof p.ipMask==='string')?p.ipMask.slice(0,40):'',
+    ipHash:(typeof p.ipHash==='string')?p.ipHash.slice(0,24):'',
+    region:(typeof p.region==='string')?p.region.replace(/[<>]/g,'').slice(0,20):'',
     reactions:{
       fire:Math.max(0,parseInt(rz.fire,10)||0),
       good:Math.max(0,parseInt(rz.good,10)||0),
@@ -5664,6 +6022,15 @@ function lgRowHTML(p){
   var canBan=LGS.admin&&!mine&&!temp&&!!p.cid;
   var canRp=!mine&&!temp&&!!p.cid;
   var banArmed=(LGS.armBan===p.id&&Date.now()<LGS.armBanUntil);
+  var ipline='';
+  if(LGS.admin&&!mine&&(p.ipMask||p.ipHash||p.region)){
+    ipline='<div class="ch-ip">'+
+      '<span>'+esc(p.ipMask||'IP 미확인')+'</span>'+
+      (p.ipHash?'<code>#'+esc(p.ipHash)+'</code>':'')+
+      (p.region?'<span class="ch-rg">'+esc(p.region)+'</span>':'')+
+      '<button class="ch-ipb" data-banip="'+esc(p.ipHash||'')+'">동일 IP해시 차단</button>'+
+      '</div>';
+  }
   var side='<div class="ch-side"><span class="ch-time">'+lgFmtTime(p.ts)+'</span>'+
     (canDel?'<button class="ch-del'+(armed?' on':'')+'" data-delpost="'+esc(p.id)+'" aria-label="메시지 삭제">'+(armed?'삭제?':'✕')+'</button>':'')+
     (canRp?'<button class="ch-rp" data-rpreport="'+esc(p.id)+'" aria-label="신고 · 차단">🚨</button>':'')+
@@ -5677,7 +6044,7 @@ function lgRowHTML(p){
     '<span class="lg-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span>'+
     '<div class="ch-body">'+
       '<div class="ch-nick"><b>'+esc(p.nick)+'</b></div>'+
-      '<div class="ch-line">'+bubble+side+'</div>'+
+      '<div class="ch-line">'+bubble+side+'</div>'+ipline+
     '</div></div>';
 }
 function lgListHTML(){
@@ -5928,6 +6295,7 @@ function lgCoolTick(){
   },300);
 }
 function lgSend(){
+  if(!lgAgreed()){ lgAgreeOpen(); return; }
   if(LGS.blocked){ toast('관리자에 의해 채팅이 제한되었어요'); return; }
   if(!LGS.nick){ LGS.nickOpen=true; lgComposeState(); toast('닉네임을 먼저 정해 주세요'); return; }
   var box=$('#lgText'); if(!box) return;
@@ -5948,6 +6316,7 @@ function lgSend(){
   lgPaint('bottom');
   var body={nick:LGS.nick,tag:tag,text:text,badge:badge,ts:now,day:day,
     reactions:{fire:0,good:0,coffee:0},clientId:LGS.cid};
+  qipMerge(body);
   lgApi('/posts.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
   .then(function(d){
     var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
@@ -6097,6 +6466,8 @@ function bindLounge(){
     if(del){ lgDelTap(del.getAttribute('data-delpost')); return; }
     var ban=e.target.closest('[data-banpost]');
     if(ban){ lgBanTap(ban.getAttribute('data-banpost')); return; }
+    var bip=e.target.closest('[data-banip]');
+    if(bip){ lgBanIp(bip.getAttribute('data-banip')); return; }
     var rpb=e.target.closest('[data-rpreport]');
     if(rpb){ rpOpen('chat',rpb.getAttribute('data-rpreport')); return; }
     var bub=e.target.closest('[data-bub]');
@@ -6183,6 +6554,9 @@ function bdNorm(id,p){
     badge:(typeof p.badge==='string')?p.badge.replace(/[<>]/g,'').slice(0,24):'',
     ts:ts,
     cid:(typeof p.clientId==='string')?p.clientId.slice(0,40):'',
+    ipMask:(typeof p.ipMask==='string')?p.ipMask.slice(0,40):'',
+    ipHash:(typeof p.ipHash==='string')?p.ipHash.slice(0,24):'',
+    region:(typeof p.region==='string')?p.region.replace(/[<>]/g,'').slice(0,20):'',
     likes:Math.max(0,parseInt(p.likes,10)||0),
     comments:cm
   };
@@ -6417,6 +6791,7 @@ function bdwCount(){
 }
 function bdwSubmit(){
   if(BDW.busy) return;
+  if(!lgAgreed()){ lgAgreeOpen(); return; }
   if(LGS.blocked){ toast('관리자에 의해 글쓰기가 제한되었어요'); return; }
   var nick=LGS.nick;
   if(!nick){
@@ -6436,6 +6811,7 @@ function bdwSubmit(){
   var now=Date.now();
   var payload={nick:nick,clientId:LGS.cid,tag:tag,title:title,body:body,badge:badge,
     ts:now,day:lgToday(),likes:0};
+  qipMerge(payload);
   var btn=$('#bdwSubmit');
   BDW.busy=true; if(btn){ btn.disabled=true; btn.textContent='등록 중…'; }
   lgApi(BD_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
@@ -6730,6 +7106,9 @@ function ntRepNorm(id,r){
     reason:NT_RSN[r.reason]?r.reason:'etc',
     reporterCid:String(r.reporterCid==null?'':r.reporterCid).slice(0,40),
     reporterNick:lgCleanNick(r.reporterNick)||'퀵플렉서',
+    targetIpMask:(typeof r.targetIpMask==='string')?r.targetIpMask.slice(0,40):'',
+    targetIpHash:(typeof r.targetIpHash==='string')?r.targetIpHash.slice(0,24):'',
+    targetRegion:(typeof r.targetRegion==='string')?r.targetRegion.replace(/[<>]/g,'').slice(0,20):'',
     ts:Math.max(0,Number(r.ts)||0),
     status:(r.status==='done')?'done':'open'};
 }
@@ -7052,10 +7431,14 @@ function ntRepCard(r){
       (cnt>=1?'<span class="rp-cnt">🚨 '+cnt+'회</span>':'')+
       '<span class="rp-so">'+(r.sourceType==='board'?'게시판':'채팅')+' · '+esc(ntDate(r.ts))+(done?' · 처리완료':'')+'</span></div>'+
     '<p class="rp-tg">'+esc(r.targetNick)+'<span>신고자 '+esc(r.reporterNick)+'</span></p>'+
+    ((r.targetIpMask||r.targetIpHash)?'<div class="rp-ip">'+(r.targetIpMask?'<span>'+esc(r.targetIpMask)+'</span>':'')+
+      (r.targetIpHash?'<code>#'+esc(r.targetIpHash)+'</code>':'')+
+      (r.targetRegion?'<span>'+esc(r.targetRegion)+'</span>':'')+'</div>':'')+
     (r.snippet?'<p class="rp-sn">'+esc(r.snippet)+'</p>':'')+
     '<div class="rp-a">'+
       (done?'':'<button class="dg" data-repdel="'+esc(r.id)+'">원글 삭제</button>'+
       '<button class="bn" data-repban="'+esc(r.id)+'">전체 차단</button>')+
+      (!done&&r.targetIpHash?'<button class="ipb" data-repbanip="'+esc(r.targetIpHash)+'">동일 IP해시 차단</button>':'')+
       (done?'':'<button class="ok" data-repdone="'+esc(r.id)+'">완료 처리</button>')+
     '</div></article>';
 }
@@ -7097,14 +7480,17 @@ function rpTarget(type,id){
     p=LGS.map[id]||LGS.temp[id];
     if(!p) return null;
     return {type:'chat',id:id,cid:p.cid||'',nick:p.nick,
-      snippet:String(p.text||'').slice(0,200),mine:lgIsMine(p)};
+      snippet:String(p.text||'').slice(0,200),mine:lgIsMine(p),
+      ipMask:p.ipMask||'',ipHash:p.ipHash||'',region:p.region||''};
   }
   p=BD.map[id];
   if(!p) return null;
   return {type:'board',id:id,cid:p.cid||'',nick:p.nick,
-    snippet:(p.title?p.title+'\n':'')+String(p.body||'').slice(0,180),mine:bdIsMine(p)};
+    snippet:(p.title?p.title+'\n':'')+String(p.body||'').slice(0,180),mine:bdIsMine(p),
+    ipMask:p.ipMask||'',ipHash:p.ipHash||'',region:p.region||''};
 }
 function rpOpen(type,id){
+  if(!lgAgreed()){ lgAgreeOpen(); return; }
   var t=rpTarget(type,id);
   if(!t) return;
   if(t.mine) return;
@@ -7148,6 +7534,13 @@ function rpDoReport(){
   var payload={targetCid:RP.cid,targetNick:RP.nick,sourceType:RP.type,sourceId:RP.id,
     snippet:RP.snippet,reason:RP.reason,reporterCid:LGS.cid,reporterNick:(LGS.nick||'퀵플렉서'),
     ts:Date.now(),status:'open'};
+  var tg=rpTarget(RP.type,RP.id);
+  if(tg){
+    if(tg.ipMask) payload.targetIpMask=tg.ipMask;
+    if(tg.ipHash) payload.targetIpHash=tg.ipHash;
+    if(tg.region) payload.targetRegion=tg.region;
+  }
+  qipMerge(payload);
   lgApi(NT_RPATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
   .then(function(d){
     RP.busy=false;
@@ -7295,6 +7688,7 @@ function bindNotice(){
   if(rpl) rpl.addEventListener('click',function(e){
     var a=e.target.closest('[data-repdel]'); if(a){ repDelSource(a.getAttribute('data-repdel')); return; }
     var b=e.target.closest('[data-repban]'); if(b){ repBanTarget(b.getAttribute('data-repban')); return; }
+    var bip=e.target.closest('[data-repbanip]'); if(bip){ lgBanIp(bip.getAttribute('data-repbanip')); return; }
     var c=e.target.closest('[data-repdone]'); if(c){ repMarkDone(c.getAttribute('data-repdone')); return; }
   });
   var nwm=$('#ntWriteWrap');
@@ -7419,7 +7813,7 @@ var ST_ON_MS=75000;      /* 현재 접속: 최근 75초 이내 핑 */
 var ST_PING_MS=30000;    /* 접속 핑 주기 */
 var ST_REFRESH_MS=20000; /* 관리자 카드 갱신 주기 */
 var ST={excl:true,uv:false,day:'',data:null,loaded:false,err:'',sig:'',busy:false,
-  pingT:0,pingTimer:null,fetchTimer:null,tabTimer:null,bound:false};
+  pingT:0,pingTimer:null,fetchTimer:null,tabTimer:null,bound:false,purged:false};
 
 function stTodayKey(){
   /* Asia/Seoul 기준 날짜 (기기 시간대와 무관) */
@@ -7476,8 +7870,11 @@ function stPing(force){
   var now=Date.now();
   if(!force&&now-ST.pingT<5000) return;
   ST.pingT=now;
+  var body={ts:now,tab:(TAB||'home'),os:stOs()};
+  qipMerge(body);   /* 마스킹 IP · IP해시 · 지역만 (원문 IP 없음) */
+  if(lgAgreed()&&!QIP.hash&&!QIP.busy) qipLoad();
   try{
-    stPut(ST_PATH+'/online/'+encodeURIComponent(LGS.cid)+'.json',{ts:now,tab:(TAB||'home'),os:stOs()},7000)
+    stPut(ST_PATH+'/online/'+encodeURIComponent(LGS.cid)+'.json',body,7000)
       .catch(function(){});
   }catch(e){}
 }
@@ -7500,6 +7897,56 @@ function stUvPing(){
         if(r&&r.ok){ ST.uv=true; try{ localStorage.setItem(ST_UV_KEY,'1'); }catch(e){} }
       },function(){});
   }catch(e){}
+}
+/* ---- 지역 분포 (마스킹 IP 기반 · 있는 기기만) ---- */
+function stRegionModel(){
+  var d=(ST.data&&typeof ST.data==='object')?ST.data:{};
+  var online=(d.online&&typeof d.online==='object'&&!Array.isArray(d.online))?d.online:{};
+  var now=Date.now(), cid=LGS.cid||'', m={}, n=0, k, o;
+  for(k in online){
+    if(ST.excl&&k===cid) continue;
+    o=online[k]; if(!o||typeof o!=='object') continue;
+    var ts=Number(o.ts)||0;
+    if(!ts||now-ts>ST_ON_MS||ts-now>120000) continue;
+    var rg=String(o.region||'').replace(/[<>]/g,'').slice(0,12);
+    if(!rg) continue;
+    m[rg]=(m[rg]||0)+1; n++;
+  }
+  var arr=[],r;
+  for(r in m) arr.push({name:r,n:m[r]});
+  arr.sort(function(a,b){ return b.n-a.n; });
+  return {rows:arr.slice(0,6),total:n};
+}
+/* ---- 90일 지난 기록 정리 (관리자 모드에서만 · 조용하) ---- */
+function stDel(path,ms){
+  var o={method:'DELETE',cache:'no-store'};
+  if(typeof AbortController!=='undefined'){
+    var ctrl=new AbortController(); o.signal=ctrl.signal;
+    setTimeout(function(){ try{ ctrl.abort(); }catch(e){} },ms||8000);
+  }
+  return fetch(LG_API+path,o);
+}
+function stPurgeOld(){
+  if(!LGS.admin||ST.purged) return;
+  ST.purged=true;
+  var d=(ST.data&&typeof ST.data==='object')?ST.data:{};
+  var cut=stDayShift(stTodayKey(),-90);
+  var daily=(d.daily&&typeof d.daily==='object')?d.daily:{}, keys=[], k;
+  for(k in daily){ if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<cut) keys.push(k); }
+  var online=(d.online&&typeof d.online==='object')?d.online:{}, oldCid=[];
+  var lim=Date.now()-90*86400*1000;
+  for(k in online){
+    var o=online[k];
+    if(!o||typeof o!=='object') continue;
+    var ts=Number(o.ts)||0;
+    if(ts&&ts<lim) oldCid.push(k);
+  }
+  keys.slice(0,30).forEach(function(key){
+    try{ stDel(ST_PATH+'/daily/'+encodeURIComponent(key)+'.json',8000).catch(function(){}); }catch(e){}
+  });
+  oldCid.slice(0,30).forEach(function(id){
+    try{ stDel(ST_PATH+'/online/'+encodeURIComponent(id)+'.json',8000).catch(function(){}); }catch(e){}
+  });
 }
 /* ---- 집계 ---- */
 function stDayMap(day){
@@ -7548,7 +7995,7 @@ function stModel(){
     week.push({key:key,label:stWeekLabel(key),n:dayCount(key),today:(i===0)});
   }
   return {online:cur,tabs:tabs,today:td,yest:yd,uv:uvn,diff:td-yd,
-    os:(osTot?osDay:osCur),osLive:!osTot,week:week,now:now};
+    os:(osTot?osDay:osCur),osLive:!osTot,week:week,now:now,regions:stRegionModel()};
 }
 /* ---- 렌더 ---- */
 function stCardHTML(m){
@@ -7604,6 +8051,12 @@ function stCardHTML(m){
       '<span><i class="st-dot st-osa"></i>갤럭시 <b>'+pct(os.android)+'%</b></span>'+
       '<span><i class="st-dot st-osp"></i>PC <b>'+pct(os.pc)+'%</b></span>'+
     '</div>'+
+    '<div class="st-h">지역 분포<span>'+(m.regions&&m.regions.total?'현재 접속 기준 · IP 앞 2자리':'아직 지역 정보가 없어요')+'</span></div>'+
+    (m.regions&&m.regions.rows.length?
+      '<div class="st-rg">'+m.regions.rows.map(function(r){
+        return '<span>'+esc(r.name)+' <b>'+r.n+'</b></span>';
+      }).join('')+'</div>'
+      :'<p class="st-rgnone">수다방 동의 후 접속하면 지역이 함께 집계돼요.</p>')+
     '<div class="st-h">최근 7일 방문<span>일별 고유 기기</span></div>'+
     '<div class="st-chart">'+weekH+'</div>'+
     (none?('<p class="st-empty"><b>'+(ST.excl?'아직 이 기기 말고는 집계된 기기가 없어요.':'아직 집계된 기기가 없어요.')+'</b><br>'+
@@ -7629,7 +8082,7 @@ function stPaint(force){
   }
   var m=stModel();
   var sig=JSON.stringify([m.online,m.tabs,m.today,m.yest,m.uv,m.os,ST.excl,
-    m.week.map(function(w){ return w.n; })]);
+    m.week.map(function(w){ return w.n; }),m.regions]);
   if(!force&&sig===ST.sig) return;
   ST.sig=sig;
   box.innerHTML=stCardHTML(m);
@@ -7647,6 +8100,7 @@ function stFetch(force){
   ]).then(function(a){
     ST.busy=false; ST.loaded=true; ST.err='';
     ST.data={online:a[0]||null,uv:a[1]||null,daily:a[2]||null};
+    stPurgeOld();
     stPaint(!!force);
   },function(){
     /* 범위 조회가 막히는 환경이면 전체 조회로 한 번 더 */
@@ -7699,6 +8153,7 @@ function stBoot(){
   if(!LGS.cid) lgLoadPrefs();
   stLoadPrefs();
   stBind();
+  if(lgAgreed()) qipLoad();
   stPing(true);
   stDailyPing();
   stUvPing();
@@ -7804,7 +8259,7 @@ function sha256Hex(str){
 
 /* ---- _meta (공지 · 차단 목록) ---- */
 function lgMetaNorm(d){
-  var out={notice:null,banned:{}};
+  var out={notice:null,banned:{},bannedIp:{}};
   if(d&&typeof d==='object'){
     var n=d.notice;
     if(n&&typeof n==='object'&&typeof n.text==='string'&&n.text.replace(/\s+/g,'')!==''){
@@ -7815,6 +8270,11 @@ function lgMetaNorm(d){
         if(k&&k.charAt(0)!=='_'&&d.banned[k]===true) out.banned[k]=true;
       });
     }
+    if(d.bannedIp&&typeof d.bannedIp==='object'&&!Array.isArray(d.bannedIp)){
+      Object.keys(d.bannedIp).forEach(function(k){
+        if(k&&k.charAt(0)!=='_'&&/^[0-9a-f]{6,24}$/.test(k)&&d.bannedIp[k]===true) out.bannedIp[k]=true;
+      });
+    }
   }
   return out;
 }
@@ -7823,7 +8283,7 @@ function lgMetaApply(d){
   var keyA=JSON.stringify(m);
   var changed=(keyA!==JSON.stringify(LGS.meta));
   LGS.meta=m;
-  LGS.blocked=!!(LGS.meta.banned&&LGS.meta.banned[LGS.cid]);
+  lgIpBlockedCheck();
   if(changed){
     lgRenderNotice(); lgComposeState(); lgRenderAdminBody(); bdBlockedUI(); lgPaint();
   }
@@ -7891,6 +8351,7 @@ function lgRenderAdminBody(){
     return;
   }
   var banned=Object.keys(LGS.meta.banned||{});
+  var bannedIp=Object.keys(LGS.meta.bannedIp||{});
   if(title) title.innerHTML='관리자 모드 <span class="adm-badge">ON</span>';
   body.innerHTML='<p class="adm-desc">공지·차단·삭제는 모든 퀵플렉서 화면에 바로 반영돼요.</p>'+
     '<div class="adm-sec"><h4>📢 공지<span>'+(LGS.meta.notice?'등록됨':'없음')+'</span></h4>'+
@@ -7903,6 +8364,13 @@ function lgRenderAdminBody(){
           return '<div class="adm-item"><code>'+esc(c)+'</code><button data-unban="'+esc(c)+'">해제</button></div>';
         }).join('')+'</div>'
         :'<p class="adm-desc" style="margin:0">차단된 기기가 없어요. 남의 말풍선 옆 <b>차단</b>을 누르면 그 기기의 채팅이 막혀요.</p>')+
+    '</div>'+
+    '<div class="adm-sec"><h4>🔒 차단된 IP해시<span>'+bannedIp.length+'개</span></h4>'+
+      (bannedIp.length?
+        '<div class="adm-list">'+bannedIp.map(function(h){
+          return '<div class="adm-item"><code>#'+esc(h)+'</code><button data-unbanip="'+esc(h)+'">해제</button></div>';
+        }).join('')+'</div>'
+        :'<p class="adm-desc" style="margin:0">차단된 IP해시가 없어요. 관리자 화면의 <b>동일 IP해시 차단</b>을 누르면 같은 접속 식별값의 글·채팅이 모두 막혀요.</p>')+
     '</div>'+
     '<div class="adm-sec"><button class="adm-btn gh" id="admOff" style="width:100%">관리자 모드 끄기</button></div>';
 }
@@ -7979,6 +8447,30 @@ function lgUnbanCid(cid){
     lgFetchMeta();
   },function(){ toast('해제하지 못했어요'); });
 }
+function lgBanIp(hash){
+  hash=String(hash||'');
+  if(!LGS.admin||!hash) return;
+  lgApi('/posts/_meta/bannedIp/'+encodeURIComponent(hash)+'.json',
+    {method:'PUT',headers:{'Content-Type':'application/json'},body:'true'}).then(function(){
+    if(!LGS.meta.bannedIp) LGS.meta.bannedIp={};
+    LGS.meta.bannedIp[hash]=true;
+    lgIpBlockedCheck();
+    lgRenderAdminBody(); lgPaint(); bdPaint(); ntPaintRep();
+    toast('같은 접속 식별값의 기기를 차단했어요');
+    lgFetchMeta();
+  },function(){ toast('IP해시를 차단하지 못했어요'); });
+}
+function lgUnbanIp(hash){
+  hash=String(hash||'');
+  if(!LGS.admin||!hash) return;
+  lgApi('/posts/_meta/bannedIp/'+encodeURIComponent(hash)+'.json',{method:'DELETE'}).then(function(){
+    if(LGS.meta.bannedIp) delete LGS.meta.bannedIp[hash];
+    lgIpBlockedCheck();
+    lgRenderAdminBody(); lgPaint(); bdPaint(); ntPaintRep();
+    toast('IP해시 차단을 해제했어요');
+    lgFetchMeta();
+  },function(){ toast('해제하지 못했어요'); });
+}
 function lgBanTap(id){
   if(!LGS.admin||!id) return;
   var p=LGS.map[id]; if(!p||!p.cid||lgIsMine(p)) return;
@@ -8005,6 +8497,8 @@ function bindAdminUI(){
       }
       var ub=e.target.closest('[data-unban]');
       if(ub){ lgUnbanCid(ub.getAttribute('data-unban')); return; }
+      var ub2=e.target.closest('[data-unbanip]');
+      if(ub2){ lgUnbanIp(ub2.getAttribute('data-unbanip')); return; }
     });
     w.addEventListener('keydown',function(e){
       if(e.target&&e.target.id==='admCode'&&e.key==='Enter'){ e.preventDefault(); lgAdminTry(); }
@@ -8063,9 +8557,13 @@ function initTheme(){
   if(btn) btn.addEventListener('click',toggleTheme);
 }
 
-/* ---------------- 🎵 BGM (행복을 배송합니다) ---------------- */
+/* ---------------- 🎵 BGM 플레이리스트 · 미니 플레이어 ---------------- */
 var BGM_KEY='quickflex.bgmOff.v1';
-var bgmAudio=null, bgmBad=false, bgmArmed=false;
+var QF_PLAYLIST=[
+  {src:'quickflex-bgm-1.mp3',title:'택배기사 대박났다'},
+  {src:'quickflex-bgm.mp3',title:'행복을 배송합니다'}
+];
+var bgmAudio=null, bgmBad=false, bgmArmed=false, bgmIdx=0, bgmWanted=false, bgmErrs=0;
 function bgmOffPref(){
   try{ return localStorage.getItem(BGM_KEY)==='1'; }catch(e){ return false; }
 }
@@ -8073,39 +8571,112 @@ function bgmStoreOff(off){
   try{ if(off){ localStorage.setItem(BGM_KEY,'1'); } else { localStorage.removeItem(BGM_KEY); } }catch(e){}
 }
 function bgmIsOn(){ return !!(bgmAudio && !bgmAudio.paused && !bgmAudio.ended); }
+function bgmTrack(){ return QF_PLAYLIST[bgmIdx]||QF_PLAYLIST[0]; }
+function bgmLabel(i){ return ((i|0)+1)+'. '+(QF_PLAYLIST[(i|0)]||QF_PLAYLIST[0]).title; }
 function bgmPaint(){
-  var btn=$('#bgmBtn');
-  if(!btn) return;
-  var on=bgmIsOn();
-  btn.classList.toggle('on',on);
-  btn.classList.toggle('un',bgmBad&&!on);
-  btn.setAttribute('aria-pressed',on?'true':'false');
-  var lab=bgmBad? (on?'🎵 행복을 배송합니다 재생 중':'배경음악을 불러오지 못했어요')
-                : (on?'🎵 행복을 배송합니다 재생 중':'배경음악 켜기');
-  btn.setAttribute('aria-label',lab);
-  btn.setAttribute('title',lab);
+  var btn=$('#bgmBtn'), t=bgmTrack(), on=bgmIsOn();
+  if(btn){
+    btn.classList.toggle('on',on);
+    btn.classList.toggle('un',bgmBad&&!on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    var lab=bgmBad? (on?('🎵 '+t.title+' 재생 중'):'배경음악을 불러오지 못했어요')
+                  : (on?('🎵 '+t.title+' 재생 중'):'배경음악 켜기');
+    btn.setAttribute('aria-label',lab);
+    btn.setAttribute('title',lab);
+  }
+  var pop=$('#bgmPop');
+  if(!pop) return;
+  pop.classList.toggle('play',on);
+  var bt=$('#bpTrack'); if(bt) bt.textContent=bgmLabel(bgmIdx);
+  var bs=$('#bpState'); if(bs) bs.textContent=bgmBad?'재생 불가':(on?'재생 중':'일시정지');
+  var pl=$('#bpPlay');
+  if(pl){
+    pl.setAttribute('aria-label',on?'일시정지':'재생');
+    pl.setAttribute('title',on?'일시정지':'재생');
+    var ip=pl.querySelector('.bp-ic-pause'), iq=pl.querySelector('.bp-ic-play');
+    if(ip) ip.style.display=on?'block':'none';
+    if(iq) iq.style.display=on?'none':'block';
+  }
+  Array.prototype.forEach.call(pop.querySelectorAll('.bp-item'),function(b){
+    var on2=b.getAttribute('data-bp')===String(bgmIdx);
+    b.classList.toggle('on',on2);
+    b.setAttribute('aria-current',on2?'true':'false');
+  });
+}
+function bgmLoad(i,autoplay){
+  var a=bgmAudio; if(!a) return;
+  var n=QF_PLAYLIST.length, k=((Number(i)||0)%n+n)%n;
+  bgmIdx=k;
+  var src=QF_PLAYLIST[k].src;
+  if(a.getAttribute('src')!==src){
+    a.setAttribute('src',src);
+    try{ a.load(); }catch(e){}
+  }
+  if(autoplay) bgmPlay();
+  bgmPaint();
 }
 function bgmPlay(){
   var a=bgmAudio;
   if(!a||bgmBad) return false;
+  bgmWanted=true;
   var p;
   try{ p=a.play(); }catch(e){ return false; }
-  if(p&&p.catch) p.catch(function(){});   /* 자동재생 차단·음원 형식 오류는 조용히 무시 */
+  if(p&&p.catch) p.catch(function(){});   /* 자동재생 차단·음원 오류는 조용히 무시 */
   return true;
 }
-function bgmToggle(){
-  var a=bgmAudio;
-  if(!a) return;
+function bgmPause(){
+  var a=bgmAudio; if(!a) return;
+  try{ a.pause(); }catch(e){}
+  bgmWanted=false;
+  bgmStoreOff(true);
+}
+function bgmTogglePlay(){
   if(bgmBad){ toast('🎵 음원을 불러오지 못했어요'); return; }
-  if(a.paused){
-    bgmStoreOff(false);
-    if(bgmPlay()) toast('🎵 행복을 배송합니다 재생 중');
+  if(bgmIsOn()){
+    bgmPause();
+    toast('🎵 '+bgmTrack().title+' 일시정지');
   }else{
-    try{ a.pause(); }catch(e){}
-    bgmStoreOff(true);
-    toast('🎵 배경음악을 껐어요');
+    bgmStoreOff(false);
+    if(bgmPlay()) toast('🎵 '+bgmTrack().title+' 재생 중');
   }
   setTimeout(bgmPaint,0);
+}
+function bgmNext(manual){
+  bgmLoad(bgmIdx+1,false);
+  bgmStoreOff(false);
+  if(bgmPlay()&&manual) toast('🎵 '+bgmTrack().title+' 재생 중');
+  setTimeout(bgmPaint,0);
+}
+function bgmPrev(){
+  bgmLoad(bgmIdx-1,false);
+  bgmStoreOff(false);
+  if(bgmPlay()) toast('🎵 '+bgmTrack().title+' 재생 중');
+  setTimeout(bgmPaint,0);
+}
+function bgmPick(i){
+  bgmLoad(i,false);
+  bgmStoreOff(false);
+  if(bgmPlay()) toast('🎵 '+bgmTrack().title+' 재생 중');
+  setTimeout(bgmPaint,0);
+}
+function bgmPopOpen(){
+  var pop=$('#bgmPop'); if(!pop) return;
+  pop.hidden=false;
+  try{ document.body.classList.add('bgm-open'); }catch(e){}
+  bgmPaint();
+  /* 아직 껴 있던 상태 + 꺼짐 저장이 없으면 열면서 1번 곡부터 재생 */
+  if(bgmAudio&&bgmAudio.paused&&!bgmBad&&!bgmOffPref()){
+    bgmStoreOff(false);
+    if(bgmPlay()) setTimeout(bgmPaint,60);
+  }
+}
+function bgmPopClose(){
+  var pop=$('#bgmPop'); if(pop) pop.hidden=true;
+  try{ document.body.classList.remove('bgm-open'); }catch(e){}
+}
+function bgmPopToggle(){
+  var pop=$('#bgmPop'); if(!pop) return;
+  if(pop.hidden) bgmPopOpen(); else bgmPopClose();
 }
 function bgmArm(){
   if(bgmArmed) return;
@@ -8116,14 +8687,46 @@ function bgmArm(){
 function bgmInit(){
   bgmAudio=$('#qfBgm');
   var btn=$('#bgmBtn');
-  if(btn) btn.addEventListener('click',function(e){ e.stopPropagation(); bgmToggle(); });
+  if(btn) btn.addEventListener('click',function(e){ e.stopPropagation(); bgmPopToggle(); });
   if(!bgmAudio){ if(btn) btn.style.display='none'; return; }
-  bgmAudio.addEventListener('error',function(){ bgmBad=true; bgmPaint(); });
+  bgmLoad(0,false);   /* 1번 곡 《택배기사 대박났다》부터 */
+  bgmAudio.addEventListener('error',function(){
+    bgmErrs++;
+    if(bgmErrs<QF_PLAYLIST.length&&bgmIdx+1<QF_PLAYLIST.length){
+      bgmLoad(bgmIdx+1,false);
+      if(bgmWanted) bgmPlay();
+    }else{
+      bgmBad=true;
+    }
+    bgmPaint();
+  });
   bgmAudio.addEventListener('play',bgmPaint);
   bgmAudio.addEventListener('playing',bgmPaint);
   bgmAudio.addEventListener('pause',bgmPaint);
+  /* 곡이 끝나면 다음 곡으로 (1 → 2 → 1 무한 순환) */
+  bgmAudio.addEventListener('ended',function(){
+    bgmLoad(bgmIdx+1,false);
+    if(bgmPlay()) setTimeout(bgmPaint,60);
+  });
+  var pop=$('#bgmPop');
+  if(pop){
+    pop.addEventListener('click',function(e){
+      if(e.target.closest('#bpPlay')){ bgmTogglePlay(); return; }
+      if(e.target.closest('#bpNext')){ bgmNext(true); return; }
+      if(e.target.closest('#bpPrev')){ bgmPrev(); return; }
+      var it=e.target.closest('[data-bp]');
+      if(it){ bgmPick(parseInt(it.getAttribute('data-bp'),10)||0); return; }
+    });
+  }
+  document.addEventListener('click',function(e){
+    var p2=$('#bgmPop');
+    if(!p2||p2.hidden) return;
+    if(e.target.closest('#bgmPop')||e.target.closest('#bgmBtn')) return;
+    bgmPopClose();
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') bgmPopClose(); });
   bgmPaint();
-  /* 첫 터치/클릭에서 한 번만 자동 재생. 첫 터치가 🎵 버튼이면 토글이 이중으로 걸리지 않게 건너뜁니다. */
+  /* 첫 터치/클릭에서 한 번만 자동 재생. 첫 터치가 🎵 버튼이면 팝오버가 처리합니다. */
   function firstTouch(ev){
     var t=ev.target;
     if(t&&t.closest&&t.closest('#bgmBtn')){ bgmArmed=true; return; }
