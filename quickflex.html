@@ -6440,6 +6440,11 @@ function ntDate(ts){
   }
   return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
 }
+function ntDateOf(ts){
+  var t=Number(ts)||0; if(!t) return '';
+  var d=new Date(t);
+  return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate());
+}
 
 /* ---- 개인 차단 목록 (localStorage) ---- */
 function blkLoad(){
@@ -6600,7 +6605,7 @@ function ntNoticeHTML(n){
     '<button class="ncard-h" data-nttog="'+esc(n.id)+'" aria-expanded="'+(open?'true':'false')+'">'+
       (n.pinned?'<span class="npin">📌 중요</span>':'')+
       '<span class="ncard-t">'+esc(n.title||'(제목 없음)')+'</span>'+
-      '<span class="ncard-d">'+esc(ntDate(n.ts))+'</span>'+
+      '<span class="ncard-d">'+esc(ntDateOf(n.ts))+'</span>'+
     '</button>';
   if(n.body) h+='<div class="ncard-b">'+esc(n.body)+'</div>';
   if(LGS.admin) h+='<div class="ncard-a"><button data-ntpin="'+esc(n.id)+'">'+(n.pinned?'고정 해제':'📌 고정')+'</button>'+
