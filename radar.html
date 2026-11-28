@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🛰️ RADAR FINAL — OSINT · PUBLIC INFO TRACKER</title>
-<meta name="radar-version" content="FINAL">
-<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 RADAR FINAL. 자동 결론·신뢰/위험 점수 엔진(VERDICT) · 한국 커뮤니티·블로그 평판 · 유튜브 채널 심층 · A vs B 교차 비교(연관성 %) · 인터랙티브 SVG 관계도 그래프 · 코인 지갑(BTC·ETH) 잔액·거래 추적 · 한국 사업자번호 체크섬 판별 · 삭제된 페이지 타임머신(Wayback) · 원클릭 종합 프로파일러 · 24시간 활동 히스토그램·연관 계정 연쇄 추적 · 숨은 서브도메인·기술 스택 인프라 투시 · 유출 비밀번호 진단(HIBP k-익명성) · 아이디 스캔(22곳) · 실시간 뉴스·웹 검색 · 사기 사이트·도메인 나이(RDAP) 판별 · 감시 목록 · 사진 편집·AI 흔적·SHA-256·EXIF.">
+<title>🛰️ RADAR 추적 끝판왕 v8 — OSINT · PUBLIC INFO TRACKER</title>
+<meta name="radar-version" content="8.0">
+<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 RADAR 추적 끝판왕 v8. 2단계 자동 연쇄 피벗 추적·동일인 연결고리 확정(이메일·핵들 교차 증거) · 이메일 역추적 풀세트(Gravatar·GitHub 커밋 역검색) · 활동 지문(키워드 TOP 8·지역·직업·KST 시간대) · 인앱 심층 스니펫(네이버·디시·FM·클리앙) · 자동 결론 엔진(VERDICT) · A vs B 교차 비교 · 관계도 그래프 · 코인 지갑 · 타임머신 · 사진 EXIF.">
 <meta name="theme-color" content="#070b10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b10'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2310b981' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2322d3ee' stroke-width='1.5' opacity='.5'/%3E%3Cpath d='M32 32 L32 11 A21 21 0 0 1 50 22 Z' fill='%2310b981' opacity='.35'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2310b981'/%3E%3C/svg%3E">
 <style>
@@ -790,7 +790,7 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
 .v7-kv .k{color:var(--dim2);flex:0 0 auto;font:10px/1.6 var(--mono)}
 .v7-kv .v{min-width:0;text-align:right;overflow-wrap:anywhere;color:#d7e8e2}
 
-/* ================= RADAR FINAL (v8) ================= */
+/* ================= RADAR 추적 끝판왕 ================= */
 .brand-t h1 em{font-style:normal;color:#3ee2a8;text-shadow:0 0 18px rgba(16,185,129,.55)}
 .hd-help{appearance:none;cursor:pointer;font:700 11px/1 var(--mono);letter-spacing:.06em;color:#bff3e4;border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.08);padding:8px 11px;border-radius:999px;white-space:nowrap}
 .hd-help:hover{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.7);color:#eafffb}
@@ -874,6 +874,87 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
 .case-imp{display:flex;flex-direction:column;gap:6px;margin-top:8px;min-width:0}
 .case-imp .btn{align-self:flex-start}
 
+/* ===== v8 추적 끝판왕: 연결고리 확정 · 활동 지문 · 인앱 스니펫 ===== */
+.v9-link{margin-top:12px;border-radius:14px;padding:12px;border:1px solid rgba(16,185,129,.42);background:radial-gradient(120% 130% at 0% 0%,rgba(16,185,129,.17),rgba(8,15,22,.94) 62%);min-width:0}
+.v9-link.part{border-color:rgba(245,184,61,.42);background:radial-gradient(120% 130% at 0% 0%,rgba(245,184,61,.14),rgba(8,15,22,.94) 62%)}
+.v9-link.low{border-color:#20303c;background:rgba(8,15,22,.92)}
+.v9-link-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.v9-link-h b{font:700 13.5px/1.3 var(--sans);color:#eafff7;min-width:0}
+.v9-link.part .v9-link-h b{color:#ffd699}
+.v9-link.low .v9-link-h b{color:#b9cbd8}
+.v9-link-h .pct{margin-left:auto;font:800 11px/1 var(--mono);letter-spacing:.02em;color:#3ee2a8;border:1px solid rgba(16,185,129,.4);background:rgba(16,185,129,.12);padding:5px 7px;border-radius:999px;white-space:nowrap}
+.v9-link.part .v9-link-h .pct{color:#ffd699;border-color:rgba(245,184,61,.45);background:rgba(245,184,61,.12)}
+.v9-chain{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:9px;min-width:0}
+.v9-node{display:inline-flex;align-items:baseline;gap:5px;font:600 10.5px/1.25 var(--mono);border:1px solid #22333f;background:rgba(255,255,255,.03);color:#cfe6f2;padding:6px 8px;border-radius:8px;max-width:100%;overflow-wrap:anywhere}
+.v9-node i{font-style:normal;font:700 8px/1 var(--mono);letter-spacing:.05em;color:#7f97a8;border:1px solid #22333f;padding:2px 4px;border-radius:4px;white-space:nowrap}
+.v9-node.on{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.13);color:#bff3e4}
+.v9-node.on i{color:#a8f0d5;border-color:rgba(16,185,129,.4)}
+.v9-step{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%}
+.v9-arrow{color:#3ee2a8;font:700 11px/1 var(--mono);flex:0 0 auto}
+.v9-ev{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
+.v9-ev li{display:flex;gap:7px;align-items:flex-start;font-size:11px;line-height:1.45;color:#dceee8;border-top:1px dashed #17252f;padding:6px 0 0;margin-top:6px;min-width:0}
+.v9-ev li:first-child{border-top:0;padding-top:0;margin-top:0}
+.v9-ev .w{flex:0 0 auto;font:700 8.5px/1 var(--mono);letter-spacing:.06em;color:#a8f0d5;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.1);padding:3px 5px;border-radius:5px;margin-top:1px}
+.v9-ev .k{font-weight:700;color:#ecfaf5}
+.v9-ev .d{color:#9fb4c4}
+.v9-piv{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+.v9-piv-row{display:flex;gap:7px;align-items:center;padding:6px 8px;border:1px solid #16242f;border-radius:9px;background:rgba(8,15,22,.72);min-width:0;flex-wrap:wrap}
+.v9-piv-k{flex:0 0 auto;font:700 8.5px/1 var(--mono);letter-spacing:.05em;color:#8fe9f7;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.09);padding:3px 5px;border-radius:5px}
+.v9-piv-v{min-width:0;flex:1 1 110px;font:600 10.5px/1.3 var(--mono);color:#e6f6f8;overflow-wrap:anywhere}
+.v9-piv-s{flex:0 0 auto;font:600 9.5px/1.3 var(--mono);color:#a8f0d5;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v9-piv-s.wn{color:#ffd699}
+.v9-note{margin-top:8px;font-size:10px;line-height:1.45;color:var(--dim2);overflow-wrap:anywhere}
+.v9-fp{margin-top:10px;border:1px solid #1b3340;border-radius:13px;padding:11px 12px;background:linear-gradient(180deg,rgba(34,211,238,.07),rgba(8,15,22,.9));min-width:0}
+.v9-fp-h{font:700 10px/1 var(--mono);letter-spacing:.12em;color:#8fe9f7;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.v9-fp-sub{font:9px/1 var(--mono);letter-spacing:.1em;color:var(--dim2)}
+.v9-kw{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;min-width:0}
+.v9-kw span{font:700 10.5px/1.2 var(--mono);padding:6px 8px;border-radius:999px;border:1px solid rgba(34,211,238,.32);background:rgba(34,211,238,.09);color:#b8f1ff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v9-kw span i{font-style:normal;opacity:.55;margin-left:4px;font-size:9px}
+.v9-fp-row{display:flex;gap:8px;align-items:flex-start;margin-top:7px;font-size:11px;line-height:1.45;color:#dceee8;min-width:0;flex-wrap:wrap}
+.v9-fp-row>b{flex:0 0 auto;font:700 9px/1.7 var(--mono);letter-spacing:.06em;color:#8fb0a8}
+.v9-fp-row>span{min-width:0;flex:1 1 130px;overflow-wrap:anywhere}
+.v9-hints{display:flex;gap:5px;flex-wrap:wrap}
+.v9-hint{font:700 10px/1.2 var(--mono);padding:5px 7px;border-radius:6px;border:1px solid #1d2f3d;background:rgba(255,255,255,.03);color:#cfe6f2}
+.v9-hint i{font-style:normal;opacity:.5;margin-left:4px;font-size:8.5px}
+.v9-hint.rg{border-color:rgba(34,211,238,.32);color:#b8f1ff}
+.v9-hint.jb{border-color:rgba(16,185,129,.35);color:#a8f0d5}
+.v9-hint.tp{border-color:rgba(245,184,61,.3);color:#ffdfae}
+.v9-snip{display:flex;flex-direction:column;gap:7px;margin-top:2px;min-width:0}
+.v9-snip-c{border:1px solid #16242f;border-radius:10px;background:rgba(8,15,22,.82);padding:9px 10px;min-width:0}
+.v9-snip-top{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.v9-plat{flex:0 0 auto;font:700 8.5px/1 var(--mono);letter-spacing:.05em;padding:3px 5px;border-radius:5px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.1);color:#a8f0d5;white-space:nowrap}
+.v9-snip-t{min-width:0;flex:1 1 120px;font:700 12px/1.35 var(--sans);color:#eafff7;overflow-wrap:anywhere}
+.v9-snip-s{font-size:11px;line-height:1.45;color:#9fb4c4;margin-top:4px;overflow-wrap:anywhere}
+.v9-snip-a{display:inline-block;margin-top:5px;font:700 9.5px/1 var(--mono);color:#22d3ee;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);padding:5px 7px;border-radius:7px}
+.v9-plats{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;min-width:0}
+.v9-plat-a{font:700 9.5px/1 var(--mono);color:#9fb4c4;border:1px solid #1d2f3d;background:rgba(255,255,255,.03);padding:6px 8px;border-radius:999px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v9-plat-a:hover{color:#bff3e4;border-color:rgba(16,185,129,.45)}
+.v9-gv{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.v9-gv img{width:56px;height:56px;border-radius:12px;border:1px solid #22333f;background:#0a1119;flex:0 0 56px;object-fit:cover}
+.v9-gv-no{width:56px;height:56px;border-radius:12px;border:1px dashed #22333f;display:grid;place-items:center;color:#4d6272;font:700 18px/1 var(--mono);flex:0 0 56px}
+.v9-gv-b{min-width:0;flex:1 1 auto}
+.v9-gv-n{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.v9-gv-n b{font:700 13px/1.3 var(--sans);color:#eafff7;overflow-wrap:anywhere}
+.v9-gv-u{font:600 10.5px/1 var(--mono);color:#8fe9f7}
+.v9-gv-ab{margin:4px 0 0;font-size:11px;line-height:1.45;color:#b9cbd8;overflow-wrap:anywhere}
+.v9-gv-ab.dim{color:var(--dim2)}
+.v9-accs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;min-width:0}
+.v9-acc{font:700 9.5px/1 var(--mono);color:#a8f0d5;border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.08);padding:5px 7px;border-radius:6px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v9-gv-link{display:inline-block;margin-top:7px;font:700 9.5px/1 var(--mono);color:#22d3ee;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);padding:6px 8px;border-radius:7px}
+.v9-gv-hash{margin-top:6px;font:9.5px/1.3 var(--mono);color:var(--dim2);overflow-wrap:anywhere}
+.v9-ghm{display:flex;flex-direction:column;gap:6px;min-width:0}
+.v9-ghm-row{display:flex;gap:8px;align-items:center;padding:7px 8px;border:1px solid #16242f;border-radius:9px;background:rgba(8,15,22,.8);min-width:0}
+.v9-ghm-row img{width:32px;height:32px;border-radius:50%;border:1px solid #22333f;flex:0 0 32px}
+.v9-ghm-b{min-width:0;flex:1 1 auto;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.v9-ghm-b b{font:700 11.5px/1.3 var(--mono);color:#eafff7;overflow-wrap:anywhere}
+.v9-ghm-b>span{font-size:10.5px;color:#9fb4c4;overflow-wrap:anywhere}
+.v9-ghm-row .go{flex:0 0 auto;white-space:nowrap;font:700 10px/1 var(--mono);color:#22d3ee}
+.v9-via{font:700 8.5px/1 var(--mono);letter-spacing:.04em;color:#a8f0d5;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.1);padding:3px 5px;border-radius:5px;white-space:nowrap}
+.v9-repo{font:9.5px/1.3 var(--mono);color:var(--dim2)}
+.v9-im{border:1px solid rgba(34,211,238,.3);border-radius:12px;padding:10px 11px;background:linear-gradient(180deg,rgba(34,211,238,.08),rgba(8,15,22,.9));min-width:0}
+.v9-im-h{font:700 10px/1 var(--mono);letter-spacing:.1em;color:#8fe9f7;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.v9-im-body{display:flex;flex-direction:column;gap:5px;margin-top:7px;min-width:0}
+
 /* 사용법 시트 */
 .sheet{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -911,8 +992,8 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
     <div class="brand">
       <div class="radar" aria-hidden="true"><span class="sat">🛰️</span><i></i><i></i><b></b></div>
       <div class="brand-t">
-        <h1>RADAR <em>FINAL</em></h1>
-        <p>OSINT · PUBLIC INFO TRACKER</p>
+        <h1>RADAR <em>끝판왕</em></h1>
+        <p>v8 · ULTIMATE TRACKER</p>
       </div>
     </div>
     <div class="hd-r">
@@ -1454,15 +1535,22 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
   <div class="sheet-bg" data-help-close aria-hidden="true"></div>
   <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle" tabindex="-1">
     <div class="sheet-top">
-      <h2 id="helpTitle">? RADAR 사용법 <span>3단계면 끝</span></h2>
+      <h2 id="helpTitle">? RADAR 사용법 <span>v8 추적 끝판왕</span></h2>
       <button class="sheet-x" type="button" id="helpClose" data-testid="help-close" aria-label="사용법 닫기">✕</button>
     </div>
     <div class="sheet-body">
       <div class="help-h">기본 추적 순서</div>
       <ol class="help-steps" data-testid="help-steps">
-        <li data-testid="help-step"><b>1</b><div><strong>종합에 아무거나 1개 입력</strong><span>아이디·이름·전화·도메인·지갑·사업자번호. 동명이인이면 <b>＋ 단서</b>에 지역·직업·학교를 더하세요.</span></div></li>
-        <li data-testid="help-step"><b>2</b><div><strong>유력 단서 칩 · 관계도로 연쇄 추적</strong><span>판정 아래 <b>💡 다음으로 파고들 유력 단서</b>나 관계도 노드를 누르면 그 대상으로 바로 이어서 조회합니다.</span></div></li>
+        <li data-testid="help-step"><b>1</b><div><strong>종합에 아무거나 1개 입력</strong><span>아이디·이름·전화·이메일·도메인·지갑·사업자번호. 동명이인이면 <b>＋ 단서</b>에 지역·직업·학교를 더하세요.</span></div></li>
+        <li data-testid="help-step"><b>2</b><div><strong>2단계 추적은 자동으로 이어집니다</strong><span>1단계 결과의 공개 이메일·핸들을 앱이 스스로 뽑아 2단계까지 조회하고, 맨 위 <b>🔗 동일인 연결고리</b> 카드로 증거를 모아 보여 줍니다.</span></div></li>
         <li data-testid="help-step"><b>3</b><div><strong>📌 케이스 저장으로 조사 파일 보관</strong><span>결과 하단 <b>케이스 저장</b> → <b>📡 감시·케이스</b> 탭에서 메모·핀 고정·JSON 백업까지.</span></div></li>
+      </ol>
+      <div class="help-h">v8 새 기능 · 추적 끝판왕</div>
+      <ol class="help-steps" data-testid="help-v8-features">
+        <li data-testid="help-v8-pivot"><b>🔗</b><div><strong>자동 연쇄 추적 (2단계 피벗)</strong><span>핸들·이메일을 넣으면 1단계에서 나온 단서(커밋 이메일·바이오 링크·Gravatar 닉네임)로 <b>2단계를 자동 조회</b>합니다. 이메일·이름·외부 링크가 맞물리면 <b>동일인 연결고리 확정</b> 카드에 근거와 연결 사슬이 뜨고, 맞지 않으면 <b>부분 일치·미확정</b>으로 솔직하게 표시합니다.</span></div></li>
+        <li data-testid="help-v8-email"><b>✉</b><div><strong>이메일 역추적 풀세트</strong><span>이메일 하나로 <b>Gravatar 프로필</b>(아바타·닉네임·연결 계정) + <b>GitHub 커밋·유저 역검색</b>(avatar·via) + 공개 웹 언급을 모으고, 찾은 핸들을 플랫폼에 <b>자동 재조회</b>합니다.</span></div></li>
+        <li data-testid="help-v8-snippet"><b>📡</b><div><strong>인앱 심층 스니펫</strong><span>로그인 장벽 탓에 앱에서 못 보던 <b>네이버 블로그·카페·지식iN · 디시 · FM코리아 · 클리앙</b> 글과 뉴스·웹·Reddit을 제목·요약·플랫폼 배지로 앱 안에서 바로 읽습니다. 빈 칸이 생기면 플랫폼 직접 검색 칩으로 메꿉니다.</span></div></li>
+        <li data-testid="help-v8-finger"><b>🔬</b><div><strong>활동 지문 (키워드·지역·시간대)</strong><span>프로필·게시물·커밋·스니펫의 실제 단어 빈도로 <b>활동 키워드 TOP 8</b>, 추정 <b>지역·직업·관심</b>, <b>KST 활동 시간대</b>(주로 야간·심야, 피크 시각)를 뽑아 판정 바로 아래에 붙입니다.</span></div></li>
       </ol>
       <div class="help-h">5개 탭 한 줄 안내</div>
       <ul class="help-tabs" data-testid="help-tabs">
@@ -1474,7 +1562,9 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
       </ul>
       <div class="help-h">이런 걸 넣어 보세요</div>
       <div class="help-ex" data-testid="help-examples">
-        <button class="chip" type="button" data-help-fill="MrBeast" data-testid="help-example">@아이디</button>
+        <button class="chip" type="button" data-help-fill="torvalds" data-testid="help-example">@아이디 → 2단계 피벗</button>
+        <button class="chip" type="button" data-help-fill="torvalds@linux-foundation.org" data-testid="help-example">이메일 → Gravatar 역추적</button>
+        <button class="chip" type="button" data-help-fill="MrBeast" data-testid="help-example">@MrBeast</button>
         <button class="chip" type="button" data-help-fill="이순신" data-help-clue="서울" data-testid="help-example">이름 + 지역</button>
         <button class="chip" type="button" data-help-fill="0507-1234-5678" data-testid="help-example">010-...</button>
         <button class="chip" type="button" data-help-fill="coupang.com" data-testid="help-example">도메인.com</button>
@@ -3529,6 +3619,17 @@ function dossierText(res){
     L.push('■ 다음 단서');
     _nx.forEach(function(n){ L.push('- ' + n.label + (n.kind === 'link' ? '  ' + n.value : '')); });
   }
+  if(res && res.link && (res.link.items || []).length){
+    L.push('');
+    L.push('■ 동일인 연결고리 (' + res.link.score + '% · ' + (res.link.level === 'conf' ? '확정' : res.link.level === 'part' ? '부분 일치' : '미확정') + ')');
+    (res.link.items || []).forEach(function(e){ L.push('- ' + e.label + ': ' + e.detail); });
+  }
+  if(res && res.finger){
+    if((res.finger.kws || []).length) L.push('■ 활동 키워드: ' + res.finger.kws.map(function(k){ return k.w; }).join(', '));
+    if((res.finger.hints || []).length) L.push('■ 추정 지역·직업·관심: ' + res.finger.hints.map(function(h){ return h.w; }).join(', '));
+    if(res.finger.timeText) L.push('■ 활동 시간대: ' + res.finger.timeText + (res.finger.peakText ? ' · 피크 ' + res.finger.peakText : ''));
+  }
+  if(res && (res.snippets || []).length) L.push('■ 인앱 스니펫: ' + res.snippets.length + '건 (앱 화면 참고)');
   L.push('');
   L.push('■ 핵심 지표');
   (res.metrics || []).forEach(function(m){ L.push('- ' + m.k + ': ' + m.v); });
@@ -3621,6 +3722,8 @@ function renderDossier(res){
         '<div class="dc-target" data-testid="dossier-target">' + esc(res.target) + '</div>' +
       '</div>' +
       (res.verdict && typeof v7VerdictHTML === 'function' ? v7VerdictHTML(res.verdict) : '') +
+      (typeof v9LinkHTML === 'function' ? v9LinkHTML(res) : '') +
+      (typeof v9FingerHTML === 'function' ? v9FingerHTML(res) : '') +
       v8NextHTML(res) +
       (metrics ? '<div class="dc-metrics">' + metrics + '</div>' : '') +
       (res.graph ? v6GraphHTML(res.graph) : '') +
@@ -3677,7 +3780,9 @@ function dossIdFlow(t){
     { k:'news', label:clue ? ('뉴스 검색 · 단서 “' + v7Trim(clue, 14) + '”') : '실시간 뉴스 검색' },
     { k:'web',  label:'웹 흔적 검색' },
     { k:'kr',   label:'한국 커뮤니티·블로그' },
-    { k:'deep', label:'심층 프로파일 · 24시간 활동 · 유튜브' }
+    { k:'deep', label:'심층 프로파일 · 24시간 활동 · 유튜브' },
+    { k:'pivot', label:'2단계 자동 연쇄 피벗 추적' },
+    { k:'snip', label:'인앱 심층 스니펫 수집' }
   ]);
   var done = 0, found = [], none = 0, lim = 0;
   dossPhase('scan', 'run', '0 / ' + PROBES.length);
@@ -3715,8 +3820,26 @@ function dossIdFlow(t){
     return v5ProfileMerge(id, null, null);
   });
 
-  Promise.all([pScan, pSearch, pDeep]).then(function(arr){
-    var d = arr[1], deep = arr[2];
+  /* v8: 2단계 자동 연쇄 피벗 — 1단계 결과에서 이메일·핸들을 뽑아 자동 심층 조회 */
+  dossPhase('pivot', 'run', '1단계 결과에서 새 단서 추출 중');
+  var pPivot = Promise.all([pDeep, pScan]).then(function(a){
+    return v9AutoPivot(id, found, a[0], function(msg, st){ dossPhase('pivot', st || 'run', msg); });
+  }, function(){ dossPhase('pivot', 'wn', '피벗 실패'); return { pivots:[], link:null }; });
+
+  /* v8: 인앱 심층 스니펫 — 실시간 검색 + dork + reddit */
+  dossPhase('snip', 'run', '수집 중');
+  var pSnip = pSearch.then(function(dd){
+    return Promise.all([v9Dork(id), v9Reddit(id)]).then(function(x){
+      var list = v9SnippetMerge(dd, x[0], x[1], id);
+      dossPhase('snip', list.length ? 'ok' : 'wn', list.length ? (list.length + '건') : '스니펫 없음');
+      return list;
+    });
+  }, function(){ dossPhase('snip', 'wn', '수집 실패'); return []; });
+
+  Promise.all([pScan, pSearch, pDeep, pPivot, pSnip]).then(function(arr){
+    var d = arr[1], deep = arr[2], extra = arr[3] || {}, snips = arr[4] || [];
+    var pivots = extra.pivots || [];
+    var finger = v9FingerOf(id, found, deep, d, pivots);
     var metrics = [
       { k:'계정 발견', v: found.length + ' / ' + PROBES.length, cls: found.length ? 'good' : 'calm' },
       { k:'미등록', v: none, cls: 'calm' },
@@ -3731,6 +3854,8 @@ function dossIdFlow(t){
     var krList = (d && d.kr) || [];
     if(krList.length) metrics.push({ k:'한국 커뮤니티', v: krList.length, cls:'good' });
     if(deep.yt) metrics.push({ k:'유튜브 구독자', v: v7YtVal(deep.yt.subscribers, ['구독자']) || '확인', cls:'good' });
+    if(pivots.length) metrics.push({ k:'2단계 피벗', v: pivots.length + '개', cls:'good' });
+    if(snips.length) metrics.push({ k:'인앱 스니펫', v: snips.length, cls:'good' });
     var clueSec = v8ClueSection(d, clue);
     if(clue) metrics.push({ k:'🎯 단서 일치', v: (clueSec ? clueSec.n : 0) + '건', cls: (clueSec && clueSec.n) ? 'good' : 'warn' });
     var dossSecs = v5ProfileSections(deep).concat([
@@ -3739,6 +3864,7 @@ function dossIdFlow(t){
           }) },
         { t:'실시간 뉴스', n: d.news.length, items: newsItems(d.news, 6) },
         { t:'웹 흔적', n: d.web.length, items: newsItems(d.web, 6) },
+        { t:'📡 인앱 심층 스니펫', id:'v9-snippet-sec', n: snips.length, html:'<div data-testid="v9-snippet-sec" data-count="' + snips.length + '">' + v9SnippetsHTML(snips, id) + '</div>' },
         { t:'직접 확인 링크', n: MANUAL.length, items: MANUAL.map(function(m){
             return { ic:m.tag, title:m.name, sub:'새 탭에서 직접 확인', href:m.url(id) };
           }) }
@@ -3747,7 +3873,10 @@ function dossIdFlow(t){
     var res = {
       kind: isKw ? 'KEYWORD · 종합' : 'IDENTITY · 종합',
       target: id,
-      sub: '22곳 계정 스캔 + 실시간 뉴스·웹 + 한국 커뮤니티 + 24시간 활동·연관 계정',
+      sub: '22곳 계정 스캔 + 2단계 자동 피벗 + 실시간 뉴스·웹 + 활동 지문 + 인앱 스니펫',
+      link: extra.link || null,
+      finger: finger,
+      snippets: snips,
       watch: { value: id, type: isKw ? 'keyword' : 'id' },
       kr: krList,
       yt: deep.yt || null,
@@ -3762,7 +3891,9 @@ function dossIdFlow(t){
         clue: clue || '', clueHits: (clueSec ? clueSec.n : 0),
         yt: !!deep.yt,
         ytSub: deep.yt ? (v7YtVal(deep.yt.subscribers, ['구독자']) || '') : '',
-        ytVideos: deep.yt ? (v7YtVal(deep.yt.videos, ['동영상']) || '') : ''
+        ytVideos: deep.yt ? (v7YtVal(deep.yt.videos, ['동영상']) || '') : '',
+        pivots: pivots.length, snippets: snips.length, kws: (finger.kws || []).length,
+        linkScore: extra.link ? extra.link.score : 0, linkLevel: extra.link ? extra.link.level : ''
       },
       metrics: metrics,
       graph: {
@@ -3866,7 +3997,9 @@ function dossEmailFlow(t){
     { k:'fmt', label:'형식·일회용 판별' },
     { k:'mx',  label:'MX 메일 서버 확인' },
     { k:'web', label:'공개 웹 노출 검색' },
-    { k:'kr',  label:'한국 커뮤니티·블로그' }
+    { k:'kr',  label:'한국 커뮤니티·블로그' },
+    { k:'trace', label:'Gravatar · GitHub 역추적' },
+    { k:'pivot', label:'피벗 핸들 자동 연쇄' }
   ]);
   dossPhase('fmt', disp ? 'wn' : 'ok', disp ? '일회용 도메인' : (role ? '역할 계정' : '일반 도메인'));
   dossPhase('mx', 'run', '조회 중');
@@ -3884,38 +4017,72 @@ function dossEmailFlow(t){
     dossPhase('kr', d.ok ? ((d.kr || []).length ? 'ok' : 'wn') : 'wn', d.ok ? ((d.kr || []).length + '건') : '응답 없음');
     return d;
   });
-  Promise.all([pMx, pWeb]).then(function(arr){
-    var mx = arr[0], d = arr[1];
+
+  /* v8: 이메일 역추적 풀세트 — Gravatar · GitHub 커밋 역추적 · 피벗 핸들 연쇄 */
+  dossPhase('trace', 'run', '조회 중');
+  var pTrace = v9EmailTrace(full).then(function(et){
+    if(!et){ dossPhase('trace', 'wn', '응답 없음'); return null; }
+    var gvOk = (et.gravatar && et.gravatar.exists);
+    dossPhase('trace', 'ok', (gvOk ? 'Gravatar ✓' : 'Gravatar —') + ' · GitHub ' + ((et.githubMatches || []).length) + '건');
+    return et;
+  });
+  dossPhase('pivot', 'run', '대기');
+  var pPivot = pTrace.then(function(et){ return v9EmailPivots(et, full); });
+
+  Promise.all([pMx, pWeb, pTrace, pPivot]).then(function(arr){
+    var mx = arr[0], d = arr[1], et = arr[2], pivots = arr[3] || [];
     var all = d.news.concat(d.web);
     var mxItems = (mx || []).slice(0, 4).map(function(a){
       return { ic:'MX', title:String(a.data || '').replace(/\.$/, ''), sub:'TTL ' + (a.TTL || '—') };
     });
+    var gv = et && et.gravatar;
+    var gm = (et && et.githubMatches) || [];
+    var wm = (et && et.webMentions) || [];
+    var link = v9LinkOf(full, { type:'email', emails:[full], handles:[], urls:[], name:'' }, pivots, et);
+    var hDeep = null;
+    pivots.forEach(function(p){ if(!hDeep && p.kind === 'id' && p.hours && p.total) hDeep = { hours:p.hours, total:p.total, user:null }; });
+    var finger = v9FingerOf(full, [], hDeep, d, pivots);
+    var snips = v9SnippetMerge(d, [], [], full);
+    var traceSecs = [
+      { t:'🪪 Gravatar 프로필', id:'v9-gravatar-sec', n: (gv && gv.exists) ? 1 : 0, html:'<div data-testid="v9-gravatar-sec">' + ((gv && gv.exists) ? v9GravatarHTML(gv) : '<div class="dc-note">이 이메일로 공개된 Gravatar 프로필이 없습니다' + ((gv && gv.hash) ? ' (해시 ' + esc(String(gv.hash).slice(0, 20)) + ')' : '') + '. 아바타·표시 이름이 등록되지 않았거나 비공개입니다.</div>') + '</div>' },
+      { t:'🧑‍💻 GitHub 커밋·유저 역검색', id:'v9-ghmatch-sec', n: gm.length, html:'<div data-testid="v9-ghmatch-sec">' + (gm.length ? v9GhMatchesHTML(gm) : '<div class="dc-note">공개 커밋·프로필에서 이 이메일과 일치하는 GitHub 계정을 찾지 못했습니다.</div>') + '</div>' },
+      { t:'🧬 피벗 핸들 자동 연쇄', id:'v9-pivot-sec', n: pivots.length, html:'<div data-testid="v9-pivot-sec" data-count="' + pivots.length + '">' + v9PivotChainHTML(pivots, full) + '</div>' }
+    ];
+    if(wm.length) traceSecs.push({ t:'💬 공개 웹 언급', n: wm.length, items: newsItems(wm, 6) });
     renderDossier({
       kind: 'EMAIL · 종합',
       target: full,
-      sub: '일회용 판별 + MX + 공개 노출 + 한국 커뮤니티',
+      sub: 'Gravatar·GitHub 역추적 + 피벗 연쇄 + MX + 공개 노출 + 인앱 스니펫',
+      link: link,
+      finger: finger,
+      snippets: snips,
       watch: { value: full, type:'email' },
       kr: (d && d.kr) || [],
-      facts: { type:'email', disposable:disp, role:role, mx:(mx || []).length, web:all.length, kr:((d && d.kr) || []).length },
+      facts: { type:'email', disposable:disp, role:role, mx:(mx || []).length, web:all.length, kr:((d && d.kr) || []).length,
+        gv:(gv && gv.exists) ? 1 : 0, gh:gm.length, pivot:pivots.length, snippets:snips.length },
       timeline: v8Timeline(v8SeedsFromSearch(d)),
       metrics: [
         { k:'형식', v:'정상', cls:'good' },
         { k:'일회용', v: disp ? 'YES' : 'NO', cls: disp ? 'bad' : 'calm' },
         { k:'MX', v: (mx && mx.length) ? mx.length + '건' : '없음', cls: (mx && mx.length) ? 'good' : 'warn' },
-        { k:'웹 노출', v: all.length, cls: all.length ? 'warn' : 'calm' }
+        { k:'웹 노출', v: all.length, cls: all.length ? 'warn' : 'calm' },
+        { k:'Gravatar', v: (gv && gv.exists) ? '확인' : '없음', cls: (gv && gv.exists) ? 'good' : 'calm' },
+        { k:'GitHub 역검색', v: gm.length ? (gm.length + '건') : '없음', cls: gm.length ? 'good' : 'calm' },
+        { k:'피벗', v: pivots.length ? (pivots.length + '개') : '—', cls: pivots.length ? 'good' : 'calm' }
       ],
-      sections: [
+      sections: traceSecs.concat([
         { t:'도메인·계정 성격', n: 2, items: [
           { ic:'@', title:e.domain, sub: mxProvider((mx && mx[0] && mx[0].data) || '') || '자체 메일 서버' },
           { ic:'!', title:(disp ? '일회용 임시메일 도메인' : '일반 도메인') + (role ? ' · 역할 계정' : ''), sub: disp ? '실제 수신이 어렵거나 폐기될 수 있습니다' : '실사용 메일함일 가능성이 있습니다' }
         ] },
         { t:'MX 레코드', n: (mx || []).length, items: mxItems, note: mxItems.length ? '' : 'MX 레코드가 없습니다. 메일을 받지 않는 도메인일 수 있습니다.' },
         { t:'공개 웹 노출', n: all.length, items: newsItems(all, 6), note: d.ok ? '' : '중계 서버 응답 없음' },
+        { t:'📡 인앱 심층 스니펫', id:'v9-snippet-sec', n: snips.length, html:'<div data-testid="v9-snippet-sec" data-count="' + snips.length + '">' + v9SnippetsHTML(snips, full) + '</div>' },
         { t:'직접 확인', n: 2, items: [
           { ic:'HIBP', title:'유출 이력 조회', sub:'haveibeenpwned.com', href:'https://haveibeenpwned.com/account/' + encodeURIComponent(full) },
           { ic:'G', title:'구글 정확 검색', sub:'"' + full + '"', href:'https://www.google.com/search?q=' + encodeURIComponent('"' + full + '"') }
         ] }
-      ],
+      ]),
       actions: [{ act:'shield', label:'🚨 사기·번호 탭에서 상세' }]
     });
     dossDone();
@@ -6714,7 +6881,7 @@ function runCompare(rawA, rawB){
   bindModes();
 })();
 
-/* ================= RADAR FINAL (v8) ================= */
+/* ================= RADAR 추적 끝판왕 ================= */
 
 /* ---------- 보조 단서 ---------- */
 function v8ClueText(){
@@ -7193,7 +7360,7 @@ function v8CaseOpen(id){
 }
 function v8CaseExport(){
   var book = v8CaseBook();
-  var payload = { app:'RADAR FINAL', v:1, exportedAt:new Date().toISOString(), count:book.cases.length, cases:book.cases };
+  var payload = { app:'RADAR 추적 끝판왕', v:1, exportedAt:new Date().toISOString(), count:book.cases.length, cases:book.cases };
   var txt = JSON.stringify(payload);
   var ta = $('#caseJson'); if(ta) ta.value = txt;
   copyText(txt, '백업 코드를 복사했습니다 (' + book.cases.length + '건)');
@@ -7338,6 +7505,627 @@ function v8HelpClose(){
     });
   }
 })();
+
+/* ================= v8 추적 끝판왕 엔진 ================= */
+/* 2단계 자동 연쇄 피벗 · 이메일 역추적 풀세트 · 인앱 심층 스니펫 · 활동 지문 */
+
+var V9_PIVOT_MAX = 3;
+
+var V9_STOP_TXT = '그 저 것 수 등 및 더 또한 그리고 하지만 그러나 그래서 있다 없다 있는 있는데 하는 했다 한다 합니다 입니다 입니까 습니다 오늘 어제 지금 관련 대한 위해 통해 이번 지난 우리 저희 여러 모든 이 그 저 가 은 는 을 를 에 의 와 과 로 으로 도 만 부터 까지 해서 하지 하게 되었다 됐다 이다 아니다 이라고 라고 이라는 라는 듯 이런 그런 저런 이렇게 그렇게 저렇게 여기 거기 저기 무엇 어떤 누구 언제 어디 왜 어떻게 좀 잘 안 못 매우 아주 정말 진짜 다시 또 이미 아직 벌써 거의 약 조금 많이 너무 계속 바로 함께 서로 모두 각각 하나 둘 셋 첫 두 세 개 번 곳 명 시 일 년 월 주 분 초 때문 경우 정도 이상 이하 대해 대해서 통해 대하여 따라 대비 비해 관해 대한민국 한국 서울 뉴스 기사 사진 제공 무단 전재 배포 금지 Copyright rights reserved com www http https html htm php asp aspx jsp index news article board view read title content page home main login join search the and for with that this from have has was were are you your his her its they them not but all can will just new now more about into over after before than then out one two also how why who what when where which their there here been being our we it is in on at by to of as an or if us my me he she do does did no so up down off only very much many some any each other such same own both few most these those been having would could should may might must shall let get got make made like just know take see use find give tell work call need feel seem look want way day man thing life world hand part child eye woman place week case point government company number group problem fact';
+var V9_STOP = {};
+(function(){
+  V9_STOP_TXT.split(' ').forEach(function(w){ if(w) V9_STOP[w] = 1; });
+  ['linux','kernel','커밋','푸시','이슈','릴리스','포크','스타','저장소','활동','계정','프로필','검색','결과','제목','없음','합니다','입니다','에서','으로','하고','하는','하면','까지','부터','보다','처럼','만든','한다','했다','이다','있다','없다','같은','다른','많은','좋은','새로운','대한','위한','통한','열림','새','창','클릭','더보기','구독','좋아요','댓글','공유','바로가기','tldr','news','href','span','div','class','width','height','http','https','www','com','net','org','kr','co','amp','nbsp','utm','source','img','png','jpg','html','the','and','for','with','from','this','that','have','has','was','are','you','your','una','los','das','que','com','por','para','como','ext','con','asp','aspx','jsp','htm','cgi','img','src','alt','mod','seq','idx','bbs','etc','amp','quot','nbsp','ldquo','rsquo','목록','자세히','읽기','바로','전체','다음','이전','번호','날짜','조회','확인','안내','사이트','페이지','회원','가입','로그인','추천','신고','공지','이벤트','내용','정보','사용','이용','서비스','고객','문의','전화','주소','지도','후기','예약','가격','호텔'].forEach(function(w){ V9_STOP[w] = 1; });
+})();
+
+var V9_REGION = ['서울','강남','서초','송파','잠실','마포','홍대','여의도','노원','판교','분당','성남','동탄','수원','용인','안양','일산','인천','부천','경기도','부산','대구','대전','광주','울산','제주','세종','청주','전주','포항','창원','미국','캘리포니아','뉴욕','런던','도쿄','베를린','핀란드','독일','일본','중국','Portland','California','New York','London','Tokyo','Berlin','Finland','Germany','Seoul','Korea','USA','United States'];
+var V9_JOB = ['개발자','프로그래머','엔지니어','트레이더','투자자','디자이너','사진작가','마케터','기획자','강사','교수','연구원','의사','변호사','배송','작가','유튜버','스트리머','창업자','CEO','CTO','founder','developer','engineer','designer','trader','investor','photographer','artist','musician','student','professor','researcher','scientist','manager','teacher','maintainer'];
+var V9_TOPIC = ['게임','주식','비트코인','코인','암호화폐','축구','야구','농구','음악','요리','여행','캠핑','자동차','보드게임','인공지능','리눅스','커널','오픈소스','보안','해킹','클라우드','서버','데이터','모바일','사진','영상','편집','피트니스','헬스','다이어트','반려동물','고양이','강아지','육아','결혼','연애','linux','kernel','opensource','open source','github','git','programming','coding','security','startup','finance','crypto','bitcoin','music','gaming','photography','travel'];
+
+function v9Low(s){ return String(s == null ? '' : s).toLowerCase(); }
+function v9Has(list, v){
+  var l = v9Low(v);
+  for(var i = 0; i < (list || []).length; i++){ if(v9Low(list[i]) === l) return true; }
+  return false;
+}
+function v9Uniq(list){
+  var out = [], seen = {};
+  (list || []).forEach(function(v){
+    var s = String(v == null ? '' : v).trim();
+    if(!s) return;
+    var k = v9Low(s);
+    if(seen[k]) return;
+    seen[k] = 1; out.push(s);
+  });
+  return out;
+}
+
+/* ---------- 호스트·플랫폼 ---------- */
+function v9HostOf(u){
+  var s = String(u || '').trim();
+  if(!s) return '';
+  if(!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  try{ return new URL(s).hostname.replace(/^www\./i, '').toLowerCase(); }catch(e){ return ''; }
+}
+function v9DomainsOf(urls){
+  var out = [];
+  (urls || []).forEach(function(u){
+    var h = v9HostOf(u);
+    if(!h) return;
+    if(/^(github\.com|gitlab\.com|twitter\.com|x\.com|youtube\.com|youtu\.be|t\.me|medium\.com|gravatar\.com|linkedin\.com|facebook\.com|instagram\.com|bsky\.app)$/.test(h)) return;
+    if(out.indexOf(h) < 0) out.push(h);
+  });
+  return out;
+}
+function v9PlatOf(url, name){
+  var h = v9HostOf(url);
+  var map = [
+    [/(^|\.)blog\.naver\.com$/, '네이버 블로그'], [/(^|\.)cafe\.naver\.com$/, '네이버 카페'], [/(^|\.)kin\.naver\.com$/, '지식iN'],
+    [/(^|\.)post\.naver\.com$/, '네이버 포스트'], [/(^|\.)news\.naver\.com$/, '네이버 뉴스'], [/(^|\.)tistory\.com$/, '티스토리'],
+    [/(^|\.)velog\.io$/, 'Velog'], [/(^|\.)brunch\.co\.kr$/, '브런치'], [/(^|\.)dcinside\.com$/, '디시인사이드'],
+    [/(^|\.)fmkorea\.com$/, 'FM코리아'], [/(^|\.)clien\.net$/, '클리앙'], [/(^|\.)ppomppu\.co\.kr$/, '뽐뿌'],
+    [/(^|\.)theqoo\.net$/, '더쿠'], [/(^|\.)82cook\.com$/, '82cook'], [/(^|\.)ruliweb\.com$/, '루리웹'],
+    [/(^|\.)inven\.co\.kr$/, '인벤'], [/(^|\.)dogdrip\.net$/, '개드립'], [/(^|\.)bobaedream\.co\.kr$/, '보배드림'],
+    [/(^|\.)todayhumor\.co\.kr$/, '오늘의유머'], [/(^|\.)reddit\.com$/, 'Reddit'], [/(^|\.)youtube\.com$|(^|\.)youtu\.be$/, 'YouTube'],
+    [/(^|\.)x\.com$|(^|\.)twitter\.com$/, 'X'], [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)facebook\.com$/, 'Facebook'],
+    [/(^|\.)linkedin\.com$/, 'LinkedIn'], [/(^|\.)github\.com$/, 'GitHub'], [/(^|\.)t\.me$/, 'Telegram'],
+    [/(^|\.)medium\.com$/, 'Medium'], [/(^|\.)namu\.wiki$/, '나무위키'], [/(^|\.)arca\.live$/, '아카라이브'],
+    [/(^|\.)mlbpark\.dad$/, 'MLB파크']
+  ];
+  for(var i = 0; i < map.length; i++){ if(map[i][0].test(h)) return map[i][1]; }
+  var nm = String(name || '').trim();
+  if(nm && /[가-힣]/.test(nm)) return nm;
+  return h || '웹';
+}
+
+/* ---------- 텍스트 분석 (활동 지문) ---------- */
+function v9Tokens(text){
+  var s = String(text || '').toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/[0-9a-f]{16,}/g, ' ');
+  var raw = s.split(/[^0-9a-z가-힣]+/), out = [];
+  raw.forEach(function(t){
+    t = t.replace(/^[^0-9a-z가-힣]+|[^0-9a-z가-힣]+$/g, '');
+    if(t.length < 2 || t.length > 18) return;
+    if(/\d/.test(t)) return;
+    if(/^[0-9a-z]+$/.test(t) && t.length < 3) return;
+    if(V9_STOP[t]) return;
+    out.push(t);
+  });
+  return out;
+}
+function v9Find(text, word){
+  var hay = v9Low(text), w = v9Low(word);
+  if(!w) return false;
+  if(/^[0-9a-z][0-9a-z .\-]*$/.test(w)){
+    var re = new RegExp('(^|[^0-9a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^0-9a-z]|$)');
+    return re.test(hay);
+  }
+  return hay.indexOf(w) >= 0;
+}
+function v9HourSummary(hours, total){
+  if(!hours || hours.length !== 24 || !total) return { text:'', peak:'' };
+  var peak = v5PeakOf(hours);
+  var segs = [[0, 5, '심야'], [6, 8, '아침'], [9, 11, '오전'], [12, 17, '오후'], [18, 21, '저녁'], [22, 23, '밤']];
+  var arr = segs.map(function(s){
+    var n = 0;
+    for(var h = s[0]; h <= s[1]; h++) n += (hours[h] || 0);
+    return { name:s[2], n:n, pct: Math.round(n / total * 100) };
+  }).sort(function(a, b){ return b.n - a.n; });
+  var top = arr.filter(function(x){ return x.pct >= 15; }).slice(0, 2);
+  if(!top.length) top = arr.slice(0, 1);
+  var names = top.map(function(x){ return x.name; }).join('·');
+  var detail = top.map(function(x){ return x.name + ' ' + x.pct + '%'; }).join(' · ');
+  return { text:'주로 ' + names + ' 활동 (' + detail + ')', peak: peak >= 0 ? v5HourShort(peak) : '' };
+}
+function v9FingerOf(id, found, deep, search, pivots){
+  var bag = [], parts = [];
+  function put(v, w){
+    if(!v) return;
+    parts.push(String(v));
+    bag.push({ t:String(v), w:(w || 1), s:String(v).length });
+  }
+  /* 프로필·커밋·바이오 = 3배, 2단계 피벗 = 2배, 검색 스니펫 = 1배 */
+  (found || []).forEach(function(r){ put(r && r.bio, 3); put(r && r.title, 3); put(r && r.sub, 2); });
+  if(deep && deep.user){ put(deep.user.name, 3); put(deep.user.company, 3); put(deep.user.location, 3); put(deep.user.bio, 3); }
+  (deep && deep.recent || []).forEach(function(x){ put(x && x.title, 3); });
+  if(deep && deep.yt){ put(deep.yt.country, 2); put(deep.yt.name, 2); }
+  ['kr', 'news', 'web'].forEach(function(k){
+    ((search && search[k]) || []).forEach(function(x){
+      /* 지문은 대상과 실제로 걸린 텍스트만 쓴다 (검색 잡음이 지역·직업을 오염시키지 않도록) */
+      var hay = String((x && x.title) || '') + ' ' + String((x && x.snippet) || '');
+      if(!v9Find(hay, id)) return;
+      put(x && x.title, 1); put(x && x.snippet, 1);
+    });
+  });
+  (pivots || []).forEach(function(p){
+    (p.found || []).forEach(function(r){ put(r && r.bio, 2); put(r && r.title, 2); });
+    (p.names || []).forEach(function(n){ put(n, 2); });
+    if(p.et){
+      if(p.et.gravatar){ put(p.et.gravatar.displayName, 2); put(p.et.gravatar.aboutMe, 2); }
+      (p.et.webMentions || []).forEach(function(x){ put(x && x.title, 1); put(x && x.snippet, 1); });
+      (p.et.githubMatches || []).forEach(function(g){ put(g && g.name, 2); put(g && g.repo, 2); });
+    }
+    (p.recent || []).forEach(function(x){ put(x && x.title, 2); });
+  });
+  var text = parts.join(' ');
+  var freq = {}, order = [], docs = {};
+  bag.forEach(function(b){
+    var seenHere = {};
+    v9Tokens(b.t).forEach(function(t){
+      if(v9Low(t) === v9Low(id)) return;
+      if(!freq[t]){ freq[t] = 0; order.push(t); }
+      freq[t] += b.w;
+      if(!seenHere[t]){ seenHere[t] = 1; docs[t] = (docs[t] || 0) + 1; }
+    });
+  });
+  var pool = order.map(function(t){ return { w:t, n:freq[t], d:docs[t] || 1 }; });
+  var multi = pool.filter(function(x){ return x.d >= 2; });
+  if(multi.length >= 3) pool = multi;
+  var kws = pool.sort(function(a, b){
+    if(b.n !== a.n) return b.n - a.n;
+    if(b.d !== a.d) return b.d - a.d;
+    if(b.w.length !== a.w.length) return b.w.length - a.w.length;
+    return a.w < b.w ? -1 : 1;
+  }).slice(0, 8);
+  var hints = [], seenH = {};
+  function hit(list, cat){
+    (list || []).forEach(function(w){
+      if(seenH[w]) return;
+      if(v9Find(text, w)){ seenH[w] = 1; hints.push({ w:w, cat:cat }); }
+    });
+  }
+  hit(V9_REGION, '지역'); hit(V9_JOB, '직업'); hit(V9_TOPIC, '관심');
+  var hours = (deep && deep.hours) || null;
+  var total = (deep && deep.total) || 0;
+  var hs = v9HourSummary(hours, total);
+  return { kws:kws, hints:hints.slice(0, 6), timeText:hs.text, peakText:hs.peak, total:total, hours:hours, sample: parts.length };
+}
+function v9FingerHTML(res){
+  var f = res && res.finger;
+  if(!f) return '';
+  if((!f.kws || !f.kws.length) && (!f.hints || !f.hints.length) && !f.timeText) return '';
+  var kw = (f.kws || []).map(function(k){
+    return '<span data-testid="v9-kw">' + esc(k.w) + '<i>' + k.n + '</i></span>';
+  }).join('');
+  var hints = (f.hints || []).map(function(h){
+    var cls = h.cat === '지역' ? 'rg' : (h.cat === '직업' ? 'jb' : 'tp');
+    return '<span class="v9-hint ' + cls + '" data-testid="v9-hint">' + esc(h.w) + '<i>' + esc(h.cat) + '</i></span>';
+  }).join('');
+  var timeRow = f.timeText
+    ? '<div class="v9-fp-row" data-testid="v9-time"><b>활동 시간대</b><span>' + esc(f.timeText) + (f.peakText ? ' · 피크 ' + esc(f.peakText) : '') + ' · KST</span></div>'
+    : '<div class="v9-fp-row" data-testid="v9-time"><b>활동 시간대</b><span>공개 활동 이벤트가 없어 시간대를 계산하지 못했습니다</span></div>';
+  return '<div class="v9-fp" data-testid="v9-fingerprint">' +
+    '<div class="v9-fp-h">🧬 활동 지문 <span class="v9-fp-sub">ACTIVITY FINGERPRINT</span></div>' +
+    (kw ? '<div class="v9-kw" data-testid="v9-kw-list">' + kw + '</div>' : '') +
+    (hints ? '<div class="v9-fp-row"><b>추정 지역·직업·관심</b><span class="v9-hints">' + hints + '</span></div>' : '') +
+    timeRow +
+    '<div class="v9-note">프로필·게시물·커밋·스니펫의 실제 단어 빈도로 뽑은 참고 지문입니다.</div>' +
+  '</div>';
+}
+
+/* ---------- 이메일 역추적 ---------- */
+function v9EmailTrace(email){
+  return wFetch('email_trace', { email:email }, 26000).then(function(d){
+    if(!d || d.error || !d.email) return null;
+    return d;
+  }, function(){ return null; });
+}
+function v9GravatarHTML(gv){
+  var av = String((gv && gv.avatarUrl) || '');
+  if(av && av.indexOf('?') < 0) av += '?s=160&d=mp';
+  var acc = (gv && gv.accounts || []).map(function(a){
+    var label = (a && (a.shortname || a.name || a.domain || a.url)) || '';
+    var url = (a && (a.url || a.href)) || '';
+    return '<a class="v9-acc" href="' + esc(url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(v7Trim(label, 26)) + '</a>';
+  }).join('');
+  return '<div class="v9-gv" data-testid="v9-gravatar" data-hash="' + esc((gv && gv.hash) || '') + '">' +
+    (av ? '<img src="' + esc(av) + '" alt="Gravatar 아바타" width="56" height="56" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.opacity=0">' : '<div class="v9-gv-no">?</div>') +
+    '<div class="v9-gv-b">' +
+      '<div class="v9-gv-n"><b>' + esc((gv && (gv.displayName || gv.preferredUsername)) || '(표시 이름 없음)') + '</b>' +
+        (gv && gv.preferredUsername ? '<span class="v9-gv-u">@' + esc(gv.preferredUsername) + '</span>' : '') + '</div>' +
+      (gv && gv.aboutMe ? '<p class="v9-gv-ab">' + esc(v7Trim(gv.aboutMe, 240)) + '</p>' : '<p class="v9-gv-ab dim">자기소개 없음</p>') +
+      (acc ? '<div class="v9-accs">' + acc + '</div>' : '<div class="v9-gv-ab dim">연결된 계정 정보 없음</div>') +
+      (gv && gv.profileUrl ? '<a class="v9-gv-link" href="' + esc(gv.profileUrl) + '" target="_blank" rel="noopener noreferrer">Gravatar 프로필 열기 ↗</a>' : '') +
+      '<div class="v9-gv-hash">해시 ' + esc(String((gv && gv.hash) || '').slice(0, 20)) + (gv && gv.hash && gv.hash.length > 20 ? '…' : '') + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function v9GhMatchesHTML(list){
+  var rows = (list || []).map(function(g){
+    var via = g && g.via === 'commit_email' ? '커밋 이메일' : (g && g.via === 'user_email' ? '프로필 이메일' : '공개 매칭');
+    var url = (g && g.url) || ('https://github.com/' + ((g && g.login) || ''));
+    return '<div class="v9-ghm-row" data-testid="v9-ghmatch" data-via="' + esc((g && g.via) || '') + '" data-login="' + esc((g && g.login) || '') + '">' +
+      (g && g.avatar ? '<img src="' + esc(g.avatar) + '" alt="GitHub 아바타" width="32" height="32" loading="lazy" onerror="this.style.opacity=0">' : '') +
+      '<div class="v9-ghm-b"><b>@' + esc((g && g.login) || '') + '</b>' +
+        (g && g.name ? '<span>' + esc(g.name) + '</span>' : '') +
+        '<span class="v9-via">' + esc(via) + '</span>' +
+        (g && g.repo ? '<span class="v9-repo">' + esc(v7Trim(g.repo, 44)) + '</span>' : '') +
+      '</div>' +
+      '<a class="go" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">열기 ↗</a>' +
+    '</div>';
+  }).join('');
+  return '<div class="v9-ghm" data-testid="v9-ghmatch-list" data-count="' + ((list || []).length) + '">' + rows + '</div>';
+}
+function v9PivotRowsHTML(pivots){
+  if(!pivots || !pivots.length) return '';
+  var rows = pivots.map(function(p){
+    var isMail = p.kind === 'email';
+    var st = '', ok = false;
+    if(isMail){
+      var gv = p.et && p.et.gravatar, gm = (p.et && p.et.githubMatches) || [];
+      ok = !!((gv && gv.exists) || gm.length);
+      st = [(gv && gv.exists) ? ('Gravatar ' + (gv.preferredUsername ? '@' + gv.preferredUsername : '확인')) : 'Gravatar —', 'GitHub ' + gm.length + '건'].join(' · ');
+    }else{
+      var n = (p.found || []).length;
+      ok = n > 0;
+      st = n ? (n + '곳 발견 · ' + (p.found || []).map(function(r){ return r.name || r.k; }).slice(0, 3).join(', ')) : '계정 없음';
+    }
+    return '<div class="v9-piv-row" data-testid="v9-pivot-row" data-kind="' + esc(p.kind) + '">' +
+      '<span class="v9-piv-k">2차</span>' +
+      '<span class="v9-piv-v">' + esc((isMail ? '✉ ' : '@') + p.value) + '</span>' +
+      '<span class="v9-piv-s' + (ok ? '' : ' wn') + '">' + esc(v7Trim(st, 46)) + '</span>' +
+    '</div>';
+  }).join('');
+  return '<div class="v9-piv" data-testid="v9-pivot-rows">' + rows + '</div>';
+}
+function v9PivotChainHTML(pivots, q){
+  if(!pivots || !pivots.length) return '<div class="dc-note">역추적에서 새 핸들을 찾지 못해 연쇄 대상이 없습니다.</div>';
+  var rows = pivots.map(function(p){
+    var plat = (p.found || []).map(function(r){ return r.name || r.k; }).filter(Boolean).slice(0, 3);
+    var okN = (p.found || []).length;
+    var st = okN ? (okN + '곳 · ' + plat.join(', ')) : ((p.emails || []).length ? ('이메일 ' + p.emails.length + '개') : '계정 없음');
+    return '<div class="v9-piv-row" data-testid="v9-pivot-row">' +
+      '<span class="v9-piv-k">2차</span>' +
+      '<span class="v9-piv-v">@' + esc(p.value) + '</span>' +
+      '<span class="v9-piv-s' + (okN ? '' : ' wn') + '">' + esc(v7Trim(st, 40)) + '</span>' +
+      '<button class="v8-chip" type="button" data-next="' + esc(p.value) + '" data-next-kind="id" title="이 핸들로 종합 추적">🧬 추적</button>' +
+    '</div>';
+  }).join('');
+  return '<div class="v9-piv">' + rows + '</div>' +
+    '<div class="v9-note">이메일 하나로 Gravatar·GitHub에서 찾은 핸들을 자동으로 2차 조회했습니다 · 칩을 누르면 다음 단계로 이어집니다.</div>';
+}
+
+/* ---------- 2단계 피벗 실행 ---------- */
+function v9ProbeSome(id, keys){
+  var list = PROBES.filter(function(p){ return keys.indexOf(p.k) > -1; });
+  return Promise.all(list.map(function(p){
+    var guard = new Promise(function(resolve){
+      setTimeout(function(){ resolve({ state:'limited', note:'응답 지연' }); }, TIMEOUT + 900);
+    });
+    return Promise.race([
+      p.run(id).catch(function(){ return { state:'limited', note:'조회 오류' }; }),
+      guard
+    ]).then(function(r){
+      r = (r && r.state) ? r : { state:'limited' };
+      r.k = p.k; r.name = p.name; r.tag = p.tag; r.href = p.href(id);
+      return r;
+    });
+  }));
+}
+function v9PivotHandle(h, opts){
+  opts = opts || {};
+  var tasks = [v5WorkerProfile(h), v9ProbeSome(h, ['github', 'bluesky', 'mastodon', 'devto'])];
+  if(opts.ghDeep !== false) tasks.push(v5GhDeep(h));
+  else tasks.push(Promise.resolve(null));
+  return Promise.all(tasks).then(function(a){
+    var w = a[0], probes = a[1] || [], g = a[2] || null;
+    var deep = v5ProfileMerge(h, w, g);
+    var found = probes.filter(function(r){ return r && r.state === 'found'; });
+    var bio = '';
+    found.forEach(function(r){ if(!bio && r.k === 'github' && r.bio) bio = r.bio; });
+    return {
+      kind:'id', value:h, ok:true, found:found, bio:bio,
+      emails: deep.emails || [], handles: deep.handles || [], urls: deep.urls || [],
+      names: [(g && g.user && g.user.name) || ''].filter(Boolean),
+      hours: deep.hours, total: deep.total, recent: deep.recent || [], yt: deep.yt || null
+    };
+  }, function(){
+    return { kind:'id', value:h, ok:false, found:[], emails:[], handles:[], urls:[], names:[], recent:[] };
+  });
+}
+function v9PivotEmail(m){
+  return v9EmailTrace(m).then(function(et){
+    if(!et) return { kind:'email', value:m, ok:false, et:null, found:[], emails:[], handles:[], urls:[], names:[], recent:[] };
+    var hs = v9Uniq((et.pivotHandles || []).map(function(x){ return String(x || '').replace(/^@+/, ''); })).slice(0, 4);
+    return {
+      kind:'email', value:m, ok:true, et:et, found:[],
+      emails:[m], handles:hs,
+      urls: (et.gravatar && et.gravatar.profileUrl) ? [et.gravatar.profileUrl] : [],
+      names: ((et.githubMatches || []).map(function(g){ return g && g.name; }).filter(Boolean)).slice(0, 3),
+      recent:[]
+    };
+  }, function(){
+    return { kind:'email', value:m, ok:false, et:null, found:[], emails:[], handles:[], urls:[], names:[], recent:[] };
+  });
+}
+function v9HandlesIn(texts){
+  var out = [];
+  (texts || []).forEach(function(t){
+    var s = String(t || '');
+    if(!s) return;
+    var re = /(?:github\.com|x\.com|twitter\.com|t\.me|instagram\.com|bsky\.app\/profile)\/@?([A-Za-z0-9._-]{2,39})/g, m;
+    while((m = re.exec(s))){
+      var h = m[1].replace(/[.\-_]+$/, '');
+      if(/^(com|www|http|https|profile|users|repos)$/i.test(h)) continue;
+      out.push(h);
+    }
+    var at = s.match(/(^|[\s(])@([A-Za-z0-9._-]{2,39})/g) || [];
+    at.forEach(function(x){ out.push(String(x).replace(/^[\s(]*@/, '')); });
+  });
+  return out;
+}
+function v9Phase1(id, found, deep){
+  return {
+    type:'id', id:id,
+    emails: (deep && deep.emails) || [],
+    handles: (deep && deep.handles) || [],
+    urls: (deep && deep.urls) || [],
+    name: (deep && deep.user && deep.user.name) || ''
+  };
+}
+function v9AutoPivot(id, found, deep, onPhase){
+  var cands = [], seen = {};
+  function add(kind, value, from){
+    var v = String(value == null ? '' : value).trim().replace(/^@+/, '');
+    if(!v || v.length < 2) return;
+    if(v9Low(v) === v9Low(id)) return;
+    var k = kind + ':' + v9Low(v);
+    if(seen[k]) return;
+    seen[k] = 1;
+    cands.push({ kind:kind, value:v, from:from });
+  }
+  var p1 = v9Phase1(id, found, deep);
+  (deep && deep.emails || []).forEach(function(m){ add('email', m, '커밋·프로필 공개 이메일'); });
+  (deep && deep.handles || []).forEach(function(h){ add('id', h, 'GitHub 프로필 링크'); });
+  v9HandlesIn([(deep && deep.user && deep.user.bio), (deep && deep.user && deep.user.blog)]).forEach(function(h){ add('id', h, 'GitHub 바이오 외부 링크'); });
+  cands.sort(function(a, b){ return (a.kind === 'email' ? 0 : 1) - (b.kind === 'email' ? 0 : 1); });
+  cands = cands.slice(0, V9_PIVOT_MAX);
+  if(!cands.length){
+    if(onPhase) onPhase('새 단서 없음 · 1단계로 종료', 'wn');
+    return Promise.resolve({ pivots:[], link:null, p1:p1 });
+  }
+  if(onPhase) onPhase(cands.length + '개 단서 · 2단계 시작', 'run');
+  var done = 0;
+  return Promise.all(cands.map(function(c, i){
+    var pr = c.kind === 'email' ? v9PivotEmail(c.value) : v9PivotHandle(c.value, { ghDeep: i < 2 });
+    return pr.then(function(p){
+      p.from = c.from;
+      done++;
+      var tag = p.kind === 'email'
+        ? (((p.et && p.et.gravatar && p.et.gravatar.exists) ? 'Gravatar ✓' : 'Gravatar —') + ' · GitHub ' + ((p.et && p.et.githubMatches || []).length))
+        : ((p.found || []).length + '곳 발견');
+      if(onPhase) onPhase(done + ' / ' + cands.length + ' · ' + (p.kind === 'email' ? '✉ ' : '@') + v7Trim(p.value, 22) + ' · ' + tag, 'run');
+      return p;
+    });
+  })).then(function(ps){
+    var et = null;
+    ps.forEach(function(p){ if(!et && p.kind === 'email' && p.et) et = p.et; });
+    var link = v9LinkOf(id, p1, ps, et);
+    if(onPhase) onPhase(ps.length + '개 피벗 완료 · 연결고리 ' + (link && link.level === 'conf' ? '확정' : (link && link.level === 'part' ? '부분 일치' : '미확정')), link && link.level === 'conf' ? 'ok' : 'wn');
+    return { pivots:ps, link:link, p1:p1 };
+  });
+}
+function v9EmailPivots(et, email){
+  if(!et){
+    dossPhase('pivot', 'wn', '역추적 결과 없음');
+    return Promise.resolve([]);
+  }
+  var list = v9Uniq((et.pivotHandles || []).map(function(x){ return String(x || '').replace(/^@+/, ''); })).slice(0, 2);
+  if(!list.length){
+    dossPhase('pivot', 'wn', '새 핸들 없음');
+    return Promise.resolve([]);
+  }
+  var done = 0;
+  return Promise.all(list.map(function(h, i){
+    return v9PivotHandle(h, { ghDeep: i === 0 }).then(function(p){
+      done++;
+      p.from = '이메일 역추적(Gravatar·GitHub)';
+      dossPhase('pivot', 'run', done + ' / ' + list.length + ' · @' + h);
+      return p;
+    });
+  })).then(function(ps){
+    var okN = ps.filter(function(p){ return (p.found || []).length; }).length;
+    dossPhase('pivot', ps.length ? 'ok' : 'wn', ps.length + '개 핸들 · 계정 ' + okN + '곳 확인');
+    return ps;
+  });
+}
+
+/* ---------- 동일인 연결고리 판정 ---------- */
+function v9LinkOf(originalId, p1, pivots, et){
+  pivots = pivots || [];
+  p1 = p1 || {};
+  if(!pivots.length && !et) return null;
+  var items = [], seen = {};
+  function add(key, label, detail, w){
+    if(seen[key]) return;
+    seen[key] = 1;
+    items.push({ key:key, label:label, detail:detail, w:w });
+  }
+  var ghM = ((et && et.githubMatches) || []).slice();
+  ghM.sort(function(a, b){ return ((b.via === 'commit_email') ? 1 : 0) - ((a.via === 'commit_email') ? 1 : 0); });
+  var gv = et && et.gravatar;
+  if(gv && gv.exists && ghM.length){
+    add('gv-gh', 'Gravatar ↔ GitHub 연결',
+      'Gravatar @' + (gv.preferredUsername || gv.displayName || '프로필') + ' 와 GitHub ' + ghM.slice(0, 2).map(function(g){ return '@' + g.login; }).join(' · ') + ' 가 같은 이메일로 묶였습니다.', 2);
+  }
+  var cm = ghM.filter(function(g){ return g.via === 'commit_email'; });
+  if(cm.length){
+    add('commit-mail', '커밋 이메일 일치',
+      ((et && et.email) || p1.emails && p1.emails[0] || '') + ' 가 GitHub @' + cm[0].login + ' 커밋 작성자 이메일과 동일합니다.', 2);
+  }else if(et && et.email && v9Has(p1.emails, et.email)){
+    add('mail-same', '1단계 이메일과 동일',
+      et.email + ' 가 1단계 프로필·커밋에서 먼저 확인된 값과 같습니다.', 1.5);
+  }
+  ghM.forEach(function(g){
+    if(!g || !g.name || !p1.name) return;
+    var a = v7NormName(g.name), b = v7NormName(p1.name);
+    if(a && b && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)){
+      add('name:' + g.login, '프로필 이름 일치', '"' + g.name + '" 가 1단계 GitHub 프로필 이름과 같습니다.', 1.5);
+    }
+    if(v9Low(g.login) === v9Low(originalId)) add('self', '원본 아이디 재확인', '이메일 역추적 결과에 원본 @' + originalId + ' 가 그대로 등장합니다.', 1);
+  });
+  if(gv && gv.exists && gv.preferredUsername && v9Low(gv.preferredUsername) === v9Low(originalId)){
+    add('gv-self', 'Gravatar 닉네임 일치', '@' + gv.preferredUsername + ' 가 원본 아이디와 동일합니다.', 1.5);
+  }
+  pivots.forEach(function(p){
+    if(p.kind === 'id'){
+      (p.emails || []).forEach(function(m){
+        if(v9Has(p1.emails, m)) add('pmail:' + m, '커밋·프로필 이메일 일치', m + ' 가 1단계와 2단계(@' + p.value + ')에서 모두 확인됐습니다.', 2);
+      });
+      if(v9Has(p1.handles, p.value)) add('phandle:' + p.value, '바이오에서 재발견된 핸들', '@' + p.value + ' 가 1단계 프로필 링크·바이오에 있었습니다.', 1.5);
+      (p.names || []).forEach(function(n){
+        if(!p1.name || !n) return;
+        var a = v7NormName(n), b = v7NormName(p1.name);
+        if(a && b && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) add('pname:' + n, '프로필 이름 일치', '"' + n + '" 가 두 단계에서 같은 이름으로 나옵니다.', 1.5);
+      });
+    }
+    var d1 = v9DomainsOf(p1.urls), d2 = v9DomainsOf(p.urls);
+    var common = d1.filter(function(d){ return d2.indexOf(d) >= 0; });
+    if(common.length) add('plink:' + common[0], '바이오 외부 링크 상호 연결', common.slice(0, 2).join(', ') + ' 가 양쪽 프로필에 같은 주소로 링크돼 있습니다.', 1.5);
+  });
+  var sum = items.reduce(function(s, it){ return s + it.w; }, 0);
+  var score = items.length ? Math.max(12, Math.min(99, Math.round(30 + sum * 11))) : 0;
+  var level = sum >= 3.5 ? 'conf' : (sum >= 1.2 ? 'part' : 'low');
+
+  var nodes = [], seenN = {};
+  function node(t, tag){
+    var k = v9Low(t);
+    if(!t || seenN[k]) return;
+    seenN[k] = 1;
+    nodes.push({ t:t, tag:tag });
+  }
+  node((p1.type === 'email' ? '✉ ' : '@') + originalId, '1차');
+  if(et){
+    if(v9Low(et.email) !== v9Low(originalId)) node('✉ ' + et.email, '2차');
+    if(gv && gv.exists && gv.preferredUsername) node('Gravatar @' + gv.preferredUsername, '연결');
+    if(ghM.length) node('GitHub @' + ghM[0].login, ghM[0].via === 'commit_email' ? '커밋 일치' : '연결');
+  }
+  pivots.forEach(function(p){
+    if(p.kind === 'id') node('@' + p.value, '피벗');
+    else if(!et && p.kind === 'email') node('✉ ' + p.value, '피벗');
+  });
+  return { score:score, level:level, items:items, nodes:nodes.slice(0, 5), pivots:pivots, sum:sum };
+}
+function v9LinkHTML(res){
+  var l = res && res.link;
+  if(!l) return '';
+  var conf = l.level === 'conf';
+  var title = conf ? '동일인 연결고리 확정' : (l.level === 'part' ? '연결고리 부분 일치' : '연결고리 미확정');
+  var cls = conf ? 'conf' : (l.level === 'part' ? 'part' : 'low');
+  var nodes = (l.nodes || []).map(function(n, i){
+    return '<span class="v9-step">' +
+      '<span class="v9-node' + (i === (l.nodes.length - 1) ? ' on' : '') + '">' + esc(n.t) + '<i>' + esc(n.tag) + '</i></span>' +
+      (i < l.nodes.length - 1 ? '<span class="v9-arrow" aria-hidden="true">→</span>' : '') +
+    '</span>';
+  }).join('');
+  var ev = (l.items || []).map(function(e){
+    return '<li><span class="w">' + (e.w >= 2 ? '강' : '중') + '</span><span><b class="k">' + esc(e.label) + '</b> <span class="d">' + esc(e.detail) + '</span></span></li>';
+  }).join('');
+  return '<div class="v9-link ' + cls + '" data-testid="v9-link-card" data-confirm="' + (conf ? '1' : '0') + '" data-score="' + l.score + '" data-level="' + esc(l.level) + '">' +
+    '<div class="v9-link-h"><span aria-hidden="true">🔗</span><b>' + title + '</b><span class="pct">연결 강도 ' + l.score + '%</span></div>' +
+    (nodes ? '<div class="v9-chain" data-testid="v9-chain">' + nodes + '</div>' : '') +
+    (ev ? '<ul class="v9-ev" data-testid="v9-evidence">' + ev + '</ul>'
+        : '<div class="v9-note">1단계 결과만으로는 동일인 증거를 찾지 못했습니다. 아래 단서로 2단계 추적을 이어가세요.</div>') +
+    v9PivotRowsHTML(l.pivots || []) +
+    '<div class="v9-note">1단계에서 자동으로 뽑은 단서로 2단계까지 조회했습니다 · 근거는 모두 공개 정보입니다.</div>' +
+  '</div>';
+}
+
+/* ---------- 인앱 심층 스니펫 ---------- */
+function v9Dork(q){
+  return wFetch('dork', { q:q, cat:'all' }, 16000).then(function(d){
+    if(!d) return [];
+    var out = [];
+    ['sns', 'naver', 'community'].forEach(function(k){
+      (d[k] || []).forEach(function(x){
+        if(!x) return;
+        var url = String(x.url || (x.href || ''));
+        if(!url && !x.title) return;
+        out.push({ title:x.title || '', url:url, snippet:x.snippet || '', source:'' });
+      });
+    });
+    return out;
+  }, function(){ return []; });
+}
+/* Reddit search.json은 교차 출처 요청을 403으로 막고 CORS 헤더도 주지 않습니다.
+   브라우저에서 직접 부르면 콘솔 오류만 남기므로, 이미 수집된 검색·dork 결과에 섞여 온
+   reddit 링크를 스니펫으로 쓰고 나머지는 플랫폼 직접 검색 칩으로 넘깁니다. */
+function v9Reddit(q){
+  return Promise.resolve([]);
+}
+function v9SnippetMerge(search, dork, reddit, q){
+  var out = [], seen = {};
+  function put(x, tag){
+    if(!x) return;
+    var url = String(x.url || '').trim();
+    var title = String(x.title || '').trim();
+    if(!url && !title) return;
+    title = title.replace(/\s*새\s*창\s*열림\s*$/,'').replace(/\s+/g, ' ').trim();
+    if(title && title.length < 3) title = '';
+    var key = v9Low(url || title);
+    if(seen[key]) return;
+    if(title && seen['t:' + v9Low(title)]) return;
+    seen[key] = 1;
+    if(title) seen['t:' + v9Low(title)] = 1;
+    out.push({
+      title: title || '(제목 없음)',
+      url: url,
+      snippet: String(x.snippet || ''),
+      plat: v9PlatOf(url, x.source || tag || '웹')
+    });
+  }
+  ((search && search.kr) || []).forEach(function(x){ put(x, '한국 커뮤니티'); });
+  ((search && search.news) || []).forEach(function(x){ put(x, '뉴스'); });
+  ((search && search.web) || []).forEach(function(x){ put(x, '웹'); });
+  (dork || []).forEach(function(x){ put(x, 'SNS'); });
+  (reddit || []).forEach(function(x){ put(x, 'Reddit'); });
+  function rank(x){
+    var s = 0;
+    if(v9Find(String(x.title || '') + ' ' + String(x.snippet || ''), q)) s += 4;
+    if(/네이버|티스토리|Velog|브런치|지식iN|디시|FM코리아|클리앙|더쿠|뽐뿌|레딧|Reddit|아카라이브|루리웹|인벤|개드립|보배드림|오늘의유머/.test(x.plat)) s += 3;
+    if(x.snippet) s += 2;
+    if(/뉴스/.test(x.plat)) s += 1;
+    return s;
+  }
+  out.sort(function(a, b){ return rank(b) - rank(a); });
+  return out.slice(0, 24);
+}
+function v9SnippetCard(x){
+  return '<div class="v9-snip-c" data-testid="v9-snippet" data-plat="' + esc(x.plat) + '">' +
+    '<div class="v9-snip-top"><span class="v9-plat">' + esc(x.plat) + '</span><b class="v9-snip-t">' + esc(v7Trim(x.title, 120)) + '</b></div>' +
+    (x.snippet ? '<div class="v9-snip-s">' + esc(v7Trim(x.snippet, 190)) + '</div>' : '') +
+    (x.url ? '<a class="v9-snip-a" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">원문 열기 ↗</a>' : '') +
+  '</div>';
+}
+function v9PlatLinks(q){
+  var e = encodeURIComponent(String(q || ''));
+  var rows = [
+    ['네이버 블로그', 'https://search.naver.com/search.naver?where=blog&query=' + e],
+    ['네이버 카페', 'https://search.naver.com/search.naver?where=cafearticle&query=' + e],
+    ['지식iN', 'https://kin.naver.com/search/list.naver?query=' + e],
+    ['디시인사이드', 'https://search.dcinside.com/post/q/' + e],
+    ['FM코리아', 'https://www.fmkorea.com/search.php?mid=home&search_keyword=' + e],
+    ['클리앙', 'https://www.clien.net/service/search?q=' + e],
+    ['레딧', 'https://www.reddit.com/search/?q=' + e],
+    ['X', 'https://x.com/search?q=' + e],
+    ['유튜브', 'https://www.youtube.com/results?search_query=' + e],
+    ['구글', 'https://www.google.com/search?q=' + e]
+  ];
+  return '<div class="v9-plats" data-testid="v9-plat-links">' + rows.map(function(r){
+    return '<a class="v9-plat-a" href="' + r[1] + '" target="_blank" rel="noopener noreferrer">' + r[0] + ' ↗</a>';
+  }).join('') + '</div>';
+}
+function v9SnippetsHTML(list, q){
+  list = list || [];
+  if(!list.length){
+    return '<div class="dc-note">중계 서버·공개 검색에서 스니펫을 받지 못했습니다. 아래 플랫폼 직접 검색으로 확인하세요.</div>' + v9PlatLinks(q);
+  }
+  var head = list.slice(0, 8).map(v9SnippetCard).join('');
+  var rest = list.slice(8);
+  var more = rest.length ? '<details class="v7-kr-more"><summary>스니펫 ' + rest.length + '건 더 보기</summary><div class="v9-snip">' + rest.map(v9SnippetCard).join('') + '</div></details>' : '';
+  return '<div class="v9-snip" data-testid="v9-snippet-list" data-count="' + list.length + '">' + head + '</div>' + more +
+    '<div class="v9-note">' + list.length + '건 수집 · 앱 안에서 제목·요약까지 읽고, 원문은 필요할 때만 엽니다.</div>' +
+    v9PlatLinks(q);
+}
 
 /* ---------------- boot ---------------- */
 buildLive('');
