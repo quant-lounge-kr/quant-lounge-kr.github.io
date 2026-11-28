@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🛰️ RADAR v6 — OSINT · PUBLIC INFO INSPECTOR</title>
-<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 v6. 인터랙티브 SVG 관계도 그래프 · 코인 지갑(BTC·ETH) 잔액·거래 추적 · 한국 사업자번호 체크섬 판별 · 삭제된 페이지 타임머신(Wayback) · 원클릭 종합 프로파일러 · 24시간 활동 히스토그램·연관 계정 연쇄 추적 · 숨은 서브도메인·기술 스택 인프라 투시 · 유출 비밀번호 진단(HIBP k-익명성) · 아이디 스캔(22곳) · 실시간 뉴스·웹 검색 · 사기 사이트·도메인 나이(RDAP) 판별 · 감시 목록 · 사진 편집·AI 흔적·SHA-256·EXIF.">
+<title>🛰️ RADAR v7 — OSINT · PUBLIC INFO INSPECTOR</title>
+<meta name="description" content="공개 정보만 조회하는 브라우저 기반 OSINT 대시보드 v7. 자동 결론·신뢰/위험 점수 엔진(VERDICT) · 한국 커뮤니티·블로그 평판 · 유튜브 채널 심층 · A vs B 교차 비교(연관성 %) · 인터랙티브 SVG 관계도 그래프 · 코인 지갑(BTC·ETH) 잔액·거래 추적 · 한국 사업자번호 체크섬 판별 · 삭제된 페이지 타임머신(Wayback) · 원클릭 종합 프로파일러 · 24시간 활동 히스토그램·연관 계정 연쇄 추적 · 숨은 서브도메인·기술 스택 인프라 투시 · 유출 비밀번호 진단(HIBP k-익명성) · 아이디 스캔(22곳) · 실시간 뉴스·웹 검색 · 사기 사이트·도메인 나이(RDAP) 판별 · 감시 목록 · 사진 편집·AI 흔적·SHA-256·EXIF.">
 <meta name="theme-color" content="#070b10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b10'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2310b981' stroke-width='2' opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%2322d3ee' stroke-width='1.5' opacity='.5'/%3E%3Cpath d='M32 32 L32 11 A21 21 0 0 1 50 22 Z' fill='%2310b981' opacity='.35'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2310b981'/%3E%3C/svg%3E">
 <style>
@@ -707,6 +707,87 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
 .v6-metrics{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 @media (max-width:600px){ .v6-metrics{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
+/* ================= v7 ================= */
+.v7-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 13px;padding:5px;border:1px solid var(--line);border-radius:13px;background:rgba(10,17,25,.85)}
+.v7-mode{appearance:none;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--dim);border-radius:9px;padding:10px 8px;font:700 12.5px/1.2 var(--sans);min-width:0;transition:.16s}
+.v7-mode:hover{color:#cfe0d9;background:rgba(255,255,255,.03)}
+.v7-mode.on{color:#eafff7;border-color:rgba(16,185,129,.45);background:linear-gradient(180deg,rgba(16,185,129,.2),rgba(16,185,129,.05))}
+.v7-cmp-form{display:flex;flex-direction:column;gap:9px}
+.v7-cmp-fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.v7-cmp-fld>span{font:9.5px/1 var(--mono);letter-spacing:.13em;color:var(--dim2);text-transform:uppercase}
+.v7-cmp-fld input{width:100%;height:46px;padding:0 13px;border-radius:11px;border:1px solid #1d2f3d;background:#080f16;color:#e6f4ef;font:600 14px/1 var(--mono);min-width:0}
+.v7-cmp-fld input:focus{outline:none;border-color:rgba(16,185,129,.6);box-shadow:0 0 0 3px rgba(16,185,129,.12)}
+.v7-vs{font:700 10px/1 var(--mono);letter-spacing:.24em;color:var(--dim2);text-align:center}
+.v7-cmp-form .btn.cta{width:100%;flex:0 0 auto}
+@media (min-width:641px){
+  .v7-cmp-form{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px}
+  .v7-cmp-form .btn.cta{grid-column:1/-1}
+  .v7-vs{padding-bottom:16px}
+}
+.v7-verdict{margin-top:13px;border-radius:14px;padding:13px;border:1px solid #1d3340;background:radial-gradient(120% 130% at 0% 0%,rgba(16,185,129,.14),rgba(8,15,22,.92) 62%);min-width:0}
+.v7-verdict.warn{border-color:rgba(245,184,61,.38);background:radial-gradient(120% 130% at 0% 0%,rgba(245,184,61,.14),rgba(8,15,22,.92) 62%)}
+.v7-verdict.bad{border-color:rgba(239,68,68,.4);background:radial-gradient(120% 130% at 0% 0%,rgba(239,68,68,.15),rgba(8,15,22,.92) 62%)}
+.v7-vtop{display:flex;align-items:center;gap:10px;min-width:0}
+.v7-vlight{width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:#3ee2a8;box-shadow:0 0 14px #3ee2a8}
+.v7-verdict.warn .v7-vlight{background:var(--warn);box-shadow:0 0 14px var(--warn)}
+.v7-verdict.bad .v7-vlight{background:#ef4444;box-shadow:0 0 14px #ef4444}
+.v7-vhead{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 auto}
+.v7-vlabel{font:9px/1 var(--mono);letter-spacing:.18em;color:#7fa79a;text-transform:uppercase}
+.v7-vbadge{align-self:flex-start;font:700 11.5px/1.25 var(--sans);letter-spacing:.01em;padding:5px 9px;border-radius:999px;border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.12);color:#8ef7cf}
+.v7-verdict.warn .v7-vbadge{border-color:rgba(245,184,61,.45);background:rgba(245,184,61,.12);color:#ffd699}
+.v7-verdict.bad .v7-vbadge{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.12);color:#ffb4b4}
+.v7-vscore{flex:0 0 auto;font:800 30px/1 var(--mono);color:#eafff7;letter-spacing:-.02em;display:flex;align-items:baseline;gap:2px}
+.v7-vscore span{font:600 10px/1 var(--mono);color:var(--dim2);letter-spacing:0}
+.v7-vbar{height:7px;border-radius:99px;background:#0c1a22;overflow:hidden;margin-top:11px;border:1px solid #12252f}
+.v7-vbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#3ee2a8)}
+.v7-verdict.warn .v7-vbar i{background:linear-gradient(90deg,#c98a12,#f5b83d)}
+.v7-verdict.bad .v7-vbar i{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+.v7-vlines{margin:11px 0 0;padding:0 0 0 16px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.5;color:#d7e8e2;min-width:0}
+.v7-vlines li{overflow-wrap:anywhere}
+.v7-vlines li::marker{color:#3ee2a8;font:700 10px/1 var(--mono)}
+.v7-verdict.warn .v7-vlines li::marker{color:var(--warn)}
+.v7-verdict.bad .v7-vlines li::marker{color:#ef4444}
+.v7-vnote{font-size:10.5px;color:var(--dim2);margin-top:9px;line-height:1.45}
+.v7-yt{display:flex;flex-direction:column;gap:9px;min-width:0}
+.v7-yt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v7-yt-channel{font:600 11.5px/1.2 var(--mono);color:#ffd0d0;overflow-wrap:anywhere}
+.v7-yt-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:7px}
+.v7-yt-chip{background:#080f16;border:1px solid #2a1c22;border-radius:10px;padding:8px 9px;min-width:0}
+.v7-yt-chip i{display:block;font:9px/1 var(--mono);letter-spacing:.1em;color:#a98d95;font-style:normal;text-transform:uppercase}
+.v7-yt-chip b{display:block;font:700 12.5px/1.25 var(--mono);color:#ffe1e1;margin-top:5px;overflow-wrap:anywhere}
+.v7-yt-link{align-self:flex-start;font:10.5px/1 var(--mono);color:#ff9a9a;border:1px solid rgba(239,68,68,.34);background:rgba(239,68,68,.08);padding:7px 10px;border-radius:999px}
+.v7-rel{margin-top:13px;border-radius:14px;padding:13px;border:1px solid #1d3340;background:rgba(8,15,22,.88);min-width:0}
+.v7-rel[data-level="high"]{border-color:rgba(245,184,61,.4);background:radial-gradient(120% 130% at 0% 0%,rgba(245,184,61,.12),rgba(8,15,22,.92) 62%)}
+.v7-rel[data-level="mid"]{border-color:rgba(34,211,238,.36)}
+.v7-rel-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.v7-rel-num{font:800 30px/1 var(--mono);color:#3ee2a8;letter-spacing:-.02em}
+.v7-rel[data-level="high"] .v7-rel-num{color:#ffd699}
+.v7-rel[data-level="mid"] .v7-rel-num{color:#8fe9f7}
+.v7-rel .v7-vbar i{background:linear-gradient(90deg,#10b981,#3ee2a8)}
+.v7-rel[data-level="high"] .v7-vbar i{background:linear-gradient(90deg,#c98a12,#f5b83d)}
+.v7-rel[data-level="mid"] .v7-vbar i{background:linear-gradient(90deg,#0e7490,#22d3ee)}
+.v7-table{display:flex;flex-direction:column;margin-top:4px;border:1px solid #16242f;border-radius:10px;overflow:hidden;min-width:0}
+.v7-tr{display:grid;grid-template-columns:minmax(52px,.72fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px 9px;font-size:11.5px;line-height:1.4;border-top:1px solid #14212c;min-width:0}
+.v7-tr:first-child{border-top:0}
+.v7-tr.th{background:rgba(16,185,129,.07);font:9px/1.2 var(--mono);letter-spacing:.06em;color:#8fb0a8;text-transform:uppercase}
+.v7-tr>span{min-width:0;overflow-wrap:anywhere}
+.v7-tr .k{color:#7f97a6;font:9.5px/1.4 var(--mono);letter-spacing:.03em}
+.v7-tr .a{color:#cfe6f2;font-family:var(--mono);font-size:11px}
+.v7-tr .b{color:#e7f6ef;font-family:var(--mono);font-size:11px}
+.v7-tr.same{background:rgba(245,184,61,.08)}
+.v7-cmp-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.v7-cmp-chip{font:10.5px/1.35 var(--mono);padding:6px 8px;border-radius:999px;border:1px solid rgba(245,184,61,.36);background:rgba(245,184,61,.09);color:#ffd699;max-width:100%;overflow-wrap:anywhere}
+.v7-cmp-chip.mute{border-color:#1d2f3d;background:rgba(255,255,255,.02);color:var(--dim)}
+.v7-cmp .dc-target{font-size:15px;line-height:1.35}
+.v7-kr-more{margin-top:8px;min-width:0}
+.v7-kr-more>summary{cursor:pointer;list-style:none;font:10.5px/1.5 var(--mono);color:var(--dim2);padding:6px 0}
+.v7-kr-more>summary::-webkit-details-marker{display:none}
+.v7-kr-more>summary::before{content:"▸ ";color:var(--em)}
+.v7-kr-more[open]>summary::before{content:"▾ "}
+.v7-kv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;line-height:1.4;padding:6px 0;border-top:1px dashed #17252f;min-width:0}
+.v7-kv:first-child{border-top:0}
+.v7-kv .k{color:var(--dim2);flex:0 0 auto;font:10px/1.6 var(--mono)}
+.v7-kv .v{min-width:0;text-align:right;overflow-wrap:anywhere;color:#d7e8e2}
 </style>
 </head>
 <body>
@@ -717,7 +798,7 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
       <div class="radar" aria-hidden="true"><span class="sat">🛰️</span><i></i><i></i><b></b></div>
       <div class="brand-t">
         <h1>RADAR</h1>
-        <p>OSINT · PUBLIC INFO INSPECTOR · V6</p>
+        <p>OSINT · PUBLIC INFO INSPECTOR · V7</p>
       </div>
     </div>
     <div class="hd-r">
@@ -754,6 +835,10 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
         <h2>원클릭 종합 프로파일러</h2>
         <span class="kbd">1 INPUT → 1 REPORT</span>
       </div>
+      <div class="v7-modes" role="tablist" aria-label="추적 모드">
+        <button class="v7-mode on" type="button" role="tab" id="v7ModeSingle" data-testid="v7-mode-single" data-v7mode="single" aria-selected="true">🎯 단일 추적</button>
+        <button class="v7-mode" type="button" role="tab" id="v7ModeCompare" data-testid="v7-mode-compare" data-v7mode="compare" aria-selected="false">⚖️ A vs B 비교</button>
+      </div>
       <form class="qhero" id="dossForm" autocomplete="off" novalidate>
         <div class="inp-wrap">
           <span class="at" aria-hidden="true">◎</span>
@@ -763,13 +848,13 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
         <button class="btn cta" id="dossBtn" type="submit">종합 추적 시작 <span class="ar" aria-hidden="true">→</span></button>
       </form>
 
-      <div class="dtype">
+      <div class="dtype" id="dossDtype">
         <span class="dtype-l">입력 자동 판별</span>
         <span class="pill" id="dossTypePill" data-testid="doss-type">대기</span>
         <span class="dtype-hint" id="dossTypeHint">아무거나 1개만 넣으면 종류를 스스로 판별해 알맞은 조회를 전부 돌립니다.</span>
       </div>
 
-      <div class="chips">
+      <div class="chips" id="dossChips">
         <span class="chips-l">빠른 예시</span>
         <div class="chips-list">
           <button class="chip" type="button" data-quick="MrBeast">MrBeast</button>
@@ -780,7 +865,28 @@ main{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:16px 16p
           <button class="chip" type="button" data-quick="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa">BTC 지갑</button>
         </div>
       </div>
-      <p class="hint"><span aria-hidden="true">▸</span><span>아이디·키워드 → <b>22곳 계정 + 뉴스·웹 + 24시간 활동 히스토그램 + 연관 계정 연쇄</b> · 전화번호 → <b>번호 체계 + 사기/스팸</b> · 이메일 → <b>일회용 판별 + MX + 노출</b> · 도메인 → <b>RDAP 나이 + DNS + 숨은 서브도메인·기술 스택 + 타임머신 + 피해 검색</b> · BTC/ETH 지갑 → <b>잔액·입출금·거래·TXID</b> · 사업자번호 → <b>국세청 체크섬 + 웹 언급</b>을 한 번에 돌려 보고서 1장으로 합칩니다.</span></p>
+      <p class="hint" id="dossHint"><span aria-hidden="true">▸</span><span>아이디·키워드 → <b>22곳 계정 + 뉴스·웹 + 24시간 활동 히스토그램 + 연관 계정 연쇄</b> · 전화번호 → <b>번호 체계 + 사기/스팸</b> · 이메일 → <b>일회용 판별 + MX + 노출</b> · 도메인 → <b>RDAP 나이 + DNS + 숨은 서브도메인·기술 스택 + 타임머신 + 피해 검색</b> · BTC/ETH 지갑 → <b>잔액·입출금·거래·TXID</b> · 사업자번호 → <b>국세청 체크섬 + 웹 언급</b>을 한 번에 돌려 보고서 1장으로 합칩니다.<br><b>v7</b> — 보고서 맨 위 <b>VERDICT 판정(점수·3줄 결론)</b> · <b>🇰🇷 한국 커뮤니티·블로그</b> 평판 · <b>📺 유튜브 채널 요약</b>을 자동으로 붙입니다. <b>⚖️ A vs B 비교</b> 모드에서는 두 대상의 연관성 %를 계산합니다.</span></p>
+
+      <div id="v7CmpWrap" hidden>
+        <form class="v7-cmp-form" id="v7CmpForm" autocomplete="off" novalidate>
+          <label class="v7-cmp-fld"><span>대상 A</span>
+            <input id="v7CmpA" type="text" placeholder="예: torvalds · coupang.com" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="비교 대상 A">
+          </label>
+          <span class="v7-vs" aria-hidden="true">VS</span>
+          <label class="v7-cmp-fld"><span>대상 B</span>
+            <input id="v7CmpB" type="text" placeholder="예: MrBeast · naver.com" spellcheck="false" autocapitalize="none" enterkeyhint="search" aria-label="비교 대상 B">
+          </label>
+          <button class="btn cta" id="v7CmpBtn" type="submit">교차 비교 시작 <span class="ar" aria-hidden="true">→</span></button>
+        </form>
+        <div class="chips">
+          <span class="chips-l">빠른 예시</span>
+          <div class="chips-list">
+            <button class="chip" type="button" data-v7cmp="torvalds|MrBeast">torvalds vs MrBeast</button>
+            <button class="chip" type="button" data-v7cmp="coupang.com|naver.com">coupang.com vs naver.com</button>
+          </div>
+        </div>
+        <p class="hint"><span aria-hidden="true">▸</span><span>아이디끼리 비교하면 <b>공통 발견 플랫폼 · 24시간 활동 코사인/피크 유사도 · 공통 이메일·핸들</b>을, 도메인끼리 비교하면 <b>같은 등록기관(RDAP) · 공통 네임서버 · IP 대역 · 같은 CDN/서버</b>를 대조해 <b>연관성 0~100%</b>로 보여 줍니다. 동명이인·유사 사이트 판별용입니다.</span></p>
+      </div>
     </div>
 
     <div class="doss-out" id="dossOut" aria-live="polite"></div>
@@ -2073,29 +2179,33 @@ function runSearch(raw){
   var list = $('#inAppList');
   wrap.hidden = false;
   $('#inAppBadge').textContent = 'LIVE';
-  $('#inAppSub').textContent = '“' + q + '” — 뉴스 · 웹 · 위키백과 · GitHub · Bluesky';
+  $('#inAppSub').textContent = '“' + q + '” — 뉴스 · 웹 · 한국 커뮤니티 · 위키백과 · GitHub · Bluesky';
   list.innerHTML = '';
 
   var bn = mkBlock('실시간 뉴스 · 중계 서버');
   var bw = mkBlock('웹 검색 결과 · 중계 서버');
+  var bk = mkBlock('🇰🇷 한국 커뮤니티·블로그 · 중계 서버');
   var b1 = mkBlock('WIKIPEDIA · KO');
   var b2 = mkBlock('WIKIPEDIA · EN');
   var b3 = mkBlock('GITHUB · USERS');
   var b4 = mkBlock('BLUESKY · ACTORS');
-  [bn, bw, b1, b2, b3, b4].forEach(function(b){ list.appendChild(b); });
+  [bn, bw, bk, b1, b2, b3, b4].forEach(function(b){ list.appendChild(b); });
 
   var t0 = Date.now();
   wFetch('search', { q:q }, 22000).then(function(d){
     var news = ((d && d.news) || []).map(function(x){ x.kind = 'NEWS'; return x; });
     var web = ((d && d.web) || []).map(function(x){ x.kind = 'WEB'; return x; });
+    var kr = ((d && d.kr) || []).map(function(x){ x.kind = 'KR'; return x; });
     fillCards(bn, news, '뉴스 결과 없음', q);
     fillCards(bw, web, '웹 결과 없음', q);
-    var total = news.length + web.length;
+    fillCards(bk, kr, '한국 커뮤니티 결과 없음', q);
+    var total = news.length + web.length + kr.length;
     $('#inAppBadge').textContent = total ? ('LIVE · ' + (Date.now() - t0) + 'ms') : 'EMPTY';
     if(!total) $('#inAppSub').textContent = '“' + q + '” — 중계 서버가 결과를 찾지 못했습니다. 아래 바로열기 링크를 이용해 주세요.';
   }).catch(function(){
     fillCards(bn, null, '중계 서버 응답 없음 · 바로열기로 확인', q);
     fillCards(bw, null, '중계 서버 응답 없음 · 바로열기로 확인', q);
+    fillCards(bk, null, '중계 서버 응답 없음 · 바로열기로 확인', q);
     $('#inAppBadge').textContent = 'OFFLINE';
   });
 
@@ -3022,8 +3132,8 @@ function clockStamp(){
 }
 function wSearch(q){
   return wFetch('search', { q:q }, 22000).then(function(d){
-    return { news: (d && d.news) || [], web: (d && d.web) || [], ok:true };
-  }, function(){ return { news: [], web: [], ok:false }; });
+    return { news: (d && d.news) || [], web: (d && d.web) || [], kr: (d && d.kr) || [], ok:true };
+  }, function(){ return { news: [], web: [], kr: [], ok:false }; });
 }
 function rdapOf(domain){
   return wFetch('rdap', { domain: domain }, 20000).then(function(d){
@@ -3171,6 +3281,11 @@ function dossItemHTML(it){
 function dossierText(res){
   var L = [];
   L.push('[RADAR 종합 리포트]');
+  if(res && res.verdict){
+    var _v = res.verdict, _meta = (typeof V7_LEVELS !== 'undefined' && V7_LEVELS[_v.level]) ? V7_LEVELS[_v.level] : { label:'확인 필요', short:'확인 필요' };
+    L.push('[' + (_v.tag || '종합 판정') + ': ' + _v.score + (_v.unit || '점') + ' · ' + _meta.short + (_v.judge ? ' (' + _v.judge + ')' : '') + ']');
+    (_v.lines || []).forEach(function(l, i){ L.push('  ' + (i + 1) + '. ' + l); });
+  }
   L.push('대상: ' + res.target + '  (' + res.kind + ')');
   L.push('시각: ' + clockStamp() + ' KST');
   if(res.sub) L.push('구분: ' + res.sub);
@@ -3233,6 +3348,9 @@ function dossierText(res){
 
 function renderDossier(res){
   dossLast = res;
+  /* v7: 자동 결론 엔진 + 한국 커뮤니티/유튜브 메타 섹션 */
+  if(!res.verdict && typeof v7VerdictOf === 'function') res.verdict = v7VerdictOf(res);
+  if(typeof v7DecorateSections === 'function') res.sections = v7DecorateSections(res, res.sections || []);
   var text = dossierText(res);
   res.text = text;
   var metrics = (res.metrics || []).map(function(m){
@@ -3258,6 +3376,7 @@ function renderDossier(res){
         '</div>' +
         '<div class="dc-target" data-testid="dossier-target">' + esc(res.target) + '</div>' +
       '</div>' +
+      (res.verdict && typeof v7VerdictHTML === 'function' ? v7VerdictHTML(res.verdict) : '') +
       (metrics ? '<div class="dc-metrics">' + metrics + '</div>' : '') +
       (res.graph ? v6GraphHTML(res.graph) : '') +
       sections +
@@ -3309,7 +3428,8 @@ function dossIdFlow(t){
     { k:'scan', label:(isKw ? '계정 후보 스캔' : '계정 스캔') + ' (22곳)' },
     { k:'news', label:'실시간 뉴스 검색' },
     { k:'web',  label:'웹 흔적 검색' },
-    { k:'deep', label:'심층 프로파일 · 24시간 활동' }
+    { k:'kr',   label:'한국 커뮤니티·블로그' },
+    { k:'deep', label:'심층 프로파일 · 24시간 활동 · 유튜브' }
   ]);
   var done = 0, found = [], none = 0, lim = 0;
   dossPhase('scan', 'run', '0 / ' + PROBES.length);
@@ -3326,9 +3446,11 @@ function dossIdFlow(t){
 
   dossPhase('news', 'run', '조회 중');
   dossPhase('web', 'run', '조회 중');
+  dossPhase('kr', 'run', '조회 중');
   var pSearch = wSearch(id).then(function(d){
     dossPhase('news', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + '건') : '응답 없음');
     dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? (d.web.length + '건') : '응답 없음');
+    dossPhase('kr', d.ok ? ((d.kr || []).length ? 'ok' : 'wn') : 'wn', d.ok ? ((d.kr || []).length + '건') : '응답 없음');
     return d;
   });
 
@@ -3358,11 +3480,27 @@ function dossIdFlow(t){
       metrics.push({ k:'주 활동', v: v5HourTick(deep.peak), cls:'good' });
       metrics.push({ k:'활동 이벤트', v: deep.total, cls:'good' });
     }
+    var krList = (d && d.kr) || [];
+    if(krList.length) metrics.push({ k:'한국 커뮤니티', v: krList.length, cls:'good' });
+    if(deep.yt) metrics.push({ k:'유튜브 구독자', v: v7YtVal(deep.yt.subscribers, ['구독자']) || '확인', cls:'good' });
     var res = {
       kind: isKw ? 'KEYWORD · 종합' : 'IDENTITY · 종합',
       target: id,
-      sub: '22곳 계정 스캔 + 실시간 뉴스·웹 + 24시간 활동·연관 계정',
+      sub: '22곳 계정 스캔 + 실시간 뉴스·웹 + 한국 커뮤니티 + 24시간 활동·연관 계정',
       watch: { value: id, type: isKw ? 'keyword' : 'id' },
+      kr: krList,
+      yt: deep.yt || null,
+      facts: {
+        type: isKw ? 'keyword' : 'id',
+        found: found.length, probes: PROBES.length, none: none, limited: lim,
+        news: d.news.length, web: d.web.length, kr: krList.length,
+        events: deep.total || 0, peak: (deep.peak == null ? -1 : deep.peak),
+        emails: (deep.emails || []).length, handles: (deep.handles || []).length,
+        fraud: fraudFilter(d.news.concat(d.web)).length,
+        yt: !!deep.yt,
+        ytSub: deep.yt ? (v7YtVal(deep.yt.subscribers, ['구독자']) || '') : '',
+        ytVideos: deep.yt ? (v7YtVal(deep.yt.videos, ['동영상']) || '') : ''
+      },
       metrics: metrics,
       graph: {
         center: id,
@@ -3404,7 +3542,8 @@ function dossPhoneFlow(t){
   dossProgress('PHONE · 종합', shown, [
     { k:'sys',  label:'번호 체계 판별' },
     { k:'spam', label:'사기·스팸 이력 검색' },
-    { k:'web',  label:'공개 웹·뉴스 노출' }
+    { k:'web',  label:'공개 웹·뉴스 노출' },
+    { k:'kr',   label:'한국 커뮤니티·블로그' }
   ]);
   dossPhase('sys', 'ok', p.kind);
   var pSpam = wSearch(shown + ' 사기 스팸').then(function(d){
@@ -3412,8 +3551,10 @@ function dossPhoneFlow(t){
     return d;
   });
   dossPhase('web', 'run', '조회 중');
+  dossPhase('kr', 'run', '조회 중');
   var pWeb = wSearch(shown).then(function(d){
     dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + d.web.length + '건') : '응답 없음');
+    dossPhase('kr', d.ok ? ((d.kr || []).length ? 'ok' : 'wn') : 'wn', d.ok ? ((d.kr || []).length + '건') : '응답 없음');
     return d;
   });
   Promise.all([pSpam, pWeb]).then(function(arr){
@@ -3426,6 +3567,8 @@ function dossPhoneFlow(t){
       target: shown,
       sub: '번호 체계 + 사기/스팸 + 공개 노출',
       watch: { value: shown, type:'phone' },
+      kr: (web && web.kr) || [],
+      facts: { type:'phone', kind:p.kind, label:p.label, spam:spamHit.length, web:webAll.length, kr:((web && web.kr) || []).length },
       metrics: [
         { k:'번호 종류', v: p.kind, cls: p.kind === '미분류' ? 'warn' : 'good' },
         { k:'사기·스팸', v: spamHit.length ? (spamHit.length + '건') : '없음', cls: spamHit.length ? 'bad' : 'calm' },
@@ -3464,7 +3607,8 @@ function dossEmailFlow(t){
   dossProgress('EMAIL · 종합', full, [
     { k:'fmt', label:'형식·일회용 판별' },
     { k:'mx',  label:'MX 메일 서버 확인' },
-    { k:'web', label:'공개 웹 노출 검색' }
+    { k:'web', label:'공개 웹 노출 검색' },
+    { k:'kr',  label:'한국 커뮤니티·블로그' }
   ]);
   dossPhase('fmt', disp ? 'wn' : 'ok', disp ? '일회용 도메인' : (role ? '역할 계정' : '일반 도메인'));
   dossPhase('mx', 'run', '조회 중');
@@ -3476,8 +3620,10 @@ function dossEmailFlow(t){
     return ans;
   });
   dossPhase('web', 'run', '조회 중');
+  dossPhase('kr', 'run', '조회 중');
   var pWeb = wSearch(full).then(function(d){
     dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + d.web.length + '건') : '응답 없음');
+    dossPhase('kr', d.ok ? ((d.kr || []).length ? 'ok' : 'wn') : 'wn', d.ok ? ((d.kr || []).length + '건') : '응답 없음');
     return d;
   });
   Promise.all([pMx, pWeb]).then(function(arr){
@@ -3489,8 +3635,10 @@ function dossEmailFlow(t){
     renderDossier({
       kind: 'EMAIL · 종합',
       target: full,
-      sub: '일회용 판별 + MX + 공개 노출',
+      sub: '일회용 판별 + MX + 공개 노출 + 한국 커뮤니티',
       watch: { value: full, type:'email' },
+      kr: (d && d.kr) || [],
+      facts: { type:'email', disposable:disp, role:role, mx:(mx || []).length, web:all.length, kr:((d && d.kr) || []).length },
       metrics: [
         { k:'형식', v:'정상', cls:'good' },
         { k:'일회용', v: disp ? 'YES' : 'NO', cls: disp ? 'bad' : 'calm' },
@@ -3530,6 +3678,7 @@ function dossDomainFlow(t){
   phases.push({ k:'infra', label:'숨은 서브도메인 · 기술 스택' });
   phases.push({ k:'wayback', label:'타임머신 아카이브 조회' });
   phases.push({ k:'fraud', label:'사기 피해 검색' });
+  phases.push({ k:'kr', label:'한국 커뮤니티·블로그' });
   dossProgress('DOMAIN · 종합', host, phases);
 
   var pExpand = Promise.resolve(null);
@@ -3564,11 +3713,15 @@ function dossDomainFlow(t){
     return d;
   }, function(){ dossPhase('site', 'wn', '응답 없음'); return null; });
   dossPhase('fraud', 'run', '검색 중');
+  dossPhase('kr', 'run', '검색 중');
   var pFraud = wSearch(host + ' 사기 피해 먹튀').then(function(d){
     dossPhase('fraud', d.ok ? 'ok' : 'wn', d.ok ? (d.news.length + d.web.length + '건') : '응답 없음');
     return d;
   });
-  var pWeb = wSearch(host);
+  var pWeb = wSearch(host).then(function(d){
+    dossPhase('kr', d.ok ? ((d.kr || []).length ? 'ok' : 'wn') : 'wn', d.ok ? ((d.kr || []).length + '건') : '응답 없음');
+    return d;
+  });
 
   /* v5: 인프라 투시 — 중계 infra + crt.sh 병렬 (먼저 오는 것부터 화면에 반영) */
   dossPhase('infra', 'run', '조회 중');
@@ -3633,9 +3786,18 @@ function dossDomainFlow(t){
       renderDossier({
         kind: 'DOMAIN · 종합',
         target: host,
-        sub: (t.type === 'url' ? '단축 추적 + ' : '') + 'RDAP + DNS + 사이트 + 인프라 + 피해 검색',
+        sub: (t.type === 'url' ? '단축 추적 + ' : '') + 'RDAP + DNS + 사이트 + 인프라 + 피해 검색 + 한국 커뮤니티',
         risk: rd ? rd.risk : null,
         infraS: infraS,
+        kr: (web && web.kr) || [],
+        facts: {
+          type:'domain',
+          ageDays: rd ? rd.ageDays : null, risk: rd ? rd.risk : null, created: rd ? String(rd.created || '').slice(0, 10) : '',
+          registrar: rd ? (rd.registrar || '') : '',
+          http: (site && !site.error && site.status) ? site.status : null,
+          ips: dns.ips.length, ns: (dns.recs.NS || []).length, mx: (dns.recs.MX || []).length,
+          subdomains: infraS.subdomains.length, fraud: fraudHit.length, web: webAll.length, kr: ((web && web.kr) || []).length
+        },
         graph: { center: host, domains: v6DomainPick(infraS.subdomains), ips: dns.ips },
         watch: { value: host, type:'domain' },
         metrics: [
@@ -3708,6 +3870,23 @@ function runDossier(raw){
     var b = e.target.closest ? e.target.closest('[data-act]') : null;
     if(!b) return;
     var act = b.getAttribute('data-act');
+    if(act === 'cmpcopy'){
+      if(dossLast) copyText(dossLast.text || dossierText(dossLast), '비교 리포트를 복사했습니다');
+      return;
+    }
+    if(act === 'cmpagain'){
+      if(v7CmpLast) runCompare(v7CmpLast.aName, v7CmpLast.bName);
+      return;
+    }
+    if(act === 'cmpswap'){
+      if(v7CmpLast){
+        var _a = v7CmpLast.aName, _b = v7CmpLast.bName;
+        if($('#v7CmpA')) $('#v7CmpA').value = _b;
+        if($('#v7CmpB')) $('#v7CmpB').value = _a;
+        runCompare(_b, _a);
+      }
+      return;
+    }
     if(act === 'copy'){
       if(!dossLast) return;
       copyText(dossierText(dossLast), '리포트를 복사했습니다');
@@ -4453,7 +4632,8 @@ function v5ProfileMerge(id, w, g){
     if(u.created_at) bits.push('가입 ' + String(u.created_at).slice(0, 10));
     profileLine = bits.join(' · ');
   }
-  return { id:id, hours:hours, peak:peak, basis:basis, total:total, emails:emails, handles:handles, urls:urls, recent:recent, note:note, profileLine:profileLine, user:(g && g.user) || null };
+  return { id:id, hours:hours, peak:peak, basis:basis, total:total, emails:emails, handles:handles, urls:urls, recent:recent, note:note, profileLine:profileLine, user:(g && g.user) || null,
+    yt:(w && w.youtubeMeta) ? w.youtubeMeta : null };
 }
 function v5HistHTML(hours, peak){
   var max = 1;
@@ -5173,7 +5353,8 @@ function dossWalletFlow(t){
   dossProgress(kind + ' WALLET · 종합', addr, [
     { k:'bal', label:'잔액 · 입출금 · 거래 횟수' },
     { k:'tx',  label:'최근 거래 TXID' },
-    { k:'web', label:'주소 공개 언급 검색' }
+    { k:'web', label:'주소 공개 언급 검색' },
+    { k:'kr',  label:'한국 커뮤니티·블로그' }
   ]);
   dossPhase('bal', 'run', '조회 중');
   var pW = v6WalletFetch(kind, addr).then(function(d){
@@ -5183,8 +5364,10 @@ function dossWalletFlow(t){
   }, function(){ return { chain:kind, address:addr, error:'조회 실패' }; });
   dossPhase('tx', 'run', '조회 중');
   dossPhase('web', 'run', '조회 중');
+  dossPhase('kr', 'run', '조회 중');
   var pWeb = wSearch(addr).then(function(d){
     dossPhase('web', d.ok ? 'ok' : 'wn', d.ok ? ((d.news.length + d.web.length) + '건') : '응답 없음');
+    dossPhase('kr', d.ok ? ((d.kr || []).length ? 'ok' : 'wn') : 'wn', d.ok ? ((d.kr || []).length + '건') : '응답 없음');
     return d;
   });
   Promise.all([pW, pWeb]).then(function(arr){
@@ -5207,6 +5390,10 @@ function dossWalletFlow(t){
       target: addr,
       sub: '잔액 · 총 입출금 · 거래 횟수 · 최근 TX',
       watch: { value: addr, type: kind === 'ETH' ? 'eth' : 'btc' },
+      kr: (web && web.kr) || [],
+      facts: { type:'wallet', chain:(d.chain || kind), unit:(d.unit || kind), address:addr,
+        balance:(d.balance == null ? null : d.balance), txCount:(d.txCount == null ? 0 : d.txCount),
+        received:(d.totalReceived == null ? 0 : d.totalReceived), error:(d.error || ''), web:all.length, kr:((web && web.kr) || []).length },
       graph: { center: addr, wallets: cps },
       metrics: ok ? [
         { k:'잔액 ' + unit, v: d.balance, cls:'good' },
@@ -5261,10 +5448,15 @@ function v6BizHits(list, digits){
 }
 function v6BizSearch(digits, fmt){
   return Promise.all([wSearch(fmt), wSearch(digits + ' 사업자번호')]).then(function(arr){
-    var merged = [], seen = {}, ok = false, scanned = 0;
+    var merged = [], seen = {}, ok = false, scanned = 0, kr = [], krSeen = {};
     arr.forEach(function(d){
       if(!d) return;
       if(d.ok) ok = true;
+      (d.kr || []).forEach(function(x){
+        var kk = String((x && x.url) || '') + '|' + String((x && x.title) || '');
+        if(!x || krSeen[kk]) return;
+        krSeen[kk] = 1; kr.push(x);
+      });
       (d.news || []).concat(d.web || []).forEach(function(x){
         scanned++;
         var key = String((x && (x.url || x.title)) || '') + '|' + String((x && x.title) || '');
@@ -5273,7 +5465,7 @@ function v6BizSearch(digits, fmt){
         merged.push(x);
       });
     });
-    return { ok:ok, scanned:scanned, all:merged, hits:v6BizHits(merged, digits) };
+    return { ok:ok, scanned:scanned, all:merged, kr:kr.slice(0, 10), hits:v6BizHits(merged, digits) };
   });
 }
 function v6BizLinks(digits){
@@ -5314,12 +5506,14 @@ function dossBizFlow(t){
   var chk = v6BizCheck(digits);
   dossProgress('BIZ · 종합', fmt || String(t.value || ''), [
     { k:'chk', label:'국세청 체크섬 검증' },
-    { k:'web', label:'번호 공개 언급 검색' }
+    { k:'web', label:'번호 공개 언급 검색' },
+    { k:'kr',  label:'한국 커뮤니티·블로그' }
   ]);
   dossPhase('chk', chk.ok ? 'ok' : 'wn', chk.code === 'len' ? '자리수 오류' : (chk.ok ? '체크섬 통과' : '체크섬 불일치'));
   dossPhase('web', 'run', '조회 중');
   var pWeb = v6BizSearch(digits, fmt).then(function(d){
     dossPhase('web', d.ok ? 'ok' : 'wn', (d.hits || []).length ? ((d.hits || []).length + '건') : ('검색 ' + d.scanned + '건 · 일치 없음'));
+    dossPhase('kr', d.ok ? ((d.kr || []).length ? 'ok' : 'wn') : 'wn', d.ok ? ((d.kr || []).length + '건') : '응답 없음');
     return d;
   });
   pWeb.then(function(res){
@@ -5330,6 +5524,8 @@ function dossBizFlow(t){
       sub: '체크섬 검증 + 번호 직접 언급 + 국세청·공정위 연결',
       risk: chk.ok ? 'low' : 'high',
       watch: { value: fmt, type:'biz' },
+      kr: res.kr || [],
+      facts: { type:'biz', valid:!!chk.ok, mentions:(hits || []).length, scanned:res.scanned, kr:(res.kr || []).length },
       graph: { center: fmt, domains: v6DomainsOf(hits, 4) },
       metrics: [
         { k:'번호 형식', v: digits.length === 10 ? '10자리' : '오류', cls: digits.length === 10 ? 'good' : 'bad' },
@@ -5609,6 +5805,641 @@ function runWaybackTool(raw, inputSel, outSel){
   });
 })();
 
+
+/* =====================================================================
+   v7: 자동 결론 엔진 (VERDICT) · 한국 커뮤니티 · 유튜브 메타 · A vs B 교차 비교
+   ===================================================================== */
+var V7_UNIT = { score:'점' };
+var V7_LEVELS = {
+  good: { label:'신뢰 높음 · 정상', short:'신뢰 높음', pill:'ok' },
+  warn: { label:'확인 필요 · 주의', short:'확인 필요', pill:'hot' },
+  bad:  { label:'고위험 · 의심', short:'고위험', pill:'bad' }
+};
+function v7N(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function v7Clamp(n){ n = Math.round(v7N(n)); return n < 0 ? 0 : (n > 100 ? 100 : n); }
+function v7LevelOf(s){ return s >= 75 ? 'good' : (s >= 45 ? 'warn' : 'bad'); }
+function v7AgeTxt(days){
+  var d = Number(days);
+  if(!isFinite(d) || d < 0) return '나이 미확인';
+  if(d >= 365){
+    var y = Math.floor(d / 365), r = d % 365;
+    return y + '년' + (r ? ' ' + r + '일' : '');
+  }
+  return d + '일';
+}
+function v7Trim(s, n){ var v = String(s == null ? '' : s).trim(); return v.length > (n || 60) ? v.slice(0, (n || 60) - 1) + '…' : v; }
+
+/* ---------- 결론 엔진: 실제 수집 수치 → 0~100점 + 3줄 결론 ---------- */
+function v7VerdictOf(res){
+  var f = (res && res.facts) || {};
+  var t = f.type || 'generic';
+  var score = 60, L = [];
+
+  if(t === 'id' || t === 'keyword'){
+    var found = v7N(f.found), total = v7N(f.probes) || 22, none = v7N(f.none), lim = v7N(f.limited);
+    var news = v7N(f.news), web = v7N(f.web), kr = v7N(f.kr);
+    var ev = v7N(f.events), fraud = v7N(f.fraud);
+    score = 50 + Math.min(24, found * 4) + (found >= 5 ? 4 : 0)
+          + Math.min(8, (news + web + kr) * 0.25) + Math.min(8, ev * 0.15) + (f.yt ? 6 : 0);
+    if(lim > total / 2) score -= 5;
+    if(!found && none >= Math.round(total * 0.7)) score -= 14;
+    score -= Math.min(35, fraud * 9);
+    var pct = total ? Math.round(found / total * 100) : 0;
+    L.push(total + '곳 중 ' + found + '곳에서 계정 확인' + (pct ? ' (일치율 ' + pct + '%)' : '')
+      + (none ? ' · 미등록 ' + none : '') + (lim ? ' · 확인 불가 ' + lim : '')
+      + (found ? '. 같은 아이디가 실제로 쓰이는 흔적이 있습니다.' : '. 공개 API에서 이 아이디의 계정 흔적을 찾지 못했습니다.'));
+    if(ev){
+      L.push('공개 활동 ' + ev + '건 · 주 활동 ' + (f.peak >= 0 ? v5HourShort(f.peak) : '—') + ' (KST)'
+        + ((v7N(f.emails) || v7N(f.handles)) ? ' · 공개 이메일 ' + v7N(f.emails) + '개 · 연관 핸들 ' + v7N(f.handles) + '개' : '') + '.');
+    }else if(f.yt){
+      L.push('유튜브 채널 확인 — 구독자 ' + (f.ytSub || '—') + ' · 영상 ' + (f.ytVideos || '—') + '. 규모로 실체를 가늠할 수 있습니다.');
+    }else{
+      L.push('24시간 활동 이벤트가 없어 활동 리듬은 확인하지 못했습니다 (계정 비활동 또는 API 제한).');
+    }
+    L.push(fraud
+      ? ('사기·피해 키워드가 붙은 결과 ' + fraud + '건 — 내용을 직접 확인하세요.')
+      : ('사기·피해 키워드 0건 · 뉴스 ' + news + '건, 웹 ' + web + '건, 한국 커뮤니티 ' + kr + '건이 함께 잡혔습니다.'));
+  } else if(t === 'domain'){
+    var age = (f.ageDays == null ? null : v7N(f.ageDays)), risk = f.risk, http = (f.http == null ? null : v7N(f.http)), fr = v7N(f.fraud);
+    score = 52;
+    if(age != null){
+      if(age >= 1825) score += 24; else if(age >= 730) score += 19; else if(age >= 365) score += 13;
+      else if(age >= 180) score += 6; else if(age >= 90) score -= 4; else if(age >= 30) score -= 14; else score -= 26;
+    }else score -= 6;
+    if(risk === 'low') score += 8; else if(risk === 'high') score -= 22;
+    if(http != null && http < 400) score += 6; else if(http != null) score -= 4; else score -= 3;
+    if(v7N(f.mx)) score += 3;
+    if(v7N(f.subdomains) > 3) score += 2;
+    score -= Math.min(40, fr * 10);
+    L.push(age != null
+      ? ('생성 ' + (f.created || '—') + ' · ' + v7AgeTxt(age) + ' 된 ' + (age >= 730 ? '오래된' : age >= 180 ? '중간 연령' : '신규') + ' 도메인입니다.')
+      : 'RDAP 등록 정보를 읽지 못해 도메인 나이를 확인하지 못했습니다. 등록기관 페이지에서 확인하세요.');
+    L.push((http != null ? ('HTTP ' + http + (http < 400 ? ' 정상 응답' : ' 오류 응답')) : '사이트 응답 없음')
+      + ' · 서버 IP ' + v7N(f.ips) + '개 · 네임서버 ' + v7N(f.ns) + '개 · 서브도메인 ' + v7N(f.subdomains) + '개'
+      + (f.registrar ? ' · 등록기관 ' + String(f.registrar).replace(/\.$/, '') : '') + '.');
+    L.push(fr
+      ? ('사기·먹튀·피해 키워드 ' + fr + '건 — 결제 전 반드시 확인하세요.')
+      : ('사기·피해 키워드 0건 · 웹 언급 ' + v7N(f.web) + '건, 한국 커뮤니티 ' + v7N(f.kr) + '건.'));
+  } else if(t === 'email'){
+    var disp = !!f.disposable, mx = v7N(f.mx), eweb = v7N(f.web);
+    score = 58 + (mx ? 12 : -14) + (disp ? -38 : 0) + (f.role ? -6 : 0) - Math.min(9, eweb * 1.2);
+    L.push(disp ? '일회용·임시메일 도메인입니다. 실제 수신이 어렵거나 폐기될 수 있습니다.'
+      : ('일반 메일 도메인' + (f.role ? ' · 역할 계정(info/admin 등)' : '') + '입니다.'));
+    L.push(mx ? ('MX 레코드 ' + mx + '건 확인 — 메일을 실제로 받는 도메인입니다.')
+      : 'MX 레코드가 없습니다. 메일을 받지 않는 도메인일 수 있습니다.');
+    L.push('공개 웹 노출 ' + eweb + '건' + (v7N(f.kr) ? ' · 한국 커뮤니티 ' + v7N(f.kr) + '건' : '') + ' · 유출 이력은 HIBP에서 교차 확인하세요.');
+  } else if(t === 'phone'){
+    var spam = v7N(f.spam), pweb = v7N(f.web);
+    score = 62 - Math.min(55, spam * 18) + (f.kind === '미분류' ? -8 : 4) - Math.min(6, pweb * 0.6);
+    L.push('번호 체계: ' + (f.kind || '미분류') + (f.label ? ' (' + f.label + ')' : '') + ' — 접두어 기준 추정입니다.');
+    L.push(spam ? ('사기·스팸 키워드가 붙은 결과 ' + spam + '건 — 경찰청·더치트에서 교차 확인하세요.')
+      : '사기·스팸 키워드 결과 0건 (키워드 검색 기준).');
+    L.push('공개 웹 노출 ' + pweb + '건' + (v7N(f.kr) ? ' · 한국 커뮤니티 ' + v7N(f.kr) + '건' : '') + ' · 발신자 실명 확인은 불가합니다.');
+  } else if(t === 'wallet'){
+    var tx = v7N(f.txCount), wweb = v7N(f.web), okBal = f.balance != null && !f.error;
+    score = (okBal ? 66 : 40) + Math.min(20, tx / 500) + (v7N(f.received) ? 4 : 0) - Math.min(8, wweb * 0.8);
+    L.push(okBal ? ('잔액 ' + f.balance + ' ' + (f.unit || '') + ' · 거래 ' + num(tx) + '회의 공개 원장 활동이 확인됩니다.')
+      : '잔액을 읽지 못했습니다. 탐색기에서 직접 확인하세요.');
+    L.push(tx >= 1000 ? '거래가 많은 지갑입니다 — 거래소·서비스 지갑일 가능성이 있습니다.'
+      : (tx ? '거래 규모가 크지 않은 개인 지갑으로 보입니다.' : '거래 기록이 없습니다.'));
+    L.push('소유자 신원은 원장에 없습니다 · 주소 공개 언급 ' + wweb + '건.');
+  } else if(t === 'biz'){
+    var val = !!f.valid, men = v7N(f.mentions);
+    score = (val ? 82 : 26) + Math.min(8, men * 2);
+    L.push(val ? '국세청 체크섬을 통과한 형식이 올바른 사업자번호입니다.'
+      : '체크섬이 맞지 않습니다 — 오타이거나 존재하지 않는 번호일 가능성이 큽니다.');
+    L.push('번호가 그대로 적힌 공개 결과 ' + men + '건 (검색 ' + v7N(f.scanned) + '건 기준).');
+    L.push('체크섬은 형식 검증일 뿐 · 실제 등록·휴업·폐업은 홈택스에서 확인하세요.');
+  } else {
+    score = 55;
+    L.push('입력 종류를 자동 판별해 조회한 결과입니다.');
+    L.push('수집된 공개 결과 ' + v7N(f.web) + '건.');
+    L.push('판정에 쓸 수치가 적어 참고용으로만 보세요.');
+  }
+
+  score = v7Clamp(score);
+  if(L.length > 3) L = L.slice(0, 3);
+  while(L.length < 3) L.push('추가로 확인된 위험 신호는 없습니다.');
+  return { score: score, level: v7LevelOf(score), lines: L, tag: '종합 판정', unit: '점' };
+}
+
+function v7VerdictHTML(v){
+  if(!v) return '';
+  var meta = V7_LEVELS[v.level] || V7_LEVELS.warn;
+  return '<div class="v7-verdict ' + v.level + '" data-testid="v7-verdict" data-level="' + v.level + '" data-score="' + v.score + '">' +
+    '<div class="v7-vtop">' +
+      '<span class="v7-vlight" aria-hidden="true"></span>' +
+      '<div class="v7-vhead"><span class="v7-vlabel">VERDICT · ' + esc(v.tag || '종합 판정') + '</span>' +
+        '<span class="v7-vbadge" data-testid="v7-verdict-badge">' + esc(meta.label) + '</span></div>' +
+      '<div class="v7-vscore" data-testid="v7-score"><b>' + v.score + '</b><span>/100</span></div>' +
+    '</div>' +
+    '<div class="v7-vbar"><i style="width:' + v.score + '%"></i></div>' +
+    '<ol class="v7-vlines" data-testid="v7-verdict-lines">' + (v.lines || []).map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
+    '<div class="v7-vnote">수집된 실제 수치(계정 일치·활동 이벤트·도메인 나이·사기 언급·MX·체크섬·거래량 등)로 계산한 참고 점수입니다.</div>' +
+  '</div>';
+}
+
+/* ---------- 유튜브 채널 요약 바 ---------- */
+function v7YtVal(s, prefixes){
+  var v = String(s == null ? '' : s).trim();
+  for(var i = 0; i < (prefixes || []).length; i++){
+    var p = prefixes[i];
+    if(v.indexOf(p) === 0) return v.slice(p.length).replace(/^[:\s]+/, '').trim();
+  }
+  return v;
+}
+function v7YtBarHTML(meta){
+  meta = meta || {};
+  var sub = v7YtVal(meta.subscribers, ['구독자']);
+  var vids = v7YtVal(meta.videos, ['동영상']);
+  var views = v7YtVal(meta.views, ['조회수']);
+  var joined = v7YtVal(meta.joined, ['가입일:', '가입일']);
+  var country = String(meta.country || '').trim();
+  var ch = String(meta.channelId || '').trim();
+  var items = [
+    sub ? ['구독자', sub, 'subscribers'] : null,
+    vids ? ['영상 수', vids, 'videos'] : null,
+    views ? ['누적 조회', views, 'views'] : null,
+    joined ? ['가입일', joined, 'joined'] : null,
+    country ? ['국가', country, 'country'] : null
+  ].filter(Boolean);
+  var chips = items.map(function(it){
+    return '<div class="v7-yt-chip" data-testid="v7-yt-' + it[2] + '"><i>' + esc(it[0]) + '</i><b>' + esc(it[1]) + '</b></div>';
+  }).join('');
+  return '<div class="v7-yt" data-testid="v7-yt-meta" data-channel="' + esc(ch) + '">' +
+    '<div class="v7-yt-top"><span aria-hidden="true">📺</span><b>유튜브 채널</b>' +
+      (ch ? '<span class="v7-yt-channel">' + esc(ch) + '</span>' : '') + '</div>' +
+    (chips ? '<div class="v7-yt-chips">' + chips + '</div>' : '') +
+    (ch ? '<a class="v7-yt-link" href="https://www.youtube.com/channel/' + esc(ch) + '" target="_blank" rel="noopener noreferrer" data-testid="v7-yt-open">채널 열기 ↗</a>' : '') +
+  '</div>';
+}
+
+/* ---------- 섹션 장식: 🇰🇷 한국 커뮤니티·블로그 / 📺 유튜브 ---------- */
+function v7KrTokens(q){
+  return String(q || '').toLowerCase().replace(/[^0-9a-z가-힣.]+/g, ' ').split(' ')
+    .map(function(t){ return t.replace(/^\.+|\.+$/g, ''); })
+    .filter(function(t){ return t.length >= 2; });
+}
+/* 한국 커뮤니티·블로그 호스트만 '평판' 근거로 인정한다 (중계 서버가 엉뚱한 사이트를 섞어 줄 때 걸러냄) */
+var V7_KR_HOST = /(^|\.)(blog\.naver\.com|cafe\.naver\.com|kin\.naver\.com|post\.naver\.com|m\.blog\.naver\.com|tistory\.com|velog\.io|brunch\.co\.kr|dcinside\.com|fmkorea\.com|clien\.net|ppomppu\.co\.kr|theqoo\.net|arca\.live|82cook\.com|ruliweb\.com|inven\.co\.kr|dogdrip\.net|mlbpark\.dad|bobaedream\.co\.kr|todayhumor\.co\.kr|namu\.wiki)$/i;
+function v7KrHostOk(url){
+  var u = String(url || '');
+  if(!u) return false;
+  try{ return V7_KR_HOST.test(new URL(u).hostname); }catch(e){ return false; }
+}
+function v7KrRelevant(x, toks){
+  if(!v7KrHostOk(x && x.url)) return false;
+  if(!toks.length) return true;
+  var hay = (String((x && x.title) || '') + ' ' + String((x && x.snippet) || '') + ' ' + String((x && x.url) || '')).toLowerCase();
+  for(var i = 0; i < toks.length; i++){ if(hay.indexOf(toks[i]) >= 0) return true; }
+  return false;
+}
+function v7KrItems(list, q){
+  var toks = v7KrTokens(q);
+  var rows = (list || []).slice(0, 10).map(function(x){
+    var sub = [];
+    if(x && x.source) sub.push(x.source);
+    if(x && x.snippet) sub.push(v7Trim(x.snippet, 110));
+    return { ic:'KR', title:(x && x.title) || '(제목 없음)', sub:sub.join(' — '), href:(x && x.url) || '', rel: v7KrRelevant(x, toks) };
+  });
+  rows.sort(function(a, b){ return (b.rel ? 1 : 0) - (a.rel ? 1 : 0); });
+  return { items: rows, matched: rows.filter(function(r){ return r.rel; }).length, toks: toks };
+}
+function v7DecorateSections(res, sections){
+  var out = (sections || []).slice();
+  var pick = function(re){
+    for(var i = 0; i < out.length; i++){ if(re.test(String(out[i].t || ''))) return i; }
+    return -1;
+  };
+  var ytAt = -1;
+  if(res && res.yt){
+    var at = pick(/심층\s*프로파일/);
+    var sec = { t:'📺 유튜브 채널 요약', id:'v7-yt-sec', html: v7YtBarHTML(res.yt) };
+    if(at >= 0){ out.splice(at + 1, 0, sec); ytAt = at + 1; } else { out.push(sec); ytAt = out.length - 1; }
+  }
+  if(res && res.kr && res.kr.length){
+    var kk = v7KrItems(res.kr, res.target);
+    function krRow(it){ return dossItemHTML({ ic:it.ic, title:it.title, sub:it.sub, href:it.href }); }
+    var kMatched = kk.items.filter(function(r){ return r.rel; });
+    var kRest = kk.items.filter(function(r){ return !r.rel; });
+    var kbody = '';
+    if(kMatched.length) kbody += '<div class="dc-list">' + kMatched.map(krRow).join('') + '</div>';
+    if(!kMatched.length) kbody += '<div class="dc-note">중계 서버가 준 결과 중 “' + esc(String(res.target || '')) + '” 관련 커뮤니티·블로그 글이 없습니다. 아래 네이버·다음에서 직접 확인하세요.</div>';
+    if(kRest.length){
+      kbody += '<details class="v7-kr-more"><summary>' + (kMatched.length ? ('관련도 낮은 중계 결과 ' + kRest.length + '건 더 보기') : ('중계 서버 원본 결과 ' + kRest.length + '건 펼쳐 보기')) + '</summary>' +
+        '<div class="dc-list">' + kRest.map(krRow).join('') + '</div></details>';
+    }
+    var kq = encodeURIComponent(String(res.target || ''));
+    kbody += '<div class="dc-list" style="margin-top:8px">' +
+      dossItemHTML({ ic:'NV', title:'네이버 블로그 검색', sub:'“' + String(res.target || '') + '” 블로그 후기', href:'https://search.naver.com/search.naver?where=blog&query=' + kq }) +
+      dossItemHTML({ ic:'NC', title:'네이버 카페 검색', sub:'카페·커뮤니티 언급', href:'https://search.naver.com/search.naver?where=cafearticle&query=' + kq }) +
+      dossItemHTML({ ic:'DA', title:'다음 블로그·카페 검색', sub:'다음 통합검색', href:'https://search.daum.net/search?w=blog&q=' + kq }) +
+    '</div>';
+    var ksec = { t:'🇰🇷 한국 커뮤니티·블로그', id:'v7-kr-sec', n: kk.items.length, html: kbody };
+    if(ytAt >= 0){
+      out.splice(ytAt + 1, 0, ksec);   /* 유튜브 채널 요약 바로 뒤 = 평판·채널 묶음 */
+    }else{
+      var kat = pick(/실시간 뉴스|뉴스/);
+      if(kat < 0) kat = pick(/웹 흔적|웹 언급|웹 노출/);
+      if(kat >= 0) out.splice(kat + 1, 0, ksec); else out.push(ksec);
+    }
+  }
+  return out;
+}
+
+/* ---------- A vs B 교차 비교 ---------- */
+var v7CmpBusy = false;
+var v7CmpLast = null;
+
+function v7SetMode(m){
+  var mode = (m === 'compare') ? 'compare' : 'single';
+  var single = mode === 'single';
+  var f = $('#dossForm'); if(f) f.hidden = !single;
+  ['#dossDtype', '#dossChips', '#dossHint'].forEach(function(sel){ var el = $(sel); if(el) el.hidden = !single; });
+  var w = $('#v7CmpWrap'); if(w) w.hidden = single;
+  $$('.v7-mode').forEach(function(b){
+    var on = b.getAttribute('data-v7mode') === mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  var box = $('#p-dossier');
+  if(box) box.setAttribute('data-v7mode', mode);
+}
+function v7IsIdType(t){ return t.type === 'id' || t.type === 'keyword'; }
+function v7IsDomType(t){ return t.type === 'domain' || t.type === 'url'; }
+
+function v7IdSide(t){
+  var id = (t.type === 'keyword') ? t.value : (normId(t.value) || t.value);
+  return Promise.all([
+    probeAll(id),
+    Promise.all([v5WorkerProfile(id), v5GhDeep(id)]).then(function(a){ return v5ProfileMerge(id, a[0], a[1]); }, function(){ return v5ProfileMerge(id, null, null); }),
+    wSearch(id)
+  ]).then(function(arr){
+    var probes = arr[0] || [], deep = arr[1] || {}, s = arr[2] || { news:[], web:[], kr:[], ok:false };
+    var found = probes.filter(function(r){ return r && r.state === 'found'; });
+    return { ok:true, kind:'id', id:id, found:found, probes:probes, deep:deep, search:s, yt:(deep && deep.yt) || null,
+      brief: found.length + '곳 발견 · 활동 ' + (deep && deep.total ? deep.total + '건' : '—') };
+  }, function(){
+    return { ok:false, kind:'id', id:id, found:[], probes:[], deep:{}, search:{ news:[], web:[], kr:[], ok:false }, yt:null, brief:'조회 실패' };
+  });
+}
+function v7DomainSide(t){
+  var host = (t.type === 'url') ? hostOfDomain(t.value) : String(t.value || '').replace(/^www\./i, '').toLowerCase();
+  var pRdap = rdapOf(host);
+  var pDns = Promise.all([doh(host, 'A'), doh(host, 'NS'), doh(host, 'MX')]).then(function(a){
+    function recs(d){
+      return ((d && d.Answer) || []).filter(function(x){ return x && x.type; }).map(function(x){ return String(x.data || '').replace(/\.$/, '').toLowerCase(); });
+    }
+    return { ips:recs(a[0]).filter(isIPv4), ns:recs(a[1]), mx:recs(a[2]) };
+  }, function(){ return { ips:[], ns:[], mx:[] }; });
+  var pSite = wFetch('site', { domain:host }, 20000).then(function(d){ return (d && !d.error) ? d : null; }, function(){ return null; });
+  var pSearch = wSearch(host);
+  return Promise.all([pRdap, pDns, pSite, pSearch]).then(function(arr){
+    var rd = arr[0], dns = arr[1], site = arr[2], s = arr[3] || { news:[], web:[], kr:[], ok:false };
+    var pGeo = (dns.ips && dns.ips.length) ? geoLookup(dns.ips[0]) : Promise.resolve(null);
+    return pGeo.then(function(g){
+      return { ok:true, kind:'domain', host:host, rdap:rd, ips:dns.ips, ns:dns.ns, mx:dns.mx, site:site, geo:g, search:s,
+        brief: rd ? (rd.ageDays + '일 · ' + ((g && (g.isp || g.org)) || ('IP ' + dns.ips.length))) : 'RDAP 정보 없음' };
+    }, function(){
+      return { ok:true, kind:'domain', host:host, rdap:rd, ips:dns.ips, ns:dns.ns, mx:dns.mx, site:site, geo:null, search:s,
+        brief: rd ? (rd.ageDays + '일') : '위치 정보 없음' };
+    });
+  }, function(){
+    return { ok:false, kind:'domain', host:host, rdap:null, ips:[], ns:[], mx:[], site:null, geo:null, search:{ news:[], web:[], kr:[], ok:false }, brief:'조회 실패' };
+  });
+}
+function v7GenericSide(t){
+  return wSearch(String(t.value || '')).then(function(s){
+    return { ok:s.ok, kind:t.type, value:t.value, search:s, brief:t.label + ' · ' + (s.news.length + s.web.length) + '건' };
+  }, function(){
+    return { ok:false, kind:t.type, value:t.value, search:{ news:[], web:[], kr:[], ok:false }, brief:'조회 실패' };
+  });
+}
+function v7SideFor(t){
+  if(v7IsIdType(t)) return v7IdSide(t);
+  if(v7IsDomType(t)) return v7DomainSide(t);
+  return v7GenericSide(t);
+}
+function v7Cos24(a, b){
+  var dot = 0, na = 0, nb = 0;
+  for(var i = 0; i < 24; i++){ var x = a[i] || 0, y = b[i] || 0; dot += x * y; na += x * x; nb += y * y; }
+  if(!na || !nb) return 0;
+  return dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+function v7NormName(s){
+  return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function v7PeakGap(a, b){
+  if(a == null || b == null || a < 0 || b < 0) return null;
+  var d = Math.abs(a - b);
+  return Math.min(d, 24 - d);
+}
+function v7CdnOf(site){
+  var s = String((site && site.server) || '').toLowerCase();
+  if(/cloudflare/.test(s)) return 'Cloudflare';
+  if(/cloudfront/.test(s)) return 'AWS CloudFront';
+  if(/akamai/.test(s)) return 'Akamai';
+  if(/fastly/.test(s)) return 'Fastly';
+  if(/gcore|gcdn/.test(s)) return 'Gcore';
+  if(/incapsula|imperva/.test(s)) return 'Imperva';
+  return '';
+}
+function v7CmpResult(o){
+  var res = {
+    cmp:true, mode:o.mode, aName:o.aName, bName:o.bName,
+    kind:'⚖️ A vs B · CROSS CHECK',
+    target:o.aName + '  ⚖️  ' + o.bName,
+    score:o.score, judge:o.judge, level:o.level, lines:o.lines, rows:o.rows, tags:o.tags || {},
+    A:o.A, B:o.B,
+    verdict:{ score:o.score, level:(o.level === 'low' ? 'good' : 'warn'), lines:o.lines, tag:'교차 판정', unit:'%' },
+    metrics:o.rows.slice(0, 4).map(function(r){ return { k:r.k, v:r.a + ' / ' + r.b, cls:'calm' }; }),
+    sections:[
+      { t:'연관성 판정 (' + o.judge + ')', n:o.score + '%', items:(o.lines || []).map(function(l){ return { title:l }; }) },
+      { t:'지표 비교표', n:o.rows.length, items:o.rows.map(function(r){ return { title:r.k, sub:o.aName + ': ' + r.a + '   |   ' + o.bName + ': ' + r.b }; }) }
+    ]
+  };
+  return res;
+}
+function v7CompareIds(aName, bName, A, B){
+  var setA = {};
+  (A.found || []).forEach(function(r){ setA[r.k] = r; });
+  var common = [];
+  (B.found || []).forEach(function(r){ if(setA[r.k]) common.push({ k:r.k, name:setA[r.k].name || r.name || r.k }); });
+  var hA = A.deep && A.deep.hours, hB = B.deep && B.deep.hours;
+  var cos = (hA && hA.length === 24 && hB && hB.length === 24) ? v7Cos24(hA, hB) : null;
+  var pA = (A.deep && A.deep.peak != null && A.deep.peak >= 0) ? A.deep.peak : null;
+  var pB = (B.deep && B.deep.peak != null && B.deep.peak >= 0) ? B.deep.peak : null;
+  var gap = v7PeakGap(pA, pB);
+  var eA = (A.deep && A.deep.emails) || [], eB = (B.deep && B.deep.emails) || [];
+  var commonEmails = eA.filter(function(m){ return eB.indexOf(m) >= 0; });
+  var hdA = (A.deep && A.deep.handles) || [], hdB = (B.deep && B.deep.handles) || [];
+  var commonHandles = [];
+  hdA.forEach(function(h){
+    var lh = String(h).toLowerCase();
+    if((hdB.indexOf(h) >= 0 || lh === String(B.id || '').toLowerCase()) && commonHandles.indexOf(h) < 0) commonHandles.push(h);
+  });
+  hdB.forEach(function(h){
+    if(String(h).toLowerCase() === String(A.id || '').toLowerCase() && commonHandles.indexOf(h) < 0) commonHandles.push(h);
+  });
+
+  /* 표시 이름 대조 (GitHub 공개 프로필) */
+  var nmA = v7NormName(A.deep && A.deep.user && (A.deep.user.name || A.deep.user.login));
+  var nmB = v7NormName(B.deep && B.deep.user && (B.deep.user.name || B.deep.user.login));
+  var nameMatch = false;
+  if(nmA && nmB){
+    var tokA = nmA.split(' '), tokB = nmB.split(' ');
+    nameMatch = tokA.some(function(t){ return t.length >= 3 && tokB.indexOf(t) >= 0; });
+  }
+  /* 같은 아이디가 여러 플랫폼에 함께 존재하는 것은 '약한' 근거라 가중치를 낮게 둔다 */
+  var score = Math.min(20, common.length * 4);
+  if(cos != null) score += cos * 26 + (gap == null ? 0 : (gap <= 2 ? 9 : gap <= 6 ? 4 : 0));
+  else score += 6;
+  score += Math.min(18, commonEmails.length * 12 + commonHandles.length * 6);
+  if(nameMatch) score += 8;
+  if(String(A.id || '').toLowerCase() === String(B.id || '').toLowerCase()) score += 20;
+  score = Math.round(score);
+  if(score > 100) score = 100;
+  var judge = score >= 65 ? '높음' : (score >= 35 ? '보통' : '낮음');
+  var lvl = score >= 65 ? 'high' : (score >= 35 ? 'mid' : 'low');
+  var lines = [
+    common.length
+      ? ('공통 발견 플랫폼 ' + common.length + '곳 — ' + common.slice(0, 6).map(function(c){ return c.name; }).join(' · ') + (common.length > 6 ? ' 외 ' + (common.length - 6) : '') + '. 다만 같은 아이디가 여러 곳에 있는 것만으로는 동일인 근거가 약합니다.')
+      : '두 아이디가 함께 발견된 플랫폼이 없습니다 — 공개 계정 기준으로는 동일인 가능성이 낮습니다.',
+    (cos != null)
+      ? ('24시간 활동 코사인 유사도 ' + Math.round(cos * 100) + '% · 피크 ' + (pA == null ? '—' : v5HourShort(pA)) + ' vs ' + (pB == null ? '—' : v5HourShort(pB)) + (gap == null ? '' : ' (' + gap + '시간 차)') + '.')
+      : '한쪽 또는 양쪽의 공개 활동 이벤트가 부족해 활동 시간대 유사도를 계산하지 못했습니다.',
+    (commonEmails.length || commonHandles.length)
+      ? ('공통 이메일 ' + commonEmails.length + '건' + (commonHandles.length ? ' · 연관 핸들 ' + commonHandles.length + '건 — 신원을 잇는 단서입니다.' : ' — 신원을 잇는 단서입니다.'))
+      : ((nmA || nmB)
+          ? ('표시 이름 ' + (nmA || '—') + ' vs ' + (nmB || '—') + (nmA && nmB ? (nameMatch ? ' — 이름이 겹칩니다.' : ' — 이름이 다릅니다.') : '') + ' · 공통 이메일·핸들 없음.')
+          : '공통 이메일·연관 핸들이 없습니다. 아이디 재사용 외에 신원을 잇는 공개 단서가 없습니다.')
+  ];
+  var rows = [
+    { k:'발견 계정', a:(A.found || []).length + ' / ' + (A.probes || []).length, b:(B.found || []).length + ' / ' + (B.probes || []).length },
+    { k:'표시 이름', a:(nmA || '—'), b:(nmB || '—'), same:nameMatch },
+    { k:'공통 플랫폼', a:common.length + '곳', b:common.length + '곳', same: common.length > 0 },
+    { k:'주 활동', a:(pA == null ? '—' : v5HourShort(pA)), b:(pB == null ? '—' : v5HourShort(pB)) },
+    { k:'활동 이벤트', a:v7N(A.deep && A.deep.total), b:v7N(B.deep && B.deep.total) },
+    { k:'공개 이메일', a:eA.length, b:eB.length, same: commonEmails.length > 0 },
+    { k:'연관 핸들', a:hdA.length, b:hdB.length, same: commonHandles.length > 0 },
+    { k:'유튜브', a:(A.yt ? (v7YtVal(A.yt.subscribers, ['구독자']) || '확인') : '없음'), b:(B.yt ? (v7YtVal(B.yt.subscribers, ['구독자']) || '확인') : '없음') },
+    { k:'뉴스·웹', a:((A.search.news || []).length + (A.search.web || []).length), b:((B.search.news || []).length + (B.search.web || []).length) },
+    { k:'한국 커뮤니티', a:(A.search.kr || []).length, b:(B.search.kr || []).length }
+  ];
+  return v7CmpResult({ mode:'id', aName:aName, bName:bName, score:score, judge:judge, level:lvl, lines:lines, rows:rows,
+    tags:{ common:common, commonEmails:commonEmails, commonHandles:commonHandles, cos:cos, pA:pA, pB:pB, gap:gap }, A:A, B:B });
+}
+function v7CompareDomains(aName, bName, A, B){
+  var nsA = A.ns || [], nsB = B.ns || [];
+  var commonNs = nsA.filter(function(n){ return nsB.indexOf(n) >= 0; });
+  var regA = (A.rdap && A.rdap.registrar) || '', regB = (B.rdap && B.rdap.registrar) || '';
+  var sameReg = !!(regA && regB && regA.toLowerCase() === regB.toLowerCase());
+  var ipA = (A.ips || [])[0] || '', ipB = (B.ips || [])[0] || '';
+  var sameIp = !!(ipA && ipB && ipA === ipB);
+  var bandA = ipA ? ipA.split('.').slice(0, 3).join('.') : '';
+  var bandB = ipB ? ipB.split('.').slice(0, 3).join('.') : '';
+  var sameBand = !!(bandA && ipA && ipB && bandA === bandB);
+  var asnA = (A.geo && A.geo.asn) || '', asnB = (B.geo && B.geo.asn) || '';
+  var ispA = (A.geo && (A.geo.isp || A.geo.org)) || '', ispB = (B.geo && (B.geo.isp || B.geo.org)) || '';
+  var sameAsn = !!(asnA && asnB && String(asnA) === String(asnB));
+  var cdnA = v7CdnOf(A.site), cdnB = v7CdnOf(B.site);
+  var sameCdn = !!(cdnA && cdnB && cdnA === cdnB);
+  var srvA = (A.site && A.site.server) || '', srvB = (B.site && B.site.server) || '';
+  var ageA = (A.rdap && A.rdap.ageDays != null) ? A.rdap.ageDays : null;
+  var ageB = (B.rdap && B.rdap.ageDays != null) ? B.rdap.ageDays : null;
+  var ageDiff = (ageA != null && ageB != null) ? Math.abs(ageA - ageB) : null;
+  var httpA = (A.site && A.site.status) ? A.site.status : null;
+  var httpB = (B.site && B.site.status) ? B.site.status : null;
+
+  var score = Math.min(26, commonNs.length * 13) + (sameReg ? 16 : 0) + (sameIp ? 24 : (sameBand ? 14 : 0))
+            + (sameAsn ? 16 : 0) + (sameCdn ? 8 : 0) + (ageDiff != null && ageDiff <= 365 ? 4 : 0);
+  score = Math.round(score);
+  if(score > 100) score = 100;
+  var judge = score >= 65 ? '높음' : (score >= 35 ? '보통' : '낮음');
+  var lvl = score >= 65 ? 'high' : (score >= 35 ? 'mid' : 'low');
+  var lines = [
+    '등록기관 ' + (sameReg ? ('동일 (' + regA + ') — 같은 대행사·그룹이 관리할 수 있습니다.') : ('다름 (' + (regA || '—') + ' vs ' + (regB || '—') + ') — 소유 주체가 다를 가능성이 큽니다.')),
+    '네임서버 공통 ' + commonNs.length + '개 · IP ' + (sameIp ? ('완전 동일 (' + ipA + ')') : (sameBand ? ('같은 /24 대역 (' + bandA + '.x)') : '대역 다름'))
+      + (sameAsn ? (' · 같은 ASN ' + asnA + (ispA ? ' (' + ispA + ')' : '')) : ((asnA || asnB) ? (' · ASN 다름 (' + (asnA || '—') + ' vs ' + (asnB || '—') + ')') : '')),
+    '도메인 나이 ' + (ageA != null ? v7AgeTxt(ageA) : '—') + ' vs ' + (ageB != null ? v7AgeTxt(ageB) : '—') + (ageDiff != null ? ' (차이 ' + ageDiff + '일)' : '')
+      + ' · CDN/서버 ' + (sameCdn ? ('같음 (' + cdnA + ')') : ('다름 (' + (cdnA || srvA || '—') + ' vs ' + (cdnB || srvB || '—') + ')'))
+  ];
+  var rows = [
+    { k:'생성일', a:String((A.rdap && A.rdap.created) || '—').slice(0, 10), b:String((B.rdap && B.rdap.created) || '—').slice(0, 10) },
+    { k:'도메인 나이', a:(ageA != null ? ageA + '일' : '—'), b:(ageB != null ? ageB + '일' : '—'), same: (ageDiff != null && ageDiff <= 365) },
+    { k:'등록기관', a:(regA || '—'), b:(regB || '—'), same:sameReg },
+    { k:'네임서버', a:(nsA.slice(0, 2).join(', ') || '—'), b:(nsB.slice(0, 2).join(', ') || '—') },
+    { k:'공통 NS', a:commonNs.length + '개', b:commonNs.length + '개', same: commonNs.length > 0 },
+    { k:'IP', a:(ipA || '—'), b:(ipB || '—'), same: sameIp },
+    { k:'IP 대역', a:(bandA ? bandA + '.x' : '—'), b:(bandB ? bandB + '.x' : '—'), same: sameBand },
+    { k:'ASN', a:(asnA ? asnA + (ispA ? ' ' + ispA : '') : '—'), b:(asnB ? asnB + (ispB ? ' ' + ispB : '') : '—'), same:sameAsn },
+    { k:'서버', a:(cdnA || srvA || '—'), b:(cdnB || srvB || '—'), same:sameCdn },
+    { k:'HTTP', a:(httpA != null ? httpA : '—'), b:(httpB != null ? httpB : '—') },
+    { k:'한국 커뮤니티', a:((A.search.kr || []).length), b:((B.search.kr || []).length) }
+  ];
+  return v7CmpResult({ mode:'domain', aName:aName, bName:bName, score:score, judge:judge, level:lvl, lines:lines, rows:rows,
+    tags:{ d:{ commonNs:commonNs, regA:regA, regB:regB, sameReg:sameReg, ipA:ipA, ipB:ipB, sameIp:sameIp, bandA:bandA, sameBand:sameBand,
+              asnA:asnA, asnB:asnB, ispA:ispA, ispB:ispB, cdnA:cdnA, cdnB:cdnB, sameCdn:sameCdn, srvA:srvA, srvB:srvB, ageA:ageA, ageB:ageB, ageDiff:ageDiff } }, A:A, B:B });
+}
+function v7CompareMixed(aName, bName, A, B){
+  var cA = ((A.search && A.search.news) || []).length + ((A.search && A.search.web) || []).length;
+  var cB = ((B.search && B.search.news) || []).length + ((B.search && B.search.web) || []).length;
+  var lines = [
+    '종류가 다릅니다 (' + (A.kind || '—') + ' vs ' + (B.kind || '—') + ') — 계정·DNS 지표를 직접 대조할 수 없습니다.',
+    '공개 검색 결과만 나란히 비교했습니다: ' + cA + '건 vs ' + cB + '건.',
+    '같은 종류끼리 비교하면 연관성 %가 정확해집니다 (아이디↔아이디, 도메인↔도메인).'
+  ];
+  var rows = [
+    { k:'종류', a:(A.kind || '—'), b:(B.kind || '—') },
+    { k:'뉴스·웹', a:cA, b:cB },
+    { k:'한국 커뮤니티', a:((A.search && A.search.kr) || []).length, b:((B.search && B.search.kr) || []).length }
+  ];
+  return v7CmpResult({ mode:'mixed', aName:aName, bName:bName, score:0, judge:'낮음', level:'low', lines:lines, rows:rows, tags:{}, A:A, B:B });
+}
+function v7RowsHTML(rows, aName, bName){
+  var head = '<div class="v7-tr th"><span>지표</span><span>' + esc(v7Trim(aName, 20)) + '</span><span>' + esc(v7Trim(bName, 20)) + '</span></div>';
+  return '<div class="v7-table" data-testid="v7-cmp-table" data-rows="' + (rows || []).length + '">' + head + (rows || []).map(function(r){
+    return '<div class="v7-tr' + (r.same ? ' same' : '') + '"><span class="k">' + esc(r.k) + '</span><span class="a">' + esc(String(r.a == null ? '—' : r.a)) + '</span><span class="b">' + esc(String(r.b == null ? '—' : r.b)) + '</span></div>';
+  }).join('') + '</div>';
+}
+function v7Kv(k, v){
+  return '<div class="v7-kv"><span class="k">' + esc(k) + '</span><span class="v">' + esc(String(v == null ? '—' : v)) + '</span></div>';
+}
+function v7CmpDetailHTML(res){
+  var t = res.tags || {};
+  if(res.mode === 'id'){
+    var chips = (t.common || []).length
+      ? (t.common || []).map(function(c){ return '<span class="v7-cmp-chip">' + esc(c.name) + '</span>'; }).join('')
+      : '<span class="v7-cmp-chip mute">공통 플랫폼 없음</span>';
+    var shared = (t.commonEmails || []).map(function(m){ return '<span class="v7-cmp-chip">✉ ' + esc(m) + '</span>'; }).join('')
+               + (t.commonHandles || []).map(function(h){ return '<span class="v7-cmp-chip">@' + esc(h) + '</span>'; }).join('');
+    return '<div class="dc-sec" data-testid="v7-cmp-platforms"><h5>공통 발견 플랫폼<span class="n">' + (t.common || []).length + '</span></h5><div class="v7-cmp-chips" data-count="' + (t.common || []).length + '">' + chips + '</div></div>' +
+      '<div class="dc-sec" data-testid="v7-cmp-hours"><h5>24시간 활동 유사도</h5>' +
+        v7Kv('코사인 유사도', (t.cos == null ? '계산 불가 (활동 데이터 부족)' : Math.round(t.cos * 100) + '%')) +
+        v7Kv('피크 시간', (t.pA == null ? '—' : v5HourShort(t.pA)) + ' / ' + (t.pB == null ? '—' : v5HourShort(t.pB)) + ' (KST)') +
+        v7Kv('피크 차이', (t.gap == null ? '—' : t.gap + '시간')) +
+      '</div>' +
+      '<div class="dc-sec" data-testid="v7-cmp-shared"><h5>공통 이메일 · 연관 핸들<span class="n">' + ((t.commonEmails || []).length + (t.commonHandles || []).length) + '</span></h5>' +
+        '<div class="v7-cmp-chips">' + (shared || '<span class="v7-cmp-chip mute">공통 이메일·핸들 없음</span>') + '</div></div>';
+  }
+  if(res.mode === 'domain'){
+    var D = t.d || {};
+    return '<div class="dc-sec" data-testid="v7-cmp-registrar" data-same="' + (D.sameReg ? '1' : '0') + '"><h5>같은 등록기관 (RDAP)</h5>' +
+        v7Kv('A ' + v7Trim(res.aName, 24), D.regA || '—') +
+        v7Kv('B ' + v7Trim(res.bName, 24), D.regB || '—') +
+        v7Kv('판정', D.sameReg ? '동일 등록기관' : '다른 등록기관') +
+      '</div>' +
+      '<div class="dc-sec" data-testid="v7-cmp-net"><h5>공통 네임서버 · IP 대역</h5>' +
+        v7Kv('공통 NS', (D.commonNs || []).length ? D.commonNs.join(' · ') : '없음') +
+        v7Kv('IP', (D.ipA || '—') + ' / ' + (D.ipB || '—')) +
+        v7Kv('IP 대역', D.sameIp ? '동일 IP' : (D.sameBand ? ('같은 ' + D.bandA + '.x 대역') : '대역 다름')) +
+        v7Kv('ASN', (D.asnA || '—') + (D.ispA ? ' ' + D.ispA : '') + ' / ' + (D.asnB || '—') + (D.ispB ? ' ' + D.ispB : '')) +
+      '</div>' +
+      '<div class="dc-sec" data-testid="v7-cmp-server" data-same="' + (D.sameCdn ? '1' : '0') + '"><h5>같은 CDN · 서버</h5>' +
+        v7Kv('A 서버', D.cdnA || D.srvA || '—') +
+        v7Kv('B 서버', D.cdnB || D.srvB || '—') +
+        v7Kv('판정', D.sameCdn ? ('같은 CDN (' + D.cdnA + ')') : '공통 CDN 없음') +
+      '</div>';
+  }
+  return '<div class="dc-sec" data-testid="v7-cmp-mixed"><h5>비교 방식</h5><div class="dc-note">서로 다른 종류의 대상이라 종류별 지표만 나란히 비교했습니다. 같은 종류끼리(아이디↔아이디, 도메인↔도메인) 비교하면 연관성 계산이 정확해집니다.</div></div>';
+}
+function renderCompare(res){
+  dossLast = res;
+  v7CmpLast = res;
+  res.text = dossierText(res);
+  var pillCls = res.level === 'high' ? 'hot' : (res.level === 'mid' ? 'ok' : 'ok');
+  $('#dossOut').innerHTML =
+    '<div class="doss-card v7-cmp" data-testid="v7-compare-card">' +
+      '<div class="dc-top">' +
+        '<div class="dc-kindrow"><span class="dc-kind">' + esc(res.kind) + '</span>' +
+          '<span class="pill ' + pillCls + '">' + esc(res.judge) + ' · ' + res.score + '%</span>' +
+          '<span class="dc-time">' + esc(clockStamp()) + '</span></div>' +
+        '<div class="dc-target" data-testid="v7-cmp-pair">' + esc(res.aName) + ' ⚖️ ' + esc(res.bName) + '</div>' +
+      '</div>' +
+      '<div class="v7-rel" data-level="' + res.level + '" data-testid="v7-related" data-score="' + res.score + '">' +
+        '<div class="v7-rel-top"><span class="v7-vlabel">연관성</span>' +
+          '<span class="v7-rel-num" data-testid="v7-related-score">' + res.score + '%</span>' +
+          '<span class="pill ' + pillCls + '" data-testid="v7-related-judge">' + esc(res.judge) + '</span></div>' +
+        '<div class="v7-vbar"><i style="width:' + res.score + '%"></i></div>' +
+        '<ol class="v7-vlines" data-testid="v7-related-lines">' + (res.lines || []).map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' +
+      '</div>' +
+      v7CmpDetailHTML(res) +
+      '<div class="dc-sec"><h5>지표 비교표<span class="n">' + (res.rows || []).length + '</span></h5>' + v7RowsHTML(res.rows, res.aName, res.bName) + '</div>' +
+      '<div class="dc-actions">' +
+        '<button class="btn primary" type="button" data-act="cmpcopy">📋 리포트 복사</button>' +
+        '<button class="btn" type="button" data-act="cmpswap">⇄ A/B 바꾸기</button>' +
+        '<button class="btn ghost" type="button" data-act="cmpagain">↻ 다시 비교</button>' +
+      '</div>' +
+      '<div class="dc-note">연관성은 공개 정보(공통 계정·활동 리듬·이메일·등록기관·DNS·IP·CDN)로 계산한 참고값입니다. 동일인·동일 운영자임을 확정하지 않습니다.</div>' +
+      '<div class="dc-note" style="opacity:.75">공개 정보만 조회 · 로그인·비공개 데이터 접근 없음</div>' +
+    '</div>';
+}
+function runCompare(rawA, rawB){
+  var a = String(rawA == null ? '' : rawA).trim();
+  var b = String(rawB == null ? '' : rawB).trim();
+  if(!a || !b){
+    toast('대상 A와 B를 모두 입력해 주세요');
+    var el = !a ? $('#v7CmpA') : $('#v7CmpB');
+    if(el) el.focus();
+    return;
+  }
+  if(v7CmpBusy) return;
+  v7CmpBusy = true;
+  var btn = $('#v7CmpBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '비교 중 <span class="ar">···</span>'; }
+  var ta = detectType(a), tb = detectType(b);
+  var mode = (v7IsIdType(ta) && v7IsIdType(tb)) ? 'id' : ((v7IsDomType(ta) && v7IsDomType(tb)) ? 'domain' : 'mixed');
+  var phases = mode === 'domain'
+    ? [{ k:'a', label:'대상 A · RDAP·DNS·서버' }, { k:'b', label:'대상 B · RDAP·DNS·서버' }, { k:'rel', label:'연관성 점수 계산' }]
+    : [{ k:'a', label:'대상 A · 계정·활동·검색' }, { k:'b', label:'대상 B · 계정·활동·검색' }, { k:'rel', label:'연관성 점수 계산' }];
+  dossProgress('⚖️ A vs B · CROSS CHECK', a + '  ⚖️  ' + b, phases);
+  dossPhase('a', 'run', '조회 중');
+  dossPhase('b', 'run', '조회 중');
+  function done(){
+    v7CmpBusy = false;
+    if(btn){ btn.disabled = false; btn.innerHTML = '교차 비교 시작 <span class="ar" aria-hidden="true">→</span>'; }
+  }
+  Promise.all([
+    v7SideFor(ta).then(function(r){ dossPhase('a', r.ok ? 'ok' : 'wn', r.brief); return r; }),
+    v7SideFor(tb).then(function(r){ dossPhase('b', r.ok ? 'ok' : 'wn', r.brief); return r; })
+  ]).then(function(arr){
+    dossPhase('rel', 'run', '계산 중');
+    var res = (mode === 'id') ? v7CompareIds(a, b, arr[0], arr[1])
+            : (mode === 'domain') ? v7CompareDomains(a, b, arr[0], arr[1])
+            : v7CompareMixed(a, b, arr[0], arr[1]);
+    dossPhase('rel', 'ok', res.score + '% · ' + res.judge);
+    renderCompare(res);
+    done();
+  }, function(){
+    toast('교차 비교 중 오류가 발생했습니다');
+    done();
+  });
+}
+
+/* ---------- 결론 엔진: 섹션·렌더에 붙는 지점 ---------- */
+(function(){
+  function bindModes(){
+    $$('.v7-mode').forEach(function(b){
+      b.addEventListener('click', function(){ v7SetMode(b.getAttribute('data-v7mode')); });
+    });
+    var form = $('#v7CmpForm');
+    if(form) form.addEventListener('submit', function(e){
+      e.preventDefault();
+      runCompare($('#v7CmpA') ? $('#v7CmpA').value : '', $('#v7CmpB') ? $('#v7CmpB').value : '');
+    });
+    $$('[data-v7cmp]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var parts = String(b.getAttribute('data-v7cmp') || '').split('|');
+        if($('#v7CmpA')) $('#v7CmpA').value = parts[0] || '';
+        if($('#v7CmpB')) $('#v7CmpB').value = parts[1] || '';
+        runCompare(parts[0] || '', parts[1] || '');
+      });
+    });
+    v7SetMode('single');
+  }
+  bindModes();
+})();
 
 /* ---------------- boot ---------------- */
 buildLive('');
