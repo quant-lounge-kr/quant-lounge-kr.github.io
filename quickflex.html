@@ -9267,7 +9267,7 @@ mgDefine({
     var tag=root.querySelector('#mgPosTag');
     if(tag){ tag.textContent=(pos.dir==='long'?'📈 롱 ':'📉 숏 ')+pos.lev+'x'; tag.className='mg-pos-tag'+(pos.dir==='short'?' short':''); }
     var pnlEl=root.querySelector('#mgPosPnl'), rateEl=root.querySelector('#mgPosRate');
-    if(pnlEl){ pnlEl.textContent=(c.pnl>=0?'+':'')+won(c.pnl); pnlEl.className=c.pnl>=0?'up':'dn'; }
+    if(pnlEl){ pnlEl.textContent=(c.pnl>0?'+':'')+won(c.pnl); pnlEl.className=c.pnl>0?'up':(c.pnl<0?'dn':''); }
     if(rateEl){ rateEl.textContent=(c.ratio>=0?'+':'')+(c.ratio*100).toFixed(2)+'%'; rateEl.className=c.ratio>=0?'up':'dn'; }
     var pe=root.querySelector('#mgPosEntry'); if(pe) pe.textContent='$'+won(pos.entry);
     var pm=root.querySelector('#mgPosMark'); if(pm) pm.textContent='$'+won(c.mark);
@@ -9334,7 +9334,7 @@ mgDefine({
           return '<div class="mg-log-row">'+
             '<span class="d'+(r.dir==='short'?' short':'')+'">'+(r.dir==='short'?'📉 숏':'📈 롱')+'</span>'+
             '<span class="l">'+r.lev+'x'+(r.liq?' · 💥청산':'')+'</span>'+
-            '<span class="s'+(pnl>=0?' up':' dn')+'">'+(pnl>=0?'+':'')+won(pnl)+'</span></div>';
+            '<span class="s'+(pnl>0?' up':(pnl<0?' dn':''))+'">'+(pnl>0?'+':'')+won(pnl)+'</span></div>';
         }).join('');
     }
     var ln=root.querySelector('#mgBtcLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
