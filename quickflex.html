@@ -1949,6 +1949,24 @@ html.theme-light .tabbar{background:none;border-top:0}
 html.theme-light .theme-btn{border-color:var(--line-2);background:#fff}
 html.theme-light .theme-btn .ic-sun{display:none}
 html.theme-light .theme-btn .ic-moon{display:block}
+
+/* ---------- 🎵 BGM 토글 버튼 ---------- */
+.bgm-btn{position:relative;color:var(--tx-3);border:1px solid var(--line);background:rgba(var(--fg-rgb),.045)}
+.bgm-btn .ic-note{opacity:.55;transition:opacity .15s}
+.bgm-btn:active .ic-note{opacity:.9}
+.bgm-btn .ic-slash{position:absolute;width:21px;height:21px;display:none;color:var(--tx-3)}
+html.theme-light .bgm-btn{border-color:var(--line-2);background:#fff}
+/* 재생 중 */
+.bgm-btn.on{color:var(--mint);border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.1);
+  animation:bgmGlow 2.4s ease-in-out infinite}
+.bgm-btn.on .ic-note{opacity:1}
+@keyframes bgmGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--mint-rgb),0)}
+  50%{box-shadow:0 0 0 3px rgba(var(--mint-rgb),.12),0 0 12px -2px rgba(var(--mint-rgb),.35)}}
+/* 음원을 못 불러왔을 때 */
+.bgm-btn.un .ic-note{opacity:.35}
+.bgm-btn.un .ic-slash{display:block;opacity:.85}
+html.theme-light .bgm-btn.on{color:var(--mint-tx);border-color:rgba(13,148,136,.5);background:rgba(13,148,136,.08)}
+@media (prefers-reduced-motion:reduce){.bgm-btn.on{animation:none;box-shadow:0 0 0 3px rgba(var(--mint-rgb),.1)}}
 .mark{color:var(--on-accent)}
 
 /* ---------- 정산 기간 (settlement period) ---------- */
@@ -2111,6 +2129,10 @@ html.theme-light .chip.over{color:#b45309}
       </span>
       <span class="brand-t">퀵플렉스 정산<small>QUICKFLEX</small></span>
       <span class="spacer"></span>
+      <button class="icon-btn bgm-btn" id="bgmBtn" aria-label="배경음악 켜기" title="배경음악 켜기" aria-pressed="false">
+        <svg class="ic-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6.2l9-2.2v11.4"/><circle cx="6.6" cy="18" r="2.4"/><circle cx="15.6" cy="15.4" r="2.4"/></svg>
+        <svg class="ic-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4.5 19.5 19.5 4.5"/></svg>
+      </button>
       <button class="icon-btn theme-btn" id="btnTheme" aria-label="라이트 모드로 전환" title="라이트 모드로 전환" aria-pressed="false">
         <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></svg>
         <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.4A8.6 8.6 0 0 1 9.6 3.4 8.7 8.7 0 1 0 20.6 14.4Z"/></svg>
@@ -2724,6 +2746,7 @@ html.theme-light .chip.over{color:#b45309}
 
 <div class="backdrop" id="backdrop"></div>
 <div class="toast" id="toast" aria-live="polite"></div>
+<audio id="qfBgm" src="quickflex-bgm.m4a" loop preload="metadata" playsinline hidden></audio>
 
 <div class="modal-wrap" id="mPresetWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
@@ -7981,9 +8004,80 @@ function initTheme(){
   if(btn) btn.addEventListener('click',toggleTheme);
 }
 
+/* ---------------- 🎵 BGM (행복을 배송합니다) ---------------- */
+var BGM_KEY='quickflex.bgmOff.v1';
+var bgmAudio=null, bgmBad=false, bgmArmed=false;
+function bgmOffPref(){
+  try{ return localStorage.getItem(BGM_KEY)==='1'; }catch(e){ return false; }
+}
+function bgmStoreOff(off){
+  try{ if(off){ localStorage.setItem(BGM_KEY,'1'); } else { localStorage.removeItem(BGM_KEY); } }catch(e){}
+}
+function bgmIsOn(){ return !!(bgmAudio && !bgmAudio.paused && !bgmAudio.ended); }
+function bgmPaint(){
+  var btn=$('#bgmBtn');
+  if(!btn) return;
+  var on=bgmIsOn();
+  btn.classList.toggle('on',on);
+  btn.classList.toggle('un',bgmBad&&!on);
+  btn.setAttribute('aria-pressed',on?'true':'false');
+  var lab=bgmBad? (on?'🎵 행복을 배송합니다 재생 중':'배경음악을 불러오지 못했어요')
+                : (on?'🎵 행복을 배송합니다 재생 중':'배경음악 켜기');
+  btn.setAttribute('aria-label',lab);
+  btn.setAttribute('title',lab);
+}
+function bgmPlay(){
+  var a=bgmAudio;
+  if(!a||bgmBad) return false;
+  var p;
+  try{ p=a.play(); }catch(e){ return false; }
+  if(p&&p.catch) p.catch(function(){});   /* 자동재생 차단·음원 형식 오류는 조용히 무시 */
+  return true;
+}
+function bgmToggle(){
+  var a=bgmAudio;
+  if(!a) return;
+  if(bgmBad){ toast('🎵 음원을 불러오지 못했어요'); return; }
+  if(a.paused){
+    bgmStoreOff(false);
+    if(bgmPlay()) toast('🎵 행복을 배송합니다 재생 중');
+  }else{
+    try{ a.pause(); }catch(e){}
+    bgmStoreOff(true);
+    toast('🎵 배경음악을 껐어요');
+  }
+  setTimeout(bgmPaint,0);
+}
+function bgmArm(){
+  if(bgmArmed) return;
+  bgmArmed=true;
+  if(bgmBad||bgmOffPref()) return;
+  if(bgmPlay()) setTimeout(bgmPaint,60);
+}
+function bgmInit(){
+  bgmAudio=$('#qfBgm');
+  var btn=$('#bgmBtn');
+  if(btn) btn.addEventListener('click',function(e){ e.stopPropagation(); bgmToggle(); });
+  if(!bgmAudio){ if(btn) btn.style.display='none'; return; }
+  bgmAudio.addEventListener('error',function(){ bgmBad=true; bgmPaint(); });
+  bgmAudio.addEventListener('play',bgmPaint);
+  bgmAudio.addEventListener('playing',bgmPaint);
+  bgmAudio.addEventListener('pause',bgmPaint);
+  bgmPaint();
+  /* 첫 터치/클릭에서 한 번만 자동 재생. 첫 터치가 🎵 버튼이면 토글이 이중으로 걸리지 않게 건너뜁니다. */
+  function firstTouch(ev){
+    var t=ev.target;
+    if(t&&t.closest&&t.closest('#bgmBtn')){ bgmArmed=true; return; }
+    bgmArm();
+  }
+  document.addEventListener('pointerdown',firstTouch,{passive:true});
+  document.addEventListener('click',firstTouch,{passive:true});
+}
+
 /* ---------------- boot ---------------- */
 function boot(){
   initTheme();
+  bgmInit();
   state=load();
   car=loadCar();
   loadPrefs();
