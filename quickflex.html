@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.28-8">
+<meta name="qf-ver" content="2026.11.28-9">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2634,6 +2634,83 @@ html.theme-light .cmp-card.ok .c-bd{color:#0f766e}
 html.theme-light .cl-row.minus b{color:#b45309}
 .cl-acts{display:flex;gap:6px;margin-top:11px}
 .cl-acts .qf-btn{flex:1;height:40px;font-size:11.5px}
+
+/* ================= v9 추가 요소 (2026.11.28-9) ================= */
+/* 1) 클라우드 백업 · 기존 코드 덮어쓰기 */
+.bk-over{margin:0 0 12px;padding:9px 10px 8px;border-radius:12px;border:1px solid rgba(var(--mint-rgb),.26);
+  background:linear-gradient(160deg,rgba(var(--mint-rgb),.12),rgba(var(--mint-rgb),.03))}
+.bk-over[hidden]{display:none}
+.qf-btn.ov{display:flex;align-items:center;justify-content:center;gap:4px;height:38px;font-size:11px;
+  color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.16);border:1px solid rgba(var(--mint-rgb),.34);box-shadow:none}
+.qf-btn.ov:active{background:rgba(var(--mint-rgb),.24)}
+.qf-btn.ov b{font-weight:800;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.bk-over-in{display:flex;gap:6px;margin-top:7px}
+.bk-over-in[hidden]{display:none}
+.bk-over-in .qf-inp{flex:1;min-width:0;height:38px}
+.bk-over-in .qf-btn{flex:none;width:100px;height:38px;font-size:11px;padding:0}
+html.theme-light .bk-over{background:linear-gradient(160deg,#eefbf7,#f9fdfc);border-color:rgba(13,148,136,.3)}
+html.theme-light .qf-btn.ov{background:#e3f7f2;color:#0f766e;border-color:rgba(13,148,136,.32)}
+/* 백업 리마인더 점 · 배지 */
+.tab-dot.amber{background:var(--amber);box-shadow:0 0 0 2px rgba(var(--bg-rgb),.96),0 0 9px rgba(251,191,36,.85);animation:none}
+.ml-badge.warn{color:var(--amber-tx);background:rgba(var(--amber-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--amber-rgb),.32)}
+.ml-rv.warn{color:var(--amber-tx)}
+html.theme-light .ml-badge.warn{color:#b45309}
+html.theme-light .ml-rv.warn{color:#b45309}
+/* 2) AI 정산서 · 인식 결과 요약 */
+.cmp-psum{margin:7px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(var(--mint-rgb),.24);
+  background:rgba(var(--mint-rgb),.07);font-size:10px;line-height:1.6;letter-spacing:-.01em;color:var(--tx-2)}
+.cmp-psum[hidden]{display:none}
+.cmp-psum b{color:var(--mint-tx-b);font-weight:750;font-variant-numeric:tabular-nums}
+.cmp-psum.none{color:var(--rose-tx);background:rgba(var(--rose-rgb),.07);border-color:rgba(var(--rose-rgb),.24)}
+.cmp-psum.none b{color:var(--rose-tx)}
+html.theme-light .cmp-psum{background:#effaf7;border-color:rgba(13,148,136,.24)}
+html.theme-light .cmp-psum b{color:#0f766e}
+html.theme-light .cmp-psum.none{background:#fef2f2;border-color:rgba(220,38,38,.2)}
+/* 4) BGM 재생 모드 버튼 */
+.bp-mode{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;
+  border-radius:999px;font-size:9px;font-weight:750;letter-spacing:-.01em;color:var(--mint-tx);
+  background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.28);transition:.15s}
+.bp-mode em{font-style:normal;font-size:10px;line-height:1}
+.bp-mode:active{transform:scale(.95)}
+.bp-mode.sh{color:var(--cyan-tx);background:rgba(var(--cyan-rgb),.12);border-color:rgba(var(--cyan-rgb),.3)}
+.bp-mode.one{color:var(--violet-tx);background:rgba(var(--violet-rgb),.12);border-color:rgba(var(--violet-rgb),.3)}
+html.theme-light .bp-mode{color:#0f766e}
+html.theme-light .bp-mode.sh{color:#0e7490}
+html.theme-light .bp-mode.one{color:#6d28d9}
+
+/* ================= COMPACT_HOME_V9 =================
+   홈 상단 여백 슬림화 (모바일 390×844에서 달력 하단 줄이 더 보이게)
+   ▶ 롤백하려면 아래 COMPACT_HOME_V9 시작/끝 주석 사이 블록만 지우면 됩니다. */
+/* COMPACT_HOME_V9 */
+.top{padding:calc(var(--safe-t) + 6px) 0 5px}
+.brand{height:28px}
+.mark{width:24px;height:24px;border-radius:7px}
+.monthbar{margin-top:3px}
+.nav{width:28px;height:28px}
+.today-btn{height:26px}
+.wx{margin:0 0 7px;min-height:36px;padding:0 8px 0 10px;border-radius:13px}
+.hero{padding:13px 16px 12px}
+.hero-amt{margin-top:9px}
+.hero-sub{margin-top:5px}
+.goal{margin-top:11px}
+.stats{margin-top:12px;padding-top:11px}
+.cal{margin-top:8px}
+@media(min-width:900px){
+  .top{padding:calc(var(--safe-t) + 8px) 0 7px}
+  .brand{height:30px}
+  .mark{width:26px;height:26px;border-radius:8px}
+  .monthbar{margin-top:5px}
+  .nav{width:30px;height:30px}
+  .today-btn{height:28px}
+  .wx{min-height:38px;margin-bottom:9px}
+  .hero{padding:17px 20px 15px}
+  .hero-amt{margin-top:11px}
+  .hero-sub{margin-top:6px}
+  .goal{margin-top:12px}
+  .stats{margin-top:13px;padding-top:12px}
+  .cal{margin-top:0}
+}
+/* /COMPACT_HOME_V9 */
 </style>
 
 </head>
@@ -2663,6 +2740,9 @@ html.theme-light .cl-row.minus b{color:#b45309}
       <div class="bp-top">
         <span class="bp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="bp-tt"><b id="bpTrack">1. 택배기사 대박났다</b><span id="bpState">일시정지</span></div>
+        <button class="bp-mode" id="bpMode" type="button" aria-label="재생 모드: 순차 재생" title="재생 모드: 순차 재생">
+          <em id="bpModeIc">🔀</em><span id="bpModeTx">순차</span>
+        </button>
       </div>
       <div class="bp-ctrl">
         <button class="bp-b" id="bpPrev" type="button" aria-label="이전 곡" title="이전 곡">
@@ -3252,6 +3332,7 @@ html.theme-light .cl-row.minus b{color:#b45309}
               <button class="ml-row" id="mBackup">
                 <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 18.4a4.2 4.2 0 0 1-.5-8.37 5.6 5.6 0 0 1 10.85-1.2A4.4 4.4 0 0 1 17.6 18.4Z"/><path d="M12 12.2v5.4M9.9 14.3 12 12.2l2.1 2.1"/></svg></span>
                 <span class="ml-rn">☁️ 클라우드 백업 코드</span>
+                <span class="ml-badge warn" id="bkRowBadge" hidden>D+7</span>
                 <span class="ml-rv" id="mBackupV">백업 · 복원</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
@@ -3339,6 +3420,7 @@ html.theme-light .cl-row.minus b{color:#b45309}
       <span>수다방</span>
     </button>
     <button class="tab" data-tab="more" role="tab" aria-selected="false">
+      <span class="tab-dot amber" id="bkDot" hidden aria-hidden="true"></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5.6" cy="12" r="1.45" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.45" fill="currentColor" stroke="none"/><circle cx="18.4" cy="12" r="1.45" fill="currentColor" stroke="none"/></svg>
       <span>더보기</span>
     </button>
@@ -3510,6 +3592,15 @@ html.theme-light .cl-row.minus b{color:#b45309}
     <div class="m-body">
       <p class="sheet-desc">로그인 없이 코드 하나로 다른 폰에 기록을 옮겨요.<br>서버에는 <b>PIN으로 암호화한 데이터</b>만 저장됩니다.</p>
 
+      <div class="bk-over" id="bkOverBox" hidden>
+        <button class="qf-btn ov" id="bkOverBtn" type="button" aria-expanded="false" aria-controls="bkOverRow"><span>🔄 기존 코드(<b id="bkOverCode">QF-0000-00</b>)에 최신 기록 덮어쓰기</span></button>
+        <div class="bk-over-in" id="bkOverRow" hidden>
+          <input class="qf-inp pin" id="bkOverPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4자리" aria-label="덮어쓰기 PIN 4자리 숫자">
+          <button class="qf-btn" id="bkOverGo" type="button">덮어쓰기</button>
+        </div>
+        <p class="bk-msg" id="bkOverMsg"></p>
+      </div>
+
       <div class="bk-sec">
         <div class="qf-lab">내 데이터 올리기<span>백업 코드 발급</span></div>
         <input class="qf-inp pin" id="bkPinNew" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4자리" aria-label="백업 PIN 4자리 숫자">
@@ -3563,6 +3654,7 @@ html.theme-light .cl-row.minus b{color:#b45309}
       </div>
       <button class="qf-btn gh" id="cmpPasteBtn" type="button" style="margin-top:8px">📋 정산서 텍스트 붙여넣기 자동 파싱</button>
       <textarea class="nt-ta" id="cmpPaste" hidden style="min-height:64px;margin-top:7px" placeholder="정산서 내용을 붙여넣으면 숫자를 읽어요" aria-label="정산서 텍스트"></textarea>
+      <p class="cmp-psum" id="cmpPasteSum" hidden aria-live="polite"></p>
       <button class="qf-btn" id="cmpGo" type="button" style="margin-top:8px">대조하기</button>
       <div class="cmp-res" id="cmpRes" hidden></div>
       <p class="bk-msg" id="cmpMsg"></p>
@@ -3818,7 +3910,7 @@ html.theme-light .cl-row.minus b{color:#b45309}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.28-8';
+const QF_VER = '2026.11.28-9';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5111,10 +5203,10 @@ function renderMoreRows(){
   if(pv2) pv2.textContent=spSummary(SP);
   var bv=$('#mBackupV');
   if(bv){
-    var lc='';
-    try{ lc=localStorage.getItem(BK_KEY)||''; }catch(e){ lc=''; }
-    bv.textContent=lc?lc:'백업 · 복원';
+    var blast=bkLast();
+    bv.textContent=blast?blast.code:'백업 · 복원';
   }
+  if(typeof bkRemindPaint==='function') bkRemindPaint();
   if(typeof renderQuickCalls==='function') renderQuickCalls();
 }
 /* ---------------- 긴급출동 · 보험 연락처 ---------------- */
@@ -9327,6 +9419,9 @@ function initTheme(){
 
 /* ---------------- 🎵 BGM 플레이리스트 · 미니 플레이어 ---------------- */
 var BGM_KEY='quickflex.bgmOff.v1';
+var BGM_MODE_KEY='quickflex.bgmMode.v1';
+var BGM_MODES=['seq','shuffle','one'];
+var bgmMode='seq';
 var QF_PLAYLIST=[
   {src:'quickflex-bgm-1.mp3',title:'택배기사 대박났다'},
   {src:'quickflex-bgm-2.mp3',title:'배송 전쟁터'},
@@ -9334,6 +9429,54 @@ var QF_PLAYLIST=[
   {src:'quickflex-bgm.mp3',title:'행복을 배송합니다'}
 ];
 var bgmAudio=null, bgmBad=false, bgmArmed=false, bgmIdx=0, bgmWanted=false, bgmErrs=0;
+function bgmModeLoad(){
+  try{
+    var v=String(localStorage.getItem(BGM_MODE_KEY)||'');
+    return BGM_MODES.indexOf(v)>=0?v:'seq';
+  }catch(e){ return 'seq'; }
+}
+function bgmModeSave(){
+  try{ localStorage.setItem(BGM_MODE_KEY,bgmMode); }catch(e){}
+}
+function bgmModeInfo(m){
+  if(m==='shuffle') return {ic:'🔀',tx:'셔플',lab:'셔플 재생',cls:'sh'};
+  if(m==='one') return {ic:'🔂',tx:'1곡 반복',lab:'1곡 반복',cls:'one'};
+  return {ic:'➡️',tx:'순차',lab:'순차 재생',cls:''};
+}
+function bgmModePaint(){
+  var b=$('#bpMode'); if(!b) return;
+  var i=bgmModeInfo(bgmMode);
+  b.className='bp-mode'+(i.cls?' '+i.cls:'');
+  b.setAttribute('aria-label','재생 모드: '+i.lab);
+  b.setAttribute('title','재생 모드: '+i.lab);
+  var ic=$('#bpModeIc'); if(ic) ic.textContent=i.ic;
+  var tx=$('#bpModeTx'); if(tx) tx.textContent=i.tx;
+}
+function bgmModeCycle(){
+  var i=BGM_MODES.indexOf(bgmMode);
+  bgmMode=BGM_MODES[(i+1)%BGM_MODES.length];
+  bgmModeSave();
+  bgmModePaint();
+  toast('🎵 재생 모드 · '+bgmModeInfo(bgmMode).lab);
+}
+function bgmRandomOther(){
+  var n=QF_PLAYLIST.length;
+  if(n<=1) return bgmIdx;
+  var k=bgmIdx, guard=0;
+  while(k===bgmIdx&&guard++<20){ k=Math.floor(Math.random()*n); }
+  return k;
+}
+function bgmStep(dir){
+  if(bgmMode==='one') return bgmIdx;
+  if(bgmMode==='shuffle') return bgmRandomOther();
+  return bgmIdx+dir;
+}
+function bgmRestart(){
+  var a=bgmAudio; if(!a) return false;
+  try{ a.currentTime=0; }catch(e){}
+  bgmStoreOff(false);
+  return bgmPlay();
+}
 function bgmOffPref(){
   try{ return localStorage.getItem(BGM_KEY)==='1'; }catch(e){ return false; }
 }
@@ -9372,6 +9515,7 @@ function bgmPaint(){
     b.classList.toggle('on',on2);
     b.setAttribute('aria-current',on2?'true':'false');
   });
+  bgmModePaint();
 }
 function bgmLoad(i,autoplay){
   var a=bgmAudio; if(!a) return;
@@ -9412,13 +9556,25 @@ function bgmTogglePlay(){
   setTimeout(bgmPaint,0);
 }
 function bgmNext(manual){
-  bgmLoad(bgmIdx+1,false);
+  if(bgmMode==='one'){
+    var ok1=bgmRestart();
+    if(manual&&ok1) toast('🔂 '+bgmTrack().title+' 처음부터');
+    setTimeout(bgmPaint,0);
+    return;
+  }
+  bgmLoad(bgmStep(1),false);
   bgmStoreOff(false);
   if(bgmPlay()&&manual) toast('🎵 '+bgmTrack().title+' 재생 중');
   setTimeout(bgmPaint,0);
 }
 function bgmPrev(){
-  bgmLoad(bgmIdx-1,false);
+  if(bgmMode==='one'){
+    var ok2=bgmRestart();
+    if(ok2) toast('🔂 '+bgmTrack().title+' 처음부터');
+    setTimeout(bgmPaint,0);
+    return;
+  }
+  bgmLoad(bgmStep(-1),false);
   bgmStoreOff(false);
   if(bgmPlay()) toast('🎵 '+bgmTrack().title+' 재생 중');
   setTimeout(bgmPaint,0);
@@ -9456,6 +9612,7 @@ function bgmArm(){
 }
 function bgmInit(){
   bgmAudio=$('#qfBgm');
+  bgmMode=bgmModeLoad();
   var btn=$('#bgmBtn');
   if(btn) btn.addEventListener('click',function(e){ e.stopPropagation(); bgmPopToggle(); });
   if(!bgmAudio){ if(btn) btn.style.display='none'; return; }
@@ -9473,15 +9630,21 @@ function bgmInit(){
   bgmAudio.addEventListener('play',bgmPaint);
   bgmAudio.addEventListener('playing',bgmPaint);
   bgmAudio.addEventListener('pause',bgmPaint);
-  /* 곡이 끝나면 다음 곡으로 (1 → 2 → 3 → 4 → 1 무한 순환) */
+  /* 곡이 끝났을 때: 순차(1→2→3→4→1) · 셔플(다른 곡 랜덤) · 1곡 반복(처음부터) */
   bgmAudio.addEventListener('ended',function(){
-    bgmLoad(bgmIdx+1,false);
+    if(bgmMode==='one'){
+      try{ bgmAudio.currentTime=0; }catch(e){}
+      if(!bgmPlay()) setTimeout(bgmPaint,60);
+      return;
+    }
+    bgmLoad(bgmStep(1),false);
     if(bgmPlay()) setTimeout(bgmPaint,60);
   });
   var pop=$('#bgmPop');
   if(pop){
     pop.addEventListener('click',function(e){
       if(e.target.closest('#bpPlay')){ bgmTogglePlay(); return; }
+      if(e.target.closest('#bpMode')){ bgmModeCycle(); return; }
       if(e.target.closest('#bpNext')){ bgmNext(true); return; }
       if(e.target.closest('#bpPrev')){ bgmPrev(); return; }
       var it=e.target.closest('[data-bp]');
@@ -10192,6 +10355,9 @@ function qfDayDiff(a,b){
 
 /* ---- 1) 로그인 없는 클라우드 백업 코드 ---- */
 var BK_KEY='quickflex.backupCode.v1';
+var BK_LAST_KEY='quickflex.lastBackup.v1';   /* {code, ts} 마지막 백업/복원 시점 */
+var BK_FIRST_KEY='quickflex.firstUse.v1';    /* 이 기기 첫 사용(기록) 시점 — 7일 리마인더 기준 */
+var BK_REMIND_MS=7*86400000;
 var BK_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var BK_ITER=60000;
 var bkBusy=false;
@@ -10215,6 +10381,79 @@ function bkNormCode(v){
   if(s.length!==6) return '';
   for(var i=0;i<s.length;i++){ if(BK_ALPHA.indexOf(s.charAt(i))<0) return ''; }
   return 'QF-'+s.slice(0,4)+'-'+s.slice(4);
+}
+/* --- v9: 마지막 백업 기억 · 7일 리마인더 · 기존 코드 덮어쓰기 --- */
+function bkLast(){
+  try{
+    var o=JSON.parse(localStorage.getItem(BK_LAST_KEY)||'null');
+    if(o&&o.code){
+      var c=bkNormCode(o.code);
+      if(c) return {code:c, ts:parseInt(o.ts,10)||0};
+    }
+  }catch(e){}
+  try{
+    var c2=bkNormCode(localStorage.getItem(BK_KEY)||'');
+    if(c2) return {code:c2, ts:0};     /* 예전 버전에서 코드만 저장된 기기 */
+  }catch(e){}
+  return null;
+}
+function bkLastSave(code,ts){
+  var c=bkNormCode(code)||String(code||'');
+  if(!c) return;
+  try{ localStorage.setItem(BK_LAST_KEY,JSON.stringify({code:c,ts:(+ts||Date.now())})); }catch(e){}
+}
+function bkHasRecords(){
+  try{
+    var days=(state&&state.days)||{};
+    return Object.keys(days).some(function(k){
+      var d=days[k]; if(!d) return false;
+      if(d.expenses&&d.expenses.length) return true;
+      return (d.items||[]).some(function(it){ return (it.count||0)>0; });
+    });
+  }catch(e){ return false; }
+}
+function bkFirstUse(){
+  try{
+    var v=parseInt(localStorage.getItem(BK_FIRST_KEY)||'0',10);
+    if(v>0) return v;
+  }catch(e){}
+  var ts=0;
+  try{
+    var days=(state&&state.days)||{};
+    Object.keys(days).forEach(function(k){
+      var d=days[k]; if(!d) return;
+      var has=(d.items||[]).some(function(it){ return (it.count||0)>0; })||((d.expenses||[]).length>0);
+      if(!has) return;
+      var t=new Date(k+'T00:00:00').getTime();
+      if(t>0&&(!ts||t<ts)) ts=t;
+    });
+  }catch(e){}
+  if(!ts) ts=Date.now();
+  try{ localStorage.setItem(BK_FIRST_KEY,String(ts)); }catch(e){}
+  return ts;
+}
+function bkDueInfo(){
+  if(!bkHasRecords()) return null;
+  var last=bkLast();
+  var ts=(last&&last.ts)?last.ts:bkFirstUse();
+  if(!ts) return null;
+  var el=Date.now()-ts;
+  if(el<BK_REMIND_MS) return null;
+  return {days:Math.floor(el/86400000), code:last?last.code:''};
+}
+function bkRemindPaint(){
+  var due=bkDueInfo();
+  var dot=$('#bkDot'), badge=$('#bkRowBadge'), rv=$('#mBackupV');
+  if(dot) dot.hidden=!due;
+  if(badge){
+    badge.hidden=!due;
+    if(due) badge.textContent='D+'+Math.min(due.days,99);
+  }
+  if(rv) rv.classList.toggle('warn',!!due);
+  var tip=due?('백업한 지 '+due.days+'일 지났어요 · 클라우드 백업을 해 두세요'):'';
+  if(dot) dot.title=tip;
+  if(badge) badge.title=tip;
+  if(rv) rv.title=tip;
 }
 function bkUtf8(str){
   var s=String(str==null?'':str), out=[], i, c, c2, cp;
@@ -10330,10 +10569,17 @@ function bkApply(model){
   return n;
 }
 function bkOpen(){
-  var lc='';
-  try{ lc=localStorage.getItem(BK_KEY)||''; }catch(e){ lc=''; }
+  var last=bkLast();
+  var lc=last?last.code:'';
   var box=$('#bkCodeBox'), val=$('#bkCodeVal');
   if(box&&val){ box.hidden=!lc; if(lc) val.textContent=lc; }
+  var over=$('#bkOverBox'), ovc=$('#bkOverCode'), ovRow=$('#bkOverRow'), ovBtn=$('#bkOverBtn'), ovPin=$('#bkOverPin');
+  if(over) over.hidden=!lc;
+  if(ovc) ovc.textContent=lc||'QF-0000-00';
+  if(ovRow) ovRow.hidden=true;
+  if(ovBtn){ ovBtn.disabled=false; ovBtn.setAttribute('aria-expanded','false'); }
+  if(ovPin) ovPin.value='';
+  bkOvMsg('');
   bkMsg('1',''); bkMsg('2','');
   var p1=$('#bkPinNew'), p2=$('#bkPinIn'), ci=$('#bkCodeIn');
   if(p1) p1.value='';
@@ -10342,9 +10588,63 @@ function bkOpen(){
   bkBusyUpdate();
 }
 function bkBusyUpdate(){
-  var a=$('#bkMake'), b=$('#bkRestore');
+  var a=$('#bkMake'), b=$('#bkRestore'), g=$('#bkOverGo');
   if(a) a.disabled=bkBusy;
   if(b) b.disabled=bkBusy;
+  if(g) g.disabled=bkBusy;
+  var ob=$('#bkOverBtn');
+  if(ob) ob.disabled=bkBusy;
+}
+function bkOvMsg(text,cls){
+  var el=$('#bkOverMsg'); if(!el) return;
+  el.className='bk-msg'+(cls?' '+cls:'');
+  el.textContent=text||'';
+}
+function bkOvToggle(){
+  var row=$('#bkOverRow'); if(!row) return;
+  row.hidden=!row.hidden;
+  var btn=$('#bkOverBtn'); if(btn) btn.setAttribute('aria-expanded',row.hidden?'false':'true');
+  if(!row.hidden){ bkOvMsg(''); var p=$('#bkOverPin'); if(p){ try{ p.focus(); }catch(e){} } }
+}
+function bkOverwrite(){
+  if(bkBusy) return;
+  var last=bkLast();
+  if(!last){ bkOvMsg('기존 백업 코드가 없어요 · 새 코드를 만들어 주세요','err'); return; }
+  var pinEl=$('#bkOverPin');
+  var pin=String(pinEl?pinEl.value:'').replace(/[^0-9]/g,'');
+  if(pin.length!==4){ bkOvMsg('4자리 숫자 PIN을 넣어 주세요','err'); try{ pinEl.focus(); }catch(e){} return; }
+  var code=last.code;
+  bkBusy=true; bkBusyUpdate();
+  bkOvMsg('기존 백업을 확인하는 중…');
+  var model=bkCollect();
+  lgApi('/posts/_backups/'+code+'.json').then(function(rec){
+    if(!rec) throw new Error('notfound');
+    /* PIN이 틀리면 복호화가 실패해 여기서 중단 — 기존 백업은 그대로 남습니다 */
+    return bkDecrypt(pin,code,rec);
+  }).then(function(){
+    return bkEncrypt(pin,code,model);   /* 같은 코드·같은 PIN으로 다시 암호화 */
+  }).then(function(rec2){
+    return lgApi('/posts/_backups/'+code+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec2)}).then(function(){ return rec2; });
+  }).then(function(rec2){
+    bkBusy=false; bkBusyUpdate();
+    bkLastSave(code,(rec2&&rec2.at)||Date.now());
+    try{ localStorage.setItem(BK_KEY,code); }catch(e){}
+    var box=$('#bkCodeBox'), val=$('#bkCodeVal');
+    if(box&&val){ box.hidden=false; val.textContent=code; }
+    var row=$('#bkOverRow'); if(row) row.hidden=true;
+    var btn=$('#bkOverBtn'); if(btn) btn.setAttribute('aria-expanded','false');
+    var n=Object.keys(model.keys||{}).length;
+    bkOvMsg('덮어쓰기 완료 · 항목 '+n+'개를 '+code+'에 올렸어요','ok');
+    renderMoreRows();
+    toast('🔄 기존 코드에 최신 기록을 덮어썼어요');
+  },function(err){
+    bkBusy=false; bkBusyUpdate();
+    var m=String((err&&err.message)||'');
+    bkOvMsg(m==='notfound'?'이 코드의 기존 백업을 찾지 못했어요 · 새 코드를 만들어 주세요'
+      :(m==='badpin'?'PIN이 맞지 않아요 · 기존 백업은 그대로 두었어요'
+      :(m==='nocrypto'?'이 브라우저에서는 덮어쓰기를 지원하지 않아요'
+      :'덮어쓰기에 실패했어요 · 연결을 확인하고 다시 시도해 주세요')),'err');
+  });
 }
 function bkMsg(which,text,cls){
   var el=$(which==='1'?'#bkMsg1':'#bkMsg2');
@@ -10366,6 +10666,7 @@ function bkMake(){
   }).then(function(rec){
     bkBusy=false; bkBusyUpdate();
     try{ localStorage.setItem(BK_KEY,code); }catch(e){}
+    bkLastSave(code,(rec&&rec.at)||Date.now());
     var box=$('#bkCodeBox'), val=$('#bkCodeVal');
     if(box&&val){ box.hidden=false; val.textContent=code; }
     var n=Object.keys(model.keys||{}).length;
@@ -10386,8 +10687,10 @@ function bkRestore(){
   if(pin.length!==4){ bkMsg('2','4자리 PIN을 넣어 주세요','err'); try{ pi.focus(); }catch(e){} return; }
   bkBusy=true; bkBusyUpdate();
   bkMsg('2','백업을 불러오는 중…');
+  var recAt=0;
   lgApi('/posts/_backups/'+code+'.json').then(function(rec){
     if(!rec) throw new Error('notfound');
+    recAt=(rec&&rec.at)||0;
     return bkDecrypt(pin,code,rec);
   }).then(function(model){
     bkBusy=false; bkBusyUpdate();
@@ -10397,6 +10700,7 @@ function bkRestore(){
       return;
     }
     try{ localStorage.setItem(BK_KEY,code); }catch(e){}
+    bkLastSave(code,recAt||Date.now());   /* 복원한 백업의 저장 시각을 마지막 백업으로 기록 */
     bkMsg('2','복원 완료 · 항목 '+n+'개를 이 폰에 적용했어요','ok');
     renderMoreRows();
     toast('데이터를 복원했어요');
@@ -10495,6 +10799,7 @@ function cmpOpen(){
   var res=$('#cmpRes'); if(res){ res.hidden=true; res.innerHTML=''; }
   var msg=$('#cmpMsg'); if(msg){ msg.className='bk-msg'; msg.textContent=''; }
   var ta=$('#cmpPaste'); if(ta){ ta.hidden=true; ta.value=''; }
+  var psum=$('#cmpPasteSum'); if(psum){ psum.hidden=true; psum.innerHTML=''; psum.className='cmp-psum'; }
 }
 function cmpCardHTML(kind,icon,title,sub,badge){
   return '<div class="cmp-card '+kind+'"><span class="c-i" aria-hidden="true">'+icon+'</span>'+
@@ -10568,35 +10873,96 @@ function cmpRun(){
   res.hidden=false;
   say(missing>0?('누락 의심 '+wonW(missing)+' · 카드를 확인해 보세요'):(extra>0?'정산서가 더 많은 항목이 있어요':'차이 없이 모두 맞았어요'),missing>0?'err':'ok');
 }
+/* v9: 카톡 줄글 · 탭/쉼표 표 · 다양한 표기(세전·원천징수·공제후·실지급·지급액·프레시·FB·회수·반품·위탁) 인식 */
+function cmpNormText(s){
+  return String(s==null?'':s)
+    .replace(/\r/g,'')
+    .replace(/[\uFF10-\uFF19]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-65248); })
+    .replace(/[\uFF0C\u3001]/g,',')
+    .replace(/\u00A0/g,' ');
+}
 function cmpParseText(text){
-  var t=String(text||'').replace(/\r/g,'');
-  var out={gen:null,fresh:null,ret:null,gross:null,net:null};
-  function pick(re){
-    var m=t.match(re);
+  var t=cmpNormText(text);
+  var out={gen:null,fresh:null,ret:null,gross:null,net:null,tax:null,netCalc:false,hit:{}};
+  var used=[];
+  function overlapAt(a,b){
+    for(var i=0;i<used.length;i++){ if(a<used[i][1]&&b>used[i][0]) return true; }
+    return false;
+  }
+  function numberAfter(end){
+    var tail=t.slice(end,end+32);
+    var m=tail.match(/^[^0-9]{0,14}?([0-9][0-9,]{0,12})(\s*(?:원|건|개|박스))?/i);
     if(!m) return null;
-    var v=parseInt(String(m[1]||'').replace(/[^0-9]/g,''),10);
+    var v=parseInt(String(m[1]).replace(/,/g,''),10);
     return isNaN(v)?null:v;
   }
-  out.gen=pick(/(?:^|[^가-힣])일반\s*(?:배송)?[^0-9]{0,12}([0-9,]{1,7})\s*건/);
-  out.fresh=pick(/프레시\s*백?[^0-9]{0,12}([0-9,]{1,7})\s*건/);
-  out.ret=pick(/반품[^0-9]{0,12}([0-9,]{1,7})\s*건/);
-  out.gross=pick(/(?:세전|공제\s*전|정산\s*총액|총\s*정산|지급\s*액)[^0-9]{0,16}([0-9,]{3,12})\s*원?/);
-  out.net=pick(/(?:세후|공제\s*후|실\s*지급|최종\s*지급|입금\s*액)[^0-9]{0,16}([0-9,]{3,12})\s*원?/);
+  function scan(key,kind,re){
+    re.lastIndex=0;
+    var m;
+    while((m=re.exec(t))){
+      if(!m[0]||!m[0].length){ re.lastIndex++; continue; }
+      var a=m.index, b=a+m[0].length;
+      if(overlapAt(a,b)) continue;
+      var v=numberAfter(b);
+      if(v===null) continue;
+      if(kind==='count'&&(v<0||v>99999)) continue;
+      if(kind==='money'&&v!==0&&v<100) continue;
+      used.push([a,b]);
+      out[key]=v;
+      out.hit[key]=String(m[0]).replace(/\s+/g,' ').trim();
+      return v;
+    }
+    return null;
+  }
+  /* 순서 중요: 세후·원천징수를 먼저 잡아 '지급액'이 겹쳐 잡히지 않게 함 */
+  scan('net','money',/(?:세\s*후|공제\s*후|실\s*지급(?:\s*액)?|최종\s*지급(?:\s*액)?|입금\s*액|실\s*수령(?:\s*액)?|차감\s*후)\s*(?:금액|정산액|지급액)?/g);
+  scan('tax','money',/(?:원천\s*징수(?:\s*액)?|공제\s*액)\s*(?:합계)?/g);
+  scan('gross','money',/(?:세\s*전|공제\s*전|정산\s*총액|총\s*정산(?:\s*액)?|지급\s*총액|총\s*지급(?:\s*액)?|지급\s*액|위탁\s*정산(?:\s*액)?)\s*(?:금액)?/g);
+  scan('fresh','count',/(?:프레시\s*백?|프레시|fresh|(?:^|[^A-Za-z])FB(?![A-Za-z]))/gi);
+  scan('ret','count',/(?:반품|회수|불량)/g);
+  scan('gen','count',/(?:일반(?:\s*배송)?|위탁(?:\s*배송)?)/g);
+  /* 세전 + 원천징수만 있고 실지급이 없으면 차액으로 계산(세전 표기가 분명할 때만) */
+  if(out.net===null&&out.gross!==null&&out.tax!==null&&out.tax>0&&out.tax<out.gross
+     &&/세\s*전|공제\s*전|총/.test(out.hit.gross||'')){
+    out.net=out.gross-out.tax;
+    out.netCalc=true;
+  }
   return out;
+}
+function cmpPasteSummary(r,hasText){
+  var el=$('#cmpPasteSum'); if(!el) return;
+  if(!hasText){ el.hidden=true; el.innerHTML=''; el.className='cmp-psum'; return; }
+  var bits=[];
+  if(r&&r.gen!==null) bits.push('일반 <b>'+won(r.gen)+'건</b>');
+  if(r&&r.fresh!==null) bits.push('프레시백 <b>'+won(r.fresh)+'건</b>');
+  if(r&&r.ret!==null) bits.push('반품 <b>'+won(r.ret)+'건</b>');
+  if(r&&r.gross!==null) bits.push('세전 <b>'+wonW(r.gross)+'</b>');
+  if(r&&r.tax!==null) bits.push('원천징수 <b>'+wonW(r.tax)+'</b>');
+  if(r&&r.net!==null) bits.push('세후 <b>'+wonW(r.net)+'</b>'+(r.netCalc?'(계산)':''));
+  el.hidden=false;
+  if(!bits.length){
+    el.className='cmp-psum none';
+    el.innerHTML='<b>인식 실패</b> · 숫자를 찾지 못했어요. 직접 입력해 주세요.';
+    return;
+  }
+  el.className='cmp-psum';
+  el.innerHTML='<b>인식됨:</b> '+bits.join(' · ');
 }
 function cmpPasteRun(){
   var ta=$('#cmpPaste');
-  var r=cmpParseText(ta?ta.value:'');
+  var raw=ta?String(ta.value||''):'';
+  var r=cmpParseText(raw);
   var n=0;
   if(r.gen!==null&&$('#cmpGen')){ $('#cmpGen').value=won(r.gen); n++; }
   if(r.fresh!==null&&$('#cmpFresh')){ $('#cmpFresh').value=won(r.fresh); n++; }
   if(r.ret!==null&&$('#cmpRet')){ $('#cmpRet').value=won(r.ret); n++; }
   if(r.gross!==null&&$('#cmpGross')){ $('#cmpGross').value=won(r.gross); n++; }
   if(r.net!==null&&$('#cmpNet')){ $('#cmpNet').value=won(r.net); n++; }
+  cmpPasteSummary(r,!!raw.trim());
   var msg=$('#cmpMsg');
   if(msg){
-    msg.className='bk-msg'+(n?' ok':' err');
-    msg.textContent=n?('정산서에서 '+n+'개 항목을 읽었어요 · 숫자를 확인하고 대조하기를 누르세요'):'숫자를 찾지 못했어요 · 직접 입력해 주세요';
+    msg.className='bk-msg'+(n||!raw.trim()?' ok':' err');
+    msg.textContent=(!raw.trim()||n)?'':'숫자를 찾지 못했어요 · 직접 입력해 주세요';
   }
 }
 
@@ -10914,6 +11280,16 @@ function bindNew(){
     if(!code) return;
     copyText(code,'백업 코드를 복사했어요');
   });
+  var ob=$('#bkOverBtn'); if(ob) ob.addEventListener('click',bkOvToggle);
+  var og=$('#bkOverGo'); if(og) og.addEventListener('click',bkOverwrite);
+  var op=$('#bkOverPin');
+  if(op){
+    op.addEventListener('input',function(){
+      var v=String(this.value||'').replace(/[^0-9]/g,'').slice(0,4);
+      if(v!==this.value) this.value=v;
+    });
+    op.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); bkOverwrite(); } });
+  }
 
   var per=$('#cmpPer');
   if(per) per.addEventListener('change',function(){ CMP.per=this.value||'sp'; cmpRenderApp(); });
