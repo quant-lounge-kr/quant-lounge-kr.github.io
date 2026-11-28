@@ -18,8 +18,20 @@
 }catch(e){}})();
 </script>
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" href="quickflex-icon.png">
-<link rel="icon" href="quickflex-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="quickflex-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="180x180" href="quickflex-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="quickflex-icon-512.png?v=2">
+<script>
+(function(){try{
+  var q='?v=2';
+  var page=location.href.split('#')[0].split('?')[0];
+  var dir=page.replace(/[^/]*$/,'');
+  var man={name:'퀵플렉스 정산',short_name:'퀵플렉스',description:'퀵플렉스 배송 정산 · 캘린더 · 수다방',lang:'ko',start_url:page,scope:dir,display:'standalone',background_color:'#0b0f17',theme_color:'#0b0f17',icons:[{src:dir+'quickflex-icon.png'+q,sizes:'180x180',type:'image/png',purpose:'any'},{src:dir+'quickflex-icon-512.png'+q,sizes:'512x512',type:'image/png',purpose:'any'}]};
+  var url=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
+  var l=document.createElement('link'); l.rel='manifest'; l.href=url; l.id='qfManifest';
+  document.head.appendChild(l);
+}catch(e){}})();
+</script>
 <style>
 :root{
   --bg:#0b0f17;
