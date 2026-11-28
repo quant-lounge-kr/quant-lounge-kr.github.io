@@ -10439,7 +10439,7 @@ function bkDueInfo(){
   if(!ts) return null;
   var el=Date.now()-ts;
   if(el<BK_REMIND_MS) return null;
-  return {days:Math.floor(el/86400000), code:last?last.code:''};
+  return {days:Math.floor(el/86400000), code:last?last.code:'', known:!!(last&&last.ts)};
 }
 function bkRemindPaint(){
   var due=bkDueInfo();
@@ -10450,7 +10450,7 @@ function bkRemindPaint(){
     if(due) badge.textContent='D+'+Math.min(due.days,99);
   }
   if(rv) rv.classList.toggle('warn',!!due);
-  var tip=due?('백업한 지 '+due.days+'일 지났어요 · 클라우드 백업을 해 두세요'):'';
+  var tip=due?(due.known?('백업한 지 '+due.days+'일 지났어요 · 클라우드 백업을 해 두세요'):'백업한 지 오래됐어요 · 클라우드 백업을 해 두세요'):'';
   if(dot) dot.title=tip;
   if(badge) badge.title=tip;
   if(rv) rv.title=tip;
