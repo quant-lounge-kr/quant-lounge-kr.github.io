@@ -1914,7 +1914,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
                   <button type="button" data-pct="75">75%</button><button type="button" data-pct="100">최대</button>
                 </div>
               </div>
-              <div class="pow-warn" id="powWarn"><span id="powWarnTxt"></span><button type="button" id="powFix">최대로 맞추기</button></div>
+              <div class="pow-warn" id="powWarn" role="status" aria-live="polite"><span id="powWarnTxt"></span><button type="button" id="powFix">최대로 맞추기</button></div>
             </div>
             <div class="ordbox" id="limitBox">
               <div class="row"><span class="row-l">지정가 가격</span><span style="flex:1"></span><span class="ord-hint" id="limitHint">현재가 —</span></div>
@@ -3839,6 +3839,7 @@ function renderTicket(){
   /* 입력 기준(증거금/총 주문액/수량) */
   $$("#amtMode button").forEach(function(b){ b.setAttribute("aria-pressed",b.dataset.am===AMODE?"true":"false"); });
   var uu=$("#amtUnit"); if(uu) uu.textContent=AMODE==="qty"?qtyUnit(a):"원";
+  var ai=$("#amtInput"); if(ai) ai.setAttribute("aria-label", AMODE==="qty"?("주문 수량("+qtyUnit(a)+")"):(AMODE==="notional"?"총 주문액(원)":"증거금(원)"));
 
   var raw=parseNum($("#amtInput").value);
   var o=tkCalc(raw);
