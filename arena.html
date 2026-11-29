@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#05070B" id="metaTheme">
-<meta name="arena-ver" content="2026.11.29-8">
+<meta name="arena-ver" content="2026.11.29-9">
 <title>ARENA · 6자산 실전 모의투자 터미널</title>
 <meta name="description" content="비트코인·이더리움·나스닥·SOXL·삼성전자·SK하이닉스 6자산 실시간 모의투자 아레나. 가상 1억 원으로 스팟·선물 레버리지 매매, 커플링 레이더, 매매 블랙박스, 차트 리플레이까지.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -327,6 +327,69 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
   font-size:10.5px;font-weight:800;color:var(--mut);transition:all .16s}
 .lev button[aria-pressed="true"]{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-soft)}
 .lev button:disabled{opacity:.35;cursor:not-allowed}
+/* 레버리지 게이지 (1x~200x) */
+.levbox{--lev-c:var(--up);--lev-c2:var(--acc);display:flex;flex-direction:column;gap:8px;padding:9px 10px 9px;
+  border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--skel) 72%,transparent),transparent);
+  transition:border-color .2s,background .2s}
+.levbox[data-tier="mid"]{--lev-c:#f59e0b;--lev-c2:#fbbf24;border-color:color-mix(in srgb,#f59e0b 34%,var(--line))}
+.levbox[data-tier="hi"]{--lev-c:var(--down);--lev-c2:#ff8f6b;border-color:color-mix(in srgb,var(--down) 38%,var(--line));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--down) 9%,transparent),transparent)}
+.lev-hd{display:flex;align-items:center;gap:7px;min-width:0}
+.lev-hd .row-l{flex:0 0 auto}
+.lev-step{display:flex;align-items:center;gap:1px;border:1px solid var(--line);border-radius:9px;background:var(--skel);padding:2px;flex:0 0 auto}
+.lev-step button{width:23px;height:23px;border-radius:7px;border:0;background:transparent;color:var(--txt-2);font-family:var(--f-num);
+  font-size:15px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .14s,transform .1s}
+.lev-step button:hover{background:color-mix(in srgb,var(--txt) 9%,transparent)}
+.lev-step button:active{transform:scale(.92)}
+.lev-step button:disabled{opacity:.28;cursor:not-allowed}
+.lev-val{display:flex;align-items:baseline;gap:1px;min-width:50px;justify-content:center}
+.lev-val input{width:40px;min-width:0;padding:0;background:none;border:0;outline:0;text-align:right;font-family:var(--f-num);
+  font-size:16px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lev-c);
+  text-shadow:0 0 14px color-mix(in srgb,var(--lev-c) 42%,transparent)}
+.lev-val input:disabled{opacity:.45}
+.lev-val u{font-style:normal;text-decoration:none;font-family:var(--f-num);font-size:10px;font-weight:800;color:var(--lev-c);opacity:.72}
+.lev-liq{margin-left:auto;flex:0 1 auto;min-width:0;height:19px;display:inline-flex;align-items:center;padding:0 6px;border-radius:6px;
+  border:1px solid var(--line);background:var(--skel);font-family:var(--f-num);font-size:8.6px;font-weight:700;color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;transition:color .18s,border-color .18s,background .18s}
+.lev-liq.on{color:var(--lev-c);border-color:color-mix(in srgb,var(--lev-c) 32%,transparent);background:color-mix(in srgb,var(--lev-c) 10%,transparent)}
+.lev-gauge{display:flex;flex-direction:column;gap:1px}
+.lev-rail{position:relative;height:20px}
+.lev-track{position:absolute;left:8.5px;right:8.5px;top:50%;height:8px;transform:translateY(-50%);border-radius:5px;
+  background:color-mix(in srgb,var(--txt) 10%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.26);overflow:hidden}
+.lev-fill{position:absolute;left:0;top:0;bottom:0;width:5%;border-radius:5px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--lev-c2) 82%,transparent),var(--lev-c));
+  box-shadow:0 0 10px -2px var(--lev-c);transition:width .1s linear}
+.lev-track i{position:absolute;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--txt) 24%,transparent)}
+#levRange{-webkit-appearance:none;appearance:none;position:absolute;left:0;right:0;top:0;width:100%;height:20px;margin:0;
+  background:transparent;cursor:pointer;z-index:2}
+#levRange::-webkit-slider-runnable-track{height:20px;background:transparent}
+#levRange::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;margin-top:1.5px;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fff 0 12%,var(--lev-c) 56%,color-mix(in srgb,var(--lev-c) 70%,#000) 100%);
+  border:2px solid color-mix(in srgb,var(--panel-solid) 86%,transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lev-c) 75%,transparent),0 3px 9px -2px var(--lev-c);transition:transform .12s}
+#levRange:active::-webkit-slider-thumb{transform:scale(1.14)}
+#levRange::-moz-range-track{height:20px;background:transparent}
+#levRange::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:2px solid color-mix(in srgb,var(--panel-solid) 86%,transparent);
+  background:radial-gradient(circle at 36% 30%,#fff 0 12%,var(--lev-c) 56%,color-mix(in srgb,var(--lev-c) 70%,#000) 100%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--lev-c) 75%,transparent),0 3px 9px -2px var(--lev-c)}
+#levRange:disabled{cursor:not-allowed;opacity:.42}
+.lev-scale{position:relative;height:11px;margin:0 8.5px;font-family:var(--f-num);font-size:8px;font-weight:700;color:var(--dim);letter-spacing:-.02em}
+.lev-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;transition:color .16s}
+.lev-scale span:first-of-type{transform:translateX(0)}
+.lev-scale span:last-of-type{transform:translateX(-100%)}
+.lev-scale span.on{color:var(--lev-c);font-weight:900}
+.lev-chips{display:flex;gap:4px}
+.lev-chips button{flex:1;height:24px;border-radius:7px;border:1px solid var(--line);background:transparent;font-family:var(--f-num);
+  font-size:9.5px;font-weight:800;color:var(--mut);transition:all .16s}
+.lev-chips button[aria-pressed="true"]{color:var(--lev-c);border-color:color-mix(in srgb,var(--lev-c) 48%,transparent);
+  background:color-mix(in srgb,var(--lev-c) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lev-c) 16%,transparent)}
+.lev-chips button:disabled{opacity:.32;cursor:not-allowed}
+.lev-warn{display:none;align-items:center;justify-content:center;gap:4px;font-size:9.5px;font-weight:800;color:var(--down);
+  padding:4px 7px;border-radius:7px;border:1px solid color-mix(in srgb,var(--down) 30%,transparent);
+  background:color-mix(in srgb,var(--down) 10%,transparent);animation:levPulse 1.9s ease-in-out infinite}
+.lev-warn.on{display:flex}
+@keyframes levPulse{0%,100%{opacity:1}50%{opacity:.58}}
+@media (prefers-reduced-motion:reduce){.lev-warn{animation:none}}
 .mode2{display:flex;gap:4px}
 .mode2 button{flex:1;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--skel);font-size:10.5px;font-weight:800;color:var(--mut)}
 .mode2 button[aria-pressed="true"]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:var(--acc-soft)}
@@ -594,6 +657,27 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .adm-pill.p{background:var(--gold-soft);color:var(--gold)}
 .adm-pill.a{background:var(--up-soft);color:var(--up)}
 .adm-pill.r{background:var(--skel);color:var(--dim)}
+/* 관리자 · 방문자 기록 */
+.adm-vis-sum{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}
+.adm-vis-sum span{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 8px;border-radius:7px;border:1px solid var(--line);
+  background:var(--skel);font-family:var(--f-num);font-size:9.5px;font-weight:700;color:var(--mut);white-space:nowrap}
+.adm-vis-sum span b{font-size:11px;font-weight:900;color:var(--txt);font-variant-numeric:tabular-nums}
+.adm-vis-sum span.today{border-color:color-mix(in srgb,var(--acc-2) 32%,transparent);background:color-mix(in srgb,var(--acc-2) 9%,transparent)}
+.adm-vis-sum span.today b{color:var(--acc-2)}
+.adm-vis-wrap{max-height:236px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.adm-vis{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+.adm-vis:last-child{border-bottom:0;padding-bottom:0}
+.adm-vis .av{flex:0 0 auto;width:23px;height:23px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:900;background:var(--acc-soft);color:var(--acc);font-family:var(--f-num);text-transform:uppercase}
+.adm-vis.me .av{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+.adm-vis .vinfo{flex:1;min-width:0}
+.adm-vis .vinfo b{display:block;font-size:11px;font-weight:800;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-vis .vinfo b em{font-style:normal;color:var(--up);font-size:8.5px;margin-left:3px}
+.adm-vis .vinfo span{display:block;font-size:8.8px;color:var(--dim);font-family:var(--f-num);line-height:1.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-vis .vright{flex:0 0 auto;text-align:right;font-family:var(--f-num);line-height:1.5;max-width:82px}
+.adm-vis .vright b{display:block;font-size:9.5px;font-weight:900;color:var(--txt-2);white-space:nowrap}
+.adm-vis .vright em{display:block;font-style:normal;font-size:8.3px;color:var(--dim);white-space:nowrap}
 .adm-empty{font-size:10.5px;color:var(--dim);line-height:1.6;margin:2px 0 0}
 .codebox{display:flex;gap:6px;align-items:center}
 .codebox .lpx{flex:1;min-width:0}
@@ -927,14 +1011,28 @@ html[data-theme="light"] .ob-bids .bar{background:color-mix(in srgb,var(--up) 17
               <button data-ord="limit" aria-pressed="false">지정가</button>
             </div>
             <div id="futOpts">
-              <div class="row" style="margin-bottom:7px"><span class="row-l">배율</span>
-                <div class="lev" id="levGroup" role="group" aria-label="레버리지">
-                  <button data-lev="1" aria-pressed="true">1x</button>
-                  <button data-lev="5" aria-pressed="false">5x</button>
-                  <button data-lev="10" aria-pressed="false">10x</button>
-                  <button data-lev="20" aria-pressed="false">20x</button>
-                  <button data-lev="50" aria-pressed="false">50x</button>
+              <div class="levbox" id="levBox" data-tier="low">
+                <div class="lev-hd">
+                  <span class="row-l">배율</span>
+                  <div class="lev-step">
+                    <button id="levMinus" type="button" aria-label="배율 1단계 낮추기">−</button>
+                    <div class="lev-val"><input id="levInput" type="text" inputmode="numeric" value="10" aria-label="레버리지 배율 (1~200배)"><u>x</u></div>
+                    <button id="levPlus" type="button" aria-label="배율 1단계 높이기">+</button>
+                  </div>
+                  <span class="lev-liq" id="levLiqPill">—</span>
                 </div>
+                <div class="lev-gauge">
+                  <div class="lev-rail">
+                    <div class="lev-track" aria-hidden="true"><div class="lev-fill" id="levFill"></div><i style="left:24.62%"></i><i style="left:49.75%"></i><i style="left:74.87%"></i><i style="left:100%"></i></div>
+                    <input type="range" id="levRange" min="1" max="200" step="1" value="10" aria-label="레버리지 슬라이더 (1~200배)">
+                  </div>
+                  <div class="lev-scale" id="levScale"><span>1x</span><span style="left:24.62%">50x</span><span style="left:49.75%">100x</span><span style="left:74.87%">150x</span><span style="left:100%">200x</span></div>
+                </div>
+                <div class="lev-chips" id="levChips" role="group" aria-label="배율 프리셋">
+                  <button type="button" data-lev="1">1x</button><button type="button" data-lev="10">10x</button><button type="button" data-lev="25">25x</button>
+                  <button type="button" data-lev="50">50x</button><button type="button" data-lev="100">100x</button><button type="button" data-lev="200">200x</button>
+                </div>
+                <div class="lev-warn" id="levWarn" role="status">⚠️ 초고배율 구간 · 청산 위험이 매우 큽니다</div>
               </div>
               <div class="row"><span class="row-l">마진</span>
                 <div class="mode2" id="marginGroup" role="group" aria-label="마진 모드">
@@ -1298,7 +1396,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.29-8";
+var ARENA_VER = "2026.11.29-9";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -1739,7 +1837,7 @@ var STYLE = "fut";
 var ORDTYPE = "market";
 var LEV = 10;
 var MMODE = "iso";
-var FEE_FUT = 0.0004, FEE_SPOT = 0.00015, MMR = 0.005;
+var FEE_FUT = 0.0004, FEE_SPOT = 0.00015, MMR = 0.002;
 
 function posPx(p){ var q=Q[p.k]; return q&&q.px!=null?q.px:p.entryNative; }
 function posPnl(p){
@@ -2229,11 +2327,57 @@ function renderTicket(){
   btn.className="submit "+(SIDE==="long"?"long":"short");
   btn.textContent=(SIDE==="long"?"롱":"숏")+" "+(STYLE==="spot"?"현물 매수":lev+"x ")+(isLimit?"지정가 주문":"진입");
   $("#futOpts").style.opacity = STYLE==="spot"?".45":"1";
-  $$("#levGroup button").forEach(function(b){
-    b.disabled=STYLE==="spot";
-    b.setAttribute("aria-pressed", (+b.dataset.lev===LEV)?"true":"false");
-  });
+  renderLev();
   $$("#ordTypeSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.ord===ORDTYPE?"true":"false"); });
+}
+
+/* ---------- 레버리지 게이지 (1x~200x) ---------- */
+var LEV_PREV = 10;
+function levTier(v){ return v<=20?"low":(v<100?"mid":"hi"); }
+/* 청산까지 남은 역행 폭(%) — 격리: 1/배율 − MMR, 교차: 계좌 기준 미리보기 */
+function levLiqDist(v){
+  if(!(v>=1)) return null;
+  if(MMODE==="iso") return (1/v-MMR)*100;
+  var q=Q[selected], px=(q&&q.px!=null)?q.px:0;
+  var amt=parseNum($("#amtInput").value), liq=crossLiqPreview(px,amt,v,SIDE==="long"?1:-1,amt*v*feeRateOf(STYLE));
+  if(!(liq>0)||!(px>0)) return null;
+  var d=Math.abs(1-liq/px)*100;
+  return isFinite(d)?d:null;
+}
+function renderLev(){
+  var box=$("#levBox"); if(!box) return;
+  var spot=STYLE==="spot", v=spot?1:LEV;
+  box.dataset.tier=levTier(v);
+  var fill=$("#levFill"); if(fill) fill.style.width=(((v-1)/199)*100).toFixed(2)+"%";
+  var rg=$("#levRange");
+  if(rg){ if(+rg.value!==v) rg.value=v; rg.disabled=spot; rg.setAttribute("aria-valuetext",v+"배"); }
+  var li=$("#levInput");
+  if(li){ if(document.activeElement!==li) li.value=v; li.disabled=spot; }
+  var mn=$("#levMinus"), pl=$("#levPlus");
+  if(mn) mn.disabled=spot||v<=1;
+  if(pl) pl.disabled=spot||v>=200;
+  $$("#levChips button").forEach(function(b){
+    b.disabled=spot;
+    b.setAttribute("aria-pressed",(+b.dataset.lev===v)?"true":"false");
+  });
+  $$("#levScale span").forEach(function(s){ s.classList.toggle("on",(parseFloat(s.textContent)||0)===v); });
+  var w=$("#levWarn"); if(w) w.classList.toggle("on",!spot&&v>=100);
+  var pill=$("#levLiqPill");
+  if(pill){
+    if(spot){ pill.textContent="현물 · 청산 없음"; pill.className="lev-liq"; }
+    else{
+      var d=levLiqDist(v);
+      if(d==null){ pill.textContent="교차 · 청산가 —"; pill.className="lev-liq"; }
+      else{ pill.textContent="반대 "+d.toFixed(2)+"% 역행 시 청산"; pill.className="lev-liq on"; }
+    }
+  }
+}
+function setLev(v){
+  v=Math.round(+v); if(!isFinite(v)) v=LEV;
+  v=Math.max(1,Math.min(200,v));
+  LEV=v; if(v>1) LEV_PREV=v;
+  renderTicket();
+  var li=$("#levInput"); if(li&&document.activeElement===li) li.value=v;
 }
 
 /* pending limit orders */
@@ -3045,6 +3189,56 @@ function openRank(){
 }
 
 /* ============================================================
+   방문자 기록 (_arena_visits) — 관리자 화면에서 조회
+   ============================================================ */
+var VISIT_PATH="/posts/_arena_visits", VISIT_PING_KEY="arena_visit_ping_v1", VISIT_KEEP=1000*60*60*24*30;
+function visitDayKey(ts){
+  var d=new Date(ts||nowMs());
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
+function visitDevice(){
+  var ua=navigator.userAgent||"";
+  if(/iPad|Tablet/i.test(ua)) return "태블릿";
+  if(/Mobi|Android|iPhone|iPod/i.test(ua)) return "모바일";
+  return "PC";
+}
+function visitRef(){
+  try{
+    var r=document.referrer||""; if(!r) return "direct";
+    var a=document.createElement("a"); a.href=r;
+    return a.hostname||"direct";
+  }catch(e){ return "direct"; }
+}
+function visitTimeShort(ts){
+  var d=new Date(ts||0);
+  return ("0"+(d.getMonth()+1)).slice(-2)+"."+("0"+d.getDate()).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+}
+/* 세션당 5분에 한 번만 기록 */
+function trackVisit(){
+  try{
+    var last=+sessionStorage.getItem(VISIT_PING_KEY)||0;
+    if(nowMs()-last<300000) return;
+    sessionStorage.setItem(VISIT_PING_KEY,String(nowMs()));
+  }catch(e){}
+  var uid=lbUid(), at=nowMs(), body={uid:uid, nick:lbNick()||"", lastAt:at, day:visitDayKey(at),
+    device:visitDevice(), ref:visitRef(), v:1};
+  fetch(FB_BASE+VISIT_PATH+"/"+uid+".json?_="+at,{cache:"no-store"})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(prev){
+      prev=(prev&&typeof prev==="object")?prev:{};
+      body.count=Math.max(0,+prev.count||0)+1;
+      body.firstAt=+prev.firstAt||at;
+      if(!body.nick) body.nick=String(prev.nick||"").slice(0,12);
+      var days=(prev.days&&typeof prev.days==="object")?prev.days:{};
+      days[body.day]=true;
+      body.days=days;
+      return fetch(FB_BASE+VISIT_PATH+"/"+uid+".json",{method:"PUT",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    })
+    .catch(function(){});
+}
+
+/* ============================================================
    시드 리필(하루 3회) · 시드 요청 · 관리자 지급 · 자동 업데이트
    ============================================================ */
 var REFILL_MAX = 3;
@@ -3213,7 +3407,7 @@ function fetchMyGrants(){
 }
 
 /* ---------------- 관리자 모드 ---------------- */
-var ADM={on:false, reqs:null};
+var ADM={on:false, reqs:null, visits:null, visitsBusy:false};
 function openAdmin(){ var m=$("#admModal"); if(!m) return; renderAdmin(); m.classList.add("on"); }
 function closeAdmin(){ var m=$("#admModal"); if(m) m.classList.remove("on"); }
 function adminReqListHtml(){
@@ -3273,9 +3467,14 @@ function renderAdmin(){
       '<div class="codebox" style="gap:5px"><div class="lpx"><input id="admUid" type="text" placeholder="u_xxxxxxxx" aria-label="대상 UID"></div>'+
       '<div class="lpx" style="max-width:118px"><input id="admAmt" type="text" inputmode="numeric" placeholder="금액" aria-label="지급 금액"><u>원</u></div></div>'+
       '<div style="display:flex;gap:5px;margin-top:7px"><button class="submit long" id="admGrant" type="button" style="height:36px;font-size:11.5px">지급</button></div></div>'+
+    '<div class="adm-sec"><h4>👀 방문자 기록<span id="admVisState">'+(ADM.visits?(ADM.visits.length+"명"):"…")+'</span></h4>'+
+      '<div id="admVisBox">'+(ADM.visits?adminVisitsHtml():'<p class="adm-empty">불러오는 중…</p>')+'</div>'+
+      '<div style="display:flex;gap:5px;margin-top:9px"><button class="cbtn" id="admVisReload" type="button" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);color:var(--txt-2);font-size:10px;font-weight:800">🔄 새로고침</button>'+
+      '<button class="cbtn" id="admVisClean" type="button" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);color:var(--mut);font-size:10px;font-weight:800">🗑 오래된 기록 정리</button></div></div>'+
     '<div class="adm-sec" style="display:flex;gap:6px;margin-bottom:0"><button class="cbtn" id="admOff" type="button" style="flex:1;height:34px;border-radius:9px;border:1px solid var(--line-2);background:var(--skel);color:var(--mut);font-size:11px;font-weight:800">관리자 모드 끄기</button></div>';
   bindAdmin();
   if(!ADM.reqs) adminLoadReqs();
+  if(!ADM.visits) adminLoadVisits();
 }
 function bindAdmin(){
   $$("#admChips button").forEach(function(b){
@@ -3285,8 +3484,10 @@ function bindAdmin(){
   if(g1) g1.addEventListener("click",function(){ adminSetMyCash(parseNum(($("#admMyAmt")||{}).value||"")); });
   var g2=$("#admGrant"); if(g2) g2.addEventListener("click",adminGrantDirect);
   var rl=$("#admReload"); if(rl) rl.addEventListener("click",adminLoadReqs);
+  var vr=$("#admVisReload"); if(vr) vr.addEventListener("click",function(){ ADM.visits=null; adminLoadVisits(); });
+  var vc=$("#admVisClean"); if(vc) vc.addEventListener("click",adminCleanVisits);
   var off=$("#admOff");
-  if(off) off.addEventListener("click",function(){ ADM.on=false; ADM.reqs=null; renderAdmin(); renderSeedUi(); toast("관리자 모드 OFF"); });
+  if(off) off.addEventListener("click",function(){ ADM.on=false; ADM.reqs=null; ADM.visits=null; renderAdmin(); renderSeedUi(); toast("관리자 모드 OFF"); });
   var box=$("#admReqList");
   if(box) box.addEventListener("click",function(e){
     var t=(e.target&&e.target.closest)?e.target.closest("button"):null;
@@ -3343,6 +3544,76 @@ function adminLoadReqs(){
       var l=$("#admReqList");
       if(l) l.innerHTML='<p class="adm-empty">불러오기 실패 · '+esc(e.message)+'</p>';
     });
+}
+/* ---------------- 관리자 · 방문자 기록 ---------------- */
+function adminVisitsHtml(){
+  var rows=(ADM.visits||[]).slice(), d0=new Date();
+  d0.setHours(0,0,0,0);
+  var t0=d0.getTime(), today=0, all=0;
+  rows.forEach(function(r){ if((r.lastAt||0)>=t0) today++; all+=r.count||0; });
+  var head='<div class="adm-vis-sum"><span class="today">오늘 <b>'+today+'</b>명</span>'+
+    '<span>누적 <b>'+rows.length+'</b>명</span><span>총 방문 <b>'+fmtInt(all)+'</b>회</span></div>';
+  if(!rows.length) return head+'<p class="adm-empty">아직 기록된 방문이 없어요.</p>';
+  var list=rows.slice(0,40).map(function(r){
+    var nm=String(r.nick||"").slice(0,12)||"익명";
+    return '<div class="adm-vis'+(r.me?" me":"")+'"><div class="av">'+esc(nm.slice(0,1))+'</div>'+
+      '<div class="vinfo"><b>'+esc(nm)+(r.me?'<em>나</em>':'')+'</b>'+
+      '<span>'+esc(r.uid)+' · 방문 '+r.count+'회 · '+esc(r.device||"—")+(r.ref&&r.ref!=="direct"?' · '+esc(r.ref):'')+'</span></div>'+
+      '<div class="vright"><b>'+esc(fmtAgo(r.lastAt||0))+'</b><em>'+esc(visitTimeShort(r.lastAt||0))+'</em></div></div>';
+  }).join("");
+  return head+'<div class="adm-vis-wrap">'+list+'</div>';
+}
+function adminLoadVisits(){
+  if(ADM.visitsBusy) return;
+  ADM.visitsBusy=true;
+  fetch(FB_BASE+VISIT_PATH+".json?_="+nowMs(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){
+      var out=[], me=lbUid();
+      if(d&&typeof d==="object"){
+        Object.keys(d).forEach(function(k){
+          var r=d[k]; if(!r||typeof r!=="object") return;
+          var uid=/^u_[0-9a-f]{8}$/.test(k)?k:String(r.uid||"");
+          if(!uid) return;
+          var lastAt=+r.lastAt||0;
+          out.push({uid:uid, nick:String(r.nick||"").slice(0,12), count:Math.max(1,+r.count||1),
+            firstAt:+r.firstAt||lastAt, lastAt:lastAt, day:String(r.day||""),
+            device:String(r.device||""), ref:String(r.ref||""), me:(uid===me)});
+        });
+      }
+      out.sort(function(a,b){ return (b.lastAt||0)-(a.lastAt||0); });
+      ADM.visits=out; ADM.visitsBusy=false;
+      var box=$("#admVisBox"); if(box) box.innerHTML=adminVisitsHtml();
+      var st=$("#admVisState"); if(st) st.textContent=out.length+"명";
+    })
+    .catch(function(){
+      ADM.visitsBusy=false;
+      var box=$("#admVisBox");
+      if(box&&!ADM.visits) box.innerHTML='<p class="adm-empty">방문 기록을 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';
+      var st=$("#admVisState"); if(st&&!ADM.visits) st.textContent="오프라인";
+    });
+}
+/* 두 번 눌러야 정리 — 30일 넘은 기록 삭제 */
+var VISIT_CLEAN_ARM=0;
+function adminCleanVisits(){
+  var btn=$("#admVisClean");
+  if(nowMs()-VISIT_CLEAN_ARM>4000){
+    VISIT_CLEAN_ARM=nowMs();
+    if(btn){ btn.textContent="⚠️ 한 번 더 누르면 정리"; btn.style.color="var(--down)";
+      setTimeout(function(){ if(nowMs()-VISIT_CLEAN_ARM>=3900&&btn){ btn.textContent="🗑 오래된 기록 정리"; btn.style.color=""; } },4200); }
+    return;
+  }
+  VISIT_CLEAN_ARM=0;
+  if(btn){ btn.textContent="🗑 오래된 기록 정리"; btn.style.color=""; }
+  var cut=nowMs()-VISIT_KEEP;
+  var old=(ADM.visits||[]).filter(function(r){ return (r.lastAt||0)<cut; });
+  if(!old.length){ toast("정리할 오래된 기록이 없어요"); return; }
+  Promise.all(old.map(function(r){
+    return fetch(FB_BASE+VISIT_PATH+"/"+r.uid+".json",{method:"DELETE"}).catch(function(){});
+  })).then(function(){
+    ADM.visits=null; adminLoadVisits();
+    toast("🗑 오래된 방문 기록 "+old.length+"건 정리","good");
+  });
 }
 function adminApprove(reqId){
   var r=(ADM.reqs||[]).filter(function(x){ return x&&x.id===reqId; })[0];
@@ -4098,8 +4369,8 @@ function bindUi(){
     b.addEventListener("click",function(){
       STYLE=b.dataset.style;
       $$("#styleSeg button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
-      if(STYLE==="spot"){ LEV=1; }
-      $$("#levGroup button").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.lev===LEV?"true":"false"); });
+      if(STYLE==="spot"){ if(LEV>1) LEV_PREV=LEV; LEV=1; }
+      else if(LEV<2){ LEV=LEV_PREV||10; }
       renderTicket();
     });
   });
@@ -4110,13 +4381,27 @@ function bindUi(){
       renderTicket();
     });
   });
-  $$("#levGroup button").forEach(function(b){
-    b.addEventListener("click",function(){
-      LEV=+b.dataset.lev;
-      $$("#levGroup button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
-      renderTicket();
-    });
+  /* 레버리지 1x~200x 게이지 */
+  var levRange=$("#levRange");
+  if(levRange) levRange.addEventListener("input",function(){ setLev(this.value); });
+  var levMinus=$("#levMinus");
+  if(levMinus) levMinus.addEventListener("click",function(){ setLev(LEV-1); });
+  var levPlus=$("#levPlus");
+  if(levPlus) levPlus.addEventListener("click",function(){ setLev(LEV+1); });
+  $$("#levChips button").forEach(function(b){
+    b.addEventListener("click",function(){ setLev(+b.dataset.lev); });
   });
+  var levInput=$("#levInput");
+  if(levInput){
+    levInput.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){ e.preventDefault(); setLev(this.value); this.blur(); }
+      else if(e.key==="ArrowUp"){ e.preventDefault(); setLev(LEV+1); }
+      else if(e.key==="ArrowDown"){ e.preventDefault(); setLev(LEV-1); }
+      else if(e.key==="Escape"){ this.value=LEV; this.blur(); }
+    });
+    levInput.addEventListener("input",function(){ this.value=this.value.replace(/[^0-9]/g,"").slice(0,3); });
+    levInput.addEventListener("blur",function(){ setLev(this.value); });
+  }
   $$("#marginGroup button").forEach(function(b){
     b.addEventListener("click",function(){
       MMODE=b.dataset.mode;
@@ -4592,6 +4877,7 @@ function boot(){
   setInterval(function(){ if(BY[selected].kind!=="coin") loadStockCandles(selected,TF); }, 60000);
   seedInit();
   verInit();
+  trackVisit();
   window.__ARENA_READY=true;
 }
 
