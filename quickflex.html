@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.29-5">
+<meta name="qf-ver" content="2026.11.29-6">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3260,7 +3260,7 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
   background:linear-gradient(135deg,rgba(var(--amber-rgb),.62),rgba(var(--violet-rgb),.5));
   box-shadow:0 16px 30px -20px rgba(var(--amber-rgb),1)}
 
-/* 🪜 럭키 사다리 (v2026.11.29-5) */
+/* 🪜 럭키 사다리 (v2026.11.29-6 · 출목표) */
 .mg-ld-hd{display:flex;align-items:center;gap:6px;margin:0 2px 6px}
 .mg-ld-hd b{font-size:calc(11.5px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em}
 .mg-snd{margin-left:auto;appearance:none;padding:5px 9px;border-radius:999px;border:1px solid rgba(var(--mint-rgb),.35);
@@ -3296,6 +3296,99 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
   background:linear-gradient(135deg,rgba(var(--violet-rgb),.3),rgba(var(--mint-rgb),.14))}
 .ld-cb:active{transform:scale(.97)}
 .ld-cb:disabled{opacity:.5}
+/* 📊 사다리 출목표 (패턴 비드 · 홀=파랑 / 짝=빨강) */
+.ld-bd{margin:9px -1px 0;padding:9px 9px 8px;border-radius:14px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.ld-bd-hd{display:flex;align-items:center;gap:6px;margin:0 1px 7px}
+.ld-bd-hd b{font-size:calc(10.5px * var(--fs-scale));font-weight:900;color:var(--tx-2);letter-spacing:-.02em}
+.ld-bd-st{padding:2px 7px;border-radius:999px;font-size:calc(8.5px * var(--fs-scale));font-weight:900;letter-spacing:-.01em;
+  color:#fff;font-variant-numeric:tabular-nums}
+.ld-bd-st.odd{background:linear-gradient(160deg,#60a5fa,#2563eb);box-shadow:0 2px 7px -4px rgba(37,99,235,.95)}
+.ld-bd-st.even{background:linear-gradient(160deg,#fb7185,#dc2626);box-shadow:0 2px 7px -4px rgba(220,38,38,.95)}
+.ld-bd-lg{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:calc(9px * var(--fs-scale));
+  font-weight:800;color:var(--tx-3);letter-spacing:-.01em}
+.ld-bd-lg i{width:7px;height:7px;border-radius:50%;display:block}
+.ld-bd-lg i.odd{background:#3b82f6;box-shadow:0 0 6px rgba(59,130,246,.7)}
+.ld-bd-lg i.even{background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,.7)}
+.ld-bd-lg i+i{margin-left:4px}
+.ld-bd-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 0 2px}
+.ld-bd-scroll::-webkit-scrollbar{display:none}
+.ld-bd-cols{display:flex;gap:2px;align-items:flex-start;width:max-content;min-width:100%}
+.ld-bd-col{display:flex;flex-direction:column;gap:3px;padding:1px 3px}
+.ld-bd-col+.ld-bd-col{border-left:1px dashed rgba(var(--fg-rgb),.09)}
+.ld-bead{flex:none;width:33px;height:33px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;font-size:11px;font-weight:900;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.ld-bead i{font-style:normal;font-size:7px;font-weight:800;letter-spacing:0;opacity:.92;margin-top:1.5px}
+.ld-bead.odd{background:radial-gradient(circle at 34% 24%,#7db4ff,#3b82f6 58%,#1d4ed8);
+  box-shadow:0 3px 9px -5px rgba(37,99,235,.95),inset 0 1px 0 rgba(255,255,255,.42)}
+.ld-bead.even{background:radial-gradient(circle at 34% 24%,#ffa1a8,#ef4444 58%,#b91c1c);
+  box-shadow:0 3px 9px -5px rgba(239,68,68,.95),inset 0 1px 0 rgba(255,255,255,.42)}
+.ld-bead.new{box-shadow:0 0 0 2px rgba(var(--amber-rgb),.95),0 0 12px rgba(var(--amber-rgb),.5),inset 0 1px 0 rgba(255,255,255,.42)}
+.ld-bd-empty{width:100%;padding:10px 2px 8px;text-align:center;font-size:calc(9.5px * var(--fs-scale));
+  font-weight:700;color:var(--tx-3);letter-spacing:-.01em;line-height:1.5;word-break:keep-all}
+.ld-bd-ft{margin:6px 1px 0;font-size:calc(8.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);
+  letter-spacing:-.01em;opacity:.9}
+.mg-hb{--hb:#94a3b8}
+.mg-hb.odd{--hb:#3b82f6}.mg-hb.even{--hb:#ef4444}
+.mg-hb .mg-hb-d{flex:none;width:5px;height:5px;border-radius:50%;background:var(--hb)}
+/* 📈 비트코인 라이브 차트 (1분봉 · 진입/청산선) */
+.mg-box.mg-bc{padding:10px 11px 9px}
+.mg-bc-hd{display:flex;align-items:center;gap:6px;margin:0 1px 7px}
+.mg-bc-hd b{font-size:calc(10.5px * var(--fs-scale));font-weight:900;color:var(--tx-2);letter-spacing:-.02em}
+.mg-bc-tf{padding:1.5px 6px;border-radius:6px;font-size:calc(8.5px * var(--fs-scale));font-weight:900;color:var(--mint-tx);
+  background:rgba(var(--mint-rgb),.14);border:1px solid rgba(var(--mint-rgb),.28);letter-spacing:-.01em;white-space:nowrap}
+.mg-bc-rng{margin-left:auto;font-size:calc(9px * var(--fs-scale));font-weight:800;color:var(--tx-3);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.mg-bc-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(var(--fg-rgb),.05),rgba(var(--fg-rgb),.015))}
+.mg-bc-canvas{display:block;width:100%;height:146px}
+.mg-bc-ft{display:flex;align-items:center;gap:10px;margin:6px 1px 0}
+.mg-bc-lg{display:inline-flex;align-items:center;gap:4px;font-size:calc(8.5px * var(--fs-scale));
+  font-weight:800;color:var(--tx-3);letter-spacing:-.01em;white-space:nowrap}
+.mg-bc-lg b{color:var(--tx-2);font-weight:900;font-variant-numeric:tabular-nums}
+.mg-bc-lg i{flex:none;width:6px;height:6px;border-radius:2px;display:block}
+.mg-bc-lg i.hi{background:#ef4444}.mg-bc-lg i.lo{background:#3b82f6}
+.mg-bc-note{margin-left:auto;font-size:calc(8.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);
+  letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-bc-fs{flex:none;appearance:none;margin-left:0;padding:3px 8px;border-radius:999px;border:1px solid rgba(var(--mint-rgb),.32);
+  background:rgba(var(--mint-rgb),.13);color:var(--mint-tx);font:inherit;font-size:calc(8.5px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:.13s}
+.mg-bc-fs:active{transform:scale(.96)}
+.mg-bc-canvas{cursor:pointer}
+/* ⛶ 전체보기 차트 */
+.mg-bcf{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;background:var(--bg);
+  padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b) + 12px)}
+.mg-bcf[hidden]{display:none!important}
+.mg-bcf-in{width:100%;max-width:600px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.mg-bcf-hd{display:flex;align-items:center;gap:8px}
+.mg-bcf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mg-bcf-t b{font-size:calc(15px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.03em}
+.mg-bcf-t span{font-size:calc(9.5px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.01em}
+.mg-bcf-x{flex:none;appearance:none;padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(var(--fg-rgb),.07);color:var(--tx);font:inherit;font-size:calc(11px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.01em;cursor:pointer;transition:.13s}
+.mg-bcf-x:active{transform:scale(.96);background:rgba(var(--fg-rgb),.12)}
+.mg-bcf-px{display:flex;align-items:baseline;gap:8px;padding:0 2px}
+.mg-bcf-px b{font-size:calc(26px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;line-height:1.1}
+.mg-bcf-px b.up{color:var(--mint-tx)}.mg-bcf-px b.dn{color:var(--rose-tx)}
+.mg-bcf-chg{font-size:calc(11px * var(--fs-scale));font-weight:800;color:var(--tx-3);font-variant-numeric:tabular-nums}
+.mg-bcf-chg.up{color:var(--mint-tx)}.mg-bcf-chg.dn{color:var(--rose-tx)}
+.mg-bcf-wrap{flex:1 1 auto;min-height:160px;position:relative;border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--fg-rgb),.05),rgba(var(--fg-rgb),.015))}
+.mg-bcf-cv{display:block;width:100%;height:100%}
+.mg-bcf-ft{display:flex;align-items:center;gap:12px;padding:0 2px}
+.mg-bcf-pos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 11px;border-radius:14px;
+  border:1px solid rgba(var(--mint-rgb),.3);background:rgba(var(--mint-rgb),.09)}
+.mg-bcf-pos[hidden]{display:none}
+.mg-bcf-pos div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mg-bcf-pos k{font-size:calc(8.5px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.01em}
+.mg-bcf-pos b{font-size:calc(10.5px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.mg-bcf-pos b.liq{color:var(--rose-tx)}
+.mg-bcf-pos b.up{color:var(--mint-tx)}.mg-bcf-pos b.dn{color:var(--rose-tx)}
+.mg-bcf-tip{margin:0;text-align:center;font-size:calc(8.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);
+  letter-spacing:-.01em;word-break:keep-all}
+
 /* 비트코인 선물 100x · 200x 포함 6칩 (3×2) */
 .mg-chips.lev6{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);gap:6px}
 .mg-chips.lev6 button{padding:9px 2px}
@@ -5028,7 +5121,7 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.29-5';
+const QF_VER = '2026.11.29-6';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9207,13 +9300,57 @@ function bindMini(){
   mgPaint();
 }
 
-/* ---- 🪜 럭키 사다리 (v2026.11.29-5 · 홀짝 대체 · 1.95배 / 조합 3.8배) ---- */
+/* ---- 🪜 럭키 사다리 (v2026.11.29-6 · 홀짝 대체 · 1.95배 / 조합 3.8배 · 📊 출목표) ---- */
 var MG_LD_KEY='qf_game_ladder_hist', MG_LD_SND='qf_ld_snd';
 var MG_LD_ONE=1.95, MG_LD_COMBO=3.8, MG_LD_DUR=2800;
+var MG_LD_MAX=40, MG_LD_COL=6;
 var MG_LD_GEO={w:320,h:300,x0:88,x1:232,top:32,bot:272};
-function mgLdHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_LD_KEY)||'[]'); return Array.isArray(a)?a.slice(0,10):[]; }catch(e){ return []; } }
-function mgLdHistPush(r){ var a=mgLdHist(); a.unshift(r); a=a.slice(0,10); try{ localStorage.setItem(MG_LD_KEY,JSON.stringify(a)); }catch(e){} }
+function mgLdHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_LD_KEY)||'[]'); return Array.isArray(a)?a.slice(0,MG_LD_MAX):[]; }catch(e){ return []; } }
+function mgLdHistPush(r){ var a=mgLdHist(); a.unshift(r); a=a.slice(0,MG_LD_MAX); try{ localStorage.setItem(MG_LD_KEY,JSON.stringify(a)); }catch(e){} }
 function mgLdCode(r){ return String((r&&r.s)||'좌')+String((r&&r.n)||3)+String((r&&r.e)||'홀'); }
+/* 📊 출목표: 홀/짝 연속을 세로 칸으로 묶는다. 같은 홀/짝이 이어지면 아래로 쌓고,
+   반대로 바뀌거나 한 칸이 6개로 차면 오른쪽 새 칸으로 넘어간다. (a는 최신순) */
+function mgLdBoardHTML(a){
+  a=Array.isArray(a)?a:[];
+  var cols=[], cur=null, last=null, i, c, j;
+  for(i=a.length-1;i>=0;i--){
+    var r=a[i], e=(r&&r.e==='짝')?'짝':'홀';
+    if(!cur||e!==last||cur.length>=MG_LD_COL){ cur=[]; cols.push(cur); }
+    cur.push(r); last=e;
+  }
+  if(!cols.length) return '<div class="ld-bd-empty">아직 출목표가 비어 있어요 · 사다리를 타면 여기에 기록돼요</div>';
+  var h='<div class="ld-bd-cols">';
+  for(c=0;c<cols.length;c++){
+    h+='<div class="ld-bd-col">';
+    for(j=0;j<cols[c].length;j++) h+=mgLdBead(cols[c][j],(c===cols.length-1&&j===cols[c].length-1));
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function mgLdBead(r,isNew){
+  var s=(r&&r.s)||'좌', n=Number(r&&r.n)||3, e=(r&&r.e)||'홀';
+  var odd=(e!=='짝');
+  var t=mgLdCode(r)+' · '+s+' 출발 · '+n+'줄 · 도착 '+e;
+  return '<span class="ld-bead '+(odd?'odd':'even')+(isNew?' new':'')+'" title="'+t+'" aria-label="'+t+'">'+
+    s+n+'<i>'+e+'</i></span>';
+}
+function mgLdStreak(a){
+  a=Array.isArray(a)?a:(a||[]);
+  if(!a.length) return null;
+  var e=(a[0]&&a[0].e)||'홀', n=0, i;
+  for(i=0;i<a.length;i++){ if(((a[i]&&a[i].e)||'홀')!==e) break; n++; }
+  return {e:e,n:n};
+}
+/* 최신 비드가 보이도록 오른쪽 끝으로 (화면에 올라온 뒤에 계산) */
+function mgLdBoardToEnd(root){
+  root=root||(typeof mgById==='function'?(mgById('ladder')||{}).root:null);
+  var sc=root?root.querySelector('#ldBdScroll'):null;
+  if(!sc) return;
+  var run=function(){ try{ sc.scrollLeft=sc.scrollWidth; }catch(e){} };
+  run();
+  if(typeof requestAnimationFrame==='function') requestAnimationFrame(run);
+  setTimeout(run,70);
+}
 function mgLdOdds(sel){ return (sel&&sel.kind==='combo')?MG_LD_COMBO:MG_LD_ONE; }
 function mgLdLabel(sel){
   if(!sel) return '베팅 없음';
@@ -9340,6 +9477,15 @@ mgDefine({
         '<div class="mg-ld-stage" id="ldStage">'+mgLdSVG(null,false)+'</div>'+
         '<div class="mg-ld-res" id="ldRes">도착 홀/짝을 먼저 고르고 사다리를 타 보세요</div>'+
         '<div class="mg-hist" id="ldHist"><span class="mg-hist-none">아직 기록이 없어요</span></div>'+
+        '<div class="ld-bd" id="ldBd">'+
+          '<div class="ld-bd-hd">'+
+            '<b>📊 출목표</b>'+
+            '<span class="ld-bd-st odd" id="ldBdSt" hidden></span>'+
+            '<span class="ld-bd-lg"><i class="odd"></i>홀<i class="even"></i>짝</span>'+
+          '</div>'+
+          '<div class="ld-bd-scroll" id="ldBdScroll"><div class="ld-bd-empty">아직 출목표가 비어 있어요 · 사다리를 타면 여기에 기록돼요</div></div>'+
+          '<div class="ld-bd-ft">최근 40회 · 이 기기에만 저장돼요</div>'+
+        '</div>'+
       '</div>'+
       '<div class="mg-box">'+
         '<div class="mg-lab">도착 · 홀 / 짝 <b>1.95배</b></div>'+
@@ -9409,6 +9555,7 @@ mgDefine({
     var st=this.state;
     if(!st.last){ var a=mgLdHist(); if(a[0]&&a[0].s) st.last={s:a[0].s,n:a[0].n,e:a[0].e,w:!!a[0].w,d:Number(a[0].d)||0}; }
     if(this.root) this.paint(this.root);
+    if(this.root) mgLdBoardToEnd(this.root);
   },
   leave:function(){
     var st=this.state, root=this.root;
@@ -9544,9 +9691,32 @@ mgDefine({
     var hb=root.querySelector('#ldHist');
     if(hb){
       hb.innerHTML=!a.length?'<span class="mg-hist-none">아직 기록이 없어요</span>':
-        a.map(function(r2){
-          return '<span class="mg-hb '+(r2.w?'win':'lose')+'"><em>'+mgLdCode(r2)+'</em></span>';
+        a.slice(0,12).map(function(r2){
+          var e=((r2&&r2.e)==='짝')?'짝':'홀';
+          return '<span class="mg-hb '+(r2.w?'win':'lose')+' '+(e==='짝'?'even':'odd')+'" title="'+mgLdCode(r2)+'">'+
+            '<i class="mg-hb-d"></i><em>'+mgLdCode(r2)+'</em></span>';
         }).join('');
+    }
+    var bd=root.querySelector('#ldBdScroll');
+    if(bd){
+      var sig=a.length+'|'+(a[0]&&a[0].t?a[0].t:'');
+      if(sig!==st.bdSig){
+        st.bdSig=sig;
+        bd.innerHTML=mgLdBoardHTML(a);
+        mgLdBoardToEnd(root);
+      }
+    }
+    var bst=root.querySelector('#ldBdSt');
+    if(bst){
+      var sk=mgLdStreak(a);
+      if(sk&&sk.n){
+        bst.hidden=false;
+        bst.className='ld-bd-st '+(sk.e==='짝'?'even':'odd');
+        bst.textContent=sk.e+' '+sk.n+'연속';
+      }else{
+        bst.hidden=true;
+        bst.textContent='';
+      }
     }
   }
 });
@@ -9580,6 +9750,281 @@ function mgBtcHistPush(r){ var a=mgBtcHist(); a.unshift(r); a=a.slice(0,6); try{
 function mgPosSave(pos){ try{ if(pos) localStorage.setItem(MG_POS_KEY,JSON.stringify(pos)); else localStorage.removeItem(MG_POS_KEY); }catch(e){} }
 function mgPosLoad(){ try{ var p=JSON.parse(localStorage.getItem(MG_POS_KEY)||'null');
   if(p&&p.entry>0&&p.margin>0&&p.lev>0&&(p.dir==='long'||p.dir==='short')) return p; }catch(e){} return null; }
+/* 📈 라이브 차트 (Coinbase 1분봉 → CryptoCompare → 실시간 틱) · ⛶ 전체보기 */
+var MG_BC={pts:[],at:0,busy:false,src:'',fail:0,full:false};
+function mgBcParseCoinbase(d){
+  if(!Array.isArray(d)||!d.length) return null;
+  var out=[], i, r, tt, cl;
+  for(i=0;i<d.length;i++){
+    r=d[i]; if(!Array.isArray(r)||r.length<5) continue;
+    tt=Number(r[0])||0; if(tt<1e11) tt*=1000;
+    cl=Number(r[4])||0; if(!(tt>0)||!(cl>0)) continue;
+    out.push({t:tt,p:cl,h:Number(r[2])||cl,l:Number(r[1])||cl});
+  }
+  out.sort(function(a,b){ return a.t-b.t; });
+  return out.length?out.slice(-60):null;
+}
+function mgBcParseCC(d){
+  var a=d&&d.Data&&d.Data.Data; if(!Array.isArray(a)||!a.length) return null;
+  var out=[], i, r, cl;
+  for(i=0;i<a.length;i++){
+    r=a[i]; if(!r) continue;
+    cl=Number(r.close)||0; if(!(cl>0)) continue;
+    out.push({t:(Number(r.time)||0)*1000,p:cl,h:Number(r.high)||cl,l:Number(r.low)||cl});
+  }
+  return out.length?out.slice(-60):null;
+}
+function mgBcLoad(cb){
+  if(MG_BC.busy) return;
+  MG_BC.busy=true;
+  var src=[['https://api.coinbase.com/products/BTC-USD/candles?granularity=60',mgBcParseCoinbase,'COINBASE'],
+           ['https://min-api.cryptocompare.com/data/v2/histominute?fsym=BTC&tsym=USD&limit=60',mgBcParseCC,'CRYPTOCOMPARE']], i=0;
+  function next(){
+    if(i>=src.length){ MG_BC.busy=false; MG_BC.fail=(MG_BC.fail||0)+1; if(cb) cb(false); return; }
+    var s=src[i++];
+    mgFetchJSON(s[0],6000).then(function(d){
+      var a=s[1](d); if(!a) throw new Error('PARSE');
+      MG_BC.pts=a; MG_BC.at=Date.now(); MG_BC.src=s[2]; MG_BC.busy=false; MG_BC.fail=0;
+      if(cb) cb(true);
+    }).catch(function(){ next(); });
+  }
+  next();
+}
+function mgBcStats(){
+  var a=MG_BC.pts||[], g=mgById('btc'), st=g?g.state:null;
+  var hi=0, lo=0, i, h, l, px=st&&st.price>0?st.price:0;
+  for(i=0;i<a.length;i++){
+    h=Number(a[i].h||a[i].p)||0; l=Number(a[i].l||a[i].p)||0;
+    if(h>0&&(!hi||h>hi)) hi=h;
+    if(l>0&&(!lo||l<lo)) lo=l;
+  }
+  if(!hi&&st&&st.samples&&st.samples.length){
+    hi=st.samples[0].p; lo=st.samples[0].p;
+    for(i=0;i<st.samples.length;i++){ hi=Math.max(hi,st.samples[i].p); lo=Math.min(lo,st.samples[i].p); }
+  }
+  if(px>0){ hi=hi?Math.max(hi,px):px; lo=lo?Math.min(lo,px):px; }
+  return {hi:hi,lo:lo,n:a.length};
+}
+function mgBcRR(c,x,y,w,h,r){
+  if(w<=0||h<=0) return;
+  r=Math.min(r,w/2,h/2);
+  c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+  c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+  c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath();
+}
+function mgBcRender(cv,big){
+  if(!cv) return;
+  var g=mgById('btc'); if(!g) return;
+  var st=g.state;
+  var W=Math.round(cv.clientWidth||0), H=Math.round(cv.clientHeight||0);
+  if(W<60||H<60) return;
+  var dpr=Math.min(3,window.devicePixelRatio||1);
+  var cw=Math.round(W*dpr), chh=Math.round(H*dpr);
+  if(cv.width!==cw||cv.height!==chh){ cv.width=cw; cv.height=chh; }
+  var c=cv.getContext('2d'); if(!c) return;
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,W,H);
+  var cs=getComputedStyle(document.documentElement);
+  var mintRgb=(cs.getPropertyValue('--mint-rgb')||'45,212,191').trim();
+  var fgRgb=(cs.getPropertyValue('--fg-rgb')||'255,255,255').trim();
+  var tx3=(cs.getPropertyValue('--tx-3')||'#64748b').trim();
+  var light=document.documentElement.classList.contains('theme-light');
+  var mint='rgba('+mintRgb+',';
+  var sc=big?1.3:1;
+  function font(w,sz){ return w+' '+(sz*sc).toFixed(1)+'px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif'; }
+  var hist=(MG_BC.pts||[]).slice(-60), vals=[], i;
+  for(i=0;i<hist.length;i++) vals.push(hist[i].p);
+  var live=Number(st.price)>0?Number(st.price):0;
+  if(live>0) vals.push(live);
+  c.textAlign='center'; c.textBaseline='middle';
+  if(!vals.length){
+    c.fillStyle=tx3; c.font=font(700,10.5);
+    c.fillText(MG_BC.busy?'차트 불러오는 중…':'차트를 불러오지 못했어요 · 실시간 시세로 그려요',W/2,H/2);
+    return;
+  }
+  var pos=st.pos, calc=pos?g.calc():null;
+  var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
+  if(calc&&pos){ lo=Math.min(lo,pos.entry); hi=Math.max(hi,pos.entry); }
+  var sp=Math.max(hi-lo,hi*0.0006), liqIn=0;
+  if(calc&&pos){
+    var lo2=Math.min(lo,calc.liq), hi2=Math.max(hi,calc.liq);
+    if(hi2-lo2<=sp*2.6){ lo=lo2; hi=hi2; liqIn=calc.liq; }
+  }
+  var padL=big?12:3, padR=big?84:54, padT=big?16:9, padB=big?24:10;
+  var x0=padL, x1=Math.max(padL+24,W-padR);
+  var yMin=lo-sp*0.14, yMax=hi+sp*0.14;
+  function Y(p){ return padT+(yMax-p)/(yMax-yMin)*(H-padT-padB); }
+  var n=vals.length;
+  function X(k){ return n<=1?(x0+x1)/2:x0+(x1-x0)*k/(n-1); }
+  /* 가로 그리드 */
+  c.setLineDash([3,4]); c.lineWidth=1; c.strokeStyle='rgba('+fgRgb+',.085)';
+  for(i=1;i<=3;i++){
+    var gy=padT+(H-padT-padB)*i/4;
+    c.beginPath(); c.moveTo(x0,gy); c.lineTo(x1,gy); c.stroke();
+  }
+  c.setLineDash([]);
+  /* 영역 채움 */
+  if(n>1){
+    var gr=c.createLinearGradient(0,padT,0,H-padB);
+    gr.addColorStop(0,mint+'0.30)'); gr.addColorStop(0.62,mint+'0.10)'); gr.addColorStop(1,mint+'0.01)');
+    c.beginPath(); c.moveTo(X(0),Y(vals[0]));
+    for(i=1;i<n;i++) c.lineTo(X(i),Y(vals[i]));
+    c.lineTo(X(n-1),H-padB); c.lineTo(X(0),H-padB); c.closePath();
+    c.fillStyle=gr; c.fill();
+  }
+  /* 가격 선 */
+  c.lineJoin='round'; c.lineCap='round'; c.lineWidth=big?2.4:1.9; c.strokeStyle=mint+'0.95)';
+  c.shadowColor=mint+'0.55)'; c.shadowBlur=big?10:6;
+  if(n>1){
+    c.beginPath(); c.moveTo(X(0),Y(vals[0]));
+    for(i=1;i<n;i++) c.lineTo(X(i),Y(vals[i])); c.stroke();
+  }
+  c.shadowBlur=0;
+  /* 끝점 */
+  var px=X(n-1), py=Y(vals[n-1]);
+  c.beginPath(); c.arc(px,py,big?4.2:3.1,0,6.2832); c.fillStyle='#fff'; c.fill();
+  c.lineWidth=2; c.strokeStyle=mint+'1)'; c.stroke();
+  /* Y축 최고/최저 */
+  c.font=font(800,big?10:8.2); c.textAlign='left';
+  c.fillStyle=tx3;
+  c.textBaseline='top'; c.fillText('$'+won(hi),x0+2,padT+1);
+  c.textBaseline='bottom'; c.fillText('$'+won(lo),x0+2,H-padB-1);
+  /* 현재가 배지 */
+  var last=live>0?live:vals[n-1];
+  var txt='$'+won(last);
+  c.font=font(900,big?11.5:8.7);
+  var bw=Math.min(c.measureText(txt).width+10,W-x1-4), bh=big?19:14;
+  var by=Math.max(padT+bh/2,Math.min(H-padB-bh/2,Y(last)));
+  mgBcRR(c,x1+3,by-bh/2,bw,bh,bh/2); c.fillStyle=mint+'0.96)'; c.fill();
+  c.fillStyle=light?'#ffffff':'#052e2b'; c.textAlign='left'; c.textBaseline='middle';
+  c.fillText(txt,x1+8,by+0.5);
+  /* 진입 · 청산 점선 */
+  function ref(p,col,bgc,label,shift){
+    if(!(p>0)) return;
+    var yy=Math.max(padT+1,Math.min(H-padB-1,Y(p)));
+    c.save(); c.setLineDash([5,4]); c.lineWidth=big?1.6:1.2; c.strokeStyle=col;
+    c.beginPath(); c.moveTo(x0,yy); c.lineTo(x1,yy); c.stroke(); c.restore();
+    c.font=font(900,big?10:8);
+    var tw=c.measureText(label).width+9, lh=big?16:12;
+    var lx=Math.max(x0+2,x1-tw-2);
+    var ly=Math.max(padT,Math.min(H-padB-lh,yy-lh-2+(shift||0)));
+    mgBcRR(c,lx,ly,tw,lh,4); c.fillStyle=bgc; c.fill();
+    c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
+    c.fillText(label,lx+4.5,ly+lh/2+0.5);
+  }
+  if(calc&&pos){
+    var eShift=0, lShift=0;
+    var entCol=light?'#0284c7':'#38bdf8', entBg=light?'rgba(2,132,199,.14)':'rgba(56,189,248,.17)';
+    var liqCol=light?'#dc2626':'#ef4444', liqBg=light?'rgba(220,38,38,.13)':'rgba(239,68,68,.17)';
+    if(liqIn&&Math.abs(Y(pos.entry)-Y(calc.liq))<16) lShift=(calc.liq>pos.entry?1:-1)*(big?17:13);
+    ref(pos.entry,entCol,entBg,'진입 $'+won(pos.entry),eShift);
+    var lqTxt='청산 $'+won(calc.liq);
+    if(!liqIn) lqTxt+=(calc.liq>pos.entry?' ▲':' ▼');
+    ref(calc.liq,liqCol,liqBg,lqTxt,lShift);
+  }
+}
+function mgBcFullMarkup(){
+  return '<div class="mg-bcf-hd">'+
+      '<div class="mg-bcf-t"><b>📈 BTC/USD</b><span id="mgBcfSub">1분봉 · 최근 60분</span></div>'+
+      '<button class="mg-bcf-x" id="mgBcfX" type="button">✕ 닫기</button>'+
+    '</div>'+
+    '<div class="mg-bcf-px"><b id="mgBcfPrice">—</b><span class="mg-bcf-chg" id="mgBcfChg">—</span></div>'+
+    '<div class="mg-bcf-wrap"><canvas id="mgBcfCanvas" class="mg-bcf-cv" aria-label="비트코인 전체 화면 차트"></canvas></div>'+
+    '<div class="mg-bcf-ft">'+
+      '<span class="mg-bc-lg"><i class="hi"></i>고가 <b id="mgBcfHi">—</b></span>'+
+      '<span class="mg-bc-lg"><i class="lo"></i>저가 <b id="mgBcfLo">—</b></span>'+
+      '<span class="mg-bc-note" id="mgBcfNote">LIVE</span>'+
+    '</div>'+
+    '<div class="mg-bcf-pos" id="mgBcfPos" hidden>'+
+      '<div><k>포지션</k><b id="mgBcfDir">—</b></div>'+
+      '<div><k>진입가</k><b id="mgBcfEntry">—</b></div>'+
+      '<div><k>청산가</k><b class="liq" id="mgBcfLiq">—</b></div>'+
+      '<div><k>평가손익</k><b id="mgBcfPnl">—</b></div>'+
+    '</div>'+
+    '<p class="mg-bcf-tip">연습용 시뮬레이션 · 실제 주문이 아니에요</p>';
+}
+function mgBcFullOpen(){
+  var el=document.getElementById('mgBcFull');
+  if(!el){
+    el=document.createElement('div');
+    el.id='mgBcFull'; el.className='mg-bcf';
+    var inn=document.createElement('div'); inn.className='mg-bcf-in';
+    inn.innerHTML=mgBcFullMarkup();
+    el.appendChild(inn);
+    document.body.appendChild(el);
+    var bx=document.getElementById('mgBcfX');
+    if(bx) bx.addEventListener('click',mgBcFullClose);
+    el.addEventListener('click',function(e){ if(e.target===el) mgBcFullClose(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&MG_BC.full) mgBcFullClose(); });
+  }
+  el.hidden=false;
+  MG_BC.full=true;
+  try{ document.documentElement.style.overflow='hidden'; }catch(e){}
+  mgBcFullPaint();
+  setTimeout(mgBcFullPaint,120);
+}
+function mgBcFullClose(){
+  var el=document.getElementById('mgBcFull');
+  if(el) el.hidden=true;
+  MG_BC.full=false;
+  try{ document.documentElement.style.overflow=''; }catch(e){}
+  var g=mgById('btc');
+  if(g&&g.root){ try{ g.paint(g.root); }catch(e){} }
+}
+function mgBcFullPaint(){
+  if(!MG_BC.full) return;
+  var g=mgById('btc'); if(!g) return;
+  var st=g.state;
+  var p=document.getElementById('mgBcfPrice');
+  if(p){
+    p.textContent=st.price>0?('$'+won(st.price)):'—';
+    p.className=(st.price>0&&st.prev>0)?(st.price>st.prev?'up':(st.price<st.prev?'dn':'')):'';
+  }
+  var chg=document.getElementById('mgBcfChg');
+  if(chg){
+    if(st.samples.length>=2&&st.samples[0].p>0){
+      var r=(st.price-st.samples[0].p)/st.samples[0].p*100;
+      chg.textContent=(r>=0?'+':'')+r.toFixed(2)+'% · 1분';
+      chg.className='mg-bcf-chg'+(r>=0?' up':' dn');
+    }else{ chg.textContent='—'; chg.className='mg-bcf-chg'; }
+  }
+  var s=mgBcStats();
+  var hi=document.getElementById('mgBcfHi'), lo=document.getElementById('mgBcfLo');
+  if(hi) hi.textContent=s.hi?'$'+won(s.hi):'—';
+  if(lo) lo.textContent=s.lo?'$'+won(s.lo):'—';
+  var note=document.getElementById('mgBcfNote');
+  if(note) note.textContent=MG_BC.fail?'시세 지연':((MG_BC.src||'')+' LIVE');
+  var sub=document.getElementById('mgBcfSub');
+  if(sub) sub.textContent='1분봉 · '+(s.n?'최근 '+s.n+'분':'실시간 시세');
+  var box=document.getElementById('mgBcfPos');
+  if(box){
+    box.hidden=!st.pos;
+    if(st.pos){
+      var c=g.calc()||{ratio:0,pnl:0,liq:st.pos.entry};
+      var d=document.getElementById('mgBcfDir'), e2=document.getElementById('mgBcfEntry'),
+          l2=document.getElementById('mgBcfLiq'), p2=document.getElementById('mgBcfPnl');
+      if(d) d.textContent=(st.pos.dir==='long'?'📈 롱 ':'📉 숏 ')+st.pos.lev+'x';
+      if(e2) e2.textContent='$'+won(st.pos.entry);
+      if(l2) l2.textContent='$'+won(c.liq);
+      if(p2){ p2.textContent=(c.pnl>0?'+':'')+won(c.pnl)+' EXP'; p2.className=c.pnl>0?'up':(c.pnl<0?'dn':''); }
+    }
+  }
+  mgBcRender(document.getElementById('mgBcfCanvas'),true);
+}
+function mgBcPaint(root){
+  root=root||(mgById('btc')||{}).root; if(!root) return;
+  var s=mgBcStats();
+  var hi=root.querySelector('#mgBcHi'), lo=root.querySelector('#mgBcLo'),
+      note=root.querySelector('#mgBcNote'), rng=root.querySelector('#mgBcRng');
+  if(hi) hi.textContent=s.hi?'$'+won(s.hi):'—';
+  if(lo) lo.textContent=s.lo?'$'+won(s.lo):'—';
+  if(note) note.textContent=MG_BC.busy?'불러오는 중…':(MG_BC.fail?'시세 지연 · 실시간으로 그려요':((MG_BC.src||'')+' LIVE'));
+  if(rng) rng.textContent=s.n?('최근 '+s.n+'분'):'실시간';
+  mgBcRender(root.querySelector('#mgBcCanvas'),false);
+  if(MG_BC.full) mgBcFullPaint();
+}
 mgDefine({
   id:'btc', name:'비트코인 선물', icon:'📈', tag:'실시간 레버리지',
   state:{price:0,prev:0,at:0,src:'',srcIdx:0,busy:false,fail:0,samples:[],dir:'long',lev:5,margin:250,pos:null,timer:null},
@@ -9592,6 +10037,20 @@ mgDefine({
         '<div class="mg-tick-r">'+
           '<span class="mg-live wait" id="mgLive"><i></i>연결 중</span>'+
           '<span class="mg-chg" id="mgBtcChg">—</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="mg-box mg-bc">'+
+        '<div class="mg-bc-hd">'+
+          '<b>📈 BTC/USD 차트</b>'+
+          '<span class="mg-bc-tf">1분봉</span>'+
+          '<span class="mg-bc-rng" id="mgBcRng">최근 60분</span>'+
+          '<button class="mg-bc-fs" id="mgBcFullBtn" type="button">⛶ 전체보기</button>'+
+        '</div>'+
+        '<div class="mg-bc-wrap"><canvas class="mg-bc-canvas" id="mgBcCanvas" title="눌러서 전체보기" aria-label="비트코인 실시간 차트"></canvas></div>'+
+        '<div class="mg-bc-ft">'+
+          '<span class="mg-bc-lg"><i class="hi"></i>고가 <b id="mgBcHi">—</b></span>'+
+          '<span class="mg-bc-lg"><i class="lo"></i>저가 <b id="mgBcLo">—</b></span>'+
+          '<span class="mg-bc-note" id="mgBcNote">불러오는 중…</span>'+
         '</div>'+
       '</div>'+
       '<div class="mg-box">'+
@@ -9667,7 +10126,10 @@ mgDefine({
       }
       if(b.id==='mgBtcGo'){ self.open(root); return; }
       if(b.id==='mgPosClose'){ self.close(root,false); return; }
+      if(b.id==='mgBcFullBtn'){ mgBcFullOpen(); return; }
     });
+    var bc=root.querySelector('#mgBcCanvas');
+    if(bc) bc.addEventListener('click',function(){ mgBcFullOpen(); });
     var mi=root.querySelector('#mgMarginIn');
     if(mi) mi.addEventListener('input',function(){
       if(self.state.pos) return;
@@ -9681,13 +10143,14 @@ mgDefine({
     var self=this, st=this.state;
     if(st.timer){ clearInterval(st.timer); st.timer=null; }
     if(st.pos) st.pos=st.pos||mgPosLoad();
+    if(!MG_BC.pts.length||Date.now()-(MG_BC.at||0)>180000) mgBcLoad(function(){ if(self.root) mgBcPaint(self.root); });
     this.tick();
     st.timer=setInterval(function(){
       if(document.hidden) return;
       if(!MG.on||MG.game!=='btc') return;
       self.tick();
     },2500);
-    if(this.root){ this.paint(this.root); }
+    if(this.root){ this.paint(this.root); setTimeout(function(){ mgBcPaint(self.root); },140); }
   },
   leave:function(){
     var st=this.state;
@@ -9852,6 +10315,7 @@ mgDefine({
         }).join('');
     }
     var ln=root.querySelector('#mgBtcLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
+    mgBcPaint(root);
   }
 });
 /* ---- 🚚 택배 레이싱 (3번째 미니게임 · 공평 25% · 7.5초 레이스 · 다단계 역전) ---- */
