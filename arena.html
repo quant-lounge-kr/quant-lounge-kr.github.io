@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#05070B" id="metaTheme">
-<meta name="arena-ver" content="2026.11.29-11">
+<meta name="arena-ver" content="2026.11.29-12">
 <title>ARENA · 7자산 실전 모의투자 터미널</title>
 <meta name="description" content="비트코인·이더리움·나스닥·SOXL·삼성전자·SK하이닉스·코스피 7자산 실시간 모의투자 아레나. 가상 1억 원으로 스팟·선물 레버리지 매매, 커플링 레이더, 매매 블랙박스, 차트 리플레이까지.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -906,6 +906,8 @@ html[data-theme="light"] .ob-bids .bar{background:color-mix(in srgb,var(--up) 17
 }
 .hidden-note{display:block;margin:9px 0 0;font-size:9.5px;font-weight:700;line-height:1.6;color:var(--dim);word-spacing:.5px}
 .hidden-note b{color:var(--gold)}
+.hidden-note[hidden]{display:none}
+.auth-kv[hidden]{display:none}
 /* ---------- 히든 리필 가위버위보 ---------- */
 .rps-card{max-width:400px}
 .rps-lead{margin:0 0 12px;font-size:10.5px;line-height:1.6;font-weight:700;color:var(--mut);text-align:center;word-spacing:.5px}
@@ -1033,7 +1035,7 @@ html[data-theme="light"] .ob-bids .bar{background:color-mix(in srgb,var(--up) 17
           <div class="seedbar" id="heroSeedBar">
             <button class="seed-btn js-refill" id="refillHero" type="button">💧 무료 리필 <b>오늘 3/3</b></button>
             <button class="seed-btn ghost js-req" id="reqHero" type="button">🙋 시드 요청</button>
-            <button class="seed-btn hidden-refill js-hrefill" id="hiddenHero" type="button">🔥 히든 리필 +10억 <b>1일 1회</b></button>
+            <button class="seed-btn hidden-refill js-hrefill" id="hiddenHero" type="button" aria-hidden="true"></button>
             <span class="seed-note" id="heroSeedNote">누적 투입 1억 원 · 리필 0회</span>
           </div>
         </div>
@@ -1345,9 +1347,9 @@ html[data-theme="light"] .ob-bids .bar{background:color-mix(in srgb,var(--up) 17
           <div class="seedbar" style="margin-top:0">
             <button class="seed-btn js-refill" id="refillRank" type="button">💧 무료 리필 <b>오늘 3/3</b></button>
             <button class="seed-btn ghost js-req" id="reqRank" type="button">🙋 관리자 시드 요청</button>
-            <button class="seed-btn hidden-refill js-hrefill" id="hiddenRank" type="button">🔥 히든 리필 +10억 <b>1일 1회</b></button>
+            <button class="seed-btn hidden-refill js-hrefill" id="hiddenRank" type="button" aria-hidden="true"></button>
           </div>
-          <p class="hidden-note" id="hiddenNote">무료 리필 3회를 다 쓰고 자산이 1,000만 원 아래로 떨어지면 <b>🔥 히든 리필 10억</b>이 하루 한 번 열려요 · 가위바위보에서 이겨야 받을 수 있어요.</p>
+          <p class="hidden-note" id="hiddenNote" hidden></p>
           <div style="display:flex;align-items:center;gap:6px;margin-top:9px">
             <span class="seed-note" id="rankSeedNote" style="margin:0;text-align:left">누적 투입 1억 원 · 리필 0회</span>
             <button class="adm-gear" id="admGear" type="button" title="관리자 모드" aria-label="관리자 모드">⚙️</button>
@@ -1566,7 +1568,7 @@ html[data-theme="light"] .ob-bids .bar{background:color-mix(in srgb,var(--up) 17
         <div class="auth-kv"><span>현금</span><b id="meCash">—</b></div>
         <div class="auth-kv"><span>총 자산</span><b id="meEquity">—</b></div>
         <div class="auth-kv"><span>무료 리필</span><b id="meRefill">—</b></div>
-        <div class="auth-kv"><span>히든 리필</span><b id="meHidden">—</b></div>
+        <div class="auth-kv" id="meHiddenRow" hidden><span>히든 리필</span><b id="meHidden">—</b></div>
         <div class="auth-sync" id="meSync">☁️ 동기화 대기</div>
         <div class="auth-actions">
           <button class="btn-line ghost" id="meSyncBtn" type="button">지금 동기화</button>
@@ -1647,7 +1649,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.29-11";
+var ARENA_VER = "2026.11.29-12";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -3802,8 +3804,9 @@ function seedBadgeText(){
   if(authLoggedIn()) return "가입 3억";
   return "무지원 1억";
 }
+function hiddenKnown(){ return hiddenTotal()>0 || hiddenUsedToday(); }
 function rowBadge(r){
-  if(+r.hid>0) return {txt:"🔥 히든 10억",cls:"hidden"};
+  if(+r.hid>0) return hiddenKnown()?{txt:"🔥 히든 10억",cls:"hidden"}:{txt:"리필·지원",cls:"assist"};
   var inj=(r.inj&&r.inj>0)?r.inj:SEED;
   if(+r.mem===1) return (inj>MEMBER_SEED+1)?{txt:"리필·지원",cls:"assist"}:{txt:"가입 3억",cls:"mem"};
   return (inj>SEED+1)?{txt:"리필·지원",cls:"assist"}:{txt:"무지원 1억",cls:""};
@@ -3851,8 +3854,10 @@ function authMePaint(){
   var c=$("#meCash"); if(c) c.textContent=fmtInt(ST.cash)+"원";
   var e=$("#meEquity"); if(e) e.textContent=fmtInt(totalEquity())+"원";
   var r=$("#meRefill"); if(r) r.textContent=refillLeft()+"/3 남음 · "+seedKrw(seedBase())+"원";
-  var h=$("#meHidden");
-  if(h) h.textContent=hiddenUsedToday()?(ST.hiddenResult==="win"?"오늘 +10억 획득":"오늘 실패 · 내일 다시"):(hiddenAvailable()?"지금 도전 가능":"대기");
+  var h=$("#meHidden"), hr=$("#meHiddenRow");
+  var known=hiddenKnown();
+  if(hr) hr.hidden=!known;
+  if(h) h.textContent=!known?"":(hiddenUsedToday()?(ST.hiddenResult==="win"?"오늘 +10억 획득":"오늘 실패 · 내일 다시"):(hiddenAvailable()?"지금 도전 가능":"대기"));
   var s=$("#meSync"); if(s) s.textContent="☁️ "+syncLabel();
 }
 function acctPaint(){
@@ -4112,20 +4117,20 @@ function renderSeedUi(){
   var ha=hiddenAvailable();
   $$(".js-hrefill").forEach(function(b){
     b.classList.toggle("show", ha);
-    b.innerHTML="🔥 히든 리필 +10억 <b>1일 1회</b>";
+    b.innerHTML=ha?"🔥 히든 리필 +10억 <b>1일 1회</b>":"";
     b.disabled=!ha;
+    b.setAttribute("aria-hidden", ha?"false":"true");
   });
   var hn=$("#hiddenNote");
   if(hn){
-    if(!authLoggedIn()){ hn.hidden=false; hn.innerHTML="🔒 회원가입하면 <b>3억 시드</b>와 <b>🔥 히든 리필 10억</b>이 열려요."; }
+    if(ha){ hn.hidden=false; hn.innerHTML="🔥 지금 히든 리필 10억에 도전할 수 있어요! <b>가위바위보에서 이기면 +10억</b>"; }
     else if(hiddenUsedToday()){
       hn.hidden=false;
       hn.innerHTML=(ST.hiddenResult==="win")
         ? "🔥 오늘 가위바위보에서 이겨 <b>히든 10억</b>을 받았어요 · 내일 0시에 다시 열려요."
         : "💥 오늘 가위바위보에서 져서 기회를 썼어요 · 내일 다시 도전할 수 있어요.";
     }
-    else if(ha){ hn.hidden=false; hn.innerHTML="🔥 지금 히든 리필 10억에 도전할 수 있어요! <b>가위바위보에서 이기면 +10억</b>"; }
-    else { hn.hidden=false; hn.innerHTML="무료 리필 3회를 다 쓰고 자산이 1,000만 원 아래로 떨어지면 <b>🔥 히든 리필 10억</b>이 하루 한 번 열려요."; }
+    else { hn.hidden=true; hn.innerHTML=""; }
   }
   var g=$("#admGear");
   if(g){ g.textContent=ADM.on?"⚙️ ON":"⚙️"; g.classList.toggle("on",!!ADM.on); }
