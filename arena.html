@@ -1267,6 +1267,18 @@ html[data-theme="light"] .ob-bids .bar2{background:color-mix(in srgb,var(--up) 3
 .rps-foot{margin:10px 0 0;text-align:center;font-size:9.5px;font-weight:700;color:var(--dim);line-height:1.5}
 .rps-foot b{color:var(--gold)}
 #authModal .submit.long, #rpsModal .submit.long{width:100%;margin-top:6px}
+/* 자동 로그인 유지 체크박스 */
+.auth-auto{display:flex;align-items:center;gap:7px;margin:2px 0 1px;padding:7px 9px;border-radius:10px;
+  border:1px solid var(--line);background:var(--skel);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font-size:10.5px;font-weight:800;color:var(--txt-2);line-height:1.4}
+.auth-auto input{appearance:none;-webkit-appearance:none;flex:none;width:17px;height:17px;margin:0;border-radius:5px;
+  border:1.6px solid var(--line-2);background:var(--panel-solid);position:relative;transition:all .15s var(--ease)}
+.auth-auto input:checked{background:var(--acc);border-color:var(--acc)}
+.auth-auto input:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:11px;font-weight:900;line-height:1}
+.auth-auto span{white-space:nowrap}
+.auth-auto i{margin-left:auto;font-style:normal;font-size:9px;font-weight:700;color:var(--dim);white-space:nowrap}
+#authPaneLogin form,#authPaneJoin form{display:block}
 
 /* ---------- 히든 리필 해금 서프라이즈 팝업 ---------- */
 .hp-modal{z-index:280}
@@ -2387,40 +2399,48 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
         </div>
 
         <div id="authPaneJoin">
+          <form id="joinForm" autocomplete="on" novalidate>
           <div class="pii-box" id="piiNotice">🔒 이메일·전화번호 같은 개인정보를 받지 않아요. 이 모의투자 사이트 안에서만 사용할 임의의 아이디를 편하게 지어 입력하세요! <b>(예: coinKing77, btc2026)</b></div>
           <div class="req-sec">
             <label class="req-lab" for="joinId">사이트 전용 아이디</label>
             <div class="auth-idrow">
-              <div class="lpx"><input id="joinId" type="text" maxlength="20" placeholder="coinKing77" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="사이트 전용 아이디"><u>ID</u></div>
+              <div class="lpx"><input id="joinId" name="username" type="text" maxlength="20" placeholder="coinKing77" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="사이트 전용 아이디"><u>ID</u></div>
               <button class="gen-btn" id="idGen" type="button">🎲 아이디 자동생성</button>
             </div>
             <div class="auth-hint">영문 · 숫자 · 밑줄(_) 4~20자</div>
           </div>
           <div class="req-sec">
             <label class="req-lab" for="joinPw">비밀번호</label>
-            <div class="lpx"><input id="joinPw" type="password" maxlength="40" placeholder="6자 이상" autocomplete="new-password" aria-label="비밀번호"><u>PW</u></div>
+            <div class="lpx"><input id="joinPw" name="new-password" type="password" maxlength="40" placeholder="6자 이상" autocomplete="new-password" aria-label="비밀번호"><u>PW</u></div>
           </div>
           <div class="req-sec">
             <label class="req-lab" for="joinNick">닉네임 · 최대 12자</label>
-            <div class="lpx"><input id="joinNick" type="text" maxlength="12" placeholder="랭킹에 보일 이름" autocomplete="off" aria-label="닉네임"><u>NICK</u></div>
+            <div class="lpx"><input id="joinNick" type="text" maxlength="12" placeholder="랭킹에 보일 이름" autocomplete="nickname" aria-label="닉네임"><u>NICK</u></div>
           </div>
           <div class="auth-warn"><span aria-hidden="true">⚠️</span><span>실제 이메일을 받지 않아 아이디/비밀번호 찾기 기능이 없으니 꼭 기억해 두세요.</span></div>
           <p class="auth-err" id="joinErr" role="alert"></p>
-          <button class="submit long sm" id="joinGo" type="button">회원가입 · 시드머니 3억 받기</button>
+          <button class="submit long sm" id="joinGo" type="submit">회원가입 · 시드머니 3억 받기</button>
+          </form>
           <p class="auth-foot">지금까지의 연습 기록에 <b>+2억 원</b>이 더해지고, 어느 기기에서든 이어서 할 수 있어요.</p>
         </div>
 
         <div id="authPaneLogin" hidden>
-          <div class="req-sec">
-            <label class="req-lab" for="loginId">사이트 전용 아이디</label>
-            <div class="lpx"><input id="loginId" type="text" maxlength="20" placeholder="coinKing77" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="사이트 전용 아이디"><u>ID</u></div>
-          </div>
-          <div class="req-sec">
-            <label class="req-lab" for="loginPw">비밀번호</label>
-            <div class="lpx"><input id="loginPw" type="password" maxlength="40" placeholder="6자 이상" autocomplete="current-password" aria-label="비밀번호"><u>PW</u></div>
-          </div>
-          <p class="auth-err" id="loginErr" role="alert"></p>
-          <button class="submit long sm" id="loginGo" type="button">로그인</button>
+          <form id="loginForm" autocomplete="on" novalidate>
+            <div class="req-sec">
+              <label class="req-lab" for="loginId">사이트 전용 아이디</label>
+              <div class="lpx"><input id="loginId" name="username" type="text" maxlength="20" placeholder="coinKing77" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="사이트 전용 아이디"><u>ID</u></div>
+            </div>
+            <div class="req-sec">
+              <label class="req-lab" for="loginPw">비밀번호</label>
+              <div class="lpx"><input id="loginPw" name="password" type="password" maxlength="40" placeholder="6자 이상" autocomplete="current-password" aria-label="비밀번호"><u>PW</u></div>
+            </div>
+            <label class="auth-auto" for="loginAuto">
+              <input type="checkbox" id="loginAuto" checked>
+              <span>자동 로그인 유지</span><i>이 기기에서 계속</i>
+            </label>
+            <p class="auth-err" id="loginErr" role="alert"></p>
+            <button class="submit long sm" id="loginGo" type="submit">로그인</button>
+          </form>
           <p class="auth-foot">게스트로도 바로 연습할 수 있어요. 로그인하면 기록이 계정에 저장돼요.</p>
         </div>
       </div>
@@ -4656,29 +4676,137 @@ var AR_KEY   = "AIzaSyAAHkg-N3jI1ZpU9pamx_WC1GheMJ4RV5k";
 var AR_DB    = "https://quickflex-talk-default-rtdb.asia-southeast1.firebasedatabase.app";
 var AR_DOM   = "@arena.quickflex.local";
 var AR_LS    = "arena_auth_v1";
+var AR_BAK_CK= "arena_auth_bak";        /* 3중 백업 · 쿠키(SameSite=Lax, 180일) */
+var AR_IDB_DB= "arena_auth_db", AR_IDB_ST= "auth";
+var AR_LAST_ACC = "arena_last_acc_v1";   /* 마지막 로그인 아이디 자동 채우기 */
 var AR_USERS = "/posts/_arena_users";
 var GUEST_BAK= "arena_guest_bak_v1";
 var MEMBER_SEED = 300000000;      /* 가입 회원 시드 3억 */
 var HIDDEN_REFILL = 1000000000;   /* 히든 리필 10억 */
-var AUTH = {email:"",uid:"",idToken:"",refreshToken:"",expAt:0,nick:"",acc:"",syncAt:0};
+var AUTH = {email:"",uid:"",idToken:"",refreshToken:"",expAt:0,nick:"",acc:"",syncAt:0,keep:true,at:0,src:""};
+
+/* ---------------- 자동 로그인 · 3중 저장(localStorage · IndexedDB · 쿠키) ---------------- */
+function ckGet(n){
+  try{
+    var m=document.cookie.match(new RegExp("(?:^|;\\s*)"+n+"=([^;]*)"));
+    return m?decodeURIComponent(m[1]):"";
+  }catch(e){ return ""; }
+}
+function ckSet(n,v,days){
+  try{
+    document.cookie=n+"="+encodeURIComponent(v)+"; path=/; max-age="+Math.round(days*86400)+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"");
+  }catch(e){}
+}
+function ckDel(n){ try{ document.cookie=n+"=; path=/; max-age=0; SameSite=Lax"+(location.protocol==="https:"?"; Secure":""); }catch(e){} }
+var IDB={db:null};
+function idbOpen(cb){
+  try{
+    if(!window.indexedDB){ cb(null); return; }
+    if(IDB.db){ cb(IDB.db); return; }
+    var rq=indexedDB.open(AR_IDB_DB,1);
+    rq.onupgradeneeded=function(){ try{ if(!rq.result.objectStoreNames.contains(AR_IDB_ST)) rq.result.createObjectStore(AR_IDB_ST); }catch(e){} };
+    rq.onsuccess=function(){ IDB.db=rq.result; cb(IDB.db); };
+    rq.onerror=function(){ cb(null); };
+    rq.onblocked=function(){ cb(null); };
+  }catch(e){ cb(null); }
+}
+function idbPut(key,val){
+  idbOpen(function(db){
+    if(!db) return;
+    try{ db.transaction(AR_IDB_ST,"readwrite").objectStore(AR_IDB_ST).put(val,key); }catch(e){}
+  });
+}
+function idbGet(key,cb){
+  idbOpen(function(db){
+    if(!db){ cb(null); return; }
+    try{
+      var rq=db.transaction(AR_IDB_ST,"readonly").objectStore(AR_IDB_ST).get(key);
+      rq.onsuccess=function(){ cb(rq.result||null); };
+      rq.onerror=function(){ cb(null); };
+    }catch(e){ cb(null); }
+  });
+}
+function idbDel(key){ idbOpen(function(db){ if(!db) return; try{ db.transaction(AR_IDB_ST,"readwrite").objectStore(AR_IDB_ST).delete(key); }catch(e){} }); }
+function authSnap(){
+  return {uid:AUTH.uid,email:AUTH.email,acc:AUTH.acc,idToken:AUTH.idToken,refreshToken:AUTH.refreshToken,
+    expAt:AUTH.expAt,nick:AUTH.nick,syncAt:AUTH.syncAt,keep:(AUTH.keep?1:0),at:nowMs()};
+}
+function authNorm(d){
+  if(!d||typeof d!=="object") return null;
+  var o={uid:String(d.uid||d.u||""), email:String(d.email||d.e||""), acc:String(d.acc||d.a||""),
+    idToken:String(d.idToken||""), refreshToken:String(d.refreshToken||d.r||""),
+    expAt:+d.expAt||0, nick:String(d.nick||d.n||""), syncAt:+d.syncAt||+d.t||0,
+    keep:(d.keep===0?0:1), at:+d.at||+d.s||0};
+  return o.uid?o:null;
+}
+function authApply(d){
+  if(!d||!d.uid) return false;
+  AUTH.uid=d.uid; AUTH.email=d.email||""; AUTH.acc=d.acc||"";
+  AUTH.idToken=d.idToken||""; AUTH.refreshToken=d.refreshToken||"";
+  AUTH.expAt=+d.expAt||0; AUTH.nick=d.nick||""; AUTH.syncAt=+d.syncAt||0;
+  AUTH.keep=(d.keep===0?false:true); AUTH.at=+d.at||0;
+  return true;
+}
+function authSafeGet(which,k){
+  try{ var s=(which==="s"?window.sessionStorage:window.localStorage); return s?s.getItem(k):null; }catch(e){ return null; }
+}
+function lastAccSave(id){
+  var v=String(id||"").slice(0,20); if(!v) return;
+  try{ localStorage.setItem(AR_LAST_ACC,v); }catch(e){}
+  ckSet("arena_last_acc",v,365);
+}
+function lastAccGet(){
+  var v=authSafeGet("l",AR_LAST_ACC)||ckGet("arena_last_acc")||"";
+  return String(v||"").slice(0,20);
+}
 
 function authLoggedIn(){ return !!(AUTH && AUTH.uid); }
 function acctLbKey(){ return authLoggedIn()?("a_"+AUTH.uid):""; }
 function authLoad(){
+  var got=null;
+  try{ got=authNorm(JSON.parse(authSafeGet("l",AR_LS)||"null")); }catch(e){}
+  if(!got){ try{ got=authNorm(JSON.parse(authSafeGet("s",AR_LS)||"null")); if(got) got.src="session"; }catch(e){} }
+  /* iOS Safari·PWA에서 localStorage가 비워져도 쿠키 백업으로 즉시(동기) 복구 */
+  if(!got){ try{ got=authNorm(JSON.parse(ckGet(AR_BAK_CK)||"null")); if(got){ got.expAt=0; got.src="cookie"; } }catch(e){} }
+  if(got&&authApply(got)) AUTH.src=AUTH.src||got.src||"local";
+  /* 마지막 수단: IndexedDB 백업 (비동기) */
   try{
-    var d=JSON.parse(localStorage.getItem(AR_LS)||"null");
-    if(d&&typeof d==="object"&&d.uid){
-      AUTH.uid=String(d.uid||""); AUTH.email=String(d.email||""); AUTH.acc=String(d.acc||"");
-      AUTH.idToken=String(d.idToken||""); AUTH.refreshToken=String(d.refreshToken||"");
-      AUTH.expAt=+d.expAt||0; AUTH.nick=String(d.nick||""); AUTH.syncAt=+d.syncAt||0;
-    }
+    idbGet("auth",function(v){
+      var b=authNorm(v);
+      if(!b) return;
+      if(AUTH.uid&&!AUTH.refreshToken){ /* 토큰만 비었으면 보충 */ AUTH.refreshToken=b.refreshToken; AUTH.acc=AUTH.acc||b.acc; AUTH.nick=AUTH.nick||b.nick; }
+      if(AUTH.uid) return;
+      authApply(b); AUTH.expAt=0; AUTH.src="idb";
+      authLateRestore();
+    });
   }catch(e){}
 }
 function authSave(){
-  try{
-    localStorage.setItem(AR_LS, JSON.stringify({uid:AUTH.uid,email:AUTH.email,acc:AUTH.acc,
-      idToken:AUTH.idToken,refreshToken:AUTH.refreshToken,expAt:AUTH.expAt,nick:AUTH.nick,syncAt:AUTH.syncAt}));
-  }catch(e){}
+  var s=authSnap();
+  if(!AUTH.keep){
+    /* 자동 로그인 꺼짐 → 이번 브라우저 세션에서만 유지(장기 백업은 지운다) */
+    try{ window.sessionStorage.setItem(AR_LS,JSON.stringify(s)); }catch(e){}
+    try{ window.localStorage.removeItem(AR_LS); }catch(e){}
+    ckDel(AR_BAK_CK); idbDel("auth");
+    return;
+  }
+  try{ window.localStorage.setItem(AR_LS,JSON.stringify(s)); }catch(e){}
+  try{ window.sessionStorage.removeItem(AR_LS); }catch(e){}
+  idbPut("auth",s);
+  /* 쿠키에는 다시 받을 수 있는 refreshToken 중심으로 작게 담는다 */
+  ckSet(AR_BAK_CK,JSON.stringify({u:s.uid,e:s.email,a:s.acc,r:s.refreshToken,n:s.nick,t:s.syncAt,s:s.at}),180);
+}
+/* 부트 시점에 IndexedDB로만 복구된 경우 — 화면·클라우드 상태를 뒤늦게 맞춘다 */
+function authLateRestore(tries){
+  if(!authLoggedIn()) return;
+  tries=+tries||0;
+  if((typeof ST==="undefined"||!ST||!window.__ARENA_READY)&&tries<40){ setTimeout(function(){ authLateRestore(tries+1); },300); return; }
+  if(window.__authLateDone) return;
+  window.__authLateDone=1;
+  try{ authEnsureToken(); }catch(e){}
+  try{ authRender(); acctPaint(); paintAll(); }catch(e){}
+  try{ cloudBoot(true); }catch(e){}
+  try{ toast("👤 자동 로그인 · "+(lbNick()||AUTH.acc||"계정"),"good"); }catch(e){}
 }
 function authCall(endpoint,payload){
   var url="https://identitytoolkit.googleapis.com/v1/accounts:"+endpoint+"?key="+AR_KEY;
@@ -5107,6 +5235,10 @@ function authRender(){
 function authModalOpen(tab){
   var m=$("#authModal"); if(!m) return;
   if(tab==="join"||tab==="login") AUTH_TAB=tab;
+  /* 마지막 로그인 아이디 + 자동 로그인 유지 체크 상태 */
+  var lid=$("#loginId");
+  if(lid&&!lid.value){ var la=lastAccGet()||AUTH.acc||""; if(la) lid.value=la; }
+  var au=$("#loginAuto"); if(au) au.checked=!!AUTH.keep;
   authRender();
   m.classList.add("on");
   setTimeout(function(){
@@ -5133,7 +5265,7 @@ function joinSubmit(){
   if(btn){ btn.disabled=true; btn.textContent="가입 중…"; }
   var email=id.toLowerCase()+AR_DOM;
   authCall("signUp",{email:email,password:pw,returnSecureToken:true}).then(function(d){
-    authStore(d,email); AUTH.acc=id; AUTH.nick=nick; authSave();
+    authStore(d,email); AUTH.acc=id; AUTH.nick=nick; authSave(); lastAccSave(id);
     try{ localStorage.setItem(LB_NICK_KEY,nick); }catch(e){}
     /* 로그아웃하면 돌아갈 게스트 기록을 먼저 보관한다 */
     try{ if(!localStorage.getItem(GUEST_BAK)) localStorage.setItem(GUEST_BAK, JSON.stringify(ST)); }catch(e){}
@@ -5154,11 +5286,13 @@ function loginSubmit(){
   var pw=String(($("#loginPw")||{}).value||"");
   if(!/^[A-Za-z0-9_]{4,20}$/.test(id)){ authSetTab("login"); authErr("아이디는 영문·숫자·밑줄(_) 4~20자예요."); return; }
   if(!pw){ authSetTab("login"); authErr("비밀번호를 입력해 주세요."); return; }
+  /* 자동 로그인 유지 체크 */
+  var au=$("#loginAuto"); AUTH.keep=au?!!au.checked:true;
   var btn=$("#loginGo"), old=btn?btn.innerHTML:"";
   if(btn){ btn.disabled=true; btn.textContent="로그인 중…"; }
   var email=id.toLowerCase()+AR_DOM;
   authCall("signInWithPassword",{email:email,password:pw,returnSecureToken:true}).then(function(d){
-    authStore(d,email); AUTH.acc=id; authSave();
+    authStore(d,email); AUTH.acc=id; authSave(); lastAccSave(id);
     return cloudPull().then(function(b){
       var adopted=cloudAdopt(b);
       if(!adopted){ applyMemberSeed(); saveState(); }
@@ -5176,8 +5310,10 @@ function logoutNow(){
   if(!authLoggedIn()){ authModalClose(); return; }
   var gb=null; try{ gb=localStorage.getItem(GUEST_BAK); }catch(e){}
   try{ localStorage.removeItem(AR_LS); localStorage.removeItem(GUEST_BAK); }catch(e){}
+  try{ sessionStorage.removeItem(AR_LS); }catch(e){}
+  ckDel(AR_BAK_CK); idbDel("auth");          /* 로그아웃은 3중 백업까지 전부 지운다 (아이디는 남김) */
   hpHide();
-  AUTH={email:"",uid:"",idToken:"",refreshToken:"",expAt:0,nick:"",acc:"",syncAt:0};
+  AUTH={email:"",uid:"",idToken:"",refreshToken:"",expAt:0,nick:"",acc:"",syncAt:0,keep:true,at:0,src:""};
   CLOUD.lastAt=0; CLOUD.lbAt=0; CLOUD.err="";
   var restored=false;
   if(gb){ try{ var g=JSON.parse(gb); if(g&&g.v){ ST=g; ensureSeedState(); saveStateLocal(); restored=true; } }catch(e){} }
@@ -5198,12 +5334,20 @@ function migrateGuest(){
   }).catch(function(){});
   cloudReq(LB_PATH+"/"+encodeURIComponent(g),{method:"DELETE"}).catch(function(){});
 }
-function cloudBoot(){
+function cloudBoot(auto){
   if(!authLoggedIn()) return;
   cloudPull().then(function(b){
     var at=+((b&&b.at)||0), local=+((ST&&ST.updatedAt)||0);
     if(b&&b.state&&at>local+1500){
       if(cloudAdopt(b)){ toast("☁️ 계정에 저장된 최신 기록을 불러왔어요","good"); return; }
+    }
+    /* 자동 로그인으로 복구된 빈 기기라면 게스트 시드 대신 회원 시드로 깨끗하게 시작 */
+    if(auto){
+      try{
+        var untouched=ST&&ST.seedType!=="member"&&!(ST.closed&&ST.closed.length)&&!(ST.positions&&ST.positions.length)
+          &&!(ST.orders&&ST.orders.length)&&ST.cash<=SEED+1&&injTotal()<=SEED+1;
+        if(untouched){ applyMemberSeed(); saveState(); }
+      }catch(e){}
     }
     cloudPush(true);
   });
@@ -5216,8 +5360,17 @@ function authInit(){
   if(tl) tl.addEventListener("click",function(){ authSetTab("login"); });
   if(tj) tj.addEventListener("click",function(){ authSetTab("join"); });
   var gen=$("#idGen"); if(gen) gen.addEventListener("click",function(){ genId(); });
-  var jg=$("#joinGo"); if(jg) jg.addEventListener("click",joinSubmit);
-  var lg=$("#loginGo"); if(lg) lg.addEventListener("click",loginSubmit);
+  var jg=$("#joinGo");
+  var jf=$("#joinForm");
+  if(jf) jf.addEventListener("submit",function(ev){ ev.preventDefault(); joinSubmit(); });
+  else if(jg) jg.addEventListener("click",joinSubmit);
+  var lf=$("#loginForm");
+  if(lf) lf.addEventListener("submit",function(ev){ ev.preventDefault(); loginSubmit(); });
+  else { var lg0=$("#loginGo"); if(lg0) lg0.addEventListener("click",loginSubmit); }
+  /* 마지막 로그인 아이디 자동 채우기 */
+  var lid=$("#loginId"), la=lastAccGet();
+  if(lid&&la&&!lid.value) lid.value=la;
+  if(la&&AUTH.acc&&!lid.value) lid.value=AUTH.acc;
   ["#joinId","#joinPw","#joinNick"].forEach(function(sel){
     var e=$(sel); if(e) e.addEventListener("keydown",function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); joinSubmit(); } });
   });
@@ -5245,7 +5398,10 @@ function authInit(){
   });
   try{
     window.ARENA=window.ARENA||{};
-    window.ARENA.auth={state:function(){ return {uid:AUTH.uid,acc:AUTH.acc,logged:authLoggedIn(),sync:syncLabel()}; }};
+    window.ARENA.auth={state:function(){ return {uid:AUTH.uid,acc:AUTH.acc,logged:authLoggedIn(),sync:syncLabel(),
+        keep:!!AUTH.keep, src:AUTH.src||"", auto:authAutoState()}; },
+      backup:function(){ return authBackupState(); },
+      lastAcc:lastAccGet, logout:logoutNow, open:authModalOpen};
     window.ARENA.seed={base:seedBase,hidden:hiddenAvailable,gate:rpsGate,used:hiddenUsedToday,total:hiddenTotal,
       popSeen:function(){ return hiddenPopSeen(); }, popOpen:function(){ return hpOpen(); }, popCheck:function(){ return maybeHiddenPopup(); }};
     window.ARENA.rps={state:function(){ return {done:RPS.done,win:RPS.win,ai:RPS.ai,me:RPS.me,plays:RPS.plays}; },
@@ -5257,9 +5413,29 @@ function authInit(){
   });
   setInterval(function(){ if(document.visibilityState!=="hidden"&&authLoggedIn()) cloudPush(false); },120000);
   authRender();
-  if(authLoggedIn()) cloudBoot();
+  /* 자동 로그인: 복원된 세션이면 토큰을 조용히 새로 받고 클라우드 기록을 맞춘다 */
+  if(authLoggedIn()){
+    var _auto=(AUTH.src==="cookie"||AUTH.src==="idb");
+    try{
+      authEnsureToken().then(function(){ cloudBoot(_auto); },function(){ cloudBoot(_auto); });
+    }catch(e){ cloudBoot(_auto); }
+  }
 }
 authLoad();
+/* 자동 로그인 상태 점검용(테스트·관리) */
+function authAutoState(){
+  var ls=false, ss=false;
+  try{ ls=!!localStorage.getItem(AR_LS); }catch(e){}
+  try{ ss=!!sessionStorage.getItem(AR_LS); }catch(e){}
+  return {ls:ls, ss:ss, ck:!!ckGet(AR_BAK_CK), idb:!!IDB.db, src:AUTH.src||"", keep:!!AUTH.keep};
+}
+function authBackupState(){
+  return new Promise(function(res){
+    idbGet("auth",function(v){ res({ls:(function(){try{return !!localStorage.getItem(AR_LS);}catch(e){return false;}})(),
+      ss:(function(){try{return !!sessionStorage.getItem(AR_LS);}catch(e){return false;}})(),
+      ck:!!ckGet(AR_BAK_CK), idb:!!v, idbUid:(v&&v.uid)||"", ckLen:(ckGet(AR_BAK_CK)||"").length}); });
+  });
+}
 
 /* ============================================================
    시드 리필(하루 2회) · 시드 요청 · 관리자 지급 · 자동 업데이트
@@ -9096,7 +9272,11 @@ function bindUi(){
    Live orderbook + bot-driven trade tape
    ============================================================ */
 var OB_TICK = {BTC:1, ETH:0.1, QQQ:0.01, SOXL:0.01, NVDA:0.01, SAMSUNG:100, HYNIX:500, KOSPI:0.01};
-var OB_QTY  = {BTC:[0.35,9], ETH:[3,120], QQQ:[12,900], SOXL:[40,3200], NVDA:[60,4200], SAMSUNG:[40,2600], HYNIX:[30,1900], KOSPI:[20,1500]};
+/* v23 · 호가 잔량 ×20 — 거래소급으로 두텁게(OB_DEPTH_MUL 배) */
+var OB_DEPTH_MUL = 20;
+var OB_QTY_BASE = {BTC:[0.35,9], ETH:[3,120], QQQ:[12,900], SOXL:[40,3200], NVDA:[60,4200], SAMSUNG:[40,2600], HYNIX:[30,1900], KOSPI:[20,1500]};
+var OB_QTY = {};
+Object.keys(OB_QTY_BASE).forEach(function(k){ OB_QTY[k]=[OB_QTY_BASE[k][0]*OB_DEPTH_MUL, OB_QTY_BASE[k][1]*OB_DEPTH_MUL]; });
 /* v16 · 호가 단위(묶음) 선택 — 자산별로 쓸 수 있는 단위와 기본값 */
 var OB_GROUPS = {
   BTC:[0.01,0.1,1,10,50,100,1000],
@@ -9473,7 +9653,9 @@ function obInit(){
   obLoopTape();
   if(window.ARENA){
     window.ARENA.ob = { state:function(){ return OB; }, paint:obPaint, tap:obTapPrice, reset:obReset,
-      setStep:obSetStep, setUnit:function(u){ obSetUnit(u); }, step:obStepOf, groups:obGroups, agg:obAggMul };
+      setStep:obSetStep, setUnit:function(u){ obSetUnit(u); }, step:obStepOf, groups:obGroups, agg:obAggMul,
+      depth:function(){ return OB_DEPTH_MUL; }, qtyRange:function(k){ return (OB_QTY[k]||[]).slice(); },
+      baseRange:function(k){ return (OB_QTY_BASE[k]||[]).slice(); } };
   }
 }
 
