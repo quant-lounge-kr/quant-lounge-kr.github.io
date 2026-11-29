@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.11.30-8">
+<meta name="arena-ver" content="2026.11.30-9">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -1024,11 +1024,34 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .admp-pi>b.down{color:var(--down)}
 .admp-pi .sb{grid-column:1/-1;font-size:8.3px;font-weight:700;color:var(--dim);font-family:var(--f-num);line-height:1.4;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v25 · 평단·수량·증거금 상세줄 (좁은 화면에서 둘째 줄로 넘김) */
+.admp-pi .dt{grid-column:1/-1;display:flex;flex-wrap:wrap;column-gap:4px;row-gap:1px;min-width:0;
+  font-size:8.3px;font-weight:700;color:var(--dim);font-family:var(--f-num);line-height:1.45}
+.admp-pi .dt i{font-style:normal;white-space:nowrap}
+.admp-pi .dt i+i::before{content:"·";margin-right:4px;color:var(--line-2)}
+.admp-pi .dt i.up{color:var(--up)}
+.admp-pi .dt i.down{color:var(--down)}
+/* v25 · 회원 카드 — 온라인/오프라인 */
+.admp.off .av em{background:var(--dim);box-shadow:0 0 0 2px var(--panel-solid)}
+.admp .who b i.amon{background:var(--up-soft);color:var(--up)}
+.admp .who b i.amoff{background:var(--skel);color:var(--dim)}
+.admp .rbtn{flex:none;height:25px;padding:0 7px;border-radius:7px;font-size:8.8px;font-weight:900;white-space:nowrap;
+  border:1px solid var(--line-2);background:var(--skel);color:var(--txt-2)}
+.admp .rbtn:active{transform:scale(.96)}
+.admp-hd .btns{display:flex;gap:4px;flex:none}
 .admp-more{margin:1px 0 0;font-size:8.4px;font-weight:800;color:var(--dim);font-family:var(--f-num);text-align:right}
 .admp-flat{margin:6px 0 0;font-size:9px;font-weight:800;color:var(--dim);font-family:var(--f-num)}
 @media(max-width:420px){.adm-sec{padding:10px}.admp{padding:7px 8px}}
 @media(min-width:900px){.adm-live{max-height:min(560px,58vh)}}
 .adm-search{margin:0 0 8px}
+/* v25 · 회원 필터 칩 (전체 · 포지션 보유 · 오프라인) */
+.adm-fchips{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 7px}
+.adm-fchips button{height:24px;padding:0 9px;border-radius:7px;border:1px solid var(--line-2);background:var(--skel);
+  color:var(--txt-2);font-size:9px;font-weight:900;white-space:nowrap;font-family:var(--f-sans)}
+.adm-fchips button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--acc) 50%,transparent);background:var(--acc-soft);color:var(--acc)}
+.adm-fchips button:active{transform:scale(.97)}
+.adm-fchips button u{text-decoration:none;font-family:var(--f-num);margin-left:3px;opacity:.85}
+.adm-fsum{margin:0 0 7px;font-size:9px;font-weight:800;color:var(--dim);font-family:var(--f-num);line-height:1.5}
 .adm-tool{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
 .adm-tool .cbtn{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);
   color:var(--txt-2);font-size:10px;font-weight:800}
@@ -2598,7 +2621,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.30-8";
+var ARENA_VER = "2026.11.30-9";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -5846,7 +5869,7 @@ function fetchMyGrants(){
 /* ---------------- 관리자 모드 ---------------- */
 var ADM={on:false, token:"", exp:0, reqs:null, visits:null, visitsBusy:false,
   pres:null, presBusy:false, presAt:0, auto:true,
-  mems:null, memBusy:false, memAt:0, memQ:"",
+  mems:null, memBusy:false, memAt:0, memQ:"", memFilter:"all",
   board:null, boardBusy:false, boardAt:0, noticeBusy:false};
 function openAdmin(){ var m=$("#admModal"); if(!m) return; renderAdmin(); m.classList.add("on"); try{ if(chatVisible()) renderChat(); }catch(e){} }
 function closeAdmin(){ var m=$("#admModal"); if(m) m.classList.remove("on"); try{ if(chatVisible()) renderChat(); }catch(e){} }
@@ -5901,6 +5924,12 @@ function renderAdmin(){
       '<button class="cbtn" id="admNoticeOff" type="button">🚫 공지 내리기</button></div>'+
       '<p class="adm-nstate" id="admNoticeNow"></p></div>'+
     '<div class="adm-sec"><h4>👥 가입 회원 관리<span id="admMemState">'+(ADM.mems?(ADM.mems.length+"명"):"…")+'</span></h4>'+
+      '<div class="adm-fchips" id="admMemFilter">'+
+        '<button type="button" data-f="all" aria-pressed="'+(ADM.memFilter==="all"?"true":"false")+'">전체</button>'+
+        '<button type="button" data-f="pos" aria-pressed="'+(ADM.memFilter==="pos"?"true":"false")+'">포지션 보유만</button>'+
+        '<button type="button" data-f="off" aria-pressed="'+(ADM.memFilter==="off"?"true":"false")+'">오프라인만</button>'+
+      '</div>'+
+      '<p class="adm-fsum" id="admMemSum"></p>'+
       '<div class="adm-search"><div class="lpx"><input id="admMemQ" type="text" value="'+esc(ADM.memQ||"")+'" placeholder="닉네임 · 아이디 · UID 검색" autocomplete="off" aria-label="회원 검색"></div></div>'+
       '<div class="adm-live" id="admMemBox">'+(ADM.mems?adminMemHtml():'<p class="adm-empty">불러오는 중…</p>')+'</div>'+
       '<div class="adm-tool"><button class="cbtn" id="admMemReload" type="button">🔄 새로고침</button>'+
@@ -5944,6 +5973,7 @@ function renderAdmin(){
   if(!ADM.visits) adminLoadVisits();
   adminLoadPresence(true);
   if(!ADM.mems) adminLoadMembers(true);
+  adminMemPaint();
   if(!ADM.board) adminLoadBoard(true);
   fetchNotice(true);
   setTimeout(function(){ var q=$("#admMemQ"); if(q&&document.activeElement!==q) q.value=ADM.memQ||""; },0);
@@ -5980,6 +6010,14 @@ function bindAdmin(){
   var no=$("#admNoticeOff"); if(no) no.addEventListener("click",function(){ adminNoticeSet(false); });
   var mq=$("#admMemQ");
   if(mq) mq.addEventListener("input",function(){ ADM.memQ=String(mq.value||"").slice(0,24); adminMemPaint(); });
+  $$("#admMemFilter button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var f=b.dataset.f||"all";
+      ADM.memFilter=(f==="pos"||f==="off")?f:"all";
+      ADM.touchAt=nowMs();
+      adminMemPaint();
+    });
+  });
   var findIn=$("#admFind");
   if(findIn) findIn.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); adminGrantDirect(); } });
   var findList=$("#admFindList");
@@ -6315,6 +6353,7 @@ function presenceBody(){
     if(ps.length>=12) continue;                       /* 관리자 화면은 최대 12건까지 */
     ps.push({k:p.k, side:(+p.side===1?1:-1), lev:(p.style==="spot"?1:(+p.lev||1)),
       margin:Math.round(+p.margin||0), entry:Math.round((+p.entryNative||0)*1e4)/1e4,
+      qty:Math.round((+p.qty||0)*1e8)/1e8,
       roi:isFinite(r.roi)?Math.round(r.roi*100)/100:0, pnl:Math.round(+r.pnl||0),
       mode:(p.mode||"iso"), style:(p.style||"fut")});
   }
@@ -6423,24 +6462,30 @@ function livePosList(v){
     var p=(v instanceof Array)?v[i]:v[keys[i]];
     if(!p||typeof p!=="object") continue;
     out.push({k:String(p.k||""), side:(+p.side===1?1:-1), lev:(+p.lev>0?+p.lev:1),
-      margin:+p.margin||0, entry:+p.entry||0, roi:+p.roi||0, pnl:+p.pnl||0,
+      margin:+p.margin||0, entry:+p.entry||0, qty:+p.qty||0, roi:+p.roi||0, pnl:+p.pnl||0,
       mode:String(p.mode||"iso"), style:String(p.style||"fut")});
   }
   return out;
 }
+/* v25 · 포지션 한 줄 — 평단가 · 보유 수량(갯수) · 증거금 · 실시간 평가손익 */
 function livePosRow(p){
   var a=BY[p.k], nm=a?(a.short||a.name||p.k):(p.k||"—");
   var long=(+p.side===1);
   var mode=(p.style==="spot"?"현물":(p.mode==="cross"?"교차":"격리"));
   var lev=(+p.lev>1 && p.style!=="spot")?((+p.lev)+"x"):"";
   var roi=isFinite(+p.roi)?+p.roi:0, pnl=isFinite(+p.pnl)?+p.pnl:0, mg=+p.margin||0;
+  var qty=+p.qty||0, ent=+p.entry||0;
   var cls=(roi>=0?"up":"down");
+  var dt=[];
+  if(ent>0) dt.push('<i>평단 '+(a?esc(fmtPrice(ent,a)):esc(String(ent)))+'</i>');
+  if(qty>0) dt.push('<i>수량 '+(a?esc(fmtQty(qty,a)+" "+qtyUnit(a)):esc(String(qty)))+'</i>');
+  dt.push('<i>'+(mg>0?('증거금 '+esc(shortKrw(mg))+'원'):'증거금 —')+'</i>');
+  if(pnl) dt.push('<i class="'+(pnl>0?"up":"down")+'">'+(pnl>0?"+":"")+esc(shortKrw(pnl))+'원</i>');
   return '<div class="admp-pi">'+
     '<span class="nm">'+esc(nm)+'<i class="tag '+(long?"long":"short")+'">'+(long?"롱":"숏")+'</i>'+
       (lev?'<u>'+esc(lev)+'</u>':'')+'<em>'+mode+'</em></span>'+
     '<b class="'+cls+'">'+fmtPct(roi)+'</b>'+
-    '<span class="sb">'+(mg>0?('증거금 '+esc(shortKrw(mg))+'원'):'증거금 —')+
-      (pnl?(' · '+(pnl>0?"+":"")+esc(shortKrw(pnl))+'원'):'')+'</span></div>';
+    '<span class="dt">'+dt.join("")+'</span></div>';
 }
 function adminLiveRowHtml(r){
   var nm=r.nick||"익명";
@@ -6499,6 +6544,18 @@ function adminLivePaint(){
   if(box){ var st=box.scrollTop||0; box.innerHTML=adminLiveHtml(); if(st) box.scrollTop=st; }
   var hd=$("#admLiveState"); if(hd) hd.textContent=(ADM.pres?ADM.pres.length+"명":"…");
 }
+/* v25 · 시세가 움직이는 동안 관리자 화면의 평가손익·수익률도 같이 갱신 (2.5초에 한 번) */
+var ADM_TICK=0;
+function adminPaintTick(){
+  if(!ADM.on) return;
+  var m=$("#admModal"); if(!m||!m.classList.contains("on")) return;
+  var t=nowMs();
+  if(t-ADM_TICK<2500) return;
+  if(t-(ADM.touchAt||0)<4000) return;   /* 탭하는 중에 목록이 갈리지 않게 */
+  ADM_TICK=t;
+  try{ adminLivePaint(); }catch(e){}
+  try{ adminMemPaint(); }catch(e){}
+}
 function adminLoadPresence(force){
   if(ADM.presBusy) return;
   if(!force && ADM.pres && nowMs()-ADM.presAt<(ADM.auto?4500:14000)) return;
@@ -6535,31 +6592,112 @@ function adminLoadPresence(force){
 }
 
 /* ---------------- 관리자 · 가입 회원 ---------------- */
-function adminMemHtml(){
+/* v25 · 오프라인 회원까지 포함해 저장된 포지션을 지금 시세로 다시 평가한다 */
+function admOnlineMap(){
+  var m={}, t=nowMs();
+  (ADM.pres||[]).forEach(function(r){
+    if(r&&r.id && (t-(+r.ts||0))<PRESENCE_TTL) m[r.id]=+r.ts||0;
+  });
+  return m;
+}
+function admStatePosList(st){
+  var out=[];
+  if(!st||typeof st!=="object") return out;
+  var arr=[];
+  if(st.positions instanceof Array) arr=st.positions;
+  else if(st.positions&&typeof st.positions==="object"){
+    Object.keys(st.positions).forEach(function(k){ arr.push(st.positions[k]); });
+  }
+  for(var i=0;i<arr.length;i++){
+    var p=arr[i]; if(!p||typeof p!=="object") continue;
+    var k=String(p.k||""); if(!k) continue;
+    var a=BY[k]; if(!a) continue;
+    var pp={k:k, side:(+p.side===1?1:-1), style:(p.style||"fut"), lev:(+p.lev>0?+p.lev:1),
+      mode:String(p.mode||"iso"), margin:+p.margin||0, qty:+p.qty||0,
+      entryNative:+p.entryNative||0, entryKrw:+p.entryKrw||0, entryFx:+p.entryFx||0};
+    var r={pnl:0,roi:0};
+    try{ r=posPnl(pp); }catch(e){}
+    out.push({k:k, side:pp.side, lev:(pp.style==="spot"?1:pp.lev), mode:pp.mode, style:pp.style,
+      margin:pp.margin, qty:pp.qty, entry:pp.entryNative,
+      roi:isFinite(r.roi)?Math.round(r.roi*100)/100:0, pnl:Math.round(+r.pnl||0)});
+  }
+  return out;
+}
+function admMemFilterName(){ return ADM.memFilter==="pos"?"포지션 보유":(ADM.memFilter==="off"?"오프라인":"전체"); }
+function adminMemRows(){
   var q=String(ADM.memQ||"").toLowerCase();
-  var all=ADM.mems||[];
-  var rows=all.filter(function(r){
+  var on=admOnlineMap();
+  return (ADM.mems||[]).filter(function(r){
+    if(ADM.memFilter==="pos" && !((+r.pcnt||0)>0)) return false;
+    if(ADM.memFilter==="off" && on[r.uid]) return false;
     if(!q) return true;
     return (String(r.nick||"")+" "+String(r.acc||"")+" "+String(r.key||"")+" "+String(r.uid||"")).toLowerCase().indexOf(q)>=0;
   });
-  if(!rows.length) return '<p class="adm-empty">'+(all.length?"검색 결과가 없어요.":"아직 가입 회원이 없어요.")+'</p>';
-  return rows.slice(0,60).map(function(r){
-    return '<div class="adm-lrow mem">'+
-      '<div class="av">'+esc(String(r.nick||"?").slice(0,1))+'</div>'+
-      '<div class="info"><b>'+esc(r.nick||"(무닉)")+'<em>@'+esc(r.acc||"—")+'</em></b>'+
-        '<span>'+esc(shortKrw(r.equity))+'원 · '+fmtPct(r.ret)+' · 리필 '+r.left+'/'+REFILL_MAX+' · '+esc(fmtAgo(r.at))+'</span></div>'+
-      '<button class="gbtn" type="button" data-gift="'+esc(r.uid)+'" data-nick="'+esc(r.nick||"")+'">🎁</button>'+
-      '<button class="rbtn" type="button" data-reset="'+esc(r.uid)+'" data-nick="'+esc(r.nick||"")+'" title="오늘 리필 초기화">🔄</button></div>';
-  }).join("");
+}
+function adminMemSumHtml(){
+  var all=ADM.mems||[], on=admOnlineMap(), pos=0, off=0, onc=0;
+  all.forEach(function(r){ if((+r.pcnt||0)>0) pos++; if(on[r.uid]) onc++; else off++; });
+  return '회원 '+all.length+'명 · 온라인 '+onc+' · 오프라인 '+off+' · 포지션 보유 '+pos+'명';
+}
+function adminMemCardHtml(r,on){
+  var nm=r.nick||"(무닉)";
+  var live=!!on[r.uid];
+  var ago=live?"지금 접속 중":(r.at?("마지막 접속 "+liveAgo(r.at)):"접속 기록 없음");
+  var pcnt=(+r.pcnt||0), ps=r.positions||[];
+  var h='<div class="admp mem'+(live?"":" off")+(r.me?" me":"")+'">';
+  h+='<div class="admp-hd"><div class="av">'+esc(String(nm).slice(0,1))+'<em></em></div>'+
+     '<div class="who"><b>'+esc(nm)+'<i class="amm">회원</i><i class="'+(live?"amon":"amoff")+'">'+(live?"온라인":"오프라인")+'</i></b>'+
+       '<span>@'+esc(r.acc||"—")+' · '+esc(ago)+(r.trades?(' · 거래 '+r.trades+'회'):'')+'</span></div>'+
+     '<div class="btns"><button class="gbtn" type="button" data-gift="'+esc(r.uid)+'" data-nick="'+esc(nm)+'">🎁</button>'+
+     '<button class="rbtn" type="button" data-reset="'+esc(r.uid)+'" data-nick="'+esc(nm)+'" title="오늘 리필 초기화">🔄</button></div></div>';
+  h+='<div class="admp-seed">'+
+      (r.cash==null
+        ? '<span>잔여 시드 <b>—</b></span><i class="sep">·</i>'
+        : '<span>잔여 시드 <b>'+esc(shortKrw(r.cash))+'</b>원</span><i class="sep">·</i>')+
+      '<span>총자산 <b>'+esc(shortKrw(r.equity))+'</b>원</span><i class="sep">·</i>'+
+      '<span class="'+(r.ret>=0?"up":"down")+'"><b>'+fmtPct(r.ret)+'</b></span>'+
+      (r.orders?('<i class="sep">·</i><span>지정가 <b>'+r.orders+'</b>건</span>'):'')+
+     '</div>';
+  if(pcnt>0){
+    h+='<div class="admp-pos">';
+    if(ps.length){
+      h+=ps.slice(0,12).map(livePosRow).join("");
+      if(pcnt>Math.min(ps.length,12)) h+='<div class="admp-more">외 '+(pcnt-Math.min(ps.length,12))+'건</div>';
+    }else{
+      h+='<div class="admp-pi"><span class="nm">포지션 '+pcnt+'건</span><b class="up">—</b>'+
+         '<span class="dt"><i>저장된 포지션 정보가 없어요</i></span></div>';
+    }
+    h+='</div>';
+  }else{
+    h+='<div class="admp-flat">관망 중 (보유 포지션 없음)</div>';
+  }
+  h+='</div>';
+  return h;
+}
+function adminMemHtml(){
+  var all=ADM.mems||[], rows=adminMemRows();
+  if(!rows.length){
+    if(!all.length) return '<p class="adm-empty">아직 가입 회원이 없어요.</p>';
+    if(ADM.memFilter!=="all") return '<p class="adm-empty">'+admMemFilterName()+' 회원이 없어요.</p>';
+    return '<p class="adm-empty">검색 결과가 없어요.</p>';
+  }
+  var on=admOnlineMap();
+  return rows.slice(0,60).map(function(r){ return adminMemCardHtml(r,on); }).join("");
 }
 function adminMemPaint(){
-  var box=$("#admMemBox"); if(box) box.innerHTML=adminMemHtml();
+  var box=$("#admMemBox");
+  if(box && ADM.mems){ var sc=box.scrollTop||0; box.innerHTML=adminMemHtml(); if(sc) box.scrollTop=sc; }
   var st=$("#admMemState"); if(st) st.textContent=(ADM.mems?ADM.mems.length+"명":"…");
+  var sum=$("#admMemSum"); if(sum) sum.innerHTML=ADM.mems?esc(adminMemSumHtml()):"";
+  $$("#admMemFilter button").forEach(function(b){
+    b.setAttribute("aria-pressed", (b.dataset.f===ADM.memFilter)?"true":"false");
+  });
 }
 function adminLoadMembers(force){
   if(ADM.memBusy) return;
   if(!force && ADM.mems && nowMs()-ADM.memAt<20000) return;
   ADM.memBusy=true; ADM.memAt=nowMs();
+  var me=presenceId();
   fetch(FB_BASE+AR_USERS+".json?_="+nowMs(),{cache:"no-store"})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
     .then(function(d){
@@ -6570,11 +6708,23 @@ function adminLoadMembers(force){
           var stt=(r.stats&&typeof r.stats==="object")?r.stats:{};
           var rf=(r.refill&&typeof r.refill==="object")?r.refill:{};
           var used=(rf.day===todayKey())?(+rf.count||0):0;
-          out.push({key:k, uid:"a_"+k,
+          /* 저장된 계좌 상태(state)에서 잔여 시드·포지션을 꺼내 지금 시세로 다시 평가 */
+          var st=(r.state&&typeof r.state==="object")?r.state:null;
+          var cash=(st&&isFinite(+st.cash))?Math.round(+st.cash||0):null;
+          var ps=admStatePosList(st), upnl=0, mm=0;
+          ps.forEach(function(p){ upnl+=(+p.pnl||0); mm+=(+p.margin||0); });
+          var eq=(cash==null)?(+stt.equity||0):(cash+mm+upnl);
+          var inj=+rf.inj||0;
+          var ret=inj>0?((eq-inj)/inj*100):(+stt.ret||0);
+          var od=0;
+          try{ od=st?((st.orders instanceof Array)?st.orders.length:(st.orders&&typeof st.orders==="object"?Object.keys(st.orders).length:0)):0; }catch(e){ od=0; }
+          var uid="a_"+k;
+          out.push({key:k, uid:uid, me:(uid===me),
             nick:String(r.nick||"").slice(0,12), acc:String(r.acc||"").slice(0,20),
-            equity:+stt.equity||0, ret:+stt.ret||0, trades:+stt.trades||0,
+            equity:eq, cash:cash, ret:+(isFinite(ret)?ret:0).toFixed(2), trades:+stt.trades||0,
             left:Math.max(0,REFILL_MAX-used), refTotal:+rf.total||0,
-            inj:+rf.inj||0, at:+r.at||0});
+            inj:inj, at:+r.at||0,
+            positions:ps, pcnt:ps.length, orders:od});
         });
       }
       out.sort(function(a,b){ return (b.equity||0)-(a.equity||0); });
@@ -6925,12 +7075,13 @@ function seedInit(){
     $$("#giftChips button").forEach(function(x){ x.setAttribute("aria-pressed", (+x.dataset.amt===v)?"true":"false"); });
     giftPaintPrev();
   });
-  /* 관리자 접속자 자동 갱신 — 실시간 모드에서 5초, 끄면 15초 */
+  /* 관리자 접속자·회원 자동 갱신 — 실시간 모드에서 5초, 끄면 15초 */
   setInterval(function(){
     if(ADM.on && $("#admModal") && $("#admModal").classList.contains("on") && document.visibilityState!=="hidden"){
       if(nowMs()-(ADM.touchAt||0)<4000) return;
       if(!ADM.auto && nowMs()-(ADM.presAt||0)<14000) return;
       adminLoadPresence(true);
+      adminLoadMembers();
     }
   },5000);
   /* v16 · 효과음 · 접속 신호 · 공지 배너 */
@@ -6949,7 +7100,8 @@ function seedInit(){
   try{
     window.ARENA=window.ARENA||{};
     window.ARENA.admin={open:openAdmin, close:closeAdmin, tryCode:function(c){ var i=$("#admCode"); if(i){ i.value=c; adminTry(); } },
-      state:function(){ return {on:ADM.on, pres:ADM.pres, mems:ADM.mems, board:ADM.board, reqs:ADM.reqs, find:ADM.find}; },
+      state:function(){ return {on:ADM.on, pres:ADM.pres, mems:ADM.mems, board:ADM.board, reqs:ADM.reqs, find:ADM.find, memFilter:ADM.memFilter, memQ:ADM.memQ}; },
+      filter:function(f){ if(f){ ADM.memFilter=(f==="pos"||f==="off")?f:"all"; adminMemPaint(); } return ADM.memFilter; },
       loadPresence:adminLoadPresence, loadMembers:adminLoadMembers, loadBoard:adminLoadBoard,
       find:adminFindTargets, findGift:adminGrantDirect};
     window.ARENA.gift={open:openGift, send:giftSend, targets:giftTargets, cur:function(){ return GIFT; },
@@ -7456,6 +7608,7 @@ function paintAll(){
   renderRank();
   renderSeedUi();
   try{ v19Paint(); }catch(e){}
+  try{ adminPaintTick(); }catch(e){}
   if(OB.k) obPaint();
   maybeHiddenPopup();
 }
