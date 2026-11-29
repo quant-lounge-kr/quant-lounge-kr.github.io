@@ -10031,7 +10031,9 @@ function mgBcRender(cv,big){
     for(k1=0;k1<rows.length;k1++){
       it=rows[k1];
       refRects.push({y:it.ly,h:lh2});
-      mgBcRR(c,x0+4,it.ly,it.tw,lh2,4); c.fillStyle=it.bg; c.fill();
+      mgBcRR(c,x0+4,it.ly,it.tw,lh2,4);
+      c.fillStyle=light?'rgba(255,255,255,.93)':'rgba(10,15,24,.9)'; c.fill();
+      c.fillStyle=it.bg; c.fill();
       c.fillStyle=it.col; c.textAlign='left'; c.textBaseline='middle';
       c.fillText(it.txt,x0+8.5,it.ly+lh2/2+0.5);
     }
