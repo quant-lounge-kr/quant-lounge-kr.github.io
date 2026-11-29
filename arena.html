@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#05070B" id="metaTheme">
-<meta name="arena-ver" content="2026.11.29-13">
+<meta name="arena-ver" content="2026.11.29-14">
 <title>ARENA · 7자산 실전 모의투자 터미널</title>
 <meta name="description" content="비트코인·이더리움·나스닥·SOXL·삼성전자·SK하이닉스·코스피 7자산 실시간 모의투자 아레나. 가상 1억 원으로 스팟·선물 레버리지 매매, 커플링 레이더, 매매 블랙박스, 차트 리플레이까지.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -1076,7 +1076,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
             <div><div class="hk-l">승률</div><div class="hk-v" id="kWin">—</div></div>
           </div>
           <div class="seedbar" id="heroSeedBar">
-            <button class="seed-btn js-refill" id="refillHero" type="button">💧 무료 리필 <b>오늘 3/3</b></button>
+            <button class="seed-btn js-refill" id="refillHero" type="button">💧 무료 리필 <b>오늘 1/1</b></button>
             <button class="seed-btn ghost js-req" id="reqHero" type="button">🙋 시드 요청</button>
             <button class="seed-btn hidden-refill js-hrefill" id="hiddenHero" type="button" aria-hidden="true"></button>
             <span class="seed-note" id="heroSeedNote">누적 투입 1억 원 · 리필 0회</span>
@@ -1386,9 +1386,9 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
       <div class="card" id="seedCard">
         <div class="card-hd"><h2>💧 시드 리필 · 지원</h2><div class="sp"></div><span class="seed-badge" id="seedBadge">무지원 1억</span></div>
         <div class="card-bd">
-          <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 10px">포지션·대기 주문이 없을 때 하루 3번까지 시드를 <b>회원 3억 원</b>(게스트 1억 원)으로 다시 채울 수 있어요. 리필·지원을 받으면 랭킹에 배지가 붙고, 수익률은 <b>누적 투입 시드</b> 기준으로 계산돼요.</p>
+          <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 10px">포지션·대기 주문이 없을 때 하루 1번 시드를 <b>회원 3억 원</b>(게스트 1억 원)으로 다시 채울 수 있어요. 리필·지원을 받으면 랭킹에 배지가 붙고, 수익률은 <b>누적 투입 시드</b> 기준으로 계산돼요.</p>
           <div class="seedbar" style="margin-top:0">
-            <button class="seed-btn js-refill" id="refillRank" type="button">💧 무료 리필 <b>오늘 3/3</b></button>
+            <button class="seed-btn js-refill" id="refillRank" type="button">💧 무료 리필 <b>오늘 1/1</b></button>
             <button class="seed-btn ghost js-req" id="reqRank" type="button">🙋 관리자 시드 요청</button>
             <button class="seed-btn hidden-refill js-hrefill" id="hiddenRank" type="button" aria-hidden="true"></button>
           </div>
@@ -1513,12 +1513,12 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
   <div class="modal-card sm-card">
     <div class="modal-hd">
       <b>🙋 관리자 시드 요청</b>
-      <span class="badge" id="reqBadge">오늘 3/3 리필 남음</span>
+      <span class="badge" id="reqBadge">오늘 1/1 리필 남음</span>
       <div style="flex:1"></div>
       <button class="icon-btn" id="reqClose" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 12px">리필 3회를 다 썼거나 더 큰 시드가 필요할 때 요청하세요. 관리자가 확인하고 <b>원하는 만큼</b> 지급해 줍니다. 승인되면 앱을 켜 둔 상태에서 자동으로 들어와요.</p>
+      <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 12px">무료 리필을 다 썼거나 더 큰 시드가 필요할 때 요청하세요. 관리자가 확인하고 <b>원하는 만큼</b> 지급해 줍니다. 승인되면 앱을 켜 둔 상태에서 자동으로 들어와요.</p>
       <div class="req-sec"><label class="req-lab" for="reqNick">닉네임</label>
         <div class="lpx"><input id="reqNick" type="text" maxlength="12" placeholder="랭킹에 쓸 닉네임" autocomplete="off"><u>NICK</u></div></div>
       <div class="req-sec"><label class="req-lab" for="reqAmt">희망 금액</label>
@@ -1530,7 +1530,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
         </div>
         <div class="lpx"><input id="reqAmt" type="text" inputmode="numeric" placeholder="직접 입력" autocomplete="off"><u>원</u></div></div>
       <div class="req-sec"><label class="req-lab" for="reqReason">사유 (선택)</label>
-        <div class="lpx"><input id="reqReason" type="text" maxlength="60" placeholder="예: 리필 3회를 다 써서요" autocomplete="off"></div></div>
+        <div class="lpx"><input id="reqReason" type="text" maxlength="60" placeholder="예: 무료 리필을 다 써서요" autocomplete="off"></div></div>
       <div class="req-status" id="reqModalStatus" hidden></div>
       <button class="submit long sm" id="reqSubmit" type="button">요청 보내기</button>
     </div>
@@ -1696,7 +1696,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.29-13";
+var ARENA_VER = "2026.11.29-14";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -1779,7 +1779,7 @@ function resetChallenge(auto){
             hiddenDay:ST.hiddenDay, hiddenTotal:ST.hiddenTotal, hiddenPop:ST.hiddenPop};
   ST=defaultState();
   ST.archives=keep.archives; ST.replays=keep.replays; ST.orders=[];
-  /* 하루 3회 리필·이미 받은 지급 기록은 챌린지를 새로 시작해도 유지 */
+  /* 하루 1회 리필·이미 받은 지급 기록은 챌린지를 새로 시작해도 유지 */
   ST.refillDay=keep.refillDay; ST.refillCount=keep.refillCount;
   ST.refillsTotal=keep.refillsTotal; ST.claims=keep.claims||[];
   ST.hiddenDay=keep.hiddenDay||""; ST.hiddenTotal=keep.hiddenTotal||0; ST.hiddenPop=keep.hiddenPop||"";
@@ -3771,7 +3771,7 @@ function rpsGate(){
   if(!ST) return "잠시 후 다시 시도해 주세요";
   if(!authLoggedIn()) return "로그인하면 히든 리필 10억에 도전할 수 있어요";
   if(hiddenUsedToday()) return (ST.hiddenResult==="win"?"오늘 히든 리필 10억을 이미 받았어요 · 내일 다시 열려요":"오늘 가위바위보에서 져서 기회를 썼어요 · 내일 다시 도전");
-  if(refillLeft()>0) return "무료 리필 3회를 먼저 다 써야 히든 리필이 열려요";
+  if(refillLeft()>0) return "오늘의 무료 리필을 먼저 써야 히든 리필이 열려요";
   if((ST.positions||[]).length||(ST.orders||[]).length) return "보유 포지션·대기 주문을 먼저 정리해야 해요";
   if(totalEquity()>=10000000) return "자산이 1,000만 원 아래로 떨어지면 히든 리필이 열려요";
   return "";
@@ -3817,7 +3817,7 @@ function hpPaint(){
     +'<div class="hp-badge" aria-hidden="true">🔥</div>'
     +'<p class="hp-kicker">SURPRISE</p>'
     +'<h2 class="hp-title" id="hpTitle">⚡ 히든 찬스 발견!</h2>'
-    +'<p class="hp-body">무료 리필 <b>3회</b>를 모두 소진했어요.<br>AI 딜러와 <b>가위바위보</b>에서 이기면 <b>10억 원</b>을 드립니다!</p>'
+    +'<p class="hp-body">오늘의 무료 리필을 모두 소진했어요.<br>AI 딜러와 <b>가위바위보</b>에서 이기면 <b>10억 원</b>을 드립니다!</p>'
     +'<div class="hp-meta"><span class="hp-chip">비기면 재도전</span><span class="hp-chip">지면 오늘 종료</span></div>'
     +'<button class="hp-go" id="hpGo" type="button">🔥 가위바위보 도전하기</button>'
     +'<button class="hp-later" id="hpLater" type="button">나중에</button>';
@@ -3957,7 +3957,7 @@ function authMePaint(){
   var bd=$("#meBadge"); if(bd){ bd.textContent=seedBadgeText(); bd.className="seed-badge "+(hiddenTotal()>0?"hidden":(injTotal()>seedBase()+1?"assist":"mem")); }
   var c=$("#meCash"); if(c) c.textContent=fmtInt(ST.cash)+"원";
   var e=$("#meEquity"); if(e) e.textContent=fmtInt(totalEquity())+"원";
-  var r=$("#meRefill"); if(r) r.textContent=refillLeft()+"/3 남음 · "+seedKrw(seedBase())+"원";
+  var r=$("#meRefill"); if(r) r.textContent=refillLeft()+"/"+REFILL_MAX+" · "+seedKrw(seedBase())+"원";
   var h=$("#meHidden"), hr=$("#meHiddenRow");
   var known=hiddenKnown();
   if(hr) hr.hidden=!known;
@@ -4156,9 +4156,9 @@ function authInit(){
 authLoad();
 
 /* ============================================================
-   시드 리필(하루 3회) · 시드 요청 · 관리자 지급 · 자동 업데이트
+   시드 리필(하루 1회) · 시드 요청 · 관리자 지급 · 자동 업데이트
    ============================================================ */
-var REFILL_MAX = 3;
+var REFILL_MAX = 1;
 var GRANT_PATH = "/posts/_arena_grants";
 var REQ_PATH = "/posts/_arena_seed_requests";
 var ADM_HASH = "20cbf2b32d1fc6a586eb7bc8c84ffd95969b365cf1ae90eafac572f523dc5bfc"; /* 관리자 코드 SHA-256 (평문은 파일에 없음) */
@@ -4191,7 +4191,7 @@ function refillLeft(){
 }
 function doRefill(){
   if(!ST) return;
-  if(refillLeft()<=0){ toast("오늘 리필 3회를 다 썼어요 · 내일 0시에 다시 채워져요","bad"); return; }
+  if(refillLeft()<=0){ toast("오늘 무료 리필을 다 썼어요 · 내일 0시에 다시 채워져요","bad"); return; }
   if(ST.positions&&ST.positions.length){ toast("보유 포지션을 먼저 청산해야 리필할 수 있어요","bad"); return; }
   if(ST.orders&&ST.orders.length){ toast("대기 중인 지정가 주문을 먼저 취소해야 리필할 수 있어요","bad"); return; }
   var target=seedBase();
@@ -4203,14 +4203,14 @@ function doRefill(){
   ST.refillsTotal=(ST.refillsTotal||0)+1;
   ST.refillCount=(ST.refillCount||0)+1;
   saveState(); pushEquity(true); paintAll(); cloudTouch(true);
-  toast("💧 시드 리필 완료 · 현금 "+seedKrw(target)+"원 · 오늘 "+refillLeft()+"/3 남음","good");
+  toast("💧 시드 리필 완료 · 현금 "+seedKrw(target)+"원 · 오늘 "+refillLeft()+"/"+REFILL_MAX,"good");
 }
 
 /* ---------------- 화면 표시 ---------------- */
 function renderSeedUi(){
   if(!ST) return;
   var left=refillLeft();
-  var txt=left>0?("💧 무료 리필 <b>오늘 "+left+"/3</b>"):("💧 무료 리필 <b>오늘 0/3 남음</b>");
+  var txt=left>0?("💧 무료 리필 <b>오늘 "+left+"/"+REFILL_MAX+"</b>"):("💧 무료 리필 <b>오늘 0/"+REFILL_MAX+" 소진</b>");
   $$(".js-refill").forEach(function(b){
     b.innerHTML=txt;
     b.classList.toggle("off", left<=0);
@@ -4271,7 +4271,7 @@ function openReq(){
   var n=$("#reqNick"); if(n&&!n.value) n.value=lbNick();
   var a=$("#reqAmt");
   if(a&&!a.value){ a.value=fmtInt(SEED); }
-  var lb=$("#reqBadge"); if(lb) lb.textContent="오늘 "+refillLeft()+"/3 리필 남음";
+  var lb=$("#reqBadge"); if(lb){ var lf=refillLeft(); lb.textContent=lf>0?("오늘 "+lf+"/"+REFILL_MAX+" 리필 남음"):("오늘 0/"+REFILL_MAX+" · 소진"); }
   renderReqStatus();
   m.classList.add("on");
 }
