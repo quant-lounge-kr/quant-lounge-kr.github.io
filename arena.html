@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.11.30-5">
+<meta name="arena-ver" content="2026.11.30-6">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -1449,6 +1449,13 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
 .q-item{border:1px solid var(--line);border-radius:13px;padding:10px 11px;background:color-mix(in srgb,var(--panel-solid) 42%,transparent)}
 .q-item.done{border-color:color-mix(in srgb,var(--up) 28%,transparent);background:var(--up-soft)}
 .q-item.claimed{border-color:var(--line);background:var(--skel);opacity:.75}
+.q-item.q-all{border-color:color-mix(in srgb,var(--gold) 34%,transparent);background:linear-gradient(135deg,var(--gold-soft),transparent 62%),color-mix(in srgb,var(--panel-solid) 42%,transparent)}
+.q-item.q-all.done{border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+.q-item.q-all .rw{font-size:11px}
+.q-item.q-all .q-bar i{background:linear-gradient(90deg,var(--gold),var(--acc-2))}
+.q-item.q-all .q-ft button.go{background:var(--gold-soft);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 48%,transparent);animation:qpulse-all 1.9s infinite}
+@keyframes qpulse-all{0%,100%{box-shadow:0 0 0 0 rgba(244,200,96,.26)}50%{box-shadow:0 0 0 6px rgba(244,200,96,0)}}
+.q-item.q-all .q-ft button.no{background:var(--gold-soft);color:var(--gold);opacity:.8}
 .q-hd{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;min-width:0}
 .q-hd .qe{flex:none;font-size:13px;line-height:1}
 .q-hd .qn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2039,9 +2046,9 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
       </button>
     </div>
     <div class="modal-body">
-      <p class="quest-lead">매일 <b>0시(KST)</b>에 새로 열리는 세 가지 미션이에요. 완료하고 <b>보너스 시드</b>를 챙기세요. 보상은 누적 투입에 함께 더해져 수익률이 흐려지지 않아요.</p>
+      <p class="quest-lead">매일 <b>0시(KST)</b>에 새로 열리는 세 가지 미션이에요. 미션마다 <b>5,000만 원</b>, 세 개를 모두 달성하면 <b>올클리어 보너스 3억 원</b>까지! 보상은 누적 투입에 함께 더해져 수익률이 흐려지지 않아요.</p>
       <div class="quest-list" id="questList"></div>
-      <p class="quest-foot">오늘 미션 보상은 하루 한 번씩만 받을 수 있어요. 가상 시드이며 실제 현금이 아닙니다.</p>
+      <p class="quest-foot">오늘 미션 보상은 하루 한 번씩만 받을 수 있어요. 올클리어 보너스는 3개 미션을 모두 완료해야 열립니다. 가상 시드이며 실제 현금이 아닙니다.</p>
     </div>
   </div>
 </div>
@@ -2455,7 +2462,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.30-5";
+var ARENA_VER = "2026.11.30-6";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -8022,11 +8029,19 @@ function badgeOf(id){ for(var i=0;i<BADGES.length;i++) if(BADGES[i].id===id) ret
 function badgeTitle(b){ return b.e+" "+b.name; }
 
 var QUESTS=[
-  {id:"trade", e:"🤝", name:"오늘 첫 거래 체결하기",      sub:"롱이든 숏이든 한 번 체결하면 완료", reward:10000000, goal:1},
-  {id:"p10",   e:"📈", name:"오늘 +10% 이상 수익 익절",   sub:"수익률(ROI) +10% 이상으로 청산",   reward:20000000, goal:1},
-  {id:"multi", e:"🌐", name:"오늘 2개 이상 종목 거래",    sub:"서로 다른 자산 2종목 체결",        reward:20000000, goal:2}
+  {id:"trade", e:"🤝", name:"오늘 첫 거래 체결하기",      sub:"롱이든 숏이든 한 번 체결하면 완료", reward:50000000, goal:1},
+  {id:"p10",   e:"📈", name:"오늘 +10% 이상 수익 익절",   sub:"수익률(ROI) +10% 이상으로 청산",   reward:50000000, goal:1},
+  {id:"multi", e:"🌐", name:"오늘 2개 이상 종목 거래",    sub:"서로 다른 자산 2종목 체결",        reward:50000000, goal:2}
 ];
-function questOf(id){ for(var i=0;i<QUESTS.length;i++) if(QUESTS[i].id===id) return QUESTS[i]; return null; }
+var ALLCLEAR={id:"all_clear", e:"🏆", name:"오늘의 미션 올클리어 보너스", sub:"3개 미션 모두 달성 시 추가 지급", reward:300000000, goal:3};
+function questOf(id){ if(id==="all_clear") return ALLCLEAR; for(var i=0;i<QUESTS.length;i++) if(QUESTS[i].id===id) return QUESTS[i]; return null; }
+/* 미션 보상 금액 표기: 50,000,000 → "5,000만", 300,000,000 → "3억" */
+function questWon(v){
+  var a=Math.abs(+v||0);
+  if(a>=1e8){ var e=a/1e8; return (e%1===0?String(e):e.toFixed(2).replace(/0+$/,"").replace(/\.$/,""))+"억"; }
+  if(a>=1e4) return nf0.format(Math.round(a/1e4))+"만";
+  return nf0.format(Math.round(a));
+}
 
 /* 일일 미션은 기기 시간대와 상관없이 한국 시간 0시에 초기화 */
 function questDayKey(){
@@ -8450,7 +8465,7 @@ function renderQuests(){
   v19Ensure();
   var box=$("#questList"); if(!box) return;
   var q=ST.quests, done=0;
-  box.innerHTML=QUESTS.map(function(m){
+  var html=QUESTS.map(function(m){
     var v=Math.min(m.goal,questVal(m.id)), ok=v>=m.goal, cl=!!q.claimed[m.id];
     if(ok) done++;
     var pct=m.goal?Math.round(v/m.goal*100):0;
@@ -8459,10 +8474,21 @@ function renderQuests(){
       :('<button type="button" class="no" disabled>'+Math.max(0,m.goal-v)+'개 남음</button>'));
     return '<div class="q-item '+(ok?'done':'')+(cl?' claimed':'')+'">'+
       '<div class="q-hd"><span class="qe">'+m.e+'</span><span class="qn">'+esc(m.name)+'</span>'+
-        '<span class="rw">+'+feedMoney(m.reward)+'원</span></div>'+
+        '<span class="rw">+'+questWon(m.reward)+' 원</span></div>'+
       '<div class="q-bar"><i style="width:'+pct+'%"></i></div>'+
       '<div class="q-ft"><span>'+esc(m.sub)+'</span>'+btn+'</div></div>';
   }).join("");
+  /* 올클리어 보너스 · 3개 미션 모두 달성 시 3억 원 */
+  var aok=done>=3, acl=!!q.claimed.all_clear, apct=Math.round(Math.min(done,3)/3*100);
+  var abtn=acl?('<button type="button" class="no" disabled>✓ 받음</button>')
+    :(aok?('<button type="button" class="go" data-qclaim="all_clear">🎁 3억 받기</button>')
+    :('<button type="button" class="no" disabled>진행 '+done+'/3</button>'));
+  html+='<div class="q-item q-all'+(aok?' done':'')+(acl?' claimed':'')+'" id="qAllClear">'+
+    '<div class="q-hd"><span class="qe">'+ALLCLEAR.e+'</span><span class="qn">'+esc(ALLCLEAR.name)+'</span>'+
+      '<span class="rw">+'+questWon(ALLCLEAR.reward)+' 원</span></div>'+
+    '<div class="q-bar"><i style="width:'+apct+'%"></i></div>'+
+    '<div class="q-ft"><span>'+esc(aok?(acl?"3/3 달성! 보너스 지급 완료":"3/3 달성! 보너스를 받으세요"):ALLCLEAR.sub)+'</span>'+abtn+'</div></div>';
+  box.innerHTML=html;
   var c=$("#questCount"); if(c) c.textContent=done+"/3 완료";
   questPillPaint();
 }
@@ -8475,14 +8501,16 @@ function questClaim(id){
   if(!ST) return;
   v19Ensure();
   var m=questOf(id); if(!m) return;
-  if(questVal(id)<m.goal){ toast("아직 미션을 완료하지 않았어요","bad"); return; }
+  var all=(id==="all_clear");
+  var have=all?questDoneCount():questVal(id);
+  if(have<m.goal){ toast(all?"세 가지 미션을 모두 달성하면 받을 수 있어요":"아직 미션을 완료하지 않았어요","bad"); return; }
   if(ST.quests.claimed[id]){ toast("오늘 보상은 이미 받았어요","bad"); return; }
   ST.quests.claimed[id]=nowMs();
   ST.cash+=m.reward;
   ST.totalInjected=injTotal()+m.reward;
   saveState(); pushEquity(true); paintAll(); cloudTouch(true);
-  toast("🎁 미션 보상 · +"+feedMoney(m.reward)+"원","good");
-  sfx("gift");
+  toast((all?"🏆 올클리어 보너스":"🎁 미션 보상")+" · +"+questWon(m.reward)+" 원","good");
+  sfx(all?"win":"gift");
   renderQuests();
 }
 function questBind(){
