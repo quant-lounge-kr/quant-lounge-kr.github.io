@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#05070B" id="metaTheme">
-<meta name="arena-ver" content="2026.11.29-7">
+<meta name="arena-ver" content="2026.11.29-8">
 <title>ARENA · 6자산 실전 모의투자 터미널</title>
 <meta name="description" content="비트코인·이더리움·나스닥·SOXL·삼성전자·SK하이닉스 6자산 실시간 모의투자 아레나. 가상 1억 원으로 스팟·선물 레버리지 매매, 커플링 레이더, 매매 블랙박스, 차트 리플레이까지.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -174,11 +174,12 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .trade-grid>*{min-width:0}
 @media(min-width:900px){
   .trade-grid{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:16px;
-    grid-template-areas:"hero hero" "assets assets" "chart ticket" "pos ord" "pos radar"}
+    grid-template-areas:"hero hero" "assets assets" "chart ticket" "chart book" "pos ord" "pos radar"}
   .trade-grid>.hero{grid-area:hero}
   .trade-grid>.assets{grid-area:assets}
   .trade-grid>.chart-card{grid-area:chart}
   .trade-grid>.ticket{grid-area:ticket;align-self:start}
+  .trade-grid>#obCard{grid-area:book;align-self:start}
   .trade-grid>#ordCard{grid-area:ord;align-self:start}
   .trade-grid>#posCard{grid-area:pos;align-self:start}
   .trade-grid>#posCard .card-bd{min-height:0}
@@ -634,6 +635,95 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:10px;color:var(--dim);line-height:1.7}
 .foot b{color:var(--mut)}
 .foot .disc{margin-top:6px;color:var(--dim)}
+
+/* ---------- live orderbook & trade tape ---------- */
+.ob-card{padding:0;overflow:hidden}
+.ob-card .card-hd{padding:12px 14px 9px;gap:6px;flex-wrap:nowrap;min-width:0}
+.ob-card .card-hd h2{min-width:0;white-space:nowrap}
+.ob-sub{font-family:var(--f-num);font-size:9px;font-weight:800;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-mine{display:none;height:18px;padding:0 6px;border-radius:6px;border:1px solid color-mix(in srgb,var(--gold) 38%,transparent);
+  background:var(--gold-soft);color:var(--gold);font-size:8.5px;font-weight:800;white-space:nowrap;align-items:center}
+.ob-mine.on{display:inline-flex}
+.ob-seg{display:flex;gap:1px;padding:2px;border-radius:8px;background:var(--skel);border:1px solid var(--line);flex:none;margin-left:auto}
+.ob-seg button{height:19px;padding:0 6px;border-radius:6px;font-size:8.5px;font-weight:800;color:var(--mut);letter-spacing:-.02em;transition:all .16s}
+.ob-seg button[aria-pressed="true"]{background:var(--panel-solid);color:var(--txt);box-shadow:0 1px 5px -2px rgba(0,0,0,.5),inset 0 0 0 1px var(--line-2)}
+.ob-card .card-hd .cbtn{height:23px;padding:0 8px;font-size:8.5px;flex:none}
+.ob-card .card-hd .cbtn[aria-pressed="true"]{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent);background:var(--gold-soft)}
+.ob-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10px;padding:0 12px;align-items:stretch}
+.ob-body[data-view="book"],.ob-body[data-view="tape"]{grid-template-columns:minmax(0,1fr)}
+.ob-body[data-view="book"] .ob-tape,.ob-body[data-view="tape"] .ob-book{display:none}
+.ob-book,.ob-tape{min-width:0;display:flex;flex-direction:column}
+.ob-tape{position:relative;overflow:hidden;border-left:1px solid var(--line)}
+.ob-body[data-view="tape"] .ob-tape{min-height:290px}
+.ob-hd{display:grid;grid-template-columns:minmax(0,1fr) 60px 9px;gap:6px;padding:0 2px 3px;font-family:var(--f-sans);
+  font-size:7.5px;font-weight:800;color:var(--dim);letter-spacing:.06em}
+.ob-hd span:nth-child(2){text-align:right}
+.ob-tape .ob-hd{grid-template-columns:minmax(0,1fr) 50px 42px}
+.ob-tape .ob-hd span:nth-child(3){text-align:right}
+.ob-side{display:flex;flex-direction:column;gap:1px}
+.ob-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 60px 9px;gap:6px;align-items:center;
+  height:17px;padding:0 2px;border:0;border-radius:4px;background:none;width:100%;text-align:left;overflow:hidden;
+  font-family:var(--f-num);font-size:9.5px;font-weight:700;letter-spacing:-.03em;line-height:17px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .15s}
+.ob-row .bar{position:absolute;right:0;top:0;bottom:0;width:0;border-radius:2px;transition:width .35s var(--ease);opacity:1}
+.ob-asks .bar{background:color-mix(in srgb,var(--down) 26%,transparent)}
+.ob-bids .bar{background:color-mix(in srgb,var(--up) 26%,transparent)}
+html[data-theme="light"] .ob-asks .bar{background:color-mix(in srgb,var(--down) 17%,transparent)}
+html[data-theme="light"] .ob-bids .bar{background:color-mix(in srgb,var(--up) 17%,transparent)}
+.ob-row .px{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-asks .px{color:var(--down)}
+.ob-bids .px{color:var(--up)}
+.ob-row .sz{position:relative;z-index:1;text-align:right;color:var(--txt-2);white-space:nowrap;overflow:hidden}
+.ob-row .mk{position:relative;z-index:1;justify-self:center;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0;box-shadow:0 0 0 2px var(--gold-soft)}
+.ob-row.mine .mk{opacity:1}
+.ob-row.mine .sz{color:var(--gold)}
+.ob-row:hover{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.ob-row:active{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.ob-mid{display:flex;align-items:center;gap:5px;height:28px;margin:3px 0;padding:0 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.ob-mid b{font-family:var(--f-num);font-size:13px;font-weight:900;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ob-mid .ar{font-size:8.5px;font-weight:900;line-height:1}
+.ob-mid .spd{margin-left:auto;font-family:var(--f-num);font-size:8px;font-weight:700;color:var(--dim);white-space:nowrap;letter-spacing:-.02em}
+.ob-mid.up b,.ob-mid.up .ar{color:var(--up)} .ob-mid.dn b,.ob-mid.dn .ar{color:var(--down)}
+.ob-mid.flash{animation:obMidFlash .55s var(--ease)}
+@keyframes obMidFlash{0%{background:color-mix(in srgb,var(--acc) 20%,transparent)}100%{background:transparent}}
+.ob-press{margin:0 12px 12px;padding-top:2px}
+.ob-press-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:8px;font-weight:800;margin-bottom:3px;white-space:nowrap}
+.ob-press-top .b{color:var(--up)} .ob-press-top .s{color:var(--down)}
+.ob-press-top b{font-family:var(--f-num);font-size:9px;font-weight:900;letter-spacing:-.02em}
+.ob-press-bar{position:relative;height:6px;border-radius:99px;background:var(--skel);overflow:hidden;display:flex}
+.ob-press-bar i{display:block;height:100%;width:50%;border-radius:99px 0 0 99px;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 65%,transparent),var(--up));transition:width .5s var(--ease)}
+.ob-press-bar u{flex:1;display:block;background:linear-gradient(90deg,color-mix(in srgb,var(--down) 60%,transparent),color-mix(in srgb,var(--down) 88%,transparent))}
+.ob-tape-list{position:absolute;left:0;right:0;top:14px;bottom:0;display:flex;flex-direction:column;gap:1px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.tp-row{display:grid;grid-template-columns:minmax(0,1fr) 50px 42px;gap:5px;align-items:center;height:17px;padding:0 2px;
+  font-family:var(--f-num);font-size:9.5px;font-weight:700;letter-spacing:-.03em;border-radius:4px;flex:none}
+.tp-row .px{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tp-row.up .px{color:var(--up)} .tp-row.dn .px{color:var(--down)}
+.tp-row .sz{text-align:right;color:var(--txt-2);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.tp-row .tm{text-align:right;color:var(--dim);font-size:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tp-row.new{animation:tpIn .6s var(--ease)}
+@keyframes tpIn{0%{background:color-mix(in srgb,var(--acc) 20%,transparent);opacity:.35;transform:translateY(-3px)}100%{background:transparent;opacity:1;transform:none}}
+.ob-card[data-live="off"] .ob-sub{color:var(--gold)}
+.lpx.flash{animation:lpxFlash .9s var(--ease)}
+@keyframes lpxFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent);border-color:var(--acc)}
+  35%{box-shadow:0 0 0 6px var(--acc-soft);border-color:var(--acc)}
+  100%{box-shadow:0 0 0 0 transparent;border-color:var(--line)}}
+@media(max-width:420px){
+  .ob-card .card-hd{padding:11px 11px 8px;gap:5px}
+  .ob-card .card-hd h2{font-size:11.5px;gap:5px}
+  .ob-sub{display:none}
+  .ob-body{padding:0 10px;gap:8px}
+  .ob-hd{grid-template-columns:minmax(0,1fr) 54px 8px;gap:4px}
+  .ob-row{grid-template-columns:minmax(0,1fr) 54px 8px;gap:4px;font-size:9px}
+  .ob-tape .ob-hd{grid-template-columns:minmax(0,1fr) 44px 38px;gap:4px}
+  .tp-row{grid-template-columns:minmax(0,1fr) 44px 38px;gap:4px;font-size:9px}
+  .ob-seg button{padding:0 5px;font-size:8px}
+}
+@media(min-width:900px){
+  .ob-row{height:19px;line-height:19px;font-size:10px}
+  .tp-row{height:19px;font-size:10px}
+  .ob-mid b{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -788,6 +878,35 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
             <span class="legend"><i style="background:var(--down)"></i>청산가</span>
             <span class="legend"><i style="background:var(--up)"></i>TP</span>
             <span class="legend"><i style="background:#FF9E45"></i>SL</span>
+          </div>
+        </div>
+
+        <div class="card ob-card" id="obCard" data-live="on">
+          <div class="card-hd">
+            <h2>📊 호가 · 체결 <span class="ob-sub" id="obSub">—</span></h2>
+            <span class="ob-mine" id="obMine">● 내 주문 0</span>
+            <div class="ob-seg" id="obView" role="group" aria-label="호가·체결 보기">
+              <button type="button" data-v="both" aria-pressed="true">전체</button>
+              <button type="button" data-v="book" aria-pressed="false">호가</button>
+              <button type="button" data-v="tape" aria-pressed="false">체결</button>
+            </div>
+            <button class="cbtn" id="obPause" type="button" aria-pressed="false" title="호가·체결 흐름 일시정지">일시정지</button>
+          </div>
+          <div class="ob-body" id="obBody" data-view="both">
+            <div class="ob-book">
+              <div class="ob-hd"><span>가격</span><span>수량</span><span></span></div>
+              <div class="ob-side ob-asks" id="obAsks" role="group" aria-label="매도 호가"></div>
+              <div class="ob-mid" id="obMid"><b id="obMidPx">—</b><span class="ar" id="obMidAr"></span><span class="spd" id="obSpread">스프레드 —</span></div>
+              <div class="ob-side ob-bids" id="obBids" role="group" aria-label="매수 호가"></div>
+            </div>
+            <div class="ob-tape">
+              <div class="ob-hd"><span>체결가</span><span>수량</span><span>시각</span></div>
+              <div class="ob-tape-list" id="obTapeList" aria-live="off"></div>
+            </div>
+          </div>
+          <div class="ob-press">
+            <div class="ob-press-top"><span class="b">매수 <b id="obBuyPct">—</b></span><span class="s">매도 <b id="obSellPct">—</b></span></div>
+            <div class="ob-press-bar"><i id="obBuyBar"></i><u></u></div>
           </div>
         </div>
 
@@ -1179,7 +1298,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.29-7";
+var ARENA_VER = "2026.11.29-8";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -3915,6 +4034,7 @@ function paintAll(){
   if($("#pane-analytics").classList.contains("hide")===false) renderAnalytics();
   renderRank();
   renderSeedUi();
+  if(OB.k) obPaint();
 }
 
 /* ============================================================
@@ -4194,6 +4314,247 @@ function bindUi(){
   });
 }
 
+/* ============================================================
+   Live orderbook + bot-driven trade tape
+   ============================================================ */
+var OB_TICK = {BTC:1, ETH:0.1, QQQ:0.01, SOXL:0.01, SAMSUNG:100, HYNIX:500};
+var OB_QTY  = {BTC:[0.02,1.6], ETH:[0.5,24], QQQ:[3,280], SOXL:[25,2400], SAMSUNG:[6,760], HYNIX:[4,540]};
+var OB_LEVELS = 7;
+var OB = {k:null, rows:{ask:[],bid:[]}, prevMid:null, paused:false, ratio:null,
+          askSum:0, bidSum:0, timerB:null, timerT:null, bound:false};
+
+function obTickOf(k){ return OB_TICK[k]||0.01; }
+function obDecOf(t){ return t>=1?0:(t>=0.1?1:2); }
+function obFixed(v,t){ var p=Math.pow(10,obDecOf(t)); return Math.round(v*p)/p; }
+function obQtyFmt(v){
+  if(!isFinite(v)) return "—";
+  if(v>=1000) return nf0.format(Math.round(v));
+  if(v>=100) return v.toFixed(1);
+  if(v>=1) return v.toFixed(2);
+  return v.toFixed(4);
+}
+function obRandSize(k){ var r=OB_QTY[k]||[1,100]; return r[0]+(r[1]-r[0])*Math.pow(Math.random(),2.1); }
+function obBookCenter(){
+  var q=Q[selected]; if(!q||q.px==null) return null;
+  var tick=obTickOf(selected);
+  return {mid:q.px, tick:tick, ask0:obFixed(Math.ceil((q.px+tick*0.45)/tick)*tick, tick)};
+}
+function obIsMine(px,tick){
+  var os=(ST&&ST.orders)||[];
+  for(var i=0;i<os.length;i++){
+    var o=os[i];
+    if(o&&o.k===selected&&isFinite(o.limitPx)&&Math.abs(o.limitPx-px)<=tick*0.45) return true;
+  }
+  return false;
+}
+function obTickLabel(k){
+  var t=obTickOf(k);
+  if(BY[k].cur==="KRW") return fmtInt(t)+"원";
+  return "$"+fmtPrice(t,BY[k]);
+}
+function obBuildRows(){
+  ["ask","bid"].forEach(function(side){
+    var host=$(side==="ask"?"#obAsks":"#obBids");
+    if(!host) return;
+    host.innerHTML="";
+    var arr=OB.rows[side]=[];
+    for(var i=0;i<OB_LEVELS;i++){
+      var b=document.createElement("button");
+      b.type="button"; b.className="ob-row";
+      b.innerHTML='<i class="bar"></i><span class="px"></span><span class="sz"></span><em class="mk"></em>';
+      (function(sd,ix){
+        b.addEventListener("click",function(){
+          var lv=OB.rows[sd][ix];
+          if(lv&&lv.price) obTapPrice(lv.price, sd==="ask");
+        });
+      })(side,i);
+      host.appendChild(b);
+      arr.push({el:b, bar:b.querySelector(".bar"), px:b.querySelector(".px"), sz:b.querySelector(".sz"), price:0, size:0});
+    }
+  });
+}
+function obPaint(){
+  var a=BY[selected], c=obBookCenter();
+  if(!c) return;
+  var tick=c.tick, ask0=c.ask0, i, max=0;
+  var rowsA=OB.rows.ask, rowsB=OB.rows.bid;
+  if(!rowsA.length||!rowsB.length){ obBuildRows(); rowsA=OB.rows.ask; rowsB=OB.rows.bid; }
+  for(i=0;i<OB_LEVELS;i++){
+    var ra=rowsA[i], rb=rowsB[i];
+    ra.price=obFixed(ask0+(OB_LEVELS-1-i)*tick,tick);
+    rb.price=obFixed(ask0-tick*(i+1),tick);
+    if(!(ra.size>0)) ra.size=obRandSize(selected);
+    if(!(rb.size>0)) rb.size=obRandSize(selected);
+    if(ra.size>max) max=ra.size;
+    if(rb.size>max) max=rb.size;
+  }
+  var askSum=0, bidSum=0;
+  function paintRow(r){
+    var pct=max>0?(4+96*Math.sqrt(Math.min(1,r.size/max))):4;
+    r.px.textContent=fmtPrice(r.price,a);
+    r.sz.textContent=obQtyFmt(r.size);
+    r.bar.style.width=pct.toFixed(1)+"%";
+    r.el.classList.toggle("mine", obIsMine(r.price,tick));
+  }
+  for(i=0;i<OB_LEVELS;i++){ paintRow(rowsA[i]); askSum+=rowsA[i].size; paintRow(rowsB[i]); bidSum+=rowsB[i].size; }
+  OB.askSum=askSum; OB.bidSum=bidSum;
+  var buyP=(bidSum+askSum)>0?bidSum/(bidSum+askSum):0.5;
+  OB.ratio=OB.ratio==null?buyP:OB.ratio*0.55+buyP*0.45;
+  var bp=Math.round(OB.ratio*100), sp=100-bp;
+  var buyPct=$("#obBuyPct"), sellPct=$("#obSellPct"), buyBar=$("#obBuyBar");
+  if(buyPct) buyPct.textContent=bp+"%";
+  if(sellPct) sellPct.textContent=sp+"%";
+  if(buyBar) buyBar.style.width=bp+"%";
+  var midWrap=$("#obMid"), midPx=$("#obMidPx"), ar=$("#obMidAr"), spd=$("#obSpread");
+  if(midPx) midPx.textContent=fmtPrice(c.mid,a);
+  if(spd) spd.textContent="스프레드 "+fmtPrice(tick,a);
+  var dir=OB.prevMid==null?0:(c.mid>OB.prevMid?1:(c.mid<OB.prevMid?-1:0));
+  if(midWrap){
+    midWrap.className="ob-mid"+((dir||Q[selected].chg||0)>=0?" up":" dn");
+    if(dir!==0){ void midWrap.offsetWidth; midWrap.classList.add("flash"); }
+  }
+  if(ar) ar.textContent=dir>0?"▲":(dir<0?"▼":(Q[selected].chg>=0?"▲":"▼"));
+  OB.prevMid=c.mid;
+  var mine=$("#obMine");
+  if(mine){
+    var n=((ST&&ST.orders)||[]).filter(function(o){ return o.k===selected; }).length;
+    mine.textContent="● 내 주문 "+n;
+    mine.classList.toggle("on", n>0);
+  }
+}
+function obFluct(){
+  if(!OB.rows.ask.length) return;
+  var lo=(OB_QTY[selected]||[1,100])[0];
+  ["ask","bid"].forEach(function(side){
+    OB.rows[side].forEach(function(r){
+      var f=0.78+Math.random()*0.5;
+      if(Math.random()<0.06) f*=1.8+Math.random()*1.5;      /* 벽 주문 */
+      r.size=Math.max(lo*0.4, r.size*f);
+      if(Math.random()<0.04) r.size=obRandSize(selected);   /* 한 칸 소진 후 재적재 */
+    });
+  });
+}
+function obTapPrice(px,isAsk){
+  var a=BY[selected], q=Q[selected];
+  ORDTYPE="limit";
+  $$("#ordTypeSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.ord===ORDTYPE?"true":"false"); });
+  var cur=(q&&q.px!=null)?q.px:null;
+  if(cur!=null){
+    var want = px<cur ? "long" : "short";
+    if(SIDE!==want){
+      SIDE=want;
+      $$(".side-btn").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.side===SIDE?"true":"false"); });
+    }
+  }
+  var li=$("#limitInput");
+  if(li) li.value=fmtPrice(px,a);
+  renderTicket();
+  var wrap=li&&li.closest?li.closest(".lpx"):null;
+  if(wrap){ wrap.classList.remove("flash"); void wrap.offsetWidth; wrap.classList.add("flash"); }
+  toast("지정가 "+fmtPrice(px,a)+" · "+(SIDE==="long"?"롱":"숏")+" 주문 준비","good");
+  if(wrap&&window.innerWidth<900){
+    var r=wrap.getBoundingClientRect();
+    if(r.top<0||r.bottom>window.innerHeight){ try{ wrap.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} }
+  }
+}
+function obNowStr(ts){
+  var d=new Date(ts);
+  return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
+}
+function obPushTrade(px,sz,buy,ts,isNew){
+  var list=$("#obTapeList"); if(!list) return;
+  var a=BY[selected];
+  var row=document.createElement("div");
+  row.className="tp-row "+(buy?"up":"dn")+(isNew?" new":"");
+  row.innerHTML='<span class="px">'+fmtPrice(px,a)+'</span><span class="sz">'+obQtyFmt(sz)+'</span><span class="tm">'+obNowStr(ts)+'</span>';
+  list.insertBefore(row,list.firstChild);
+  while(list.children.length>22) list.removeChild(list.lastChild);
+}
+function obSeedTape(n){
+  var list=$("#obTapeList"); if(list) list.innerHTML="";
+  var q=Q[selected]; if(!q||q.px==null) return;
+  var tick=obTickOf(selected), base=q.px, t0=nowMs(), r=OB_QTY[selected]||[1,100];
+  for(var i=n;i>=1;i--){
+    var buy=Math.random()<0.5, jit=Math.random()*2.2*tick;
+    var px=obFixed(buy?base+jit:base-jit,tick);
+    var sz=r[0]+(r[1]-r[0])*Math.pow(Math.random(),2.4);
+    obPushTrade(px,sz,buy,t0-i*(320+Math.round(Math.random()*420)),false);
+  }
+}
+function obTradeTick(){
+  var q=Q[selected]; if(!q||q.px==null) return;
+  var tick=obTickOf(selected), r=OB_QTY[selected]||[1,100];
+  var tot=OB.bidSum+OB.askSum;
+  var pBuy=tot>0?OB.bidSum/tot:0.5;
+  var buy=Math.random()<clamp(0.5+(pBuy-0.5)*0.8,0.18,0.82);
+  var jit=Math.random()*2.2*tick;
+  var px=obFixed(buy?q.px+jit:q.px-jit,tick);
+  var sz=r[0]+(r[1]-r[0])*Math.pow(Math.random(),2.4);
+  if(Math.random()<0.05) sz*=3;
+  obPushTrade(px,sz,buy,nowMs(),true);
+}
+function obHeader(){
+  var a=BY[selected], sub=$("#obSub");
+  if(sub) sub.textContent=a.short+" · "+obTickLabel(selected)+" 틱 · "+OB_LEVELS+"호가";
+}
+function obEnsureSeed(){
+  if(!OB.k||OB.k!==selected) return;
+  var list=$("#obTapeList");
+  if(list&&list.children.length===0&&Q[selected]&&Q[selected].px!=null) obSeedTape(16);
+}
+function obReset(){
+  OB.k=selected; OB.ratio=null; OB.prevMid=null;
+  OB.rows={ask:[],bid:[]};
+  obBuildRows();
+  obPaint();
+  obSeedTape(16);
+  obHeader();
+}
+function obLoopBook(){
+  clearTimeout(OB.timerB);
+  OB.timerB=setTimeout(function(){
+    try{
+      if(OB.k!==selected) obReset();
+      else if(!OB.paused&&document.visibilityState!=="hidden"){ obFluct(); obPaint(); }
+    }catch(e){}
+    obLoopBook();
+  }, 420+Math.random()*280);
+}
+function obLoopTape(){
+  clearTimeout(OB.timerT);
+  OB.timerT=setTimeout(function(){
+    try{ if(!OB.paused&&document.visibilityState!=="hidden"&&OB.k===selected) obTradeTick(); }catch(e){}
+    obLoopTape();
+  }, 350+Math.random()*450);
+}
+function obBind(){
+  if(OB.bound) return; OB.bound=true;
+  var p=$("#obPause");
+  if(p) p.addEventListener("click",function(){
+    OB.paused=!OB.paused;
+    p.setAttribute("aria-pressed", OB.paused?"true":"false");
+    p.textContent=OB.paused?"재생":"일시정지";
+    var card=$("#obCard"); if(card) card.setAttribute("data-live", OB.paused?"off":"on");
+    toast(OB.paused?"호가·체결 흐름을 멈췄습니다":"호가·체결 흐름을 다시 흘립니다", OB.paused?"bad":"good");
+  });
+  $$("#obView button").forEach(function(b){
+    b.addEventListener("click",function(){
+      $$("#obView button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+      var body=$("#obBody"); if(body) body.setAttribute("data-view", b.dataset.v);
+    });
+  });
+}
+function obInit(){
+  if(!$("#obCard")) return;
+  obBind();
+  obReset();
+  obLoopBook();
+  obLoopTape();
+  if(window.ARENA){
+    window.ARENA.ob = { state:function(){ return OB; }, paint:obPaint, tap:obTapPrice, reset:obReset };
+  }
+}
+
 /* ---------- boot ---------- */
 function boot(){
   readColors();
@@ -4212,6 +4573,7 @@ function boot(){
   setHeadH();
   setFeed("chk");
   paintAll();
+  obInit();
   tvCountdown();
   setInterval(tvCountdown, 1000);
 
@@ -4254,6 +4616,7 @@ function onQuotes(){
   checkOrders();
   pushEquity();
   paintAll();
+  obEnsureSeed();
   var fxEl=$("#fxVal"), fxCh=$("#fxCh");
   if(Q.USDKRW.px){
     fxEl.textContent=fmt2(Q.USDKRW.px);
