@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.11.30-2">
+<meta name="arena-ver" content="2026.11.30-3">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -1249,6 +1249,134 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
 .al-empty{font-size:10.5px;color:var(--dim);text-align:center;padding:12px 0}
 @media(max-width:380px){.real-chip{font-size:8px;padding:0 6px}}
 
+/* ============================================================
+   v19 · 4대 재미요소 — 전광판 · 수다방 · 칭호 · 일일 미션
+   ============================================================ */
+/* ---------- 대박·청산 전광판 ---------- */
+.whale-rail{position:relative;z-index:45;border-bottom:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 8%,transparent),color-mix(in srgb,var(--acc) 7%,transparent) 55%,transparent),var(--bg-2)}
+.whale-in{max-width:1420px;margin:0 auto;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;min-width:0}
+@media(min-width:900px){.whale-in{padding:0 26px;height:32px;gap:10px}}
+.whale-tag{flex:none;display:inline-flex;align-items:center;gap:4px;height:17px;padding:0 6px;border-radius:5px;
+  font-size:7.5px;font-weight:900;letter-spacing:.12em;color:var(--gold);background:var(--gold-soft);
+  border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
+.whale-tag i{width:4px;height:4px;border-radius:50%;background:var(--gold);animation:pulse 2.2s infinite}
+.whale-stage{flex:1;min-width:0;position:relative;height:100%;display:flex;align-items:center;overflow:hidden}
+.whale-item{display:flex;align-items:center;gap:5px;min-width:0;width:100%;font-size:11px;font-weight:800;color:var(--txt-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1;transform:none;
+  transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.whale-item.swap{opacity:0;transform:translateY(8px)}
+.whale-item .w-ic{flex:none;font-size:11px;line-height:1}
+.whale-item b{font-weight:900;color:var(--txt)}
+.whale-item .w-nick{font-weight:900;color:var(--txt);max-width:92px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+.whale-item .w-amt{font-family:var(--f-num);font-weight:900;font-variant-numeric:tabular-nums}
+.whale-item .w-dot{font-style:normal;color:var(--dim);margin:0 3px;font-weight:700}
+.whale-item .w-amt.up{color:var(--up)} .whale-item .w-amt.down{color:var(--down)}
+.whale-item.idle{color:var(--mut);font-weight:700}
+.whale-item.idle b{color:var(--gold)}
+.whale-n{flex:none;font-size:9px;font-weight:800;color:var(--dim);font-family:var(--f-num);white-space:nowrap}
+@media(max-width:420px){.whale-item{font-size:10px}.whale-n{display:none}.whale-in{padding:0 10px;gap:6px}}
+
+/* 5번째 탭까지 390px에서 한 줄로 */
+@media(max-width:520px){
+  .tabs-in{gap:3px;padding:3px}
+  .tab{min-width:0;font-size:11px;gap:4px;padding:0 3px;height:36px}
+  .tab svg{width:14px;height:14px}
+}
+@media(max-width:374px){.tab svg{display:none}.tab{font-size:11px}}
+
+/* ---------- 수다방 ---------- */
+.chat-card .card-bd{padding:10px 12px 12px}
+@media(min-width:900px){.chat-card{max-width:820px;margin:0 auto}.chat-list{height:min(48vh,440px)}}
+.chat-gauge{border:1px solid var(--line);border-radius:13px;padding:9px 11px;background:var(--skel);margin:0 0 10px}
+.cg-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;font-weight:900;margin-bottom:6px}
+.cg-top .cg-lab{font-size:8.5px;font-weight:800;color:var(--dim);letter-spacing:.06em}
+.cg-bar{height:8px;border-radius:99px;background:var(--down-soft);overflow:hidden;display:flex;border:1px solid var(--line)}
+.cg-bar i{display:block;height:100%;width:50%;border-radius:99px;transition:width .6s var(--ease);
+  background:linear-gradient(90deg,var(--up),color-mix(in srgb,var(--up) 62%,#fff))}
+.cg-sub{font-size:9px;color:var(--dim);font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-list{height:min(44vh,380px);min-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;
+  padding:2px 2px 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.chat-list>.chat-msg:first-child{margin-top:auto}
+.chat-empty{margin:auto;padding:22px 10px;text-align:center;color:var(--dim);font-size:11px;line-height:1.7}
+.chat-msg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;max-width:94%;min-width:0;
+  background:color-mix(in srgb,var(--panel-solid) 46%,transparent)}
+.chat-msg.me{border-color:color-mix(in srgb,var(--acc) 30%,transparent);background:color-mix(in srgb,var(--acc) 7%,transparent);margin-left:auto}
+.chat-msg.nomem{background:color-mix(in srgb,var(--panel-solid) 32%,transparent)}
+.cm-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;font-size:9px;color:var(--dim);font-weight:700}
+.cm-top b{font-size:10.5px;font-weight:900;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.cm-title{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:5px;font-size:8px;font-weight:900;
+  color:var(--gold);background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 24%,transparent);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.cm-pos{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:5px;font-size:8px;font-weight:900;
+  font-family:var(--f-num);white-space:nowrap}
+.cm-pos.long{color:var(--up);background:var(--up-soft)}
+.cm-pos.short{color:var(--down);background:var(--down-soft)}
+.cm-pos.flat{color:var(--mut);background:color-mix(in srgb,var(--txt) 7%,transparent)}
+.cm-t{margin-left:auto;font-family:var(--f-num);font-size:8.5px;font-weight:700;color:var(--dim);white-space:nowrap}
+.cm-del{flex:none;width:18px;height:18px;border-radius:5px;font-size:9px;line-height:1;color:var(--dim);
+  border:1px solid var(--line);background:var(--skel)}
+.cm-del:hover{color:var(--down);border-color:color-mix(in srgb,var(--down) 40%,transparent)}
+.cm-tx{font-size:12.5px;font-weight:600;line-height:1.5;margin-top:3px;word-break:break-word;white-space:pre-wrap;color:var(--txt-2)}
+.chat-who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:9px;color:var(--dim);font-weight:800;margin:9px 0 6px}
+.chat-who .cw-pos{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:6px;font-size:8.5px;font-weight:900;font-family:var(--f-num)}
+.chat-form{display:flex;gap:6px;align-items:center;padding-top:5px;position:sticky;bottom:0;
+  background:linear-gradient(180deg,transparent,var(--panel-solid) 38%)}
+.chat-form input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid var(--line-2);background:var(--skel);
+  padding:0 11px;font-size:12px;font-weight:600;color:var(--txt);outline:none}
+.chat-form input:focus{border-color:color-mix(in srgb,var(--acc) 52%,transparent);box-shadow:0 0 0 3px var(--acc-soft)}
+.chat-form button{flex:none;height:40px;padding:0 15px;border-radius:11px;font-size:11.5px;font-weight:900;
+  border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:var(--acc-soft);color:var(--acc);white-space:nowrap}
+.chat-form button:disabled{opacity:.45;border-color:var(--line-2);background:var(--skel);color:var(--dim)}
+.chat-note{font-size:8.5px;color:var(--dim);font-weight:700;margin-top:6px;text-align:right}
+.chat-badge-hint{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 0;font-size:9px;color:var(--dim);font-weight:700}
+
+/* ---------- 칭호 · 업적 ---------- */
+.title-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font-size:9.5px;font-weight:800;color:var(--dim)}
+.title-strip .cur{display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:7px;font-size:10px;font-weight:900;
+  color:var(--gold);background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
+.badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media(min-width:560px){.badge-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bg-item{position:relative;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;
+  border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--skel);transition:all .2s var(--ease)}
+.bg-item:active{transform:scale(.98)}
+.bg-item.on{border-color:color-mix(in srgb,var(--gold) 34%,transparent);
+  background:linear-gradient(155deg,var(--gold-soft),color-mix(in srgb,var(--panel-solid) 60%,transparent) 72%)}
+.bg-item.on.equipped{box-shadow:inset 0 0 0 1px var(--gold)}
+.bg-item.off{opacity:.55;filter:grayscale(.45)}
+.bg-e{font-size:16px;line-height:1}
+.bg-n{font-size:10.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.bg-d{font-size:8.5px;font-weight:700;color:var(--mut);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-p{font-size:8px;font-weight:900;color:var(--dim);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-item.on .bg-p{color:var(--gold)}
+.bg-eq{position:absolute;top:6px;right:7px;font-size:8px;font-weight:900;color:var(--gold);line-height:1}
+.title-b{background:var(--gold-soft);color:var(--gold);font-weight:900}
+
+/* ---------- 오늘의 미션 ---------- */
+.seed-btn.quest-pill{border-color:color-mix(in srgb,var(--gold) 40%,transparent);background:var(--gold-soft);color:var(--gold)}
+.seed-btn.quest-pill b{color:var(--gold)}
+.seed-btn.quest-pill.full{border-color:color-mix(in srgb,var(--up) 45%,transparent);background:var(--up-soft);color:var(--up)}
+.seed-btn.quest-pill.full b{color:var(--up)}
+.quest-lead{font-size:10.5px;line-height:1.65;color:var(--mut);margin:0 0 10px}
+.quest-lead b{color:var(--txt)}
+.quest-list{display:flex;flex-direction:column;gap:8px}
+.q-item{border:1px solid var(--line);border-radius:13px;padding:10px 11px;background:color-mix(in srgb,var(--panel-solid) 42%,transparent)}
+.q-item.done{border-color:color-mix(in srgb,var(--up) 28%,transparent);background:var(--up-soft)}
+.q-item.claimed{border-color:var(--line);background:var(--skel);opacity:.75}
+.q-hd{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;min-width:0}
+.q-hd .qe{flex:none;font-size:13px;line-height:1}
+.q-hd .qn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-hd .rw{margin-left:auto;flex:none;font-family:var(--f-num);font-size:10px;font-weight:900;color:var(--gold);white-space:nowrap}
+.q-bar{height:6px;border-radius:99px;background:color-mix(in srgb,var(--txt) 9%,transparent);margin:8px 0 6px;overflow:hidden}
+.q-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--up),var(--acc-2));transition:width .45s var(--ease)}
+.q-ft{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:var(--mut);min-width:0}
+.q-ft span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-ft button{margin-left:auto;flex:none;height:28px;padding:0 11px;border-radius:8px;font-size:10px;font-weight:900;border:1px solid var(--line);white-space:nowrap}
+.q-ft button.go{background:var(--up-soft);color:var(--up);border-color:color-mix(in srgb,var(--up) 40%,transparent);animation:qpulse 1.9s infinite}
+@keyframes qpulse{0%,100%{box-shadow:0 0 0 0 rgba(43,221,134,.28)}50%{box-shadow:0 0 0 6px rgba(43,221,134,0)}}
+.q-ft button.no{background:var(--skel);color:var(--dim)}
+.quest-foot{font-size:9px;color:var(--dim);font-weight:700;line-height:1.55;margin:10px 0 0}
+@media(prefers-reduced-motion:reduce){.q-ft button.go{animation:none}.whale-tag i{animation:none}}
+
 /* iOS standalone(black-translucent) · 상태바 아래로 내용이 들어가지 않게 */
 .app-head-in{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 @media(min-width:900px){.app-head-in{padding-top:calc(12px + env(safe-area-inset-top,0px))}}
@@ -1299,6 +1427,16 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
   <div class="ticker-in" id="ticker"></div>
 </div>
 
+<div class="whale-rail" id="whaleRail" aria-label="대박·청산 실시간 전광판">
+  <div class="whale-in">
+    <span class="whale-tag" aria-hidden="true"><i></i>LIVE</span>
+    <div class="whale-stage" id="whaleStage" role="status" aria-live="polite">
+      <div class="whale-item idle" id="whaleItem">🌙 지금은 조용한 장이에요 · 첫 대박의 주인공이 되어보세요</div>
+    </div>
+    <span class="whale-n" id="whaleCount" aria-hidden="true"></span>
+  </div>
+</div>
+
 <div class="pa-bar" id="paBar" role="alert" aria-live="assertive">
   <span class="pa-ic" aria-hidden="true">🔔</span>
   <div class="pa-tx"><b id="paTitle">가격 알림</b><span id="paSub"></span></div>
@@ -1335,6 +1473,9 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
       <button class="tab" role="tab" data-tab="rank" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 13v3M9 20h6M10 16h4l1 4H9z"/></svg>랭킹
       </button>
+      <button class="tab" role="tab" data-tab="chat" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.2-.6L3 21l1.7-4.6A8.4 8.4 0 1 1 21 11.5Z"/></svg>수다
+      </button>
     </div>
   </nav>
 
@@ -1365,6 +1506,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
           <div class="seedbar" id="heroSeedBar">
             <button class="seed-btn js-refill" id="refillHero" type="button">💧 무료 리필 <b>오늘 2/2</b></button>
             <button class="seed-btn ghost js-req" id="reqHero" type="button">🙋 시드 요청</button>
+            <button class="seed-btn quest-pill js-quest" id="questHero" type="button">🎯 오늘의 미션 <b class="js-questn">0/3</b></button>
             <button class="seed-btn hidden-refill js-hrefill" id="hiddenHero" type="button" aria-hidden="true"></button>
             <span class="seed-note" id="heroSeedNote">누적 투입 1억 원 · 리필 0회</span>
           </div>
@@ -1697,6 +1839,15 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
         </div>
       </div>
       <div style="height:14px"></div>
+      <div class="card" id="badgeCard">
+        <div class="card-hd"><h2>🏅 칭호 · 업적</h2><div class="sp"></div><span class="badge" id="badgeCount">0/8</span></div>
+        <div class="card-bd">
+          <div class="title-strip" id="titleStrip"></div>
+          <div class="badge-grid" id="badgeShelf"></div>
+          <p class="mut" style="font-size:9.5px;line-height:1.55;margin:9px 0 0">업적을 깨면 칭호가 열려요. 칭호를 누르면 <b>대표 칭호</b>로 정해져 랭킹과 수다방 닉네임 옆에 붙습니다.</p>
+        </div>
+      </div>
+      <div style="height:14px"></div>
       <div class="card" id="seedCard">
         <div class="card-hd"><h2>💧 시드 리필 · 지원</h2><div class="sp"></div><span class="seed-badge" id="seedBadge">무지원 1억</span></div>
         <div class="card-bd">
@@ -1704,6 +1855,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
           <div class="seedbar" style="margin-top:0">
             <button class="seed-btn js-refill" id="refillRank" type="button">💧 무료 리필 <b>오늘 2/2</b></button>
             <button class="seed-btn ghost js-req" id="reqRank" type="button">🙋 관리자 시드 요청</button>
+            <button class="seed-btn quest-pill js-quest" id="questRank" type="button">🎯 오늘의 미션 <b class="js-questn">0/3</b></button>
             <button class="seed-btn hidden-refill js-hrefill" id="hiddenRank" type="button" aria-hidden="true"></button>
           </div>
           <p class="hidden-note" id="hiddenNote" hidden></p>
@@ -1730,12 +1882,51 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
         </div>
       </div>
     </section>
+
+    <!-- ================= CHAT ================= -->
+    <section id="pane-chat" class="pane hide">
+      <div class="card chat-card">
+        <div class="card-hd"><h2>💬 수다방</h2><div class="sp"></div><span class="badge" id="chatLive">연결 중</span></div>
+        <div class="card-bd">
+          <div class="chat-gauge" id="chatGauge">
+            <div class="cg-top"><span class="up" id="cgLong">롱 50%</span><span class="cg-lab">롱 vs 숏 여론</span><span class="down" id="cgShort">숏 50%</span></div>
+            <div class="cg-bar"><i id="cgFill"></i></div>
+            <div class="cg-sub" id="cgSub">지금 접속한 트레이더의 포지션으로 계산해요</div>
+          </div>
+          <div class="chat-list" id="chatList" role="log" aria-live="polite"><div class="chat-empty">수다를 불러오는 중…</div></div>
+          <div class="chat-who" id="chatWho"></div>
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <input id="chatInput" type="text" maxlength="120" placeholder="한 줄로 수다 떨어봐요 (최대 120자)" aria-label="수다방 메시지">
+            <button id="chatSend" type="submit">보내기</button>
+          </form>
+          <div class="chat-note">3초에 한 번 · 닉네임과 보유 포지션이 자동으로 붙어요</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="foot">
     <b>ARENA</b> · 8자산 실전 모의투자 터미널 — BTC · ETH · 나스닥(QQQ) · SOXL(3X) · 엔비디아(NVDA) · 삼성전자 · SK하이닉스 · 코스피(KOSPI)<br>
     시세: Coinbase Exchange · TradingView · Yahoo Finance(내장 히스토리). 미국 주식·ETF는 약 15분, 국내 주식은 약 20분 지연될 수 있습니다.
     <div class="disc">본 화면은 학습·연습용 가상 매매 시뮬레이터이며 투자 권유가 아닙니다. 표시된 손익은 실제 자산이 아닙니다.</div>
+  </div>
+</div>
+
+<div class="modal" id="questModal">
+  <div class="modal-card sm-card">
+    <div class="modal-hd">
+      <b>🎯 오늘의 미션</b>
+      <span class="badge" id="questCount">0/3 완료</span>
+      <div style="flex:1"></div>
+      <button class="icon-btn" id="questX" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="quest-lead">매일 <b>0시(KST)</b>에 새로 열리는 세 가지 미션이에요. 완료하고 <b>보너스 시드</b>를 챙기세요. 보상은 누적 투입에 함께 더해져 수익률이 흐려지지 않아요.</p>
+      <div class="quest-list" id="questList"></div>
+      <p class="quest-foot">오늘 미션 보상은 하루 한 번씩만 받을 수 있어요. 가상 시드이며 실제 현금이 아닙니다.</p>
+    </div>
   </div>
 </div>
 
@@ -2148,7 +2339,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.30-2";
+var ARENA_VER = "2026.11.30-3";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -2203,6 +2394,7 @@ function defaultState(){
           startPx:px, fxStart:(Q.USDKRW&&Q.USDKRW.px)||null, archives:[], replays:[], fees:0, seq:1,
           totalInjected:base, refillsTotal:0, refillDay:todayKey(), refillCount:0, claims:[], seedReqs:[],
           hiddenDay:"", hiddenTotal:0, hiddenPop:"", alerts:[], fundNext:0, fundLog:[],
+          badges:{}, title:"", quests:{day:"",trade:0,p10:0,syms:{},claimed:{}},
           seedType:(typeof authLoggedIn==="function"&&authLoggedIn()?"member":""), updatedAt:nowMs()};
 }
 function loadState(){
@@ -2229,13 +2421,15 @@ function resetChallenge(auto){
   }
   var keep={archives:ST.archives, replays:ST.replays, seq:1,
             refillDay:ST.refillDay, refillCount:ST.refillCount, refillsTotal:ST.refillsTotal, claims:ST.claims,
-            hiddenDay:ST.hiddenDay, hiddenTotal:ST.hiddenTotal, hiddenPop:ST.hiddenPop};
+            hiddenDay:ST.hiddenDay, hiddenTotal:ST.hiddenTotal, hiddenPop:ST.hiddenPop,
+            badges:ST.badges, title:ST.title, quests:ST.quests};
   ST=defaultState();
   ST.archives=keep.archives; ST.replays=keep.replays; ST.orders=[]; ST.closeOrders=[];
   /* 하루 2회 리필·이미 받은 지급 기록은 챌린지를 새로 시작해도 유지 */
   ST.refillDay=keep.refillDay; ST.refillCount=keep.refillCount;
   ST.refillsTotal=keep.refillsTotal; ST.claims=keep.claims||[];
   ST.hiddenDay=keep.hiddenDay||""; ST.hiddenTotal=keep.hiddenTotal||0; ST.hiddenPop=keep.hiddenPop||"";
+  ST.badges=keep.badges||{}; ST.title=keep.title||""; ST.quests=keep.quests||{day:"",trade:0,p10:0,syms:{},claimed:{}};
   saveState(); paintAll();
   toast("새 챌린지를 시작합니다 · 가상 1억 원","good");
 }
@@ -2752,6 +2946,7 @@ function openPosition(k,side,style,lev,mode,amount,tp,sl,fillPx,silent){
   }
   ST.cash -= amount+fee; ST.fees+=fee;
   saveState();
+  try{ v19OnOpen(k); }catch(e){}
   var msg=(side===1?"롱":"숏")+" "+(style==="spot"?"현물":lev+"x")+" 진입 · "+a.name+" "+fmtInt(amount)+"원";
   if(!silent){ toast(msg,"good"); sfx("fill"); }
   addAlertCheck(k,side);
@@ -2804,6 +2999,7 @@ function closePosition(id,portion,reason,fillPx){
   toast(label+" · "+a.name+" "+(rec.pnl>=0?"+":"")+fmtInt(rec.pnl)+"원 "+(rec.pnl>=0?"수익":"손실"), rec.pnl>=0?"good":"bad");
   if(reason==="LIQ") sfx("liq"); else sfx(rec.pnl>=0?"win":"loss");
   if(rec.pnl<0) registerLoss(p.k);
+  try{ v19OnClose(rec); }catch(e){}
   paintAll();
 }
 
@@ -4112,6 +4308,8 @@ function lbMyStat(){
   return {nick:lbNick()||"익명", ret:+ret.toFixed(2), equity:Math.round(eq),
     trades:n, wins:w, mdd:+(calcMDD(ST.eq)||0).toFixed(1), at:nowMs(), v:2,
     inj:Math.round(inj), ref:(ST.refillsTotal||0),
+    title:String((ST&&ST.title)||"").slice(0,24), bdg:Object.keys((ST&&ST.badges)||{}).length,
+    bdgs:Object.keys((ST&&ST.badges)||{}).join(",").slice(0,120),
     mem:(authLoggedIn()?1:0), hid:hiddenTotal(), acc:(AUTH.acc||"")};
 }
 function fetchLeaderboard(force){
@@ -4133,6 +4331,7 @@ function fetchLeaderboard(force){
           rows.push({id:id, nick:String(r.nick||"익명").slice(0,12), ret:ret, equity:+r.equity||0,
             trades:+r.trades||0, wins:+r.wins||0, at:+r.at||0, me:(id===me),
             inj:+r.inj||0, ref:+r.ref||0, mem:+r.mem||0, hid:+r.hid||0,
+            title:String(r.title||"").slice(0,24), bdg:+r.bdg||0, bdgs:String(r.bdgs||"").slice(0,120),
             sv:(r.sv&&typeof r.sv==="object"&&r.sv.sig)?1:0, sver:+r.sver||0});
         });
       }
@@ -4157,7 +4356,7 @@ function renderLeaderboard(rows){
       var wr=r.trades?Math.round(r.wins/r.trades*100):0;
       var inj=(r.inj&&r.inj>0)?r.inj:SEED, assist=inj>seedBase()+1, bn=rowBadge(r);
       return '<div class="rank-row'+(r.me?" me":"")+'"><span class="rank-no '+cls+'">'+(i+1)+'</span>'+
-        '<div class="rank-info"><b>'+esc(r.nick)+(r.me?'<em>나</em>':'')+'<span class="seed-badge '+bn.cls+'">'+bn.txt+'</span>'+(r.sv?'<span class="seed-badge" title="radar-proxy 서버 검증" style="color:var(--acc-2);background:color-mix(in srgb,var(--acc-2) 12%,transparent)">✓서버검증</span>':'')+'</b>'+
+        '<div class="rank-info"><b>'+esc(r.nick)+(r.me?'<em>나</em>':'')+(r.title?'<span class="seed-badge title-b">'+esc(r.title)+'</span>':'')+'<span class="seed-badge '+bn.cls+'">'+bn.txt+'</span>'+(r.sv?'<span class="seed-badge" title="radar-proxy 서버 검증" style="color:var(--acc-2);background:color-mix(in srgb,var(--acc-2) 12%,transparent)">✓서버검증</span>':'')+'</b>'+
         '<span>'+(assist?('투입 '+shortKrw(inj)+'원 · '):'')+shortKrw(r.equity)+'원 · '+(r.trades?(r.trades+'매매 · 승률 '+wr+'%'):'거래 없음')+' · '+fmtAgo(Math.min(r.at,nowMs()))+'</span></div>'+
         '<span class="rank-val '+(r.ret>=0?"up":"down")+'">'+fmtPct(r.ret)+'</span></div>';
     }).join("");
@@ -4384,6 +4583,8 @@ function cloudBundle(){
     refill:{day:ST.refillDay||"",count:ST.refillCount||0,total:ST.refillsTotal||0,inj:Math.round(inj)},
     hidden:{day:ST.hiddenDay||"",total:ST.hiddenTotal||0},
     stats:{equity:Math.round(eq),ret:+(inj>0?(eq-inj)/inj*100:0).toFixed(2),trades:(ST.closed||[]).length},
+    badges:Object.keys((ST&&ST.badges)||{}).length, title:String((ST&&ST.title)||"").slice(0,24),
+    quests:{day:(ST&&ST.quests&&ST.quests.day)||"", done:(typeof questDoneCount==="function"?questDoneCount():0)},
     state:cloudSnapState()};
 }
 function cloudPush(force,keepalive){
@@ -4609,6 +4810,7 @@ function rpsPick(pick){
       var bd=$("#rpsBadge"); if(bd) bd.textContent="🔥 +10억 획득";
       toast("🎉 가위바위보 승리! 히든 시드 +10억 원","good");
       sfx("rps_win");
+      try{ feedPublish({uid:lbUid(), nick:chatNick(), kind:"rps", k:"", side:0, lev:0, roi:0, pnl:HIDDEN_REFILL}); badgeCheck(); }catch(e){}
     }else{
       ST.hiddenDay=todayKey(); ST.hiddenResult="lose"; ST.hiddenLost=(+ST.hiddenLost||0)+1; ST.hiddenPop="";
       saveState(); paintAll(); cloudTouch(true);
@@ -5096,8 +5298,8 @@ var ADM={on:false, token:"", exp:0, reqs:null, visits:null, visitsBusy:false,
   pres:null, presBusy:false, presAt:0,
   mems:null, memBusy:false, memAt:0, memQ:"",
   board:null, boardBusy:false, boardAt:0, noticeBusy:false};
-function openAdmin(){ var m=$("#admModal"); if(!m) return; renderAdmin(); m.classList.add("on"); }
-function closeAdmin(){ var m=$("#admModal"); if(m) m.classList.remove("on"); }
+function openAdmin(){ var m=$("#admModal"); if(!m) return; renderAdmin(); m.classList.add("on"); try{ if(chatVisible()) renderChat(); }catch(e){} }
+function closeAdmin(){ var m=$("#admModal"); if(m) m.classList.remove("on"); try{ if(chatVisible()) renderChat(); }catch(e){} }
 function adminReqListHtml(){
   var rows=(ADM.reqs||[]).slice().sort(function(a,b){
     var pa=a.status==="pending"?0:1, pb=b.status==="pending"?0:1;
@@ -5178,8 +5380,15 @@ function renderAdmin(){
       '<div id="admVisBox">'+(ADM.visits?adminVisitsHtml():'<p class="adm-empty">불러오는 중…</p>')+'</div>'+
       '<div style="display:flex;gap:5px;margin-top:9px"><button class="cbtn" id="admVisReload" type="button" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);color:var(--txt-2);font-size:10px;font-weight:800">🔄 새로고침</button>'+
       '<button class="cbtn" id="admVisClean" type="button" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);color:var(--mut);font-size:10px;font-weight:800">🗑 오래된 기록 정리</button></div></div>'+
+    '<div class="adm-sec"><h4>🔥 전광판 · 💬 수다방 관리<span id="admSocState">'+(FEED.rows.length+"건 · "+CHAT.rows.length+"건")+'</span></h4>'+
+      '<div class="adm-tool"><button class="cbtn" id="admFeedReload" type="button">🔄 전광판 새로고침</button>'+
+      '<button class="cbtn" id="admFeedClear" type="button">🧹 전광판 비우기</button></div>'+
+      '<div class="adm-tool" style="margin-top:6px"><button class="cbtn" id="admChatReload" type="button">🔄 수다 새로고침</button>'+
+      '<button class="cbtn" id="admChatClear" type="button">🧹 수다방 비우기</button></div>'+
+      '<p class="adm-empty" style="margin-top:6px">수다방에서는 관리자 모드일 때 각 글의 ✕로 하나씩 지울 수 있어요. 비우기는 한 번 더 누르면 실행됩니다.</p></div>'+
     '<div class="adm-sec" style="display:flex;gap:6px;margin-bottom:0"><button class="cbtn" id="admOff" type="button" style="flex:1;height:34px;border-radius:9px;border:1px solid var(--line-2);background:var(--skel);color:var(--mut);font-size:11px;font-weight:800">관리자 모드 끄기</button></div>';
   bindAdmin();
+  try{ adminSocialBind(); }catch(e){}
   adminNoticePaint();
   if(!ADM.reqs) adminLoadReqs();
   if(!ADM.visits) adminLoadVisits();
@@ -5392,6 +5601,31 @@ function adminCleanVisits(){
     toast("🗑 오래된 방문 기록 "+old.length+"건 정리","good");
   });
 }
+/* ---------------- 관리자 · 전광판/수다방 ---------------- */
+var SOC_CLEAR={feed:0, chat:0};
+function adminSocialBind(){
+  var fr=$("#admFeedReload"); if(fr&&!fr.__b){ fr.__b=1; fr.addEventListener("click",function(){ feedFetch(true); toast("전광판 새로고침","good"); }); }
+  var cr=$("#admChatReload"); if(cr&&!cr.__b){ cr.__b=1; cr.addEventListener("click",function(){ chatFetch(true); toast("수다 새로고침","good"); }); }
+  var fc=$("#admFeedClear"); if(fc&&!fc.__b){ fc.__b=1; fc.addEventListener("click",function(){ adminClearSoc("feed",fc,"🧹 전광판 비우기"); }); }
+  var cc=$("#admChatClear"); if(cc&&!cc.__b){ cc.__b=1; cc.addEventListener("click",function(){ adminClearSoc("chat",cc,"🧹 수다방 비우기"); }); }
+}
+function adminClearSoc(kind,btn,label){
+  if(!ADM.on) return;
+  if(nowMs()-SOC_CLEAR[kind]>4000){
+    SOC_CLEAR[kind]=nowMs();
+    if(btn){ btn.textContent="⚠️ 한 번 더 누르면 비우기"; btn.style.color="var(--down)"; }
+    setTimeout(function(){ if(nowMs()-SOC_CLEAR[kind]>=3900&&btn){ btn.textContent=label; btn.style.color=""; } },4200);
+    return;
+  }
+  SOC_CLEAR[kind]=0;
+  if(btn){ btn.textContent=label; btn.style.color=""; }
+  var path=(kind==="feed"?FEED_PATH:CHAT_PATH);
+  fetch(FB_BASE+path+".json",{method:"DELETE"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status);
+      if(kind==="feed"){ FEED.rows=[]; FEED.idx=0; renderFeed(); } else { CHAT.rows=[]; CHAT_LAST_TOP=0; renderChat(); }
+      toast(kind==="feed"?"🧹 전광판을 비웠어요":"🧹 수다방을 비웠어요","good"); })
+    .catch(function(e){ toast("비우지 못했어요 · "+e.message,"bad"); });
+}
 function adminApprove(reqId){
   var r=(ADM.reqs||[]).filter(function(x){ return x&&x.id===reqId; })[0];
   if(!r) return;
@@ -5512,7 +5746,7 @@ var NOTICE_PATH="/posts/_arena_notice", NOTICE_DISMISS_KEY="arena_notice_x_v1";
 var PRESENCE_EVERY=30000, PRESENCE_TTL=65000;
 var PRES={on:false, at:0, id:""};
 var CUR_TAB="trade";
-var TAB_LABEL={trade:"거래",analytics:"분석",replay:"리플레이",rank:"랭킹"};
+var TAB_LABEL={trade:"거래",analytics:"분석",replay:"리플레이",rank:"랭킹",chat:"수다"};
 function tabLabel(t){ return TAB_LABEL[t]||(t||"—"); }
 function assetName(k){ var a=BY[k]; return a?a.name:(k||"—"); }
 
@@ -5520,8 +5754,10 @@ function assetName(k){ var a=BY[k]; return a?a.name:(k||"—"); }
 function presenceId(){ return lbUid(); }
 function presenceBody(){
   var eq=totalEquity(), inj=injTotal();
+  var tp=null; try{ tp=chatTopPos(); }catch(e){}
   return {nick:pnlNick(), uid:presenceId(), isMember:(authLoggedIn()?1:0),
     acc:((AUTH&&AUTH.acc)||""), asset:selected, tab:CUR_TAB,
+    posK:(tp?tp.k:""), posSide:(tp?tp.side:0), posLev:(tp?tp.lev:0), posRoi:(tp?tp.roi:0),
     equity:Math.round(eq), ret:+(inj>0?(eq-inj)/inj*100:0).toFixed(2),
     ts:nowMs(), v:1};
 }
@@ -6549,6 +6785,7 @@ function paintAll(){
   if($("#pane-analytics").classList.contains("hide")===false) renderAnalytics();
   renderRank();
   renderSeedUi();
+  try{ v19Paint(); }catch(e){}
   if(OB.k) obPaint();
   maybeHiddenPopup();
 }
@@ -7317,6 +7554,556 @@ function v18Bind(){
 }
 
 /* ============================================================
+   v19 · 4대 재미요소
+   대박·청산 전광판 / 포지션 뱃지 수다방 / 칭호·업적 / 오늘의 미션
+   ============================================================ */
+var FEED_PATH="/posts/_arena_feed", CHAT_PATH="/posts/_arena_chat";
+var FEED_MAX=30, CHAT_KEEP=50, CHAT_PRUNE=60, CHAT_COOL=3000;
+var FEED={rows:[], at:0, busy:false, idx:0, loaded:false};
+var CHAT={rows:[], at:0, busy:false, lastPost:0, loaded:false};
+var PG={rows:null, at:0, busy:false};
+
+var BADGES=[
+  {id:"first_win", e:"🎯", name:"첫 승",            desc:"첫 익절 달성"},
+  {id:"beast",     e:"⚡", name:"야수의 심장",       desc:"100x 이상 익절"},
+  {id:"sniper",    e:"🎯", name:"스나이퍼",          desc:"3연승 달성"},
+  {id:"five",      e:"💎", name:"5억 클럽",          desc:"총자산 5억 돌파"},
+  {id:"ten",       e:"👑", name:"10억 클럽",         desc:"총자산 10억 돌파"},
+  {id:"phoenix",   e:"💀", name:"불사조",            desc:"청산 후 다시 익절"},
+  {id:"rps",       e:"🎲", name:"럭키 가위바위보",    desc:"히든 RPS 승리"},
+  {id:"explorer",  e:"🌐", name:"8종목 탐험가",       desc:"3종목 이상 거래"}
+];
+function badgeOf(id){ for(var i=0;i<BADGES.length;i++) if(BADGES[i].id===id) return BADGES[i]; return null; }
+function badgeTitle(b){ return b.e+" "+b.name; }
+
+var QUESTS=[
+  {id:"trade", e:"🤝", name:"오늘 첫 거래 체결하기",      sub:"롱이든 숏이든 한 번 체결하면 완료", reward:10000000, goal:1},
+  {id:"p10",   e:"📈", name:"오늘 +10% 이상 수익 익절",   sub:"수익률(ROI) +10% 이상으로 청산",   reward:20000000, goal:1},
+  {id:"multi", e:"🌐", name:"오늘 2개 이상 종목 거래",    sub:"서로 다른 자산 2종목 체결",        reward:20000000, goal:2}
+];
+function questOf(id){ for(var i=0;i<QUESTS.length;i++) if(QUESTS[i].id===id) return QUESTS[i]; return null; }
+
+function v19Ensure(){
+  if(!ST) return;
+  if(!ST.badges||typeof ST.badges!=="object"||Array.isArray(ST.badges)) ST.badges={};
+  if(typeof ST.title!=="string") ST.title="";
+  if(!ST.quests||typeof ST.quests!=="object") ST.quests={};
+  var q=ST.quests;
+  if(typeof q.day!=="string") q.day="";
+  if(!isFinite(q.trade)) q.trade=0;
+  if(!isFinite(q.p10)) q.p10=0;
+  if(!q.syms||typeof q.syms!=="object"||Array.isArray(q.syms)) q.syms={};
+  if(!q.claimed||typeof q.claimed!=="object"||Array.isArray(q.claimed)) q.claimed={};
+  if(q.day!==todayKey()){ q.day=todayKey(); q.trade=0; q.p10=0; q.syms={}; q.claimed={}; }
+}
+
+/* ---------------- 금액 표기 (전광판·보상) ---------------- */
+function feedMoney(v){
+  var a=Math.abs(+v||0);
+  if(a>=1e8) return (a/1e8).toFixed(a>=1e9?1:2)+"억";
+  if(a>=1e4) return nf0.format(Math.round(a/1e4))+"만";
+  return nf0.format(Math.round(a));
+}
+function feedTime(ts){
+  var s=Math.floor((nowMs()-(+ts||0))/1000);
+  if(s<60) return "방금";
+  if(s<3600) return Math.floor(s/60)+"분 전";
+  if(s<86400) return Math.floor(s/3600)+"시간 전";
+  return Math.floor(s/86400)+"일 전";
+}
+
+/* ---------------- 1) 대박·청산 전광판 ---------------- */
+function feedItemHtml(ev){
+  if(!ev) return '';
+  var nm='<span class="w-nick">'+esc(ev.nick||"익명")+'</span>';
+  var dot='<i class="w-dot">·</i>';
+  if(ev.kind==="rps"){
+    return '<span class="w-ic">🎲</span><span>'+nm+' 님이 히든 가위바위보 승리'+dot+'<span class="w-amt up">+10억</span></span>';
+  }
+  var an=esc(assetName(ev.k));
+  var lev=(+ev.lev||0);
+  var levTxt=(ev.spot?"현물":(lev>1?lev+"x":"1x"));
+  if(ev.kind==="liq"){
+    return '<span class="w-ic">💀</span><span>'+nm+' 님'+dot+'<b>'+an+'</b> '+levTxt+' 강제청산'+dot+'<span class="w-amt down">(-'+feedMoney(Math.abs(ev.pnl||0))+'원)</span></span>';
+  }
+  if((+ev.pnl||0)<0){
+    return '<span class="w-ic">💥</span><span>'+nm+' 님'+dot+'<b>'+an+'</b> '+levTxt+dot+'<span class="w-amt down">'+fmtPct(+ev.roi||0,0)+' 손실 (-'+feedMoney(Math.abs(ev.pnl||0))+'원)</span></span>';
+  }
+  return '<span class="w-ic">🔥</span><span>'+nm+' 님'+dot+'<b>'+an+'</b> '+levTxt+dot+'<span class="w-amt up">'+fmtPct(+ev.roi||0,0)+' 익절! (+'+feedMoney(ev.pnl||0)+'원)</span></span>';
+}
+function feedCurrent(){
+  if(!FEED.rows.length) return null;
+  if(FEED.idx>=FEED.rows.length) FEED.idx=0;
+  return FEED.rows[FEED.idx];
+}
+function feedItemPaint(){
+  var box=$("#whaleItem"); if(!box) return;
+  var ev=feedCurrent();
+  if(!ev){
+    box.className="whale-item idle";
+    box.innerHTML='🌙 지금은 조용한 장이에요 · 첫 대박의 주인공이 되어보세요';
+  } else {
+    box.className="whale-item";
+    box.innerHTML=feedItemHtml(ev);
+    box.setAttribute("title",(ev.nick||"익명")+" · "+fmtAgo(+ev.ts||nowMs()));
+  }
+  var n=$("#whaleCount"); if(n) n.textContent=FEED.rows.length?FEED.rows.length+"건":"";
+}
+function renderFeed(){ feedItemPaint(); }
+function feedRotate(){
+  if(FEED.rows.length<2) return;
+  var box=$("#whaleItem"); if(!box) return;
+  FEED.idx=(FEED.idx+1)%FEED.rows.length;
+  box.classList.add("swap");
+  setTimeout(function(){ feedItemPaint(); var b=$("#whaleItem"); if(b) b.classList.remove("swap"); },180);
+}
+function feedFetch(force){
+  if(FEED.busy) return;
+  if(!force && nowMs()-FEED.at<12000) return;
+  FEED.busy=true; FEED.at=nowMs();
+  fetch(FB_BASE+FEED_PATH+".json?ts="+nowMs(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){
+      FEED.busy=false; FEED.loaded=true;
+      var rows=[];
+      if(d&&typeof d==="object"){
+        Object.keys(d).forEach(function(id){
+          var e=d[id]; if(!e||typeof e!=="object") return;
+          if(!isFinite(+e.ts)) return;
+          rows.push({id:id, uid:String(e.uid||""), nick:String(e.nick||"익명").slice(0,12),
+            k:String(e.k||""), side:+e.side||0, lev:+e.lev||0, spot:+e.spot||0,
+            roi:+e.roi||0, pnl:+e.pnl||0, kind:String(e.kind||"win"), ts:+e.ts||0});
+        });
+      }
+      rows.sort(function(a,b){ return b.ts-a.ts; });
+      if(rows.length>FEED_MAX) feedPrune(rows.slice(FEED_MAX));
+      FEED.rows=rows.slice(0,FEED_MAX);
+      if(FEED.idx&&FEED.idx>=FEED.rows.length) FEED.idx=0;
+      renderFeed();
+    })
+    .catch(function(){ FEED.busy=false; FEED.loaded=true; renderFeed(); });
+}
+function feedPrune(extra){
+  (extra||[]).slice(0,20).forEach(function(e){
+    if(!e||!e.id) return;
+    try{ fetch(FB_BASE+FEED_PATH+"/"+e.id+".json",{method:"DELETE"}).catch(function(){}); }catch(err){}
+  });
+}
+function feedPublish(ev){
+  if(!ev||!ST) return;
+  var id="f_"+nowMs().toString(36)+"_"+(Math.random().toString(36).slice(2,6));
+  var body={id:id, uid:String(ev.uid||lbUid()), nick:String(ev.nick||"익명").slice(0,12),
+    k:String(ev.k||""), side:+ev.side||0, lev:+ev.lev||0, spot:+ev.spot||0,
+    roi:Math.round(+ev.roi||0), pnl:Math.round(+ev.pnl||0), kind:String(ev.kind||"win"),
+    ts:nowMs(), v:1};
+  try{
+    fetch(FB_BASE+FEED_PATH+"/"+id+".json",{method:"PUT",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"})
+      .then(function(){ feedFetch(true); },function(){});
+  }catch(e){}
+}
+
+/* ---------------- 2) 수다방 ---------------- */
+function chatNick(){ return String((lbNick()||(AUTH&&AUTH.nick)||(ST&&ST.nick)||"익명")).trim().slice(0,12)||"익명"; }
+function chatTopPos(){
+  var list=(ST&&ST.positions)||[];
+  if(!list.length) return null;
+  var best=null;
+  for(var i=0;i<list.length;i++){
+    var p=list[i];
+    if(!best || (+p.margin||0)>(+best.margin||0)) best=p;
+  }
+  if(!best) return null;
+  var r=posPnl(best);
+  return {k:best.k, side:best.side, lev:(best.style==="spot"?1:(+best.lev||1)),
+    spot:best.style==="spot"?1:0, roi:isFinite(r.roi)?+r.roi.toFixed(1):0};
+}
+function chatPosLabel(m){
+  if(!m||!m.k||!m.side) return {txt:"관망중", cls:"flat"};
+  var s=(+m.side===1?"롱":"숏");
+  var lev=(+m.lev>1?(" "+m.lev+"x"):" 1x");
+  return {txt:assetShort(m.k)+" "+s+lev+(isFinite(+m.roi)?(" · "+fmtPct(+m.roi,1)):""),
+    cls:(+m.side===1?"long":"short")};
+}
+function assetShort(k){ var a=BY[k]; return a?(a.short||a.k):(k||"—"); }
+function chatVisible(){ var p=$("#pane-chat"); return !!(p&&!p.classList.contains("hide")); }
+function chatState(t){ var e=$("#chatLive"); if(!e) return; if(t==="live"){ e.textContent="실시간"; e.className="badge live"; } else if(t==="warn"){ e.textContent="오프라인"; e.className="badge warn"; } else { e.textContent="연결 중"; e.className="badge"; } }
+function chatFetch(force){
+  if(CHAT.busy) return;
+  if(!force && nowMs()-CHAT.at<10000) return;
+  CHAT.busy=true; CHAT.at=nowMs();
+  fetch(FB_BASE+CHAT_PATH+".json?ts="+nowMs(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){
+      CHAT.busy=false; CHAT.loaded=true;
+      var rows=[];
+      if(d&&typeof d==="object"){
+        Object.keys(d).forEach(function(id){
+          var m=d[id]; if(!m||typeof m!=="object") return;
+          var tx=String(m.text||"").slice(0,120); if(!tx) return;
+          rows.push({id:id, uid:String(m.uid||""), nick:String(m.nick||"익명").slice(0,12), text:tx,
+            ts:+m.ts||0, k:String(m.k||""), side:+m.side||0, lev:+m.lev||0,
+            roi:+m.roi||0, title:String(m.title||"").slice(0,24), mem:+m.mem||0});
+        });
+      }
+      rows.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+      if(rows.length>CHAT_PRUNE) chatPrune(rows.slice(0,rows.length-CHAT_KEEP));
+      CHAT.rows=rows.slice(-CHAT_KEEP);
+      chatState("live");
+      renderChat();
+      gaugePaint(PG.rows||null);
+    })
+    .catch(function(){ CHAT.busy=false; CHAT.loaded=true; chatState("warn"); renderChat(); });
+}
+function chatPrune(extra){
+  (extra||[]).slice(0,25).forEach(function(m){
+    if(!m||!m.id) return;
+    try{ fetch(FB_BASE+CHAT_PATH+"/"+m.id+".json",{method:"DELETE"}).catch(function(){}); }catch(e){}
+  });
+}
+var CHAT_LAST_TOP=0;
+function renderChat(){
+  var box=$("#chatList"); if(!box) return;
+  var rows=CHAT.rows||[];
+  if(!rows.length){
+    box.innerHTML='<div class="chat-empty">'+(CHAT.loaded?'아직 수다가 없어요.<br><b>첫 한 줄</b>을 남겨 보세요.':'수다를 불러오는 중…')+'</div>';
+    return;
+  }
+  var me=lbUid();
+  box.innerHTML=rows.map(function(m){
+    var pos=chatPosLabel(m);
+    var title=m.title?('<span class="cm-title">'+esc(m.title)+'</span>'):'';
+    var del=ADM.on?('<button class="cm-del" type="button" data-chatdel="'+esc(m.id)+'" aria-label="메시지 삭제">✕</button>'):'';
+    return '<div class="chat-msg'+(m.uid===me?' me':'')+(m.mem?'':' nomem')+'" data-cid="'+esc(m.id)+'">'+
+      '<div class="cm-top"><b>'+esc(m.nick)+(m.uid===me?' (나)':'')+'</b>'+title+
+        '<span class="cm-pos '+pos.cls+'">'+esc(pos.txt)+'</span>'+
+        '<span class="cm-t">'+fmtTime(m.ts)+'</span>'+del+'</div>'+
+      '<div class="cm-tx">'+esc(m.text)+'</div></div>';
+  }).join("");
+  var top=rows.length?rows[rows.length-1].id:"";
+  var near=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+  if(top!==CHAT_LAST_TOP && (!CHAT_LAST_TOP||near)) box.scrollTop=box.scrollHeight;
+  CHAT_LAST_TOP=top;
+}
+function chatSend(){
+  if(!ST) return;
+  var inp=$("#chatInput"); if(!inp) return;
+  var text=String(inp.value||"").replace(/\s+/g," ").trim();
+  if(!text){ toast("한 줄 수다를 먼저 적어 주세요","bad"); try{ inp.focus(); }catch(e){} return; }
+  if(text.length>120) text=text.slice(0,120);
+  var t=nowMs();
+  if(t-(CHAT.lastPost||0)<CHAT_COOL){ toast("3초에 한 번만 보낼 수 있어요","bad"); return; }
+  CHAT.lastPost=t; chatCoolUi();
+  var p=chatTopPos();
+  var id="c_"+t.toString(36)+"_"+(Math.random().toString(36).slice(2,6));
+  var body={id:id, uid:lbUid(), nick:chatNick(), text:text, ts:t,
+    k:p?p.k:"", side:p?p.side:0, lev:p?p.lev:0, spot:p?p.spot:0, roi:p?p.roi:0,
+    title:String(ST.title||"").slice(0,24), mem:authLoggedIn()?1:0, v:1};
+  inp.value="";
+  fetch(FB_BASE+CHAT_PATH+"/"+id+".json",{method:"PUT",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"})
+    .then(function(){ CHAT.rows=CHAT.rows.concat([body]).slice(-CHAT_KEEP); renderChat(); chatFetch(true); },
+      function(){ toast("수다를 보내지 못했어요 · 연결을 확인해 주세요","bad"); inp.value=text; });
+  sfx("tap");
+}
+function chatCoolUi(){
+  var b=$("#chatSend"); if(!b) return;
+  var left=CHAT_COOL-(nowMs()-(CHAT.lastPost||0));
+  if(left>0){ b.disabled=true; b.textContent=Math.ceil(left/1000)+"초"; setTimeout(chatCoolUi,300); }
+  else { b.disabled=false; b.textContent="보내기"; }
+}
+function chatDelete(id){
+  if(!ADM.on||!id) return;
+  fetch(FB_BASE+CHAT_PATH+"/"+id+".json",{method:"DELETE"})
+    .then(function(){ CHAT.rows=CHAT.rows.filter(function(m){ return m.id!==id; }); renderChat(); toast("수다를 지웠어요","good"); },
+      function(){ toast("삭제하지 못했어요","bad"); });
+}
+function gaugePaint(rows){
+  var L=0,S=0,cut=nowMs()-90000,src="지금 접속한 트레이더";
+  if(rows&&rows.length){
+    rows.forEach(function(r){
+      if(!r||(+r.ts||0)<cut) return;
+      if(+r.posSide===1) L++; else if(+r.posSide===-1) S++;
+    });
+  }
+  if(!L&&!S){
+    (CHAT.rows||[]).slice(-30).forEach(function(m){ if(m.side===1) L++; else if(m.side===-1) S++; });
+    src="최근 수다방 포지션";
+  }
+  var tot=L+S, pct=tot?Math.round(L/tot*100):50;
+  var gl=$("#cgLong"), gs=$("#cgShort"), gf=$("#cgFill"), gb=$("#cgSub");
+  if(gl) gl.textContent="롱 "+pct+"%";
+  if(gs) gs.textContent="숏 "+(100-pct)+"%";
+  if(gf) gf.style.width=pct+"%";
+  if(gb) gb.textContent=src+" "+tot+"명 기준 · "+(tot?("롱 "+L+" · 숏 "+S):"아직 포지션 없음");
+}
+function gaugeFetch(force){
+  if(PG.busy) return;
+  if(!force && nowMs()-PG.at<25000) return;
+  PG.busy=true; PG.at=nowMs();
+  fetch(FB_BASE+PRESENCE_PATH+".json?ts="+nowMs(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){
+      PG.busy=false;
+      var rows=[];
+      Object.keys(d||{}).forEach(function(k){ var r=d[k]; if(r&&typeof r==="object") rows.push(r); });
+      PG.rows=rows; gaugePaint(rows);
+    })
+    .catch(function(){ PG.busy=false; gaugePaint(PG.rows||null); });
+}
+function renderChatWho(){
+  var e=$("#chatWho"); if(!e) return;
+  var p=chatTopPos();
+  var pos=p?chatPosLabel({k:p.k,side:p.side,lev:p.lev,roi:p.roi}):{txt:"관망중",cls:"flat"};
+  var title=ST&&ST.title?('<span class="cm-title">'+esc(ST.title)+'</span>'):'<span class="cm-title" style="opacity:.6">칭호 없음</span>';
+  e.innerHTML='<span>내 뱃지</span><span class="cw-pos cm-pos '+pos.cls+'">'+esc(pos.txt)+'</span>'+title+
+    '<span style="margin-left:auto">'+(authLoggedIn()?'회원':'게스트')+' · '+esc(chatNick())+'</span>';
+}
+function chatOpen(){
+  renderChatWho();
+  renderChat();
+  gaugePaint(PG.rows||null);
+  chatFetch(true);
+  gaugeFetch(true);
+}
+function chatBind(){
+  var form=$("#chatForm");
+  if(form&&!form.__b){ form.__b=1; form.addEventListener("submit",function(e){ e.preventDefault(); chatSend(); }); }
+  var list=$("#chatList");
+  if(list&&!list.__b){ list.__b=1; list.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-chatdel]"):null;
+    if(b) chatDelete(b.getAttribute("data-chatdel"));
+  }); }
+}
+
+/* ---------------- 3) 칭호 · 업적 ---------------- */
+function badgeStat(){
+  var closed=((ST&&ST.closed)||[]).slice().sort(function(a,b){ return (a.closedAt||0)-(b.closedAt||0); });
+  var wins=0, bestLev=0, cur=0, maxStreak=0, liqAt=0, afterLiq=false, syms={}, i, c, pnl;
+  for(i=0;i<closed.length;i++){
+    c=closed[i]; pnl=+c.pnl||0; syms[c.k]=1;
+    if(pnl>0){
+      wins++; cur++; if(cur>maxStreak) maxStreak=cur;
+      if(liqAt&&(+c.closedAt||0)>liqAt) afterLiq=true;
+      if((+c.lev||0)>bestLev) bestLev=+c.lev||0;
+    } else if(pnl<0){ cur=0; }
+    if(c.reason==="LIQ") liqAt=+c.closedAt||nowMs();
+  }
+  var pos=(ST&&ST.positions)||[];
+  for(i=0;i<pos.length;i++) syms[pos[i].k]=1;
+  var q=(ST&&ST.quests)||{};
+  Object.keys(q.syms||{}).forEach(function(k){ syms[k]=1; });
+  var eq=totalEquity();
+  return {wins:wins, bestLev:bestLev, streak:maxStreak, liq:liqAt>0, afterLiq:afterLiq,
+    syms:syms, symN:Object.keys(syms).length, eq:eq, five:eq>=500000000, ten:eq>=1000000000,
+    rps:hiddenTotal()>0};
+}
+function badgeProg(b,s){
+  if(b.id==="first_win") return s.wins?"익절 1/1":"익절 0/1";
+  if(b.id==="beast") return "최고 "+(s.bestLev||0)+"x / 100x";
+  if(b.id==="sniper") return "연승 "+(s.streak||0)+"/3";
+  if(b.id==="five") return feedMoney(Math.min(s.eq,500000000))+" / 5억";
+  if(b.id==="ten") return feedMoney(Math.min(s.eq,1000000000))+" / 10억";
+  if(b.id==="phoenix") return s.liq?"청산 후 익절 대기":"청산 기록 0회";
+  if(b.id==="rps") return "가위바위보 승리 0/1";
+  if(b.id==="explorer") return (s.symN||0)+"/3종목";
+  return "";
+}
+function badgeCheck(){
+  if(!ST) return 0;
+  v19Ensure();
+  var s=badgeStat(), got=[];
+  BADGES.forEach(function(b){
+    if(ST.badges[b.id]) return;
+    var ok=false;
+    if(b.id==="first_win") ok=s.wins>0;
+    else if(b.id==="beast") ok=s.bestLev>=100;
+    else if(b.id==="sniper") ok=s.streak>=3;
+    else if(b.id==="five") ok=s.five;
+    else if(b.id==="ten") ok=s.ten;
+    else if(b.id==="phoenix") ok=s.afterLiq;
+    else if(b.id==="rps") ok=s.rps;
+    else if(b.id==="explorer") ok=s.symN>=3;
+    if(ok){ ST.badges[b.id]=nowMs(); got.push(b); if(!ST.title) ST.title=badgeTitle(b); }
+  });
+  if(got.length){
+    saveState();
+    renderBadgeShelf();
+    if(got.length===1) toast("🏅 새 칭호 해금 · "+badgeTitle(got[0]),"good");
+    else toast("🏅 새 칭호 "+got.length+"개 해금 · "+got.map(function(b){ return b.e; }).join(" "),"good");
+    sfx("gift");
+    cloudTouch(true);
+  }
+  return got.length;
+}
+function renderBadgeShelf(){
+  v19Ensure();
+  var grid=$("#badgeShelf"); if(!grid) return;
+  var s=badgeStat(), n=0;
+  grid.innerHTML=BADGES.map(function(b){
+    var on=!!ST.badges[b.id]; if(on) n++;
+    var eq=on&&ST.title===badgeTitle(b);
+    return '<button type="button" class="bg-item '+(on?(eq?'on equipped':'on'):'off')+'" data-badge="'+b.id+'" aria-pressed="'+(eq?'true':'false')+'">'+
+      '<span class="bg-e">'+b.e+'</span>'+
+      '<span class="bg-n">'+esc(b.name)+'</span>'+
+      '<span class="bg-d">'+esc(b.desc)+'</span>'+
+      '<span class="bg-p">'+(on?(eq?'대표 칭호':'누르면 대표 칭호'):esc(badgeProg(b,s)))+'</span>'+
+      (eq?'<span class="bg-eq">★</span>':'')+'</button>';
+  }).join("");
+  var c=$("#badgeCount"); if(c) c.textContent=n+"/"+BADGES.length;
+  var strip=$("#titleStrip");
+  if(strip) strip.innerHTML='<span>대표 칭호</span><span class="cur">'+(ST.title?esc(ST.title):"아직 없음")+'</span><span style="font-weight:700">· 랭킹과 수다방에 함께 표시</span>';
+}
+function badgeEquip(id){
+  if(!ST) return;
+  v19Ensure();
+  var b=badgeOf(id); if(!b) return;
+  if(!ST.badges[b.id]){ toast("🔒 "+badgeTitle(b)+" · "+b.desc,"bad"); return; }
+  var lab=badgeTitle(b);
+  ST.title=(ST.title===lab)?"":lab;
+  saveState(); renderBadgeShelf(); renderChatWho();
+  if(ST.title){
+    toast("🏅 대표 칭호 · "+lab,"good"); sfx("tap");
+    cloudTouch(true);
+    if(typeof CLOUD!=="undefined") CLOUD.lbAt=0;
+    try{ pushMyLeaderboard(); }catch(e){}
+  } else toast("대표 칭호를 비웠어요");
+}
+function badgeBind(){
+  var grid=$("#badgeShelf");
+  if(!grid||grid.__b) return; grid.__b=1;
+  grid.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-badge]"):null;
+    if(b) badgeEquip(b.getAttribute("data-badge"));
+  });
+}
+
+/* ---------------- 4) 오늘의 미션 ---------------- */
+function questVal(id){
+  var q=(ST&&ST.quests)||{};
+  if(id==="trade") return +q.trade||0;
+  if(id==="p10") return +q.p10||0;
+  if(id==="multi") return Object.keys(q.syms||{}).length;
+  return 0;
+}
+function questDoneCount(){
+  var n=0;
+  QUESTS.forEach(function(m){ if(questVal(m.id)>=m.goal) n++; });
+  return n;
+}
+function questPillPaint(){
+  var n=questDoneCount();
+  $$(".js-questn").forEach(function(e){ e.textContent=n+"/3"; });
+  $$(".js-quest").forEach(function(b){ b.classList.toggle("full",n>=3); });
+}
+function renderQuests(){
+  v19Ensure();
+  var box=$("#questList"); if(!box) return;
+  var q=ST.quests, done=0;
+  box.innerHTML=QUESTS.map(function(m){
+    var v=Math.min(m.goal,questVal(m.id)), ok=v>=m.goal, cl=!!q.claimed[m.id];
+    if(ok) done++;
+    var pct=m.goal?Math.round(v/m.goal*100):0;
+    var btn=cl?('<button type="button" class="no" disabled>✓ 받음</button>')
+      :(ok?('<button type="button" class="go" data-qclaim="'+m.id+'">🎁 보상 받기</button>')
+      :('<button type="button" class="no" disabled>'+Math.max(0,m.goal-v)+'개 남음</button>'));
+    return '<div class="q-item '+(ok?'done':'')+(cl?' claimed':'')+'">'+
+      '<div class="q-hd"><span class="qe">'+m.e+'</span><span class="qn">'+esc(m.name)+'</span>'+
+        '<span class="rw">+'+feedMoney(m.reward)+'원</span></div>'+
+      '<div class="q-bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="q-ft"><span>'+esc(m.sub)+'</span>'+btn+'</div></div>';
+  }).join("");
+  var c=$("#questCount"); if(c) c.textContent=done+"/3 완료";
+  questPillPaint();
+}
+function openQuests(){
+  v19Ensure(); renderQuests();
+  var m=$("#questModal"); if(m) m.classList.add("on");
+}
+function closeQuests(){ var m=$("#questModal"); if(m) m.classList.remove("on"); }
+function questClaim(id){
+  if(!ST) return;
+  v19Ensure();
+  var m=questOf(id); if(!m) return;
+  if(questVal(id)<m.goal){ toast("아직 미션을 완료하지 않았어요","bad"); return; }
+  if(ST.quests.claimed[id]){ toast("오늘 보상은 이미 받았어요","bad"); return; }
+  ST.quests.claimed[id]=nowMs();
+  ST.cash+=m.reward;
+  ST.totalInjected=injTotal()+m.reward;
+  saveState(); pushEquity(true); paintAll(); cloudTouch(true);
+  toast("🎁 미션 보상 · +"+feedMoney(m.reward)+"원","good");
+  sfx("gift");
+  renderQuests();
+}
+function questBind(){
+  $$(".js-quest").forEach(function(b){ if(!b.__b){ b.__b=1; b.addEventListener("click",openQuests); } });
+  var x=$("#questX"); if(x&&!x.__b){ x.__b=1; x.addEventListener("click",closeQuests); }
+  var m=$("#questModal");
+  if(m&&!m.__b){ m.__b=1; m.addEventListener("click",function(e){ if(e.target===m) closeQuests(); }); }
+  var list=$("#questList");
+  if(list&&!list.__b){ list.__b=1; list.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-qclaim]"):null;
+    if(b) questClaim(b.getAttribute("data-qclaim"));
+  }); }
+}
+
+/* ---------------- 훅 · 페인트 ---------------- */
+function v19OnOpen(k){
+  if(!ST) return;
+  v19Ensure();
+  ST.quests.trade=(+ST.quests.trade||0)+1;
+  ST.quests.syms[k]=1;
+  saveStateLocal();
+  badgeCheck();
+  renderQuests();
+}
+function v19OnClose(rec){
+  if(!ST||!rec) return;
+  v19Ensure();
+  var roi=+rec.pct||0, pnl=+rec.pnl||0, reason=String(rec.reason||"");
+  if(pnl>0&&roi>=10) ST.quests.p10=(+ST.quests.p10||0)+1;
+  if(reason==="LIQ"||roi>=150||Math.abs(pnl)>=30000000){
+    var a=BY[rec.k];
+    feedPublish({uid:lbUid(), nick:chatNick(), k:rec.k, side:rec.side,
+      lev:(+rec.lev||1), spot:(rec.style==="spot"?1:0), roi:roi, pnl:pnl,
+      kind:(reason==="LIQ"?"liq":"win")});
+  }
+  saveStateLocal();
+  badgeCheck();
+  renderQuests();
+}
+function v19Paint(){
+  if(!ST) return;
+  v19Ensure();
+  badgeCheck();
+  questPillPaint();
+  if($("#pane-rank")&&!$("#pane-rank").classList.contains("hide")) renderBadgeShelf();
+  renderChatWho();
+  if(chatVisible()) gaugePaint(PG.rows||null);
+}
+function v19Init(){
+  v19Ensure();
+  chatBind(); questBind(); badgeBind();
+  chatCoolUi();
+  renderFeed(); renderBadgeShelf(); renderQuests(); renderChatWho(); renderChat(); gaugePaint(null);
+  feedFetch(true);
+  setInterval(feedRotate, 4200);
+  setInterval(function(){ if(document.visibilityState!=="hidden") feedFetch(); }, 18000);
+  setInterval(function(){ if(chatVisible()&&document.visibilityState!=="hidden") chatFetch(); }, 12000);
+  setInterval(function(){ if(chatVisible()&&document.visibilityState!=="hidden") gaugeFetch(); }, 30000);
+  setInterval(function(){ if(questPillPaint) { try{ v19Ensure(); questPillPaint(); }catch(e){} } }, 30000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"){ feedFetch(); if(chatVisible()){ chatFetch(); gaugeFetch(); } }
+  });
+  window.ARENA=window.ARENA||{};
+  window.ARENA.v19={paths:{feed:FEED_PATH,chat:CHAT_PATH}, feed:function(){ return FEED.rows; }, feedReload:feedFetch,
+    feedPublish:feedPublish, chat:function(){ return CHAT.rows; }, chatReload:chatFetch, chatSend:chatSend,
+    badges:function(){ return {list:BADGES, got:ST.badges, title:ST.title, stat:badgeStat()}; }, check:badgeCheck, equip:badgeEquip,
+    quests:function(){ return {list:QUESTS, state:ST.quests, done:questDoneCount()}; }, claim:questClaim, openQuests:openQuests, closeQuests:closeQuests,
+    topPos:chatTopPos, onClose:v19OnClose, cloud:function(){ return cloudBundle(); }};
+}
+
+/* ============================================================
    Events & boot
    ============================================================ */
 function toast(msg,kind){
@@ -7333,11 +8120,12 @@ function bindUi(){
     b.addEventListener("click",function(){
       var name=b.dataset.tab;
       $$(".tab").forEach(function(x){ x.setAttribute("aria-selected", x===b?"true":"false"); });
-      ["trade","analytics","replay","rank"].forEach(function(p){
+      ["trade","analytics","replay","rank","chat"].forEach(function(p){
         var pane=$("#pane-"+p); if(pane) pane.classList.toggle("hide", p!==name);
       });
       if(name==="analytics") renderAnalytics();
       if(name==="rank") openRank();
+      if(name==="chat") chatOpen();
       if(name==="replay"){ renderRpLog(); requestAnimationFrame(function(){ requestAnimationFrame(function(){ drawReplay(); }); }); }
       if(name==="trade") drawMain();
       CUR_TAB=name; presencePing();
@@ -8078,6 +8866,7 @@ function boot(){
   probeCandles();
   setInterval(function(){ if(BY[selected].kind!=="coin") loadStockCandles(selected,TF); }, 60000);
   seedInit();
+  try{ v19Init(); }catch(e){}
   fundInit();
   setInterval(fundPaint,1000);
   authInit();
