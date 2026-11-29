@@ -1625,11 +1625,12 @@ function drawSpark(cv,vals,col,opt){
   vals=(vals||[]).filter(function(v){return isFinite(v);});
   if(vals.length<2) return;
   var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
-  if(hi-lo<1e-9){ hi=lo+1; }
+  var flat=(hi-lo)<1e-9;
+  if(flat){ hi=lo+1; }
   var pad=(hi-lo)*0.15; lo-=pad; hi+=pad;
   var n=vals.length;
   var X=function(i){ return 1+ (W-2)*i/(n-1); };
-  var Y=function(v){ return H-2-(H-4)*(v-lo)/(hi-lo); };
+  var Y=function(v){ return flat ? H*0.56 : (H-2-(H-4)*(v-lo)/(hi-lo)); };
   if(n>=10){
     var grad=ctx.createLinearGradient(0,0,0,H);
     grad.addColorStop(0,hexA(col,.26)); grad.addColorStop(1,hexA(col,0));
