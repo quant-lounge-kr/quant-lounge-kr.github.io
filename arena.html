@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#05070B" id="metaTheme">
-<meta name="arena-ver" content="2026.11.29-6">
+<meta name="arena-ver" content="2026.11.29-7">
 <title>ARENA · 6자산 실전 모의투자 터미널</title>
 <meta name="description" content="비트코인·이더리움·나스닥·SOXL·삼성전자·SK하이닉스 6자산 실시간 모의투자 아레나. 가상 1억 원으로 스팟·선물 레버리지 매매, 커플링 레이더, 매매 블랙박스, 차트 리플레이까지.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -1179,7 +1179,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.29-6";
+var ARENA_VER = "2026.11.29-7";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -1254,9 +1254,13 @@ function resetChallenge(auto){
       trades:s.closed.length, wins:wins, mdd:calcMDD(s.eq)});
     ST.archives=ST.archives.slice(0,30);
   }
-  var keep={archives:ST.archives, replays:ST.replays, seq:1};
+  var keep={archives:ST.archives, replays:ST.replays, seq:1,
+            refillDay:ST.refillDay, refillCount:ST.refillCount, refillsTotal:ST.refillsTotal, claims:ST.claims};
   ST=defaultState();
   ST.archives=keep.archives; ST.replays=keep.replays; ST.orders=[];
+  /* 하루 3회 리필·이미 받은 지급 기록은 챌린지를 새로 시작해도 유지 */
+  ST.refillDay=keep.refillDay; ST.refillCount=keep.refillCount;
+  ST.refillsTotal=keep.refillsTotal; ST.claims=keep.claims||[];
   saveState(); paintAll();
   toast("새 챌린지를 시작합니다 · 가상 1억 원","good");
 }
