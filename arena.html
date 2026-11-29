@@ -6915,7 +6915,7 @@ function openAlerts(){
   var sel=$("#alertSym");
   if(sel){
     if(!sel.options.length){ sel.innerHTML=ASSETS.map(function(a){ return '<option value="'+a.k+'">'+esc(a.name)+' · '+esc(a.short)+'</option>'; }).join(""); }
-    if(!sel.value) sel.value=selected;
+    sel.value=selected;
   }
   alertErr("");
   renderAlertForm(); renderAlertList();
@@ -7141,7 +7141,9 @@ function fundingTick(){
   if(REALISM.on){
     (ST.positions||[]).forEach(function(p){
       if(p.style==="spot") return;
-      var notional=Math.abs(p.qty*p.entryKrw);
+      var aa=BY[p.k]||{cur:"KRW"};
+      var pxKrw=toKrw(posPx(p), aa);
+      var notional=Math.abs(p.qty*((isFinite(pxKrw)&&pxKrw>0)?pxKrw:p.entryKrw));
       var fee=notional*FUND_RATE;
       if(fee>0){ total+=fee; n++; }
     });
