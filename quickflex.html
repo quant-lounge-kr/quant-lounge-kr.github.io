@@ -3337,7 +3337,9 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 .mg-bc-tf{padding:1.5px 6px;border-radius:6px;font-size:calc(8.5px * var(--fs-scale));font-weight:900;color:var(--mint-tx);
   background:rgba(var(--mint-rgb),.14);border:1px solid rgba(var(--mint-rgb),.28);letter-spacing:-.01em;white-space:nowrap}
 .mg-bc-rng{margin-left:auto;font-size:calc(9px * var(--fs-scale));font-weight:800;color:var(--tx-3);
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;flex:0 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis}
+html.qf-fs-xlarge .mg-bc-rng{display:none}
 .mg-bc-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);
   background:linear-gradient(180deg,rgba(var(--fg-rgb),.05),rgba(var(--fg-rgb),.015))}
 .mg-bc-canvas{display:block;width:100%;height:146px}
