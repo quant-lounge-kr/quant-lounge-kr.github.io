@@ -508,6 +508,7 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .pctbar{display:flex;flex-direction:column;gap:1px;margin-top:1px}
 .pct-head{display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:800;color:var(--dim);letter-spacing:.02em}
 .pct-badge{font-family:var(--f-num);font-size:10px;font-weight:900;color:var(--acc);padding:1px 7px;border-radius:99px;background:var(--acc-soft);font-variant-numeric:tabular-nums;transition:color .16s,background .16s}
+.pct-badge.over{color:var(--down);background:color-mix(in srgb,var(--down) 13%,transparent)}
 .pct-track{position:relative;height:24px;display:flex;align-items:center;touch-action:pan-y}
 .pct-track::before{content:"";position:absolute;left:2px;right:2px;height:4px;border-radius:99px;background:var(--skel);border:1px solid var(--line)}
 .pct-fill{position:absolute;left:2px;top:50%;margin-top:-2px;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc-2));width:0;max-width:calc(100% - 4px);transition:width .1s linear}
@@ -3848,7 +3849,9 @@ function renderTicket(){
   var rg=$("#pctRange");
   if(rg){ if(+rg.value!==pct) rg.value=pct; rg.setAttribute("aria-valuetext",pct+"%"); }
   var pf=$("#pctFill"); if(pf) pf.style.width="calc(6px + (100% - 16px) * "+(pct/100).toFixed(4)+")";
-  var pb=$("#pctBadge"); if(pb) pb.textContent=pct<=0?"0%":(pct<1?"<1%":pct+"%");
+  var overBadge=!PCT_SRC && maxVal>0 && raw>maxVal+0.5;
+  var pb=$("#pctBadge");
+  if(pb){ pb.textContent=overBadge?"100%+":(pct<=0?"0%":(pct<1?"<1%":pct+"%")); pb.classList.toggle("over",overBadge); }
   $$("#pctGroup button").forEach(function(b){ b.setAttribute("aria-pressed",(+b.dataset.pct===pct)?"true":"false"); });
 
   /* 한도 초과 인라인 경고 + 원탭 최대 맞추기 */
