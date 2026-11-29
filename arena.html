@@ -291,9 +291,9 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
   font-size:10px;font-weight:800;color:var(--mut);transition:all .16s}
 .pcts button:hover{border-color:var(--line-2);color:var(--txt)}
 .tpsl{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.tin{display:flex;flex-direction:column;gap:3px}
+.tin{display:flex;flex-direction:column;gap:3px;min-width:0}
 .tin label{font-size:9.5px;font-weight:800;color:var(--dim);letter-spacing:.02em}
-.tin input{height:32px;border-radius:9px;border:1px solid var(--line);background:var(--skel);padding:0 9px;outline:0;
+.tin input{height:32px;width:100%;min-width:0;box-sizing:border-box;border-radius:9px;border:1px solid var(--line);background:var(--skel);padding:0 9px;outline:0;
   font-family:var(--f-num);font-size:11.5px;font-weight:700}
 .tin input:focus{border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
 .tin input::placeholder{color:var(--dim);font-weight:600}
@@ -1406,7 +1406,10 @@ function renderTicket(){
   btn.className="submit "+(SIDE==="long"?"long":"short");
   btn.textContent=(SIDE==="long"?"롱":"숏")+" "+(STYLE==="spot"?"현물 매수":lev+"x 진입");
   $("#futOpts").style.opacity = STYLE==="spot"?".45":"1";
-  $$("#levGroup button").forEach(function(b){ b.disabled=STYLE==="spot"; });
+  $$("#levGroup button").forEach(function(b){
+    b.disabled=STYLE==="spot";
+    b.setAttribute("aria-pressed", (+b.dataset.lev===LEV)?"true":"false");
+  });
 }
 function parseNum(s){ var v=String(s||"").replace(/[^0-9.\-]/g,""); return v?parseFloat(v):0; }
 
