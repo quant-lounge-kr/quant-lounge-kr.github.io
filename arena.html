@@ -3844,7 +3844,7 @@ function renderAnalytics(){
     {l:"승률",v:c.length?winRate.toFixed(0)+"%":"—",s:wins.length+"승 "+losses.length+"패",cls:c.length?(winRate>=50?"up":"down"):""},
     {l:"손익비 (PF)",v:c.length?(pf>0?pf.toFixed(2):"0.00"):"—",s:pf>=1.5?"양호":(c.length?"개선 필요":"기록 없음"),cls:c.length?(pf>=1.5?"up":"down"):""},
     {l:"최대 낙폭",v:mdi.pct.toFixed(2)+"%",s:mdi.amt>0?("최대 "+shortKrw(mdi.amt)+"원"):"MDD",cls:mdi.pct>10?"down":""},
-    {l:"최대 연승 / 연패",v:(c.length?stk.win+"연승":"—"),s:stk.lose?("최대 "+stk.lose+"연패"):"연패 없음",cls:(stk.win>stk.lose?"up":(stk.lose?"down":""))},
+    {l:"최대 연승 / 연패",v:(c.length?stk.win+"연승":"—"),s:c.length?(stk.lose?("최대 "+stk.lose+"연패"):"연패 없음"):"기록 없음",cls:(stk.win>stk.lose?"up":(stk.lose?"down":""))},
     {l:"평균 손익비",v:(avgLoss>0?(avgWin/avgLoss).toFixed(2)+" : 1":(avgWin>0?"∞":"—")),s:c.length?("평균 +"+shortKrw(avgWin)+" / -"+shortKrw(avgLoss)):"기록 없음",cls:(avgLoss>0&&avgWin/avgLoss>=1.5?"up":"")},
     {l:"평균 보유",v:c.length?fmtHold(avgHold):"—",s:c.length+"건 체결",cls:""}
   ];
