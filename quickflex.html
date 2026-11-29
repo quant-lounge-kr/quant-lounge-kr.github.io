@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.29-4">
+<meta name="qf-ver" content="2026.11.29-5">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2991,7 +2991,7 @@ html.qf-fs-large .ch-head-r,html.qf-fs-xlarge .ch-head-r{margin-left:0;flex-wrap
 .mg-pane{flex:1 1 auto;min-height:0;display:block;padding:11px 11px 22px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mg-pane[hidden]{display:none}
 
-/* ---------- 🎮 미니게임 · 홀짝 · 비트코인 선물 레버리지 ---------- */
+/* ---------- 🎮 미니게임 · 럭키 사다리 · 비트코인 선물 레버리지 ---------- */
 .mg-wrap{width:100%;max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
 
 /* 보유 EXP 지갑 */
@@ -3040,7 +3040,7 @@ html.qf-fs-large .ch-head-r,html.qf-fs-xlarge .ch-head-r{margin-left:0;flex-wrap
 .mg-lab b{margin-left:auto;color:var(--mint-tx);font-size:calc(11.5px * var(--fs-scale));font-weight:900;font-variant-numeric:tabular-nums}
 .mg-lab span{margin-left:auto;color:var(--tx-3);font-weight:700;font-size:calc(9.5px * var(--fs-scale))}
 
-/* 홀짝 · 주사위 */
+/* 럭키 사다리 · 사다리 판 (구 홀짝·주사위 스타일 재사용) */
 .mg-oe-top{display:flex;flex-direction:column;align-items:center;gap:9px;padding:16px 13px 13px}
 .mg-die{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;
   width:74px;height:74px;padding:10px;border-radius:17px;background:linear-gradient(160deg,#fbfdff,#dfe7f1);
@@ -3259,6 +3259,123 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 .mg-go.race{border-color:rgba(var(--amber-rgb),.5);
   background:linear-gradient(135deg,rgba(var(--amber-rgb),.62),rgba(var(--violet-rgb),.5));
   box-shadow:0 16px 30px -20px rgba(var(--amber-rgb),1)}
+
+/* 🪜 럭키 사다리 (v2026.11.29-5) */
+.mg-ld-hd{display:flex;align-items:center;gap:6px;margin:0 2px 6px}
+.mg-ld-hd b{font-size:calc(11.5px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em}
+.mg-snd{margin-left:auto;appearance:none;padding:5px 9px;border-radius:999px;border:1px solid rgba(var(--mint-rgb),.35);
+  background:rgba(var(--mint-rgb),.13);color:var(--mint-tx);font:inherit;font-size:calc(9.5px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:.13s}
+.mg-snd.off{border-color:var(--line);background:rgba(var(--fg-rgb),.05);color:var(--tx-3)}
+.mg-snd:active{transform:scale(.97)}
+.mg-ld-stage{position:relative;border-radius:14px;padding:2px 2px 0;
+  background:radial-gradient(120% 120% at 50% 0%,rgba(var(--violet-rgb),.18),rgba(var(--mint-rgb),.07) 62%,transparent 100%),rgba(var(--fg-rgb),.03);
+  border:1px solid var(--line)}
+.ld-svg{display:block;width:100%;height:auto}
+.ld-col{stroke:rgba(var(--fg-rgb),.28);stroke-width:3;stroke-linecap:round}
+.ld-rung{stroke:#a78bfa;stroke-width:4;stroke-linecap:round;opacity:.55;transition:opacity .18s,stroke-width .18s,stroke .18s}
+.ld-rung.on{opacity:.9}
+.ld-rung.hit{opacity:1;stroke-width:6;stroke:#f8fafc}
+.ld-stub{stroke:rgba(var(--fg-rgb),.18);stroke-width:3;stroke-linecap:round}
+.ld-path{fill:none;stroke:#5eead4;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 7px rgba(var(--mint-rgb),.65))}
+.ld-ball{fill:#fff;stroke:#34d399;stroke-width:3.5;filter:drop-shadow(0 0 9px rgba(var(--mint-rgb),.95))}
+.ld-start{fill:rgba(var(--fg-rgb),.3)}
+.ld-top-tx,.ld-bot-tx{font-size:15px;font-weight:900;fill:var(--tx-2);text-anchor:middle;letter-spacing:-.02em}
+.ld-bot-tx{fill:var(--tx);font-size:16px}
+.mg-ld-res{margin-top:7px;text-align:center;font-size:calc(11.5px * var(--fs-scale));font-weight:800;color:var(--tx-2);
+  letter-spacing:-.02em;line-height:1.5;word-break:keep-all}
+.mg-ld-res.live{color:var(--amber-tx)}
+.mg-ld-res.win{color:var(--mint-tx)}.mg-ld-res.lose{color:var(--rose-tx)}
+.mg-ld-res b{font-size:calc(14px * var(--fs-scale));font-weight:900;letter-spacing:-.03em}
+.ld-combos{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.ld-cb{appearance:none;padding:8px 0;margin:0;border-radius:10px;border:1px solid var(--line);
+  background:rgba(var(--fg-rgb),.045);color:var(--tx-2);font:inherit;font-size:calc(10.5px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.03em;cursor:pointer;transition:.13s;white-space:nowrap}
+.ld-cb.on{color:var(--tx);border-color:rgba(var(--violet-rgb),.6);
+  background:linear-gradient(135deg,rgba(var(--violet-rgb),.3),rgba(var(--mint-rgb),.14))}
+.ld-cb:active{transform:scale(.97)}
+.ld-cb:disabled{opacity:.5}
+/* 비트코인 선물 100x · 200x 포함 6칩 (3×2) */
+.mg-chips.lev6{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);gap:6px}
+.mg-chips.lev6 button{padding:9px 2px}
+
+/* 🏆 실시간 랭킹 · 🎁 EXP 선물하기 */
+.lg-login.rk-go{order:-1}
+.lg-login.rk-go span{display:inline}
+.mg-rankbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mg-rankb{appearance:none;display:flex;align-items:center;justify-content:center;gap:5px;padding:11px 6px;margin:0;
+  border-radius:13px;border:1px solid rgba(var(--amber-rgb),.42);color:var(--tx);font:inherit;
+  font-size:calc(11px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;cursor:pointer;transition:.13s;
+  background:linear-gradient(135deg,rgba(var(--amber-rgb),.22),rgba(var(--violet-rgb),.16))}
+.mg-rankb.gh{border-color:rgba(var(--mint-rgb),.36);
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.18),rgba(var(--cyan-rgb),.12))}
+.mg-rankb:active{transform:scale(.985)}
+.rk-wrap{padding:2px 0 4px}
+.rk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px}
+.rk-tab{appearance:none;padding:9px 4px;margin:0;border-radius:12px;border:1px solid var(--line);
+  background:rgba(var(--fg-rgb),.04);color:var(--tx-2);font:inherit;font-size:calc(10.5px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+.rk-tab.on{color:var(--tx);border-color:rgba(var(--amber-rgb),.55);background:rgba(var(--amber-rgb),.17)}
+.rk-me{display:flex;align-items:center;gap:8px;padding:10px 11px;margin:0 0 9px;border-radius:13px;
+  border:1px solid rgba(var(--mint-rgb),.45);background:linear-gradient(135deg,rgba(var(--mint-rgb),.17),rgba(var(--cyan-rgb),.1))}
+.rk-me-i{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  font-size:calc(11px * var(--fs-scale));font-weight:900;color:#052e2b;background:linear-gradient(160deg,#5eead4,#2dd4bf)}
+.rk-me-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rk-me-t b{font-size:calc(11.5px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-me-t span{font-size:calc(9px * var(--fs-scale));font-weight:700;color:var(--tx-3);letter-spacing:-.01em}
+.rk-me-v{flex:none;text-align:right;font-size:calc(12px * var(--fs-scale));font-weight:900;color:var(--mint-tx);
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rk-sec{display:flex;align-items:center;gap:6px;margin:10px 2px 6px;font-size:calc(9.5px * var(--fs-scale));
+  font-weight:900;color:var(--tx-3);letter-spacing:-.01em}
+.rk-list{display:flex;flex-direction:column;gap:4px}
+.rk-row{appearance:none;display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;margin:0;
+  border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.032);color:var(--tx);
+  font:inherit;cursor:pointer;text-align:left;transition:.12s}
+.rk-row:active{transform:scale(.99)}
+.rk-row.me{border-color:rgba(var(--mint-rgb),.5);background:rgba(var(--mint-rgb),.11)}
+.rk-row.adm{border-color:rgba(var(--amber-rgb),.45);background:rgba(var(--amber-rgb),.12)}
+.rk-no{flex:none;width:24px;text-align:center;font-size:calc(11px * var(--fs-scale));font-weight:900;
+  color:var(--tx-3);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rk-no.p1{color:#f59e0b}.rk-no.p2{color:#94a3b8}.rk-no.p3{color:#c08457}
+.rk-nk{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rk-nk b{font-size:calc(11.5px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;color:var(--tx);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-nk span{font-size:calc(8.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);letter-spacing:-.01em}
+.rk-v{flex:none;text-align:right;font-size:calc(11.5px * var(--fs-scale));font-weight:900;letter-spacing:-.03em;
+  color:var(--tx);font-variant-numeric:tabular-nums}
+.rk-v.up{color:var(--mint-tx)}.rk-v.dn{color:var(--rose-tx)}
+.rk-empty{padding:22px 12px;text-align:center;font-size:calc(11px * var(--fs-scale));font-weight:700;
+  color:var(--tx-3);line-height:1.6;word-break:keep-all}
+.rk-foot{margin:11px 0 0;font-size:calc(9px * var(--fs-scale));font-weight:700;color:var(--tx-3);line-height:1.55;
+  letter-spacing:-.01em;word-break:keep-all}
+.mg-legal{padding:10px 12px;border-radius:13px;background:rgba(var(--fg-rgb),.04);border:1px dashed var(--line);
+  font-size:calc(9.5px * var(--fs-scale));font-weight:600;line-height:1.65;color:var(--tx-3);
+  letter-spacing:-.01em;word-break:keep-all}
+.mg-legal b{color:var(--tx-2);font-weight:900}
+/* EXP 선물 시트 */
+.gf-hero{display:flex;align-items:center;gap:10px;padding:12px;border-radius:15px;
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.18),rgba(var(--violet-rgb),.14));
+  border:1px solid rgba(var(--mint-rgb),.35)}
+.gf-ava{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+  font-size:calc(15px * var(--fs-scale));font-weight:900;color:#052e2b;background:linear-gradient(160deg,#5eead4,#2dd4bf)}
+.gf-hero-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gf-hero-t b{font-size:calc(13px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gf-hero-t span{font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);letter-spacing:-.01em}
+.gf-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.gf-row:last-child{border-bottom:0}
+.gf-row k{flex:none;font-size:calc(10px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.01em}
+.gf-row b{margin-left:auto;font-size:calc(11.5px * var(--fs-scale));font-weight:900;color:var(--tx);
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gf-msg{margin:9px 0 0;font-size:calc(10px * var(--fs-scale));font-weight:800;line-height:1.55;letter-spacing:-.01em;
+  word-break:keep-all;color:var(--tx-3)}
+.gf-msg.err{color:var(--rose-tx)}.gf-msg.ok{color:var(--mint-tx)}
+.gf-tog{display:flex;align-items:center;gap:8px;margin:9px 0 0;font-size:calc(10.5px * var(--fs-scale));
+  font-weight:800;color:var(--tx-2);letter-spacing:-.01em}
+.gf-tog input{-webkit-appearance:auto;appearance:auto;width:18px;height:18px;flex:none;margin:0;accent-color:#2dd4bf}
+.gf-foot{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px}
 
 /* 레벨 모달 · 하루 999건 상한 표시 */
 .lv-part u{text-decoration:none;margin-left:4px;font-style:normal;font-size:calc(8.5px * var(--fs-scale));font-weight:800;
@@ -3760,7 +3877,7 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
     <div class="ch-room" id="chRoom">
       <button class="mg-bar" id="mgBar" type="button" aria-pressed="false" aria-controls="mgPane">
         <span class="mg-bar-ic" aria-hidden="true">🎮</span>
-        <span class="mg-bar-tx"><b>미니게임</b><span id="mgBarSub">홀짝 · 비트코인 선물 · 택배 레이싱</span></span>
+        <span class="mg-bar-tx"><b>미니게임</b><span id="mgBarSub">럭키 사다리 · 비트코인 선물 · 택배 레이싱</span></span>
         <span class="mg-bar-tag" id="mgBarTag">3종 OPEN</span>
       </button>
       <div class="lg-seg" id="lgSeg" role="tablist" aria-label="수다방 보기">
@@ -3774,6 +3891,7 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
           <span class="ch-status" id="chStatus"><i></i><span id="chStatusT">실시간 연결 중</span></span>
         </div>
         <div class="ch-head-r">
+          <button class="lg-login rk-go" id="lgRankChip" type="button" aria-label="랭킹 보기">🏆 <span>랭킹</span></button>
           <button class="lg-login" id="lgLoginChip" type="button" aria-label="로그인 · 계정">🔐 <span id="lgLoginTx">로그인</span></button>
           <span class="ch-today" id="chToday">오늘 <b>0</b>명 퇴근 인증</span>
           <button class="lg-chip" id="lgChip" aria-label="닉네임 변경">
@@ -3896,8 +4014,15 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
             </div>
           </div>
 
+          <div class="mg-rankbar">
+            <button class="mg-rankb" id="mgRankBtn" type="button">🏆 실시간 랭킹</button>
+            <button class="mg-rankb gh" id="mgGiftBoxBtn" type="button">🎁 받은 선물</button>
+          </div>
+
           <div class="mg-lobby" id="mgLobby" role="tablist" aria-label="미니게임 선택"></div>
           <div class="mg-stage" id="mgStage"></div>
+
+          <p class="mg-legal">ⓘ EXP는 현금·기프티콘 등 재산적 가치로 환전·매매할 수 없는 무료 앱 내 활동 점수입니다. 유저 간 현금 거래 시도 시 이용이 제한됩니다.</p>
         </div>
       </div>
 
@@ -4555,6 +4680,22 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
   </div>
 </div>
 
+<div class="modal-wrap" id="mRankWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet rk-modal" role="dialog" aria-modal="true" aria-label="실시간 랭킹">
+    <div class="m-head"><b>🏆 실시간 랭킹</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body" id="rkBody"></div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mGiftWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="EXP 선물하기">
+    <div class="m-head"><b>🎁 EXP 선물하기</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body" id="gfBody"></div>
+  </div>
+</div>
+
 <div class="modal-wrap" id="mAuthWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal auth-modal" role="dialog" aria-modal="true" aria-label="로그인 · 회원가입">
@@ -4887,7 +5028,7 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.29-4';
+const QF_VER = '2026.11.29-5';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -6152,7 +6293,7 @@ function bindWage(){
 }
 
 /* ---------------- 더보기 메뉴 · 시트 ---------------- */
-var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mGuideWrap'];
+var MS_IDS=['mPresetWrap','mGoalWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mGuideWrap','mRankWrap','mGiftWrap'];
 function openMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mPresetWrap') renderPresetList();
@@ -6164,6 +6305,8 @@ function openMS(id){
   if(id==='mCmpWrap') cmpOpen();
   if(id==='mCalcWrap') clOpen();
   if(id==='mLevelWrap') lvRender();
+  if(id==='mRankWrap'){ rankPaint(); giftBind(); }
+  if(id==='mGiftWrap'){ giftBind(); giftPaint(); }
   if(id==='mAuthWrap') authRender();
   if(id==='mFortuneWrap') ftRender();
   if(id==='mGoalWrap'){
@@ -7055,7 +7198,7 @@ function goTab(t){
   if(mb) mb.hidden=(t==='car'||t==='lounge'||t==='more');
   if(t==='stats') renderStats();
   else if(t==='car') renderCar();
-  else if(t==='lounge') lgEnter();
+  else if(t==='lounge'){ lgEnter(); try{ giftClaim(); rankPublish(); }catch(e){} }
   else if(t==='more'){ $('#goalInp2').value=state.goal?won(state.goal):''; renderPresetList(); renderWageUI(); renderMoreRows(); }
   if(prev==='lounge'&&t!=='lounge') lgLeave();
   stOnTab();
@@ -7819,11 +7962,34 @@ function lgDayLabel(d){
   if(isNaN(t.getTime())) return String(d);
   return t.getFullYear()+'년 '+(t.getMonth()+1)+'월 '+t.getDate()+'일 '+DOW[t.getDay()];
 }
+/* v2026.11.29-5 · 실시간 채팅 2달(60일) 지난 메시지 자동 정리 (게시판·공지·문의·_ 계열은 제외) */
+var LG_TTL_MS=60*24*60*60*1000, LG_PRUNE_MAX=15;
+var lgPruneSent={}, lgPruneN=0;
+function lgExpired(ts){ var t=Number(ts)||0; return t>0&&(Date.now()-t)>LG_TTL_MS; }
+function lgPruneOld(raw){
+  if(!raw||typeof raw!=='object') return 0;
+  var k,v,ids=[],i;
+  for(k in raw){
+    if(String(k).charAt(0)==='_') continue;              /* _board · _notices · _leaderboard · _gifts 등은 건드리지 않음 */
+    v=raw[k];
+    if(!v||typeof v!=='object'||Array.isArray(v)) continue;
+    if(lgExpired(v.ts)) ids.push(k);
+  }
+  for(i=0;i<ids.length;i++){
+    k=ids[i];
+    if(lgPruneSent[k]) continue;
+    if(lgPruneN>=LG_PRUNE_MAX) break;                    /* 한 세션에 최대 15건까지만 지운다 */
+    lgPruneSent[k]=1; lgPruneN++;
+    lgApi('/posts/'+encodeURIComponent(k)+'.json',{method:'DELETE'}).then(function(){},function(){});
+  }
+  return ids.length;
+}
 function lgNorm(id,p){
   if(!p||typeof p!=='object'||Array.isArray(p)) return null;
   if(String(id).charAt(0)==='_') return null;   /* _meta(공지·차단)는 메시지가 아님 */
   var rz=(p.reactions&&typeof p.reactions==='object')?p.reactions:{};
   var ts=Math.max(0,Number(p.ts)||0);
+  if(lgExpired(ts)) return null;   /* 2달 지난 채팅은 화면에도 올리지 않는다 */
   var day=(typeof p.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.day))?p.day.slice(0,10):(ts?lgDayOf(ts):'');
   return {
     id:String(id),
@@ -7932,7 +8098,7 @@ function lgRowHTML(p){
   return '<div class="ch-row other" data-mid="'+esc(p.id)+'">'+
     '<span class="lg-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span>'+
     '<div class="ch-body">'+
-      '<div class="ch-nick"><b>'+esc(p.nick)+'</b>'+badges+'</div>'+
+      '<div class="ch-nick"><b data-giftnick="'+esc(p.nick)+'" data-giftcid="'+esc(p.cid||'')+'">'+esc(p.nick)+'</b>'+badges+'</div>'+
       '<div class="ch-line">'+bubble+side+'</div>'+ipline+
     '</div></div>';
 }
@@ -8048,6 +8214,7 @@ function lgOnEvent(e){
   if(path==='/'||path===''){
     var next={},id,p;
     if(data&&typeof data==='object'&&!Array.isArray(data)){
+      try{ lgPruneOld(data); }catch(e){}
       for(id in data){ p=lgNorm(id,data[id]); if(p) next[id]=p; }
     }
     LGS.map=next; LGS.loaded=true; LGS.err='';
@@ -8114,6 +8281,7 @@ function lgFetch(silent){
     if(seq!==lgSeq) return;
     var next={},id,p;
     if(d&&typeof d==='object'&&!Array.isArray(d)){
+      try{ lgPruneOld(d); }catch(e){}
       for(id in d){ p=lgNorm(id,d[id]); if(p) next[id]=p; }
     }
     LGS.map=next; LGS.loaded=true; LGS.err='';
@@ -9021,67 +9189,215 @@ function bindMini(){
     var b=e.target.closest('[data-g]'); if(!b) return;
     mgOpenGame(b.getAttribute('data-g'));
   });
+  var rb=$('#mgRankBtn'); if(rb) rb.addEventListener('click',function(){ rankOpen(); });
+  var gbx=$('#mgGiftBoxBtn'); if(gbx) gbx.addEventListener('click',function(){ giftBoxOpen(); });
+  var rk=$('#lgRankChip'); if(rk) rk.addEventListener('click',function(){ rankOpen(); });
+  document.addEventListener('click',function(e){
+    var tb=e.target.closest('[data-rk-tab]');
+    if(tb){ QFR.tab=(tb.getAttribute('data-rk-tab')==='game')?'game':'exp'; rankPaint(); return; }
+    var gr=e.target.closest('[data-gift-key]');
+    if(gr){
+      var k=gr.getAttribute('data-gift-key'), en=QFR.map[k];
+      giftOpen(en?{key:k,nick:en.nick,uid:en.uid,cid:en.cid}:{key:k});
+      return;
+    }
+    var gn=e.target.closest('[data-giftnick]');
+    if(gn){ giftOpen({nick:gn.getAttribute('data-giftnick'),cid:gn.getAttribute('data-giftcid')||''}); return; }
+  });
   mgPaint();
 }
 
-/* ---- 🎲 홀짝 ---- */
-var MG_OE_KEY='qf_game_oe_hist';
-var MG_DICE=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
-function mgOeHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_OE_KEY)||'[]'); return Array.isArray(a)?a.slice(0,10):[]; }catch(e){ return []; } }
-function mgOeHistPush(r){ var a=mgOeHist(); a.unshift(r); a=a.slice(0,10); try{ localStorage.setItem(MG_OE_KEY,JSON.stringify(a)); }catch(e){} }
-function mgDieFace(root,n){
-  var die=root?root.querySelector('#mgDie'):null; if(!die) return;
-  var dots=MG_DICE[(n>=1&&n<=6)?n-1:4], el=die.querySelectorAll('i'), i;
-  for(i=0;i<el.length;i++) el[i].classList.toggle('on',dots.indexOf(i)>=0);
+/* ---- 🪜 럭키 사다리 (v2026.11.29-5 · 홀짝 대체 · 1.95배 / 조합 3.8배) ---- */
+var MG_LD_KEY='qf_game_ladder_hist', MG_LD_SND='qf_ld_snd';
+var MG_LD_ONE=1.95, MG_LD_COMBO=3.8, MG_LD_DUR=2800;
+var MG_LD_GEO={w:320,h:300,x0:88,x1:232,top:32,bot:272};
+function mgLdHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_LD_KEY)||'[]'); return Array.isArray(a)?a.slice(0,10):[]; }catch(e){ return []; } }
+function mgLdHistPush(r){ var a=mgLdHist(); a.unshift(r); a=a.slice(0,10); try{ localStorage.setItem(MG_LD_KEY,JSON.stringify(a)); }catch(e){} }
+function mgLdCode(r){ return String((r&&r.s)||'좌')+String((r&&r.n)||3)+String((r&&r.e)||'홀'); }
+function mgLdOdds(sel){ return (sel&&sel.kind==='combo')?MG_LD_COMBO:MG_LD_ONE; }
+function mgLdLabel(sel){
+  if(!sel) return '베팅 없음';
+  if(sel.kind==='end') return '도착 '+sel.val;
+  if(sel.kind==='start') return '출발 '+sel.val;
+  if(sel.kind==='lines') return sel.val+'줄';
+  return sel.val;
+}
+function mgLdWin(sel,r){
+  if(!sel||!r) return false;
+  if(sel.kind==='end') return r.e===sel.val;
+  if(sel.kind==='start') return r.s===sel.val;
+  if(sel.kind==='lines') return Number(r.n)===Number(sel.val);
+  if(sel.kind==='combo') return mgLdCode(r)===sel.val;
+  return false;
+}
+function mgLdRowsY(n){ var g=MG_LD_GEO, out=[], i; for(i=1;i<=n;i++) out.push(Math.round(g.top+(g.bot-g.top)*i/(n+1))); return out; }
+/* 결과(출발·줄수·도착)에 맞춰 사다리 기하를 만든다. 열0 = 좌 = 홀, 열1 = 우 = 짝 */
+function mgLdPlan(r){
+  var n=Number(r.n)||3, ys=mgLdRowsY(n), g=MG_LD_GEO;
+  var col=(r.s==='우')?1:0, cross=[], i, parity=0;
+  for(i=0;i<n;i++){ cross.push(Math.random()<0.5?1:0); parity+=cross[i]; }
+  var need=(((r.e==='짝')?1:0)!==col)?1:0;
+  if((parity%2)!==need){ var j=Math.floor(Math.random()*n); cross[j]=cross[j]?0:1; }
+  var xs=[g.x0,g.x1], cur=col, pts=[[xs[cur],g.top]], seg=[], k;
+  for(i=0;i<n;i++){
+    pts.push([xs[cur],ys[i]]);
+    if(cross[i]){ cur=1-cur; pts.push([xs[cur],ys[i]]); }
+  }
+  pts.push([xs[cur],g.bot]);
+  /* 각 지점까지의 누적 길이 (애니메이션·틱 사운드용) */
+  var acc=0, at=[0];
+  for(k=1;k<pts.length;k++){
+    acc+=Math.abs(pts[k][0]-pts[k-1][0])+Math.abs(pts[k][1]-pts[k-1][1]);
+    at.push(acc);
+  }
+  var d='M '+pts[0][0]+' '+pts[0][1];
+  for(k=1;k<pts.length;k++) d+=' L '+pts[k][0]+' '+pts[k][1];
+  return {n:n,ys:ys,cross:cross,pts:pts,d:d,len:acc,at:at,startCol:col};
+}
+function mgLdSVG(plan,tracing){
+  var g=MG_LD_GEO, out=[], i, y, n=plan?plan.n:3, ys=plan?plan.ys:mgLdRowsY(3);
+  out.push('<svg class="ld-svg" viewBox="0 0 '+g.w+' '+g.h+'" role="img" aria-label="럭키 사다리 판">');
+  out.push('<defs><linearGradient id="ldGrad" gradientUnits="userSpaceOnUse" x1="'+g.x0+'" y1="'+g.top+'" x2="'+g.x1+'" y2="'+g.bot+'">'+
+    '<stop offset="0" stop-color="#5eead4"/><stop offset="0.55" stop-color="#7dd3fc"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>');
+  out.push('<line class="ld-col" x1="'+g.x0+'" y1="'+g.top+'" x2="'+g.x0+'" y2="'+g.bot+'"/>');
+  out.push('<line class="ld-col" x1="'+g.x1+'" y1="'+g.top+'" x2="'+g.x1+'" y2="'+g.bot+'"/>');
+  for(i=0;i<ys.length;i++){
+    y=ys[i];
+    if(plan&&plan.cross[i]){
+      out.push('<line class="ld-rung on" data-r="'+i+'" x1="'+g.x0+'" y1="'+y+'" x2="'+g.x1+'" y2="'+y+'"/>');
+    }else{
+      out.push('<line class="ld-stub" x1="'+g.x0+'" y1="'+y+'" x2="'+(g.x0+26)+'" y2="'+y+'"/>');
+      out.push('<line class="ld-stub" x1="'+(g.x1-26)+'" y1="'+y+'" x2="'+g.x1+'" y2="'+y+'"/>');
+    }
+  }
+  out.push('<text class="ld-top-tx" x="'+g.x0+'" y="'+(g.top-12)+'">좌</text>');
+  out.push('<text class="ld-top-tx" x="'+g.x1+'" y="'+(g.top-12)+'">우</text>');
+  out.push('<text class="ld-bot-tx" x="'+g.x0+'" y="'+(g.bot+24)+'">홀</text>');
+  out.push('<text class="ld-bot-tx" x="'+g.x1+'" y="'+(g.bot+24)+'">짝</text>');
+  if(plan){
+    out.push('<path id="ldPath" class="ld-path" d="'+plan.d+'"/>');
+    out.push('<circle id="ldBall" class="ld-ball" cx="'+plan.pts[0][0]+'" cy="'+plan.pts[0][1]+'" r="8"/>');
+    out.push('<circle class="ld-start" cx="'+plan.pts[0][0]+'" cy="'+plan.pts[0][1]+'" r="5"/>');
+  }
+  out.push('</svg>');
+  return out.join('');
+}
+/* ---- 사운드 (Web Audio 신디사이저 · 외부 파일 없음) ---- */
+var MG_LD_AUD={ctx:null};
+function ldSoundOn(){ try{ return localStorage.getItem(MG_LD_SND)!=='0'; }catch(e){ return true; } }
+function ldSoundSet(on){ try{ localStorage.setItem(MG_LD_SND,on?'1':'0'); }catch(e){} }
+function ldCtxReady(){
+  if(!MG_LD_AUD.ctx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    try{ MG_LD_AUD.ctx=new AC(); }catch(e){ return null; }
+  }
+  var c=MG_LD_AUD.ctx;
+  if(c.state==='suspended'){ try{ c.resume(); }catch(e){} }
+  return c;
+}
+function ldBeep(c,freq,dur,type,gain,at){
+  try{
+    var t=(at||c.currentTime), o=c.createOscillator(), g=c.createGain();
+    o.type=type||'triangle'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(gain||0.05,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t+dur+0.03);
+  }catch(e){}
+}
+function ldMelody(){
+  if(!ldSoundOn()) return;
+  var c=ldCtxReady(); if(!c) return;
+  var notes=[659,784,988,784,659,523,587,784,880,784,659,587,523,587,659,784], i, t=c.currentTime+0.02, step=0.165;
+  for(i=0;i<notes.length;i++){
+    ldBeep(c,notes[i],step*0.9,'triangle',0.045,t+i*step);
+    if(i%4===0) ldBeep(c,notes[i]/2,step*1.3,'sine',0.028,t+i*step);
+  }
+}
+function ldTick(f){ if(!ldSoundOn()) return; var c=ldCtxReady(); if(!c) return; ldBeep(c,f||1180,0.055,'square',0.03); }
+function ldFanfare(win){
+  if(!ldSoundOn()) return;
+  var c=ldCtxReady(); if(!c) return;
+  var seq=win?[523,659,784,1047,1319]:[392,349,294,233], i, t=c.currentTime+0.02;
+  for(i=0;i<seq.length;i++) ldBeep(c,seq[i],0.2,'triangle',0.07,t+i*0.085);
 }
 mgDefine({
-  id:'oe', name:'홀짝', icon:'🎲', tag:'맞히면 2배',
-  state:{bet:50,pick:'',rolling:false,last:null},
+  id:'ladder', name:'럭키 사다리', icon:'🪜', tag:'1.95배 · 조합 3.8배',
+  state:{bet:250,sel:{kind:'end',val:'홀'},running:false,last:null,raf:0,plan:null},
   mount:function(){
-    return '<div class="mg-box mg-oe-top">'+
-        '<div class="mg-die" id="mgDie" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
-        '<div class="mg-oe-res" id="mgOeRes">홀인지 짝인지 고르고 굴려 보세요</div>'+
-        '<div class="mg-hist" id="mgOeHist"><span class="mg-hist-none">아직 기록이 없어요</span></div>'+
+    var combos='', s, n, e, S=['좌','우'], N=[3,4], E=['홀','짝'], i, j, k;
+    for(i=0;i<2;i++) for(j=0;j<2;j++) for(k=0;k<2;k++){
+      S[i]; N[j]; E[k];
+      combos+='<button class="ld-cb" type="button" data-ld="combo:'+S[i]+N[j]+E[k]+'">'+S[i]+N[j]+E[k]+'</button>';
+    }
+    return '<div class="mg-box mg-ld-top">'+
+        '<div class="mg-ld-hd">'+
+          '<b>🪜 럭키 사다리</b>'+
+          '<button class="mg-snd" id="ldSnd" type="button" aria-pressed="'+(ldSoundOn()?'true':'false')+'">'+(ldSoundOn()?'🔊 음악 ON':'🔇 음악 OFF')+'</button>'+
+        '</div>'+
+        '<div class="mg-ld-stage" id="ldStage">'+mgLdSVG(null,false)+'</div>'+
+        '<div class="mg-ld-res" id="ldRes">도착 홀/짝을 먼저 고르고 사다리를 타 보세요</div>'+
+        '<div class="mg-hist" id="ldHist"><span class="mg-hist-none">아직 기록이 없어요</span></div>'+
       '</div>'+
       '<div class="mg-box">'+
-        '<div class="mg-lab">홀 / 짝 선택</div>'+
+        '<div class="mg-lab">도착 · 홀 / 짝 <b>1.95배</b></div>'+
         '<div class="mg-pick">'+
-          '<button class="mg-pick-b odd" type="button" data-oe="odd" aria-pressed="false"><b>홀</b><span>1 · 3 · 5</span></button>'+
-          '<button class="mg-pick-b even" type="button" data-oe="even" aria-pressed="false"><b>짝</b><span>2 · 4 · 6</span></button>'+
+          '<button class="mg-pick-b odd" type="button" data-ld="end:홀" aria-pressed="false"><b>홀</b><span>좌·우 어디서든 홀</span></button>'+
+          '<button class="mg-pick-b even" type="button" data-ld="end:짝" aria-pressed="false"><b>짝</b><span>좌·우 어디서든 짝</span></button>'+
+        '</div>'+
+        '<div class="mg-lab" style="margin-top:11px">출발 · 줄 수 <b>1.95배</b></div>'+
+        '<div class="mg-chips" id="ldChips2" role="group" aria-label="출발·줄 수 선택">'+
+          '<button type="button" data-ld="start:좌">좌 출발</button>'+
+          '<button type="button" data-ld="start:우">우 출발</button>'+
+          '<button type="button" data-ld="lines:3">3줄</button>'+
+          '<button type="button" data-ld="lines:4">4줄</button>'+
         '</div>'+
       '</div>'+
       '<div class="mg-box">'+
-        '<div class="mg-lab">거는 EXP <b id="mgBetV">50</b></div>'+
-        '<div class="mg-chips" id="mgBetChips" role="group" aria-label="거는 EXP 빠른 선택">'+
-          '<button type="button" data-bet="10">10</button>'+
-          '<button type="button" data-bet="50" class="on">50</button>'+
-          '<button type="button" data-bet="100">100</button>'+
-          '<button type="button" data-bet="500">500</button>'+
-          '<button type="button" data-bet="max">최대</button>'+
-        '</div>'+
-        '<div class="mg-inrow">'+
-          '<input id="mgBetIn" inputmode="numeric" autocomplete="off" placeholder="직접 입력" aria-label="거는 EXP 직접 입력">'+
-          '<span>EXP</span>'+
-        '</div>'+
+        '<div class="mg-lab">조합 · 출발+줄수+도착 <b>3.8배</b></div>'+
+        '<div class="ld-combos" id="ldCombos">'+combos+'</div>'+
       '</div>'+
-      '<div class="mg-action"><button class="mg-go" id="mgOeGo" type="button">🎲 굴리기</button></div>'+
-      '<p class="mg-note" id="mgOeNote">맞히면 건 만큼 순이익, 틀리면 건 만큼 잃어요.</p>';
+      '<div class="mg-box">'+
+        '<div class="mg-lab">거는 EXP <b id="ldBetV">250</b></div>'+
+        '<div class="mg-chips" id="ldBetChips" role="group" aria-label="거는 EXP 빠른 선택">'+
+          '<button type="button" data-lbet="50">50</button>'+
+          '<button type="button" data-lbet="250" class="on">250</button>'+
+          '<button type="button" data-lbet="500">500</button>'+
+          '<button type="button" data-lbet="2500">2,500</button>'+
+          '<button type="button" data-lbet="max">최대</button>'+
+        '</div>'+
+        '<div class="mg-inrow"><input id="ldBetIn" inputmode="numeric" autocomplete="off" placeholder="직접 입력" aria-label="거는 EXP 직접 입력"><span>EXP</span></div>'+
+      '</div>'+
+      '<div class="mg-action"><button class="mg-go" id="ldGo" type="button">🪜 사다리 타기</button></div>'+
+      '<p class="mg-note" id="ldNote">홀/짝 하나만 고르면 1.95배, 좌3홀처럼 조합을 고르면 3.8배예요. 틀리면 건 만큼 잃어요.</p>';
   },
   bind:function(root){
     var self=this; this.root=root;
     root.addEventListener('click',function(e){
-      var b=e.target.closest('button'); if(!b) return;
-      if(b.hasAttribute('data-oe')){
-        self.state.pick=b.getAttribute('data-oe'); self.paint(root); return;
-      }
-      if(b.hasAttribute('data-bet')){
-        var v=b.getAttribute('data-bet');
-        self.state.bet=(v==='max')?Math.max(1,mgUsableExp()):(parseInt(v,10)||0);
+      var b=e.target.closest('button'); if(!b||b.disabled) return;
+      if(b.id==='ldSnd'){
+        ldSoundSet(!ldSoundOn());
+        if(ldSoundOn()){ var c=ldCtxReady(); if(c) ldTick(880); }
         self.paint(root); return;
       }
-      if(b.id==='mgOeGo'){ self.roll(root); return; }
+      if(b.hasAttribute('data-ld')){
+        var v=String(b.getAttribute('data-ld')).split(':'), kind=v[0], val=v.slice(1).join(':');
+        if(self.state.running) return;
+        if(kind==='lines') self.state.sel={kind:'lines',val:Number(val)};
+        else self.state.sel={kind:kind,val:val};
+        self.paint(root); return;
+      }
+      if(b.hasAttribute('data-lbet')){
+        if(self.state.running) return;
+        var w=b.getAttribute('data-lbet');
+        self.state.bet=(w==='max')?Math.max(1,mgUsableExp()):(parseInt(w,10)||0);
+        self.paint(root); return;
+      }
+      if(b.id==='ldGo'){ self.spin(root); return; }
     });
-    var inp=root.querySelector('#mgBetIn');
+    var inp=root.querySelector('#ldBetIn');
     if(inp) inp.addEventListener('input',function(){
       var v=parseInt(String(inp.value).replace(/[^0-9]/g,''),10);
       self.state.bet=isNaN(v)?0:v;
@@ -9091,83 +9407,145 @@ mgDefine({
   enter:function(root){
     this.root=root||this.root;
     var st=this.state;
-    if(!st.last){
-      var a=mgOeHist();
-      if(a[0]&&a[0].n){ st.last={n:a[0].n,win:!!a[0].w,delta:Number(a[0].d)||(a[0].w?1:-1)*0}; }
-    }
-    if(this.root){ mgDieFace(this.root,st.last?st.last.n:5); this.paint(this.root); }
+    if(!st.last){ var a=mgLdHist(); if(a[0]&&a[0].s) st.last={s:a[0].s,n:a[0].n,e:a[0].e,w:!!a[0].w,d:Number(a[0].d)||0}; }
+    if(this.root) this.paint(this.root);
   },
-  roll:function(root){
-    var st=this.state, self=this;
-    if(st.rolling) return;
+  leave:function(){
+    var st=this.state, root=this.root;
+    if(st.raf){ try{ cancelAnimationFrame(st.raf); }catch(e){} st.raf=0; }
+    if(st.running){
+      st.running=false;
+      var stage=root?root.querySelector('#ldStage'):null;
+      if(stage) stage.innerHTML=mgLdSVG(null,false);
+    }
+  },
+  spin:function(root){
+    var self=this, st=this.state;
+    root=root||this.root; if(!root||st.running) return;
     var u=mgUsableExp();
     if(u<1){ toast('배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'); return; }
     var bet=Math.floor(Number(st.bet)||0);
     if(bet<1){ toast('거는 EXP를 1 이상으로 정해 주세요'); return; }
     if(bet>u){ st.bet=u; self.paint(root); toast('보유 EXP('+won(u)+')까지만 걸 수 있어요'); return; }
-    if(!st.pick){ toast('홀인지 짝인지 먼저 골라 주세요'); return; }
-    st.rolling=true; self.paint(root);
-    var die=root.querySelector('#mgDie'); if(die) die.classList.add('roll');
-    var ticks=0;
-    var anim=setInterval(function(){
-      mgDieFace(root,1+Math.floor(Math.random()*6));
-      if(++ticks>=8){ clearInterval(anim); finish(); }
-    },70);
-    function finish(){
-      if(die) die.classList.remove('roll');
-      var n=1+Math.floor(Math.random()*6), odd=(n%2===1), win=(st.pick==='odd')===odd;
-      mgDieFace(root,n);
-      var delta=win?bet:-bet;
-      mgSettle(delta);
-      mgOeHistPush({n:n,w:win?1:0,d:delta,t:Date.now()});
-      st.rolling=false; st.last={n:n,win:!!win,delta:delta};
-      self.paint(root);
-      toast(win?('🎉 맞혔어요 · +'+won(bet)+' EXP'):('😢 아쉬워요 · -'+won(bet)+' EXP'));
+    if(!st.sel){ toast('홀/짝·출발·줄 수·조합 중 하나를 먼저 골라 주세요'); return; }
+    var r={
+      s:Math.random()<0.5?'좌':'우',
+      n:Math.random()<0.5?3:4,
+      e:Math.random()<0.5?'홀':'짝'
+    };
+    st.running=true; st.last=null;
+    var plan=mgLdPlan(r); st.plan=plan;
+    var stage=root.querySelector('#ldStage');
+    if(stage) stage.innerHTML=mgLdSVG(plan,true);
+    self.paint(root);
+    if(ldSoundOn()){ ldCtxReady(); ldMelody(); }
+    var path=root.querySelector('#ldPath'), ball=root.querySelector('#ldBall');
+    var len=plan.len||1, t0=0, ticked=1, lastTick=0;
+    if(path){
+      try{ path.style.strokeDasharray=len; path.style.strokeDashoffset=len; }catch(e){}
     }
+    var resEl=root.querySelector('#ldRes');
+    if(resEl){ resEl.className='mg-ld-res live'; resEl.textContent='사다리 타는 중…'; }
+    function step(ts){
+      if(!st.running) return;
+      if(!t0) t0=ts;
+      var t=Math.min(1,(ts-t0)/MG_LD_DUR);
+      var ease=t<0.5?(2*t*t):(1-Math.pow(-2*t+2,2)/2);
+      var cur=len*ease;
+      if(path){ try{ path.style.strokeDashoffset=len-cur; }catch(e){} }
+      if(ball){ try{ var pt=path.getPointAtLength(cur); ball.setAttribute('cx',pt.x); ball.setAttribute('cy',pt.y); }catch(e){} }
+      while(ticked<plan.at.length&&cur>=plan.at[ticked]){
+        var wp=plan.pts[ticked];
+        var isRung=(Math.abs(wp[1]-plan.pts[ticked-1][1])<0.5);
+        if(isRung){
+          var row=-1, q;
+          for(q=0;q<plan.ys.length;q++){ if(Math.abs(plan.ys[q]-wp[1])<0.5){ row=q; break; } }
+          if(row>=0){
+            var el=root.querySelector('.ld-rung[data-r="'+row+'"]');
+            if(el) el.classList.add('hit');
+          }
+        }
+        if(Date.now()-lastTick>90){ lastTick=Date.now(); ldTick(isRung?1320:1040); }
+        ticked++;
+      }
+      if(t<1){ st.raf=requestAnimationFrame(step); }
+      else self.finish(root,r,bet);
+    }
+    st.raf=requestAnimationFrame(step);
+  },
+  finish:function(root,r,bet){
+    var st=this.state;
+    if(st.raf){ try{ cancelAnimationFrame(st.raf); }catch(e){} st.raf=0; }
+    st.running=false;
+    var win=mgLdWin(st.sel,r);
+    var odds=mgLdOdds(st.sel);
+    var delta=win?Math.round(bet*(odds-1)):-bet;
+    mgSettle(delta);
+    var rec={s:r.s,n:r.n,e:r.e,w:win?1:0,d:delta,sel:mgLdLabel(st.sel),t:Date.now()};
+    mgLdHistPush(rec);
+    st.last=rec;
+    ldFanfare(win);
+    this.paint(root);
+    toast(win?('🎉 '+mgLdCode(r)+' 적중 · +'+won(delta)+' EXP'):('😢 '+mgLdCode(r)+' · '+won(delta)+' EXP'));
   },
   paint:function(root){
     root=root||this.root; if(!root) return;
-    var st=this.state, u=mgUsableExp();
-    var bt=root.querySelector('#mgBetV'); if(bt) bt.textContent=won(st.bet);
-    var inp=root.querySelector('#mgBetIn');
+    var st=this.state, u=mgUsableExp(), i, a=mgLdHist();
+    var bt=root.querySelector('#ldBetV'); if(bt) bt.textContent=won(st.bet);
+    var inp=root.querySelector('#ldBetIn');
     if(inp&&document.activeElement!==inp) inp.value=st.bet?String(st.bet):'';
-    Array.prototype.forEach.call(root.querySelectorAll('[data-oe]'),function(b){
-      var on=b.getAttribute('data-oe')===st.pick;
-      b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
-    });
-    Array.prototype.forEach.call(root.querySelectorAll('[data-bet]'),function(b){
-      var v=b.getAttribute('data-bet');
-      var on=(v==='max')?(u>0&&Math.floor(st.bet)===u):(Math.floor(st.bet)===Number(v));
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ld]'),function(b){
+      var v=String(b.getAttribute('data-ld')).split(':'), kind=v[0], val=v.slice(1).join(':');
+      var on=false;
+      if(st.sel&&st.sel.kind===kind){
+        on=(kind==='lines')?(Number(st.sel.val)===Number(val)):(String(st.sel.val)===val);
+      }
       b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+      b.disabled=!!st.running;
     });
-    var go=root.querySelector('#mgOeGo'), note=root.querySelector('#mgOeNote');
-    if(go){ go.disabled=(u<1)||st.rolling; go.textContent=st.rolling?'🎲 굴리는 중…':'🎲 굴리기'; }
+    Array.prototype.forEach.call(root.querySelectorAll('[data-lbet]'),function(b){
+      var v=b.getAttribute('data-lbet');
+      var on=(v==='max')?(u>0&&Math.floor(st.bet)===u):(Math.floor(st.bet)===Number(v));
+      b.classList.toggle('on',on); b.disabled=!!st.running;
+    });
+    var snd=root.querySelector('#ldSnd');
+    if(snd){
+      var son=ldSoundOn();
+      snd.textContent=son?'🔊 음악 ON':'🔇 음악 OFF';
+      snd.setAttribute('aria-pressed',son?'true':'false');
+      snd.classList.toggle('off',!son);
+    }
+    var go=root.querySelector('#ldGo'), note=root.querySelector('#ldNote');
+    if(go){
+      go.disabled=!!st.running||u<1;
+      go.textContent=st.running?'🪜 사다리 타는 중…':('🪜 '+mgLdLabel(st.sel)+' · '+won(st.bet)+' EXP 걸기');
+    }
     if(note){
       if(u<1){ note.className='mg-note warn'; note.textContent='배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'; }
-      else { note.className='mg-note'; note.textContent='맞히면 건 만큼 순이익, 틀리면 건 만큼 잃어요.'; }
-    }
-    var res=root.querySelector('#mgOeRes');
-    if(res){
-      if(st.rolling){ res.className='mg-oe-res'; res.textContent='주사위 굴리는 중…'; }
-      else if(st.last){
-        var odd=(st.last.n%2===1);
-        res.className='mg-oe-res '+(st.last.win?'win':'lose');
-        if(st.last.delta){
-          res.innerHTML=(st.last.win?'🎉 <b>+'+won(Math.abs(st.last.delta))+' EXP</b>':'😢 <b>-'+won(Math.abs(st.last.delta))+' EXP</b>')+
-            ' · '+(odd?'홀':'짝')+' '+st.last.n;
-        }else{
-          res.innerHTML='지난 결과 · '+(odd?'홀':'짝')+' '+st.last.n;
-        }
-      }else{
-        res.className='mg-oe-res'; res.textContent='홀인지 짝인지 고르고 굴려 보세요';
+      else if(st.running){ note.className='mg-note'; note.textContent='사다리를 타는 중… 2.8초 뒤에 결과가 나와요.'; }
+      else{
+        note.className='mg-note';
+        var o=mgLdOdds(st.sel);
+        note.textContent=(st.sel?mgLdLabel(st.sel)+' · '+o+'배':'베팅을 고르세요')+' · 홀/짝·출발·줄 수 1.95배, 조합(좌3홀 등) 3.8배예요.';
       }
     }
-    var hb=root.querySelector('#mgOeHist');
+    var res=root.querySelector('#ldRes');
+    if(res&&!st.running){
+      if(st.last){
+        var d=Number(st.last.d)||0;
+        res.className='mg-ld-res '+(st.last.w?'win':'lose');
+        res.innerHTML=(st.last.w?'🎉 <b>+'+won(d)+' EXP</b>':'😢 <b>'+won(d)+' EXP</b>')+
+          ' · <b>'+mgLdCode(st.last)+'</b> ('+st.last.s+' 출발 · '+st.last.n+'줄 · 도착 '+st.last.e+')';
+      }else{
+        res.className='mg-ld-res'; res.textContent='도착 홀/짝을 먼저 고르고 사다리를 타 보세요';
+      }
+    }
+    var hb=root.querySelector('#ldHist');
     if(hb){
-      var a=mgOeHist();
       hb.innerHTML=!a.length?'<span class="mg-hist-none">아직 기록이 없어요</span>':
-        a.map(function(r){
-          return '<span class="mg-hb '+(r.w?'win':'lose')+'"><em>'+((r.n%2===1)?'홀':'짝')+'</em>'+r.n+'</span>';
+        a.map(function(r2){
+          return '<span class="mg-hb '+(r2.w?'win':'lose')+'"><em>'+mgLdCode(r2)+'</em></span>';
         }).join('');
     }
   }
@@ -9175,6 +9553,7 @@ mgDefine({
 
 /* ---- 📈 비트코인 선물 레버리지 ---- */
 var MG_BTC_KEY='qf_game_btc_hist', MG_POS_KEY='qf_game_btc_pos';
+function mgLevPct(lev){ var v=100/(Number(lev)||1); return (v>=1)?String(Math.floor(v)):(String(Math.round(v*100)/100)); }
 var MG_BTC_SOURCES=[
   {name:'BINANCE', url:'https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', get:function(d){ return d&&d.price; }},
   {name:'COINBASE', url:'https://api.coinbase.com/v2/prices/BTC-USD/spot', get:function(d){ return d&&d.data&&d.data.amount; }},
@@ -9203,7 +9582,7 @@ function mgPosLoad(){ try{ var p=JSON.parse(localStorage.getItem(MG_POS_KEY)||'n
   if(p&&p.entry>0&&p.margin>0&&p.lev>0&&(p.dir==='long'||p.dir==='short')) return p; }catch(e){} return null; }
 mgDefine({
   id:'btc', name:'비트코인 선물', icon:'📈', tag:'실시간 레버리지',
-  state:{price:0,prev:0,at:0,src:'',srcIdx:0,busy:false,fail:0,samples:[],dir:'long',lev:5,margin:100,pos:null,timer:null},
+  state:{price:0,prev:0,at:0,src:'',srcIdx:0,busy:false,fail:0,samples:[],dir:'long',lev:5,margin:250,pos:null,timer:null},
   mount:function(){
     return '<div class="mg-box mg-tick">'+
         '<div class="mg-tick-l">'+
@@ -9221,21 +9600,24 @@ mgDefine({
           '<button class="mg-pick-b long on" type="button" data-dir="long" aria-pressed="true"><b>📈 롱</b><span>상승에 걸기</span></button>'+
           '<button class="mg-pick-b short" type="button" data-dir="short" aria-pressed="false"><b>📉 숏</b><span>하락에 걸기</span></button>'+
         '</div>'+
-        '<div class="mg-lab" style="margin-top:11px">레버리지</div>'+
-        '<div class="mg-chips" id="mgLevChips" role="group" aria-label="레버리지">'+
+        '<div class="mg-lab" style="margin-top:11px">레버리지 <b id="mgLevX">5x</b></div>'+
+        '<div class="mg-chips lev6" id="mgLevChips" role="group" aria-label="레버리지">'+
           '<button type="button" data-lev="5" class="on">5x</button>'+
           '<button type="button" data-lev="10">10x</button>'+
           '<button type="button" data-lev="20">20x</button>'+
           '<button type="button" data-lev="50">50x</button>'+
+          '<button type="button" data-lev="100">100x</button>'+
+          '<button type="button" data-lev="200">200x</button>'+
         '</div>'+
-        '<div class="mg-lab" style="margin-top:11px">마진 EXP <b id="mgMarginV">100</b></div>'+
+        '<div class="mg-lab" style="margin-top:11px">마진 EXP <b id="mgMarginV">250</b></div>'+
         '<div class="mg-chips" id="mgMarginChips" role="group" aria-label="마진 EXP">'+
           '<button type="button" data-m="50">50</button>'+
-          '<button type="button" data-m="100" class="on">100</button>'+
-          '<button type="button" data-m="300">300</button>'+
+          '<button type="button" data-m="250" class="on">250</button>'+
           '<button type="button" data-m="500">500</button>'+
+          '<button type="button" data-m="2500">2,500</button>'+
           '<button type="button" data-m="all">전부</button>'+
         '</div>'+
+        '<div class="mg-inrow"><input id="mgMarginIn" inputmode="numeric" autocomplete="off" placeholder="마진 EXP 직접 입력" aria-label="마진 EXP 직접 입력"><span>EXP</span></div>'+
         '<p class="mg-note" id="mgLevHint" style="margin-top:9px;text-align:left">5x · 반대로 20% 움직이면 청산이에요.</p>'+
       '</div>'+
       '<div class="mg-pos" id="mgPos" hidden>'+
@@ -9285,6 +9667,13 @@ mgDefine({
       }
       if(b.id==='mgBtcGo'){ self.open(root); return; }
       if(b.id==='mgPosClose'){ self.close(root,false); return; }
+    });
+    var mi=root.querySelector('#mgMarginIn');
+    if(mi) mi.addEventListener('input',function(){
+      if(self.state.pos) return;
+      var v=parseInt(String(mi.value).replace(/[^0-9]/g,''),10);
+      self.state.margin=isNaN(v)?0:v;
+      self.paint(root);
     });
   },
   enter:function(root){
@@ -9396,7 +9785,7 @@ mgDefine({
     var pl=root.querySelector('#mgPosLiq'); if(pl) pl.textContent='$'+won(c.liq);
     var pg=root.querySelector('#mgPosMargin'); if(pg) pg.textContent=won(pos.margin)+' EXP';
     var lv=root.querySelector('#mgPosLive');
-    if(lv){ var left=Math.max(0,100-c.ratio*100); lv.textContent=(st.price>0?'실시간 · 청산까지 '+(100/pos.lev).toFixed(0)+'%':'시세 대기'); }
+    if(lv){ var left=Math.max(0,100-c.ratio*100); lv.textContent=(st.price>0?'실시간 · 청산까지 '+mgLevPct(pos.lev)+'%':'시세 대기'); }
   },
   paint:function(root){
     root=root||this.root; if(!root) return;
@@ -9438,8 +9827,11 @@ mgDefine({
       b.classList.toggle('on',on); b.disabled=!!st.pos;
     });
     var mv=root.querySelector('#mgMarginV'); if(mv) mv.textContent=won(st.margin);
+    var mi=root.querySelector('#mgMarginIn');
+    if(mi&&document.activeElement!==mi) mi.value=st.margin?String(st.margin):'';
+    var lx=root.querySelector('#mgLevX'); if(lx) lx.textContent=st.lev+'x';
     var hint=root.querySelector('#mgLevHint');
-    if(hint) hint.textContent=st.lev+'x · 반대로 '+(100/st.lev).toFixed(0)+'% 움직이면 청산이에요.';
+    if(hint) hint.textContent=st.lev+'x · 반대로 '+mgLevPct(st.lev)+'% 움직이면 청산이에요.'+(st.lev>=100?' (초단타 · 아주 위험해요)':'');
     var go=root.querySelector('#mgBtcGo');
     if(go){
       go.disabled=!!st.pos||u<1;
@@ -9462,7 +9854,7 @@ mgDefine({
     var ln=root.querySelector('#mgBtcLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
   }
 });
-/* ---- 🚚 택배 레이싱 (3번째 미니게임 · 공평 25% · 4.5초 레이스) ---- */
+/* ---- 🚚 택배 레이싱 (3번째 미니게임 · 공평 25% · 7.5초 레이스 · 다단계 역전) ---- */
 var MG_RC_KEY='qf_game_race_hist';
 var MG_RC_T=[
   {no:1,nm:'번개 로켓차',cls:'c1',tag:'스타트 빠름'},
@@ -9476,7 +9868,7 @@ var MG_RC_EVT=[
   {tx:'🚦 신호 걸림!',a:-0.046,cls:'e2'},
   {tx:'🔥 분노의 질주!!!',a:0.082,cls:'e3'}
 ];
-var MG_RC_WIN=0.2, MG_RC_DUR=4500;
+var MG_RC_WIN=0.19, MG_RC_DUR=7500;
 function mgRcHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_RC_KEY)||'[]'); return Array.isArray(a)?a.slice(0,10):[]; }catch(e){ return []; } }
 function mgRcHistPush(r){ var a=mgRcHist(); a.unshift(r); a=a.slice(0,10); try{ localStorage.setItem(MG_RC_KEY,JSON.stringify(a)); }catch(e){} }
 function mgRcShuffle(){ var a=[0,1,2,3],i,j,t; for(i=3;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
@@ -9485,7 +9877,7 @@ function mgRcOdds(m){ return m==='place'?1.8:3.8; }
 function mgRcFinals(order){ var g=[0,0.055,0.105,0.155], f=[0,0,0,0], k; for(k=0;k<4;k++) f[order[k]]=1-g[k]; return f; }
 mgDefine({
   id:'racing', name:'택배 레이싱', icon:'🚚', tag:'1등 맞히면 3.8배',
-  state:{bet:50,pick:-1,mode:'win',running:false,last:null,raf:0,t0:0,prog:[0,0,0,0],fin:[0,0,0,0],order:[],events:[],bub:[-1,-1,-1,-1]},
+  state:{bet:250,pick:-1,mode:'win',running:false,last:null,raf:0,t0:0,prog:[0,0,0,0],fin:[0,0,0,0],order:[],events:[],bub:[-1,-1,-1,-1]},
   mount:function(){
     var lanes='',picks='',i,t;
     for(i=0;i<4;i++){
@@ -9515,12 +9907,12 @@ mgDefine({
         '</div>'+
         '<div class="mg-lab" style="margin-top:11px">트럭 선택</div>'+
         '<div class="mg-rpicks" id="mgRPicks">'+picks+'</div>'+
-        '<div class="mg-lab" style="margin-top:11px">거는 EXP <b id="mgRBetV">50</b></div>'+
+        '<div class="mg-lab" style="margin-top:11px">거는 EXP <b id="mgRBetV">250</b></div>'+
         '<div class="mg-chips" id="mgRBetChips" role="group" aria-label="거는 EXP 빠른 선택">'+
-          '<button type="button" data-rbet="10">10</button>'+
-          '<button type="button" data-rbet="50" class="on">50</button>'+
-          '<button type="button" data-rbet="100">100</button>'+
+          '<button type="button" data-rbet="50">50</button>'+
+          '<button type="button" data-rbet="250" class="on">250</button>'+
           '<button type="button" data-rbet="500">500</button>'+
+          '<button type="button" data-rbet="2500">2,500</button>'+
           '<button type="button" data-rbet="max">최대</button>'+
         '</div>'+
         '<div class="mg-inrow"><input id="mgRBetIn" inputmode="numeric" autocomplete="off" placeholder="직접 입력" aria-label="거는 EXP 직접 입력"><span>EXP</span></div>'+
@@ -9605,10 +9997,13 @@ mgDefine({
   frame:function(t){
     var st=this.state, fin=st.fin, pr=st.prog, i, e;
     for(i=0;i<4;i++){
+      /* 7.5초 레이스 · 초반 → 중반 → 막판 역전이 계속 나오는 다단계 곡선 */
       var lead=0;
-      if(i===0) lead=0.055*Math.pow(1-t,1.6);
-      else if(i===2) lead=-0.05*Math.pow(1-t,1.6);
-      else if(i===3) lead=0.022*Math.sin(Math.PI*3*t)*(1-t);
+      if(i===0) lead=0.070*Math.pow(1-t,2.2);
+      else if(i===1) lead=0.014*Math.sin(Math.PI*t);
+      else if(i===2) lead=-0.022+0.058*Math.pow(t,2.4);
+      else lead=0.032*Math.sin(Math.PI*2.2*t)*(0.35+0.65*t);
+      lead+=0.011*Math.sin(Math.PI*4*t+i*1.7)*(1-t*0.65);
       var bump=0, act=-1;
       for(e=0;e<st.events.length;e++){
         var E=st.events[e]; if(E.truck!==i) continue;
@@ -9648,7 +10043,7 @@ mgDefine({
     var road=lane.querySelector('.mg-rroad'); if(!road) return;
     var rw=road.clientWidth||0, bw=bub.offsetWidth||0;
     if(!rw||!bw) return;
-    var c=rw*(1.5+this.state.prog[i]*97)/100;
+    var c=rw*(2+this.state.prog[i]*94.5)/100;
     var left=Math.max(0,Math.min(c-bw/2,rw-bw));
     var dx=left-(c-bw/2);
     bub.style.transform='translateX(calc(-50% + '+dx.toFixed(1)+'px))';
@@ -9658,7 +10053,7 @@ mgDefine({
     var st=this.state;
     for(var i=0;i<4;i++){
       var el=root.querySelector('.mg-rtruck[data-truck="'+i+'"]');
-      if(el){ el.style.left=(1.5+st.prog[i]*97)+'%'; el.classList.toggle('mine',st.pick===i); }
+      if(el){ el.style.left=(2+st.prog[i]*94.5)+'%'; el.classList.toggle('mine',st.pick===i); }
     }
   },
   clearBubbles:function(){
@@ -9720,8 +10115,8 @@ mgDefine({
     }
     if(note){
       if(u<1){ note.className='mg-note warn'; note.textContent='배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'; }
-      else if(st.running){ note.className='mg-note'; note.textContent='레이스 중… 4.5초 뒤에 결과가 나와요.'; }
-      else { note.className='mg-note'; note.textContent='1등 맞히기 3.8배 · 2등 안에 들기 1.8배 · 트럭마다 1등 확률은 25%로 같아요.'; }
+      else if(st.running){ note.className='mg-note'; note.textContent='레이스 중… 7.5초 뒤에 결과가 나와요.'; }
+      else { note.className='mg-note'; note.textContent='1등 맞히기 3.8배 · 2등 안에 들기 1.8배 · 트럭마다 1등 확률은 25%로 같아요. (7.5초 레이스)'; }
     }
     var res=root.querySelector('#mgRRes');
     if(res){
@@ -9758,6 +10153,362 @@ mgDefine({
     var ln=root.querySelector('#mgRLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
   }
 });
+
+/* ================= v2026.11.29-5 · 🎁 EXP 선물 · 🏆 실시간 랭킹 ================= */
+var MG_GIFT_LEDGER='qf_gift_ledger_v1', MG_GIFT_SENT='qf_gift_sent_v1';
+var MG_GIFT_DAY_LIMIT=50000;
+var QR_PATH='/posts/_leaderboard', QG_PATH='/posts/_gifts';
+var QFR={tab:'exp',map:{},at:0,busy:false,err:'',pub:0};
+var QGF={t:null,amt:0,busy:false,msg:'',ok:false,announce:true};
+function mgGiftLedger(){
+  try{ var d=JSON.parse(localStorage.getItem(MG_GIFT_LEDGER)||'{}'); return (d&&typeof d==='object'&&!Array.isArray(d))?d:{}; }catch(e){ return {}; }
+}
+function mgGiftLedgerSave(m){ try{ localStorage.setItem(MG_GIFT_LEDGER,JSON.stringify(m)); }catch(e){} }
+function mgGiftDelta(){ var m=mgGiftLedger(), s=0, k; for(k in m) s+=Math.round(Number(m[k])||0); return s; }
+function mgGiftHas(id){ return Object.prototype.hasOwnProperty.call(mgGiftLedger(),String(id)); }
+function mgGiftAdd(id,amount){
+  var m=mgGiftLedger(); m[String(id)]=Math.round(Number(amount)||0);
+  var keys=Object.keys(m); while(keys.length>500){ delete m[keys.shift()]; }
+  mgGiftLedgerSave(m);
+}
+function mgGiftMerge(src){
+  if(!src||typeof src!=='object'||Array.isArray(src)) return false;
+  var m=mgGiftLedger(), changed=false, k;
+  for(k in src){
+    if(!Object.prototype.hasOwnProperty.call(m,k)){ m[k]=Math.round(Number(src[k])||0); changed=true; }
+  }
+  if(changed) mgGiftLedgerSave(m);
+  return changed;
+}
+function mgGiftSentState(){
+  try{
+    var d=JSON.parse(localStorage.getItem(MG_GIFT_SENT)||'null');
+    if(d&&typeof d==='object'&&d.d===lvKstToday()) return {d:d.d,n:Math.max(0,Math.round(Number(d.n)||0))};
+  }catch(e){}
+  return {d:lvKstToday(),n:0};
+}
+function mgGiftSentToday(){ return mgGiftSentState().n; }
+function mgGiftSentAdd(n){
+  var s=mgGiftSentState(); s.n=Math.max(0,s.n+Math.round(Number(n)||0));
+  try{ localStorage.setItem(MG_GIFT_SENT,JSON.stringify(s)); }catch(e){}
+}
+/* 선물 가능 EXP = 보유 EXP − 회원가입 보너스 25,000 (가입 보너스는 선물 불가) */
+function mgGiftUsable(){
+  var info; try{ info=calcLevelInfo(); }catch(e){ return 0; }
+  var signup=(info.signupExp>0)?LV_SIGNUP_EXP:0;
+  return Math.max(0,Math.round(info.exp-signup));
+}
+function qfMyUid(){ try{ return authLoggedIn()?String(AUTH.uid||''):''; }catch(e){ return ''; } }
+function qfMyRankKey(){
+  var u=qfMyUid(); if(u) return 'u_'+u;
+  var c=''; try{ c=String(LGS.cid||''); }catch(e){}
+  return c?('c_'+c):'';
+}
+function qfMyNick(){ try{ return qfNickLocal()||'퀵플렉서'; }catch(e){ return '퀵플렉서'; } }
+function qfCid(){ try{ return String(LGS.cid||''); }catch(e){ return ''; } }
+
+/* ---- 🏆 랭킹: 발행 / 불러오기 ---- */
+function rankPublish(force){
+  var key=qfMyRankKey(); if(!key) return Promise.resolve(null);
+  try{ if(!qfNickLocal()) return Promise.resolve(null); }catch(e){}   /* 닉네임이 없으면 랭킹에 올리지 않는다 */
+  var now=Date.now();
+  if(!force&&now-QFR.pub<45000) return Promise.resolve(null);
+  QFR.pub=now;
+  var info; try{ info=calcLevelInfo(); }catch(e){ return Promise.resolve(null); }
+  var body={
+    nick:qfMyNick(),
+    lv:Math.max(1,Math.min(100,parseInt(info.lv,10)||1)),
+    exp:Math.max(0,Math.round(info.exp)),
+    gameDelta:Math.round(mgDelta()),
+    isAdmin:mgAdminExp()?1:0,
+    uid:qfMyUid(),
+    cid:qfCid(),
+    updatedAt:now
+  };
+  return lgApi(QR_PATH+'/'+encodeURIComponent(key)+'.json',{method:'PUT',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(){
+      QFR.map[key]=rankNorm(key,body); return body;
+    },function(){ return null; });
+}
+function rankNorm(k,v){
+  if(!v||typeof v!=='object'||Array.isArray(v)) return null;
+  var at=Number(v.updatedAt)||0;
+  if(!at) return null;
+  return {
+    key:String(k),
+    nick:lgCleanNick(v.nick)||'퀵플렉서',
+    lv:Math.max(1,Math.min(100,parseInt(v.lv,10)||1)),
+    exp:Math.max(0,Math.round(Number(v.exp)||0)),
+    gameDelta:Math.round(Number(v.gameDelta)||0),
+    isAdmin:(v.isAdmin===1||v.isAdmin===true),
+    uid:String(v.uid||''),
+    cid:String(v.cid||''),
+    updatedAt:at
+  };
+}
+function rankLoad(){
+  if(QFR.busy) return Promise.resolve(QFR.map);
+  QFR.busy=true;
+  return lgApi(QR_PATH+'.json?orderBy=%22updatedAt%22&limitToLast=400').then(function(d){
+    var map={},k,e,cut=Date.now()-1000*60*60*24*45;
+    for(k in (d||{})){ e=rankNorm(k,d[k]); if(e&&e.updatedAt>cut) map[k]=e; }
+    QFR.map=map; QFR.err=''; QFR.at=Date.now(); QFR.busy=false;
+    if($('#mRankWrap')&&!$('#mRankWrap').hidden) rankPaint();
+    return map;
+  },function(){
+    QFR.err='랭킹을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    QFR.busy=false; QFR.at=Date.now();
+    if($('#mRankWrap')&&!$('#mRankWrap').hidden) rankPaint();
+    return QFR.map;
+  });
+}
+function rankSorted(tab){
+  var arr=[], k, e;
+  for(k in QFR.map){ e=QFR.map[k]; if(e) arr.push(e); }
+  arr.sort(function(a,b){
+    var av=(tab==='game')?a.gameDelta:a.exp, bv=(tab==='game')?b.gameDelta:b.exp;
+    if(bv!==av) return bv-av;
+    if(a.exp!==b.exp) return b.exp-a.exp;
+    return String(a.nick).localeCompare(String(b.nick));
+  });
+  return arr;
+}
+function rankSplit(tab){
+  var all=rankSorted(tab), norm=[], adm=[], i;
+  for(i=0;i<all.length;i++){ if(all[i].isAdmin) adm.push(all[i]); else norm.push(all[i]); }
+  return {norm:norm,adm:adm};
+}
+function rankValTxt(e,tab){
+  var v=(tab==='game')?e.gameDelta:e.exp;
+  return (v>0&&tab==='game'?'+':'')+won(v);
+}
+function rankRowHTML(e,no,tab,mine){
+  var cls='rk-row'+(mine?' me':'')+(e.isAdmin?' adm':'');
+  var sub=(e.isAdmin?'👑 운영자 · ':'')+'Lv.'+e.lv+(tab==='exp'?(' · 게임 '+(e.gameDelta>0?'+':'')+won(e.gameDelta)):(' · '+won(e.exp)+' EXP'));
+  var noTxt=e.isAdmin?'👑':(no<=3?String(no):String(no));
+  var noCls='rk-no'+(no===1?' p1':(no===2?' p2':(no===3?' p3':'')));
+  return '<button class="'+cls+'" type="button" data-gift-key="'+esc(e.key)+'">'+
+    '<span class="'+noCls+'">'+noTxt+'</span>'+
+    '<span class="rk-nk"><b>'+esc(e.nick)+'</b><span>'+esc(sub)+'</span></span>'+
+    '<span class="rk-v'+((tab==='game'&&e.gameDelta<0)?' dn':(tab==='game'&&e.gameDelta>0?' up':''))+'">'+esc(rankValTxt(e,tab))+'</span>'+
+  '</button>';
+}
+function rankPaint(){
+  var body=$('#rkBody'); if(!body) return;
+  var tab=(QFR.tab==='game')?'game':'exp';
+  var sp=rankSplit(tab), mine=qfMyRankKey(), i, h='', myNo=0, myE=null;
+  for(i=0;i<sp.norm.length;i++){ if(sp.norm[i].key===mine){ myNo=i+1; myE=sp.norm[i]; break; } }
+  var admMe=null;
+  for(i=0;i<sp.adm.length;i++){ if(sp.adm[i].key===mine){ admMe=sp.adm[i]; break; } }
+  h+='<div class="rk-tabs">'+
+    '<button class="rk-tab'+(tab==='exp'?' on':'')+'" type="button" data-rk-tab="exp">👑 성실왕 · 총 EXP</button>'+
+    '<button class="rk-tab'+(tab==='game'?' on':'')+'" type="button" data-rk-tab="game">🎰 수익왕 · 게임 순익</button>'+
+    '</div>';
+  /* 내 순위 */
+  if(admMe){
+    h+='<div class="rk-me"><span class="rk-me-i">👑</span>'+
+      '<span class="rk-me-t"><b>'+esc(admMe.nick)+' (나)</b><span>운영자 모드 · 랭킹 1위 경쟁에서 제외돼요</span></span>'+
+      '<span class="rk-me-v">'+esc(rankValTxt(admMe,tab))+'</span></div>';
+  }else if(myE){
+    h+='<div class="rk-me"><span class="rk-me-i">#'+myNo+'</span>'+
+      '<span class="rk-me-t"><b>'+esc(myE.nick)+' (나)</b><span>Lv.'+myE.lv+' · '+(tab==='exp'?'총 EXP':'게임 순이익')+' 순위</span></span>'+
+      '<span class="rk-me-v">'+esc(rankValTxt(myE,tab))+'</span></div>';
+  }else{
+    h+='<div class="rk-me"><span class="rk-me-i">?</span>'+
+      '<span class="rk-me-t"><b>아직 순위에 없어요</b><span>'+(mine?'랭킹에 참가하는 중이에요. 잠시 뒤 다시 열어 보세요.':'닉네임을 정하면 자동으로 랭킹에 참가해요')+'</span></span>'+
+      '<span class="rk-me-v">—</span></div>';
+  }
+  if(QFR.err){ h+='<div class="rk-empty">'+esc(QFR.err)+'</div>'; }
+  else if(QFR.busy&&!sp.norm.length&&!sp.adm.length){ h+='<div class="rk-empty">랭킹을 불러오는 중…</div>'; }
+  else if(!sp.norm.length&&!sp.adm.length){ h+='<div class="rk-empty">아직 랭킹 기록이 없어요.<br>미니게임이나 배송 기록을 남기면 자동으로 올라가요.</div>'; }
+  /* 운영자 */
+  if(sp.adm.length){
+    h+='<div class="rk-sec">👑 운영자 <span>1위 경쟁 제외</span></div><div class="rk-list">';
+    for(i=0;i<sp.adm.length;i++) h+=rankRowHTML(sp.adm[i],0,tab,sp.adm[i].key===mine);
+    h+='</div>';
+  }
+  /* 본선 TOP 20 */
+  h+='<div class="rk-sec">'+(tab==='exp'?'👑 성실왕':'🎰 수익왕')+' TOP 20 <span>'+(QFR.at?('업데이트 '+lgFmtTime(QFR.at)):'')+'</span></div>';
+  if(sp.norm.length){
+    h+='<div class="rk-list">';
+    for(i=0;i<sp.norm.length&&i<20;i++) h+=rankRowHTML(sp.norm[i],i+1,tab,sp.norm[i].key===mine);
+    h+='</div>';
+  }else{
+    h+='<div class="rk-empty">아직 참가자가 없어요.</div>';
+  }
+  h+='<p class="rk-foot">랭킹에는 닉네임·레벨·EXP·게임 손익만 올라가요. 수입·정산 금액은 서버로 보내지 않아요.<br>'+
+    '닉네임을 누르면 🎁 EXP 선물을 보낼 수 있어요. (선물은 로그인한 사람끼리)</p>';
+  body.innerHTML=h;
+}
+function rankOpen(tab){
+  if(tab) QFR.tab=tab;
+  openMS('mRankWrap');
+  rankPaint();
+  rankPublish(true);
+  rankLoad();
+}
+
+/* ---- 🎁 선물: 대상 찾기 · 보내기 · 받기 ---- */
+function giftFindTarget(t){
+  if(!t) return null;
+  var k, e;
+  if(t.key&&QFR.map[t.key]) return QFR.map[t.key];
+  if(t.uid){ for(k in QFR.map){ e=QFR.map[k]; if(e&&e.uid===t.uid) return e; } }
+  if(t.cid){ for(k in QFR.map){ e=QFR.map[k]; if(e&&e.cid===t.cid) return e; } }
+  if(t.nick){ for(k in QFR.map){ e=QFR.map[k]; if(e&&e.nick===lgCleanNick(t.nick)) return e; } }
+  return null;
+}
+function giftTarget(){
+  var t=QGF.t; if(!t) return null;
+  var e=giftFindTarget(t);
+  if(e) return {nick:e.nick,uid:e.uid,key:e.key};
+  if(t.uid) return {nick:t.nick||'퀵플렉서',uid:t.uid,key:t.key||''};
+  return {nick:t.nick||'퀵플렉서',uid:'',key:t.key||''};
+}
+function giftOpen(t){
+  QGF.t=t||null; QGF.amt=0; QGF.msg=''; QGF.ok=false; QGF.busy=false;
+  openMS('mGiftWrap');
+  giftPaint();
+  if(!QFR.at||Date.now()-QFR.at>60000){ rankLoad().then(function(){ if(QGF.t) giftPaint(); },function(){}); }
+}
+function giftPaint(){
+  var body=$('#gfBody'); if(!body) return;
+  var tar=giftTarget(), me=qfMyNick(), uid=qfMyUid();
+  var usable=mgGiftUsable(), adm=mgAdminExp(), sent=mgGiftSentToday();
+  var left=adm?Infinity:Math.max(0,MG_GIFT_DAY_LIMIT-sent);
+  var h='';
+  h+='<div class="gf-hero"><span class="gf-ava">'+esc(lgInitial(tar?tar.nick:'?'))+'</span>'+
+    '<span class="gf-hero-t"><b>'+esc(tar?tar.nick:'—')+'</b>'+
+    '<span>'+(!tar||!tar.uid?'로그인·랭킹 참여자만 선물을 받을 수 있어요':'EXP 선물 보내기')+'</span></span></div>';
+  h+='<div class="gf-row"><k>내가 줄 수 있는 EXP</k><b>'+won(usable)+'</b></div>';
+  h+='<div class="gf-row"><k>오늘 보낸 선물</k><b>'+(adm?'👑 관리자 무제한':(won(sent)+' / '+won(MG_GIFT_DAY_LIMIT)))+'</b></div>';
+  if(!adm) h+='<div class="gf-row"><k>오늘 더 보낼 수 있는</k><b>'+won(left)+'</b></div>';
+  h+='<div class="gf-row"><k>회원가입 보너스</k><b>선물 불가 · '+won(LV_SIGNUP_EXP)+'</b></div>';
+  h+='<div class="mg-lab" style="margin-top:12px">보낼 EXP <b id="gfAmtV">'+won(QGF.amt)+'</b></div>';
+  h+='<div class="mg-chips" id="gfChips" role="group" aria-label="보낼 EXP 빠른 선택">'+
+    '<button type="button" data-gfa="1000">1,000</button>'+
+    '<button type="button" data-gfa="2500">2,500</button>'+
+    '<button type="button" data-gfa="5000">5,000</button>'+
+    '<button type="button" data-gfa="25000">25,000</button>'+
+    '<button type="button" data-gfa="max">최대</button></div>';
+  h+='<div class="mg-inrow"><input id="gfAmtIn" inputmode="numeric" autocomplete="off" placeholder="보낼 EXP 직접 입력" aria-label="보낼 EXP 직접 입력"><span>EXP</span></div>';
+  h+='<label class="gf-tog"><input type="checkbox" id="gfAnn"'+(QGF.announce?' checked':'')+'> 수다방에 선물 소식 남기기</label>';
+  h+='<p class="gf-msg'+(QGF.ok?' ok':(QGF.msg?' err':''))+'">'+(QGF.msg?esc(QGF.msg):'서로 주고받은 EXP는 되돌릴 수 없어요.')+'</p>';
+  h+='<div class="mg-legal" style="margin-top:10px">EXP는 현금·기프티콘 등 재산적 가치로 환전·매매할 수 없는 무료 앱 내 활동 점수입니다. 유저 간 현금 거래 시도 시 이용이 제한됩니다.</div>';
+  h+='<div class="gf-foot">'+
+    '<button class="mbtn gh" type="button" data-close="1">닫기</button>'+
+    '<button class="mbtn" id="gfGo" type="button"'+(QGF.busy?' disabled':'')+'>🎁 선물 보내기</button>'+
+    '</div>';
+  body.innerHTML=h;
+  var inp=body.querySelector('#gfAmtIn');
+  if(inp) inp.value=QGF.amt?String(QGF.amt):'';
+  Array.prototype.forEach.call(body.querySelectorAll('[data-gfa]'),function(b){
+    var v=b.getAttribute('data-gfa');
+    var on=(v==='max')?(usable>0&&QGF.amt===usable):(QGF.amt===Number(v));
+    b.classList.toggle('on',on);
+  });
+}
+function giftBind(){
+  var w=$('#mGiftWrap'); if(!w||w.getAttribute('data-bind')==='1') return;
+  w.setAttribute('data-bind','1');
+  w.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.disabled) return;
+    if(b.hasAttribute('data-gfa')){
+      var v=b.getAttribute('data-gfa');
+      var usable=mgGiftUsable(), adm=mgAdminExp(), left=adm?Infinity:Math.max(0,MG_GIFT_DAY_LIMIT-mgGiftSentToday());
+      var cap=adm?usable:Math.min(usable,left);
+      QGF.amt=(v==='max')?cap:(parseInt(v,10)||0);
+      giftPaint(); return;
+    }
+    if(b.id==='gfGo'){ giftSend(); return; }
+  });
+  w.addEventListener('input',function(e){
+    var t=e.target;
+    if(t&&t.id==='gfAmtIn'){
+      var v=parseInt(String(t.value).replace(/[^0-9]/g,''),10);
+      QGF.amt=isNaN(v)?0:v;
+      var av=$('#gfAmtV'); if(av) av.textContent=won(QGF.amt);
+      Array.prototype.forEach.call(w.querySelectorAll('[data-gfa]'),function(x){ x.classList.remove('on'); });
+    }
+    if(t&&t.id==='gfAnn') QGF.announce=!!t.checked;
+  });
+}
+function giftAnnounce(nick,amount){
+  try{
+    if(!LGS.cid) return;
+    var now=Date.now();
+    var payload={nick:qfMyNick(),tag:'chat',text:'🎁 '+qfMyNick()+'님이 '+nick+'님께 '+won(amount)+' EXP를 선물했어요!',
+      badge:'',ts:now,day:lgDayOf(now),clientId:LGS.cid,isAdmin:(LGS.admin===true),lv:lvSelf()};
+    lgApi('/posts.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(){},function(){});
+  }catch(e){}
+}
+function giftSend(){
+  var t=giftTarget(); QGF.ok=false;
+  if(QGF.busy) return;
+  var uid=qfMyUid();
+  if(!authLoggedIn()||!uid){ QGF.msg='선물은 로그인한 뒤에 보낼 수 있어요. 로그인하면 받은 선물도 기기에 안전하게 쌓여요.'; giftPaint(); return; }
+  if(!t||!t.uid){ QGF.msg='상대가 로그인하고 랭킹에 참여해야 선물을 받을 수 있어요.'; giftPaint(); return; }
+  if(t.uid===uid){ QGF.msg='나에게는 선물할 수 없어요.'; giftPaint(); return; }
+  var amt=Math.floor(Number(QGF.amt)||0);
+  if(amt<1){ QGF.msg='보낼 EXP를 1 이상으로 정해 주세요.'; giftPaint(); return; }
+  var usable=mgGiftUsable();
+  if(amt>usable){ QGF.msg='줄 수 있는 EXP는 '+won(usable)+' EXP예요. (회원가입 보너스는 선물 불가)'; giftPaint(); return; }
+  var adm=mgAdminExp();
+  if(!adm){
+    var left=Math.max(0,MG_GIFT_DAY_LIMIT-mgGiftSentToday());
+    if(amt>left){ QGF.msg='오늘 보낼 수 있는 선물 한도는 '+won(MG_GIFT_DAY_LIMIT)+' EXP예요. 남은 한도 '+won(left)+' EXP'; giftPaint(); return; }
+  }
+  QGF.busy=true; QGF.msg='보내는 중…'; giftPaint();
+  var giftId='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  var body={fromUid:uid,fromNick:qfMyNick(),amount:amt,at:Date.now()};
+  lgApi(QG_PATH+'/'+encodeURIComponent(t.uid)+'/'+giftId+'.json',{method:'PUT',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(){
+      mgGiftAdd('s_'+giftId,-amt);
+      if(!adm) mgGiftSentAdd(amt);
+      QGF.busy=false; QGF.ok=true;
+      QGF.msg='🎁 '+t.nick+'님께 '+won(amt)+' EXP를 보냈어요!';
+      if(QGF.announce) giftAnnounce(t.nick,amt);
+      try{ lvRefresh(); mgPaintWallet(); }catch(e){}
+      try{ rankPublish(true); }catch(e){}
+      giftPaint();
+      toast('🎁 '+t.nick+'님께 '+won(amt)+' EXP 선물 완료');
+    },function(){
+      QGF.busy=false; QGF.msg='선물을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; giftPaint();
+    });
+}
+function giftBoxOpen(){
+  if(!authLoggedIn()){
+    toast('🎁 선물은 로그인하면 받을 수 있어요');
+    try{ openMS('mAuthWrap'); }catch(e){}
+    return;
+  }
+  giftClaim().then(function(add){
+    var total=mgGiftDelta();
+    toast(add>0?('🎁 받은 선물을 챙겼어요 · +'+won(add)+' EXP'):('새로 받은 선물이 없어요 · 선물 장부 '+won(total)+' EXP'));
+  },function(){ toast('선물함을 확인하지 못했어요 · 잠시 뒤 다시 시도해 주세요'); });
+}
+/* 받은 선물 확인: 한 번 받은 선물은 장부(qf_gift_ledger_v1)에 남아 다시 받히지 않는다 */
+function giftClaim(silent){
+  var uid=qfMyUid(); if(!uid) return Promise.resolve(0);
+  return lgApi(QG_PATH+'/'+encodeURIComponent(uid)+'.json').then(function(d){
+    if(!d||typeof d!=='object') return 0;
+    var add=0, fromNick='', k, g, a;
+    for(k in d){
+      if(mgGiftHas(k)) continue;
+      g=d[k]; if(!g||typeof g!=='object') continue;
+      a=Math.round(Number(g.amount)||0);
+      if(!(a>0)) continue;
+      add+=a; if(!fromNick) fromNick=lgCleanNick(g.fromNick)||'퀵플렉서';
+      mgGiftAdd(k,a);
+    }
+    if(!add) return 0;
+    try{ lvRefresh(); mgPaintWallet(); }catch(e){}
+    try{ qfCloudTouch(); }catch(e){}
+    try{ rankPublish(true); }catch(e){}
+    if(silent!=='quiet') toast('🎁 '+fromNick+'님으로부터 '+won(add)+' EXP 선물을 받았어요!');
+    return add;
+  },function(){ return 0; });
+}
 
 /* ---- 세그먼트 전환 ---- */
 function lgSetSec(sec,initial){
@@ -13346,22 +14097,55 @@ var LV_TIERS=[
   {min:85,max:99,e:'💎',n:'레전드 킹'},
   {min:100,max:100,e:'👑',n:'전설의 백레벨'}
 ];
-function lvExpAt(l){ l=Math.max(1,Math.min(LV_MAX,Math.floor(Number(l)||1))); return 100*(l-1)*(l-1); }
-function lvFromExp(x){ x=Math.max(0,Math.floor(Number(x)||0)); return Math.min(LV_MAX,Math.floor(Math.sqrt(x/100))+1); }
+/* v2026.11.29-5 · 레벨 곡선 ×5: 500 × (Lv-1)² (Lv.2 = 500 · Lv.100 = 4,900,500) */
+var LV_EXP_UNIT=500;
+function lvExpAt(l){ l=Math.max(1,Math.min(LV_MAX,Math.floor(Number(l)||1))); return LV_EXP_UNIT*(l-1)*(l-1); }
+function lvFromExp(x){ x=Math.max(0,Math.floor(Number(x)||0)); return Math.min(LV_MAX,Math.floor(Math.sqrt(x/LV_EXP_UNIT))+1); }
 function lvTierOf(l){ for(var i=0;i<LV_TIERS.length;i++){ if(l>=LV_TIERS[i].min&&l<=LV_TIERS[i].max) return LV_TIERS[i]; } return LV_TIERS[0]; }
 function lvSelf(){ try{ return calcLevelInfo().lv; }catch(e){ return 1; } }
 function lvChatCount(){ try{ return Math.max(0,parseInt(localStorage.getItem(LV_CHAT_KEY),10)||0); }catch(e){ return 0; } }
 function lvBumpChat(){ try{ localStorage.setItem(LV_CHAT_KEY,String(lvChatCount()+1)); }catch(e){} lvRefresh(); }
 /* v2026.11.29-3 · 하루 배송 EXP 인정 상한: 하루 999건까지만 EXP 반영 (정산·수입은 그대로) */
 var LV_DAY_CAP=999;
+/* v2026.11.29-5 · 활동 EXP 보상 ×5 */
+var LV_EXP_DELIVER=25, LV_EXP_WORKDAY=1000, LV_EXP_INSPECT=750, LV_EXP_CHAT=250;
+/* v2026.11.29-5 · 하루 활동 EXP 상한 50,000 (가입·로그인 보너스는 별도 · 미래 날짜는 0) */
+var LV_ACT_CAP=50000;
+var LV_ACT_KEY='qf_daily_act_exp';
+var LV_ACT_TOTAL='qf_act_granted_v1';
+var lvActTickAt=0, lvActBusy=false;
+function lvKstToday(){
+  var d=new Date(Date.now()+9*3600000);
+  return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+}
+function lvDayMap(){
+  try{
+    var d=JSON.parse(localStorage.getItem(LV_ACT_KEY)||'{}');
+    return (d&&typeof d==='object'&&!Array.isArray(d))?d:{};
+  }catch(e){ return {}; }
+}
+function lvDaySave(m){
+  var keys=Object.keys(m).sort();
+  while(keys.length>45){ delete m[keys.shift()]; }
+  try{ localStorage.setItem(LV_ACT_KEY,JSON.stringify(m)); }catch(e){}
+}
+function lvActToday(){ var m=lvDayMap(); return Math.max(0,Math.round(Number(m[lvKstToday()])||0)); }
+function lvActGranted(){
+  var g; try{ g=parseInt(localStorage.getItem(LV_ACT_TOTAL),10); }catch(e){ return null; }
+  return isNaN(g)?null:Math.max(0,g);
+}
+function lvActSetTotal(v){
+  try{ localStorage.setItem(LV_ACT_TOTAL,String(Math.max(0,Math.round(Number(v)||0)))); }catch(e){}
+}
 function lvParts(){
-  var deliveries=0,rawDeliveries=0,cappedDays=0,workDays=0,inspDays=0,k,d,c,i,j,r,f;
+  var deliveries=0,rawDeliveries=0,cappedDays=0,workDays=0,inspDays=0,futureDays=0,k,d,c,j,r,f,today=lvKstToday();
   try{
     if(state&&state.days){
       for(k in state.days){
         d=state.days[k]; if(!d||!d.items) continue;
         c=dCount(k);
         rawDeliveries+=c;
+        if(k>today){ futureDays++; continue; }   /* 미래 날짜: 수입·정산은 그대로, EXP만 0 */
         deliveries+=Math.min(c,LV_DAY_CAP);
         if(c>LV_DAY_CAP) cappedDays++;
         if(c>0||(Number(d.hours)||0)>0) workDays++;
@@ -13371,18 +14155,43 @@ function lvParts(){
   try{
     if(inspData){
       for(k in inspData){
+        if(k>today) continue;
         r=inspData[k]; if(!r||!r.items) continue;
         f=0; for(j=0;j<r.items.length;j++){ if(r.items[j]) f++; }
         if(f>0) inspDays++;
       }
     }
   }catch(e){}
-  return {deliveries:deliveries,rawDeliveries:rawDeliveries,cappedDays:cappedDays,
-    workDays:workDays,inspDays:inspDays,chats:lvChatCount()};
+  var chats=lvChatCount();
+  var rawExp=deliveries*LV_EXP_DELIVER+workDays*LV_EXP_WORKDAY+inspDays*LV_EXP_INSPECT+chats*LV_EXP_CHAT;
+  return {deliveries:deliveries,rawDeliveries:rawDeliveries,cappedDays:cappedDays,futureDays:futureDays,
+    workDays:workDays,inspDays:inspDays,chats:chats,rawExp:rawExp};
 }
-/* v2026.11.28-14 · 로그인 보너스 +500 EXP / 회원가입 보너스 +5,000 EXP (분리) */
-var LV_LOGIN_EXP=500;
-var LV_SIGNUP_EXP=5000;
+/* 기록이 늘어난 만큼만 오늘 상한(50,000) 안에서 인정한다.
+   업데이트 직후 첫 실행은 지금까지 쌓인 기록을 그대로 인정(기준선)하고 오늘 상한에 넣지 않는다. */
+function lvActTick(){
+  var now=Date.now();
+  if(lvActBusy) return;
+  if(now-lvActTickAt<120) return;
+  lvActBusy=true; lvActTickAt=now;
+  try{
+    var raw=lvParts().rawExp, g=lvActGranted();
+    if(g===null){ lvActSetTotal(raw); lvActBusy=false; return; }
+    if(raw<g){ lvActSetTotal(raw); lvActBusy=false; return; }
+    var diff=raw-g;
+    if(diff<=0){ lvActBusy=false; return; }
+    var today=lvKstToday(), m=lvDayMap(), used=Math.max(0,Math.round(Number(m[today])||0));
+    var can=Math.max(0,LV_ACT_CAP-used);
+    if(can<=0){ lvActBusy=false; return; }
+    var add=Math.min(diff,can);
+    m[today]=used+add; lvDaySave(m);
+    lvActSetTotal(g+add);
+  }catch(e){}
+  lvActBusy=false;
+}
+/* v2026.11.28-14 · 로그인 보너스 (+2,500 EXP ×5) / 회원가입 보너스 (+25,000 EXP ×5) (분리 · 상한 제외) */
+var LV_LOGIN_EXP=2500;
+var LV_SIGNUP_EXP=25000;
 var LV_SIGNUP_KEY='quickflex.signupBonus.v1';
 function lvSignedIn(){
   var on=false;
@@ -13406,12 +14215,15 @@ function lvApplySignupFlag(b){
 function lvLoginExp(){ return lvSignedIn()?LV_LOGIN_EXP:0; }
 function lvSignupExp(){ return (lvSignedIn()&&lvSignupBonusOn())?LV_SIGNUP_EXP:0; }
 function calcLevelInfo(){
+  try{ lvActTick(); }catch(e){}
   var p=lvParts();
   var loginExp=lvLoginExp();
   var signupExp=lvSignupExp();
-  var baseExp=p.deliveries*5+p.workDays*200+p.inspDays*150+p.chats*50+loginExp+signupExp;
+  var act=lvActGranted(); if(act===null) act=p.rawExp;
+  var giftExp=mgGiftDelta();
+  var baseExp=act+loginExp+signupExp;
   var gameExp=mgDelta();                       /* 미니게임 손익 (음수 가능) */
-  var exp=Math.max(0,baseExp+gameExp);          /* 실제 쓸 수 있는 EXP */
+  var exp=Math.max(0,baseExp+gameExp+giftExp);  /* 실제 쓸 수 있는 EXP */
   var lv=lvFromExp(exp), tier=lvTierOf(lv);
   var base=lvExpAt(lv), next=(lv>=LV_MAX)?base:lvExpAt(lv+1);
   var span=Math.max(1,next-base);
@@ -13424,8 +14236,9 @@ function calcLevelInfo(){
     vExp=MG_ADMIN_EXP; vLv=lvFromExp(vExp); vTier=lvTierOf(vLv); vPct=100;
     vRemain=(vLv>=LV_MAX)?0:Math.max(0,lvExpAt(vLv+1)-vExp);
   }
-  return {exp:exp,baseExp:baseExp,gameExp:gameExp,lv:lv,tier:tier,base:base,next:next,cur:cur,span:span,pct:pct,
+  return {exp:exp,baseExp:baseExp,gameExp:gameExp,giftExp:giftExp,lv:lv,base:base,next:next,cur:cur,span:span,pct:pct,
     remain:(lv>=LV_MAX)?0:Math.max(0,next-exp),parts:p,loginExp:loginExp,signupExp:signupExp,max:LV_MAX,
+    act:act,actRaw:p.rawExp,actToday:lvActToday(),actCap:LV_ACT_CAP,
     adm:adm,viewExp:vExp,viewLv:vLv,viewTier:vTier,viewPct:vPct,viewRemain:vRemain};
 }
 function lvRefresh(){
@@ -13470,38 +14283,46 @@ function lvRender(){
     '<div class="lv-hero-foot"><span>'+(info.viewLv>=LV_MAX?'최고 레벨이에요':'다음 레벨 Lv.'+(info.viewLv+1)+'까지')+'</span>'+
       '<b>'+(info.viewLv>=LV_MAX?'MAX':(won(info.viewRemain)+' EXP'))+'</b></div>'+
     '<div class="lv-parts">'+
-      '<span class="lv-part">📦 배송 <b>'+won(p.deliveries)+'</b><em>+'+won(p.deliveries*5)+'</em>'+
+      '<span class="lv-part">📦 배송 <b>'+won(p.deliveries)+'</b><em>+'+won(p.deliveries*LV_EXP_DELIVER)+'</em>'+
         (p.rawDeliveries>p.deliveries?'<u>하루 999건 상한</u>':'')+'</span>'+
-      '<span class="lv-part">🗓️ 근무 <b>'+won(p.workDays)+'</b><em>+'+won(p.workDays*200)+'</em></span>'+
-      '<span class="lv-part">🧾 점검 <b>'+won(p.inspDays)+'</b><em>+'+won(p.inspDays*150)+'</em></span>'+
-      '<span class="lv-part">💬 수다방 <b>'+won(p.chats)+'</b><em>+'+won(p.chats*50)+'</em></span>'+
+      '<span class="lv-part">🗓️ 근무 <b>'+won(p.workDays)+'</b><em>+'+won(p.workDays*LV_EXP_WORKDAY)+'</em></span>'+
+      '<span class="lv-part">🧾 점검 <b>'+won(p.inspDays)+'</b><em>+'+won(p.inspDays*LV_EXP_INSPECT)+'</em></span>'+
+      '<span class="lv-part">💬 수다방 <b>'+won(p.chats)+'</b><em>+'+won(p.chats*LV_EXP_CHAT)+'</em></span>'+
       (info.loginExp>0
         ? '<span class="lv-part on">🔐 로그인 <b>+'+won(info.loginExp)+'</b></span>'
         : '<span class="lv-part">🔐 로그인하면 <em>+'+won(LV_LOGIN_EXP)+' EXP</em></span>')+
       (info.signupExp>0
         ? '<span class="lv-part on">🎉 회원가입 <b>+'+won(info.signupExp)+'</b></span>'
         : '<span class="lv-part">🎉 회원가입하면 <em>+'+won(LV_SIGNUP_EXP)+' EXP</em></span>')+
+      (info.giftExp!==0
+        ? '<span class="lv-part '+(info.giftExp>0?'on':'')+'">🎁 선물 <b>'+(info.giftExp>0?'+':'')+won(info.giftExp)+'</b></span>'
+        : '')+
       (info.gameExp!==0
         ? '<span class="lv-part '+(info.gameExp>0?'on':'')+'">🎮 미니게임 <b>'+(info.gameExp>0?'+':'')+won(info.gameExp)+'</b></span>'
         : '')+
     '</div>'+
     '<div class="lv-cap'+(p.cappedDays>0?' on':'')+'">🛡️ '+won(LV_DAY_CAP)+'건 상한<i>하루 배송 EXP는 '+won(LV_DAY_CAP)+'건까지만 인정돼요'+
       (p.cappedDays>0?(' · 상한을 넘긴 날 '+p.cappedDays+'일'):'')+'</i></div>'+
+    '<div class="lv-cap'+(info.actToday>=LV_ACT_CAP?' on':'')+'">🛡️ 하루 활동 EXP 상한 '+won(LV_ACT_CAP)+
+      '<i>오늘 인정 '+won(info.actToday)+' / '+won(LV_ACT_CAP)+' EXP · 미래 날짜 EXP 제외 · 가입/로그인 보너스 별도'+
+      (p.futureDays>0?(' · 미래 날짜 '+p.futureDays+'일 제외'):'')+'</i></div>'+
     '</div>';
   h+='<div class="lv-sec-t">티어 칭호 <span>9단계 · Lv.1 ~ Lv.100</span></div>'+
     '<div class="lv-tiers">'+lvTierRowsHTML(info)+'</div>';
   h+='<div class="lv-sec-t">EXP 얻는 법 <span>기록할수록 쌓여요</span></div>'+
     '<ul class="lv-guide">'+
-      '<li>📦 배송 1건 기록<em>+5 EXP</em></li>'+
-      '<li>🗓️ 근무 기록 1일 (배송·근무시간)<em>+200 EXP</em></li>'+
-      '<li>🧾 일상점검 완료 1일<em>+150 EXP</em></li>'+
-      '<li>💬 수다방 글 1회<em>+50 EXP</em></li>'+
+      '<li>📦 배송 1건 기록<em>+'+won(LV_EXP_DELIVER)+' EXP</em></li>'+
+      '<li>🗓️ 근무 기록 1일 (배송·근무시간)<em>+'+won(LV_EXP_WORKDAY)+' EXP</em></li>'+
+      '<li>🧾 일상점검 완료 1일<em>+'+won(LV_EXP_INSPECT)+' EXP</em></li>'+
+      '<li>💬 수다방 글 1회<em>+'+won(LV_EXP_CHAT)+' EXP</em></li>'+
       '<li class="lv-guide-login'+(info.loginExp>0?' on':'')+'">🔐 로그인 상태 보너스<em>+'+won(LV_LOGIN_EXP)+' EXP</em></li>'+
       '<li class="lv-guide-signup'+(info.signupExp>0?' on':'')+'">🎉 회원가입 축하 보너스<em>+'+won(LV_SIGNUP_EXP)+' EXP</em></li>'+
-      '<li>🎮 미니게임 (홀짝 · 비트코인 선물 · 택배 레이싱)<em>걸어서 얻거나 잃은 만큼</em></li>'+
+      '<li>🎁 EXP 선물 받기<em>받은 만큼</em></li>'+
+      '<li>🎮 미니게임 (🪜 럭키 사다리 · 비트코인 선물 · 택배 레이싱)<em>걸어서 얻거나 잃은 만큼</em></li>'+
       '<li>🛡️ 하루 배송 EXP 상한<em>하루 '+won(LV_DAY_CAP)+'건까지</em></li>'+
+      '<li>🛡️ 하루 활동 EXP 상한<em>'+won(LV_ACT_CAP)+' EXP · 미래 날짜 제외</em></li>'+
     '</ul>';
-  h+='<p class="note">레벨은 이 기기에 기록된 배송·근무·점검·수다방 활동으로 계산해요. 배송 EXP는 하루 '+won(LV_DAY_CAP)+'건까지만 인정되고(수입·정산은 그대로), 미니게임에서 얻거나 잃은 EXP도 함께 반영돼요. 로그인하면 로그인 보너스 +'+won(LV_LOGIN_EXP)+' EXP, 처음 회원가입하면 축하 보너스 +'+won(LV_SIGNUP_EXP)+' EXP가 더해지고, 기록도 계정에 저장돼 다른 기기에서 이어집니다.</p>';
+  h+='<p class="note">레벨은 이 기기에 기록된 배송·근무·점검·수다방 활동으로 계산해요. 배송 EXP는 하루 '+won(LV_DAY_CAP)+'건까지만 인정되고(수입·정산은 그대로), 기록으로 버는 활동 EXP는 실제 하루 '+won(LV_ACT_CAP)+' EXP까지만 인정돼요(오늘 이후 미래 날짜 기록은 EXP 0). 로그인 보너스 +'+won(LV_LOGIN_EXP)+' EXP와 회원가입 보너스 +'+won(LV_SIGNUP_EXP)+' EXP는 이 상한과 별도로 항상 지급되고(가입 보너스는 선물 불가), 미니게임 손익·받은 선물도 함께 반영돼요. 기록은 계정에 저장돼 다른 기기에서 이어집니다.</p>';
   body.innerHTML=h;
 }
 function lvOpen(){ openMS('mLevelWrap'); }
@@ -14046,6 +14867,7 @@ function qfBundle(){
   try{ b.data.wage=JSON.parse(JSON.stringify(wage)); }catch(e){}
   try{ b.data.insp={data:JSON.parse(JSON.stringify(inspData)),meta:JSON.parse(JSON.stringify(inspMeta))}; }catch(e){}
   try{ b.data.game={d:mgDelta(),at:mgDeltaAt()}; }catch(e){}
+  try{ b.data.gift={m:mgGiftLedger()}; }catch(e){}
   return b;
 }
 function qfSyncLabel(){
@@ -14117,6 +14939,10 @@ function qfSyncGet(){
 }
 /* 계정에 저장된 미니게임 지갑이 이 기기보다 최신이면 가져온다 (다른 기기에서 이어서 하기) */
 function mgApplyCloud(b){
+  try{
+    var gf=b&&b.data&&b.data.gift;
+    if(gf&&gf.m&&mgGiftMerge(gf.m)){ mgPaintWallet(); try{ lvRefresh(); }catch(e){} }
+  }catch(e){}
   try{
     var g=b&&b.data&&b.data.game;
     if(!g||typeof g!=='object') return false;
@@ -14404,6 +15230,7 @@ function boot(){
   wxBoot();
   inspLoad(); inspRefreshRow();
   lvBoot();
+  setTimeout(function(){ try{ giftClaim(); rankPublish(); }catch(e){} },2600);
   ftBind();
   goTab('home');
   setTimeout(ftAutoShow,1200);
