@@ -324,10 +324,41 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .pos-pnl .v{font-family:var(--f-num);font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
 .pos-bar{height:3px;border-radius:99px;background:var(--skel);margin-top:7px;overflow:hidden;position:relative}
 .pos-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
-.pos-acts{display:flex;gap:4px;margin-top:8px}
-.pos-acts button{flex:1;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--skel);font-size:9.5px;font-weight:800;color:var(--mut)}
-.pos-acts button:hover{border-color:var(--line-2);color:var(--txt)}
-.pos-acts button.sell{color:var(--down);border-color:color-mix(in srgb,var(--down) 30%,transparent)}
+.pos-acts{display:flex;gap:5px;margin-top:8px}
+.pos-acts button{flex:1;height:33px;border-radius:9px;border:1px solid transparent;
+  background:color-mix(in srgb,var(--txt) 7%,transparent);font-size:10.5px;font-weight:900;color:var(--txt-2);
+  letter-spacing:-.01em;transition:all .15s var(--ease)}
+.pos-acts button:hover{background:color-mix(in srgb,var(--txt) 12%,transparent);color:var(--txt)}
+.pos-acts button:active{transform:scale(.98)}
+.pos-acts button.close{color:var(--txt)}
+.pos-acts button.on{border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:var(--acc-soft);color:var(--acc)}
+.pos-acts.part{gap:5px;margin-top:7px}
+.pos-acts.part button{height:24px;border-radius:7px;font-size:9.5px;font-weight:800;color:var(--mut);
+  background:color-mix(in srgb,var(--txt) 4%,transparent)}
+.card-hd .cbtn{height:26px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);
+  font-size:9.5px;font-weight:800;color:var(--txt-2);letter-spacing:-.01em;transition:all .15s var(--ease)}
+.card-hd .cbtn:hover{border-color:color-mix(in srgb,var(--txt) 22%,transparent);color:var(--txt);background:color-mix(in srgb,var(--txt) 9%,transparent)}
+.card-hd .cbtn:active{transform:scale(.97)}
+/* TP/SL 수정 시트 */
+.tpsl-card{max-width:430px}
+.tpsl-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;font-weight:700;color:var(--mut);margin-bottom:2px}
+.tpsl-meta b{font-family:var(--f-num);color:var(--txt-2);font-weight:800}
+.tpsl-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.tpsl-form label{display:flex;flex-direction:column;gap:3px;padding:7px 9px;border-radius:10px;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--txt) 4%,transparent);
+  font-size:8.5px;font-weight:900;color:var(--dim);letter-spacing:-.01em}
+.tpsl-form label.tp{border-color:color-mix(in srgb,var(--up) 30%,transparent)}
+.tpsl-form label.sl{border-color:color-mix(in srgb,var(--down) 28%,transparent)}
+.tpsl-form input{width:100%;padding:0;border:0;background:transparent;color:var(--txt);font-family:var(--f-num);
+  font-size:13px;font-weight:800;letter-spacing:-.02em;outline:none;font-variant-numeric:tabular-nums}
+.tpsl-form input::placeholder{color:var(--dim);font-weight:700}
+.tpsl-err{margin:7px 1px 0;min-height:13px;font-size:9.5px;font-weight:700;color:var(--down);line-height:1.4}
+.tpsl-btns{display:flex;gap:7px;margin-top:8px}
+.tpsl-btns button{flex:1;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--skel);
+  font-size:11.5px;font-weight:900;color:var(--mut)}
+.tpsl-btns button.primary{flex:1.5;border-color:color-mix(in srgb,var(--acc) 45%,transparent);
+  background:var(--acc-soft);color:var(--acc)}
+.tpsl-btns button:active{transform:scale(.985)}
 .empty{padding:22px 14px;text-align:center;color:var(--dim);font-size:11.5px;line-height:1.6;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:120px}
 .empty svg{width:26px;height:26px;opacity:.35;margin-bottom:6px}
 
@@ -641,6 +672,7 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 
         <div class="card" id="posCard">
           <div class="card-hd"><h2>보유 포지션 <span class="sub" id="posCount">0</span></h2><div class="sp"></div>
+            <button class="cbtn" id="posCloseAll">전체 청산</button>
             <span class="badge" id="posPnlBadge">—</span></div>
           <div class="card-bd" id="posList"></div>
         </div>
@@ -794,6 +826,31 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
         <span class="legend"><i style="background:var(--down)"></i>청산가</span>
         <span class="legend"><i style="background:var(--up)"></i>TP</span>
         <span class="legend"><i style="background:var(--mut)"></i>SL</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="tpslModal">
+  <div class="modal-card tpsl-card">
+    <div class="modal-hd">
+      <b>TP/SL 수정</b>
+      <span class="badge" id="tpslTitle">—</span>
+      <div style="flex:1"></div>
+      <button class="icon-btn" id="tpslClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="tpsl-meta"><span>현재가 <b id="tpslPx">—</b></span><span>진입가 <b id="tpslEntry">—</b></span><span id="tpslSide"></span></div>
+      <div class="tpsl-form">
+        <label class="tp">🎯 익절가 (TP)<input id="tpslTp" type="text" inputmode="decimal" autocomplete="off" placeholder="미설정"></label>
+        <label class="sl">🛑 손절가 (SL)<input id="tpslSl" type="text" inputmode="decimal" autocomplete="off" placeholder="미설정"></label>
+      </div>
+      <p class="tpsl-err" id="tpslErr"></p>
+      <div class="tpsl-btns">
+        <button id="tpslClear" type="button">TP/SL 비우기</button>
+        <button id="tpslSave" class="primary" type="button">저장</button>
       </div>
     </div>
   </div>
@@ -1227,6 +1284,80 @@ function closePosition(id,portion,reason){
   paintAll();
 }
 
+/* 반전 — 지금 포지션을 시장가로 전량 청산하고 같은 마진·배율·모드로 반대 방향을 바로 연다 */
+function reversePosition(id){
+  var p=ST.positions.filter(function(x){return x.id===id;})[0];
+  if(!p) return;
+  var q=Q[p.k];
+  if(!q||q.px==null){ toast("시세를 받아오는 중입니다. 잠시 후 다시 시도하세요.","bad"); return; }
+  var k=p.k, oldSide=p.side, style=p.style, lev=p.lev, mode=p.mode, margin=p.margin;
+  closePosition(id,1,"반전");
+  if(ST.positions.some(function(x){return x.id===id;})) return;
+  var ok=openPosition(k, oldSide===1?-1:1, style, lev, mode, margin, null, null);
+  var nm=BY[k].name+" "+(oldSide===1?"롱→숏":"숏→롱");
+  if(ok) toast("🔄 반전 · "+nm+" · "+(style==="spot"?"현물":lev+"x")+" · "+fmtInt(margin)+"원","good");
+  else toast("🔄 반전 청산 완료 · 반대 포지션을 열 자금이 부족합니다","bad");
+}
+
+/* 전체 청산 — 보유 포지션 전부 시장가 청산 */
+function closeAllPositions(){
+  if(!ST.positions.length){ toast("청산할 포지션이 없습니다.","bad"); return; }
+  var ids=ST.positions.map(function(p){ return p.id; });
+  var before=ST.closed.length, sum=0;
+  ids.forEach(function(id){ closePosition(id,1,"전체청산"); });
+  ST.closed.slice(0,ST.closed.length-before).forEach(function(r){ sum+=r.pnl; });
+  toast("전체 청산 · "+ids.length+"건 · "+(sum>=0?"+":"")+fmtInt(sum)+"원 "+(sum>=0?"수익":"손실"), sum>=0?"good":"bad");
+}
+
+/* TP/SL 수정 시트 */
+var TPSL_PID=null;
+function tpslRefPx(p){ var q=Q[p.k]; return q&&q.px!=null?q.px:p.entryNative; }
+function tpslInputVal(v,a){ if(!(v>0)) return ""; return a.dec===0?String(Math.round(v)):String(Math.round(v*100)/100); }
+function tpslValidate(p, px, tp, sl){
+  var L=p.side===1;
+  var refTp = L?Math.max(p.entryNative,px):Math.min(p.entryNative,px);
+  var refSl = L?Math.min(p.entryNative,px):Math.max(p.entryNative,px);
+  if(tp>0){
+    if(L && !(tp>refTp)) return "롱 익절가(TP)는 진입가·현재가보다 높아야 합니다.";
+    if(!L && !(tp<refTp)) return "숏 익절가(TP)는 진입가·현재가보다 낮아야 합니다.";
+  }
+  if(sl>0){
+    if(L && !(sl<refSl)) return "롱 손절가(SL)는 진입가·현재가보다 낮아야 합니다.";
+    if(!L && !(sl>refSl)) return "숏 손절가(SL)는 진입가·현재가보다 높아야 합니다.";
+  }
+  if(tp>0 && sl>0){
+    if(L && !(sl<tp)) return "손절가는 익절가보다 낮아야 합니다.";
+    if(!L && !(sl>tp)) return "손절가는 익절가보다 높아야 합니다.";
+  }
+  return "";
+}
+function openTpSl(id){
+  var p=ST.positions.filter(function(x){ return x.id===id; })[0];
+  if(!p) return;
+  TPSL_PID=id;
+  var a=BY[p.k], px=tpslRefPx(p);
+  $("#tpslTitle").textContent=a.name;
+  $("#tpslSide").textContent=(p.side===1?"롱 ":"숏 ")+(p.style==="spot"?"현물":p.lev+"x "+(p.mode==="iso"?"격리":"교차"));
+  $("#tpslPx").textContent=fmtPrice(px,a);
+  $("#tpslEntry").textContent=fmtPrice(p.entryNative,a);
+  $("#tpslTp").value=tpslInputVal(p.tp,a);
+  $("#tpslSl").value=tpslInputVal(p.sl,a);
+  $("#tpslErr").textContent="";
+  $("#tpslModal").classList.add("on");
+}
+function closeTpSl(){ $("#tpslModal").classList.remove("on"); TPSL_PID=null; }
+function saveTpSl(){
+  var p=ST.positions.filter(function(x){ return x.id===TPSL_PID; })[0];
+  if(!p){ closeTpSl(); toast("이미 청산된 포지션입니다.","bad"); return; }
+  var a=BY[p.k], px=tpslRefPx(p);
+  var tp=parseNum($("#tpslTp").value), sl=parseNum($("#tpslSl").value);
+  var err=tpslValidate(p,px,tp,sl);
+  if(err){ $("#tpslErr").textContent=err; return; }
+  p.tp=tp>0?tp:null; p.sl=sl>0?sl:null;
+  saveState(); paintAll(); closeTpSl();
+  toast("TP/SL 저장 · "+a.name+" · "+(p.tp?"TP "+fmtPrice(p.tp,a):"TP —")+" / "+(p.sl?"SL "+fmtPrice(p.sl,a):"SL —"),"good");
+}
+
 var LOSSES=[];
 function registerLoss(k){ LOSSES.push({k:k,t:nowMs()}); if(LOSSES.length>20) LOSSES.shift(); }
 function addAlertCheck(k,side){
@@ -1447,10 +1578,14 @@ function renderPositions(){
         '<div class="v '+pctCls+'">'+(r.pnl>=0?"+":"")+fmtInt(r.pnl)+'원</div></div>'+
         '<div style="text-align:right"><div class="dim" style="font-size:9px;font-weight:700">수익률</div>'+
         '<div class="v '+pctCls+'">'+fmtPct(r.pct)+'</div></div></div>'+
+      '<div class="pos-acts part">'+
+        '<button data-act="c25" data-id="'+p.id+'">25% 부분청산</button>'+
+        '<button data-act="c50" data-id="'+p.id+'">50% 부분청산</button>'+
+      '</div>'+
       '<div class="pos-acts">'+
-        '<button data-act="c25" data-id="'+p.id+'">25%</button>'+
-        '<button data-act="c50" data-id="'+p.id+'">50%</button>'+
-        '<button data-act="c100" data-id="'+p.id+'" class="sell">전량</button>'+
+        '<button data-act="rev" data-id="'+p.id+'">반전</button>'+
+        '<button data-act="tpsl" data-id="'+p.id+'">TP/SL</button>'+
+        '<button data-act="c100" data-id="'+p.id+'" class="close">클로즈</button>'+
       '</div></div>';
   });
   wrap.innerHTML=html;
@@ -2225,8 +2360,17 @@ function bindUi(){
   $("#posList").addEventListener("click",function(e){
     var b=e.target.closest("button[data-act]"); if(!b) return;
     var id=b.dataset.id, act=b.dataset.act;
+    if(act==="rev"){ reversePosition(id); return; }
+    if(act==="tpsl"){ openTpSl(id); return; }
     closePosition(id, act==="c25"?0.25:act==="c50"?0.5:1, act==="c100"?"수동":"부분청산");
   });
+  var pca=$("#posCloseAll"); if(pca) pca.addEventListener("click", closeAllPositions);
+  var tcl=$("#tpslClose"); if(tcl) tcl.addEventListener("click", closeTpSl);
+  var tsv=$("#tpslSave"); if(tsv) tsv.addEventListener("click", saveTpSl);
+  var tclr=$("#tpslClear");
+  if(tclr) tclr.addEventListener("click",function(){ $("#tpslTp").value=""; $("#tpslSl").value=""; $("#tpslErr").textContent=""; });
+  var tmod=$("#tpslModal");
+  if(tmod) tmod.addEventListener("click",function(e){ if(e.target.id==="tpslModal") closeTpSl(); });
   $("#resetBtn").addEventListener("click",function(){
     if(ST.positions.length){ toast("보유 포지션을 먼저 청산하세요.","bad"); return; }
     if(confirm("챌린지를 초기화할까요?\n현재 기록은 랭킹에 보관되고 새 1억 원으로 시작합니다.")) resetChallenge();
@@ -2268,7 +2412,7 @@ function bindUi(){
       drawMain(true);
     });
   });
-  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ $("#chartModal").classList.remove("on"); } });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ $("#chartModal").classList.remove("on"); closeTpSl(); } });
 
   /* replay */
   $("#rpPlay").addEventListener("click",function(){ if(RP.playing) rpStop(); else rpPlay(); });
