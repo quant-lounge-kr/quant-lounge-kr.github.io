@@ -1562,6 +1562,7 @@ function renderChartHead(){
   var isCoin=a.kind==="coin";
   src.textContent = isCoin ? "Coinbase · 실시간" : "내장 히스토리 "+(DATA.builtAt||"").slice(5,10)+" + 라이브";
   var msrc=$("#modalSrc"); if(msrc) msrc.textContent=src.textContent;
+  var mp=$("#modalPx"); if(mp) mp.textContent=(q&&q.px!=null)?fmtPrice(q.px,a):"—";
 }
 
 /* hero */
@@ -2804,6 +2805,7 @@ function bindUi(){
     b.addEventListener("click",function(){
       TF=b.dataset.tf;
       $$("#tfGroup .tf, #modalTf .tf").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.tf===TF?"true":"false"); });
+      var mt=$("#modalTitle"); if(mt) mt.textContent=BY[selected].name+" · "+TF;
       tvCountdown();
       drawMain(true);
     });
