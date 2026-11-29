@@ -1,0 +1,27 @@
+{
+  "name": "ARENA · 실전 모의투자 터미널",
+  "short_name": "ARENA",
+  "description": "비트코인·이더리움·나스닥·SOXL·엔비디아·삼성전자·SK하이닉스·코스피 8자산 실시간 모의투자 터미널",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./arena.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    {
+      "src": "arena-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "arena-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
