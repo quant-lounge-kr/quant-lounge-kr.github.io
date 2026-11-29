@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.11.30-6">
+<meta name="arena-ver" content="2026.11.30-7">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -929,6 +929,64 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .adm-lrow .rbtn{flex:none;height:27px;padding:0 7px;border-radius:8px;font-size:9px;font-weight:900;white-space:nowrap;
   border:1px solid var(--line-2);background:var(--skel);color:var(--txt-2)}
 .adm-lrow .rbtn:active{transform:scale(.96)}
+/* ---------- v23 · 관리자 실시간 접속자 (전원 포지션·잔여 시드) ---------- */
+.adm-live{max-height:clamp(220px,46vh,430px)}
+.admp-sum{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 8px;margin:0 0 7px;border-radius:9px;
+  border:1px solid var(--line);background:var(--skel);font-size:9.5px;font-weight:800;color:var(--mut);font-family:var(--f-num)}
+.admp-sum>span{white-space:nowrap}
+.admp-sum>span b{font-size:11.5px;font-weight:900;color:var(--txt);font-variant-numeric:tabular-nums}
+.admp-sum>i.sep{width:1px;height:10px;background:var(--line-2);opacity:.85}
+.admp-auto{margin-left:auto;height:23px;padding:0 8px;border-radius:7px;font-size:9px;font-weight:900;white-space:nowrap;
+  border:1px solid var(--line-2);background:var(--panel-solid);color:var(--dim);font-family:var(--f-sans)}
+.admp-auto.on{border-color:color-mix(in srgb,var(--up) 45%,transparent);background:var(--up-soft);color:var(--up)}
+.admp-auto:active{transform:scale(.97)}
+.admp{border:1px solid var(--line);border-radius:11px;padding:8px 9px;margin:0 0 7px;min-width:0;
+  background:color-mix(in srgb,var(--panel-solid) 55%,transparent)}
+.admp:last-child{margin-bottom:0}
+.admp.me{border-color:color-mix(in srgb,var(--up) 32%,transparent)}
+.admp-hd{display:flex;align-items:center;gap:7px;min-width:0}
+.admp .av{flex:0 0 auto;width:23px;height:23px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:900;background:var(--acc-soft);color:var(--acc);font-family:var(--f-num);position:relative;text-transform:uppercase}
+.admp.mem .av{background:color-mix(in srgb,var(--acc-2) 14%,transparent);color:var(--acc-2)}
+.admp .av em{position:absolute;right:-1px;bottom:-1px;width:6px;height:6px;border-radius:50%;background:var(--up);
+  box-shadow:0 0 0 2px var(--panel-solid)}
+.admp .who{flex:1;min-width:0}
+.admp .who b{display:block;font-size:11px;font-weight:800;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admp .who b i{font-style:normal;font-size:8.2px;font-weight:900;margin-left:4px;padding:1px 4px;border-radius:4px;vertical-align:1px}
+.admp .who b i.amy{background:var(--up-soft);color:var(--up)}
+.admp .who b i.amm{background:color-mix(in srgb,var(--acc-2) 16%,transparent);color:var(--acc-2)}
+.admp .who b i.amg{background:var(--skel);color:var(--dim)}
+.admp .who span{display:block;font-size:8.6px;color:var(--dim);font-family:var(--f-num);line-height:1.45;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admp .gbtn{flex:none;height:25px;padding:0 7px;border-radius:7px;font-size:8.8px;font-weight:900;white-space:nowrap;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);background:var(--gold-soft);color:var(--gold)}
+.admp .gbtn:active{transform:scale(.96)}
+.admp-seed{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0;min-width:0;
+  font-size:8.8px;font-weight:800;color:var(--dim);font-family:var(--f-num);line-height:1.45}
+.admp-seed>span{white-space:nowrap}
+.admp-seed>span b{font-size:10.5px;font-weight:900;color:var(--txt);font-variant-numeric:tabular-nums}
+.admp-seed>i.sep{color:var(--line-2);font-style:normal}
+.admp-seed .up,.admp-seed .up b{color:var(--up)}
+.admp-seed .down,.admp-seed .down b{color:var(--down)}
+.admp-pos{margin:6px 0 0;display:flex;flex-direction:column;gap:3px}
+.admp-pi{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;row-gap:1px;
+  padding:5px 7px;border-radius:8px;background:var(--skel);border:1px solid var(--line);min-width:0}
+.admp-pi .nm{min-width:0;display:flex;align-items:center;gap:3px;font-size:10px;font-weight:900;color:var(--txt-2);
+  font-family:var(--f-num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admp-pi .nm i.tag{font-style:normal;font-size:8px;font-weight:900;padding:1px 4px;border-radius:4px;flex:none;font-family:var(--f-sans)}
+.admp-pi .nm i.tag.long{background:var(--up-soft);color:var(--up)}
+.admp-pi .nm i.tag.short{background:var(--down-soft);color:var(--down)}
+.admp-pi .nm u{text-decoration:none;font-size:8.4px;font-weight:900;color:var(--txt-2);flex:none}
+.admp-pi .nm em{font-style:normal;font-size:8px;font-weight:800;color:var(--dim);flex:none;font-family:var(--f-sans)}
+.admp-pi>b{font-size:10px;font-weight:900;font-family:var(--f-num);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.admp-pi>b.up{color:var(--up)}
+.admp-pi>b.down{color:var(--down)}
+.admp-pi .sb{grid-column:1/-1;font-size:8.3px;font-weight:700;color:var(--dim);font-family:var(--f-num);line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admp-more{margin:1px 0 0;font-size:8.4px;font-weight:800;color:var(--dim);font-family:var(--f-num);text-align:right}
+.admp-flat{margin:6px 0 0;font-size:9px;font-weight:800;color:var(--dim);font-family:var(--f-num)}
+@media(max-width:420px){.adm-sec{padding:10px}.admp{padding:7px 8px}}
+@media(min-width:900px){.adm-live{max-height:min(560px,58vh)}}
 .adm-search{margin:0 0 8px}
 .adm-tool{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
 .adm-tool .cbtn{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);
@@ -2451,18 +2509,18 @@ var ASSETS = [
   {k:"BTC",    name:"비트코인",  short:"BTC",     badge:"B",     tv:"COINBASE:BTCUSD", cb:"BTC-USD", cur:"USD", dec:2, cls:"coin", kind:"coin",   sym2:"BTC"},
   {k:"ETH",    name:"이더리움",  short:"ETH",     badge:"E",     tv:"COINBASE:ETHUSD", cb:"ETH-USD", cur:"USD", dec:2, cls:"coin", kind:"coin",   sym2:"ETH"},
   {k:"QQQ",    name:"나스닥100", short:"QQQ",     badge:"Q",     tv:"NASDAQ:QQQ",      cb:null,      cur:"USD", dec:2, cls:"us",   kind:"us",     sym2:"QQQ"},
+  {k:"NVDA",   name:"엔비디아",  short:"NVDA",    badge:"N",    tv:"NASDAQ:NVDA",     cb:null,      cur:"USD", dec:2, cls:"us",   kind:"us",     sym2:"NVDA"},
   {k:"SOXL",   name:"SOXL 3X",   short:"SOXL",    badge:"S",    tv:"AMEX:SOXL",       cb:null,      cur:"USD", dec:2, cls:"us",   kind:"us",     sym2:"SOXL"},
-  {k:"SAMSUNG",name:"삼성전자",  short:"005930",  badge:"삼",  tv:"KRX:005930",      cb:null,      cur:"KRW", dec:0, cls:"kr",   kind:"kr",     sym2:"SAMSUNG"},
-  {k:"HYNIX",  name:"SK하이닉스",short:"000660", badge:"하",  tv:"KRX:000660",      cb:null,      cur:"KRW", dec:0, cls:"kr",   kind:"kr",     sym2:"HYNIX"},
   {k:"KOSPI",  name:"코스피",    short:"KOSPI",  badge:"코",  tv:"KRX:KOSPI",       cb:null,      cur:"KRW", dec:2, cls:"kr",   kind:"kr",     sym2:"KOSPI"},
-  {k:"NVDA",   name:"엔비디아",  short:"NVDA",    badge:"N",    tv:"NASDAQ:NVDA",     cb:null,      cur:"USD", dec:2, cls:"us",   kind:"us",     sym2:"NVDA"}
+  {k:"SAMSUNG",name:"삼성전자",  short:"005930",  badge:"삼",  tv:"KRX:005930",      cb:null,      cur:"KRW", dec:0, cls:"kr",   kind:"kr",     sym2:"SAMSUNG"},
+  {k:"HYNIX",  name:"SK하이닉스",short:"000660", badge:"하",  tv:"KRX:000660",      cb:null,      cur:"KRW", dec:0, cls:"kr",   kind:"kr",     sym2:"HYNIX"}
 ];
 var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.30-6";
+var ARENA_VER = "2026.11.30-7";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -2528,7 +2586,7 @@ function loadState(){
   return null;
 }
 function saveStateLocal(){ ST.updatedAt=nowMs(); try{ localStorage.setItem(LSKEY, JSON.stringify(ST)); }catch(e){} }
-function saveState(){ saveStateLocal(); cloudTouch(false); }
+function saveState(){ saveStateLocal(); cloudTouch(false); try{ presenceTouch(); }catch(e){} }
 function resetChallenge(auto){
   var s=loadState();
   if(s && s.positions && s.positions.length){
@@ -5419,7 +5477,7 @@ function fetchMyGrants(){
 
 /* ---------------- 관리자 모드 ---------------- */
 var ADM={on:false, token:"", exp:0, reqs:null, visits:null, visitsBusy:false,
-  pres:null, presBusy:false, presAt:0,
+  pres:null, presBusy:false, presAt:0, auto:true,
   mems:null, memBusy:false, memAt:0, memQ:"",
   board:null, boardBusy:false, boardAt:0, noticeBusy:false};
 function openAdmin(){ var m=$("#admModal"); if(!m) return; renderAdmin(); m.classList.add("on"); try{ if(chatVisible()) renderChat(); }catch(e){} }
@@ -5564,9 +5622,10 @@ function bindAdmin(){
   });
   var liveBox=$("#admLiveBox");
   if(liveBox) liveBox.addEventListener("click",function(e){
-    var t=e.target&&e.target.closest?e.target.closest("button[data-gift]"):null;
+    var t=e.target&&e.target.closest?e.target.closest("button"):null;
     if(!t) return;
-    openGift({mode:"one", uid:t.dataset.gift, nick:t.dataset.nick||""});
+    if(t.id==="admLiveAuto"){ ADM.auto=!ADM.auto; adminLivePaint(); if(ADM.auto) adminLoadPresence(true); return; }
+    if(t.dataset&&t.dataset.gift) openGift({mode:"one", uid:t.dataset.gift, nick:t.dataset.nick||""});
   });
   var memBox=$("#admMemBox");
   if(memBox) memBox.addEventListener("click",function(e){
@@ -5867,7 +5926,7 @@ function adminGrantDirect(){
    ============================================================ */
 var PRESENCE_PATH="/posts/_arena_presence";
 var NOTICE_PATH="/posts/_arena_notice", NOTICE_DISMISS_KEY="arena_notice_x_v1";
-var PRESENCE_EVERY=30000, PRESENCE_TTL=65000;
+var PRESENCE_EVERY=15000, PRESENCE_TTL=65000;
 var PRES={on:false, at:0, id:""};
 var CUR_TAB="trade";
 var TAB_LABEL={trade:"거래",analytics:"분석",replay:"리플레이",rank:"랭킹",chat:"수다"};
@@ -5879,20 +5938,53 @@ function presenceId(){ return lbUid(); }
 function presenceBody(){
   var eq=totalEquity(), inj=injTotal();
   var tp=null; try{ tp=chatTopPos(); }catch(e){}
+  /* v23 · 보유 포지션 전부 + 잔여 시드(현금)·총자산·평가손익·지정가 대기 수 */
+  var ps=[], upnl=0, used=0, list=(ST&&ST.positions)||[];
+  for(var i=0;i<list.length;i++){
+    var p=list[i], r;
+    try{ r=posPnl(p); }catch(e){ r={pnl:0,roi:0}; }
+    used+=(+p.margin||0); upnl+=(+r.pnl||0);
+    if(ps.length>=12) continue;                       /* 관리자 화면은 최대 12건까지 */
+    ps.push({k:p.k, side:(+p.side===1?1:-1), lev:(p.style==="spot"?1:(+p.lev||1)),
+      margin:Math.round(+p.margin||0), entry:Math.round((+p.entryNative||0)*1e4)/1e4,
+      roi:isFinite(r.roi)?Math.round(r.roi*100)/100:0, pnl:Math.round(+r.pnl||0),
+      mode:(p.mode||"iso"), style:(p.style||"fut")});
+  }
   return {nick:pnlNick(), uid:presenceId(), isMember:(authLoggedIn()?1:0),
     acc:((AUTH&&AUTH.acc)||""), asset:selected, tab:CUR_TAB,
     posK:(tp?tp.k:""), posSide:(tp?tp.side:0), posLev:(tp?tp.lev:0), posRoi:(tp?tp.roi:0),
+    cash:Math.round(+ST.cash||0), inj:Math.round(inj), upnl:Math.round(upnl), used:Math.round(used),
+    orders:((ST.orders||[]).length), pcnt:list.length, positions:ps,
     equity:Math.round(eq), ret:+(inj>0?(eq-inj)/inj*100:0).toFixed(2),
-    ts:nowMs(), v:1};
+    ts:nowMs(), v:2};
 }
 function presencePing(force){
   if(!ST) return;
   var t=nowMs();
-  if(!force && t-PRES.at<8000) return;      /* 종목·탭 변경 시에는 몰아서 한 번만 */
+  if(!force && t-PRES.at<6000) return;      /* 종목·탭 변경 시에는 몰아서 한 번만 */
   PRES.at=t; PRES.id=presenceId(); PRES.on=true;
   try{
     fetch(FB_BASE+PRESENCE_PATH+"/"+PRES.id+".json",{method:"PUT",
       headers:{"Content-Type":"application/json"},body:JSON.stringify(presenceBody())}).catch(function(){});
+  }catch(e){}
+}
+/* v23 · 포지션 진입/청산·리필·선물·미션 같은 시드 변화가 생기면 1.5초 뒤 바로 알린다 */
+var PRES_SIG="", PRES_POKE=0;
+function presenceSig(){
+  if(!ST) return "";
+  var a=[Math.round(+ST.cash||0), Math.round(injTotal()), (ST.orders||[]).length, (ST.closeOrders||[]).length];
+  var ps=ST.positions||[];
+  a.push(ps.length);
+  for(var i=0;i<ps.length;i++) a.push(ps[i].id, Math.round(+ps[i].margin||0), ps[i].side, ps[i].lev);
+  return a.join("|");
+}
+function presenceTouch(){
+  try{
+    var s=presenceSig();
+    if(s===PRES_SIG) return;
+    PRES_SIG=s;
+    if(PRES_POKE) return;
+    PRES_POKE=setTimeout(function(){ PRES_POKE=0; try{ presencePing(true); }catch(e){} },1500);
   }catch(e){}
 }
 function presenceLeave(){
@@ -5947,28 +6039,101 @@ function noticeInit(){
 }
 
 /* ---------------- 관리자 · 접속자 ---------------- */
+function liveAgo(ts){
+  var s=Math.max(0,Math.floor((nowMs()-(+ts||0))/1000));
+  if(s<10) return "방금";
+  if(s<60) return s+"초 전";
+  return fmtAgo(ts);
+}
+function liveKrw(v){ return isFinite(+v)?shortKrw(+v):"—"; }
+function livePosList(v){
+  var out=[];
+  if(!v) return out;
+  var keys=(v instanceof Array)?null:Object.keys(v);
+  var n=(v instanceof Array)?v.length:(keys?keys.length:0);
+  for(var i=0;i<n;i++){
+    var p=(v instanceof Array)?v[i]:v[keys[i]];
+    if(!p||typeof p!=="object") continue;
+    out.push({k:String(p.k||""), side:(+p.side===1?1:-1), lev:(+p.lev>0?+p.lev:1),
+      margin:+p.margin||0, entry:+p.entry||0, roi:+p.roi||0, pnl:+p.pnl||0,
+      mode:String(p.mode||"iso"), style:String(p.style||"fut")});
+  }
+  return out;
+}
+function livePosRow(p){
+  var a=BY[p.k], nm=a?(a.short||a.name||p.k):(p.k||"—");
+  var long=(+p.side===1);
+  var mode=(p.style==="spot"?"현물":(p.mode==="cross"?"교차":"격리"));
+  var lev=(+p.lev>1 && p.style!=="spot")?((+p.lev)+"x"):"";
+  var roi=isFinite(+p.roi)?+p.roi:0, pnl=isFinite(+p.pnl)?+p.pnl:0, mg=+p.margin||0;
+  var cls=(roi>=0?"up":"down");
+  return '<div class="admp-pi">'+
+    '<span class="nm">'+esc(nm)+'<i class="tag '+(long?"long":"short")+'">'+(long?"롱":"숏")+'</i>'+
+      (lev?'<u>'+esc(lev)+'</u>':'')+'<em>'+mode+'</em></span>'+
+    '<b class="'+cls+'">'+fmtPct(roi)+'</b>'+
+    '<span class="sb">'+(mg>0?('증거금 '+esc(shortKrw(mg))+'원'):'증거금 —')+
+      (pnl?(' · '+(pnl>0?"+":"")+esc(shortKrw(pnl))+'원'):'')+'</span></div>';
+}
+function adminLiveRowHtml(r){
+  var nm=r.nick||"익명";
+  var badge=r.me?'<i class="amy">나</i>':(r.isMember?'<i class="amm">회원</i>':'<i class="amg">게스트</i>');
+  var acc=(r.isMember&&r.acc)?('@'+r.acc):'게스트';
+  var where=tabLabel(r.tab)+(r.asset?(' · '+assetName(r.asset)):'');
+  var ps=livePosList(r.positions);
+  var pcnt=(+r.pcnt||0);
+  if(!pcnt) pcnt=ps.length||(r.posK?1:0);            /* 구버전: 대표 포지션 1건 */
+  var h='<div class="admp'+(r.isMember?" mem":"")+(r.me?" me":"")+'">';
+  h+='<div class="admp-hd"><div class="av">'+esc(String(nm).slice(0,1))+'<em></em></div>'+
+     '<div class="who"><b>'+esc(nm)+badge+'</b>'+
+       '<span>'+esc(acc)+' · '+esc(where)+' · '+esc(liveAgo(r.ts))+'</span></div>'+
+     '<button class="gbtn" type="button" data-gift="'+esc(r.id)+'" data-nick="'+esc(nm)+'">🎁</button></div>';
+  h+='<div class="admp-seed">'+
+      (r.cash==null
+        ? '<span>잔여 시드 <b>—</b></span><i class="sep">·</i>'
+        : '<span>잔여 시드 <b>'+esc(shortKrw(r.cash))+'</b>원</span><i class="sep">·</i>')+
+      '<span>총자산 <b>'+esc(liveKrw(r.equity))+'</b>원</span>'+
+      '<i class="sep">·</i>'+
+      '<span class="'+(r.ret>=0?"up":"down")+'"><b>'+fmtPct(r.ret)+'</b></span>'+
+     '</div>';
+  if(pcnt>0){
+    h+='<div class="admp-pos">';
+    if(ps.length){
+      h+=ps.map(livePosRow).join("");
+      if(pcnt>ps.length) h+='<div class="admp-more">외 '+(pcnt-ps.length)+'건</div>';
+    }else if(r.posK){
+      /* 구버전 클라이언트 · 대표 포지션 한 건만 왔을 때 */
+      h+=livePosRow({k:r.posK, side:r.posSide, lev:r.posLev, roi:r.posRoi, margin:0, mode:"iso", style:"fut"});
+    }
+    h+='</div>';
+  }else{
+    h+='<div class="admp-flat">관망 중'+(r.orders>0?(' · 지정가 대기 '+r.orders+'건'):'')+'</div>';
+  }
+  h+='</div>';
+  return h;
+}
 function adminLiveHtml(){
-  var rows=ADM.pres||[];
-  if(!rows.length) return '<p class="adm-empty">지금 접속 중인 사람이 없어요.<br>이 화면을 켜 둔 동안 15초마다 자동 갱신됩니다.</p>';
-  return rows.slice(0,60).map(function(r){
-    var nm=r.nick||"익명";
-    var badge=r.me?'<em>나</em>':(r.isMember?'<em>회원</em>':'<em>게스트</em>');
-    var acc=(r.isMember&&r.acc)?('@'+esc(r.acc)+' · '):'';
-    return '<div class="adm-lrow on'+(r.isMember?" mem":"")+'">'+
-      '<div class="av">'+esc(nm.slice(0,1))+'<em></em></div>'+
-      '<div class="info"><b>'+esc(nm)+badge+'</b>'+
-        '<span>'+acc+esc(tabLabel(r.tab))+' · '+esc(assetName(r.asset))+' · '+esc(fmtAgo(r.ts))+'</span></div>'+
-      '<div class="rt"><b class="'+(r.ret>=0?"up":"down")+'">'+fmtPct(r.ret)+'</b><em>'+esc(shortKrw(r.equity))+'원</em></div>'+
-      '<button class="gbtn" type="button" data-gift="'+esc(r.id)+'" data-nick="'+esc(nm)+'">🎁 선물</button></div>';
-  }).join("");
+  var all=ADM.pres||[], rows=all.slice(0,60), pj=0;
+  all.forEach(function(r){
+    var ps=livePosList(r.positions), c=(+r.pcnt||0);
+    if(!c) c=ps.length||(r.posK?1:0);
+    pj+=c;
+  });
+  var sum='<div class="admp-sum">'+
+    '<span>접속 <b>'+all.length+'</b>명</span><i class="sep"></i>'+
+    '<span>포지션 <b>'+pj+'</b>건</span>'+
+    '<button class="admp-auto'+(ADM.auto?" on":"")+'" type="button" id="admLiveAuto" aria-pressed="'+(ADM.auto?"true":"false")+'">'+
+      (ADM.auto?"● 실시간 5초":"⏸ 자동 갱신 꺼짐")+'</button></div>';
+  if(!rows.length) return sum+'<p class="adm-empty">지금 접속 중인 사람이 없어요.<br>이 화면을 켜 둔 동안 '+(ADM.auto?"5초":"15초")+'마다 자동 갱신됩니다.</p>';
+  return sum+rows.map(adminLiveRowHtml).join("");
 }
 function adminLivePaint(){
-  var box=$("#admLiveBox"); if(box) box.innerHTML=adminLiveHtml();
-  var st=$("#admLiveState"); if(st) st.textContent=(ADM.pres?ADM.pres.length+"명":"…");
+  var box=$("#admLiveBox");
+  if(box){ var st=box.scrollTop||0; box.innerHTML=adminLiveHtml(); if(st) box.scrollTop=st; }
+  var hd=$("#admLiveState"); if(hd) hd.textContent=(ADM.pres?ADM.pres.length+"명":"…");
 }
 function adminLoadPresence(force){
   if(ADM.presBusy) return;
-  if(!force && ADM.pres && nowMs()-ADM.presAt<5000) return;
+  if(!force && ADM.pres && nowMs()-ADM.presAt<(ADM.auto?4500:14000)) return;
   ADM.presBusy=true; ADM.presAt=nowMs();
   fetch(FB_BASE+PRESENCE_PATH+".json?_="+nowMs(),{cache:"no-store"})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
@@ -5982,7 +6147,11 @@ function adminLoadPresence(force){
           var uid=/^(a_|u_)[0-9A-Za-z]{3,40}$/.test(k)?k:String(r.uid||k);
           out.push({id:uid, nick:String(r.nick||"익명").slice(0,12), isMember:+r.isMember||0,
             acc:String(r.acc||"").slice(0,20), asset:String(r.asset||""), tab:String(r.tab||""),
-            equity:+r.equity||0, ret:+r.ret||0, ts:ts, me:(uid===me)});
+            equity:+r.equity||0, ret:+r.ret||0, ts:ts, me:(uid===me),
+            cash:(r.cash==null?null:(+r.cash||0)), inj:+r.inj||0, upnl:+r.upnl||0,
+            orders:+r.orders||0, pcnt:(+r.pcnt||livePosList(r.positions).length),
+            posK:String(r.posK||""), posSide:(+r.posSide||0), posLev:(+r.posLev||0), posRoi:(+r.posRoi||0),
+            positions:r.positions||null});
         });
       }
       out.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
@@ -6388,13 +6557,14 @@ function seedInit(){
     $$("#giftChips button").forEach(function(x){ x.setAttribute("aria-pressed", (+x.dataset.amt===v)?"true":"false"); });
     giftPaintPrev();
   });
-  /* 관리자 접속자 자동 갱신 */
+  /* 관리자 접속자 자동 갱신 — 실시간 모드에서 5초, 끄면 15초 */
   setInterval(function(){
     if(ADM.on && $("#admModal") && $("#admModal").classList.contains("on") && document.visibilityState!=="hidden"){
       if(nowMs()-(ADM.touchAt||0)<4000) return;
+      if(!ADM.auto && nowMs()-(ADM.presAt||0)<14000) return;
       adminLoadPresence(true);
     }
-  },15000);
+  },5000);
   /* v16 · 효과음 · 접속 신호 · 공지 배너 */
   sfxLoad(); sfxSession(); sfxPaint(); sfxBindUnlock(); bgmInit(); presenceInit(); noticeInit();
   renderSeedUi();
@@ -6427,7 +6597,7 @@ function seedInit(){
     window.ARENA.refill={max:function(){ return REFILL_MAX; }, left:refillLeft, doRefill:doRefill};
     window.ARENA.fee={state:function(){ return {in:($("#feeIn")||{}).textContent, round:($("#feeRound")||{}).textContent,
       hi:!!($("#feePrev")&&$("#feePrev").classList.contains("hi"))}; }};
-    window.ARENA.presence={ping:presencePing, id:presenceId, path:PRESENCE_PATH};
+    window.ARENA.presence={ping:presencePing, id:presenceId, path:PRESENCE_PATH, body:presenceBody, touch:presenceTouch};
     window.ARENA.bgm={state:function(){ var a=BGM.el; return {on:bgmIsOn(), idx:BGM.idx, shuffle:BGM.shuffle, vol:BGM.vol, off:BGM.off,
         track:(bgmTrk()||{}).src, t:Math.round((a?a.currentTime:0)*10)/10, dur:Math.round((a&&a.duration)?a.duration:0),
         paused:(a?a.paused:true), src:(a?a.currentSrc||a.getAttribute("src"):""), order:BGM.order.slice(), dead:BGM.dead, bad:BGM.bad}; },
