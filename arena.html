@@ -1271,7 +1271,7 @@ function closePosition(id,portion,reason){
   ST.fees += fee;
   var rec={id:p.id, k:p.k, side:p.side, style:p.style, lev:p.lev, mode:p.mode,
     entry:p.entryNative, exit:r.px, entryKrw:p.entryKrw, exitKrw:pxKrw,
-    qty:closeQty, margin:marginRel, pnl:pnl-fee, fees:fee, pct:(pnl/marginRel)*100,
+    qty:closeQty, margin:marginRel, pnl:pnl-fee, fees:fee, pct: marginRel? ((pnl-fee)/marginRel)*100 : 0,
     openedAt:p.openedAt, closedAt:nowMs(), reason:reason||"수동"};
   ST.closed.unshift(rec);
   if(ST.closed.length>400) ST.closed.length=400;
@@ -1576,8 +1576,8 @@ function renderPositions(){
       '</div>'+
       '<div class="pos-pnl"><div><div class="dim" style="font-size:9px;font-weight:700">평가손익</div>'+
         '<div class="v '+pctCls+'">'+(r.pnl>=0?"+":"")+fmtInt(r.pnl)+'원</div></div>'+
-        '<div style="text-align:right"><div class="dim" style="font-size:9px;font-weight:700">수익률</div>'+
-        '<div class="v '+pctCls+'">'+fmtPct(r.pct)+'</div></div></div>'+
+        '<div style="text-align:right"><div class="dim" style="font-size:9px;font-weight:700">수익률 (ROI)</div>'+
+        '<div class="v '+pctCls+'">'+fmtPct(r.roi)+'</div></div></div>'+
       '<div class="pos-acts part">'+
         '<button data-act="c25" data-id="'+p.id+'">25% 부분청산</button>'+
         '<button data-act="c50" data-id="'+p.id+'">50% 부분청산</button>'+
