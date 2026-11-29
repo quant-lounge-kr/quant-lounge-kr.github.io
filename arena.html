@@ -1966,7 +1966,7 @@ function drawReplay(){
   var entry=r?r.entry:null;
   drawChart($("#rpChart"), {bars:bars, asset:a, tf:"1m", entry:entry, side:r?r.side:1,
     tp:r?r.tp:null, sl:r?r.sl:null, livePx:bars.length?bars[bars.length-1][4]:null,
-    windowN:Math.max(30, Math.min(RP.scen.bars.length, RP.idx))});
+    windowN:Math.max(60, Math.min(RP.scen.bars.length, RP.idx))});
   var prog=RP.idx/RP.scen.bars.length*100;
   $("#rpProg").style.width=prog+"%";
   var last=bars[bars.length-1];
