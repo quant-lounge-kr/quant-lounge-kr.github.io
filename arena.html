@@ -127,6 +127,83 @@ html[data-theme="light"] .brand-mark{background:linear-gradient(145deg,#33468F,#
 .fx-chip{display:none;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:11px}
 @media(min-width:760px){.fx-chip{display:inline-flex}}
 .fx-chip b{font-weight:700;letter-spacing:.01em}
+/* ---------- 🎵 클래식 BGM 플레이어 ---------- */
+.bgm-btn{position:relative;color:var(--mut)}
+.bgm-btn .bgm-note{opacity:.72;transition:opacity .2s}
+.bgm-btn:hover .bgm-note{opacity:1}
+.bgm-btn.on{color:var(--acc-2);border-color:color-mix(in srgb,var(--acc-2) 52%,transparent);
+  background:color-mix(in srgb,var(--acc-2) 13%,var(--panel))}
+.bgm-btn.on .bgm-note{opacity:1}
+.bgm-btn.on::after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;
+  background:var(--acc-2);box-shadow:0 0 0 0 color-mix(in srgb,var(--acc-2) 60%,transparent);animation:bgmDot 2.4s infinite}
+@keyframes bgmDot{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc-2) 55%,transparent)}
+  70%{box-shadow:0 0 0 7px color-mix(in srgb,var(--acc-2) 0%,transparent)}100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc-2) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.bgm-btn.on::after{animation:none}}
+.bgm-pop{position:fixed;z-index:70;right:10px;top:64px;width:274px;max-width:calc(100vw - 20px);
+  border-radius:16px;padding:11px 11px 8px;border:1px solid var(--line-2);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel-solid) 97%,transparent),color-mix(in srgb,var(--bg-3) 94%,transparent));
+  box-shadow:0 26px 50px -24px rgba(0,0,0,.85),0 2px 10px rgba(0,0,0,.35),var(--glass);
+  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  animation:bgmPopIn .18s var(--ease)}
+html[data-theme="light"] .bgm-pop{background:linear-gradient(180deg,#fff,#F7FAFF);
+  box-shadow:0 26px 50px -26px rgba(15,25,45,.42),0 2px 10px rgba(15,25,45,.06),var(--glass)}
+@keyframes bgmPopIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+.bp-top{display:flex;align-items:center;gap:7px;min-width:0}
+.bp-eq{display:flex;align-items:flex-end;gap:2px;height:14px;flex:none;margin-left:1px}
+.bp-eq i{width:2.5px;border-radius:2px;background:var(--acc-2);height:4px;opacity:.45}
+.bgm-pop.play .bp-eq i{animation:bpEq .95s ease-in-out infinite;opacity:1}
+.bgm-pop.play .bp-eq i:nth-child(2){animation-delay:.18s}
+.bgm-pop.play .bp-eq i:nth-child(3){animation-delay:.34s}
+@keyframes bpEq{0%,100%{height:4px}50%{height:13px}}
+@media (prefers-reduced-motion:reduce){.bgm-pop.play .bp-eq i{animation:none;height:9px}}
+.bp-tt{min-width:0;display:flex;flex-direction:column;gap:1px;flex:1}
+.bp-tt b{font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-tt span{font-size:9px;color:var(--mut);letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-mode{flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px 0 6px;border-radius:7px;
+  font-size:9.5px;font-weight:800;color:var(--mut);border:1px solid var(--line-2);background:color-mix(in srgb,var(--txt) 5%,transparent);transition:.15s}
+.bp-mode svg{width:11px;height:11px;flex:none}
+.bp-mode[aria-pressed="true"]{color:var(--acc-2);border-color:color-mix(in srgb,var(--acc-2) 45%,transparent);background:color-mix(in srgb,var(--acc-2) 12%,transparent)}
+.bp-mode:active{transform:scale(.95)}
+.bp-ctrl{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 8px}
+.bp-b{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;color:var(--txt-2);
+  border:1px solid var(--line);background:color-mix(in srgb,var(--txt) 5%,transparent);transition:.15s}
+.bp-b svg{width:14px;height:14px}
+.bp-b:active{transform:scale(.92)}
+.bp-play{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#04120F;
+  background:linear-gradient(135deg,#7BF3E2,var(--acc-2) 58%,#22A9D8);
+  box-shadow:0 10px 22px -12px color-mix(in srgb,var(--acc-2) 85%,transparent),inset 0 1px 0 rgba(255,255,255,.42);transition:.15s}
+.bp-play svg{width:16px;height:16px}
+.bp-play:active{transform:scale(.93)}
+html[data-theme="light"] .bp-play{color:#04120F}
+.bp-vol{display:flex;align-items:center;gap:7px;padding:0 2px 9px;border-bottom:1px solid var(--line);margin-bottom:7px}
+.bp-vol-ic{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--mut);border-radius:6px}
+.bp-vol-ic svg{width:13px;height:13px}
+.bp-vol-ic:active{transform:scale(.92)}
+.bp-range{-webkit-appearance:none;appearance:none;flex:1;height:16px;background:transparent;margin:0}
+.bp-range::-webkit-slider-runnable-track{height:3.5px;border-radius:2px;
+  background:linear-gradient(90deg,var(--acc-2) var(--v,55%),color-mix(in srgb,var(--txt) 16%,transparent) var(--v,55%))}
+.bp-range::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;
+  border:2px solid var(--acc-2);margin-top:-4.3px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.bp-range::-moz-range-track{height:3.5px;border-radius:2px;background:color-mix(in srgb,var(--txt) 16%,transparent)}
+.bp-range::-moz-range-progress{height:3.5px;border-radius:2px;background:var(--acc-2)}
+.bp-range::-moz-range-thumb{width:10px;height:10px;border:2px solid var(--acc-2);border-radius:50%;background:#fff}
+.bp-list{display:flex;flex-direction:column;gap:2px;max-height:164px;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--txt) 20%,transparent) transparent}
+.bp-list::-webkit-scrollbar{width:4px}
+.bp-list::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--txt) 18%,transparent);border-radius:3px}
+.bp-item{display:flex;align-items:center;gap:6px;min-height:29px;padding:4px 7px;border-radius:9px;text-align:left;transition:background .15s}
+.bp-item em{font-style:normal;font-size:8.5px;font-weight:800;color:var(--dim);width:9px;flex:none}
+.bp-item .bp-nm{flex:1;min-width:0;font-size:10.5px;font-weight:700;color:var(--txt-2);letter-spacing:-.015em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-item .bp-cp{flex:none;font-size:8.5px;color:var(--dim);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.bp-item:hover{background:color-mix(in srgb,var(--txt) 5%,transparent)}
+.bp-item.on{background:color-mix(in srgb,var(--acc-2) 12%,transparent)}
+.bp-item.on .bp-nm{color:var(--acc-2)}
+.bp-item.on em{color:var(--acc-2)}
+.bp-cred{margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);font-size:8px;line-height:1.55;color:var(--dim);letter-spacing:-.01em}
+.bp-cred a{color:var(--mut);border-bottom:1px dotted var(--line-2)}
+.bp-cred b{color:var(--mut);font-weight:700}
+@media(max-width:400px){.bgm-pop{right:8px;width:268px}}
 
 /* ---------- ticker ---------- */
 .ticker-rail{position:relative;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg-2) 78%,transparent);
@@ -1014,8 +1091,8 @@ html[data-theme="light"] .ob-bids .bar2{background:color-mix(in srgb,var(--up) 3
 .acct-chip.on{border-color:color-mix(in srgb,var(--acc-2) 45%,transparent);background:var(--acc-soft);color:var(--acc-2)}
 .acct-chip>#acctChipIco{font-size:12px;line-height:1}
 @media(max-width:620px){
-  .app-head-in{gap:6px;padding:9px 10px}
-  .acct-chip{max-width:86px;padding:0 7px;font-size:9.5px;gap:3px;height:32px}
+  .app-head-in{gap:5px;padding:9px 10px}
+  .acct-chip{max-width:80px;padding:0 7px;font-size:9.5px;gap:3px;height:32px}
   .acct-chip>#acctChipIco{font-size:11px}
   .brand-txt span{display:none}
   .brand-txt b{font-size:14px;letter-spacing:.08em}
@@ -1026,8 +1103,14 @@ html[data-theme="light"] .ob-bids .bar2{background:color-mix(in srgb,var(--up) 3
   .live b{font-size:9.5px}
   .live #liveMs{display:none}
   .icon-btn{width:32px;height:32px;border-radius:10px}
+  /* 헤더 폭 확보 · 연결이 정상일 땐 점만 보이고, 지연·끊김 때만 글자를 보인다 */
+  #livePill[data-state="on"]{width:20px;height:20px;padding:0;justify-content:center;border-color:transparent;background:transparent;flex:none}
+  #livePill[data-state="on"] b{display:none}
+  #livePill[data-state="on"] #liveMs{display:none}
+  #livePill[data-state="on"] i{width:8px;height:8px}
+  .bgm-btn{width:30px;height:30px;border-radius:10px}
 }
-@media(max-width:380px){.acct-chip{max-width:66px}}
+@media(max-width:380px){.acct-chip{max-width:68px}.brand-txt b{font-size:13px;letter-spacing:.04em}}
 .acct-bar{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:13px;margin:0 0 12px;
   border:1px solid color-mix(in srgb,var(--acc) 32%,var(--line-2));
   background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 15%,transparent),color-mix(in srgb,var(--acc-2) 11%,transparent)),var(--panel)}
@@ -1412,6 +1495,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
     <button class="acct-chip" id="acctChip" type="button" aria-label="로그인 · 회원가입">
       <span id="acctChipIco" aria-hidden="true">👤</span><b id="acctChipTxt">로그인</b>
     </button>
+    <button class="icon-btn bgm-btn" id="bgmBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="bgmPop" aria-label="클래식 BGM 켜기" title="클래식 BGM"><svg class="bgm-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6.2l9-2.2v11.4"/><circle cx="6.6" cy="18" r="2.4"/><circle cx="15.6" cy="15.4" r="2.4"/></svg></button>
     <button class="icon-btn" id="sfxBtn" type="button" aria-pressed="true" aria-label="효과음 켜기/끄기" title="효과음 켜짐"><span id="sfxIco" aria-hidden="true" style="font-size:14px;line-height:1">🔊</span></button>
     <button class="icon-btn" id="themeBtn" aria-label="라이트/다크 모드 전환" title="라이트/다크 모드">
       <svg id="icoMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg>
@@ -1420,6 +1504,31 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
     <button class="icon-btn" id="resetBtn" aria-label="챌린지 초기화" title="챌린지 초기화">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 4.4v4.4h4.4"/></svg>
     </button>
+  </div>
+  <div class="bgm-pop" id="bgmPop" hidden role="dialog" aria-label="클래식 BGM 플레이어">
+    <div class="bp-top">
+      <span class="bp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="bp-tt"><b id="bpTrack">—</b><span id="bpState">셔플 대기</span></div>
+      <button class="bp-mode" id="bpMode" type="button" aria-pressed="true" aria-label="재생 순서: 셔플" title="셔플 · 누르면 순차 재생"><svg class="bp-mc-sh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5 20 8l-3.5 3.5"/><path d="M20 8H6.5a3.5 3.5 0 0 0-2.5 6"/><path d="M7.5 19.5 4 16l3.5-3.5"/><path d="M4 16h13.5a3.5 3.5 0 0 0 2.5-6"/></svg><svg class="bp-mc-sq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M20 7H7a3 3 0 0 0-3 3v1"/><path d="M17 4l3 3-3 3"/><path d="M4 17h13a3 3 0 0 0 3-3v-1"/><path d="M7 20l-3-3 3-3"/></svg><span id="bpModeTx">셔플</span></button>
+    </div>
+    <div class="bp-ctrl">
+      <button class="bp-b" id="bpPrev" type="button" aria-label="이전 곡" title="이전 곡">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5.5v13L9.5 12 19 5.5Z" fill="currentColor" stroke="none"/><path d="M5.6 5.2v13.6"/></svg>
+      </button>
+      <button class="bp-play" id="bpPlay" type="button" aria-label="재생" title="재생">
+        <svg class="bp-ic-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M9 5.5v13M15 5.5v13"/></svg>
+        <svg class="bp-ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M8 4.9 19 12 8 19.1V4.9Z" fill="currentColor"/></svg>
+      </button>
+      <button class="bp-b" id="bpNext" type="button" aria-label="다음 곡" title="다음 곡">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5v13L14.5 12 5 5.5Z" fill="currentColor" stroke="none"/><path d="M18.4 5.2v13.6"/></svg>
+      </button>
+    </div>
+    <div class="bp-vol">
+      <button class="bp-vol-ic" id="bpMute" type="button" aria-label="음소거" title="음소거"><svg class="bp-v-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.4h3L12 5v14l-5-4.4H4z"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.2 6a8.4 8.4 0 0 1 0 12"/></svg><svg class="bp-v-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M4 9.4h3L12 5v14l-5-4.4H4z"/><path d="M16.4 9.6l4.6 4.8M21 9.6l-4.6 4.8"/></svg></button>
+      <input class="bp-range" id="bpVol" type="range" min="0" max="100" step="1" value="55" aria-label="BGM 볼륨">
+    </div>
+    <div class="bp-list" id="bpList" role="group" aria-label="클래식 4곡"></div>
+    <div class="bp-cred" id="bpCred"></div>
   </div>
 </header>
 
@@ -2339,7 +2448,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.11.30-3";
+var ARENA_VER = "2026.11.30-4";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -2477,6 +2586,7 @@ function setFeed(state,ms,src){
   FEED.state=state; if(ms!=null) FEED.ms=ms; if(src) FEED.src=src;
   var pill=$("#livePill"), t=$("#liveTxt"), m=$("#liveMs");
   pill.setAttribute("data-state",state);
+  try{ pill.setAttribute("aria-label","실시간 시세 상태: "+t.textContent); }catch(e){}
   if(state==="on"){ t.textContent="실시간"; m.textContent=FEED.ms?FEED.ms+"ms":""; }
   else if(state==="warn"){ t.textContent="지연"; m.textContent=""; }
   else if(state==="off"){ t.textContent="연결 끊김"; m.textContent=""; }
@@ -6272,7 +6382,7 @@ function seedInit(){
     }
   },15000);
   /* v16 · 효과음 · 접속 신호 · 공지 배너 */
-  sfxLoad(); sfxSession(); sfxPaint(); sfxBindUnlock(); presenceInit(); noticeInit();
+  sfxLoad(); sfxSession(); sfxPaint(); sfxBindUnlock(); bgmInit(); presenceInit(); noticeInit();
   renderSeedUi();
   fetchMyGrants();
   refreshMyReqs();
@@ -6304,6 +6414,14 @@ function seedInit(){
     window.ARENA.fee={state:function(){ return {in:($("#feeIn")||{}).textContent, round:($("#feeRound")||{}).textContent,
       hi:!!($("#feePrev")&&$("#feePrev").classList.contains("hi"))}; }};
     window.ARENA.presence={ping:presencePing, id:presenceId, path:PRESENCE_PATH};
+    window.ARENA.bgm={state:function(){ var a=BGM.el; return {on:bgmIsOn(), idx:BGM.idx, shuffle:BGM.shuffle, vol:BGM.vol, off:BGM.off,
+        track:(bgmTrk()||{}).src, t:Math.round((a?a.currentTime:0)*10)/10, dur:Math.round((a&&a.duration)?a.duration:0),
+        paused:(a?a.paused:true), src:(a?a.currentSrc||a.getAttribute("src"):""), order:BGM.order.slice(), dead:BGM.dead, bad:BGM.bad}; },
+      tracks:function(){ return BGM_TRACKS.map(function(t){ return {src:t.src,nm:t.nm,cp:t.cp,cred:t.cred}; }); },
+      open:bgmOpen, close:bgmClose, play:bgmPlay, pause:bgmPause, toggle:bgmTogglePlay, next:function(){ bgmNext(false); }, prev:bgmPrev,
+      pick:bgmPick, shuffle:function(v){ if(typeof v==="boolean"&&v!==BGM.shuffle) bgmShuffleToggle(); return BGM.shuffle; },
+      volume:function(v){ if(v!=null){ BGM.vol=Math.max(0,Math.min(1,+v)); bgmApplyVol(); bgmPrefSave(); bgmPaint(); } return BGM.vol; },
+      seek:function(s){ try{ BGM.el.currentTime=s; }catch(e){} }};
   }catch(e){}
 }
 
@@ -6788,6 +6906,295 @@ function paintAll(){
   try{ v19Paint(); }catch(e){}
   if(OB.k) obPaint();
   maybeHiddenPopup();
+}
+
+/* ============================================================
+   v20 · 클래식 BGM 플레이어 (셔플 기본 · iOS 재생 세션)
+   ============================================================ */
+var BGM_KEY="arena_bgm_v1";
+var BGM_TRACKS=[
+  {src:"bgm/wagner-valkyries.mp3", nm:"발퀴레의 기행", cp:"바그너 · 2:17",
+   cred:"Philip Milman 지휘 · CC BY 3.0",
+   link:"https://commons.wikimedia.org/wiki/File:Ride_of_the_Valkyries.ogg"},
+  {src:"bgm/beethoven-symphony5.mp3", nm:"운명 교향곡 5번", cp:"베토벤 · 2:13",
+   cred:"Fulda Symphonic Orchestra · 퍼블릭 도메인",
+   link:"https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_Symphonie_5_c-moll_-_1._Allegro_con_brio.ogg"},
+  {src:"bgm/strauss-zarathustra.mp3", nm:"짜라투스트라는 이렇게 말했다", cp:"R. 슈트라우스 · 1:42",
+   cred:"Philip Milman 지휘 · CC BY 3.0",
+   link:"https://commons.wikimedia.org/wiki/File:Richard_Strauss_-_Also_Sprach_Zarathustra_-_Phillip_Milman_-_Lud_and_Schlatts_Musical_Emporium.wav"},
+  {src:"bgm/verdi-dies-irae.mp3", nm:"진노의 날 (레퀴엠)", cp:"베르디 · 1:10",
+   cred:"ICBSA · CC BY-SA 4.0",
+   link:"https://commons.wikimedia.org/wiki/File:ICBSA_Verdi_-_Messa_da_requiem_parte_03,_Dies_irae.ogg"}
+];
+var BGM={el:null, idx:0, shuffle:true, vol:0.55, lastVol:0.55, order:[], pos:0, wanted:false, off:false, bad:{}, dead:false};
+function bgmPrefLoad(){
+  try{
+    var o=JSON.parse(localStorage.getItem(BGM_KEY)||"null");
+    if(!o||typeof o!=="object") return;
+    if(o.idx!=null && o.idx>=0 && o.idx<BGM_TRACKS.length) BGM.idx=o.idx|0;
+    if(typeof o.shuffle==="boolean") BGM.shuffle=o.shuffle;
+    if(o.vol!=null){ var v=+o.vol; if(v>=0&&v<=1){ BGM.vol=v; BGM.lastVol=v||0.55; } }
+    BGM.off=!!o.off;
+  }catch(e){}
+}
+function bgmPrefSave(){
+  try{ localStorage.setItem(BGM_KEY,JSON.stringify({idx:BGM.idx,shuffle:BGM.shuffle,vol:BGM.vol,off:BGM.off})); }catch(e){}
+}
+function bgmShuffleOrder(){
+  var n=BGM_TRACKS.length, a=[], i, j, t;
+  for(i=0;i<n;i++) a.push(i);
+  for(i=n-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i]; a[i]=a[j]; a[j]=t; }
+  /* 지금 곡을 맨 앞에 둔다 — 다음 곡은 그 뒤부터 섞인 순서로 이어진다 */
+  var at=a.indexOf(BGM.idx);
+  if(at>0){ t=a[0]; a[0]=a[at]; a[at]=t; }
+  BGM.order=a; BGM.pos=0;
+}
+function bgmTrk(){ return BGM_TRACKS[BGM.idx]||BGM_TRACKS[0]; }
+function bgmIsOn(){ return !!(BGM.el && !BGM.el.paused && !BGM.el.ended); }
+function bgmStep(dir){
+  var n=BGM_TRACKS.length;
+  if(!BGM.shuffle) return ((BGM.idx+dir)%n+n)%n;
+  if(!BGM.order.length) bgmShuffleOrder();
+  BGM.pos+=dir;
+  if(BGM.pos<0){ BGM.pos=BGM.order.length-1; }
+  if(BGM.pos>=BGM.order.length){ bgmShuffleOrder(); BGM.pos=0; }
+  return BGM.order[BGM.pos];
+}
+function bgmModePaint(){
+  var b=$("#bpMode"); if(!b) return;
+  var on=!!BGM.shuffle;
+  b.setAttribute("aria-pressed",on?"true":"false");
+  b.setAttribute("aria-label","재생 순서: "+(on?"셔플":"순차"));
+  b.setAttribute("title",on?"셔플 · 누르면 순차 재생":"순차 · 누르면 셔플 재생");
+  var sh=b.querySelector(".bp-mc-sh"), sq=b.querySelector(".bp-mc-sq"), tx=$("#bpModeTx");
+  if(sh) sh.style.display=on?"block":"none";
+  if(sq) sq.style.display=on?"none":"block";
+  if(tx) tx.textContent=on?"셔플":"순차";
+}
+function bgmPaint(){
+  var t=bgmTrk(), on=bgmIsOn();
+  var btn=$("#bgmBtn");
+  if(btn){
+    btn.classList.toggle("on",on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    var lab=on?("클래식 BGM · "+t.nm+" 재생 중"):"클래식 BGM 켜기";
+    btn.setAttribute("aria-label",lab); btn.setAttribute("title",lab);
+  }
+  var pop=$("#bgmPop");
+  if(pop) pop.classList.toggle("play",on);
+  var bt=$("#bpTrack"); if(bt) bt.textContent=t.nm;
+  var bs=$("#bpState");
+  if(bs) bs.textContent=t.cp+" · "+(on?"재생 중":"일시정지");
+  var pl=$("#bpPlay");
+  if(pl){
+    pl.setAttribute("aria-label",on?"일시정지":"재생");
+    pl.setAttribute("title",on?"일시정지":"재생");
+    var ip=pl.querySelector(".bp-ic-pause"), iq=pl.querySelector(".bp-ic-play");
+    if(ip) ip.style.display=on?"block":"none";
+    if(iq) iq.style.display=on?"none":"block";
+  }
+  if(pop){
+    Array.prototype.forEach.call(pop.querySelectorAll(".bp-item"),function(b){
+      var cur=b.getAttribute("data-bp")===String(BGM.idx);
+      b.classList.toggle("on",cur);
+      b.setAttribute("aria-current",cur?"true":"false");
+    });
+  }
+  var vo=$("#bpVol"), vm=$("#bpMute");
+  var pc=Math.round((BGM.vol||0)*100);
+  if(vo){ vo.value=String(pc); vo.style.setProperty("--v",pc+"%"); }
+  if(vm){
+    var mute=(BGM.vol<=0.001);
+    var von=vm.querySelector(".bp-v-on"), voff=vm.querySelector(".bp-v-off");
+    if(von) von.style.display=mute?"none":"block";
+    if(voff) voff.style.display=mute?"block":"none";
+    vm.setAttribute("aria-label",mute?"음소거 해제":"음소거");
+    vm.setAttribute("title",mute?"음소거 해제":"음소거");
+  }
+  bgmModePaint();
+}
+function bgmApplyVol(){
+  var a=BGM.el; if(!a) return;
+  try{ a.volume=Math.max(0,Math.min(1,BGM.vol)); }catch(e){}
+}
+function bgmSet(i,autoplay){
+  var a=BGM.el; if(!a) return;
+  var n=BGM_TRACKS.length; BGM.idx=((Number(i)||0)%n+n)%n;
+  var tr=bgmTrk();
+  if(a.getAttribute("src")!==tr.src){
+    a.setAttribute("src",tr.src);
+    try{ a.load(); }catch(e){}
+  }
+  bgmApplyVol();
+  if(autoplay) bgmPlay();
+  bgmPaint();
+}
+function bgmPlay(){
+  var a=BGM.el; if(!a) return false;
+  try{ sfxSession(); }catch(e){}
+  BGM.wanted=true; BGM.off=false; bgmPrefSave();
+  var p;
+  try{ p=a.play(); }catch(e){ p=null; }
+  if(p&&p.catch) p.catch(function(){});   /* 자동재생 차단·음원 오류는 조용히 무시 */
+  setTimeout(bgmPaint,60);
+  return true;
+}
+function bgmPause(store){
+  var a=BGM.el; if(!a) return;
+  try{ a.pause(); }catch(e){}
+  BGM.wanted=false;
+  if(store!==false){ BGM.off=true; bgmPrefSave(); }
+  bgmPaint();
+}
+function bgmTogglePlay(){
+  if(bgmIsOn()){ bgmPause(); toast("🎵 "+bgmTrk().nm+" 일시정지"); }
+  else if(bgmPlay()){ toast("🎵 "+bgmTrk().nm+" 재생 중"); }
+}
+function bgmNext(manual){
+  var i=bgmStep(1);
+  bgmSet(i,false);
+  if(bgmPlay()&&manual) toast("🎵 "+bgmTrk().nm+" · "+(BGM.shuffle?"셔플":"다음 곡"));
+}
+function bgmPrev(){
+  var i=bgmStep(-1);
+  bgmSet(i,false);
+  if(bgmPlay()) toast("⏮ "+bgmTrk().nm);
+}
+function bgmPick(i){
+  var n=BGM_TRACKS.length;
+  bgmSet(i,false);
+  /* 직접 고른 곡부터 다시 섞기 시작 (해당 곡이 섞인 순서 맨 앞으로) */
+  if(BGM.shuffle){
+    bgmShuffleOrder();
+    var at=BGM.order.indexOf(BGM.idx);
+    if(at>0){ var t=BGM.order[0]; BGM.order[0]=BGM.idx; BGM.order[at]=t; }
+    BGM.pos=0;
+  } else { BGM.order=[]; }
+  if(bgmPlay()) toast("🎵 "+bgmTrk().nm+" 재생 중");
+}
+function bgmShuffleToggle(){
+  BGM.shuffle=!BGM.shuffle;
+  BGM.order=[];
+  if(BGM.shuffle) bgmShuffleOrder();
+  bgmPrefSave(); bgmModePaint();
+  toast(BGM.shuffle?"🔀 셔플 재생":"➡️ 순차 재생");
+}
+function bgmPlace(){
+  var pop=$("#bgmPop"), h=document.querySelector(".app-head");
+  if(!pop||!h) return;
+  var r=h.getBoundingClientRect();
+  pop.style.top=Math.round(r.bottom+6)+"px";
+}
+function bgmOpen(){
+  var pop=$("#bgmPop"); if(!pop) return;
+  bgmPlace();
+  pop.hidden=false;
+  var b=$("#bgmBtn"); if(b) b.setAttribute("aria-expanded","true");
+  bgmPaint();
+  /* 사용자가 직접 끈 상태가 아니면 열면서 현재 곡을 재생 */
+  if(!BGM.off && !bgmIsOn()) bgmPlay();
+}
+function bgmClose(){
+  var pop=$("#bgmPop"); if(pop) pop.hidden=true;
+  var b=$("#bgmBtn"); if(b) b.setAttribute("aria-expanded","false");
+}
+function bgmTogglePop(){
+  var pop=$("#bgmPop"); if(!pop) return;
+  if(pop.hidden) bgmOpen(); else bgmClose();
+}
+function bgmFill(){
+  var list=$("#bpList");
+  if(list && !list.children.length){
+    var html="";
+    BGM_TRACKS.forEach(function(t,i){
+      html+='<button class="bp-item" type="button" data-bp="'+i+'" title="'+t.nm+' · '+t.cred+'">'+
+            '<em>'+(i+1)+'</em><span class="bp-nm">'+t.nm+'</span><span class="bp-cp">'+t.cp+'</span></button>';
+    });
+    list.innerHTML=html;
+  }
+  var cr=$("#bpCred");
+  if(cr && !cr.innerHTML){
+    cr.innerHTML='음원 출처 · <a href="'+BGM_TRACKS[0].link+'" target="_blank" rel="noopener noreferrer">바그너</a>·'+
+      '<a href="'+BGM_TRACKS[2].link+'" target="_blank" rel="noopener noreferrer">R. 슈트라우스</a> Philip Milman 지휘 <b>CC BY 3.0</b> · '+
+      '<a href="'+BGM_TRACKS[1].link+'" target="_blank" rel="noopener noreferrer">베토벤</a> Fulda Symphonic Orchestra <b>퍼블릭 도메인</b> · '+
+      '<a href="'+BGM_TRACKS[3].link+'" target="_blank" rel="noopener noreferrer">베르디</a> ICBSA <b>CC BY-SA 4.0</b>';
+  }
+}
+function bgmMediaSession(){
+  try{
+    if(!("mediaSession" in navigator) || !window.MediaMetadata) return;
+    var t=bgmTrk();
+    navigator.mediaSession.metadata=new MediaMetadata({title:t.nm,artist:"ARENA 클래식 BGM",album:"ARENA · 모의투자 터미널"});
+    if(!bgmMediaSession.bound){
+      bgmMediaSession.bound=true;
+      navigator.mediaSession.setActionHandler("play",function(){ bgmPlay(); });
+      navigator.mediaSession.setActionHandler("pause",function(){ bgmPause(); });
+      navigator.mediaSession.setActionHandler("nexttrack",function(){ bgmNext(false); });
+      navigator.mediaSession.setActionHandler("previoustrack",function(){ bgmPrev(); });
+    }
+  }catch(e){}
+}
+function bgmInit(){
+  bgmPrefLoad();
+  bgmFill();
+  if(!BGM.order.length) bgmShuffleOrder();
+  var a=document.createElement("audio");
+  a.id="arenaBgm"; a.preload="none"; a.loop=false;
+  a.setAttribute("playsinline",""); a.setAttribute("webkit-playsinline",""); a.setAttribute("aria-hidden","true");
+  a.style.cssText="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+  (document.body||document.documentElement).appendChild(a);
+  BGM.el=a;
+  bgmApplyVol();
+  bgmSet(BGM.idx,false);
+  a.addEventListener("play",function(){ bgmPaint(); bgmMediaSession(); });
+  a.addEventListener("playing",bgmPaint);
+  a.addEventListener("pause",bgmPaint);
+  a.addEventListener("volumechange",function(){ if(Math.abs(a.volume-BGM.vol)>0.01){ BGM.vol=a.volume; bgmPaint(); } });
+  a.addEventListener("ended",function(){
+    var i=bgmStep(1);
+    bgmSet(i,false);
+    if(bgmPlay()) setTimeout(bgmPaint,60);
+  });
+  a.addEventListener("error",function(){
+    BGM.bad[BGM.idx]=true;
+    var n=BGM_TRACKS.length, guard=0, i=BGM.idx;
+    do{ i=(i+1)%n; guard++; }while(guard<n && BGM.bad[i]);
+    if(guard<n){ bgmSet(i,false); if(BGM.wanted) bgmPlay(); }
+    else { BGM.dead=true; toast("🎵 음원을 불러오지 못했어요"); }
+    bgmPaint();
+  });
+  var btn=$("#bgmBtn");
+  if(btn) btn.addEventListener("click",function(e){ e.stopPropagation(); bgmTogglePop(); });
+  var pop=$("#bgmPop");
+  if(pop){
+    pop.addEventListener("click",function(e){
+      if(e.target.closest("#bpPlay")){ bgmTogglePlay(); return; }
+      if(e.target.closest("#bpMode")){ bgmShuffleToggle(); return; }
+      if(e.target.closest("#bpNext")){ bgmNext(true); return; }
+      if(e.target.closest("#bpPrev")){ bgmPrev(); return; }
+      if(e.target.closest("#bpMute")){
+        if(BGM.vol>0.001){ BGM.lastVol=BGM.vol; BGM.vol=0; } else { BGM.vol=BGM.lastVol||0.55; }
+        bgmApplyVol(); bgmPrefSave(); bgmPaint(); return;
+      }
+      var it=e.target.closest("[data-bp]");
+      if(it){ bgmPick(parseInt(it.getAttribute("data-bp"),10)||0); return; }
+    });
+    var vol=$("#bpVol");
+    if(vol) vol.addEventListener("input",function(){
+      var v=Math.max(0,Math.min(100,+vol.value||0))/100;
+      BGM.vol=v; if(v>0.001) BGM.lastVol=v;
+      bgmApplyVol(); bgmPaint();
+    });
+    if(vol) vol.addEventListener("change",function(){ bgmPrefSave(); });
+  }
+  document.addEventListener("click",function(e){
+    var p2=$("#bgmPop"); if(!p2||p2.hidden) return;
+    if(e.target.closest("#bgmPop")||e.target.closest("#bgmBtn")) return;
+    bgmClose();
+  });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") bgmClose(); });
+  window.addEventListener("resize",function(){ var p2=$("#bgmPop"); if(p2&&!p2.hidden) bgmPlace(); });
+  bgmPaint();
 }
 
 /* ============================================================
