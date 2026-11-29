@@ -3732,7 +3732,7 @@ function openRps(){
   var bd=$("#rpsBadge"); if(bd) bd.textContent="10억 원";
   m.classList.add("on");
 }
-function closeRps(){ var m=$("#rpsModal"); if(m) m.classList.remove("on"); }
+function closeRps(){ if(RPS.busy) return; var m=$("#rpsModal"); if(m) m.classList.remove("on"); }
 function rpsPick(pick){
   if(!ST||RPS.busy||RPS.done) return;
   var key=RPS_LABEL[pick]?pick:"rock";
