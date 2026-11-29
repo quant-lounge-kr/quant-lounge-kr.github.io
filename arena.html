@@ -141,13 +141,17 @@ html[data-theme="light"] .brand-mark{background:linear-gradient(145deg,#33468F,#
 @media (prefers-reduced-motion:reduce){.bgm-btn.on::after{animation:none}}
 .bgm-pop{position:fixed;z-index:70;right:10px;top:64px;width:274px;max-width:calc(100vw - 20px);
   border-radius:16px;padding:11px 11px 8px;border:1px solid var(--line-2);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--panel-solid) 97%,transparent),color-mix(in srgb,var(--bg-3) 94%,transparent));
+  background:linear-gradient(180deg,var(--panel-solid),var(--bg-3));
   box-shadow:0 26px 50px -24px rgba(0,0,0,.85),0 2px 10px rgba(0,0,0,.35),var(--glass);
   backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
   animation:bgmPopIn .18s var(--ease)}
 html[data-theme="light"] .bgm-pop{background:linear-gradient(180deg,#fff,#F7FAFF);
   box-shadow:0 26px 50px -26px rgba(15,25,45,.42),0 2px 10px rgba(15,25,45,.06),var(--glass)}
 @keyframes bgmPopIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+.bgm-scrim{position:fixed;left:0;right:0;bottom:0;top:56px;z-index:65;background:rgba(3,6,12,.34);
+  animation:bgmFade .16s ease-out}
+html[data-theme="light"] .bgm-scrim{background:rgba(15,25,45,.16)}
+@keyframes bgmFade{from{opacity:0}to{opacity:1}}
 .bp-top{display:flex;align-items:center;gap:7px;min-width:0}
 .bp-eq{display:flex;align-items:flex-end;gap:2px;height:14px;flex:none;margin-left:1px}
 .bp-eq i{width:2.5px;border-radius:2px;background:var(--acc-2);height:4px;opacity:.45}
@@ -1505,6 +1509,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 4.4v4.4h4.4"/></svg>
     </button>
   </div>
+</header>
   <div class="bgm-pop" id="bgmPop" hidden role="dialog" aria-label="클래식 BGM 플레이어">
     <div class="bp-top">
       <span class="bp-eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -1530,7 +1535,9 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
     <div class="bp-list" id="bpList" role="group" aria-label="클래식 4곡"></div>
     <div class="bp-cred" id="bpCred"></div>
   </div>
-</header>
+
+<div class="bgm-scrim" id="bgmScrim" hidden aria-hidden="true"></div>
+
 
 <div class="ticker-rail">
   <div class="ticker-in" id="ticker"></div>
@@ -7080,14 +7087,17 @@ function bgmShuffleToggle(){
   toast(BGM.shuffle?"🔀 셔플 재생":"➡️ 순차 재생");
 }
 function bgmPlace(){
-  var pop=$("#bgmPop"), h=document.querySelector(".app-head");
-  if(!pop||!h) return;
+  var pop=$("#bgmPop"), h=document.querySelector(".app-head"), sc=$("#bgmScrim");
+  if(!h) return;
   var r=h.getBoundingClientRect();
-  pop.style.top=Math.round(r.bottom+6)+"px";
+  var top=Math.round(r.bottom);
+  if(pop) pop.style.top=(top+6)+"px";
+  if(sc) sc.style.top=top+"px";
 }
 function bgmOpen(){
   var pop=$("#bgmPop"); if(!pop) return;
   bgmPlace();
+  var sc=$("#bgmScrim"); if(sc) sc.hidden=false;
   pop.hidden=false;
   var b=$("#bgmBtn"); if(b) b.setAttribute("aria-expanded","true");
   bgmPaint();
@@ -7096,6 +7106,7 @@ function bgmOpen(){
 }
 function bgmClose(){
   var pop=$("#bgmPop"); if(pop) pop.hidden=true;
+  var sc=$("#bgmScrim"); if(sc) sc.hidden=true;
   var b=$("#bgmBtn"); if(b) b.setAttribute("aria-expanded","false");
 }
 function bgmTogglePop(){
@@ -7192,6 +7203,8 @@ function bgmInit(){
     if(e.target.closest("#bgmPop")||e.target.closest("#bgmBtn")) return;
     bgmClose();
   });
+  var scrim=$("#bgmScrim");
+  if(scrim) scrim.addEventListener("click",function(){ bgmClose(); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape") bgmClose(); });
   window.addEventListener("resize",function(){ var p2=$("#bgmPop"); if(p2&&!p2.hidden) bgmPlace(); });
   bgmPaint();
