@@ -14175,6 +14175,8 @@ function lvActTick(){
   if(now-lvActTickAt<120) return;
   lvActBusy=true; lvActTickAt=now;
   try{
+    /* 기록(state)이 아직 로드되지 않은 순간에는 기준선을 만들지 않는다 (기존 사용자 EXP 보호) */
+    if(typeof state==='undefined'||!state||!state.days){ lvActBusy=false; return; }
     var raw=lvParts().rawExp, g=lvActGranted();
     if(g===null){ lvActSetTotal(raw); lvActBusy=false; return; }
     if(raw<g){ lvActSetTotal(raw); lvActBusy=false; return; }
