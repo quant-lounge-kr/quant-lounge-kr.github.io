@@ -9764,21 +9764,22 @@ function mgBcParseCoinbase(d){
   out.sort(function(a,b){ return a.t-b.t; });
   return out.length?out.slice(-60):null;
 }
-function mgBcParseCC(d){
-  var a=d&&d.Data&&d.Data.Data; if(!Array.isArray(a)||!a.length) return null;
-  var out=[], i, r, cl;
+function mgBcParseKraken(d){
+  var r=d&&d.result, a=r&&(r.XXBTZUSD||r.XBTUSD);
+  if(!Array.isArray(a)||!a.length) return null;
+  var out=[], i, q, cl;
   for(i=0;i<a.length;i++){
-    r=a[i]; if(!r) continue;
-    cl=Number(r.close)||0; if(!(cl>0)) continue;
-    out.push({t:(Number(r.time)||0)*1000,p:cl,h:Number(r.high)||cl,l:Number(r.low)||cl});
+    q=a[i]; if(!Array.isArray(q)||q.length<5) continue;
+    cl=Number(q[4])||0; if(!(cl>0)) continue;
+    out.push({t:(Number(q[0])||0)*1000,p:cl,h:Number(q[2])||cl,l:Number(q[3])||cl});
   }
   return out.length?out.slice(-60):null;
 }
 function mgBcLoad(cb){
   if(MG_BC.busy) return;
   MG_BC.busy=true;
-  var src=[['https://api.coinbase.com/products/BTC-USD/candles?granularity=60',mgBcParseCoinbase,'COINBASE'],
-           ['https://min-api.cryptocompare.com/data/v2/histominute?fsym=BTC&tsym=USD&limit=60',mgBcParseCC,'CRYPTOCOMPARE']], i=0;
+  var src=[['https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60',mgBcParseCoinbase,'COINBASE'],
+           ['https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1',mgBcParseKraken,'KRAKEN']], i=0;
   function next(){
     if(i>=src.length){ MG_BC.busy=false; MG_BC.fail=(MG_BC.fail||0)+1; if(cb) cb(false); return; }
     var s=src[i++];
