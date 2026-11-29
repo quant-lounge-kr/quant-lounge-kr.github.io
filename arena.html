@@ -7583,6 +7583,11 @@ var QUESTS=[
 ];
 function questOf(id){ for(var i=0;i<QUESTS.length;i++) if(QUESTS[i].id===id) return QUESTS[i]; return null; }
 
+/* 일일 미션은 기기 시간대와 상관없이 한국 시간 0시에 초기화 */
+function questDayKey(){
+  var d=new Date(nowMs()+9*3600*1000);
+  return d.getUTCFullYear()+"-"+("0"+(d.getUTCMonth()+1)).slice(-2)+"-"+("0"+d.getUTCDate()).slice(-2);
+}
 function v19Ensure(){
   if(!ST) return;
   if(!ST.badges||typeof ST.badges!=="object"||Array.isArray(ST.badges)) ST.badges={};
@@ -7594,7 +7599,7 @@ function v19Ensure(){
   if(!isFinite(q.p10)) q.p10=0;
   if(!q.syms||typeof q.syms!=="object"||Array.isArray(q.syms)) q.syms={};
   if(!q.claimed||typeof q.claimed!=="object"||Array.isArray(q.claimed)) q.claimed={};
-  if(q.day!==todayKey()){ q.day=todayKey(); q.trade=0; q.p10=0; q.syms={}; q.claimed={}; }
+  if(q.day!==questDayKey()){ q.day=questDayKey(); q.trade=0; q.p10=0; q.syms={}; q.claimed={}; }
 }
 
 /* ---------------- 금액 표기 (전광판·보상) ---------------- */
