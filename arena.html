@@ -4337,7 +4337,9 @@ function obRandSize(k){ var r=OB_QTY[k]||[1,100]; return r[0]+(r[1]-r[0])*Math.p
 function obBookCenter(){
   var q=Q[selected]; if(!q||q.px==null) return null;
   var tick=obTickOf(selected);
-  return {mid:q.px, tick:tick, ask0:obFixed(Math.ceil((q.px+tick*0.45)/tick)*tick, tick)};
+  /* 마지막 체결가가 최우선 매수·매도 사이에 오도록 호가를 맞춘다 */
+  var bid0=obFixed(Math.floor(q.px/tick)*tick, tick);
+  return {mid:q.px, tick:tick, bid0:bid0, ask0:obFixed(bid0+tick, tick)};
 }
 function obIsMine(px,tick){
   var os=(ST&&ST.orders)||[];
