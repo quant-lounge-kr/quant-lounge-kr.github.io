@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.29-6">
+<meta name="qf-ver" content="2026.11.29-7">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3087,6 +3087,7 @@ html.qf-fs-large .ch-head-r,html.qf-fs-xlarge .ch-head-r{margin-left:0;flex-wrap
   letter-spacing:-.02em;cursor:pointer;transition:.13s;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mg-chips button:active{transform:scale(.97)}
 .mg-chips button.on{color:var(--tx);border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.17)}
+.mg-chips button:disabled{opacity:.45;cursor:default}
 .mg-inrow{display:flex;align-items:center;gap:7px;margin-top:7px;padding:8px 11px;border-radius:12px;
   background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
 .mg-inrow input{flex:1;min-width:0;border:0;background:transparent;color:var(--tx);font:inherit;
@@ -3259,6 +3260,61 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 .mg-go.race{border-color:rgba(var(--amber-rgb),.5);
   background:linear-gradient(135deg,rgba(var(--amber-rgb),.62),rgba(var(--violet-rgb),.5));
   box-shadow:0 16px 30px -20px rgba(var(--amber-rgb),1)}
+
+/* 📈 비트코인 선물 프로 거래소 모드 (v2026.11.29-7 · 격리/교차 · 추가진입 · 부분청산 · TP/SL) */
+.mg-mode2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line)}
+.mg-mode2 button{appearance:none;display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:8px 4px;margin:0;border-radius:9px;border:1px solid transparent;background:transparent;
+  color:var(--tx-3);font:inherit;font-size:calc(11.5px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;
+  cursor:pointer;transition:.13s;white-space:nowrap}
+.mg-mode2 button.on{color:var(--tx);background:var(--panel-a);border-color:rgba(var(--mint-rgb),.5);
+  box-shadow:0 6px 14px -12px rgba(0,0,0,.95)}
+.mg-mode2 button.on[data-mode="cross"]{border-color:rgba(var(--violet-rgb),.55);color:var(--violet-tx)}
+.mg-mode2 button:active{transform:scale(.985)}
+.mg-mode2 button:disabled{opacity:.55;cursor:default}
+.mg-mode-desc{margin:7px 1px 0;font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);
+  letter-spacing:-.01em;line-height:1.5;word-break:keep-all;text-align:left}
+.mg-mode-desc b{color:var(--mint-tx);font-weight:900}
+.mg-mode-desc.cross b{color:var(--violet-tx)}
+/* 익절가·손절가 입력 */
+.mg-tpsl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.mg-tpsl[hidden]{display:none}
+.mg-tpsl label{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 9px;border-radius:11px;
+  background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
+.mg-tpsl label.tp{border-color:rgba(var(--mint-rgb),.3)}
+.mg-tpsl label.sl{border-color:rgba(var(--amber-rgb),.3)}
+.mg-tpsl label>span{font-size:calc(8.5px * var(--fs-scale));font-weight:900;color:var(--tx-3);letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-tpsl .in{display:flex;align-items:center;gap:2px;min-width:0}
+.mg-tpsl .in i{font-style:normal;font-size:calc(10px * var(--fs-scale));font-weight:900;color:var(--tx-3)}
+.mg-tpsl input{flex:1;min-width:0;width:100%;padding:0;border:0;background:transparent;color:var(--tx);
+  font:inherit;font-size:calc(12.5px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;outline:none;
+  font-variant-numeric:tabular-nums}
+.mg-tpsl input::placeholder{font-weight:800;color:var(--tx-3);opacity:.75}
+.mg-tpsl input.bad{color:var(--rose-tx)}
+.mg-tpsl.inpos{margin-top:0}
+/* 포지션 카드 (모드·담보·부분청산) */
+.mg-pos-mode{padding:3px 8px;border-radius:999px;font-size:calc(9.5px * var(--fs-scale));font-weight:900;
+  letter-spacing:-.01em;color:var(--mint-tx);background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.3)}
+.mg-pos-mode.cross{color:var(--violet-tx);background:rgba(var(--violet-rgb),.15);border-color:rgba(var(--violet-rgb),.36)}
+.mg-pos-note{margin:0;font-size:calc(9px * var(--fs-scale));font-weight:700;color:var(--tx-3);
+  letter-spacing:-.01em;line-height:1.4;text-align:left;word-break:keep-all}
+.mg-pos-note.cross{color:var(--violet-tx)}
+.mg-pclose{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:5px}
+.mg-pclose button{appearance:none;padding:9px 2px;margin:0;border-radius:11px;border:1px solid var(--line);
+  background:rgba(var(--fg-rgb),.05);color:var(--tx-2);font:inherit;font-size:calc(10px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.02em;cursor:pointer;transition:.13s;white-space:nowrap}
+.mg-pclose button:active{transform:scale(.97)}
+.mg-pclose button.all{border-color:rgba(var(--amber-rgb),.45);background:rgba(var(--amber-rgb),.16);color:var(--amber-tx)}
+/* 📈 매수(롱) · 📉 매도(숏) 실행 버튼 */
+.mg-act2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mg-action.static{position:static;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.mg-go.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:10px 4px;font-size:calc(13.5px * var(--fs-scale));white-space:nowrap;overflow:hidden}
+.mg-go.side i{font-style:normal;font-size:calc(8.5px * var(--fs-scale));font-weight:800;letter-spacing:-.01em;
+  line-height:1.25;opacity:.92;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mg-game[data-game="btc"] .mg-log-row .l{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* 🪜 럭키 사다리 (v2026.11.29-6 · 출목표) */
 .mg-ld-hd{display:flex;align-items:center;gap:6px;margin:0 2px 6px}
@@ -5123,7 +5179,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.29-6';
+const QF_VER = '2026.11.29-7';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9723,9 +9779,26 @@ mgDefine({
   }
 });
 
-/* ---- 📈 비트코인 선물 레버리지 ---- */
-var MG_BTC_KEY='qf_game_btc_hist', MG_POS_KEY='qf_game_btc_pos';
+/* ---- 📈 비트코인 선물 · 프로 거래소 모드 (격리/교차 · 추가진입 · 부분청산 · TP/SL) ---- */
+var MG_BTC_KEY='qf_game_btc_hist', MG_POS_KEY='qf_game_btc_pos', MG_BTC_MODE_KEY='qf_game_btc_mode';
 function mgLevPct(lev){ var v=100/(Number(lev)||1); return (v>=1)?String(Math.floor(v)):(String(Math.round(v*100)/100)); }
+function mgBtcModeGet(){ try{ return localStorage.getItem(MG_BTC_MODE_KEY)==='cross'?'cross':'iso'; }catch(e){ return 'iso'; } }
+function mgBtcModeSet(v){ try{ localStorage.setItem(MG_BTC_MODE_KEY,(v==='cross')?'cross':'iso'); }catch(e){} }
+function mgBtcModeName(m){ return (m==='cross')?'교차':'격리'; }
+function mgBtcNum(v){ var n=parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,'')); return (n>0)?Math.round(n):0; }
+/* 롱/숏 기준 익절가·손절가 검증 (문제가 있으면 안내 문구를 돌려준다) */
+function mgTpSlErr(dir,ref,tp,sl){
+  if(!(ref>0)) return '';
+  if(tp>0){
+    if(dir==='long'&&tp<=ref) return '롱 익절가(TP)는 진입가 $'+won(ref)+'보다 높아야 해요';
+    if(dir==='short'&&tp>=ref) return '숏 익절가(TP)는 진입가 $'+won(ref)+'보다 낮아야 해요';
+  }
+  if(sl>0){
+    if(dir==='long'&&sl>=ref) return '롱 손절가(SL)는 진입가 $'+won(ref)+'보다 낮아야 해요';
+    if(dir==='short'&&sl<=ref) return '숏 손절가(SL)는 진입가 $'+won(ref)+'보다 높아야 해요';
+  }
+  return '';
+}
 var MG_BTC_SOURCES=[
   {name:'BINANCE', url:'https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', get:function(d){ return d&&d.price; }},
   {name:'COINBASE', url:'https://api.coinbase.com/v2/prices/BTC-USD/spot', get:function(d){ return d&&d.data&&d.data.amount; }},
@@ -9751,8 +9824,31 @@ function mgBtcHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_BTC_KEY)||'[
 function mgBtcHistPush(r){ var a=mgBtcHist(); a.unshift(r); a=a.slice(0,6); try{ localStorage.setItem(MG_BTC_KEY,JSON.stringify(a)); }catch(e){} }
 function mgPosSave(pos){ try{ if(pos) localStorage.setItem(MG_POS_KEY,JSON.stringify(pos)); else localStorage.removeItem(MG_POS_KEY); }catch(e){} }
 function mgPosLoad(){ try{ var p=JSON.parse(localStorage.getItem(MG_POS_KEY)||'null');
-  if(p&&p.entry>0&&p.margin>0&&p.lev>0&&(p.dir==='long'||p.dir==='short')) return p; }catch(e){} return null; }
-/* 📈 라이브 차트 (Coinbase 1분봉 → CryptoCompare → 실시간 틱) · ⛶ 전체보기 */
+  if(p&&p.entry>0&&p.margin>0&&p.lev>0&&(p.dir==='long'||p.dir==='short')){
+    p.mode=(p.mode==='cross')?'cross':'iso';
+    p.tp=Number(p.tp)>0?Number(p.tp):0;
+    p.sl=Number(p.sl)>0?Number(p.sl):0;
+    if(!(p.qty>0)) p.qty=p.margin*p.lev/p.entry;
+    p.at=Number(p.at)||Date.now();
+    return p;
+  } }catch(e){} return null; }
+function mgBtcLogHTML(a){
+  if(!a.length) return '<span class="mg-log-none">아직 거래가 없어요</span>';
+  return a.map(function(r){
+    var pnl=Number(r.pnl)||0, tags='';
+    if(r.mode==='cross') tags+=' 교차';
+    if(r.add) tags+=' · ➕추가';
+    else if(r.part) tags+=' · '+r.part+'%청산';
+    if(r.liq) tags+=' · 💥청산';
+    if(r.tp) tags+=' · 🎯익절';
+    if(r.sl) tags+=' · 🛑손절';
+    return '<div class="mg-log-row">'+
+      '<span class="d'+(r.dir==='short'?' short':'')+'">'+(r.dir==='short'?'📉 숏':'📈 롱')+'</span>'+
+      '<span class="l">'+r.lev+'x'+tags+'</span>'+
+      '<span class="s'+(pnl>0?' up':(pnl<0?' dn':''))+'">'+(pnl>0?'+':'')+won(pnl)+'</span></div>';
+  }).join('');
+}
+/* 📈 라이브 차트 (Coinbase 1분봉 → Kraken OHLC → 실시간 틱) · ⛶ 전체보기 */
 var MG_BC={pts:[],at:0,busy:false,src:'',fail:0,full:false};
 function mgBcParseCoinbase(d){
   if(!Array.isArray(d)||!d.length) return null;
@@ -9851,9 +9947,16 @@ function mgBcRender(cv,big){
   var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
   if(calc&&pos){ lo=Math.min(lo,pos.entry); hi=Math.max(hi,pos.entry); }
   var sp=Math.max(hi-lo,hi*0.0006), liqIn=0;
+  /* 청산·익절·손절선이 가까우면 축 범위에 함께 넣는다 (멀면 화살표로 표시) */
   if(calc&&pos){
-    var lo2=Math.min(lo,calc.liq), hi2=Math.max(hi,calc.liq);
-    if(hi2-lo2<=sp*2.6){ lo=lo2; hi=hi2; liqIn=calc.liq; }
+    var extra=[], k0;
+    if(calc.liq>0) extra.push(calc.liq);
+    if(pos.tp>0) extra.push(pos.tp);
+    if(pos.sl>0) extra.push(pos.sl);
+    for(k0=0;k0<extra.length;k0++){
+      var p0=extra[k0];
+      if(Math.max(hi,p0)-Math.min(lo,p0)<=sp*3.6){ lo=Math.min(lo,p0); hi=Math.max(hi,p0); if(calc.liq>0&&p0===calc.liq) liqIn=calc.liq; }
+    }
   }
   var padL=big?12:3, padR=big?84:54, padT=big?16:9, padB=big?24:10;
   var x0=padL, x1=Math.max(padL+24,W-padR);
@@ -9889,11 +9992,50 @@ function mgBcRender(cv,big){
   var px=X(n-1), py=Y(vals[n-1]);
   c.beginPath(); c.arc(px,py,big?4.2:3.1,0,6.2832); c.fillStyle='#fff'; c.fill();
   c.lineWidth=2; c.strokeStyle=mint+'1)'; c.stroke();
-  /* Y축 최고/최저 */
-  c.font=font(800,big?10:8.2); c.textAlign='left';
-  c.fillStyle=tx3;
-  c.textBaseline='top'; c.fillText('$'+won(hi),x0+2,padT+1);
-  c.textBaseline='bottom'; c.fillText('$'+won(lo),x0+2,H-padB-1);
+  /* 진입 · 청산 · 익절 · 손절 점선 (왼쪽 정렬 라벨 · 겹치면 세로로 쌓기) */
+  var refRects=[];
+  if(calc&&pos){
+    var entCol=light?'#0284c7':'#38bdf8', entBg=light?'rgba(2,132,199,.14)':'rgba(56,189,248,.17)';
+    var liqCol=light?'#dc2626':'#ef4444', liqBg=light?'rgba(220,38,38,.13)':'rgba(239,68,68,.17)';
+    var tpCol=light?'#059669':'#34d399', tpBg=light?'rgba(5,150,105,.14)':'rgba(52,211,153,.18)';
+    var slCol=light?'#ea580c':'#fb923c', slBg=light?'rgba(234,88,12,.13)':'rgba(251,146,60,.18)';
+    var items=[{p:pos.entry,col:entCol,bg:entBg,t:'진입 $'+won(pos.entry)}];
+    if(calc.liq>0) items.push({p:calc.liq,col:liqCol,bg:liqBg,t:'청산 $'+won(calc.liq)});
+    if(pos.tp>0) items.push({p:pos.tp,col:tpCol,bg:tpBg,t:'익절 $'+won(pos.tp)});
+    if(pos.sl>0) items.push({p:pos.sl,col:slCol,bg:slBg,t:'손절 $'+won(pos.sl)});
+    var lh2=big?16:12, gap2=lh2+3, rows=[], k1, it;
+    c.font=font(900,big?10:8);
+    for(k1=0;k1<items.length;k1++){
+      it=items[k1];
+      var yy0=Y(it.p);
+      var outSide=(yy0<padT)?-1:((yy0>H-padB)?1:0);
+      it.y2=Math.max(padT+1,Math.min(H-padB-1,yy0));
+      it.txt=it.t+(outSide<0?' ▲':(outSide>0?' ▼':''));
+      it.tw=Math.min(x1-x0-4,c.measureText(it.txt).width+9);
+      it.base=Math.max(padT,Math.min(H-padB-lh2,it.y2-lh2-2));
+      rows.push(it);
+    }
+    rows.sort(function(a,b){ return a.base-b.base; });
+    var cursor=-1e9;
+    for(k1=0;k1<rows.length;k1++){
+      rows[k1].ly=Math.max(rows[k1].base,cursor+gap2,padT);
+      cursor=rows[k1].ly;
+    }
+    var over=(rows.length?rows[rows.length-1].ly+lh2:0)-(H-padB);
+    if(over>0){ for(k1=0;k1<rows.length;k1++) rows[k1].ly=Math.max(padT,rows[k1].ly-over); }
+    for(k1=0;k1<rows.length;k1++){
+      it=rows[k1];
+      c.save(); c.setLineDash([5,4]); c.lineWidth=big?1.6:1.2; c.strokeStyle=it.col;
+      c.beginPath(); c.moveTo(x0,it.y2); c.lineTo(x1,it.y2); c.stroke(); c.restore();
+    }
+    for(k1=0;k1<rows.length;k1++){
+      it=rows[k1];
+      refRects.push({y:it.ly,h:lh2});
+      mgBcRR(c,x0+4,it.ly,it.tw,lh2,4); c.fillStyle=it.bg; c.fill();
+      c.fillStyle=it.col; c.textAlign='left'; c.textBaseline='middle';
+      c.fillText(it.txt,x0+8.5,it.ly+lh2/2+0.5);
+    }
+  }
   /* 현재가 배지 */
   var last=live>0?live:vals[n-1];
   var txt='$'+won(last);
@@ -9903,30 +10045,6 @@ function mgBcRender(cv,big){
   mgBcRR(c,x1+3,by-bh/2,bw,bh,bh/2); c.fillStyle=mint+'0.96)'; c.fill();
   c.fillStyle=light?'#ffffff':'#052e2b'; c.textAlign='left'; c.textBaseline='middle';
   c.fillText(txt,x1+8,by+0.5);
-  /* 진입 · 청산 점선 */
-  function ref(p,col,bgc,label,shift){
-    if(!(p>0)) return;
-    var yy=Math.max(padT+2,Math.min(H-padB-2,Y(p)));
-    c.save(); c.setLineDash([5,4]); c.lineWidth=big?1.6:1.2; c.strokeStyle=col;
-    c.beginPath(); c.moveTo(x0,yy); c.lineTo(x1,yy); c.stroke(); c.restore();
-    c.font=font(900,big?10:8);
-    var tw=c.measureText(label).width+9, lh=big?16:12;
-    var lx=Math.max(x0+2,x1-tw-7);
-    var ly=Math.max(padT,Math.min(H-padB-lh,yy-lh-2+(shift||0)));
-    mgBcRR(c,lx,ly,tw,lh,4); c.fillStyle=bgc; c.fill();
-    c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
-    c.fillText(label,lx+4.5,ly+lh/2+0.5);
-  }
-  if(calc&&pos){
-    var eShift=0, lShift=0;
-    var entCol=light?'#0284c7':'#38bdf8', entBg=light?'rgba(2,132,199,.14)':'rgba(56,189,248,.17)';
-    var liqCol=light?'#dc2626':'#ef4444', liqBg=light?'rgba(220,38,38,.13)':'rgba(239,68,68,.17)';
-    if(liqIn&&Math.abs(Y(pos.entry)-Y(calc.liq))<16) lShift=(calc.liq>pos.entry?1:-1)*(big?17:13);
-    ref(pos.entry,entCol,entBg,'진입 $'+won(pos.entry),eShift);
-    var lqTxt='청산 $'+won(calc.liq);
-    if(!liqIn) lqTxt+=(calc.liq>pos.entry?' ▲':' ▼');
-    ref(calc.liq,liqCol,liqBg,lqTxt,lShift);
-  }
 }
 function mgBcFullMarkup(){
   return '<div class="mg-bcf-hd">'+
@@ -9942,8 +10060,12 @@ function mgBcFullMarkup(){
     '</div>'+
     '<div class="mg-bcf-pos" id="mgBcfPos" hidden>'+
       '<div><k>포지션</k><b id="mgBcfDir">—</b></div>'+
+      '<div><k>모드</k><b id="mgBcfMode">—</b></div>'+
       '<div><k>진입가</k><b id="mgBcfEntry">—</b></div>'+
       '<div><k>청산가</k><b class="liq" id="mgBcfLiq">—</b></div>'+
+      '<div><k>🎯 익절</k><b id="mgBcfTp">—</b></div>'+
+      '<div><k>🛑 손절</k><b id="mgBcfSl">—</b></div>'+
+      '<div><k>담보</k><b id="mgBcfCol">—</b></div>'+
       '<div><k>평가손익</k><b id="mgBcfPnl">—</b></div>'+
     '</div>'+
     '<p class="mg-bcf-tip">연습용 시뮬레이션 · 실제 주문이 아니에요</p>';
@@ -10005,12 +10127,18 @@ function mgBcFullPaint(){
   if(box){
     box.hidden=!st.pos;
     if(st.pos){
-      var c=g.calc()||{ratio:0,pnl:0,liq:st.pos.entry};
-      var d=document.getElementById('mgBcfDir'), e2=document.getElementById('mgBcfEntry'),
-          l2=document.getElementById('mgBcfLiq'), p2=document.getElementById('mgBcfPnl');
+      var c=g.calc()||{pnl:0,liq:st.pos.entry,collateral:st.pos.margin,noLiq:false};
+      var d=document.getElementById('mgBcfDir'), mo=document.getElementById('mgBcfMode'),
+          e2=document.getElementById('mgBcfEntry'), l2=document.getElementById('mgBcfLiq'),
+          tp2=document.getElementById('mgBcfTp'), sl2=document.getElementById('mgBcfSl'),
+          co=document.getElementById('mgBcfCol'), p2=document.getElementById('mgBcfPnl');
       if(d) d.textContent=(st.pos.dir==='long'?'📈 롱 ':'📉 숏 ')+st.pos.lev+'x';
+      if(mo) mo.textContent=mgBtcModeName(st.pos.mode);
       if(e2) e2.textContent='$'+won(st.pos.entry);
-      if(l2) l2.textContent='$'+won(c.liq);
+      if(l2) l2.textContent=c.noLiq?'청산 없음':('$'+won(c.liq));
+      if(tp2) tp2.textContent=st.pos.tp>0?('$'+won(st.pos.tp)):'—';
+      if(sl2) sl2.textContent=st.pos.sl>0?('$'+won(st.pos.sl)):'—';
+      if(co) co.textContent=won(c.collateral)+' EXP';
       if(p2){ p2.textContent=(c.pnl>0?'+':'')+won(c.pnl)+' EXP'; p2.className=c.pnl>0?'up':(c.pnl<0?'dn':''); }
     }
   }
@@ -10029,8 +10157,9 @@ function mgBcPaint(root){
   if(MG_BC.full) mgBcFullPaint();
 }
 mgDefine({
-  id:'btc', name:'비트코인 선물', icon:'📈', tag:'실시간 레버리지',
-  state:{price:0,prev:0,at:0,src:'',srcIdx:0,busy:false,fail:0,samples:[],dir:'long',lev:5,margin:250,pos:null,timer:null},
+  id:'btc', name:'비트코인 선물', icon:'📈', tag:'격리·교차 · TP/SL',
+  state:{price:0,prev:0,at:0,src:'',srcIdx:0,busy:false,fail:0,samples:[],dir:'long',lev:5,margin:250,
+    mode:'iso',tp:0,sl:0,pos:null,timer:null,badMsg:''},
   mount:function(){
     return '<div class="mg-box mg-tick">'+
         '<div class="mg-tick-l">'+
@@ -10057,11 +10186,12 @@ mgDefine({
         '</div>'+
       '</div>'+
       '<div class="mg-box">'+
-        '<div class="mg-lab">방향</div>'+
-        '<div class="mg-pick">'+
-          '<button class="mg-pick-b long on" type="button" data-dir="long" aria-pressed="true"><b>📈 롱</b><span>상승에 걸기</span></button>'+
-          '<button class="mg-pick-b short" type="button" data-dir="short" aria-pressed="false"><b>📉 숏</b><span>하락에 걸기</span></button>'+
+        '<div class="mg-lab">마진 모드</div>'+
+        '<div class="mg-mode2" id="mgMode2" role="group" aria-label="마진 모드">'+
+          '<button type="button" data-mode="iso" class="on" aria-pressed="true">🛡 격리</button>'+
+          '<button type="button" data-mode="cross" aria-pressed="false">🌐 교차</button>'+
         '</div>'+
+        '<p class="mg-mode-desc" id="mgModeDesc">격리 · 건 마진만 위험해요</p>'+
         '<div class="mg-lab" style="margin-top:11px">레버리지 <b id="mgLevX">5x</b></div>'+
         '<div class="mg-chips lev6" id="mgLevChips" role="group" aria-label="레버리지">'+
           '<button type="button" data-lev="5" class="on">5x</button>'+
@@ -10080,12 +10210,21 @@ mgDefine({
           '<button type="button" data-m="all">전부</button>'+
         '</div>'+
         '<div class="mg-inrow"><input id="mgMarginIn" inputmode="numeric" autocomplete="off" placeholder="마진 EXP 직접 입력" aria-label="마진 EXP 직접 입력"><span>EXP</span></div>'+
+        '<div class="mg-tpsl" id="mgTpslRow">'+
+          '<label class="tp"><span>🎯 익절가 (TP)</span><span class="in"><i>$</i><input id="mgTpIn" inputmode="decimal" autocomplete="off" placeholder="선택" aria-label="목표 익절가"></span></label>'+
+          '<label class="sl"><span>🛑 손절가 (SL)</span><span class="in"><i>$</i><input id="mgSlIn" inputmode="decimal" autocomplete="off" placeholder="선택" aria-label="손절가"></span></label>'+
+        '</div>'+
         '<p class="mg-note" id="mgLevHint" style="margin-top:9px;text-align:left">5x · 반대로 20% 움직이면 청산이에요.</p>'+
+      '</div>'+
+      '<div class="mg-action mg-act2 static">'+
+        '<button class="mg-go side btc" id="mgBtcBuy" type="button" data-side="long">📈 매수 (롱)<i id="mgBuySub">5x · 250 EXP</i></button>'+
+        '<button class="mg-go side" id="mgBtcSell" type="button" data-side="short" data-dir="short">📉 매도 (숏)<i id="mgSellSub">5x · 250 EXP</i></button>'+
       '</div>'+
       '<div class="mg-pos" id="mgPos" hidden>'+
         '<div class="mg-pos-h">'+
           '<span class="mg-pos-tag" id="mgPosTag">📈 롱 10x</span>'+
-          '<span class="mg-pos-live" id="mgPosLive">진입 중 · 실시간</span>'+
+          '<span class="mg-pos-mode" id="mgPosMode">격리</span>'+
+          '<span class="mg-pos-live" id="mgPosLive">실시간</span>'+
         '</div>'+
         '<div class="mg-pos-main">'+
           '<b id="mgPosPnl">0</b><span>EXP</span>'+
@@ -10096,11 +10235,19 @@ mgDefine({
           '<div><k>현재가</k><b id="mgPosMark">—</b></div>'+
           '<div><k>청산가</k><b class="liq" id="mgPosLiq">—</b></div>'+
           '<div><k>마진</k><b id="mgPosMargin">—</b></div>'+
+          '<div><k>수량</k><b id="mgPosQty">—</b></div>'+
+          '<div><k>청산까지</k><b id="mgPosLeft">—</b></div>'+
         '</div>'+
-      '</div>'+
-      '<div class="mg-action">'+
-        '<button class="mg-go btc" id="mgBtcGo" type="button">📈 롱 5x 진입</button>'+
-        '<button class="mg-close" id="mgPosClose" type="button" hidden>💰 익절 / 손절 종료</button>'+
+        '<p class="mg-pos-note" id="mgPosNote">격리 · 건 마진만 위험해요</p>'+
+        '<div class="mg-tpsl inpos" id="mgPosTpsl">'+
+          '<label class="tp"><span>🎯 익절가 (TP)</span><span class="in"><i>$</i><input id="mgPosTpIn" inputmode="decimal" autocomplete="off" placeholder="미설정" aria-label="포지션 익절가"></span></label>'+
+          '<label class="sl"><span>🛑 손절가 (SL)</span><span class="in"><i>$</i><input id="mgPosSlIn" inputmode="decimal" autocomplete="off" placeholder="미설정" aria-label="포지션 손절가"></span></label>'+
+        '</div>'+
+        '<div class="mg-pclose">'+
+          '<button type="button" id="mgPClose25">25% 청산</button>'+
+          '<button type="button" id="mgPClose50">50% 청산</button>'+
+          '<button type="button" id="mgPCloseAll" class="all">100% 전량 청산</button>'+
+        '</div>'+
       '</div>'+
       '<div class="mg-box">'+
         '<div class="mg-lab">최근 거래 <span id="mgBtcLogN"></span></div>'+
@@ -10111,41 +10258,63 @@ mgDefine({
   bind:function(root){
     var self=this; this.root=root;
     this.state.pos=mgPosLoad();
+    this.state.mode=mgBtcModeGet();
     root.addEventListener('click',function(e){
-      var b=e.target.closest('button'); if(!b) return;
-      if(b.hasAttribute('data-dir')){
+      var b=e.target.closest('button'); if(!b||b.disabled) return;
+      if(b.hasAttribute('data-mode')){
         if(self.state.pos) return;
-        self.state.dir=b.getAttribute('data-dir'); self.paint(root); return;
+        var mv=b.getAttribute('data-mode')==='cross'?'cross':'iso';
+        self.state.mode=mv; mgBtcModeSet(mv); self.paint(root); mgBcPaint(root); return;
       }
       if(b.hasAttribute('data-lev')){
         if(self.state.pos) return;
         self.state.lev=parseInt(b.getAttribute('data-lev'),10)||5; self.paint(root); return;
       }
       if(b.hasAttribute('data-m')){
-        if(self.state.pos) return;
         var v=b.getAttribute('data-m');
         self.state.margin=(v==='all')?Math.max(1,mgUsableExp()):(parseInt(v,10)||0);
         self.paint(root); return;
       }
-      if(b.id==='mgBtcGo'){ self.open(root); return; }
-      if(b.id==='mgPosClose'){ self.close(root,false); return; }
+      if(b.hasAttribute('data-side')){ self.open(b.getAttribute('data-side'),root); return; }
+      if(b.id==='mgPClose25'){ self.partial(0.25,root); return; }
+      if(b.id==='mgPClose50'){ self.partial(0.5,root); return; }
+      if(b.id==='mgPCloseAll'){ self.closeAt(root,self.state.price||0,'manual'); return; }
       if(b.id==='mgBcFullBtn'){ mgBcFullOpen(); return; }
     });
     var bc=root.querySelector('#mgBcCanvas');
     if(bc) bc.addEventListener('click',function(){ mgBcFullOpen(); });
     var mi=root.querySelector('#mgMarginIn');
     if(mi) mi.addEventListener('input',function(){
-      if(self.state.pos) return;
       var v=parseInt(String(mi.value).replace(/[^0-9]/g,''),10);
       self.state.margin=isNaN(v)?0:v;
       self.paint(root);
     });
+    function tpInput(inp,kind){
+      if(!inp) return;
+      inp.addEventListener('input',function(){
+        var res=self.applyTpSl(kind,mgBtcNum(inp.value),root);
+        inp.classList.toggle('bad',!!res.bad);
+        if(res.bad) self.state.badMsg=res.bad;
+      });
+      inp.addEventListener('blur',function(){
+        if(!inp.classList.contains('bad')) return;
+        toast(self.state.badMsg||'익절가·손절가를 다시 확인해 주세요');
+        inp.classList.remove('bad');
+        var p=self.state.pos;
+        var cur=p?(kind==='tp'?p.tp:p.sl):(kind==='tp'?self.state.tp:self.state.sl);
+        inp.value=(cur>0)?String(Math.round(cur)):'';
+      });
+    }
+    tpInput(root.querySelector('#mgTpIn'),'tp');
+    tpInput(root.querySelector('#mgSlIn'),'sl');
+    tpInput(root.querySelector('#mgPosTpIn'),'tp');
+    tpInput(root.querySelector('#mgPosSlIn'),'sl');
   },
   enter:function(root){
     this.root=root||this.root;
     var self=this, st=this.state;
     if(st.timer){ clearInterval(st.timer); st.timer=null; }
-    if(st.pos) st.pos=st.pos||mgPosLoad();
+    if(!st.pos) st.pos=mgPosLoad();
     if(!MG_BC.pts.length||Date.now()-(MG_BC.at||0)>180000) mgBcLoad(function(){ if(self.root) mgBcPaint(self.root); });
     this.tick();
     st.timer=setInterval(function(){
@@ -10154,6 +10323,7 @@ mgDefine({
       self.tick();
     },2500);
     if(this.root){ this.paint(this.root); setTimeout(function(){ mgBcPaint(self.root); },140); }
+    if(st.pos&&st.price>0) this.check();
   },
   leave:function(){
     var st=this.state;
@@ -10190,68 +10360,193 @@ mgDefine({
     if(this.root) this.paint(this.root);
     this.check();
   },
+  /* 평가손익 · 청산가 (격리는 건 마진, 교차는 지갑 전체가 담보) */
   calc:function(){
     var st=this.state, pos=st.pos; if(!pos) return null;
-    var mark=st.price||pos.entry;
-    var ratio=pos.entry>0?((pos.dir==='long'?(mark-pos.entry):(pos.entry-mark))/pos.entry*pos.lev):0;
-    var pnl=Math.max(-pos.margin,Math.round(pos.margin*ratio));
-    var liq=pos.dir==='long'?pos.entry*(1-1/pos.lev):pos.entry*(1+1/pos.lev);
-    return {ratio:ratio,pnl:pnl,liq:liq,mark:mark};
+    var mark=Number(st.price)>0?Number(st.price):pos.entry;
+    var qty=pos.qty>0?pos.qty:(pos.margin*pos.lev/pos.entry);
+    var diff=pos.dir==='long'?(mark-pos.entry):(pos.entry-mark);
+    var raw=qty*diff;
+    var cross=(pos.mode==='cross');
+    var avail=cross?Math.max(0,mgUsableExp()):0;
+    var collateral=pos.margin+avail;
+    var pnl=Math.max(-collateral,Math.round(raw));
+    var mv=collateral/(qty||1);
+    var liq=pos.dir==='long'?pos.entry-mv:pos.entry+mv;
+    var noLiq=false;
+    if(cross){
+      if(pos.dir==='long'&&!(liq>pos.entry*0.02)){ noLiq=true; liq=0; }
+      if(pos.dir==='short'&&liq>pos.entry*50){ noLiq=true; liq=0; }
+    }
+    return {raw:raw,pnl:pnl,ratio:pnl/(pos.margin||1),liq:liq,mark:mark,qty:qty,
+      collateral:collateral,avail:avail,noLiq:noLiq,cross:cross};
   },
   check:function(){
     var st=this.state, pos=st.pos; if(!pos) return;
-    var c=this.calc(); if(!c) return;
-    if(c.pnl<=-pos.margin){ this.close(this.root,true); return; }
+    var mark=Number(st.price)>0?Number(st.price):0; if(!(mark>0)) return;
+    if(pos.tp>0&&((pos.dir==='long'&&mark>=pos.tp)||(pos.dir==='short'&&mark<=pos.tp))){ this.closeAt(this.root,pos.tp,'tp'); return; }
+    if(pos.sl>0&&((pos.dir==='long'&&mark<=pos.sl)||(pos.dir==='short'&&mark>=pos.sl))){ this.closeAt(this.root,pos.sl,'sl'); return; }
+    var c=this.calc();
+    if(c&&c.raw<=-(c.collateral-0.5)){ this.closeAt(this.root,null,'liq'); return; }
     this.paintPos();
   },
-  open:function(root){
+  applyTpSl:function(kind,v,root){
+    var st=this.state, pos=st.pos;
+    if(!pos){ if(kind==='tp') st.tp=v; else st.sl=v; return {ok:true}; }
+    var tp=kind==='tp'?v:(Number(pos.tp)||0);
+    var sl=kind==='sl'?v:(Number(pos.sl)||0);
+    var err=(v>0)?mgTpSlErr(pos.dir,pos.entry,kind==='tp'?v:0,kind==='sl'?v:0):'';
+    if(err) return {bad:err};
+    pos.tp=tp; pos.sl=sl; mgPosSave(pos);
+    this.paintPos();
+    if(root) mgBcPaint(root);
+    return {ok:true};
+  },
+  open:function(side,root){
     var st=this.state, self=this;
-    if(st.pos){ toast('이미 포지션이 열려 있어요'); return; }
+    root=root||this.root;
+    if(st.pos){ this.add(side,root); return; }
+    if(!(st.price>0)){ toast('시세를 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요'); this.tick(); return; }
     var u=mgUsableExp();
     if(u<1){ toast('배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'); return; }
-    if(!(st.price>0)){ toast('시세를 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요'); this.tick(); return; }
     var m=Math.floor(Number(st.margin)||0);
     if(m<1){ toast('마진 EXP를 1 이상으로 정해 주세요'); return; }
-    if(m>u){ st.margin=u; self.paint(root); toast('보유 EXP('+won(u)+')까지만 걸 수 있어요'); return; }
-    st.pos={dir:st.dir,lev:st.lev,margin:m,entry:st.price,at:Date.now()};
-    mgPosSave(st.pos);
-    this.paint(root);
-    this.paintPos();
+    if(m>u){ st.margin=u; this.paint(root); toast('보유 EXP('+won(u)+')까지만 걸 수 있어요'); return; }
+    st.dir=side;
+    var lev=st.lev, px=st.price;
+    var tp=Number(st.tp)>0?Number(st.tp):0, sl=Number(st.sl)>0?Number(st.sl):0;
+    var err=mgTpSlErr(side,px,tp,sl);
+    if(err){ toast(err); return; }
+    var pos={dir:side,lev:lev,margin:m,entry:px,at:Date.now(),
+      mode:(st.mode==='cross'?'cross':'iso'),qty:m*lev/px,tp:tp,sl:sl};
+    st.pos=pos; mgPosSave(pos);
+    this.paint(root); this.paintPos();
     try{ var bx=root.querySelector('#mgPos'); if(bx) setTimeout(function(){ bx.scrollIntoView({behavior:'smooth',block:'center'}); },80); }catch(e){}
-    toast((st.dir==='long'?'📈 롱':'📉 숏')+' '+st.lev+'x 진입 · $'+won(st.price));
+    toast((side==='long'?'📈 매수(롱) ':'📉 매도(숏) ')+lev+'x 진입 · $'+won(px)+' · '+mgBtcModeName(pos.mode));
   },
-  close:function(root,auto){
+  /* 같은 방향 추가 진입 (물타기·불타기) · 가중평균 진입가로 합친다 */
+  add:function(side,root){
+    var st=this.state, pos=st.pos;
+    root=root||this.root;
+    if(pos.dir!==side){ toast('반대 방향은 현재 포지션 청산 후 진입할 수 있어요'); return; }
+    if(!(st.price>0)){ toast('시세를 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요'); this.tick(); return; }
+    var u=mgUsableExp();
+    if(u<1){ toast('배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'); return; }
+    var m=Math.floor(Number(st.margin)||0);
+    if(m<1){ toast('마진 EXP를 1 이상으로 정해 주세요'); return; }
+    if(m>u){ st.margin=u; this.paint(root); toast('보유 EXP('+won(u)+')까지만 걸 수 있어요'); return; }
+    var px=st.price;
+    var qtyOld=pos.qty>0?pos.qty:(pos.margin*pos.lev/pos.entry);
+    var qtyAdd=m*pos.lev/px;
+    var notionalOld=qtyOld*pos.entry, notionalNew=qtyAdd*px;
+    var qty=qtyOld+qtyAdd;
+    var entry=(notionalOld+notionalNew)/qty;
+    pos.entry=Math.round(entry*100)/100;
+    pos.qty=qty; pos.margin+=m;
+    mgPosSave(pos);
+    mgBtcHistPush({dir:pos.dir,lev:pos.lev,m:m,pnl:0,entry:pos.entry,exit:px,add:1,t:Date.now(),mode:pos.mode});
+    this.paint(root); this.paintPos();
+    toast('➕ 추가 진입 · 평균가 $'+won(pos.entry)+' · 마진 '+won(pos.margin)+' EXP');
+  },
+  /* 부분 청산 (25% · 50%) — 그만큼 실현하고 남은 마진·수량만 유지 */
+  partial:function(pct,root){
     var st=this.state, pos=st.pos; if(!pos) return;
-    var c=this.calc()||{pnl:-pos.margin,liq:pos.entry,mark:st.price};
-    var pnl=auto?-pos.margin:c.pnl;
+    root=root||this.root;
+    pct=Number(pct)||0;
+    if(pct<=0) return;
+    if(pct>=1){ this.closeAt(root,st.price||0,'manual'); return; }
+    var c=this.calc(); if(!c) return;
+    var closed=Math.round(pos.margin*pct);
+    var keep=pos.margin-closed;
+    if(closed<1||keep<1){ this.closeAt(root,st.price||0,'manual'); return; }
+    var realized=Math.round(c.pnl*pct);
+    mgSettle(realized);
+    var r=keep/pos.margin;
+    pos.qty=pos.qty*r;
+    pos.margin=keep;
+    mgPosSave(pos);
+    mgBtcHistPush({dir:pos.dir,lev:pos.lev,m:closed,pnl:realized,entry:pos.entry,
+      exit:c.mark,part:Math.round(pct*100),t:Date.now(),mode:pos.mode});
+    this.paint(root); this.paintPos();
+    toast((realized>=0?'📗 ':'📕 ')+Math.round(pct*100)+'% 청산 · '+(realized>0?'+':'')+won(realized)+' EXP');
+  },
+  closeAt:function(root,exitPrice,reason){
+    var st=this.state, pos=st.pos; if(!pos) return;
+    root=root||this.root;
+    var c=this.calc()||{liq:pos.entry,mark:st.price||pos.entry,collateral:pos.margin,pnl:-pos.margin};
+    var qty=pos.qty>0?pos.qty:(pos.margin*pos.lev/pos.entry);
+    var exit=Number(exitPrice)>0?Number(exitPrice):(st.price||pos.entry);
+    if(reason==='liq') exit=(c.liq>0)?c.liq:(st.price||pos.entry);
+    var diff=pos.dir==='long'?(exit-pos.entry):(pos.entry-exit);
+    var raw=Math.round(qty*diff);
+    var cap=Math.round(c.collateral||pos.margin);
+    var pnl=(reason==='liq')?-cap:Math.max(-cap,raw);
     mgSettle(pnl);
-    mgBtcHistPush({dir:pos.dir,lev:pos.lev,m:pos.margin,pnl:pnl,entry:pos.entry,
-      exit:auto?c.liq:(st.price||c.mark),liq:auto?1:0,t:Date.now()});
+    mgBtcHistPush({dir:pos.dir,lev:pos.lev,m:pos.margin,pnl:pnl,entry:pos.entry,exit:exit,
+      liq:(reason==='liq')?1:0,tp:(reason==='tp')?1:0,sl:(reason==='sl')?1:0,t:Date.now(),mode:pos.mode});
     st.pos=null; mgPosSave(null);
-    if(root||this.root) this.paint(root||this.root);
-    toast(auto?('💥 강제 청산 · '+won(pnl)+' EXP'):((pnl>=0?'💰 익절 +':'💸 손절 ')+won(pnl)+' EXP'));
+    this.paint(root); this.paintPos();
+    if(reason==='liq') toast('💥 강제 청산 · '+won(pnl)+' EXP'+(pos.mode==='cross'?' (담보 전액)':''));
+    else if(reason==='tp') toast('🎯 익절 도달! '+(pnl>0?'+':'')+won(pnl)+' EXP');
+    else if(reason==='sl') toast('🛑 손절 도달! '+(pnl>0?'+':'')+won(pnl)+' EXP');
+    else toast((pnl>=0?'💰 익절 +':'💸 손절 ')+won(pnl)+' EXP');
+  },
+  paintSides:function(){
+    var root=this.root; if(!root) return;
+    var st=this.state, pos=st.pos, u=mgUsableExp();
+    var buy=root.querySelector('#mgBtcBuy'), sell=root.querySelector('#mgBtcSell');
+    var m=Math.floor(Number(st.margin)||0);
+    var def=(st.lev||5)+'x · '+won(m)+' EXP';
+    function sub(el,t){ if(!el) return; var i=el.querySelector('i'); if(i) i.textContent=t; }
+    if(buy) buy.disabled=(u<1&&!pos);
+    if(sell) sell.disabled=(u<1&&!pos);
+    if(!pos){ sub(buy,def); sub(sell,def); return; }
+    if(pos.dir==='long'){ sub(buy,'➕ 추가 진입'); sub(sell,'청산 후 진입'); }
+    else { sub(buy,'청산 후 진입'); sub(sell,'➕ 추가 진입'); }
   },
   paintPos:function(){
     var root=this.root; if(!root) return;
     var st=this.state, pos=st.pos, box=root.querySelector('#mgPos');
     if(!box) return;
-    var go=root.querySelector('#mgBtcGo'), cl=root.querySelector('#mgPosClose');
-    if(go) go.hidden=!!pos;
-    if(cl) cl.hidden=!pos;
+    this.paintSides();
     if(!pos){ box.hidden=true; return; }
     box.hidden=false;
-    var c=this.calc()||{ratio:0,pnl:0,liq:pos.entry,mark:st.price};
+    var c=this.calc()||{ratio:0,pnl:0,liq:pos.entry,mark:st.price,collateral:pos.margin,noLiq:false,qty:pos.qty};
     var tag=root.querySelector('#mgPosTag');
     if(tag){ tag.textContent=(pos.dir==='long'?'📈 롱 ':'📉 숏 ')+pos.lev+'x'; tag.className='mg-pos-tag'+(pos.dir==='short'?' short':''); }
+    var md=root.querySelector('#mgPosMode');
+    if(md){ md.textContent=mgBtcModeName(pos.mode); md.className='mg-pos-mode'+(pos.mode==='cross'?' cross':''); }
     var pnlEl=root.querySelector('#mgPosPnl'), rateEl=root.querySelector('#mgPosRate');
     if(pnlEl){ pnlEl.textContent=(c.pnl>0?'+':'')+won(c.pnl); pnlEl.className=c.pnl>0?'up':(c.pnl<0?'dn':''); }
-    if(rateEl){ rateEl.textContent=(c.ratio>=0?'+':'')+(c.ratio*100).toFixed(2)+'%'; rateEl.className=c.ratio>=0?'up':'dn'; }
+    if(rateEl){ rateEl.textContent=(c.ratio*100>=0?'+':'')+(c.ratio*100).toFixed(2)+'%'; rateEl.className=c.ratio>=0?'up':'dn'; }
     var pe=root.querySelector('#mgPosEntry'); if(pe) pe.textContent='$'+won(pos.entry);
-    var pm=root.querySelector('#mgPosMark'); if(pm) pm.textContent='$'+won(c.mark);
-    var pl=root.querySelector('#mgPosLiq'); if(pl) pl.textContent='$'+won(c.liq);
+    var pm=root.querySelector('#mgPosMark'); if(pm) pm.textContent=c.mark>0?('$'+won(c.mark)):'—';
+    var pl=root.querySelector('#mgPosLiq');
+    if(pl){ pl.textContent=c.noLiq?'청산 없음':('$'+won(c.liq)); pl.className='liq'; }
     var pg=root.querySelector('#mgPosMargin'); if(pg) pg.textContent=won(pos.margin)+' EXP';
+    var pq=root.querySelector('#mgPosQty'); if(pq) pq.textContent=(c.qty>0?(Math.round(c.qty*10000)/10000):'—')+' BTC';
+    var pL=root.querySelector('#mgPosLeft');
+    if(pL){
+      if(c.noLiq) pL.textContent='없음';
+      else if(c.mark>0&&c.liq>0) pL.textContent=(Math.abs(c.liq-c.mark)/c.mark*100).toFixed(2)+'%';
+      else pL.textContent='—';
+    }
+    var note=root.querySelector('#mgPosNote');
+    if(note){
+      if(pos.mode==='cross'){
+        note.textContent=c.noLiq
+          ? '교차 · 담보가 포지션보다 커서 청산가가 없어요'
+          : '교차 · 지갑 전체 '+won(c.collateral)+' EXP가 담보예요';
+      }else{
+        note.textContent='격리 · 마진 '+won(pos.margin)+' EXP까지만 위험해요';
+      }
+      note.className='mg-pos-note'+(pos.mode==='cross'?' cross':'');
+    }
     var lv=root.querySelector('#mgPosLive');
-    if(lv){ var left=Math.max(0,100-c.ratio*100); lv.textContent=(st.price>0?'실시간 · 청산까지 '+mgLevPct(pos.lev)+'%':'시세 대기'); }
+    if(lv){ lv.textContent=(st.price>0?'실시간':'시세 대기'); }
+    var tI=root.querySelector('#mgPosTpIn'), sI=root.querySelector('#mgPosSlIn');
+    if(tI&&document.activeElement!==tI) tI.value=pos.tp>0?String(Math.round(pos.tp)):'';
+    if(sI&&document.activeElement!==sI) sI.value=pos.sl>0?String(Math.round(pos.sl)):'';
   },
   paint:function(root){
     root=root||this.root; if(!root) return;
@@ -10278,46 +10573,49 @@ mgDefine({
         chg.className='mg-chg'+(r>=0?' up':' dn');
       }else{ chg.textContent='—'; chg.className='mg-chg'; }
     }
-    Array.prototype.forEach.call(root.querySelectorAll('[data-dir]'),function(b){
-      if(b.id==='mgBtcGo') return;
-      var on=b.getAttribute('data-dir')===st.dir;
+    /* 마진 모드 */
+    var mode=st.pos?(st.pos.mode||'iso'):(st.mode||'iso');
+    Array.prototype.forEach.call(root.querySelectorAll('#mgMode2 [data-mode]'),function(b){
+      var on=b.getAttribute('data-mode')===mode;
       b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
-      b.disabled=!!st.pos;
+      b.disabled=!!st.pos||u<1;
     });
+    var mdesc=root.querySelector('#mgModeDesc');
+    if(mdesc){
+      mdesc.innerHTML=(mode==='cross')
+        ? '<b>교차</b> · 지갑 전체 '+won(u)+' EXP가 담보예요 · 청산가가 훨씬 멀어져요'
+        : '<b>격리</b> · 건 마진만 위험해요 · 반대로 '+mgLevPct(st.lev)+'% 움직이면 청산';
+      mdesc.className='mg-mode-desc'+(mode==='cross'?' cross':'');
+    }
     Array.prototype.forEach.call(root.querySelectorAll('[data-lev]'),function(b){
       var on=Number(b.getAttribute('data-lev'))===st.lev; b.classList.toggle('on',on); b.disabled=!!st.pos;
     });
     Array.prototype.forEach.call(root.querySelectorAll('[data-m]'),function(b){
       var v=b.getAttribute('data-m');
       var on=(v==='all')?(u>0&&Math.floor(st.margin)===u):(Math.floor(st.margin)===Number(v));
-      b.classList.toggle('on',on); b.disabled=!!st.pos;
+      b.classList.toggle('on',on);
     });
     var mv=root.querySelector('#mgMarginV'); if(mv) mv.textContent=won(st.margin);
     var mi=root.querySelector('#mgMarginIn');
-    if(mi&&document.activeElement!==mi) mi.value=st.margin?String(st.margin):'';
+    if(mi&&document.activeElement!==mi) mi.value=st.margin?String(Math.round(st.margin)):'';
     var lx=root.querySelector('#mgLevX'); if(lx) lx.textContent=st.lev+'x';
     var hint=root.querySelector('#mgLevHint');
-    if(hint) hint.textContent=st.lev+'x · 반대로 '+mgLevPct(st.lev)+'% 움직이면 청산이에요.'+(st.lev>=100?' (초단타 · 아주 위험해요)':'');
-    var go=root.querySelector('#mgBtcGo');
-    if(go){
-      go.disabled=!!st.pos||u<1;
-      if(st.dir==='short') go.setAttribute('data-dir','short'); else go.removeAttribute('data-dir');
-      go.textContent=st.pos?'포지션 진행 중':((st.dir==='long'?'📈 롱 ':'📉 숏 ')+st.lev+'x 진입');
+    if(hint){
+      if(st.pos) hint.textContent='마진을 더 걸고 같은 방향을 누르면 평균 진입가로 합쳐져요.';
+      else if(mode==='cross') hint.textContent='교차 '+st.lev+'x · 지갑 전체가 담보라 청산이 훨씬 멀어져요.';
+      else hint.textContent='격리 '+st.lev+'x · 반대로 '+mgLevPct(st.lev)+'% 움직이면 건 마진만 청산이에요.'+(st.lev>=100?' (초단타 · 아주 위험해요)':'');
     }
+    /* 익절가·손절가 입력 (포지션이 있으면 포지션 카드에서 수정) */
+    var row=root.querySelector('#mgTpslRow');
+    if(row) row.hidden=!!st.pos;
+    var tpI=root.querySelector('#mgTpIn'), slI=root.querySelector('#mgSlIn');
+    if(tpI&&document.activeElement!==tpI) tpI.value=st.tp>0?String(Math.round(st.tp)):'';
+    if(slI&&document.activeElement!==slI) slI.value=st.sl>0?String(Math.round(st.sl)):'';
+    this.paintSides();
     this.paintPos();
     var log=root.querySelector('#mgBtcLog');
-    if(log){
-      var a=mgBtcHist();
-      log.innerHTML=!a.length?'<span class="mg-log-none">아직 거래가 없어요</span>':
-        a.map(function(r){
-          var pnl=Number(r.pnl)||0;
-          return '<div class="mg-log-row">'+
-            '<span class="d'+(r.dir==='short'?' short':'')+'">'+(r.dir==='short'?'📉 숏':'📈 롱')+'</span>'+
-            '<span class="l">'+r.lev+'x'+(r.liq?' · 💥청산':'')+'</span>'+
-            '<span class="s'+(pnl>0?' up':(pnl<0?' dn':''))+'">'+(pnl>0?'+':'')+won(pnl)+'</span></div>';
-        }).join('');
-    }
-    var ln=root.querySelector('#mgBtcLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
+    if(log) log.innerHTML=mgBtcLogHTML(mgBtcHist());
+    var ln=root.querySelector('#mgBtcLogN'); if(ln){ var a=mgBtcHist(); ln.textContent=a.length?(a.length+'건'):''; }
     mgBcPaint(root);
   }
 });
