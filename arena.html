@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#05070B" id="metaTheme">
+<meta name="arena-ver" content="2026.11.29-6">
 <title>ARENA · 6자산 실전 모의투자 터미널</title>
 <meta name="description" content="비트코인·이더리움·나스닥·SOXL·삼성전자·SK하이닉스 6자산 실시간 모의투자 아레나. 가상 1억 원으로 스팟·선물 레버리지 매매, 커플링 레이더, 매매 블랙박스, 차트 리플레이까지.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -236,8 +237,16 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .chart-id .n{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;letter-spacing:-.02em}
 .chart-id .p{font-family:var(--f-num);font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
 .chart-id .d{font-family:var(--f-num);font-size:11px;font-weight:700}
-.chart-tools{display:flex;align-items:center;gap:6px;margin-left:auto}
-.tf-group{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--skel);border:1px solid var(--line)}
+.chart-tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex:1 1 auto;min-width:0}
+.tf-strip{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tf-strip::-webkit-scrollbar{display:none}
+@media(max-width:619px){
+  .chart-tools{flex-wrap:wrap;justify-content:flex-end;width:100%;margin-left:0;gap:5px}
+  .tf-strip{flex:1 1 100%;order:-1}
+  .chart-top{gap:8px}
+  .tf{height:24px;padding:0 7px;font-size:10px}
+}
+.tf-group{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--skel);border:1px solid var(--line);width:max-content}
 .tf{height:26px;padding:0 8px;border-radius:7px;font-size:10.5px;font-weight:800;color:var(--mut);font-family:var(--f-num);transition:all .18s}
 .tf[aria-pressed="true"]{background:var(--panel-solid);color:var(--txt);box-shadow:0 2px 8px -4px rgba(0,0,0,.6),inset 0 0 0 1px var(--line-2)}
 .chart-box{position:relative;margin-top:8px;height:clamp(266px,56vw,352px);touch-action:pan-y}
@@ -536,6 +545,67 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .rank-info em{font-style:normal;font-size:9px;font-weight:800;color:var(--acc);margin-left:4px}
 .lb-empty{padding:18px 8px;text-align:center;color:var(--dim);font-size:11px;line-height:1.6}
 
+/* ---------- 시드 리필 · 요청 · 관리자 · 업데이트 ---------- */
+.seedbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:11px;position:relative}
+.seed-btn{height:33px;padding:0 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--acc-2) 40%,transparent);
+  background:color-mix(in srgb,var(--acc-2) 12%,transparent);color:var(--acc-2);font-size:10.5px;font-weight:800;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .18s var(--ease)}
+.seed-btn b{font-family:var(--f-num);font-weight:900}
+.seed-btn:active{transform:scale(.97)}
+.seed-btn.off{border-color:var(--line-2);background:var(--skel);color:var(--dim)}
+.seed-btn.ghost{border-color:var(--line-2);background:var(--skel);color:var(--txt-2)}
+.seed-note{font-size:9.5px;color:var(--dim);font-weight:700;margin-left:auto;text-align:right;line-height:1.35;white-space:nowrap}
+.seed-badge{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:6px;font-size:8.5px;font-weight:800;
+  background:var(--gold-soft);color:var(--gold);white-space:nowrap;margin-left:5px;vertical-align:middle}
+.seed-badge.assist{background:var(--acc-soft);color:var(--acc)}
+.adm-gear{opacity:.42;font-size:13px;line-height:1;padding:2px 5px;border-radius:7px;font-weight:800;color:var(--mut)}
+.adm-gear.on{opacity:1;color:var(--acc-2)}
+.adm-gear:active{opacity:.95}
+.sm-card{max-width:520px}
+.req-sec{margin:0 0 12px}
+.req-lab{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mut);margin:0 0 5px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 6px}
+.chips button{height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--skel);
+  color:var(--txt-2);font-size:10.5px;font-weight:800;font-family:var(--f-num)}
+.chips button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:var(--acc-soft);color:var(--acc)}
+.req-status{margin:10px 0 0;padding:9px 11px;border-radius:11px;background:var(--skel);border:1px solid var(--line);
+  font-size:10.5px;line-height:1.55;color:var(--mut);font-weight:700}
+.req-status b{color:var(--txt-2);font-weight:800}
+.submit.sm{height:42px;border-radius:12px;font-size:12.5px;margin-top:6px}
+.adm-sec{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin:0 0 10px;
+  background:color-mix(in srgb,var(--panel-solid) 62%,transparent)}
+.adm-sec h4{margin:0 0 8px;font-size:11.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.adm-sec h4 span{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--dim);font-family:var(--f-num)}
+.adm-req{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.adm-req:last-child{border-bottom:0;padding-bottom:0}
+.adm-req .who{flex:1;min-width:0}
+.adm-req .who b{font-size:11.5px;font-weight:800;display:block;line-height:1.5}
+.adm-req .who>span{font-size:9.5px;color:var(--dim);font-family:var(--f-num);display:block;line-height:1.5;word-break:break-all}
+.adm-req .who em{font-style:normal;color:var(--txt-2);font-weight:800}
+.adm-req .acts{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;width:116px}
+.adm-req .acts .lpx{height:31px;padding:0 7px}
+.adm-req .acts .lpx input{font-size:11px}
+.adm-req .acts .row2{display:flex;gap:4px}
+.adm-req .acts button{height:29px;border-radius:8px;font-size:9.5px;font-weight:800;padding:0 6px;white-space:nowrap;flex:1}
+.adm-req .acts .ok{background:var(--up-soft);color:var(--up);border:1px solid color-mix(in srgb,var(--up) 34%,transparent)}
+.adm-req .acts .no{background:var(--down-soft);color:var(--down);border:1px solid color-mix(in srgb,var(--down) 30%,transparent)}
+.adm-pill{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:5px;font-size:8.5px;font-weight:800;margin-left:4px;vertical-align:middle;font-family:var(--f-sans);width:auto;max-width:fit-content}
+.adm-pill.p{background:var(--gold-soft);color:var(--gold)}
+.adm-pill.a{background:var(--up-soft);color:var(--up)}
+.adm-pill.r{background:var(--skel);color:var(--dim)}
+.adm-empty{font-size:10.5px;color:var(--dim);line-height:1.6;margin:2px 0 0}
+.codebox{display:flex;gap:6px;align-items:center}
+.codebox .lpx{flex:1;min-width:0}
+.codebox .lpx:has(#admAmt){flex:0 0 118px}
+.update-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:320;
+  display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:7px 8px 7px 11px;border-radius:13px;
+  border:1px solid color-mix(in srgb,var(--acc-2) 44%,transparent);background:var(--panel-solid);box-shadow:0 18px 40px -20px rgba(0,0,0,.85)}
+.update-bar[hidden]{display:none}
+.update-bar b{font-size:11px;font-weight:800;white-space:nowrap}
+.update-bar span{font-size:9.5px;font-family:var(--f-num);color:var(--mut);white-space:nowrap}
+.update-bar button.go{height:27px;padding:0 10px;border-radius:9px;background:var(--acc-soft);
+  border:1px solid color-mix(in srgb,var(--acc) 42%,transparent);color:var(--acc);font-size:10px;font-weight:800;white-space:nowrap}
+.update-bar button.x{width:24px;height:24px;border-radius:8px;color:var(--mut);font-size:14px;line-height:1;flex:none}
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:12px;
   background:rgba(3,5,10,.72);backdrop-filter:blur(8px)}
@@ -652,6 +722,11 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
             <div><div class="hk-l">총 수익률</div><div class="hk-v" id="kRet">—</div></div>
             <div><div class="hk-l">승률</div><div class="hk-v" id="kWin">—</div></div>
           </div>
+          <div class="seedbar" id="heroSeedBar">
+            <button class="seed-btn js-refill" id="refillHero" type="button">💧 무료 리필 <b>오늘 3/3</b></button>
+            <button class="seed-btn ghost js-req" id="reqHero" type="button">🙋 시드 요청</button>
+            <span class="seed-note" id="heroSeedNote">누적 투입 1억 원 · 리필 0회</span>
+          </div>
         </div>
 
         <div class="assets" id="assetGrid" role="group" aria-label="자산 선택"></div>
@@ -664,12 +739,20 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
               <div class="d num" id="chartChg">—</div>
             </div>
             <div class="chart-tools">
-              <div class="tf-group" id="tfGroup" role="group" aria-label="차트 주기">
+              <div class="tf-strip"><div class="tf-group" id="tfGroup" role="group" aria-label="차트 주기">
                 <button class="tf" data-tf="1m" aria-pressed="true">1m</button>
                 <button class="tf" data-tf="5m" aria-pressed="false">5m</button>
+                <button class="tf" data-tf="10m" aria-pressed="false">10m</button>
+                <button class="tf" data-tf="15m" aria-pressed="false">15m</button>
+                <button class="tf" data-tf="30m" aria-pressed="false">30m</button>
                 <button class="tf" data-tf="1h" aria-pressed="false">1h</button>
+                <button class="tf" data-tf="4h" aria-pressed="false">4h</button>
+                <button class="tf" data-tf="6h" aria-pressed="false">6h</button>
+                <button class="tf" data-tf="12h" aria-pressed="false">12h</button>
                 <button class="tf" data-tf="1d" aria-pressed="false">1d</button>
-              </div>
+                <button class="tf" data-tf="7d" aria-pressed="false">7d</button>
+                <button class="tf" data-tf="30d" aria-pressed="false">30d</button>
+              </div></div>
               <span class="tf-count" id="tfCount" title="현재 봉 마감까지 남은 시간">00:00</span>
               <button class="icon-btn" id="fitBtn" aria-label="차트 맞춤" title="차트 맞춤">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
@@ -898,6 +981,22 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
         </div>
       </div>
       <div style="height:14px"></div>
+      <div class="card" id="seedCard">
+        <div class="card-hd"><h2>💧 시드 리필 · 지원</h2><div class="sp"></div><span class="seed-badge" id="seedBadge">무지원 1억</span></div>
+        <div class="card-bd">
+          <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 10px">포지션·대기 주문이 없을 때 하루 3번까지 시드를 <b>1억 원</b>으로 다시 채울 수 있어요. 리필·지원을 받으면 랭킹에 <b>리필·지원</b> 배지가 붙고, 수익률은 <b>누적 투입 시드</b> 기준으로 계산돼요.</p>
+          <div class="seedbar" style="margin-top:0">
+            <button class="seed-btn js-refill" id="refillRank" type="button">💧 무료 리필 <b>오늘 3/3</b></button>
+            <button class="seed-btn ghost js-req" id="reqRank" type="button">🙋 관리자 시드 요청</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:9px">
+            <span class="seed-note" id="rankSeedNote" style="margin:0;text-align:left">누적 투입 1억 원 · 리필 0회</span>
+            <button class="adm-gear" id="admGear" type="button" title="관리자 모드" aria-label="관리자 모드">⚙️</button>
+          </div>
+          <div class="req-status" id="myReqStatus" hidden></div>
+        </div>
+      </div>
+      <div style="height:14px"></div>
       <div class="card">
         <div class="card-hd"><h2>📁 내 기록 아카이브</h2><div class="sp"></div><span class="badge">가상 1억 원</span></div>
         <div class="card-bd">
@@ -933,12 +1032,20 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
       </button>
     </div>
     <div class="modal-hd2">
-      <div class="tf-group" id="modalTf">
+      <div class="tf-strip"><div class="tf-group" id="modalTf" role="group" aria-label="차트 주기">
         <button class="tf" data-tf="1m" aria-pressed="true">1m</button>
         <button class="tf" data-tf="5m" aria-pressed="false">5m</button>
+        <button class="tf" data-tf="10m" aria-pressed="false">10m</button>
+        <button class="tf" data-tf="15m" aria-pressed="false">15m</button>
+        <button class="tf" data-tf="30m" aria-pressed="false">30m</button>
         <button class="tf" data-tf="1h" aria-pressed="false">1h</button>
+        <button class="tf" data-tf="4h" aria-pressed="false">4h</button>
+        <button class="tf" data-tf="6h" aria-pressed="false">6h</button>
+        <button class="tf" data-tf="12h" aria-pressed="false">12h</button>
         <button class="tf" data-tf="1d" aria-pressed="false">1d</button>
-      </div>
+        <button class="tf" data-tf="7d" aria-pressed="false">7d</button>
+        <button class="tf" data-tf="30d" aria-pressed="false">30d</button>
+      </div></div>
       <span class="tf-count" id="modalCount" title="현재 봉 마감까지 남은 시간">00:00</span>
       <div style="flex:1"></div>
       <button class="icon-btn" id="modalFit" aria-label="차트 맞춤" title="차트 맞춤">
@@ -998,6 +1105,54 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
   </div>
 </div>
 
+<div class="modal" id="reqModal">
+  <div class="modal-card sm-card">
+    <div class="modal-hd">
+      <b>🙋 관리자 시드 요청</b>
+      <span class="badge" id="reqBadge">오늘 3/3 리필 남음</span>
+      <div style="flex:1"></div>
+      <button class="icon-btn" id="reqClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 12px">리필 3회를 다 썼거나 더 큰 시드가 필요할 때 요청하세요. 관리자가 확인하고 <b>원하는 만큼</b> 지급해 줍니다. 승인되면 앱을 켜 둔 상태에서 자동으로 들어와요.</p>
+      <div class="req-sec"><label class="req-lab" for="reqNick">닉네임</label>
+        <div class="lpx"><input id="reqNick" type="text" maxlength="12" placeholder="랭킹에 쓸 닉네임" autocomplete="off"><u>NICK</u></div></div>
+      <div class="req-sec"><label class="req-lab" for="reqAmt">희망 금액</label>
+        <div class="chips" id="reqChips">
+          <button type="button" data-amt="50000000">5,000만</button>
+          <button type="button" data-amt="100000000">1억</button>
+          <button type="button" data-amt="500000000">5억</button>
+          <button type="button" data-amt="1000000000">10억</button>
+        </div>
+        <div class="lpx"><input id="reqAmt" type="text" inputmode="numeric" placeholder="직접 입력" autocomplete="off"><u>원</u></div></div>
+      <div class="req-sec"><label class="req-lab" for="reqReason">사유 (선택)</label>
+        <div class="lpx"><input id="reqReason" type="text" maxlength="60" placeholder="예: 리필 3회를 다 써서요" autocomplete="off"></div></div>
+      <div class="req-status" id="reqModalStatus" hidden></div>
+      <button class="submit long sm" id="reqSubmit" type="button">요청 보내기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="admModal">
+  <div class="modal-card sm-card">
+    <div class="modal-hd">
+      <b id="admTitle">⚙️ 관리자</b>
+      <div style="flex:1"></div>
+      <button class="icon-btn" id="admClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="admBody"></div>
+  </div>
+</div>
+
+<div class="update-bar" id="updBar" hidden role="status" aria-live="polite">
+  <span aria-hidden="true">✨</span>
+  <div style="display:flex;flex-direction:column;min-width:0;line-height:1.35">
+    <b>새 버전이 나왔어요</b><span id="updVer"></span>
+  </div>
+  <button class="go" id="updGo" type="button">지금 업데이트</button>
+  <button class="x" id="updX" type="button" aria-label="업데이트 알림 닫기">×</button>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -1024,6 +1179,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
+var ARENA_VER = "2026.11.29-6";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -1074,7 +1230,8 @@ var ST;
 function defaultState(){
   var px={}; ASSETS.forEach(function(a){ var q=Q[a.k]; if(q&&q.px) px[a.k]=q.px; });
   return {v:4, startedAt:nowMs(), cash:SEED, positions:[], orders:[], closed:[], eq:[{t:nowMs(),v:SEED}],
-          startPx:px, fxStart:(Q.USDKRW&&Q.USDKRW.px)||null, archives:[], replays:[], fees:0, seq:1};
+          startPx:px, fxStart:(Q.USDKRW&&Q.USDKRW.px)||null, archives:[], replays:[], fees:0, seq:1,
+          totalInjected:SEED, refillsTotal:0, refillDay:todayKey(), refillCount:0, claims:[], seedReqs:[]};
 }
 function loadState(){
   try{
@@ -1091,8 +1248,9 @@ function resetChallenge(auto){
   }
   if(s){
     var eq=s.eq&&s.eq.length?s.eq[s.eq.length-1].v:SEED;
+    var inj0=(isFinite(s.totalInjected)&&s.totalInjected>0)?s.totalInjected:SEED;
     var wins=s.closed.filter(function(t){return t.pnl>0;}).length;
-    ST.archives.unshift({at:nowMs(), startedAt:s.startedAt, final:eq, ret:(eq-SEED)/SEED*100,
+    ST.archives.unshift({at:nowMs(), startedAt:s.startedAt, final:eq, ret:(eq-inj0)/inj0*100,
       trades:s.closed.length, wins:wins, mdd:calcMDD(s.eq)});
     ST.archives=ST.archives.slice(0,30);
   }
@@ -1198,30 +1356,40 @@ function fallbackFeed(){
 
 /* ---------------- bars ---------------- */
 var BAR_CACHE = {};
+/* 원본(네이티브) 봉 소스 — 없으면 null을 돌려 파생 집계로 넘긴다 */
+function baseSeries(k,tf){
+  var a=BY[k], sb=STOCK_BARS[k+"_"+tf];
+  if(a.kind==="coin"){
+    if(tf==="1m") return (COIN_M1[k]&&COIN_M1[k].length)?COIN_M1[k]:(DATA.m1[k]||[]);
+    if(tf==="5m") return (COIN_M5[k]&&COIN_M5[k].length)?COIN_M5[k]:null;
+    if(tf==="15m") return (COIN_M15[k]&&COIN_M15[k].length)?COIN_M15[k]:null;
+    if(tf==="1h") return (COIN_H1[k]&&COIN_H1[k].length)?COIN_H1[k]:(DATA.h1[k]||[]);
+    if(tf==="6h") return (COIN_H6[k]&&COIN_H6[k].length)?COIN_H6[k]:null;
+    if(tf==="1d") return DATA.daily[k]||[];
+    return null;
+  }
+  if(sb&&sb.length) return sb;
+  if(tf==="1m") return DATA.m1[k]||[];
+  if(tf==="1h") return DATA.h1[k]||[];
+  if(tf==="1d") return DATA.daily[k]||[];
+  return null;
+}
+/* 12개 주기 전부 OHLCV로 깔끔하게 리샘플 */
 function barsFor(k,tf){
-  var a=BY[k];
   var ck=k+"_"+tf;
   if(BAR_CACHE[ck]) return BAR_CACHE[ck];
-  var arr=null;
-  if(a.kind==="coin"){
-    var src=DATA.daily[k];
-    var key = tf==="1d"?"daily":(tf==="1h"?"h1":(tf==="5m"?"m5":null));
-    if(tf==="1d") arr=(DATA.daily[k]||[]).slice();
-    else if(tf==="1h") arr=(COIN_H1[k]||DATA.h1[k]||[]).slice();
-    else if(tf==="5m") arr=(COIN_M5[k]&&COIN_M5[k].length?COIN_M5[k]:agg1mTo5m(COIN_M1[k]&&COIN_M1[k].length?COIN_M1[k]:(DATA.m1[k]||[]))).slice();
-    else arr=(COIN_M1[k]||DATA.m1[k]||[]).slice();
-  } else {
-    var sb=STOCK_BARS[k+"_"+tf];
-    if(sb&&sb.length) arr=sb.slice();
-    else if(tf==="1d") arr=(DATA.daily[k]||[]).slice();
-    else if(tf==="1h") arr=(DATA.h1[k]||[]).slice();
-    else if(tf==="5m") arr=agg1mTo5m(DATA.m1[k]||[]);
-    else arr=(DATA.m1[k]||[]).slice();
+  var arr=baseSeries(k,tf);
+  if(!arr||!arr.length){
+    var d=TF_DERIVED[tf];
+    if(d) arr=aggBars(barsFor(k,d[0]),d[1],d[2]);
   }
   if(!arr) arr=[];
   arr=arr.slice(-420);
   BAR_CACHE[ck]=arr;
   return arr;
+}
+function clearBars(k){
+  Object.keys(BAR_CACHE).forEach(function(key){ if(key.indexOf(k+"_")===0) delete BAR_CACHE[key]; });
 }
 function agg1mTo5m(bars){
   var out=[], cur=null;
@@ -1234,25 +1402,36 @@ function agg1mTo5m(bars){
   return out;
 }
 /* live crypto candles (Coinbase) — replaces seed arrays */
-var COIN_M1={}, COIN_M5={}, COIN_H1={};
-var COIN_GRAN={ "1m":60, "5m":300, "1h":3600, "1d":86400 };
-var COIN_STORE={ "1m":COIN_M1, "5m":COIN_M5, "1h":COIN_H1, "1d":{} };
+var COIN_M1={}, COIN_M5={}, COIN_M15={}, COIN_H1={}, COIN_H6={};
+var COIN_NATIVE={ "1m":60, "5m":300, "15m":900, "1h":3600, "6h":21600, "1d":86400 };
+function coinStore(tf,k){
+  if(tf==="1m") return COIN_M1;
+  if(tf==="5m") return COIN_M5;
+  if(tf==="15m") return COIN_M15;
+  if(tf==="1h") return COIN_H1;
+  if(tf==="6h") return COIN_H6;
+  if(tf==="1d") return DATA.daily;
+  return null;
+}
 function fetchCoinCandles(k,tf){
   var a=BY[k]; if(!a.cb) return Promise.resolve(null);
-  var g=COIN_GRAN[tf];
+  var g=COIN_NATIVE[tf]; if(!g) return Promise.resolve(null);
   var url="https://api.exchange.coinbase.com/products/"+a.cb+"/candles?granularity="+g;
   return fetch(url,{cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(rows){
     if(!Array.isArray(rows)||!rows.length) return null;
     var bars=rows.map(function(x){ return [x[0],x[3],x[2],x[1],x[4],x[5]]; }); // t,open,high,low,close,volume
     bars.sort(function(x,y){ return x[0]-y[0]; });
-    var store = tf==="1d" ? (DATA.daily[k]=bars) : (tf==="1h"? (COIN_H1[k]=bars) : (tf==="5m"? (COIN_M5[k]=bars) : (COIN_M1[k]=bars)));
-    BAR_CACHE[k+"_"+tf]=bars.slice(-420);
+    var store=coinStore(tf,k);
+    if(store) store[k]=bars;
+    clearBars(k);
     return bars;
   }).catch(function(){ return null; });
 }
 function refreshCoinAll(){
   ["BTC","ETH"].forEach(function(k){
-    ["1m","5m","1h","1d"].forEach(function(tf){ fetchCoinCandles(k,tf).then(function(){ BAR_CACHE={}; if(selected===k) queueDraw(); }); });
+    ["1m","5m","15m","1h","6h","1d"].forEach(function(tf){
+      fetchCoinCandles(k,tf).then(function(){ if(selected===k) queueDraw(); });
+    });
   });
 }
 
@@ -1361,7 +1540,37 @@ function applyLiveBar(k){
   }
   BAR_CACHE[k+"_"+tf]=arr;
 }
-var TF_SEC={"1m":60,"5m":300,"1h":3600,"1d":86400};
+var TF_LIST=[["1m",60],["5m",300],["10m",600],["15m",900],["30m",1800],["1h",3600],
+  ["4h",14400],["6h",21600],["12h",43200],["1d",86400],["7d",604800],["30d",2592000]];
+var TF_SEC={}; TF_LIST.forEach(function(x){ TF_SEC[x[0]]=x[1]; });
+/* 파생 주기: [원본 주기, 초, 정렬] */
+var TF_DERIVED={ "5m":["1m",300], "10m":["5m",600], "15m":["5m",900], "30m":["15m",1800],
+  "4h":["1h",14400], "6h":["1h",21600], "12h":["6h",43200],
+  "7d":["1d",604800,"week"], "30d":["1d",2592000,"month"] };
+function bucketOf(t,sec,align){
+  if(align==="month"){ var d=new Date(t*1000); return Math.floor(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000); }
+  if(align==="week") return t-((((t-345600)%604800)+604800)%604800);
+  return Math.floor(t/sec)*sec;
+}
+function aggBars(bars,sec,align){
+  var out=[], cur=null, i, b, t, key;
+  for(i=0;i<(bars||[]).length;i++){
+    b=bars[i]; if(!b) continue;
+    t=Math.floor(+b[0]); if(!isFinite(t)) continue;
+    key=bucketOf(t,sec,align);
+    if(!cur||cur[0]!==key){
+      if(cur) out.push(cur);
+      cur=[key, +b[1], +b[2], +b[3], +b[4], (+b[5]||0)];
+    } else {
+      if(+b[2]>cur[2]) cur[2]=+b[2];
+      if(+b[3]<cur[3]) cur[3]=+b[3];
+      cur[4]=+b[4];
+      cur[5]=(cur[5]||0)+(+b[5]||0);
+    }
+  }
+  if(cur) out.push(cur);
+  return out;
+}
 
 /* ---------------- market sessions ---------------- */
 function tzParts(tz){
@@ -1830,8 +2039,9 @@ function renderChartHead(){
 /* hero */
 function renderHero(){
   var eq=totalEquity();
-  var pnl=eq-SEED;
-  var pct=pnl/SEED*100;
+  var inj=injTotal();
+  var pnl=eq-inj;
+  var pct=inj>0?pnl/inj*100:0;
   $("#heroTotal").innerHTML=fmtInt(eq)+'<small>원</small>';
   var d=$("#heroDelta");
   var flat=Math.abs(pnl)<1;
@@ -1839,7 +2049,7 @@ function renderHero(){
   d.innerHTML=(pnl>=0?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 14l5-5 5 5"/></svg>'
                       :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg>')+
               '<span>'+fmtPct(pct)+' · '+(flat?"0":(pnl>0?"+":"")+fmtInt(pnl))+'원</span>';
-  $("#heroSub").textContent="가상 시드 1억 원 · "+ST.positions.length+"개 포지션";
+  $("#heroSub").textContent=(inj>SEED+1?("누적 투입 "+shortKrw(inj)+"원"):"가상 시드 1억 원")+" · "+ST.positions.length+"개 포지션";
   $("#kCash").textContent=shortKrw(ST.cash)+"원";
   $("#kCash").className="hk-v num";
   var u=unrealized(), rl=realizedTotal(), fxi=fxTotal();
@@ -2592,7 +2802,8 @@ function renderRpLog(){
    ============================================================ */
 function renderRank(){
   var rows=[];
-  rows.push({cur:true, at:nowMs(), final:totalEquity(), ret:(totalEquity()-SEED)/SEED*100,
+  var inj=injTotal();
+  rows.push({cur:true, at:nowMs(), final:totalEquity(), ret:inj>0?(totalEquity()-inj)/inj*100:0,
     trades:ST.closed.length, wins:ST.closed.filter(function(t){return t.pnl>0;}).length, mdd:calcMDD(ST.eq)});
   (ST.archives||[]).forEach(function(a){ rows.push(a); });
   rows.sort(function(a,b){ return b.ret-a.ret; });
@@ -2605,8 +2816,8 @@ function renderRank(){
       '<span class="rank-val '+(r.ret>=0?"up":"down")+'">'+fmtPct(r.ret)+'</span></div>';
   }).join("");
   $("#runInfo").innerHTML="시작 "+fmtDateFull(ST.startedAt)+" · "+Math.max(1,Math.ceil((nowMs()-ST.startedAt)/86400000))+"일차<br>"+
-    "가상 시드 100,000,000원 · 체결 "+ST.closed.length+"건 · 누적 수수료 "+fmtInt(ST.fees)+"원<br>"+
-    "현재 수익률 <b class='"+(totalEquity()>=SEED?"up":"down")+"'>"+fmtPct((totalEquity()-SEED)/SEED*100)+"</b>";
+    "누적 투입 "+fmtInt(inj)+"원 · 리필 "+(ST.refillsTotal||0)+"회 · 체결 "+ST.closed.length+"건 · 누적 수수료 "+fmtInt(ST.fees)+"원<br>"+
+    "현재 수익률 <b class='"+(totalEquity()>=inj?"up":"down")+"'>"+fmtPct(inj>0?(totalEquity()-inj)/inj*100:0)+"</b>";
 }
 
 /* ============================================================
@@ -2632,10 +2843,11 @@ function lbUid(){
 function lbNick(){ try{ return localStorage.getItem(LB_NICK_KEY)||""; }catch(e){ return ""; } }
 function lbSetState(txt,cls){ var e=$("#lbState"); if(!e) return; e.textContent=txt; e.className="badge "+(cls||""); }
 function lbMyStat(){
-  var eq=totalEquity(), ret=(eq-SEED)/SEED*100;
+  var eq=totalEquity(), inj=injTotal(), ret=(eq-inj)/inj*100;
   var n=ST.closed.length, w=ST.closed.filter(function(t){ return t.pnl>0; }).length;
   return {nick:lbNick()||"익명", ret:+ret.toFixed(2), equity:Math.round(eq),
-    trades:n, wins:w, mdd:+(calcMDD(ST.eq)||0).toFixed(1), at:nowMs(), v:1};
+    trades:n, wins:w, mdd:+(calcMDD(ST.eq)||0).toFixed(1), at:nowMs(), v:2,
+    inj:Math.round(inj), ref:(ST.refillsTotal||0)};
 }
 function fetchLeaderboard(force){
   if(LB_BUSY) return;
@@ -2654,7 +2866,8 @@ function fetchLeaderboard(force){
           var r=d[id]; if(!r||typeof r!=="object") return;
           var ret=+r.ret; if(!isFinite(ret)) return;
           rows.push({id:id, nick:String(r.nick||"익명").slice(0,12), ret:ret, equity:+r.equity||0,
-            trades:+r.trades||0, wins:+r.wins||0, at:+r.at||0, me:(id===me)});
+            trades:+r.trades||0, wins:+r.wins||0, at:+r.at||0, me:(id===me),
+            inj:+r.inj||0, ref:+r.ref||0});
         });
       }
       rows.sort(function(a,b){ return b.ret-a.ret; });
@@ -2676,9 +2889,10 @@ function renderLeaderboard(rows){
     l.innerHTML=rows.slice(0,30).map(function(r,i){
       var cls=i===0?"g1":i===1?"g2":i===2?"g3":"";
       var wr=r.trades?Math.round(r.wins/r.trades*100):0;
+      var inj=(r.inj&&r.inj>0)?r.inj:SEED, assist=inj>SEED+1;
       return '<div class="rank-row'+(r.me?" me":"")+'"><span class="rank-no '+cls+'">'+(i+1)+'</span>'+
-        '<div class="rank-info"><b>'+esc(r.nick)+(r.me?'<em>나</em>':'')+'</b>'+
-        '<span>'+shortKrw(r.equity)+'원 · '+(r.trades?(r.trades+'매매 · 승률 '+wr+'%'):'거래 없음')+' · '+fmtAgo(Math.min(r.at,nowMs()))+'</span></div>'+
+        '<div class="rank-info"><b>'+esc(r.nick)+(r.me?'<em>나</em>':'')+'<span class="seed-badge'+(assist?' assist':'')+'">'+(assist?'리필·지원':'무지원 1억')+'</span></b>'+
+        '<span>'+(assist?('투입 '+shortKrw(inj)+'원 · '):'')+shortKrw(r.equity)+'원 · '+(r.trades?(r.trades+'매매 · 승률 '+wr+'%'):'거래 없음')+' · '+fmtAgo(Math.min(r.at,nowMs()))+'</span></div>'+
         '<span class="rank-val '+(r.ret>=0?"up":"down")+'">'+fmtPct(r.ret)+'</span></div>';
     }).join("");
   }
@@ -2708,6 +2922,518 @@ function openRank(){
 }
 
 /* ============================================================
+   시드 리필(하루 3회) · 시드 요청 · 관리자 지급 · 자동 업데이트
+   ============================================================ */
+var REFILL_MAX = 3;
+var GRANT_PATH = "/posts/_arena_grants";
+var REQ_PATH = "/posts/_arena_seed_requests";
+var ADM_HASH = "20cbf2b32d1fc6a586eb7bc8c84ffd95969b365cf1ae90eafac572f523dc5bfc"; /* 관리자 코드 SHA-256 (평문은 파일에 없음) */
+
+function todayKey(){
+  var d=new Date();
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+}
+function injTotal(){
+  var v=ST&&ST.totalInjected;
+  return (isFinite(v)&&v>0)?v:SEED;
+}
+function ensureSeedState(){
+  if(!ST) return;
+  if(!(isFinite(ST.totalInjected)&&ST.totalInjected>0)) ST.totalInjected=SEED;
+  if(ST.totalInjected<SEED) ST.totalInjected=SEED;
+  if(!isFinite(ST.refillsTotal)) ST.refillsTotal=0;
+  if(!isFinite(ST.refillCount)) ST.refillCount=0;
+  if(!ST.refillDay) ST.refillDay=todayKey();
+  if(!Array.isArray(ST.claims)) ST.claims=[];
+  if(!Array.isArray(ST.seedReqs)) ST.seedReqs=[];
+}
+function refillLeft(){
+  if(!ST.refillDay||ST.refillDay!==todayKey()) return REFILL_MAX;
+  return Math.max(0, REFILL_MAX-(ST.refillCount||0));
+}
+function doRefill(){
+  if(!ST) return;
+  if(refillLeft()<=0){ toast("오늘 리필 3회를 다 썼어요 · 내일 0시에 다시 채워져요","bad"); return; }
+  if(ST.positions&&ST.positions.length){ toast("보유 포지션을 먼저 청산해야 리필할 수 있어요","bad"); return; }
+  if(ST.orders&&ST.orders.length){ toast("대기 중인 지정가 주문을 먼저 취소해야 리필할 수 있어요","bad"); return; }
+  var need=SEED-ST.cash;
+  if(!(need>0)){ toast("지금은 리필이 필요 없어요 · 현금 "+shortKrw(ST.cash)+"원","bad"); return; }
+  if(ST.refillDay!==todayKey()){ ST.refillDay=todayKey(); ST.refillCount=0; }
+  ST.cash=SEED;
+  ST.totalInjected=injTotal()+need;
+  ST.refillsTotal=(ST.refillsTotal||0)+1;
+  ST.refillCount=(ST.refillCount||0)+1;
+  saveState(); pushEquity(true); paintAll();
+  toast("💧 시드 리필 완료 · 현금 1억 원 · 오늘 "+refillLeft()+"/3 남음","good");
+}
+
+/* ---------------- 화면 표시 ---------------- */
+function renderSeedUi(){
+  if(!ST) return;
+  var left=refillLeft();
+  var txt=left>0?("💧 무료 리필 <b>오늘 "+left+"/3</b>"):("💧 무료 리필 <b>오늘 0/3 남음</b>");
+  $$(".js-refill").forEach(function(b){
+    b.innerHTML=txt;
+    b.classList.toggle("off", left<=0);
+  });
+  var inj=injTotal();
+  var note="누적 투입 "+shortKrw(inj)+"원 · 리필 "+(ST.refillsTotal||0)+"회";
+  var h=$("#heroSeedNote"); if(h) h.textContent=note;
+  var r=$("#rankSeedNote"); if(r) r.textContent=note;
+  var bd=$("#seedBadge");
+  if(bd){ var assist=inj>SEED+1; bd.textContent=assist?"리필·지원":"무지원 1억"; bd.className="seed-badge"+(assist?" assist":""); }
+  var g=$("#admGear");
+  if(g){ g.textContent=ADM.on?"⚙️ ON":"⚙️"; g.classList.toggle("on",!!ADM.on); }
+  renderReqStatus();
+}
+function reqStatusText(r){
+  if(!r) return "";
+  var head="<b>"+fmtInt(r.amount)+"원 요청</b> · "+fmtAgo(r.ts||0);
+  if(r.status==="approved") return head+" · <span class='up'>✅ 승인됨"+(r.grantAmount?(" · "+fmtInt(r.grantAmount)+"원 지급"):"")+"</span>";
+  if(r.status==="rejected") return head+" · <span class='down'>❌ 거절됨</span>";
+  return head+" · <span class='gold'>⏳ 승인 대기 중</span>";
+}
+function renderReqStatus(){
+  if(!ST) return;
+  var last=(ST.seedReqs||[])[0]||null;
+  ["#myReqStatus","#reqModalStatus"].forEach(function(sel){
+    var e=$(sel); if(!e) return;
+    if(!last){ e.hidden=true; e.innerHTML=""; return; }
+    e.hidden=false; e.innerHTML=reqStatusText(last);
+  });
+}
+
+/* ---------------- 시드 요청 ---------------- */
+function openReq(){
+  var m=$("#reqModal"); if(!m) return;
+  var n=$("#reqNick"); if(n&&!n.value) n.value=lbNick();
+  var a=$("#reqAmt");
+  if(a&&!a.value){ a.value=fmtInt(SEED); }
+  var lb=$("#reqBadge"); if(lb) lb.textContent="오늘 "+refillLeft()+"/3 리필 남음";
+  renderReqStatus();
+  m.classList.add("on");
+}
+function closeReq(){ var m=$("#reqModal"); if(m) m.classList.remove("on"); }
+function submitSeedReq(){
+  var nickRaw=String(($("#reqNick")||{}).value||"").trim();
+  var nick=nickRaw.replace(/[<>&"']/g,"").slice(0,12);
+  var amount=parseNum(($("#reqAmt")||{}).value||"");
+  var reason=String(($("#reqReason")||{}).value||"").replace(/[<>&"']/g,"").trim().slice(0,60);
+  if(!nick){ toast("닉네임을 입력하세요","bad"); return; }
+  if(!(amount>=1000000)){ toast("희망 금액은 100만 원 이상으로 넣어 주세요","bad"); return; }
+  if(amount>10000000000){ toast("한 번에 100억 원까지만 요청할 수 있어요","bad"); return; }
+  var uid=lbUid();
+  var id="r"+nowMs().toString(36)+Math.random().toString(36).slice(2,6);
+  var body={id:id, uid:uid, nick:nick, amount:Math.round(amount), reason:reason, status:"pending", ts:nowMs(), v:1};
+  var btn=$("#reqSubmit"); if(btn){ btn.disabled=true; btn.textContent="보내는 중…"; }
+  fetch(FB_BASE+REQ_PATH+"/"+id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(){
+      try{ localStorage.setItem(LB_NICK_KEY,nick); }catch(e){}
+      ST.seedReqs=(ST.seedReqs||[]);
+      ST.seedReqs.unshift({id:id, amount:body.amount, ts:body.ts, status:"pending"});
+      ST.seedReqs=ST.seedReqs.slice(0,5);
+      saveState(); renderSeedUi(); closeReq();
+      toast("🙋 시드 요청 접수 · "+fmtInt(body.amount)+"원 · 관리자 확인 후 지급돼요","good");
+    })
+    .catch(function(e){ toast("요청 전송 실패 · "+e.message,"bad"); })
+    .then(function(){ if(btn){ btn.disabled=false; btn.textContent="요청 보내기"; } });
+}
+function refreshMyReqs(){
+  if(!ST) return;
+  (ST.seedReqs||[]).filter(function(r){ return r&&r.status==="pending"; }).slice(0,2).forEach(function(r){
+    fetch(FB_BASE+REQ_PATH+"/"+r.id+".json?_="+nowMs(),{cache:"no-store"})
+      .then(function(x){ return x.ok?x.json():null; })
+      .then(function(d){
+        if(!d||!d.status||d.status===r.status) return;
+        r.status=d.status;
+        if(d.grantAmount) r.grantAmount=+d.grantAmount;
+        saveState(); renderReqStatus();
+      }).catch(function(){});
+  });
+}
+
+/* ---------------- 관리자 지급 자동 수령 ---------------- */
+var GRANT_BUSY=false;
+function fetchMyGrants(){
+  if(GRANT_BUSY||!ST) return;
+  GRANT_BUSY=true;
+  var uid=lbUid();
+  fetch(FB_BASE+GRANT_PATH+"/"+uid+".json?_="+nowMs(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){
+      GRANT_BUSY=false;
+      if(!d||typeof d!=="object") return;
+      var have=ST.claims||(ST.claims=[]), tot=0, n=0;
+      Object.keys(d).forEach(function(gid){
+        var g=d[gid];
+        if(!g||typeof g!=="object") return;
+        if(g.claimed===true) return;
+        if(have.indexOf(gid)>=0) return;
+        var amt=Math.round(+g.amount||0);
+        if(!(amt>0)) return;
+        ST.cash+=amt; ST.totalInjected=injTotal()+amt;
+        tot+=amt; n++; have.push(gid);
+        fetch(FB_BASE+GRANT_PATH+"/"+uid+"/"+gid+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({claimed:true,claimedAt:nowMs()})}).catch(function(){});
+        if(g.reqId){
+          var rq=(ST.seedReqs||[]).filter(function(x){ return x&&x.id===g.reqId; })[0];
+          if(rq){ rq.status="approved"; rq.grantAmount=amt; }
+        }
+      });
+      if(have.length>80) ST.claims=have.slice(-80);
+      if(n>0){
+        saveState(); pushEquity(true); paintAll();
+        toast("🎁 관리자가 시드 +"+fmtInt(tot)+"원을 지급했어요!","good");
+      }
+    })
+    .catch(function(){ GRANT_BUSY=false; });
+}
+
+/* ---------------- 관리자 모드 ---------------- */
+var ADM={on:false, reqs:null};
+function openAdmin(){ var m=$("#admModal"); if(!m) return; renderAdmin(); m.classList.add("on"); }
+function closeAdmin(){ var m=$("#admModal"); if(m) m.classList.remove("on"); }
+function adminReqListHtml(){
+  var rows=(ADM.reqs||[]).slice().sort(function(a,b){
+    var pa=a.status==="pending"?0:1, pb=b.status==="pending"?0:1;
+    if(pa!==pb) return pa-pb;
+    return (b.ts||0)-(a.ts||0);
+  }).slice(0,25);
+  if(!rows.length) return '<p class="adm-empty">아직 들어온 요청이 없어요.</p>';
+  return rows.map(function(r){
+    var st=r.status||"pending";
+    var pill=st==="approved"?'<span class="adm-pill a">지급</span>':(st==="rejected"?'<span class="adm-pill r">거절</span>':'<span class="adm-pill p">대기</span>');
+    var acts= st==="pending"
+      ? '<div class="acts"><div class="lpx"><input id="amt_'+esc(r.id)+'" type="text" inputmode="numeric" value="'+fmtInt(r.amount||0)+'" aria-label="지급 금액"><u>원</u></div>'+
+        '<div class="row2"><button class="ok" data-approve="'+esc(r.id)+'" type="button">✅ 승인</button>'+
+        '<button class="no" data-reject="'+esc(r.id)+'" type="button">❌ 거절</button></div></div>'
+      : '<div class="acts">'+(r.grantAmount?('<span class="adm-empty" style="text-align:right;margin:0">'+shortKrw(r.grantAmount)+'원</span>'):'')+
+        '<button class="no" data-del="'+esc(r.id)+'" type="button">🗑 정리</button></div>';
+    return '<div class="adm-req"><div class="who"><b>'+esc(r.nick||"익명")+pill+'</b>'+
+      '<span><em>'+shortKrw(r.amount||0)+'원 요청</em> · '+fmtAgo(r.ts||0)+'</span>'+
+      '<span>'+esc(r.uid||"—")+'</span>'+
+      (r.reason?('<span>“'+esc(r.reason)+'”</span>'):'')+
+      '</div>'+acts+'</div>';
+  }).join("");
+}
+function renderAdmin(){
+  var body=$("#admBody"); if(!body) return;
+  var title=$("#admTitle");
+  if(!ADM.on){
+    if(title) title.textContent="⚙️ 관리자";
+    body.innerHTML=
+      '<p class="mut" style="font-size:10.5px;line-height:1.6;margin:0 0 10px">관리자만 열 수 있는 화면이에요. 퀵플렉스 정산서와 같은 6자리 코드를 넣으면 관리자 모드가 켜집니다.</p>'+
+      '<div class="codebox"><div class="lpx"><input id="admCode" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••" aria-label="관리자 코드"></div>'+
+      '<button class="submit long" id="admGo" type="button" style="width:74px;height:38px;min-width:74px;font-size:12px">확인</button></div>'+
+      '<p class="req-status" id="admErr" hidden style="color:var(--down)">코드가 맞지 않아요. 다시 확인해 주세요.</p>';
+    var inp=$("#admCode");
+    if(inp) setTimeout(function(){ try{ inp.focus({preventScroll:true}); }catch(e){} },150);
+    var go=$("#admGo"); if(go) go.addEventListener("click",adminTry);
+    if(inp) inp.addEventListener("keydown",function(e){ if(e.key==="Enter") adminTry(); });
+    return;
+  }
+  if(title) title.textContent="⚙️ 관리자 모드";
+  body.innerHTML=
+    '<div class="adm-sec"><h4>💰 내 시드 설정<span>현금 '+shortKrw(ST.cash)+'원</span></h4>'+
+      '<div class="chips" id="admChips">'+
+        '<button type="button" data-amt="100000000">1억</button>'+
+        '<button type="button" data-amt="1000000000">10억</button>'+
+        '<button type="button" data-amt="10000000000">100억</button>'+
+      '</div>'+
+      '<div class="codebox"><div class="lpx"><input id="admMyAmt" type="text" inputmode="numeric" placeholder="금액 직접 입력" aria-label="내 시드 금액"><u>원</u></div>'+
+      '<button class="submit long" id="admMyGo" type="button" style="width:62px;height:38px;min-width:62px;font-size:11.5px">적용</button></div>'+
+      '<p class="adm-empty" style="margin-top:6px">내 현금을 곧바로 그 금액으로 바꿔요. 늘어난 만큼은 누적 투입에 반영돼요.</p></div>'+
+    '<div class="adm-sec"><h4>📨 시드 요청함<span id="admReqCount">'+(ADM.reqs?(ADM.reqs.length+"건"):"…")+'</span></h4>'+
+      '<div id="admReqList">'+(ADM.reqs?adminReqListHtml():'<p class="adm-empty">불러오는 중…</p>')+'</div>'+
+      '<div style="display:flex;gap:5px;margin-top:9px"><button class="cbtn" id="admReload" type="button" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--skel);color:var(--txt-2);font-size:10px;font-weight:800">🔄 새로고침</button></div></div>'+
+    '<div class="adm-sec"><h4>🎁 직접 지급<span>UID로 바로</span></h4>'+
+      '<div class="codebox" style="gap:5px"><div class="lpx"><input id="admUid" type="text" placeholder="u_xxxxxxxx" aria-label="대상 UID"></div>'+
+      '<div class="lpx" style="max-width:118px"><input id="admAmt" type="text" inputmode="numeric" placeholder="금액" aria-label="지급 금액"><u>원</u></div></div>'+
+      '<div style="display:flex;gap:5px;margin-top:7px"><button class="submit long" id="admGrant" type="button" style="height:36px;font-size:11.5px">지급</button></div></div>'+
+    '<div class="adm-sec" style="display:flex;gap:6px;margin-bottom:0"><button class="cbtn" id="admOff" type="button" style="flex:1;height:34px;border-radius:9px;border:1px solid var(--line-2);background:var(--skel);color:var(--mut);font-size:11px;font-weight:800">관리자 모드 끄기</button></div>';
+  bindAdmin();
+  if(!ADM.reqs) adminLoadReqs();
+}
+function bindAdmin(){
+  $$("#admChips button").forEach(function(b){
+    b.addEventListener("click",function(){ var a=$("#admMyAmt"); if(a) a.value=fmtInt(+b.dataset.amt); });
+  });
+  var g1=$("#admMyGo");
+  if(g1) g1.addEventListener("click",function(){ adminSetMyCash(parseNum(($("#admMyAmt")||{}).value||"")); });
+  var g2=$("#admGrant"); if(g2) g2.addEventListener("click",adminGrantDirect);
+  var rl=$("#admReload"); if(rl) rl.addEventListener("click",adminLoadReqs);
+  var off=$("#admOff");
+  if(off) off.addEventListener("click",function(){ ADM.on=false; ADM.reqs=null; renderAdmin(); renderSeedUi(); toast("관리자 모드 OFF"); });
+  var box=$("#admReqList");
+  if(box) box.addEventListener("click",function(e){
+    var t=(e.target&&e.target.closest)?e.target.closest("button"):null;
+    if(!t) return;
+    if(t.dataset.approve) adminApprove(t.dataset.approve);
+    else if(t.dataset.reject) adminReject(t.dataset.reject);
+    else if(t.dataset.del) adminDeleteReq(t.dataset.del);
+  });
+}
+function adminTry(){
+  var inp=$("#admCode"); if(!inp) return;
+  var v=String(inp.value||"").trim();
+  if(!v) return;
+  var p=sha256Hex(v);
+  if(!p) return;
+  p.then(function(h){
+    if(h===ADM_HASH){
+      ADM.on=true; renderAdmin(); renderSeedUi();
+      toast("⚙️ 관리자 모드 ON","good");
+      adminLoadReqs();
+    } else {
+      var e=$("#admErr"); if(e) e.hidden=false;
+      try{ inp.select(); }catch(e2){}
+    }
+  });
+}
+function adminSetMyCash(amount){
+  amount=Math.round(+amount||0);
+  if(!(amount>=0)||!isFinite(amount)){ toast("금액을 확인해 주세요","bad"); return; }
+  var diff=amount-ST.cash;
+  if(diff>0) ST.totalInjected=injTotal()+diff;
+  ST.cash=amount;
+  saveState(); pushEquity(true); paintAll(); renderAdmin();
+  toast("💰 내 현금 설정 · "+fmtInt(amount)+"원","good");
+}
+function adminLoadReqs(){
+  var list=$("#admReqList");
+  if(list) list.innerHTML='<p class="adm-empty">불러오는 중…</p>';
+  fetch(FB_BASE+REQ_PATH+".json?_="+nowMs(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){
+      var out=[];
+      if(d&&typeof d==="object"){
+        Object.keys(d).forEach(function(k){
+          var r=d[k]; if(!r||typeof r!=="object") return;
+          out.push({id:String(r.id||k), uid:String(r.uid||""), nick:String(r.nick||"익명"), amount:+r.amount||0,
+            reason:String(r.reason||""), status:String(r.status||"pending"), ts:+r.ts||0, grantAmount:+r.grantAmount||0});
+        });
+      }
+      ADM.reqs=out; renderAdmin();
+    })
+    .catch(function(e){
+      ADM.reqs=null;
+      var l=$("#admReqList");
+      if(l) l.innerHTML='<p class="adm-empty">불러오기 실패 · '+esc(e.message)+'</p>';
+    });
+}
+function adminApprove(reqId){
+  var r=(ADM.reqs||[]).filter(function(x){ return x&&x.id===reqId; })[0];
+  if(!r) return;
+  var inp=$("#amt_"+reqId);
+  var amt=parseNum(inp?inp.value:"");
+  if(!(amt>0)){ toast("지급 금액을 넣어 주세요","bad"); return; }
+  amt=Math.round(amt);
+  var uid=String(r.uid||"");
+  if(!/^u_[0-9a-f]{8}$/.test(uid)){ toast("UID 형식이 올바르지 않아요","bad"); return; }
+  var gid="g"+nowMs().toString(36)+Math.random().toString(36).slice(2,6);
+  var grant={amount:amt, at:nowMs(), reqId:reqId, claimed:false, by:"admin"};
+  fetch(FB_BASE+GRANT_PATH+"/"+uid+"/"+gid+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(grant)})
+    .then(function(x){ if(!x.ok) throw new Error("HTTP "+x.status); return x.json(); })
+    .then(function(){
+      return fetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({status:"approved",grantAmount:amt,decidedAt:nowMs()})});
+    })
+    .then(function(){
+      r.status="approved"; r.grantAmount=amt;
+      toast("✅ "+fmtInt(amt)+"원 지급 · "+r.nick,"good");
+      renderAdmin();
+    })
+    .catch(function(e){ toast("지급 실패 · "+e.message,"bad"); });
+}
+function adminReject(reqId){
+  var r=(ADM.reqs||[]).filter(function(x){ return x&&x.id===reqId; })[0];
+  fetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({status:"rejected",decidedAt:nowMs()})})
+    .then(function(x){ if(!x.ok) throw new Error("HTTP "+x.status); if(r) r.status="rejected"; toast("❌ 요청 거절","bad"); renderAdmin(); })
+    .catch(function(e){ toast("거절 실패 · "+e.message,"bad"); });
+}
+function adminDeleteReq(reqId){
+  fetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"DELETE"})
+    .then(function(x){ if(!x.ok) throw new Error("HTTP "+x.status); ADM.reqs=(ADM.reqs||[]).filter(function(x2){ return x2.id!==reqId; }); toast("🗑 요청 정리","good"); renderAdmin(); })
+    .catch(function(e){ toast("정리 실패 · "+e.message,"bad"); });
+}
+function adminGrantDirect(){
+  var uid=String(($("#admUid")||{}).value||"").trim();
+  var amt=parseNum(($("#admAmt")||{}).value||"");
+  if(!/^u_[0-9a-f]{8}$/.test(uid)){ toast("UID를 u_xxxxxxxx 형식으로 넣어 주세요","bad"); return; }
+  if(!(amt>0)){ toast("지급 금액을 넣어 주세요","bad"); return; }
+  amt=Math.round(amt);
+  var gid="g"+nowMs().toString(36)+Math.random().toString(36).slice(2,6);
+  fetch(FB_BASE+GRANT_PATH+"/"+uid+"/"+gid+".json",{method:"PUT",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({amount:amt, at:nowMs(), claimed:false, by:"admin", direct:true})})
+    .then(function(x){ if(!x.ok) throw new Error("HTTP "+x.status); return x.json(); })
+    .then(function(){
+      toast("🎁 "+uid+" · "+fmtInt(amt)+"원 지급","good");
+      var a=$("#admUid"); if(a) a.value="";
+      var b=$("#admAmt"); if(b) b.value="";
+    })
+    .catch(function(e){ toast("지급 실패 · "+e.message,"bad"); });
+}
+
+/* ---- SHA-256 (평문 코드는 파일에 넣지 않음) ---- */
+function sha256js(str){
+  function rotr(x,n){ return (x>>>n)|(x<<(32-n)); }
+  function utf8(s){
+    var out=[],i,c,c2,cp;
+    for(i=0;i<s.length;i++){
+      c=s.charCodeAt(i);
+      if(c<128) out.push(c);
+      else if(c<2048){ out.push(192|(c>>6),128|(c&63)); }
+      else if(c<0xD800||c>=0xE000){ out.push(224|(c>>12),128|((c>>6)&63),128|(c&63)); }
+      else{
+        i++; c2=s.charCodeAt(i);
+        cp=0x10000+(((c&0x3FF)<<10)|(c2&0x3FF));
+        out.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63));
+      }
+    }
+    return out;
+  }
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var b=utf8(String(str==null?'':str)), bits=b.length*8, i, j;
+  b.push(0x80);
+  while(b.length%64!==56) b.push(0);
+  var hi=Math.floor(bits/4294967296)>>>0, lo=bits>>>0;
+  b.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,
+         (lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  var w=new Array(64);
+  for(i=0;i<b.length;i+=64){
+    for(j=0;j<16;j++) w[j]=((b[i+j*4]<<24)|(b[i+j*4+1]<<16)|(b[i+j*4+2]<<8)|b[i+j*4+3])|0;
+    for(j=16;j<64;j++){
+      var x=w[j-15], y=w[j-2];
+      var s0=(rotr(x,7)^rotr(x,18)^(x>>>3))|0;
+      var s1=(rotr(y,17)^rotr(y,19)^(y>>>10))|0;
+      w[j]=(w[j-16]+s0+w[j-7]+s1)|0;
+    }
+    var a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(j=0;j<64;j++){
+      var S1=(rotr(e,6)^rotr(e,11)^rotr(e,25))|0;
+      var ch=((e&f)^((~e)&g))|0;
+      var t1=(h+S1+ch+K[j]+w[j])|0;
+      var S0=(rotr(a,2)^rotr(a,13)^rotr(a,22))|0;
+      var maj=((a&bb)^(a&c)^(bb&c))|0;
+      var t2=(S0+maj)|0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c; c=bb; bb=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+bb)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  var out='';
+  for(i=0;i<8;i++) out+=('00000000'+((H[i]>>>0).toString(16))).slice(-8);
+  return out;
+}
+function sha256Hex(str){
+  var s=String(str==null?'':str);
+  try{
+    if(window.crypto&&window.crypto.subtle&&window.crypto.subtle.digest&&typeof TextEncoder!=='undefined'){
+      var buf=new TextEncoder().encode(s);
+      return window.crypto.subtle.digest('SHA-256',buf).then(function(h){
+        var a=new Uint8Array(h),o=[],i;
+        for(i=0;i<a.length;i++) o.push(('0'+a[i].toString(16)).slice(-2));
+        return o.join('');
+      },function(){ return sha256js(s); });
+    }
+  }catch(e){}
+  try{ return Promise.resolve(sha256js(s)); }catch(e2){ return null; }
+}
+
+/* ---------------- 자동 업데이트 (arena-version.json) ---------------- */
+var UPD_URL="arena-version.json";
+var UPD_EVERY=45000, UPD_MIN=60000, UPD_KEY="arena.upd.ver.v1";
+var UPD_BUSY=false, UPD_AT=0, UPD_NEW="";
+function updTried(v){ try{ return sessionStorage.getItem(UPD_KEY)===v; }catch(e){ return false; } }
+function updMark(v){ try{ sessionStorage.setItem(UPD_KEY,v); }catch(e){} }
+function updShow(v){
+  var b=$("#updBar"); if(!b) return;
+  UPD_NEW=v;
+  var s=$("#updVer"); if(s) s.textContent="v"+v;
+  b.hidden=false;
+}
+function updHide(){ var b=$("#updBar"); if(b) b.hidden=true; }
+function updApply(v){
+  try{ saveState(); }catch(e){}
+  var u=null;
+  try{ u=new URL(location.href); u.searchParams.set("v", v||String(nowMs())); }
+  catch(e){ try{ location.reload(); }catch(e2){} return; }
+  try{ location.replace(u.toString()); }catch(e3){ try{ location.reload(); }catch(e4){} }
+}
+function checkArenaVersion(){
+  if(UPD_BUSY) return;
+  UPD_BUSY=true; UPD_AT=nowMs();
+  var done=function(){ UPD_BUSY=false; };
+  try{
+    fetch(UPD_URL+"?_="+nowMs(),{cache:"no-store"}).then(function(r){
+      if(!r||!r.ok) throw new Error("http "+((r&&r.status)||0));
+      return r.json();
+    }).then(function(d){
+      done();
+      var v=(d&&d.ver)?String(d.ver):"";
+      if(!v||v===ARENA_VER) return;
+      updShow(v);
+      if(updTried(v)) return;      /* 이미 이 버전으로 자동 새로고침을 시도함 → 무한 반복 방지 */
+      updMark(v);
+      try{ saveState(); }catch(e){}
+      toast("✨ 새 버전(v"+v+")이 배포되어 자동으로 업데이트합니다","good");
+      setTimeout(function(){ updApply(v); },1000);
+    }).catch(function(){ done(); });
+  }catch(e){ done(); }
+}
+function verInit(){
+  var go=$("#updGo"), x=$("#updX");
+  if(go) go.addEventListener("click",function(){ updApply(UPD_NEW||Date.now()); });
+  if(x) x.addEventListener("click",function(){ updHide(); });
+  setTimeout(checkArenaVersion,3000);
+  try{
+    setInterval(checkArenaVersion,UPD_EVERY);
+    document.addEventListener("visibilitychange",function(){
+      if(document.visibilityState!=="visible") return;
+      if(nowMs()-UPD_AT<UPD_MIN) return;
+      checkArenaVersion();
+    });
+  }catch(e){}
+}
+
+/* ---------------- 초기화 ---------------- */
+function seedInit(){
+  $$(".js-refill").forEach(function(b){ b.addEventListener("click",doRefill); });
+  $$(".js-req").forEach(function(b){ b.addEventListener("click",openReq); });
+  var g=$("#admGear"); if(g) g.addEventListener("click",openAdmin);
+  var rc=$("#reqClose"); if(rc) rc.addEventListener("click",closeReq);
+  var rm=$("#reqModal"); if(rm) rm.addEventListener("click",function(e){ if(e.target===rm) closeReq(); });
+  var rs=$("#reqSubmit"); if(rs) rs.addEventListener("click",submitSeedReq);
+  $$("#reqChips button").forEach(function(b){
+    b.addEventListener("click",function(){
+      $$("#reqChips button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
+      var a=$("#reqAmt"); if(a) a.value=fmtInt(+b.dataset.amt);
+    });
+  });
+  var ac=$("#admClose"); if(ac) ac.addEventListener("click",closeAdmin);
+  var am=$("#admModal"); if(am) am.addEventListener("click",function(e){ if(e.target===am) closeAdmin(); });
+  renderSeedUi();
+  fetchMyGrants();
+  refreshMyReqs();
+  window.addEventListener("online",function(){ fetchMyGrants(); });
+  setInterval(function(){ if(document.visibilityState!=="hidden") fetchMyGrants(); },10000);
+  setInterval(function(){ if(document.visibilityState!=="hidden") refreshMyReqs(); },20000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState!=="visible") return;
+    fetchMyGrants(); refreshMyReqs();
+  });
+}
+
+/* ============================================================
    TradingView Lightweight Charts — pro chart engine
    ============================================================ */
 var TV_LIB=null, TV_MAIN=null, TV_MODAL=null, TV_ERR=[];
@@ -2728,10 +3454,22 @@ function tvMs(t){
   if(t && typeof t==="object" && t.year) return Date.UTC(t.year,(t.month||1)-1,(t.day||1))+TV_KST*1000;
   return 0;
 }
-function tvLabel(t){ var d=new Date(tvMs(t)); return tvPad(d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate())+" "+tvPad(d.getUTCHours())+":"+tvPad(d.getUTCMinutes()); }
+function tvBig(tf){ return tf==="1d"||tf==="7d"||tf==="30d"; }
+function tvHourly(tf){ return tf==="1h"||tf==="4h"||tf==="6h"||tf==="12h"; }
+function tvLabel(t){
+  var d=new Date(tvMs(t));
+  if(tvBig(TF)) return d.getUTCFullYear()+"."+tvPad(d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate());
+  if(tvHourly(TF)) return (d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate())+" "+tvPad(d.getUTCHours())+":00";
+  return (d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate())+" "+tvPad(d.getUTCHours())+":"+tvPad(d.getUTCMinutes());
+}
 function tvTick(t,type,tf){
   var d=new Date(tvMs(t));
-  if(tf==="1d") return (d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate());
+  if(tvBig(tf)) return (d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate());
+  if(tvHourly(tf)){
+    if(type===0) return String(d.getUTCFullYear());
+    if(type===1) return (d.getUTCMonth()+1)+"월";
+    return (d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate())+" "+tvPad(d.getUTCHours())+":00";
+  }
   if(type===0) return String(d.getUTCFullYear());
   if(type===1) return (d.getUTCMonth()+1)+"월";
   if(type===2) return (d.getUTCMonth()+1)+"."+tvPad(d.getUTCDate());
@@ -3086,8 +3824,18 @@ function tvSetInd(name,on){
 }
 function tvCountdown(){
   var sec=TF_SEC[TF]||60, now=Math.floor(Date.now()/1000), rem=sec-(now%sec);
-  var txt, H, M, S;
-  if(sec>=86400){ H=Math.floor(rem/3600); M=Math.floor((rem%3600)/60); S=rem%60; txt=tvPad(H)+":"+tvPad(M)+":"+tvPad(S); }
+  var txt, D, H, M, S;
+  if(sec>=86400){                       /* 1d · 7d · 30d : 일/주/월 버킷 */
+    var al=(TF==="7d")?"week":(TF==="30d"?"month":null);
+    var next=bucketOf(now+sec, sec, al);
+    rem=(next>now?next:now+sec)-now;
+    D=Math.floor(rem/86400); H=Math.floor((rem%86400)/3600); M=Math.floor((rem%3600)/60);
+    txt=(D>0?(D+"d "):"")+tvPad(H)+"h "+tvPad(M)+"m";
+  }
+  else if(sec>=3600){                   /* 1h · 4h · 6h · 12h : HH:MM:SS */
+    H=Math.floor(rem/3600); M=Math.floor((rem%3600)/60); S=rem%60;
+    txt=tvPad(H)+":"+tvPad(M)+":"+tvPad(S);
+  }
   else { M=Math.floor(rem/60); S=rem%60; txt=tvPad(M)+":"+tvPad(S); }
   ["#tfCount","#modalCount"].forEach(function(sel){
     var e=$(sel); if(!e) return;
@@ -3162,6 +3910,7 @@ function paintAll(){
   renderPositions(); renderRadar(); drawMain();
   if($("#pane-analytics").classList.contains("hide")===false) renderAnalytics();
   renderRank();
+  renderSeedUi();
 }
 
 /* ============================================================
@@ -3447,6 +4196,7 @@ function boot(){
   var saved=loadState();
   ST=saved || defaultState();
   if(!ST.orders) ST.orders=[];
+  ensureSeedState();
   setTheme(getTheme(),false);
   if(!ST.eq||!ST.eq.length) ST.eq=[{t:ST.startedAt,v:SEED}];
   buildTicker(); buildAssets(); buildScenarios();
@@ -3472,6 +4222,8 @@ function boot(){
   renderRpLog();
   probeCandles();
   setInterval(function(){ if(BY[selected].kind!=="coin") loadStockCandles(selected,TF); }, 60000);
+  seedInit();
+  verInit();
   window.__ARENA_READY=true;
 }
 
