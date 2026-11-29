@@ -9904,12 +9904,12 @@ function mgBcRender(cv,big){
   /* 진입 · 청산 점선 */
   function ref(p,col,bgc,label,shift){
     if(!(p>0)) return;
-    var yy=Math.max(padT+1,Math.min(H-padB-1,Y(p)));
+    var yy=Math.max(padT+2,Math.min(H-padB-2,Y(p)));
     c.save(); c.setLineDash([5,4]); c.lineWidth=big?1.6:1.2; c.strokeStyle=col;
     c.beginPath(); c.moveTo(x0,yy); c.lineTo(x1,yy); c.stroke(); c.restore();
     c.font=font(900,big?10:8);
     var tw=c.measureText(label).width+9, lh=big?16:12;
-    var lx=Math.max(x0+2,x1-tw-2);
+    var lx=Math.max(x0+2,x1-tw-7);
     var ly=Math.max(padT,Math.min(H-padB-lh,yy-lh-2+(shift||0)));
     mgBcRR(c,lx,ly,tw,lh,4); c.fillStyle=bgc; c.fill();
     c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
