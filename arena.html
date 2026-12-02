@@ -10381,6 +10381,8 @@ function briefHtml(al,preview){
 function briefOpen(al,preview){
   if(!al) return;
   BF.al=al; BF.preview=!!preview;
+  /* 실제 도달 브리핑은 타점 알림 모달을 닫고 띄운다 (모달이 위를 가리지 않게) */
+  if(!BF.preview){ try{ closeAlerts(); }catch(e){} }
   var body=$("#briefBody"); if(!body) return;
   var v=vpOf(al.view)||VP_LIST[0];
   body.innerHTML=briefHtml(al, BF.preview);
@@ -10436,7 +10438,7 @@ function v26Bind(){
     for(var i=0;i<arr.length;i++) if(arr[i].id===id) hit=arr[i];
     if(hit) briefOpen(hit, !hit.fired);
   });
-  var pa=$("#paGo"); if(pa) pa.addEventListener("click",function(){ if(PA_LAST) briefOpen(PA_LAST,false); });
+  var pa=$("#paGo"); if(pa) pa.addEventListener("click",function(){ if(PA_LAST){ try{ closeAlerts(); }catch(e){} briefOpen(PA_LAST,false); } });
   var bc=$("#briefClose"); if(bc) bc.addEventListener("click",closeBrief);
   var bm=$("#briefModal");
   if(bm) bm.addEventListener("click",function(e){ if(e.target===bm) closeBrief(); });
