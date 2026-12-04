@@ -726,15 +726,21 @@ function renderPower(){
   $('#powerTxt').textContent = on ? 'ON' : 'OFF';
   $('#powerSub').textContent = on ? '서버가 24시간 돌리고 있습니다' : '켜면 24시간 서버가 돌립니다';
 }
+let powerBusy = false;
 async function togglePower(){
   const b = detail && detail.bot;
-  if(!b) return;
-  const next = !b.enabled;
+  if(!b || powerBusy) return;
+  powerBusy = true;
+  const prev = b.enabled;
+  const next = !prev;
+  detail = {...detail, bot: {...b, enabled: next}};   // 낙관적 반영
+  renderPower();
   const run = async (pin)=>{
     const res = await api('/config',{method:'POST',body:{botId:myBotId, enabled:next},pin});
-    if(res.needPin){ askPin('이 봇은 PIN으로 보호되어 있습니다.', (p)=>{ my[myBotId]={...(my[myBotId]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.needPin){ powerBusy=false; detail.bot.enabled = prev; renderPower(); askPin('이 봇은 PIN으로 보호되어 있습니다.', (p)=>{ my[myBotId]={...(my[myBotId]||{}),pin:p}; store.set(my); powerBusy=true; detail.bot.enabled=next; renderPower(); run(p); }); return; }
     if(res.ok){ detail=res; renderSetup(); toast(next?'봇 ON — 다음 5분봉부터 진입 평가':'봇 OFF — 보유 포지션은 계속 점검합니다'); }
-    else toast(res.error||'실패');
+    else { detail.bot.enabled = prev; renderPower(); toast(res.error||'실패'); }
+    powerBusy=false;
   };
   run();
 }
