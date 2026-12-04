@@ -244,9 +244,10 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .rnm{flex:1;min-width:0}
 .rnm b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rnm small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rrt{flex:0 0 auto;text-align:right}
+.rrt{flex:0 0 104px;width:104px;text-align:right}
 .rrt b{display:block;font-family:var(--mono);font-size:13px;font-weight:800}
-.rrt small{font-size:9.5px;color:var(--tx3);font-family:var(--mono)}
+.rrt small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrt .mkpill{margin:2px 0 0;font-size:8.5px;padding:1px 5px}
 .rrb{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .badge{font-size:9px;font-weight:800;border-radius:5px;padding:1px 5px;white-space:nowrap}
 .badge.on{background:rgba(75,189,147,.14);color:var(--up)}
@@ -1257,8 +1258,8 @@ function renderRank(){
       const liveBadge = lv ? `<span class="mkpill ${lv.posRetPct>=0?'up':'dn'}" style="margin-left:0">보유 ${pct(lv.posRetPct)}</span>` : '';
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${esc(b.name)}</b><small>${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.strategy?`<span class="gtag">${STRAT_LABEL[b.strategy]||esc(b.strategy)}</span>`:gchip(b.group)}${esc(b.author)} · ${b.cfg.lev}x · ${st.trades}건</small></div>
-        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small>${wonAmt(la.equity)}</small><small>${liveBadge}승률 ${st.trades?st.winRate.toFixed(0)+'%':'-'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'-'}</small></div>
+        <div class="rnm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${esc(b.name)}</b><small>${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · ${b.cfg.lev}x · ${st.trades}건 · ${st.trades?st.winRate.toFixed(0)+'%':'—'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small></div>
+        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
     }).join('');
