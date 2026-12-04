@@ -343,6 +343,31 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .allrow .art small{display:block;font-size:9.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
 .live-pill{font-size:9px;font-weight:800;color:var(--up);border:1px solid rgba(45,212,160,.4);border-radius:99px;padding:1px 6px}
 .foot{text-align:center;font-size:10px;color:var(--tx3);margin-top:22px;line-height:1.8}
+.v4r .swin{display:flex;align-items:center;gap:4px;flex:none;background:#0b1017;border:1px solid var(--line);border-radius:8px;padding:4px 7px}
+.v4r .swin input{width:52px;background:transparent;border:0;color:var(--tx);font-family:var(--mono);font-size:13px;font-weight:700;text-align:right;outline:none;padding:0}
+.v4r .swin .u{font-size:9px;color:var(--tx3);flex:none}
+/* 🩺 중간점검 · 학습 리포트 */
+.chkfund{margin-top:2px;border:1px solid rgba(255,209,102,.28);background:linear-gradient(180deg,rgba(255,209,102,.07),rgba(255,209,102,.02));border-radius:12px;padding:10px 11px}
+.chkfund .fh{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chkfund .fl{font-size:10px;color:var(--tx3);font-weight:800;letter-spacing:.3px}
+.chkfund .fv{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.chkfund .fr{text-align:right;font-size:10.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.chkfund .fr b{display:block;font-size:14px;font-weight:800}
+.chkspark{display:block;width:100%;height:40px;margin-top:6px}
+.chktop{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.chktop span{font-size:9px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chkgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.chkcol{border:1px solid var(--line2);border-radius:10px;padding:8px 9px;min-width:0}
+.chkcol .ch{font-size:9.5px;font-weight:800;color:var(--tx3);letter-spacing:.3px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chkrow{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;padding:2px 0;color:var(--tx3)}
+.chkrow b{color:var(--tx);font-variant-numeric:tabular-nums}
+.warnrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.warnrow span{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--tx2);white-space:nowrap}
+.warnrow span.bad{color:#ffb4b4;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.08)}
+.warnrow span.good{color:#82d5b3;border-color:rgba(75,189,147,.4);background:rgba(75,189,147,.08)}
+.chknote{margin-top:8px;font-size:10px;line-height:1.55;color:#d6c38a;background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.25);border-radius:8px;padding:6px 8px}
+.gtag.dead{color:#ffb4b4;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)}
+.gtag.hl{color:#ffd166;border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.07)}
 </style>
 </head>
 <body>
@@ -360,7 +385,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
   <div class="tabs">
     <div class="tab act" data-tab="setup">⚙️ 내 봇 설정</div>
     <div class="tab" data-tab="live">📡 실시간 현황<span class="live-dot" id="liveDot"></span></div>
-    <div class="tab" data-tab="rank">🏆 1~100 랭킹<span class="bdg" id="rankCount">0</span></div>
+    <div class="tab" data-tab="rank">🏆 전체 랭킹<span class="bdg" id="rankCount">0</span></div>
   </div>
 
   <!-- ============ 1. 내 봇 설정 ============ -->
@@ -404,6 +429,20 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
             <span class="sw sm" id="atrSw" role="switch"><span class="track"><i></i></span><span id="atrTxt">OFF</span></span></div>
           <div class="v4r"><span class="k">급변장 1시간 관망 컷<i>15분 변동폭이 ATR×3 이상이면 1시간 진입 정지</i></span>
             <span class="sw sm" id="spikeSw" role="switch"><span class="track"><i></i></span><span id="spikeTxt">OFF</span></span></div>
+        </div>
+        <div class="v4box" id="v5Box">
+          <div class="v4t">⚙️ v5 퀀트 필터 · 청산 엔진</div>
+          <div class="v4r"><span class="k">ADX 최소값<i>ADX(14)가 이 값보다 약하면 추세 진입 보류 · 0=OFF · 22~25 권장</i></span>
+            <span class="swin"><input id="adxInput" type="number" min="0" max="60" step="1" inputmode="decimal" value="0"><span class="u">ADX</span></span></div>
+          <div class="v4r"><span class="k">트레일링 스탑<i>+1.0%(또는 TP1) 이후 최고 수익 대비 되돌림 %면 추적 익절 · 0=OFF</i></span>
+            <span class="swin"><input id="trailInput" type="number" min="0" max="10" step="0.1" inputmode="decimal" value="0"><span class="u">%</span></span></div>
+          <div class="v4r"><span class="k">꼬리스윕<i>1시간 고·저점 순간 돌파 + 긴 꼬리 + 거래량 1.2x → 반전 진입</i></span>
+            <span class="sw sm" id="sweepSw" role="switch"><span class="track"><i></i></span><span id="sweepTxt">OFF</span></span></div>
+          <div class="v4r"><span class="k">펀딩비 필터<i>OKX 펀딩비 +0.03%↑ 롱·-0.02%↓ 숏 과열 추격 차단</i></span>
+            <span class="sw sm" id="fundSw" role="switch"><span class="track"><i></i></span><span id="fundTxt">OFF</span></span></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button class="btn sm" id="btnSaveV5">v5 필터 저장</button>
+          </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
           <button class="btn pri" id="btnSaveCfg">설정 저장</button>
@@ -458,6 +497,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
       <div class="lstat"><div class="k">현재 포지션 보유</div><div class="v" id="livePos">0<small>개</small></div></div>
       <div class="lstat mkt"><div class="k">시장 상태</div><div class="v" id="liveMkt">-</div></div>    </div>
 
+    <div class="card" id="cardCheck">
+      <div class="card-h"><h2>🩺 중간점검 · 학습 리포트</h2><span class="tag" id="checkTag">5분 갱신</span></div>
+      <div id="checkBody"></div>
+    </div>
+
     <div class="card">
       <div class="card-h"><h2>지금 시장</h2><span class="tag" id="mkTag">5분봉</span><span class="sp" id="mkTrend"></span></div>
       <div class="mkline" id="mkLine"></div>
@@ -483,7 +527,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
   <!-- ============ 3. 1~100 랭킹 ============ -->
   <div id="viewRank" class="hide">
     <div class="card">
-      <div class="card-h"><h2>1~100 랭킹 보드</h2><span class="tag" id="rankTag">0개</span></div>
+      <div class="card-h"><h2>전체 랭킹 보드</h2><span class="tag" id="rankTag">0개</span></div>
       <div class="toolbar">
         <div class="srch">🔎<input id="rankSearch" placeholder="봇 이름 · 작성자 · 번호 검색"></div>
         <div class="sorts" id="rankSort">
@@ -499,6 +543,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
         <button class="rbtn" data-r="1">26~50</button>
         <button class="rbtn" data-r="2">51~75</button>
         <button class="rbtn" data-r="3">76~100</button>
+        <button class="rbtn" data-r="4">101~120</button>
       </div>
       <div class="rangebar" id="rankGroupBar">
         <button class="rbtn act" data-g="all">그룹 전체</button>
@@ -506,6 +551,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
         <button class="rbtn" data-g="scalp">단타 스캘핑</button>
         <button class="rbtn" data-g="range">횡보 역추세</button>
         <button class="rbtn" data-g="hybrid">2모드</button>
+        <button class="rbtn" data-g="highlev">⚡ 고배 단타</button>
       </div>
       <div class="rangebar" id="rankV4Bar" style="justify-content:space-between">
         <button class="rbtn" id="btnMin15" title="청산 거래 15건 이상 봇만 표시">📊 최소 표본 15건↑</button>
@@ -517,6 +563,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
       <div id="evolveCard"></div>
       <div class="league-tools">
         <button class="btn pri grow" id="btnSeed100">🚀 100명 봇 일괄 가동</button>
+        <button class="btn" id="btnSeedHighLev" title="20~100x 고배 단타 10명을 100명 리그 위에 추가합니다">⚡ 고배 단타 10명 추가</button>
         <button class="btn" id="btnAllOn">전체 ON</button>
         <button class="btn" id="btnAllOff">전체 OFF</button>
         <button class="btn dan" id="btnClearLeague">리그 정리</button>
@@ -527,7 +574,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
   </div>
 
   <div class="foot">
-    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v4 5×5×4 매트릭스 · 7일 세대 진화 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 100개 봇이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
+    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v5.1 ADX·꼬리스윕·트레일링·펀딩비·파산컷·TOP5 펀드·고배 단타(20~100x)·오답 노트 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 봇들이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
   </div>
 </div>
 
@@ -541,7 +588,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
       <div class="mfld"><label>전략 이름</label><input id="cName" maxlength="24" placeholder="예: 5분 EMA 눌림"></div>
     </div>
     <div class="mgrid2">
-      <div class="mfld"><label>레버리지 (1~20x)</label><input id="cLev" type="number" step="1" value="5"></div>
+      <div class="mfld"><label>레버리지 (1~100x)</label><input id="cLev" type="number" step="1" min="1" max="100" value="5"></div>
       <div class="mfld"><label>1회 증거금 비중 (%)</label><input id="cMargin" type="number" step="1" value="10"></div>
       <div class="mfld"><label>TP1 (%)</label><input id="cTp1" type="number" step="0.1" value="1.2"></div>
       <div class="mfld"><label>TP2 (%)</label><input id="cTp2" type="number" step="0.1" value="2.5"></div>
@@ -812,7 +859,7 @@ function renderServer(){
 /* =================== 렌더: 내 봇 =================== */
 function myBots(){
   const all = (overview && overview.bots) || [];
-  const mine = all.filter(b=>!b.league);
+  const mine = all.filter(b=>!b.league && !b.highlev);
   return mine.length ? mine : all;
 }
 function renderBotSelect(){
@@ -878,7 +925,7 @@ function renderMini(){
 
 /* =================== 렌더: 세부 설정 =================== */
 const CFG_FIELDS = [
-  ['lev','레버리지','x',1,20,1],
+  ['lev','레버리지','x',1,100,1],
   ['marginPct','1회 비중','%',1,100,1],
   ['tp1','TP1','%',0.1,20,0.1],
   ['tp2','TP2','%',0.1,40,0.1],
@@ -918,7 +965,43 @@ function renderV4(cfg){
   set('htfSw','htfTxt', cfg.htfFilter);
   set('atrSw','atrTxt', cfg.atrMode);
   set('spikeSw','spikeTxt', cfg.spikeGuard);
+  renderV5(cfg);
 }
+function renderV5(cfg){
+  const set = (id, txt, on) => { const e = $('#'+id); if(e) e.classList.toggle('on', !!on); const t = $('#'+txt); if(t) t.textContent = on ? 'ON' : 'OFF'; };
+  set('sweepSw','sweepTxt', cfg.sweepMode);
+  set('fundSw','fundTxt', cfg.fundingFilter);
+  const ai = $('#adxInput'), ti = $('#trailInput');
+  if(ai && document.activeElement !== ai) ai.value = Number(cfg.adxMin) || 0;
+  if(ti && document.activeElement !== ti) ti.value = Number(cfg.trailPct) || 0;
+}
+async function toggleV5(key){
+  if(!detail || !detail.bot) return;
+  const next = !(detail.bot.cfg && detail.bot.cfg[key]);
+  const label = key === 'sweepMode' ? '꼬리스윕' : '펀딩비 필터';
+  const run = async (pin)=>{
+    const res = await api('/config',{method:'POST',body:{botId:myBotId,[key]:next},pin});
+    if(res.needPin){ askPin(`${label}을 바꾸려면 PIN이 필요합니다.`, (p)=>{ my[myBotId]={...(my[myBotId]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail=res; lastCfgSig=''; renderSetup(); toast(`${label} ${next?'ON':'OFF'}`); }
+    else toast(res.error||'변경 실패');
+  };
+  run();
+}
+async function saveV5(){
+  if(!detail || !detail.bot) return;
+  const adx = parseFloat($('#adxInput').value), trail = parseFloat($('#trailInput').value);
+  const body = {botId:myBotId, adxMin: isFinite(adx)?Math.max(0,Math.min(60,adx)):0, trailPct: isFinite(trail)?Math.max(0,Math.min(10,trail)):0};
+  const run = async (pin)=>{
+    const res = await api('/config',{method:'POST',body,pin});
+    if(res.needPin){ askPin('v5 필터를 저장하려면 PIN이 필요합니다.', (p)=>{ my[myBotId]={...(my[myBotId]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail=res; lastCfgSig=''; renderSetup(); toast(`v5 필터 저장 · ADX≥${body.adxMin} · 트레일 ${body.trailPct}%`); }
+    else toast(res.error||'저장 실패');
+  };
+  run();
+}
+$('#sweepSw').onclick = ()=> toggleV5('sweepMode');
+$('#fundSw').onclick = ()=> toggleV5('fundingFilter');
+$('#btnSaveV5').onclick = saveV5;
 async function toggleV4(key){
   if(!detail || !detail.bot) return;
   const next = !(detail.bot.cfg && detail.bot.cfg[key]);
@@ -1115,7 +1198,72 @@ $('#btnCsv').onclick = ()=>{
 };
 
 /* =================== 실시간 현황 =================== */
+function sparkSvg(hist, seed){
+  if(!hist || hist.length < 2){
+    return '<div class="chkspark" style="display:flex;align-items:center;justify-content:center;font-size:9.5px;color:var(--tx3)">5분마다 수익률 곡선이 이어집니다</div>';
+  }
+  const vals = hist.map(p=>Number(p[1])||seed);
+  const mn = Math.min(...vals, seed), mx = Math.max(...vals, seed);
+  const pad = (mx-mn)*0.15 || seed*0.0004;
+  const lo = mn-pad, hi = mx+pad, W = 320, H = 40, P = 3;
+  const X = i => P + (i/(hist.length-1))*(W-P*2);
+  const Y = v => H-P - ((v-lo)/(hi-lo))*(H-P*2);
+  const line = hist.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join(' ');
+  const col = vals[vals.length-1] >= seed ? '#2dd4a0' : '#ff6b6b';
+  return `<svg class="chkspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="TOP5 합작 펀드 수익률 곡선">
+    <line x1="${P}" y1="${Y(seed).toFixed(1)}" x2="${W-P}" y2="${Y(seed).toFixed(1)}" stroke="#33404e" stroke-dasharray="2 3"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function renderCheck(){
+  const s = (overview && overview.server) || {};
+  const box = $('#checkBody'); if(!box) return;
+  const f = s.fund, c = s.check;
+  if(!f && !c){
+    box.innerHTML = '<div class="empty">서버가 첫 5분 집계를 기다리는 중입니다.<br>크론이 돌면 TOP5 합작 펀드와 학습 리포트가 여기에 쌓입니다.</div>';
+    const t0 = $('#checkTag'); if(t0) t0.textContent = '대기';
+    return;
+  }
+  const seed = (f && f.seed) || 100000000;
+  const eq = (f && f.eq) || seed, ret = (f && f.retPct) || 0;
+  const top = (f && f.top) || [];
+  const topHtml = top.length
+    ? top.map((t,i)=>`<span>${i+1}. ${esc(t.n)} <b class="${cls(t.retPct)}">${pct(t.retPct)}</b></span>`).join('')
+    : '<span>편입 봇 없음</span>';
+  const L = (c && c.learn) || {on:{},off:{}};
+  const onL = L.on || {}, offL = L.off || {};
+  const dn = s.deathNotes || null;
+  const evNote = s.evolve && s.evolve.notes && s.evolve.notes.line ? s.evolve.notes.line : null;
+  const dnLine = evNote || (dn && dn.line) || null;
+  const row = (k,v)=>`<div class="chkrow"><span>${k}</span><b>${v}</b></div>`;
+  box.innerHTML = `
+    <div class="chkfund">
+      <div class="fh">
+        <div><div class="fl">🏆 TOP5 합작 펀드 · 1억 원 출발</div>
+          <div class="fv ${cls(eq-seed)}">${wonAmt(eq)}</div></div>
+        <div class="fr">수익률<b class="${cls(ret)}">${pct(ret)}</b>${f&&f.atKst?f.atKst.slice(5,16)+' 기준':''}</div>
+      </div>
+      ${sparkSvg(f&&f.hist, seed)}
+      <div class="chktop">${topHtml}</div>
+    </div>
+    <div class="chkgrid">
+      <div class="chkcol"><div class="ch">🧠 학습 적용 봇 (필터·진화)</div>
+        ${row('봇 / 거래', (onL.bots||0)+'개 · '+(onL.trades||0)+'건')}${row('승률', onL.trades?onL.winRate.toFixed(1)+'%':'-')}${row('PF', onL.trades?(onL.pf>=99?'∞':onL.pf.toFixed(2)):'-')}</div>
+      <div class="chkcol"><div class="ch">🌱 미적용 봇 (원본 설정)</div>
+        ${row('봇 / 거래', (offL.bots||0)+'개 · '+(offL.trades||0)+'건')}${row('승률', offL.trades?offL.winRate.toFixed(1)+'%':'-')}${row('PF', offL.trades?(offL.pf>=99?'∞':offL.pf.toFixed(2)):'-')}</div>
+    </div>
+    <div class="warnrow">
+      <span class="${c&&c.zombies>0?'bad':'good'}">🪴 식물 봇 ${c?c.zombies:0}</span>
+      <span class="${c&&c.bankrupt>0?'bad':'good'}">💀 파산 ${c?c.bankrupt:0}</span>
+      <span class="${c&&c.cronOk?'good':'bad'}">${c&&c.cronOk?'⏱ 크론 정상':'⚠️ 크론 오류'}</span>
+      <span>가동 ${c?c.totals.on+'/'+c.totals.bots:'-'} · 보유 ${c?c.totals.pos:0}</span>
+    </div>
+    ${dnLine?`<div class="chknote">🧾 ${esc(dnLine)}</div>`:''}
+    ${dn&&(dn.top||[]).length?`<div class="chktop">${dn.top.map(t=>`<span>${esc(t.label)} <b>${t.count}</b></span>`).join('')}</div>`:''}
+    <div class="note">학습 적용 = 차단 필터·세대 진화가 붙은 봇 · 식물 봇 = 48시간 거래 0건 · TOP5 펀드는 파산 봇을 제외한 현재 수익률 상위 5봇을 각 20% 편입해 계산합니다. 오답 노트는 30건·5봇 이상 쌓였을 때만 G+1 보완에 반영합니다.</div>`;
+  const tg = $('#checkTag'); if(tg) tg.textContent = f && f.atKst ? f.atKst.slice(5,16)+' 갱신' : '5분 갱신';
+}
 function renderLive(){
+  renderCheck();
   const bots = (overview && overview.bots) || [];
   const lg = (overview && overview.league) || {on:0,total:0,pos:0,cap:100};
   const s = (overview && overview.server) || {};
@@ -1142,6 +1290,9 @@ function renderLive(){
       ['거래량', (m.volRatio||0).toFixed(2)+'x'],
       ['ATR(14)', (m.atrPct!=null?Number(m.atrPct).toFixed(2):'-')+'%'],
       ['1h 추세', ht ? (ht.trend==='up'?'상승':ht.trend==='down'?'하락':'횡보') : '-'],
+      ['ADX(14)', (m.adx!=null?Number(m.adx).toFixed(1):'-')],
+      ['펀딩비', (m.fundingRate!=null?Number(m.fundingRate).toFixed(4)+'%':'-')],
+      ['꼬리스윕', m.sweep ? (m.sweep==='long'?'🪝 롱 반전':'🪝 숏 반전') : '없음'],
       ['급변 컷', sp.active ? '발동 '+spMin+'분' : '정상'],
     ].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
     $('#mkNote').textContent = `${livePx?`실시간 ${kstClock(livePxAt)} 체결가 기준 · `:''}데이터 ${m.source} · ${m.candleTime} KST 봉 마감 · 다음 5분봉마다 재평가${ht&&ht.candleTime?` · 1h봉 ${ht.candleTime} 기준`:''}${sp.active?' · 급변장 1시간 신규 진입 정지 중':''}`;
@@ -1173,7 +1324,7 @@ function renderLive(){
   const aTop = aBox.scrollTop;
   aBox.innerHTML = allRows.map(b=>`
     <div class="allrow">
-      <div class="anm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${esc(b.name)}</b><small>${b.strategy?(STRAT_LABEL[b.strategy]||esc(b.strategy)):(GROUP_LABEL[b.group]||'')} · ${b.enabled?'가동':'정지'}${b.hasPos?` · ${b.posSide==='long'?'롱':'숏'} ${b.posLev}x`:''}</small></div>
+      <div class="anm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.bankrupt?'<span class="gtag dead">💀</span>':''}${esc(b.name)}</b><small>${b.strategy?(STRAT_LABEL[b.strategy]||esc(b.strategy)):(GROUP_LABEL[b.group]||'')} · ${b.bankrupt?'파산 퇴출':b.enabled?'가동':'정지'}${b.hasPos?` · ${b.posSide==='long'?'롱':'숏'} ${b.posLev}x`:''}</small></div>
       <div class="art"><b class="${cls(b._a.retPct)}">${pct(b._a.retPct)}</b><small>${wonAmt(b._a.equity)}</small></div>
     </div>`).join('');
   aBox.scrollTop = aTop;
@@ -1201,8 +1352,8 @@ function renderLive(){
 $('#btnLiveRefresh').onclick = ()=>{ refresh(true); toast('새로고침'); };
 
 /* =================== 1~100 랭킹 =================== */
-const GROUP_LABEL = {trend:'추세', scalp:'스캘핑', range:'역추세', hybrid:'2모드'};
-const STRAT_LABEL = {htf:'1h+5m', scalp:'5m단타', swing:'15m스윙', range:'횡보역추세', auto:'2모드'};
+const GROUP_LABEL = {trend:'추세', scalp:'스캘핑', range:'역추세', hybrid:'2모드', highlev:'고배단타'};
+const STRAT_LABEL = {htf:'1h+5m', scalp:'5m단타', swing:'15m스윙', range:'횡보역추세', auto:'2모드', highlev:'고배단타'};
 function gchip(g){ return g && GROUP_LABEL[g] ? `<span class="gchip g-${g}">${GROUP_LABEL[g]}</span>` : ''; }
 function genBadge(b){ const g = b.generation||1; return `<span class="gtag ${g>1?'g2':''}">G${g}</span>`; }
 function renderEvolveCard(sm){
@@ -1212,6 +1363,7 @@ function renderEvolveCard(sm){
     <b>🧬 세대 진화 G${sm.gen}</b> · ${esc(sm.atKst||'')}<br>
     전체 ${sm.total} · <b>생존 ${sm.survived}</b> · 기본형 ${sm.baseProtected} 유지 · 중위 ${sm.retained} 잔류 · <b>교체 ${sm.replaced}</b> · 표본 ${sm.minTrades||15}건 미만 제외 ${sm.excludedLowSample}
     ${top?`<div class="evrow">${top}</div>`:''}
+    ${sm.notes&&sm.notes.line?`<div class="evrow"><span style="color:${sm.notes.applied?'#ffd166':'var(--tx3)'}">🧾 ${esc(sm.notes.line)}</span></div>`:''}
   </div>`;
 }
 function rankBots(){
@@ -1260,7 +1412,7 @@ function renderRank(){
       const liveBadge = lv ? `<span class="mkpill ${lv.posRetPct>=0?'up':'dn'}" style="margin-left:0">보유 ${pct(lv.posRetPct)}</span>` : '';
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · ${b.cfg.lev}x · ${st.trades}건 · ${st.trades?st.winRate.toFixed(0)+'%':'—'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small></div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · ${b.cfg.lev}x · ${st.trades}건 · ${st.trades?st.winRate.toFixed(0)+'%':'—'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small></div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
@@ -1387,6 +1539,24 @@ $('#btnSeed100').onclick = async ()=>{
   }catch(e){ toast('네트워크 오류'); }
   btn.disabled=false; btn.textContent='🚀 100명 봇 일괄 가동';
 };
+$('#btnSeedHighLev').onclick = async ()=>{
+  const btn = $('#btnSeedHighLev');
+  const hv = ((overview && overview.bots) || []).filter(b=>b.highlev).length;
+  if(!confirm(`20~100x 전문 고배 단타 10명을 추가합니다.\n(현재 고배 봇 ${hv}명 · 최대 120슬롯)\n\n· 1회 비중 2~5% · SL 0.25~0.45% · TP 0.4~1.3% · 트레일 0.2~0.35%\n· 20배 이상은 증거금 소진 시 -100% 강제청산\n· 기존 100명 리그·내 봇은 그대로 유지(파산한 고배 봇만 시드 1억 재직립)\n\n계속할까요?`)) return;
+  btn.disabled=true; btn.textContent='투입 중…';
+  try{
+    const res = await api('/league/seed-highlev',{method:'POST',body:{}});
+    if(res.ok){
+      toast(`⚡ 고배 단타 ${(res.created||[]).length}명 신규 · ${(res.existing||[]).length}명 재투입 · 총 ${res.total}봇`);
+      await refresh(true);
+      setTab('rank');
+      rankGroup = 'highlev';
+      document.querySelectorAll('#rankGroupBar .rbtn').forEach(x=>x.classList.toggle('act', x.dataset.g==='highlev'));
+      renderRank();
+    } else toast(res.error||'실패');
+  }catch(e){ toast('네트워크 오류'); }
+  btn.disabled=false; btn.textContent='⚡ 고배 단타 10명 추가';
+};
 $('#btnAllOn').onclick = async ()=>{
   const res = await api('/league/toggle-all',{method:'POST',body:{enabled:true}});
   if(res.ok){ toast(`전체 ON · ${res.changed}개`); refresh(true); } else toast(res.error||'실패');
@@ -1436,7 +1606,7 @@ $('#cSubmit').onclick = async ()=>{
   if(rl){ body.rsiLongMin = rl[0]; body.rsiLongMax = rl[1]; }
   if(rs){ body.rsiShortMin = rs[0]; body.rsiShortMax = rs[1]; }
   if(rk){ body.dayStopPct = parseFloat(rk[1]); body.cooldownMin = parseFloat(rk[2]); }
-  if(!(body.lev>=1&&body.lev<=20)){ toast('레버리지는 1~20'); return; }
+  if(!(body.lev>=1&&body.lev<=100)){ toast('레버리지는 1~100'); return; }
   if(!(body.tp1>0&&body.tp2>body.tp1)){ toast('TP2는 TP1보다 커야 합니다'); return; }
   if(body.pin && !/^\d{4}$/.test(body.pin)){ toast('PIN은 4자리 숫자'); return; }
   const btn = $('#cSubmit'); btn.disabled=true; btn.textContent='올리는 중…';
