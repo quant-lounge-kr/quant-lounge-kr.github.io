@@ -304,8 +304,8 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 <div class="wrap">
   <div class="botstrip" id="botStrip"></div>
 
-  <details class="guide" id="guideBox" open>
-    <summary>🚀 3단계로 시작하기 <small>처음이면 여기만 보면 됩니다</small><span class="arw">▾</span></summary>
+  <details class="guide" id="guideBox">
+    <summary>🚀 3단계로 시작하기 <small>슬롯 선택 → 백테스트 → 봇 ON · 눌러서 펼치기</small><span class="arw">▾</span></summary>
     <div class="steps">
       <div class="step"><b>①</b><div><span class="st1">봇 슬롯 선택 / 생성</span><small>위 칩에서 봇을 고르거나 ＋로 내 전략을 새로 만듭니다.</small></div></div>
       <div class="step"><b>②</b><div><span class="st1">백테스트로 승률 확인</span><small>🧪 탭에서 지난 7일 시세로 먼저 검증해 봅니다.</small></div></div>
@@ -326,7 +326,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 
     <div class="cols two">
       <div class="card">
-        <div class="card-h"><h2>실시간 지표</h2><span class="tag" id="mktTag">5분봉</span><span id="modeBadge"></span><span class="sp" id="trendPill"></span></div>
+        <div class="card-h"><h2>실시간 지표</h2><span class="tag" id="mktTag">5분봉</span><span id="trendPill"></span><span id="modeBadge"></span></div>
         <div class="mgrid" id="metrics"></div>
         <div class="note" id="mktNote">서버가 방금 본 확정 5분봉 기준입니다.</div>
       </div>
@@ -1041,8 +1041,8 @@ function btSimulate(rows,cfg,opt){
   let dayKey=null, dayStop=false, dayStartEq=seed, lastExit={long:0,short:0};
   const start=Math.max(cfg.emaSlow||60,60)+21;
   const eqAt=(px)=>cash+(pos?pos.margin:0)+(pos?(pos.qty*(px-pos.entryPx)*(pos.side==='long'?1:-1)-pos.qty*px*fee):0);
-  const closeP=(px,frac,reason)=>{ const q=pos.qty*frac, m=pos.margin*frac; const gross=q*(px-pos.entryPx)*(pos.side==='long'?1:-1); const exf=q*px*fee; const pnl=gross-exf; cash+=m+pnl; pos.qty-=q; pos.margin-=m; pos.pnlSoFar+=pnl; feesPaid+=exf; return pnl; };
-  const finish=(px,reason)=>{ const p=pos; closeP(px,1,reason); const pnl=p.pnlSoFar-p.entryFee; const tr={entryTs:p.openedTs,exitTs:curTs,side:p.side,entryPx:p.entryPx,exitPx:px,pnl:Math.round(pnl),retPct:Math.round(pnl/p.initMargin*10000)/100,reason,mode:p.mode,bars:p.bars};
+  const closeP=(px,frac,reason)=>{ const q=pos.qty*frac, m=pos.margin*frac; const gross=q*(px-pos.entryPx)*(pos.side==='long'?1:-1); const exf=q*px*fee; const pnl=gross-exf; cash+=m+pnl; pos.qty-=q; pos.margin-=m; pos.pnlSoFar+=pnl; pos.pxSum+=px*q; pos.qtyClosed+=q; feesPaid+=exf; return pnl; };
+  const finish=(px,reason)=>{ const p=pos; closeP(px,1,reason); const pnl=p.pnlSoFar-p.entryFee; const blend=p.qtyClosed>0?p.pxSum/p.qtyClosed:px; const tr={entryTs:p.openedTs,exitTs:curTs,side:p.side,entryPx:p.entryPx,exitPx:blend,pnl:Math.round(pnl),retPct:Math.round(pnl/p.initMargin*10000)/100,reason,mode:p.mode,bars:p.bars};
     trades.push(tr); lastExit[p.side]=curTs; pos=null; return tr; };
   let curTs=0;
   for(let i=start;i<n;i++){
@@ -1087,7 +1087,7 @@ function btSimulate(rows,cfg,opt){
         if(margin>=1000){
           const qty=margin*(cfg.lev||1)/close, entryFee=margin*(cfg.lev||1)*fee;
           cash-=margin+entryFee; feesPaid+=entryFee;
-          pos={side:want,entryPx:close,qty,margin,initMargin:margin,entryFee,pnlSoFar:0,tp1Done:false,bars:0,mode,
+          pos={side:want,entryPx:close,qty,margin,initMargin:margin,entryFee,pnlSoFar:0,tp1Done:false,bars:0,mode,pxSum:0,qtyClosed:0,
             tp1Px:want==='long'?close*(1+cfg.tp1/100):close*(1-cfg.tp1/100),
             tp2Px:want==='long'?close*(1+cfg.tp2/100):close*(1-cfg.tp2/100),
             slPx:want==='long'?close*(1-cfg.sl/100):close*(1+cfg.sl/100),openedTs:ts};
@@ -1138,12 +1138,13 @@ function renderBt(res){
   const eqPeak=eqs.length?Math.max(...eqs):res.seed, eqLow=eqs.length?Math.min(...eqs):res.seed;
   const modeTxt=c.strategyMode==='auto'?'자동 전환':c.strategyMode==='trend'?'추세장 고정':'횡보장 고정';
   const met=(k,v,s,cc)=>`<div class="met"><div class="k">${k}</div><div class="v ${cc||''}">${v}</div><div class="k" style="margin-top:2px">${s}</div></div>`;
+    const reasonKo={SL:'손절',BE:'본절',TP1:'TP1',TP2:'TP2',OPEN:'마지막 종료'};
   const rows=res.trades.slice(-8).reverse().map(t=>`<tr>
       <td style="text-align:left;font-size:10px;color:var(--tx3)">${btStr(t.exitTs)}</td>
       <td style="font-size:9.5px;color:var(--tx3)">${t.mode==='range'?'⚖️횡보':'🔥추세'}</td>
       <td class="${t.side==='long'?'up':'dn'}">${t.side==='long'?'롱':'숏'}</td>
       <td>${num(t.entryPx,0)} → ${num(t.exitPx,0)}</td>
-      <td style="font-size:10px;color:var(--tx3)">${esc(t.reason)}</td>
+      <td style="font-size:10px;color:var(--tx3)">${reasonKo[t.reason]||esc(t.reason)}</td>
       <td class="${cls(t.pnl)}">${t.pnl>=0?'+':''}${num(t.pnl)}</td>
       <td class="${cls(t.retPct)}">${pct(t.retPct,1)}</td></tr>`).join('');
   const verdict = !st.trades ? '거래가 한 건도 없었습니다. 모드나 조건을 느슨하게 바꿔 보세요.'
@@ -1167,7 +1168,7 @@ function renderBt(res){
     <div style="font-size:10px;color:var(--tx3);margin:12px 0 4px;font-weight:800;letter-spacing:.4px">최근 가상 체결</div>
     <div class="tw"><table><thead><tr><th>청산</th><th>모드</th><th>방향</th><th>진입→청산</th><th>사유</th><th>손익(원)</th><th>수익률</th></tr></thead>
       <tbody>${rows||'<tr><td colspan="7" style="text-align:center;color:var(--tx3)">체결 없음</td></tr>'}</tbody></table></div>
-    <div class="note" style="margin-top:10px">${esc(verdict)} · 같은 봉 안에서 손절과 목표가 동시에 닿으면 손절을 먼저 반영합니다(보수적).</div>
+    <div class="note" style="margin-top:10px">${esc(verdict)} · 같은 봉 안에서 손절과 목표가 동시에 닿으면 손절을 먼저 반영합니다(보수적). 본절 청산의 수익은 1차 익절분이 포함된 값입니다.</div>
     <div class="btapply"><button class="btn pri" id="btApplyBtn">⚡ 이 설정 내 24시간 봇에 바로 적용</button></div>
     <div class="note" style="margin:8px 0 0">적용 대상: <b>${esc((detail&&detail.bot&&detail.bot.name)||current)}</b> · 다음 5분봉 확정부터 새 설정으로 평가합니다.</div>
   </div>`;
