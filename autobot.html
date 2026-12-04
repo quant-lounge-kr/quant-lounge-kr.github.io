@@ -56,6 +56,7 @@ header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rg
 .tab{flex:1;text-align:center;padding:11px 6px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--tx2);cursor:pointer;transition:.15s;white-space:nowrap;position:relative;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:720px){.tab{font-size:14px;padding:12px 8px}}
 .tab.act{background:var(--card2);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 3px 10px rgba(0,0,0,.35)}
+@media(max-width:460px){.tab{font-size:11px;letter-spacing:-.2px;padding:10px 2px}.tab .bdg{display:none}}
 .tab .bdg{display:inline-block;min-width:16px;font-size:9px;background:var(--acc);color:#fff;border-radius:5px;padding:0 4px;margin-left:4px;font-weight:800;vertical-align:1px}
 .live-dot{display:none;width:6px;height:6px;border-radius:50%;background:var(--up);margin-left:5px;vertical-align:2px;animation:pulse 1.6s infinite}
 .live-dot.on{display:inline-block}
@@ -1231,6 +1232,7 @@ async function btCoinbase(gran,days){
     const rs=await Promise.all(batch.map(([a,b])=>fetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${gran}&start=${encodeURIComponent(new Date(a*1000).toISOString())}&end=${encodeURIComponent(new Date(b*1000).toISOString())}`).then(r=>r.ok?r.json():[]).catch(()=>[])));
     for(const arr of rs){ if(Array.isArray(arr)) for(const k of arr) out.push([k[0]*1000,+k[3],+k[2],+k[1],+k[4],+k[5]]); }
     if(out.length>days*86400/gran*1.2) break;
+    await new Promise(r=>setTimeout(r,260));   // Coinbase 초당 요청 한도(429) 완화
   }
   const seen=new Set();
   const rows=out.filter(r=>{ if(!r[0]||seen.has(r[0])) return false; seen.add(r[0]); return true; }).sort((a,b)=>a[0]-b[0]);
@@ -1508,6 +1510,8 @@ async function refresh(hard){
 }
 function renderAll(){
   renderServer();
+  const rc = $('#rankCount');
+  if(rc) rc.textContent = (overview && overview.count) || 0;
   if(tab==='setup') renderSetup();
   if(tab==='live') renderLive();
   if(tab==='rank'){ renderRank(); if(rankSel) renderRankDetail(); }
