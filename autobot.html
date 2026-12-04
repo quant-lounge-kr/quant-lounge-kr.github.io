@@ -253,6 +253,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .badge.off{background:#1b2431;color:var(--tx3)}
 .badge.pos{background:rgba(120,169,221,.18);color:#8fb8ff}
 .badge.lg{background:rgba(147,169,212,.14);color:#b9c8e6}
+.gchip{font-size:8.5px;font-weight:800;border-radius:4px;padding:0 4px;margin-right:4px;border:1px solid transparent;letter-spacing:.2px}
+.g-trend{color:#8fc0ee;border-color:rgba(120,169,221,.4);background:rgba(120,169,221,.12)}
+.g-scalp{color:#e0bd7d;border-color:rgba(216,176,113,.4);background:rgba(216,176,113,.12)}
+.g-range{color:#7fd3b0;border-color:rgba(75,189,147,.4);background:rgba(75,189,147,.12)}
+.g-hybrid{color:#c0b3e8;border-color:rgba(160,140,220,.4);background:rgba(160,140,220,.12)}
 @media(max-width:520px){.rrk{flex-basis:24px;font-size:11px}.rnm b{font-size:12px}}
 .detail{background:#0b1017;border:1px solid var(--line2);border-radius:12px;padding:12px;margin-top:12px}
 .detail h4{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -449,6 +454,13 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
         <button class="rbtn" data-r="2">51~75</button>
         <button class="rbtn" data-r="3">76~100</button>
       </div>
+      <div class="rangebar" id="rankGroupBar">
+        <button class="rbtn act" data-g="all">그룹 전체</button>
+        <button class="rbtn" data-g="trend">추세 눌림</button>
+        <button class="rbtn" data-g="scalp">단타 스캘핑</button>
+        <button class="rbtn" data-g="range">횡보 역추세</button>
+        <button class="rbtn" data-g="hybrid">2모드</button>
+      </div>
       <div class="league-tools">
         <button class="btn pri grow" id="btnSeed100">🚀 100명 봇 일괄 가동</button>
         <button class="btn" id="btnAllOn">전체 ON</button>
@@ -549,6 +561,7 @@ let detail = null;
 let tab = 'setup';
 let rankSort = 'ret';
 let rankRange = 'all';
+let rankGroup = 'all';
 let rankQuery = '';
 let rankSel = null;
 let rankCache = {};
@@ -1016,6 +1029,8 @@ function renderLive(){
 $('#btnLiveRefresh').onclick = ()=>{ refresh(true); toast('새로고침'); };
 
 /* =================== 1~100 랭킹 =================== */
+const GROUP_LABEL = {trend:'추세', scalp:'스캘핑', range:'역추세', hybrid:'2모드'};
+function gchip(g){ return g && GROUP_LABEL[g] ? `<span class="gchip g-${g}">${GROUP_LABEL[g]}</span>` : ''; }
 function rankBots(){
   const bots = (overview && overview.bots) || [];
   let list = bots.slice();
@@ -1031,6 +1046,7 @@ function rankBots(){
     const q = rankQuery.toLowerCase();
     list = list.filter(b=>String(b.name).toLowerCase().includes(q) || String(b.author).toLowerCase().includes(q) || String(b._rank)===q || String(b.seq)===q || ('#'+b._rank)===q);
   }
+  if(rankGroup!=='all') list = list.filter(b=>b.group===rankGroup);
   if(rankRange!=='all'){
     const r = +rankRange;
     list = list.filter(b=>b._rank > r*25 && b._rank <= r*25+25);
@@ -1053,7 +1069,7 @@ function renderRank(){
       const st = b.stats;
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${esc(b.author)} · ${b.cfg.lev}x · ${b.strategyMode==='auto'?'2모드':b.strategyMode==='trend'?'추세':'횡보'} · ${st.trades}건</small></div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${gchip(b.group)}${esc(b.author)} · ${b.cfg.lev}x · ${b.strategyMode==='auto'?'2모드':b.strategyMode==='trend'?'추세':'횡보'} · ${st.trades}건</small></div>
         <div class="rrt"><b class="${cls(b.account.retPct)}">${pct(b.account.retPct)}</b><small>승률 ${st.trades?st.winRate.toFixed(0)+'%':'-'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'-'}</small></div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
@@ -1086,7 +1102,7 @@ function renderRankDetail(){
   const rsi = (b.byRsi||[]).map(x=>`<span style="font-size:10px;color:var(--tx3)">${x.label} <b style="color:var(--tx)">${x.trades?x.winRate.toFixed(0)+'%':'-'}</b></span>`).join(' · ');
   const target = myBots()[0];
   $('#rankDetail').innerHTML = `<div class="detail pop">
-    <h4>${esc(b.name)} <span class="sub">${esc(b.author)} · W${b.weekIndex} · 시드 ${won(b.seed)} · ${b.cfg.lev}x ${b.strategyMode==='auto'?'2모드':b.strategyMode==='trend'?'추세':'횡보'}</span></h4>
+    <h4>${gchip(b.group)}${esc(b.name)} <span class="sub">${esc(b.author)} · W${b.weekIndex} · 시드 ${won(b.seed)} · ${b.cfg.lev}x ${b.strategyMode==='auto'?'2모드':b.strategyMode==='trend'?'추세':'횡보'}</span></h4>
     <div class="mini">
       <div>수익률<b class="${cls(b.account.retPct)}">${pct(b.account.retPct)}</b></div>
       <div>승률<b>${b.stats.trades?b.stats.winRate.toFixed(1)+'%':'-'}</b></div>
@@ -1132,6 +1148,13 @@ document.querySelectorAll('#rankRange .rbtn').forEach(btn=>{
     document.querySelectorAll('#rankRange .rbtn').forEach(x=>x.classList.toggle('act', x===btn));
     renderRank();
     window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+document.querySelectorAll('#rankGroupBar .rbtn').forEach(btn=>{
+  btn.onclick = ()=>{
+    rankGroup = btn.dataset.g;
+    document.querySelectorAll('#rankGroupBar .rbtn').forEach(x=>x.classList.toggle('act', x===btn));
+    renderRank();
   };
 });
 $('#rankSearch').oninput = (e)=>{ rankQuery = e.target.value.trim(); renderRank(); };
