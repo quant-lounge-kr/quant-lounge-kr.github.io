@@ -656,7 +656,7 @@ async function fetchLivePrice(){
   liveFetching = true;
   const ctl = new AbortController();
   const to = setTimeout(()=>{ try{ ctl.abort(); }catch(e){} }, 2600);
-  const okPx = (p)=>{ const n = Number(p); if(isFinite(n) && n>0){ livePx = n; livePxAt = Date.now(); return true; } return false; };
+  const okPx = (p)=>{ const n = Number(p); if(isFinite(n) && n>0){ livePx = n; livePxAt = Date.now(); try{ window.__apexLive = { px: n, at: livePxAt, src: 'live' }; }catch(e){} return true; } return false; };
   try{
     const r = await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot',{cache:'no-store',signal:ctl.signal});
     if(r.ok){ const j = await r.json(); okPx(j && j.data && j.data.amount); }
