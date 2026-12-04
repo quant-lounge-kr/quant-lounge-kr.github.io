@@ -288,7 +288,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
       <div class="card">
         <div class="card-h"><h2>전략 파라미터</h2><span class="sp"><button class="btn sm pri" id="btnSaveCfg">저장</button></span></div>
         <div class="sgrid" id="cfgGrid"></div>
-        <div class="note" id="cfgNote">저장하면 다음 5분봉 확정부터 새 설정으로 진입을 평가합니다. 보유 포지션의 TP/SL은 진입 시점 값으로 유지됩니다.</div>
+        <div class="note" id="cfgNote">저장하면 다음 5분봉 확정부터 새 설정으로 진입을 평가합니다. 보유 포지션의 TP/SL은 진입 시점 값으로 유지됩니다. 진입식: 롱 EMA(빠름)&gt;EMA(느림) &amp; RSI 롱구간 &amp; 거래량≥최소 / 숏 반대.</div>
       </div>
       <div class="card">
         <div class="card-h"><h2>시드 · 봇 관리</h2></div>
@@ -346,6 +346,15 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
       <div class="mfld"><label>TP2 (%)</label><input id="cTp2" type="number" step="0.1" value="2.5"></div>
       <div class="mfld"><label>SL (%)</label><input id="cSl" type="number" step="0.1" value="0.8"></div>
       <div class="mfld"><label>가상 시드 (원)</label><input id="cSeed" type="number" step="1000000" value="100000000"></div>
+    </div>
+    <div style="font-size:10px;color:var(--tx3);margin:4px 0 6px;letter-spacing:.4px;font-weight:800">진입 조건 (전략의 성격을 결정)</div>
+    <div class="mgrid2">
+      <div class="mfld"><label>EMA 빠른 봉</label><input id="cEmaF" type="number" step="1" value="20"></div>
+      <div class="mfld"><label>EMA 느린 봉</label><input id="cEmaS" type="number" step="1" value="60"></div>
+      <div class="mfld"><label>거래량 최소 (배)</label><input id="cVol" type="number" step="0.1" value="1.2"></div>
+      <div class="mfld"><label>롱 RSI 구간</label><input id="cRsiL" value="35~48" placeholder="35~48"></div>
+      <div class="mfld"><label>숏 RSI 구간</label><input id="cRsiS" value="52~65" placeholder="52~65"></div>
+      <div class="mfld"><label>손실한도 / 쿨타임</label><input id="cRisk" value="4 / 15" placeholder="4 / 15"></div>
     </div>
     <div class="mfld"><label>4자리 PIN (선택 · 내 봇 수정 보호)</label><input id="cPin" type="password" inputmode="numeric" maxlength="4" placeholder="비우면 누구나 설정 변경 가능"></div>
     <div class="acts">
@@ -618,6 +627,13 @@ const CFG_FIELDS = [
   ['sl','SL','%',0.1,20,0.1],
   ['dayStopPct','일일 손실한도','%',0.5,50,0.5],
   ['cooldownMin','재진입 쿨타임','분',0,240,1],
+  ['emaFast','EMA 빠른','봉',3,120,1],
+  ['emaSlow','EMA 느린','봉',10,200,1],
+  ['volMin','거래량 최소','x',0,10,0.1],
+  ['rsiLongMin','롱 RSI 최소','',0,100,1],
+  ['rsiLongMax','롱 RSI 최대','',0,100,1],
+  ['rsiShortMin','숏 RSI 최소','',0,100,1],
+  ['rsiShortMax','숏 RSI 최대','',0,100,1],
 ];
 function renderCfg(){
   const b = detail && detail.bot; if(!b) return;
@@ -665,7 +681,7 @@ function renderCmp(){
       const rank = idx===0?'top':'';
       return `<tr data-id="${b.id}" class="${cmpSel===b.id?'sel':''}">
         <td class="rk ${rank}">${idx+1}</td>
-        <td><div class="nm">${esc(b.name)}<small>${esc(b.author)} · ${b.cfg.lev}x · TP ${b.cfg.tp1}/${b.cfg.tp2} · SL ${b.cfg.sl}</small></div></td>
+        <td><div class="nm">${esc(b.name)}<small>${esc(b.author)} · ${b.cfg.lev}x · EMA ${b.cfg.emaFast||20}/${b.cfg.emaSlow||60} · RSI ${b.cfg.rsiLongMin}~${b.cfg.rsiLongMax}/${b.cfg.rsiShortMin}~${b.cfg.rsiShortMax} · SL ${b.cfg.sl}%</small></div></td>
         <td class="opt mono" style="font-size:10px;color:var(--tx3)">${b.cfg.lev}x·${b.cfg.marginPct}%</td>
         <td>${st.trades}</td>
         <td>${st.trades?st.winRate.toFixed(0)+'%':'-'}</td>
@@ -705,7 +721,7 @@ function renderCmpDetail(){
       <button class="btn pri sm" id="btnApplyCfg">⚡ 이 설정 내 봇에 가져오기</button>
       <button class="btn sm" id="btnOpenBot">이 봇 자세히 →</button>
     </div>
-    <div class="note">복사되는 값: 레버리지 ${b.cfg.lev}x · 비중 ${b.cfg.marginPct}% · TP1 ${b.cfg.tp1}% / TP2 ${b.cfg.tp2}% / SL ${b.cfg.sl}% · 손실한도 ${b.cfg.dayStopPct}% · 쿨타임 ${b.cfg.cooldownMin}분 · 차단 필터</div>
+    <div class="note">복사되는 값: 레버리지 ${b.cfg.lev}x · 비중 ${b.cfg.marginPct}% · TP1 ${b.cfg.tp1}% / TP2 ${b.cfg.tp2}% / SL ${b.cfg.sl}% · EMA ${b.cfg.emaFast||20}/${b.cfg.emaSlow||60} · 롱 RSI ${b.cfg.rsiLongMin}~${b.cfg.rsiLongMax} · 숏 RSI ${b.cfg.rsiShortMin}~${b.cfg.rsiShortMax} · 거래량 ${b.cfg.volMin}x · 손실한도 ${b.cfg.dayStopPct}% · 쿨타임 ${b.cfg.cooldownMin}분 · 차단 필터</div>
   </div>`;
   const apply = $('#btnApplyCfg');
   apply.onclick = ()=> applyCfgFrom(b);
@@ -819,6 +835,14 @@ $('#cSubmit').onclick = async ()=>{
     seed: parseFloat($('#cSeed').value),
     pin: $('#cPin').value.trim(),
   };
+  const pair = (id)=>{ const m = ($(id).value||'').match(/(\d+(?:\.\d+)?)\s*[~\-]\s*(\d+(?:\.\d+)?)/); return m?[parseFloat(m[1]),parseFloat(m[2])]:null; };
+  const rl = pair('#cRsiL'), rs = pair('#cRsiS');
+  const rk = ($('#cRisk').value||'').match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+)/);
+  body.emaFast = parseFloat($('#cEmaF').value); body.emaSlow = parseFloat($('#cEmaS').value);
+  body.volMin = parseFloat($('#cVol').value);
+  if(rl){ body.rsiLongMin = rl[0]; body.rsiLongMax = rl[1]; }
+  if(rs){ body.rsiShortMin = rs[0]; body.rsiShortMax = rs[1]; }
+  if(rk){ body.dayStopPct = parseFloat(rk[1]); body.cooldownMin = parseFloat(rk[2]); }
   if(!(body.lev>=1&&body.lev<=20)){ toast('레버리지는 1~20'); return; }
   if(!(body.tp1>0&&body.tp2>body.tp1)){ toast('TP2는 TP1보다 커야 합니다'); return; }
   if(body.pin && !/^\d{4}$/.test(body.pin)){ toast('PIN은 4자리 숫자'); return; }
