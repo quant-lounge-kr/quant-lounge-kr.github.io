@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.05-4">
+<meta name="arena-ver" content="2026.12.05-5">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -3622,7 +3622,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.12.05-4";
+var ARENA_VER = "2026.12.05-5";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -11105,8 +11105,8 @@ function bindUi(){
    Live orderbook + bot-driven trade tape
    ============================================================ */
 var OB_TICK = {BTC:1, ETH:0.1, QQQ:0.01, SOXL:0.01, NVDA:0.01, SAMSUNG:100, HYNIX:500, KOSPI:0.01};
-/* v23 · 호가 잔량 ×20 — 거래소급으로 두텁게(OB_DEPTH_MUL 배) */
-var OB_DEPTH_MUL = 20;
+/* v31 · 호가 잔량 ×200 — 초대형 호가벽으로 고액·고배율 주문도 밀리지 않게(OB_DEPTH_MUL 배) */
+var OB_DEPTH_MUL = 200;
 var OB_QTY_BASE = {BTC:[0.35,9], ETH:[3,120], QQQ:[12,900], SOXL:[40,3200], NVDA:[60,4200], SAMSUNG:[40,2600], HYNIX:[30,1900], KOSPI:[20,1500]};
 var OB_QTY = {};
 Object.keys(OB_QTY_BASE).forEach(function(k){ OB_QTY[k]=[OB_QTY_BASE[k][0]*OB_DEPTH_MUL, OB_QTY_BASE[k][1]*OB_DEPTH_MUL]; });
@@ -11303,8 +11303,8 @@ function obPaint(){
   /* bid: 0=최우선 매수호가 … 마지막=가장 먼 호가 */
   for(i=OB_LEVELS-1;i>=0;i--){ s+=rowsB[i].size; cumB[i]=s; }
   function paintRow(r,cum,tot){
-    var wC=46+54*(tot>0?Math.min(1,cum/tot):0);          /* 누적 폭 (최우선 100%) */
-    var wL=30+70*Math.sqrt(Math.min(1,r.size/lvlMax)); /* 해당 호가 자체의 잔량 */
+    var wC=62+38*(tot>0?Math.min(1,cum/tot):0);          /* 누적 폭 (최우선 100%) */
+    var wL=45+55*Math.sqrt(Math.min(1,r.size/lvlMax)); /* 해당 호가 자체의 잔량 */
     r.px.textContent=obPxTxt(r.price,selected);
     r.sz.textContent=obSzTxt(r.size,r.price,selected);
     r.bar.style.width=wC.toFixed(1)+"%";
