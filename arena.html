@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.05-2">
+<meta name="arena-ver" content="2026.12.05-3">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -1007,6 +1007,57 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
   background:color-mix(in srgb,var(--panel-solid) 50%,transparent);font-size:10.5px}
 .bot-pos .bp>b{font-size:10.5px;font-weight:800}
 .bot-foot{font-size:9.5px;line-height:1.65;color:var(--dim);margin:10px 0 0}
+/* ---------- v29 · 내장 봇 / 7일 축적 ---------- */
+.bot-tabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--skel)}
+.bot-tabs .bt-tab{flex:1;min-width:0;height:31px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.bot-tabs .bt-tab.on{background:var(--panel-solid);color:var(--txt);box-shadow:0 0 0 1px var(--line-2)}
+.bot-pane.hide{display:none}
+.ib-rule{margin-top:9px;padding:8px 10px;border-radius:10px;border:1px dashed var(--line-2);font-size:9.5px;line-height:1.6;color:var(--mut)}
+.ib-rule b{color:var(--txt-2);font-weight:800}
+.ib-ind{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ib-ind>div{background:var(--panel-solid);padding:8px 7px;min-width:0}
+.ib-ind span{display:block;font-size:8px;font-weight:800;color:var(--dim);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-ind b{display:block;font-family:var(--f-num);font-size:11px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-ind i{display:block;font-size:8px;color:var(--dim);font-style:normal;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-ind>div.up b{color:var(--up)}
+.ib-ind>div.down b{color:var(--down)}
+.ib-cfg{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px}
+.ib-cfg label{display:block;font-size:8.5px;font-weight:800;color:var(--dim);min-width:0}
+.ib-cfg select,.ib-cfg input{width:100%;height:32px;margin-top:3px;border-radius:9px;border:1px solid var(--line-2);background:var(--skel);color:var(--txt);font-size:11px;font-weight:700;padding:0 6px}
+.ib-cfg input{font-family:var(--f-num)}
+.ib-rules{margin-top:8px;font-size:9px;line-height:1.7;color:var(--dim)}
+.ib-wkhead{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--skel);margin-bottom:10px}
+.ib-wkhead>div{min-width:0}
+.ib-wkhead span{display:block;font-size:8.5px;font-weight:800;color:var(--dim);letter-spacing:.03em}
+.ib-wkhead b{display:block;font-size:12px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-wkhead .ib-mini{margin-left:auto;flex:none;height:30px;padding:0 8px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-solid);color:var(--txt-2);font-size:9px;font-weight:800;line-height:1.2;white-space:nowrap}
+.ib-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.ib-table{width:100%;border-collapse:collapse;font-size:9.5px;table-layout:fixed}
+.ib-table th,.ib-table td{padding:6px 4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-table th:first-child,.ib-table td:first-child{text-align:left}
+.ib-table thead th{font-size:8px;color:var(--dim);font-weight:800;border-bottom:1px solid var(--line);background:var(--skel)}
+.ib-table tbody td{border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--txt-2);font-weight:700}
+.ib-table tbody tr:last-child td{border-bottom:0}
+.ib-table tbody tr.cur td{background:var(--acc-soft)}
+.ib-table .up{color:var(--up)}
+.ib-table .down{color:var(--down)}
+.ib-table .dim{color:var(--dim)}
+.ib-cond{display:grid;gap:6px}
+.ib-cbox{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ib-cbox>h5{margin:0;padding:7px 9px;font-size:9.5px;font-weight:800;color:var(--txt-2);background:var(--skel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.ib-cbox>h5 span{margin-left:auto;color:var(--dim);font-weight:700;font-size:8.5px}
+.ib-row{display:grid;grid-template-columns:minmax(0,1fr) 38px 48px 40px 44px;align-items:center;gap:3px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.ib-row:last-child{border-bottom:0}
+.ib-row>em{font-style:normal;font-weight:800;color:var(--txt-2);font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-row>s{text-decoration:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:9px}
+.ib-row>s.up{color:var(--up)}
+.ib-row>s.down{color:var(--down)}
+.ib-row>s.dim{color:var(--dim)}
+.ib-row .ib-chip{height:22px;border-radius:7px;border:1px solid var(--line-2);background:var(--skel);color:var(--dim);font-size:8.5px;font-weight:800;padding:0 2px;white-space:nowrap}
+.ib-row .ib-chip.on{color:var(--down);border-color:color-mix(in srgb,var(--down) 45%,transparent);background:var(--down-soft)}
+.ib-note{margin-top:7px;font-size:9px;line-height:1.6;color:var(--dim)}
+.ib-empty{padding:14px 10px;text-align:center;font-size:10px;color:var(--dim);border:1px dashed var(--line-2);border-radius:10px}
+
 
 /* ---------- toast ---------- */
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:300;pointer-events:none;opacity:0;
@@ -2420,47 +2471,95 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
   </div>
 </div>
 
-<div class="modal" id="botModal" role="dialog" aria-modal="true" aria-label="외부 자동매매 봇 연동">
+<div class="modal" id="botModal" role="dialog" aria-modal="true" aria-label="자동매매 봇 — 내장 전략 · 7일 축적 · 외부 API">
   <div class="modal-card botm-card">
     <div class="modal-hd">
-      <b>🤖 봇 연동 테스트</b>
-      <span class="badge" id="botStateBadge">수신 OFF</span>
+      <b>🤖 자동매매 봇</b>
+      <span class="badge" id="botStateBadge">OFF</span>
       <div style="flex:1"></div>
       <button class="icon-btn" id="botClose" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <div class="bot-keyrow">
-        <div class="bot-keybox"><span>BOT KEY</span><b id="botKeyTx">—</b></div>
-        <button class="bot-ib" id="botCopyKey" type="button">복사</button>
-        <button class="bot-ib" id="botNewKey" type="button" title="봇 키 재발급" aria-label="봇 키 재발급">↻</button>
+      <div class="bot-tabs" role="tablist" aria-label="봇 설정 탭">
+        <button type="button" class="bt-tab on" data-btab="ib" role="tab" aria-selected="true">내장 봇</button>
+        <button type="button" class="bt-tab" data-btab="wk" role="tab" aria-selected="false">7일 축적·개선</button>
+        <button type="button" class="bt-tab" data-btab="api" role="tab" aria-selected="false">외부 API</button>
       </div>
-      <div class="bot-switch">
-        <div class="tx"><b>봇 수신</b><span id="botSyncTx">봇 수신이 꺼져 있습니다 · 명령을 받지 않아요</span></div>
-        <button class="bot-sw" id="botToggle" type="button" role="switch" aria-checked="false" aria-label="봇 수신 켜기"><i></i></button>
-      </div>
-      <p class="bot-note">외부 프로그램이 보낸 주문을 <b>1초</b>마다 확인해 체결합니다. 이 페이지를 열어 둔 동안만 작동하고, <b>60초</b>가 지난 명령은 실행하지 않습니다.<br>종목 <b>BTC · ETH · QQQ · NVDA · SOXL · KOSPI · SAMSUNG · HYNIX</b></p>
-      <div class="bot-stats" id="botStats"></div>
-      <div class="bot-sec">보유 포지션<span id="botPosN">0건</span></div>
-      <div class="bot-pos" id="botPosList"></div>
-      <div class="bot-sec">실시간 판단 · 체결 로그<span>최근 20건</span></div>
-      <div class="bot-log" id="botLog"></div>
-      <div class="bot-sec">🧪 테스트 주문<span>외부 프로그램 없이 바로 확인</span></div>
-      <div class="bot-test" id="botTestBtns">
-        <div class="lpx"><input id="botTestAmt" type="text" inputmode="numeric" value="1000000" aria-label="테스트 증거금"><u>원</u></div>
-        <button type="button" data-bt="long">롱 진입</button>
-        <button type="button" data-bt="short">숏 진입</button>
-        <button type="button" data-bt="close">50% 청산</button>
-        <button type="button" data-bt="closeall">전량 청산</button>
-        <button type="button" data-bt="status">상태</button>
-      </div>
-      <div class="bot-sec">🔌 외부 연동<span>REST · JSON</span></div>
-      <div class="bot-url"><code id="botCmdUrl">—</code><button class="bot-ib" id="botCopyUrl" type="button">복사</button></div>
-      <pre class="bot-code" id="botJsonEx"></pre>
-      <div class="bot-acts">
-        <button type="button" id="botPyCopy" class="pri">🐍 파이썬 샘플 코드 복사</button>
-        <button type="button" id="botCopyJson">JSON 예시 복사</button>
-      </div>
-      <p class="bot-foot">처리 결과는 <span class="mono" style="font-size:9px">/posts/_arena_bot_res/{botKey}</span> 에 기록됩니다 — 체결가·수수료·잔여 현금·보유 포지션·승률·손익비(PF)·MDD.<br>모의투자이며 실제 주문이 아닙니다. 봇 명령은 아레나 화면이 열려 있을 때만 처리됩니다.</p>
+
+      <section class="bot-pane" id="botPaneIB" role="tabpanel" aria-label="내장 봇">
+        <div class="bot-switch">
+          <div class="tx"><b>🤖 내장 자동매매</b><span id="ibSyncTx">꺼져 있습니다 · 켜면 15초마다 확정 5분봉으로 판단해요</span></div>
+          <button class="bot-sw" id="ibToggle" type="button" role="switch" aria-checked="false" aria-label="내장 자동매매 켜기"><i></i></button>
+        </div>
+        <div class="ib-rule">5분봉 추세 눌림목 · <b>EMA20 · EMA60 · RSI(14) · 거래량 배수</b>를 확정 봉으로 계산합니다</div>
+        <div class="bot-sec">📊 지표 상태<span id="ibBarTx">—</span></div>
+        <div class="ib-ind" id="ibInd"></div>
+        <div class="bot-sec">⚙️ 설정<span>바꾸면 다음 판단부터 적용</span></div>
+        <div class="ib-cfg">
+          <label>종목<select id="ibSym" aria-label="내장 봇 종목"></select></label>
+          <label>증거금 %<input id="ibMargin" type="text" inputmode="decimal" value="10" aria-label="1회 증거금 비율"></label>
+          <label>레버리지<input id="ibLev" type="text" inputmode="numeric" value="5" aria-label="레버리지 배율"></label>
+        </div>
+        <div class="ib-rules">롱 EMA20&gt;EMA60 · RSI 35~48 · 거래량 ≥1.2x ／ 숏 EMA20&lt;EMA60 · RSI 52~65 · 거래량 ≥1.2x<br>TP1 +1.2% 50% 익절 → 남은 SL 본절 · TP2 +2.5% 전량 · SL −0.8% · 일일 −4% 정지 · 같은 방향 15분 쿨타임</div>
+        <div class="bot-acts" style="margin-top:10px">
+          <button type="button" id="ibScan" class="pri">🔍 지금 1회 점검</button>
+        </div>
+        <div class="bot-sec">📌 내장 봇 포지션<span id="ibPosN">0건</span></div>
+        <div class="bot-pos" id="ibPos"></div>
+        <div class="bot-sec">실시간 봇 로그<span id="ibLogN">최근 40건</span></div>
+        <div class="bot-log" id="ibLog" role="log" aria-live="polite"></div>
+      </section>
+
+      <section class="bot-pane hide" id="botPaneWK" role="tabpanel" aria-label="7일 축적·개선">
+        <div class="ib-wkhead">
+          <div><span>현재 주차 · 7일 단위</span><b id="wkNow">1주차</b></div>
+          <button type="button" id="wkClose" class="ib-mini">현재 주차 마감 · 새 주차 시작</button>
+        </div>
+        <div class="bot-stats" id="wkStat"></div>
+        <div class="bot-sec">📅 주차별 비교<span id="wkN">0주차</span></div>
+        <div class="ib-tw"><table class="ib-table" id="wkTable"></table></div>
+        <div class="bot-sec">🎯 조건별 승률 · 자동 차단 필터<span id="wkSample">표본 0건</span></div>
+        <div class="ib-cond" id="wkCond"></div>
+        <div class="ib-note" id="wkNote">표본 20건 이상부터 필터 판단을 권장합니다. 켠 구간은 다음 매매부터 바로 건너뛰고 로그에 남깁니다.</div>
+        <div class="bot-acts" style="margin-top:10px">
+          <button type="button" id="wkCsv" class="pri">⬇️ 봇 축적 데이터 CSV 내보내기</button>
+        </div>
+      </section>
+
+      <section class="bot-pane hide" id="botPaneAPI" role="tabpanel" aria-label="외부 API">
+        <div class="bot-keyrow">
+          <div class="bot-keybox"><span>BOT KEY</span><b id="botKeyTx">—</b></div>
+          <button class="bot-ib" id="botCopyKey" type="button">복사</button>
+          <button class="bot-ib" id="botNewKey" type="button" title="봇 키 재발급" aria-label="봇 키 재발급">↻</button>
+        </div>
+        <div class="bot-switch">
+          <div class="tx"><b>봇 수신</b><span id="botSyncTx">봇 수신이 꺼져 있습니다 · 명령을 받지 않아요</span></div>
+          <button class="bot-sw" id="botToggle" type="button" role="switch" aria-checked="false" aria-label="봇 수신 켜기"><i></i></button>
+        </div>
+        <p class="bot-note">외부 프로그램이 보낸 주문을 <b>1초</b>마다 확인해 체결합니다. 이 페이지를 열어 둔 동안만 작동하고, <b>60초</b>가 지난 명령은 실행하지 않습니다.<br>종목 <b>BTC · ETH · QQQ · NVDA · SOXL · KOSPI · SAMSUNG · HYNIX</b></p>
+        <div class="bot-stats" id="botStats"></div>
+        <div class="bot-sec">보유 포지션<span id="botPosN">0건</span></div>
+        <div class="bot-pos" id="botPosList"></div>
+        <div class="bot-sec">실시간 판단 · 체결 로그<span>최근 20건</span></div>
+        <div class="bot-log" id="botLog"></div>
+        <div class="bot-sec">🧪 테스트 주문<span>외부 프로그램 없이 바로 확인</span></div>
+        <div class="bot-test" id="botTestBtns">
+          <div class="lpx"><input id="botTestAmt" type="text" inputmode="numeric" value="1000000" aria-label="테스트 증거금"><u>원</u></div>
+          <button type="button" data-bt="long">롱 진입</button>
+          <button type="button" data-bt="short">숏 진입</button>
+          <button type="button" data-bt="close">50% 청산</button>
+          <button type="button" data-bt="closeall">전량 청산</button>
+          <button type="button" data-bt="status">상태</button>
+        </div>
+        <div class="bot-sec">🔌 외부 연동<span>REST · JSON</span></div>
+        <div class="bot-url"><code id="botCmdUrl">—</code><button class="bot-ib" id="botCopyUrl" type="button">복사</button></div>
+        <pre class="bot-code" id="botJsonEx"></pre>
+        <div class="bot-acts">
+          <button type="button" id="botPyCopy" class="pri">🐍 파이썬 샘플 코드 복사</button>
+          <button type="button" id="botCopyJson">JSON 예시 복사</button>
+        </div>
+        <p class="bot-foot">처리 결과는 <span class="mono" style="font-size:9px">/posts/_arena_bot_res/{botKey}</span> 에 기록됩니다 — 체결가·수수료·잔여 현금·보유 포지션·승률·손익비(PF)·MDD.<br>모의투자이며 실제 주문이 아닙니다. 봇 명령은 아레나 화면이 열려 있을 때만 처리됩니다.</p>
+      </section>
     </div>
   </div>
 </div>
@@ -3375,7 +3474,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.12.05-2";
+var ARENA_VER = "2026.12.05-3";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -4036,7 +4135,9 @@ function closePosition(id,portion,reason,fillPx){
     qty:closeQty, margin:marginRel, pnl:pnl-fee, fees:fee, pct: marginRel? ((pnl-fee)/marginRel)*100 : 0,
     openedAt:p.openedAt, closedAt:nowMs(), reason:reason||"수동",
     bot:((p.bot||(BOT_CTX?1:0))?1:0),
-    botReason:((BOT_CTX&&BOT_CTX.reason)?String(BOT_CTX.reason).slice(0,160):(p.botReason||""))};
+    botReason:((BOT_CTX&&BOT_CTX.reason)?String(BOT_CTX.reason).slice(0,160):(p.botReason||"")),
+    ibot:(p.ibot?1:0), ibWeek:(p.ibot?p.ibot.weekIndex:null), ibTrend:(p.ibot?p.ibot.emaTrend:""),
+    ibRsi:(p.ibot?p.ibot.rsiAtEntry:null), ibVol:(p.ibot?p.ibot.volRatio:null), ibHour:(p.ibot?p.ibot.hourKst:null)};
   if(shortfall>0) rec.shortfall=shortfall;
   if(closeSlip>0) rec.slip=+(closeSlip*100).toFixed(3);
   ST.closed.unshift(rec);
@@ -5871,6 +5972,7 @@ function cloudBundle(){
     stats:{equity:Math.round(eq),ret:+(inj>0?(eq-inj)/inj*100:0).toFixed(2),trades:(ST.closed||[]).length},
     badges:Object.keys((ST&&ST.badges)||{}).length, title:String((ST&&ST.title)||"").slice(0,24),
     quests:{day:(ST&&ST.quests&&ST.quests.day)||"", done:(typeof questDoneCount==="function"?questDoneCount():0)},
+    ibot:(typeof iBotCloudSnap==="function"?iBotCloudSnap():null),
     state:cloudSnapState()};
 }
 function cloudPush(force,keepalive){
@@ -5923,6 +6025,7 @@ function cloudAdopt(b){
     if(b.nick){ try{ localStorage.setItem(LB_NICK_KEY,String(b.nick).slice(0,12)); }catch(e){} }
     ST.updatedAt=+b.at||nowMs();
     saveStateLocal();
+    try{ if(b.ibot) iBotCloudAdopt(b.ibot); }catch(e){}
     paintAll(); acctPaint();
     return true;
   }catch(e){ return false; }
@@ -11502,8 +11605,9 @@ function botPaint(){
   var kb=$("#botKeyTx"); if(kb) kb.textContent=BOT.key||"—";
   var bd=$("#botStateBadge");
   if(bd){
-    bd.textContent=BOT.on?(BOT.err?"연결 오류":"수신 ON"):"수신 OFF";
-    bd.className="badge "+(BOT.on?(BOT.err?"warn":"live"):"");
+    var ibOn=(typeof IBOT!=="undefined")&&IBOT&&IBOT.cfg&&IBOT.cfg.on;
+    if(ibOn){ bd.textContent=IBOT.dayStop?"일일 정지":"내장 ON"; bd.className="badge "+(IBOT.dayStop?"warn":"live"); }
+    else { bd.textContent=BOT.on?(BOT.err?"연결 오류":"수신 ON"):"OFF"; bd.className="badge "+(BOT.on?(BOT.err?"warn":"live"):""); }
   }
   var sw=$("#botToggle");
   if(sw){ sw.setAttribute("aria-checked", BOT.on?"true":"false"); sw.setAttribute("aria-label", BOT.on?"봇 수신 끄기":"봇 수신 켜기"); }
@@ -11543,6 +11647,7 @@ function botEntryPaint(){
 function botOpenModal(){
   var m=$("#botModal"); if(!m) return;
   botPaint(); m.classList.add("on");
+  try{ iBotPaint(); iBotPaintWK(); }catch(e){}
 }
 function botCloseModal(){ var m=$("#botModal"); if(m) m.classList.remove("on"); }
 
@@ -11603,6 +11708,661 @@ function botInit(){
   }catch(e){}
 }
 
+/* ============================================================
+   v29 · 내장 5분봉 자동매매 봇 + 7일 축적·조건별 승률·자동 차단 필터
+   - 확정 5분봉 기준 EMA20/EMA60 · RSI(14) · 20봉 평균 대비 거래량
+   - TP1 +1.2% 50% 부분익절 → 남은 50% SL 본절 이동 · TP2 +2.5% · SL -0.8%
+   - 일일 -4% 정지 · 같은 방향 15분 쿨타임 · 조건별 자동 차단
+   - 봇 전용 기록(localStorage) → 로그인 시 계정에 동기화
+   ============================================================ */
+var IB_CFG_LS="arena_ibot_cfg_v1", IB_TRD_LS="arena_ibot_trades_v1", IB_LOG_LS="arena_ibot_log_v1";
+var IB_WEEK_MS=7*86400000, IB_MAX_TRADES=4000, IB_MAX_LOG=40;
+var IBOT={cfg:null, trades:[], log:[], ind:null, dayKey:"", dayEq:0, dayPnl:0, dayStop:false,
+  cool:{long:0,short:0}, lastBar:0, lastScan:0, skipBar:"", seen:{}, timer:null, lastPaint:0,
+  tab:"ib", curWeek:0};
+
+function ibCfgDefault(){
+  return {on:false, sym:"BTC", marginPct:10, lev:5, volMin:1.2,
+    rsiLongMin:35, rsiLongMax:48, rsiShortMin:52, rsiShortMax:65,
+    tp1:1.2, tp2:2.5, sl:0.8, dayLoss:4, coolMin:15,
+    weekBaseIdx:1, weekStartAt:0, filters:{hour:{},rsi:{},side:{}}};
+}
+function iBotLoad(){
+  var d=ibCfgDefault(), c=null;
+  try{ c=JSON.parse(localStorage.getItem(IB_CFG_LS)||"null"); }catch(e){}
+  if(c&&typeof c==="object"){
+    for(var k in d){ if(!Object.prototype.hasOwnProperty.call(d,k)) continue; if(c[k]!==undefined) d[k]=c[k]; }
+  }
+  if(!d.filters||typeof d.filters!=="object") d.filters={hour:{},rsi:{},side:{}};
+  ["hour","rsi","side"].forEach(function(g){ if(!d.filters[g]||typeof d.filters[g]!=="object") d.filters[g]={}; });
+  d.marginPct=clamp(+d.marginPct||10,1,100); d.lev=clamp(Math.round(+d.lev||5),1,200);
+  if(!BY[d.sym]) d.sym="BTC";
+  IBOT.cfg=d;
+  try{ var t=JSON.parse(localStorage.getItem(IB_TRD_LS)||"[]"); if(Array.isArray(t)) IBOT.trades=t.slice(-IB_MAX_TRADES); }catch(e){}
+  try{ var l=JSON.parse(localStorage.getItem(IB_LOG_LS)||"[]"); if(Array.isArray(l)) IBOT.log=l.slice(0,IB_MAX_LOG); }catch(e){}
+  IBOT.curWeek=d.weekStartAt>0?ibWeekIdx(nowMs()):0;
+}
+function iBotSaveCfg(){ try{ localStorage.setItem(IB_CFG_LS, JSON.stringify(IBOT.cfg)); }catch(e){} }
+function iBotSaveTrades(){ try{ localStorage.setItem(IB_TRD_LS, JSON.stringify(IBOT.trades.slice(-IB_MAX_TRADES))); }catch(e){} }
+function iBotSaveLog(){ try{ localStorage.setItem(IB_LOG_LS, JSON.stringify(IBOT.log.slice(0,IB_MAX_LOG))); }catch(e){} }
+function iBotLog(kind,msg){
+  IBOT.log.unshift({t:nowMs(), kind:kind||"info", msg:String(msg==null?"":msg).slice(0,220)});
+  if(IBOT.log.length>IB_MAX_LOG) IBOT.log.length=IB_MAX_LOG;
+  iBotSaveLog();
+  var lg=document.getElementById("ibLog");
+  if(lg){ lg.innerHTML=iBotLogHtml(); }
+}
+
+/* ---------- KST · 주차 ---------- */
+function ibKst(ts){ return new Date((ts||nowMs())+9*3600000); }
+function ibKstHour(ts){ return ibKst(ts).getUTCHours(); }
+function ibDayKey(ts){ var d=ibKst(ts); return d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate(); }
+function ibMd(ts){ var d=ibKst(ts); return (d.getUTCMonth()+1)+"/"+d.getUTCDate(); }
+function ibWeekIdx(ts){
+  var c=IBOT.cfg; if(!c||!(c.weekStartAt>0)) return 0;
+  return (+c.weekBaseIdx||1)+Math.floor(((ts||nowMs())-c.weekStartAt)/IB_WEEK_MS);
+}
+function ibWeekRange(idx){
+  var c=IBOT.cfg; if(!c||!(c.weekStartAt>0)) return "—";
+  var st=c.weekStartAt+((idx-(+c.weekBaseIdx||1))*IB_WEEK_MS);
+  return ibMd(st)+"~"+ibMd(st+6*86400000);
+}
+function ibHourBucket(ts){ var h=ibKstHour(ts); return h<6?"00~06":(h<12?"06~12":(h<18?"12~18":"18~24")); }
+function ibRsiBucket(r){
+  r=+r||0;
+  if(r<35) return "~35"; if(r<45) return "35~45"; if(r<55) return "45~55"; if(r<65) return "55~65"; return "65~";
+}
+function ibExitReason(r){
+  var s=String(r||"").toUpperCase();
+  if(s==="TP1"||s==="TP2"||s==="SL"||s==="BE"||s==="MANUAL") return s;
+  if(s==="TP"||s==="LIQ"||s==="AUTO") return "AUTO";
+  return "MANUAL";
+}
+function ibBlockReasons(side,bk,rk){
+  var f=IBOT.cfg.filters||{}, out=[];
+  if(f.side&&f.side[side]) out.push("방향 "+(side==="long"?"롱":"숏"));
+  if(f.hour&&f.hour[bk]) out.push("시간대 "+bk);
+  if(f.rsi&&f.rsi[rk]) out.push("RSI "+rk);
+  return out;
+}
+
+/* ---------- 지표 (확정 5분봉) ---------- */
+function ibEma(a,n){
+  if(!a||a.length<n) return null;
+  var k=2/(n+1), e=0, i;
+  for(i=0;i<n;i++) e+=a[i];
+  e/=n;
+  for(i=n;i<a.length;i++) e=a[i]*k+e*(1-k);
+  return e;
+}
+function ibRsi(a,n){
+  if(!a||a.length<n+1) return null;
+  var g=0,l=0,d=0,i;
+  for(i=1;i<=n;i++){ d=a[i]-a[i-1]; if(d>=0) g+=d; else l-=d; }
+  g/=n; l/=n;
+  for(i=n+1;i<a.length;i++){ d=a[i]-a[i-1]; g=(g*(n-1)+(d>0?d:0))/n; l=(l*(n-1)+(d<0?-d:0))/n; }
+  if(l===0) return 100;
+  return 100-100/(1+g/l);
+}
+function ibBars(k){
+  var arr=(barsFor(k,"5m")||[]).slice();
+  if(!arr.length) return [];
+  var lastT=+arr[arr.length-1][0], nowS=Math.floor(nowMs()/1000);
+  if(nowS<lastT+300) arr=arr.slice(0,-1);     /* 아직 만들어지는 봉은 쓰지 않는다 */
+  return arr;
+}
+function ibInd(k){
+  var arr=ibBars(k||IBOT.cfg.sym);
+  if(arr.length<61) return {ok:false, n:arr.length, bars:arr};
+  var cl=[], vs=[], i;
+  for(i=0;i<arr.length;i++){ cl.push(+arr[i][4]); vs.push(+arr[i][5]||0); }
+  var last=arr[arr.length-1];
+  var e20=ibEma(cl,20), e60=ibEma(cl,60), rsi=ibRsi(cl,14);
+  var sum=0, cnt=0;
+  for(i=Math.max(0,vs.length-21);i<vs.length-1;i++){ sum+=vs[i]; cnt++; }
+  var avg=cnt?sum/cnt:0;
+  var vr=avg>0?vs[vs.length-1]/avg:0;
+  if(e20==null||e60==null||rsi==null) return {ok:false, n:arr.length, bars:arr};
+  return {ok:true, n:arr.length, t:+last[0], close:+last[4], ema20:e20, ema60:e60, rsi:rsi,
+    volRatio:vr, avgVol:avg, lastVol:vs[vs.length-1], trend:e20>e60?"up":"down",
+    nextIn:300-(Math.floor(nowMs()/1000)%300)};
+}
+function ibSignal(ind){
+  if(!ind||!ind.ok) return null;
+  var c=IBOT.cfg, vr=ind.volRatio;
+  if(ind.ema20>ind.ema60 && ind.rsi>=c.rsiLongMin && ind.rsi<=c.rsiLongMax && vr>=c.volMin) return "long";
+  if(ind.ema20<ind.ema60 && ind.rsi>=c.rsiShortMin && ind.rsi<=c.rsiShortMax && vr>=c.volMin) return "short";
+  return null;
+}
+function ibSignalText(ind){
+  if(!ind||!ind.ok) return "5분봉 데이터 대기";
+  return "EMA20 "+(ind.ema20>ind.ema60?">":"<")+" EMA60 · RSI "+ind.rsi.toFixed(1)+" · 거래량 "+ind.volRatio.toFixed(2)+"x";
+}
+
+/* ---------- 기록 · 통계 ---------- */
+function ibAgg(list){
+  var n=list.length, w=0, gp=0, gl=0, pnl=0, cum=0, peak=0, mdd=0;
+  list.slice().sort(function(a,b){ return (a.exitTs||0)-(b.exitTs||0); }).forEach(function(t){
+    var v=+t.pnl||0; pnl+=v;
+    if(v>0){ w++; gp+=v; } else { gl+=Math.abs(v); }
+    cum+=v; if(cum>peak) peak=cum; if(peak-cum>mdd) mdd=peak-cum;
+  });
+  return {n:n, wins:w, losses:n-w, wr:n?w/n*100:0, pf:gl>0?gp/gl:(gp>0?99:0), gp:gp, gl:gl, pnl:pnl, mdd:mdd};
+}
+function iBotIngest(r, quiet){
+  if(!r||typeof r!=="object") return null;
+  var c=IBOT.cfg, exitTs=+r.exitTs||nowMs(), entryTs=+r.entryTs||exitTs;
+  if(!(c.weekStartAt>0)){ c.weekStartAt=entryTs; c.weekBaseIdx=1; c.curIdx=1; iBotSaveCfg(); }
+  var wi=+r.weekIndex||ibWeekIdx(entryTs);
+  var rec={weekIndex:wi, weekRange:r.weekRange||ibWeekRange(wi), entryTs:entryTs, exitTs:exitTs,
+    symbol:String(r.symbol||c.sym), side:(String(r.side)==="short"?"short":"long"),
+    entryPx:+r.entryPx||0, exitPx:+r.exitPx||0, margin:Math.round(+r.margin||0), lev:Math.round(+r.lev||1),
+    pnl:Math.round(+r.pnl||0), retPct:+((+r.retPct||0).toFixed(2)),
+    hourKst:(r.hourKst==null?ibKstHour(entryTs):(Math.round(+r.hourKst)||0)),
+    emaTrend:String(r.emaTrend||""), rsiAtEntry:(r.rsiAtEntry==null?null:+r.rsiAtEntry),
+    volRatio:(r.volRatio==null?null:+r.volRatio), exitReason:ibExitReason(r.exitReason)};
+  for(var i=0;i<IBOT.trades.length;i++){
+    var t=IBOT.trades[i];
+    if(t.entryTs===rec.entryTs&&t.exitTs===rec.exitTs&&t.symbol===rec.symbol&&
+       t.exitReason===rec.exitReason&&t.pnl===rec.pnl) return null;
+  }
+  IBOT.trades.push(rec);
+  if(IBOT.trades.length>IB_MAX_TRADES) IBOT.trades=IBOT.trades.slice(-IB_MAX_TRADES);
+  if(!quiet){ iBotSaveTrades(); iBotCheckDay(); iBotPaintWK(); }
+  return rec;
+}
+function iBotSweep(){
+  var cl=ST.closed||[], added=0;
+  for(var i=0;i<cl.length&&i<40;i++){
+    var r=cl[i];
+    if(!r.ibot) continue;
+    var key=r.id+":"+r.closedAt;
+    if(IBOT.seen[key]) continue;
+    IBOT.seen[key]=1;
+    var rec=iBotIngest({weekIndex:r.ibWeek, entryTs:r.openedAt, exitTs:r.closedAt, symbol:r.k,
+      side:(r.side===1?"long":"short"), entryPx:r.entry, exitPx:r.exit, margin:r.margin, lev:r.lev,
+      pnl:r.pnl, retPct:r.pct, hourKst:r.ibHour, emaTrend:r.ibTrend, rsiAtEntry:r.ibRsi,
+      volRatio:r.ibVol, exitReason:r.reason});
+    if(!rec) continue;
+    if(r.side===1) IBOT.cool.long=r.closedAt; else IBOT.cool.short=r.closedAt;
+    added++;
+    var nm=(BY[r.k]&&BY[r.k].name)||r.k;
+    iBotLog(r.pnl>=0?"close":"err",(r.pnl>=0?"✅ ":"🔻 ")+rec.exitReason+" 청산 · "+nm+" "+
+      (r.pnl>=0?"+":"")+fmtInt(r.pnl)+"원 ("+(r.pct>=0?"+":"")+Number(r.pct||0).toFixed(2)+"%)");
+  }
+  if(added){ iBotSaveTrades(); iBotCheckDay(); iBotPaintWK(); }
+  return added;
+}
+function iBotCheckDay(){
+  var c=IBOT.cfg; if(!c) return;
+  var day=ibDayKey(nowMs());
+  if(IBOT.dayKey!==day){
+    IBOT.dayKey=day; IBOT.dayStop=false; IBOT.dayEq=Math.round(totalEquity());
+    IBOT.cool={long:0,short:0};
+    if(c.on) iBotLog("info","🌅 새 거래일("+day+") · 일일 손실 한도 초기화");
+  }
+  if(!(IBOT.dayEq>0)) IBOT.dayEq=Math.round(totalEquity());
+  var pnl=0, i;
+  for(i=0;i<IBOT.trades.length;i++){ if(ibDayKey(IBOT.trades[i].exitTs)===day) pnl+=IBOT.trades[i].pnl; }
+  IBOT.dayPnl=pnl;
+  if(!IBOT.dayStop && IBOT.dayEq>0 && pnl<=-IBOT.dayEq*(+c.dayLoss||0)/100){
+    IBOT.dayStop=true; IBOT.cool={long:0,short:0};
+    iBotLog("err","⛔ 일일 손실 한도 도달 ("+(pnl/IBOT.dayEq*100).toFixed(2)+"% ≤ −"+c.dayLoss+"%) · 오늘은 새 진입을 멈춥니다");
+    toast("⛔ 내장 봇 · 일일 손실 한도 도달","bad");
+    iBotPaint();
+  }
+}
+
+/* ---------- 진입 · 청산 ---------- */
+function iBotSkip(reason, ind){
+  var sig=reason+"|"+((ind&&ind.t)||0);
+  if(IBOT.skipBar===sig) return;
+  IBOT.skipBar=sig;
+  iBotLog("info","⏭ "+reason);
+}
+function iBotClose(p, reason, ratio, fillPx){
+  /* TP/SL/BE 는 목표가(트리거) 체결 — 아레나 TP/SL 과 같은 방식으로 슬리피지 없이 정확히 기록 */
+  try{ closePosition(p.id, ratio, reason, (fillPx>0?fillPx:null)); saveState(); }
+  catch(e){ iBotLog("err","청산 실패 · "+((e&&e.message)||e)); }
+}
+function ibLevel(p,pct){ return p.entryNative*(1+(pct/100)*p.side); }
+function iBotManage(){
+  var c=IBOT.cfg; if(!c) return;
+  var any=false;
+  (ST.positions||[]).slice().forEach(function(p){
+    if(!p.ibot) return;
+    any=true;
+    var q=Q[p.k], px=q&&q.px;
+    if(!(px>0)) return;
+    var pct=(px/p.entryNative-1)*100*p.side, m=p.ibot;
+    if(!m.beMoved){
+      if(pct>=+c.tp1){
+        iBotClose(p,"TP1",0.5,ibLevel(p,+c.tp1));
+        m.beMoved=1; m.bePx=p.entryNative;
+        iBotLog("close","🎯 TP1 +"+c.tp1+"% · 50% 부분익절 · 남은 50% 손절가를 본절(진입가)로 이동");
+        saveState();
+      } else if(pct<=-(+c.sl)){
+        iBotLog("err","🛑 SL −"+c.sl+"% · 전량 손절");
+        iBotClose(p,"SL",1,ibLevel(p,-(+c.sl)));
+      }
+    } else {
+      if(pct>=+c.tp2){ iBotClose(p,"TP2",1,ibLevel(p,+c.tp2)); iBotLog("close","🏁 TP2 +"+c.tp2+"% · 나머지 50% 전량 익절"); }
+      else if(pct<=0){ iBotClose(p,"BE",1,p.entryNative); iBotLog("info","⚖️ 본절 보호 · 남은 50%를 진입가에 청산"); }
+    }
+  });
+  if(any) iBotSweep();
+}
+function iBotScan(manual){
+  var c=IBOT.cfg, out={ok:false};
+  if(!c) return out;
+  IBOT.lastScan=nowMs();
+  var ind=ibInd(c.sym);
+  IBOT.ind=ind; out.ind=ind;
+  iBotCheckDay();
+  if(c.on && !(c.weekStartAt>0)){ c.weekStartAt=nowMs(); c.weekBaseIdx=1; c.curIdx=1; iBotSaveCfg(); }
+  if(!ind.ok){
+    out.reason="5분봉 데이터 부족("+(ind.n||0)+"봉)";
+    if(manual) iBotLog("info","📊 "+out.reason+" · 잠시 후 다시 점검하세요");
+    iBotPaint(); return out;
+  }
+  if(ind.t&&ind.t!==IBOT.lastBar){ IBOT.lastBar=ind.t; IBOT.skipBar=""; }
+  var sig=ibSignal(ind);
+  out.sig=sig;
+  if(!c.on){
+    out.reason="꺼짐";
+    if(manual) iBotLog("info","점검 · "+(sig?"진입 신호 "+sig+" 감지 · 켜면 다음 판단부터 진입합니다":("신호 없음 · "+ibSignalText(ind))));
+    iBotPaint(); return out;
+  }
+  var nm=(BY[c.sym]&&BY[c.sym].name)||c.sym;
+  if(IBOT.dayStop){ out.reason="일일 손실 한도"; if(manual) iBotLog("info","⛔ 일일 손실 한도 도달 · 내일 0시에 자동 해제"); iBotPaint(); return out; }
+  if(BY[c.sym]&&BY[c.sym].kind!=="coin"&&typeof isMarketOpen==="function"&&!isMarketOpen(BY[c.sym])){
+    out.reason="장 마감"; if(manual) iBotLog("info","점검 · "+nm+" 장 마감 · 정규장에 다시 판단합니다"); iBotPaint(); return out;
+  }
+  if(nowMs()/1000-ind.t>1800){ out.reason="5분봉 지연"; iBotSkip("5분봉이 30분 넘게 갱신되지 않아 진입을 건너뜀",ind); iBotPaint(); return out; }
+  if(!sig){ out.reason="신호 없음"; if(manual) iBotLog("info","점검 · 신호 없음 · "+ibSignalText(ind)); iBotPaint(); return out; }
+  var dupe=null;
+  (ST.positions||[]).forEach(function(p){ if(p.k===c.sym&&!dupe) dupe=p; });
+  if(dupe){ out.reason="이미 포지션 보유"; if(manual) iBotLog("info","점검 · "+nm+" 포지션이 이미 있어 건너뜁니다"); iBotPaint(); return out; }
+  var now=nowMs(), coolMs=(+c.coolMin||0)*60000;
+  if(now-(IBOT.cool[sig]||0)<coolMs){
+    out.reason="쿨타임";
+    if(manual) iBotLog("info","점검 · 같은 방향("+(sig==="long"?"롱":"숏")+") 재진입 쿨타임 "+c.coolMin+"분 중");
+    iBotPaint(); return out;
+  }
+  var bk=ibHourBucket(now), rk=ibRsiBucket(ind.rsi);
+  var blocks=ibBlockReasons(sig,bk,rk);
+  if(blocks.length){
+    out.reason="차단 필터 "+blocks.join(", ");
+    iBotSkip("차단 필터 · "+blocks.join(" · ")+" · "+nm+" "+(sig==="long"?"롱":"숏")+" 진입 건너뜀",ind);
+    iBotPaint(); return out;
+  }
+  var margin=Math.floor(ST.cash*(+c.marginPct||0)/100/1000)*1000;
+  if(!(margin>=10000)){ out.reason="증거금 부족"; iBotLog("err","증거금이 부족합니다 · 현금 "+fmtInt(ST.cash)+"원"); iBotPaint(); return out; }
+  var ok=false;
+  try{ ok=openPosition(c.sym, sig==="long"?1:-1, "fut", clamp(Math.round(+c.lev||1),1,200), "iso", margin, null, null, null, true); }
+  catch(e){ iBotLog("err","진입 오류 · "+((e&&e.message)||e)); }
+  if(!ok){ out.reason="주문 거부"; iBotPaint(); return out; }
+  var p=null;
+  for(var i=ST.positions.length-1;i>=0;i--){ var x=ST.positions[i]; if(x.k===c.sym&&x.side===(sig==="long"?1:-1)){ p=x; break; } }
+  if(p){
+    p.ibot={side:sig, tp1:+c.tp1, tp2:+c.tp2, sl:+c.sl, beMoved:0, weekIndex:ibWeekIdx(now),
+      emaTrend:(ind.ema20>ind.ema60?"상승":"하락"), rsiAtEntry:+ind.rsi.toFixed(1),
+      volRatio:+ind.volRatio.toFixed(2), hourKst:ibKstHour(now), entryTs:now};
+    saveState();
+  }
+  out.ok=true; out.entered=true;
+  iBotLog("open","🚀 내장 봇 진입 · "+nm+" "+(sig==="long"?"롱":"숏")+" "+Math.round(+c.lev||1)+"x · "+
+    fmtInt(margin)+"원 · EMA "+(ind.ema20>ind.ema60?"상승":"하락")+" · RSI "+ind.rsi.toFixed(1)+" · 거래량 "+ind.volRatio.toFixed(2)+"x");
+  toast("🤖 내장 봇 진입 · "+nm+" "+(sig==="long"?"롱":"숏"),"good");
+  iBotPaint();
+  return out;
+}
+
+/* ---------- 화면 ---------- */
+function ibCell(label,val,sub,cls){
+  return '<div class="'+(cls||"")+'"><span>'+label+'</span><b>'+val+'</b><i>'+sub+'</i></div>';
+}
+function iBotLogHtml(){
+  var l=IBOT.log.slice(0,IB_MAX_LOG);
+  if(!l.length) return '<div class="li info"><b>대기</b><span class="m">아직 기록이 없습니다 · 내장 봇을 켜면 판단과 체결이 여기에 쌓입니다</span></div>';
+  var lab={open:"진입", close:"청산", err:"경고", info:"판단", status:"상태"};
+  return l.map(function(x){
+    return '<div class="li '+(x.kind||"info")+'"><t>'+fmtTime(x.t)+'</t><b>'+(lab[x.kind]||"로그")+'</b><span class="m">'+esc(x.msg)+'</span></div>';
+  }).join("");
+}
+function iBotPosHtml(){
+  var list=(ST.positions||[]).filter(function(p){ return !!p.ibot; });
+  var n=document.getElementById("ibPosN"); if(n) n.textContent=list.length+"건";
+  var box=document.getElementById("ibPos"); if(!box) return;
+  if(!list.length){ box.innerHTML='<div class="bp dim">내장 봇 포지션이 없습니다</div>'; return; }
+  box.innerHTML=list.map(function(p){
+    var r=posPnl(p), cls=r.pnl>=0?"up":"down";
+    var st=p.ibot.beMoved?("본절 보호 · TP2 "+p.ibot.tp2+"%") : ("TP1 "+p.ibot.tp1+"% 대기 · SL -"+p.ibot.sl+"%");
+    return '<div class="bp" style="flex-wrap:wrap"><b>'+esc(BY[p.k]?BY[p.k].name:p.k)+'</b>'+
+      '<span class="tag '+(p.side===1?"long":"short")+'">'+(p.side===1?"롱":"숏")+'</span>'+
+      '<span class="dim">'+p.lev+'x · '+fmtInt(p.margin)+'원</span><span style="flex:1"></span>'+
+      '<span class="num '+cls+'">'+(r.pct>=0?"+":"")+r.pct.toFixed(2)+'%</span>'+
+      '<span class="dim" style="flex-basis:100%;font-size:8.5px">'+st+'</span></div>';
+  }).join("");
+}
+function iBotPaint(){
+  var c=IBOT.cfg; if(!c) return;
+  var ind=IBOT.ind||ibInd(c.sym);
+  var sw=document.getElementById("ibToggle");
+  if(sw){ sw.setAttribute("aria-checked",c.on?"true":"false"); sw.setAttribute("aria-label",c.on?"내장 자동매매 끄기":"내장 자동매매 켜기"); }
+  var tx=document.getElementById("ibSyncTx");
+  if(tx){
+    if(c.on){
+      if(IBOT.dayStop) tx.textContent="일일 손실 한도 도달 · 오늘은 새 진입 정지 (내일 0시 자동 해제)";
+      else tx.textContent="가동 중 · "+(IBOT.lastScan?("마지막 점검 "+fmtAgo(IBOT.lastScan)):"첫 점검 대기")+" · 15초마다 판단";
+    } else tx.textContent="꺼져 있습니다 · 켜면 15초마다 확정 5분봉으로 판단해요";
+  }
+  var bar=document.getElementById("ibBarTx");
+  if(bar){
+    if(!ind.ok) bar.textContent="5분봉 "+(ind.n||0)+"개 · 데이터 대기";
+    else{
+      var left=ind.nextIn!=null?ind.nextIn:(300-(Math.floor(nowMs()/1000)%300));
+      bar.textContent=(ind.ema20>ind.ema60?"상승 추세":"하락 추세")+" · 다음 봉 "+Math.floor(left/60)+":"+("0"+(left%60)).slice(-2);
+    }
+  }
+  var box=document.getElementById("ibInd");
+  if(box){
+    var a=BY[c.sym]||{name:c.sym,dec:2};
+    if(!ind.ok) box.innerHTML='<div style="grid-column:1/-1"><span>지표</span><b>데이터 대기</b><i>5분봉을 불러오는 중입니다</i></div>';
+    else box.innerHTML=[
+      ibCell("EMA20",fmtPrice(+ind.ema20,a),(ind.ema20>ind.ema60?"추세 위":"추세 아래"),ind.ema20>ind.ema60?"up":"down"),
+      ibCell("EMA60",fmtPrice(+ind.ema60,a),ind.ema20>ind.ema60?"상승 배열":"하락 배열",ind.ema20>ind.ema60?"up":"down"),
+      ibCell("RSI 14",ind.rsi.toFixed(1),(ind.rsi<35?"과매도":(ind.rsi>65?"과매수":"눌림 구간"))),
+      ibCell("거래량",ind.volRatio.toFixed(2)+"x",(ind.volRatio>=c.volMin?"기준 통과":"기준 미달"),ind.volRatio>=c.volMin?"up":"")
+    ].join("");
+  }
+  var sym=document.getElementById("ibSym");
+  if(sym&&document.activeElement!==sym) sym.value=c.sym;
+  var mg=document.getElementById("ibMargin");
+  if(mg&&document.activeElement!==mg) mg.value=String(c.marginPct);
+  var lv=document.getElementById("ibLev");
+  if(lv&&document.activeElement!==lv) lv.value=String(c.lev);
+  iBotPosHtml();
+  var lg=document.getElementById("ibLog");
+  if(lg) lg.innerHTML=iBotLogHtml();
+  var bd=document.getElementById("botStateBadge");
+  if(bd){
+    var ex=(typeof BOT!=="undefined")&&BOT.on;
+    if(c.on){ bd.textContent=IBOT.dayStop?"일일 정지":"내장 ON"; bd.className="badge "+(IBOT.dayStop?"warn":"live"); }
+    else if(ex){ bd.textContent=BOT.err?"연결 오류":"수신 ON"; bd.className="badge "+(BOT.err?"warn":"live"); }
+    else { bd.textContent="OFF"; bd.className="badge"; }
+  }
+}
+function iBotStatCells(){
+  var c=IBOT.cfg, cur=ibWeekIdx(nowMs());
+  var list=IBOT.trades.filter(function(t){ return t.weekIndex===cur; });
+  var a=ibAgg(list);
+  var cells=[
+    {l:"이번 주 거래", v:a.n+"건", s:a.wins+"승 "+a.losses+"패"},
+    {l:"승률", v:a.n?a.wr.toFixed(1)+"%":"—", s:a.n>=10?(a.wr>=50?"양호":"개선"):"표본 부족"},
+    {l:"손익비 PF", v:a.n?(a.pf>=99?"∞":a.pf.toFixed(2)):"—", s:a.n?(a.pf>=1.5?"양호":"기준 1.5"):"기록 없음"},
+    {l:"누적 손익", v:(a.pnl>0?"+":"")+shortKrw(a.pnl)+"원", s:"봇 청산 기준", cls:a.pnl===0?"":(a.pnl>0?"up":"down")},
+    {l:"MDD", v:(a.mdd>0?"-":"")+shortKrw(a.mdd)+"원", s:"주간 최대 낙폭", cls:a.mdd>0?"down":""},
+    {l:"오늘 손익", v:(IBOT.dayPnl>0?"+":"")+shortKrw(IBOT.dayPnl)+"원", s:IBOT.dayStop?"한도 도달":"한도 −"+c.dayLoss+"%", cls:IBOT.dayPnl===0?"":(IBOT.dayPnl>0?"up":"down")}
+  ];
+  return cells.map(function(x){ return '<div><span>'+x.l+'</span><b class="'+(x.cls||"")+'">'+x.v+'</b><i>'+x.s+'</i></div>'; }).join("");
+}
+function iBotCondBox(title,note,group,rows){
+  var f=IBOT.cfg.filters[group]||{};
+  var body=rows.map(function(r){
+    var a=ibAgg(r.list);
+    var on=!!f[r.key];
+    var cls=a.pnl>0?"up":(a.pnl<0?"down":"dim");
+    return '<div class="ib-row"><em>'+r.label+'</em>'+
+      '<s>'+a.n+'건</s>'+
+      '<s class="'+cls+'">'+(a.n?a.wr.toFixed(0)+"%":"—")+'</s>'+
+      '<s class="'+(a.n?(a.pf>=1.5?"up":(a.pf<1?"down":"")):"dim")+'">'+(a.n?(a.pf>=99?"∞":a.pf.toFixed(2)):"—")+'</s>'+
+      '<button type="button" class="ib-chip'+(on?" on":"")+'" data-fg="'+group+'" data-fk="'+esc(r.key)+'" aria-pressed="'+(on?"true":"false")+'">'+(on?"차단됨":"차단")+'</button></div>';
+  }).join("");
+  return '<div class="ib-cbox"><h5>'+title+'<span>'+note+'</span></h5>'+body+'</div>';
+}
+function iBotPaintWK(){
+  var c=IBOT.cfg; if(!c) return;
+  var now=nowMs(), cur=ibWeekIdx(now);
+  var wn=document.getElementById("wkNow");
+  if(wn) wn.textContent=c.weekStartAt>0?(cur+"주차 · "+ibWeekRange(cur)):"아직 시작 전";
+  var st=document.getElementById("wkStat");
+  if(st) st.innerHTML=iBotStatCells();
+  var map={};
+  IBOT.trades.forEach(function(t){ (map[t.weekIndex]=map[t.weekIndex]||[]).push(t); });
+  var idxs=Object.keys(map).map(Number).sort(function(a,b){ return b-a; });
+  var tb=document.getElementById("wkTable");
+  var wn2=document.getElementById("wkN");
+  if(wn2) wn2.textContent=idxs.length+"주차";
+  if(tb){
+    var head='<thead><tr><th style="width:27%">주차</th><th style="width:13%">거래</th><th style="width:16%">승률</th>'+
+      '<th style="width:12%">PF</th><th style="width:20%">손익</th><th style="width:12%">MDD</th></tr></thead>';
+    if(!idxs.length){
+      tb.innerHTML=head+'<tbody><tr><td colspan="6" style="text-align:center;color:var(--dim);padding:12px 4px">아직 봇 청산 기록이 없습니다</td></tr></tbody>';
+    } else {
+      tb.innerHTML=head+'<tbody>'+idxs.map(function(i){
+        var a=ibAgg(map[i]);
+        return '<tr class="'+(i===cur?"cur":"")+'"><td title="'+ibWeekRange(i)+'">'+i+'주차<div style="font-size:8px;color:var(--dim);font-weight:700">'+ibWeekRange(i)+'</div></td>'+
+          '<td>'+a.n+'</td><td>'+(a.n?a.wr.toFixed(0)+"%":"—")+'</td>'+
+          '<td>'+(a.n?(a.pf>=99?"∞":a.pf.toFixed(2)):"—")+'</td>'+
+          '<td class="'+(a.pnl>0?"up":(a.pnl<0?"down":"dim"))+'">'+(a.pnl>0?"+":"")+shortKrw(a.pnl)+'</td>'+
+          '<td class="'+(a.mdd>0?"down":"dim")+'">'+(a.mdd>0?"-":"")+shortKrw(a.mdd)+'</td></tr>';
+      }).join("")+'</tbody>';
+    }
+  }
+  var sb=document.getElementById("wkSample");
+  if(sb) sb.textContent="표본 "+IBOT.trades.length+"건";
+  var cb=document.getElementById("wkCond");
+  if(cb){
+    var T=IBOT.trades;
+    cb.innerHTML=
+      iBotCondBox("🕐 시간대별","KST 진입 시각",'hour',["00~06","06~12","12~18","18~24"].map(function(k){
+        return {key:k,label:k+"시",list:T.filter(function(t){ return ibHourBucket(t.entryTs)===k; })};
+      }))+
+      iBotCondBox("📈 RSI 구간별","진입 RSI",'rsi',["~35","35~45","45~55","55~65","65~"].map(function(k){
+        return {key:k,label:"RSI "+k,list:T.filter(function(t){ return ibRsiBucket(t.rsiAtEntry)==k; })};
+      }))+
+      iBotCondBox("↕ 방향별","롱 / 숏",'side',[{key:"long",label:"롱"},{key:"short",label:"숏"}].map(function(o){
+        return {key:o.key,label:o.label,list:T.filter(function(t){ return t.side===o.key; })};
+      }));
+  }
+  var note=document.getElementById("wkNote");
+  if(note){
+    if(!IBOT.trades.length) note.textContent="봇이 청산할 때마다 이곳에 주차·시간대·RSI·방향별 승률이 쌓입니다. 표본 20건 이상부터 필터 판단을 권장합니다.";
+    else if(IBOT.trades.length<20) note.textContent="표본 "+IBOT.trades.length+"건 · 20건 이상부터 필터 판단을 권장합니다. 켠 구간은 다음 매매부터 바로 건너뜁니다.";
+    else note.textContent="표본 "+IBOT.trades.length+"건 · 승률·PF가 낮은 구간의 [차단]을 켜면 다음 매매부터 건너뜁니다.";
+  }
+}
+function iBotCsv(){
+  var head=["weekIndex","weekRange","entryTs","exitTs","symbol","side","entryPx","exitPx","margin","lev",
+    "pnl","retPct","hourKst","emaTrend","rsiAtEntry","volRatio","exitReason"];
+  function q(v){ var s=(v==null?"":String(v)); return /[",\n\r]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s; }
+  function iso(ts){ if(!(ts>0)) return ""; var d=new Date(ts+9*3600000); return d.toISOString().replace("Z","+09:00"); }
+  var lines=[head.join(",")].concat(IBOT.trades.map(function(t){
+    return [t.weekIndex,q(t.weekRange),iso(t.entryTs),iso(t.exitTs),q(t.symbol),q(t.side),t.entryPx,t.exitPx,
+      t.margin,t.lev,t.pnl,t.retPct,t.hourKst,q(t.emaTrend),(t.rsiAtEntry==null?"":t.rsiAtEntry),
+      (t.volRatio==null?"":t.volRatio),q(t.exitReason)].join(",");
+  }));
+  var csv="\ufeff"+lines.join("\r\n");
+  var d=new Date(nowMs()+9*3600000);
+  var stamp=d.getUTCFullYear()+("0"+(d.getUTCMonth()+1)).slice(-2)+("0"+d.getUTCDate()).slice(-2)+"-"+("0"+d.getUTCHours()).slice(-2)+("0"+d.getUTCMinutes()).slice(-2);
+  try{
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download="arena-ibot-"+stamp+".csv"; a.style.display="none";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); a.remove(); }catch(e){} },1500);
+    toast("⬇️ 봇 축적 데이터 CSV · "+IBOT.trades.length+"건","good");
+  }catch(e){ toast("CSV 내보내기 실패","bad"); }
+  return csv;
+}
+function iBotWeekClose(){
+  var c=IBOT.cfg, now=nowMs();
+  var cur=ibWeekIdx(now);
+  if(!(c.weekStartAt>0)){ c.weekStartAt=now; c.weekBaseIdx=1; cur=1; }
+  if(!window.confirm("현재 "+(cur)+"주차를 마감하고 새 주차를 시작할까요?\n지금까지 기록은 그대로 남고, 다음 매매부터 "+(cur+1)+"주차로 쌓입니다.")) return false;
+  c.weekStartAt=now; c.weekBaseIdx=cur+1; c.curIdx=cur+1;
+  IBOT.curWeek=cur+1;
+  iBotSaveCfg();
+  iBotLog("info","🗓 "+(cur)+"주차 마감 · "+(cur+1)+"주차 시작 ("+ibWeekRange(cur+1)+")");
+  iBotPaint(); iBotPaintWK();
+  toast("🗓 새 주차 시작 · "+(cur+1)+"주차","good");
+  return true;
+}
+function iBotOn(v){
+  var c=IBOT.cfg;
+  var next=(v==null)?!c.on:!!v;
+  if(next===c.on){ iBotPaint(); return c.on; }
+  c.on=next; iBotSaveCfg();
+  if(c.on){
+    if(!(c.weekStartAt>0)){ c.weekStartAt=nowMs(); c.weekBaseIdx=1; }
+    IBOT.curWeek=ibWeekIdx(nowMs()); IBOT.dayKey=""; iBotCheckDay();
+    iBotLog("info","🤖 내장 자동매매 ON · "+((BY[c.sym]&&BY[c.sym].name)||c.sym)+" 5분봉 · 증거금 "+(+c.marginPct)+"% · "+(+c.lev)+"x");
+    iBotScan(true);
+  }else{
+    iBotLog("info","⏹ 내장 자동매매 OFF · 새 진입을 멈춥니다 (보유 포지션 TP/SL 관리는 계속)");
+  }
+  iBotPaint();
+  toast(c.on?"🤖 내장 자동매매 ON · 5분봉 판단 시작":"⏹ 내장 자동매매 OFF", c.on?"good":"");
+  return c.on;
+}
+function iBotSetCfg(o){
+  var c=IBOT.cfg; if(!c||!o) return c;
+  if(o.sym&&BY[o.sym]) c.sym=o.sym;
+  if(o.marginPct!==undefined) c.marginPct=clamp(+o.marginPct||10,1,100);
+  if(o.lev!==undefined) c.lev=clamp(Math.round(+o.lev||5),1,200);
+  if(o.volMin!==undefined) c.volMin=clamp(+o.volMin||1.2,0.1,50);
+  if(o.coolMin!==undefined) c.coolMin=Math.max(0,Math.round(+o.coolMin||0));
+  iBotSaveCfg();
+  if(o.on!==undefined) return iBotOn(!!o.on);
+  iBotPaint(); return c;
+}
+function iBotTab(name){
+  IBOT.tab=name;
+  $$(".bt-tab").forEach(function(b){
+    var on=b.dataset.btab===name;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-selected",on?"true":"false");
+  });
+  [["ib","botPaneIB"],["wk","botPaneWK"],["api","botPaneAPI"]].forEach(function(x){
+    var el=document.getElementById(x[1]);
+    if(el) el.classList.toggle("hide",x[0]!==name);
+  });
+  if(name==="wk") iBotPaintWK();
+  else if(name==="ib") iBotPaint();
+  else if(name==="api"&&typeof botPaint==="function") botPaint();
+}
+function iBotTick(){
+  try{
+    iBotManage();
+    var c=IBOT.cfg; if(!c) return;
+    iBotCheckDay();
+    var cur=ibWeekIdx(nowMs());
+    if(c.weekStartAt>0&&IBOT.curWeek&&cur>IBOT.curWeek){
+      IBOT.curWeek=cur;
+      iBotLog("info","🆕 "+cur+"주차 시작 · "+ibWeekRange(cur));
+    }
+    if(c.on&&nowMs()-IBOT.lastScan>=15000) iBotScan(false);
+    if(nowMs()-IBOT.lastPaint>=5000){
+      IBOT.lastPaint=nowMs();
+      iBotPaint();
+      if(IBOT.tab==="wk") iBotPaintWK();
+    }
+  }catch(e){}
+}
+function iBotInit(){
+  iBotLoad();
+  var sel=document.getElementById("ibSym");
+  if(sel){
+    sel.innerHTML=ASSETS.map(function(a){ return '<option value="'+a.k+'">'+esc(a.name)+'</option>'; }).join("");
+    sel.value=IBOT.cfg.sym;
+    sel.addEventListener("change",function(){
+      if(BY[sel.value]){ IBOT.cfg.sym=sel.value; IBOT.ind=null; iBotSaveCfg(); iBotLog("info","종목 변경 · "+BY[sel.value].name+" 5분봉"); iBotScan(true); }
+    });
+  }
+  var mg=document.getElementById("ibMargin");
+  if(mg) mg.addEventListener("change",function(){
+    IBOT.cfg.marginPct=clamp(parseFloat(String(mg.value).replace(/[^0-9.]/g,""))||10,1,100);
+    iBotSaveCfg(); iBotPaint();
+  });
+  var lv=document.getElementById("ibLev");
+  if(lv) lv.addEventListener("change",function(){
+    IBOT.cfg.lev=clamp(Math.round(parseFloat(String(lv.value).replace(/[^0-9.]/g,""))||5),1,200);
+    iBotSaveCfg(); iBotPaint();
+  });
+  var sw=document.getElementById("ibToggle");
+  if(sw) sw.addEventListener("click",function(){ iBotOn(); });
+  var sc=document.getElementById("ibScan");
+  if(sc) sc.addEventListener("click",function(){ iBotScan(true); toast("🔍 점검 완료 · 봇 로그를 확인하세요","good"); });
+  $$(".bt-tab").forEach(function(b){
+    b.addEventListener("click",function(){ iBotTab(b.dataset.btab); });
+  });
+  var wc=document.getElementById("wkClose");
+  if(wc) wc.addEventListener("click",iBotWeekClose);
+  var cv=document.getElementById("wkCsv");
+  if(cv) cv.addEventListener("click",iBotCsv);
+  var cc=document.getElementById("wkCond");
+  if(cc) cc.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button[data-fg]"):null;
+    if(!b) return;
+    var g=b.dataset.fg, k=b.dataset.fk;
+    var f=IBOT.cfg.filters[g]||(IBOT.cfg.filters[g]={});
+    if(f[k]) delete f[k]; else f[k]=1;
+    iBotSaveCfg(); iBotPaintWK();
+    toast((f[k]?"⛔ 차단 켬 · ":"✅ 차단 해제 · ")+k, f[k]?"bad":"good");
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"&&IBOT.cfg.on) iBotScan(false);
+  });
+  IBOT.timer=setInterval(iBotTick,5000);
+  iBotPaint(); iBotPaintWK();
+  try{
+    window.ARENA=window.ARENA||{};
+    window.ARENA.ibot={open:botOpenModal, tab:iBotTab, on:iBotOn, toggle:function(){ return iBotOn(); },
+      isOn:function(){ return !!IBOT.cfg.on; }, scan:iBotScan, tick:iBotTick, manage:iBotManage,
+      ind:function(k){ return ibInd(k||IBOT.cfg.sym); }, signal:function(){ return ibSignal(IBOT.ind||ibInd(IBOT.cfg.sym)); },
+      cfg:function(){ return JSON.parse(JSON.stringify(IBOT.cfg)); }, setCfg:iBotSetCfg,
+      state:function(){ var cur=ibWeekIdx(nowMs()); return {on:!!IBOT.cfg.on, dayStop:IBOT.dayStop, dayPnl:IBOT.dayPnl,
+        dayEq:IBOT.dayEq, dayKey:IBOT.dayKey, week:cur, weekRange:ibWeekRange(cur), cool:IBOT.cool,
+        trades:IBOT.trades.length, lastScan:IBOT.lastScan, ind:IBOT.ind,
+        positions:(ST.positions||[]).filter(function(p){ return !!p.ibot; }).map(function(p){ return {id:p.id,k:p.k,side:p.side,qty:p.qty,margin:p.margin,entry:p.entryNative,beMoved:p.ibot.beMoved}; })}; },
+      trades:function(){ return IBOT.trades.slice(); }, stats:function(){ return ibAgg(IBOT.trades); },
+      weekClose:iBotWeekClose, csv:iBotCsv, cloud:function(){ return iBotCloudSnap(); },
+      qa:{ candles:function(k,bars){ COIN_M5[k]=bars; clearBars(k); IBOT.ind=null; },
+        price:function(k,px){ if(Q[k]){ Q[k].px=px; } },
+        trade:function(r){ return iBotIngest(r); },
+        weekStart:function(ts){ IBOT.cfg.weekStartAt=+ts||nowMs(); IBOT.cfg.weekBaseIdx=1; IBOT.curWeek=ibWeekIdx(nowMs()); iBotSaveCfg(); iBotPaint(); iBotPaintWK(); },
+        reset:function(){ IBOT.trades=[]; IBOT.seen={}; IBOT.log=[]; iBotSaveTrades(); iBotSaveLog();
+          IBOT.cfg.filters={hour:{},rsi:{},side:{}}; IBOT.cfg.weekStartAt=nowMs(); IBOT.cfg.weekBaseIdx=1;
+          IBOT.dayKey=""; IBOT.dayStop=false; IBOT.cool={long:0,short:0}; iBotSaveCfg(); iBotPaint(); iBotPaintWK(); } } };
+  }catch(e){}
+}
+/* 계정 동기화 (로그인 시 cloudBundle 에 함께 실린다) */
+function iBotCloudSnap(){
+  var c=IBOT.cfg||ibCfgDefault();
+  return {ver:1, at:nowMs(), weekStartAt:c.weekStartAt, weekBaseIdx:c.weekBaseIdx,
+    filters:c.filters, trades:IBOT.trades.slice(-600)};
+}
+function iBotCloudAdopt(d){
+  if(!d||typeof d!=="object") return false;
+  var c=IBOT.cfg, changed=false;
+  if(d.weekStartAt>0&&!(c.weekStartAt>0)){ c.weekStartAt=+d.weekStartAt; c.weekBaseIdx=+d.weekBaseIdx||1; iBotSaveCfg(); }
+  if(d.filters&&typeof d.filters==="object"){
+    ["hour","rsi","side"].forEach(function(g){
+      if(d.filters[g]&&typeof d.filters[g]==="object"){
+        for(var k in d.filters[g]){ if(d.filters[g][k]){ c.filters[g][k]=1; changed=true; } }
+      }
+    });
+    if(changed) iBotSaveCfg();
+  }
+  if(Array.isArray(d.trades)){
+    d.trades.forEach(function(r){ if(iBotIngest(r,true)) { changed=true; } });
+    if(changed){ iBotSaveTrades(); iBotPaintWK(); }
+  }
+  return changed;
+}
+
 /* ---------- boot ---------- */
 function boot(){
   readColors();
@@ -11623,6 +12383,7 @@ function boot(){
   v18Bind();
   try{ v26Bind(); }catch(e){}
   try{ botInit(); }catch(e){}
+  try{ iBotInit(); }catch(e){}
   setHeadH();
   setFeed("chk");
   paintAll();
