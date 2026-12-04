@@ -602,7 +602,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
       <div class="mfld"><label>거래량 최소 (배)</label><input id="cVol" type="number" step="0.1" value="1.2"></div>
       <div class="mfld"><label>롱 RSI 구간</label><input id="cRsiL" value="35~48" placeholder="35~48"></div>
       <div class="mfld"><label>숏 RSI 구간</label><input id="cRsiS" value="52~65" placeholder="52~65"></div>
-      <div class="mfld"><label>손실한도 / 쿨타임</label><input id="cRisk" value="4 / 15" placeholder="4 / 15"></div>
+      <div class="mfld"><label>손실한도 / 쿨타임</label><input id="cRisk" value="4 / 0" placeholder="4 / 0"></div>
     </div>
     <div class="mfld"><label>4자리 PIN (선택 · 내 봇 수정 보호)</label><input id="cPin" type="password" inputmode="numeric" maxlength="4" placeholder="비우면 누구나 설정 변경 가능"></div>
     <div class="acts">
@@ -931,7 +931,7 @@ const CFG_FIELDS = [
   ['tp2','TP2','%',0.1,40,0.1],
   ['sl','SL','%',0.1,20,0.1],
   ['dayStopPct','일일 손실한도','%',0.5,50,0.5],
-  ['cooldownMin','재진입 쿨타임','분',0,240,1],
+  ['cooldownMin','재진입 쿨타임 (0=해제)','분',0,240,1],
   ['emaFast','EMA 빠른','봉',3,120,1],
   ['emaSlow','EMA 느린','봉',10,200,1],
   ['volMin','거래량 최소','x',0,10,0.1],
@@ -1199,20 +1199,21 @@ $('#btnCsv').onclick = ()=>{
 
 /* =================== 실시간 현황 =================== */
 function sparkSvg(hist, seed){
-  if(!hist || hist.length < 2){
+  if(!hist || !hist.length){
     return '<div class="chkspark" style="display:flex;align-items:center;justify-content:center;font-size:9.5px;color:var(--tx3)">5분마다 수익률 곡선이 이어집니다</div>';
   }
   const vals = hist.map(p=>Number(p[1])||seed);
   const mn = Math.min(...vals, seed), mx = Math.max(...vals, seed);
   const pad = (mx-mn)*0.15 || seed*0.0004;
   const lo = mn-pad, hi = mx+pad, W = 320, H = 40, P = 3;
-  const X = i => P + (i/(hist.length-1))*(W-P*2);
+  const X = i => hist.length < 2 ? W/2 : P + (i/(hist.length-1))*(W-P*2);
   const Y = v => H-P - ((v-lo)/(hi-lo))*(H-P*2);
   const line = hist.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join(' ');
   const col = vals[vals.length-1] >= seed ? '#2dd4a0' : '#ff6b6b';
+  const dot = `<circle cx="${X(hist.length-1).toFixed(1)}" cy="${Y(vals[vals.length-1]).toFixed(1)}" r="2.2" fill="${col}"/>`;
   return `<svg class="chkspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="TOP5 합작 펀드 수익률 곡선">
     <line x1="${P}" y1="${Y(seed).toFixed(1)}" x2="${W-P}" y2="${Y(seed).toFixed(1)}" stroke="#33404e" stroke-dasharray="2 3"/>
-    <path d="${line}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>${dot}</svg>`;
 }
 function renderCheck(){
   const s = (overview && overview.server) || {};
@@ -1623,7 +1624,7 @@ $('#cSubmit').onclick = async ()=>{
 };
 
 /* =================== 🧪 백테스트 =================== */
-const DEFBT = {lev:5,marginPct:10,tp1:1.2,tp2:2.5,sl:0.8,feePct:0.05,dayStopPct:4,cooldownMin:15,emaFast:20,emaSlow:60,volMin:1.2,rsiLongMin:35,rsiLongMax:48,rsiShortMin:52,rsiShortMax:65,strategyMode:'auto'};
+const DEFBT = {lev:5,marginPct:10,tp1:1.2,tp2:2.5,sl:0.8,feePct:0.05,dayStopPct:4,cooldownMin:0,emaFast:20,emaSlow:60,volMin:1.2,rsiLongMin:35,rsiLongMax:48,rsiShortMin:52,rsiShortMax:65,strategyMode:'auto'};
 const BTST = {running:false, last:null};
 const btHour=(ts)=>new Date(ts+9*3600*1000).getUTCHours();
 const btDay=(ts)=>new Date(ts+9*3600*1000).toISOString().slice(0,10);
