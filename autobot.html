@@ -925,12 +925,12 @@ try{ window.__apexApply = applyLivePrice; }catch(e){}
 /* ---- 공개 WebSocket (OKX → Coinbase 폴백, 자동 재연결) ---- */
 let ws = null, wsSrc = null, wsTries = 0, wsPx = 0, wsPxAt = 0, wsLastPx = 0, wsReady = 0;
 const WS_SRC = [
-  { name: 'OKX', url: 'wss://ws.okx.com:8443/ws/v5/public',
-    sub: { op: 'subscribe', args: [{ channel: 'tickers', instId: 'BTC-USDT' }] },
-    parse: (m) => (m && m.data && m.data[0] ? Number(m.data[0].last) : 0) },
   { name: 'Coinbase', url: 'wss://ws-feed.exchange.coinbase.com',
     sub: { type: 'subscribe', product_ids: ['BTC-USD'], channels: ['ticker'] },
     parse: (m) => (m && m.type === 'ticker' ? Number(m.price) : 0) },
+  { name: 'OKX', url: 'wss://ws.okx.com:8443/ws/v5/public',
+    sub: { op: 'subscribe', args: [{ channel: 'tickers', instId: 'BTC-USDT' }] },
+    parse: (m) => (m && m.data && m.data[0] ? Number(m.data[0].last) : 0) },
 ];
 function setWsBadge(state, label){
   const el = $('#wsBadge'); if(!el) return;
