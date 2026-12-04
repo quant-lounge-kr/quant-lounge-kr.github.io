@@ -744,9 +744,13 @@ async function applyCfgFrom(src){
 async function togglePower(){
   if(!detail) return;
   const next = !detail.bot.enabled;
-  const res = await api('/config',{method:'POST',body:{botId:current, enabled:next}});
-  if(res.ok){ detail=res; renderAll(); toast(next?'봇 ON — 다음 5분봉부터 진입 평가':'봇 OFF — 청산 점검은 계속됩니다'); }
-  else toast(res.error||'실패');
+  const run = async (pin)=>{
+    const res = await api('/config',{method:'POST',body:{botId:current, enabled:next},pin});
+    if(res.needPin){ askPin('이 봇은 PIN으로 보호되어 있습니다.', (p)=>{ my[current]={...(my[current]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail=res; renderAll(); toast(next?'봇 ON — 다음 5분봉부터 진입 평가':'봇 OFF — 청산 점검은 계속됩니다'); }
+    else toast(res.error||'실패');
+  };
+  run();
 }
 $('#powerSw').onclick = togglePower;
 
