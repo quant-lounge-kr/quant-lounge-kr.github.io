@@ -9885,7 +9885,12 @@ function slipLevels(k, buy, px){
       var r=rows[i];
       if(r && r.price>0 && r.size>0) out.push({px:r.price, sz:r.size});
     }
-    if(out.length) return out;
+    if(out.length){
+      /* 매수는 가장 낮은(최우선) 매도호가부터, 매도는 가장 높은(최우선) 매수호가부터 훑는다.
+         OB.rows.ask는 먼 호가가 앞에 있어 그대로 쓰면 최악의 가격부터 체결된다. */
+      out.sort(function(a,b){ return buy ? a.px-b.px : b.px-a.px; });
+      return out;
+    }
   }
   var mul=obAggMul(k);
   for(var j=0;j<OB_LEVELS;j++){
