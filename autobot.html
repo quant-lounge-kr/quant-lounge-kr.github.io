@@ -2410,6 +2410,8 @@ function renderAll(){
   renderServer();
   const rc = $('#rankCount');
   if(rc) rc.textContent = (overview && overview.count) || 0;
+  const ac = $('#anCount');
+  if(ac) ac.textContent = (overview && overview.count) || 0;
   if(tab==='setup') renderSetup();
   if(tab==='live') renderLive();
   if(tab==='rank'){ renderRank(); if(rankSel) renderRankDetail(); }
