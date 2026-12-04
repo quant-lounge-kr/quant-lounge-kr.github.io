@@ -4051,6 +4051,8 @@ function closePosition(id,portion,reason,fillPx){
   if(reason==="LIQ") sfx("liq"); else sfx(rec.pnl>=0?"win":"loss");
   if(rec.pnl<0) registerLoss(p.k);
   try{ v19OnClose(rec); }catch(e){}
+  /* v28 · 봇 포지션이 TP/SL/강제청산으로 자동 정리되면 외부 프로그램에 즉시 알린다 */
+  if(rec.bot&&!BOT_CTX&&(reason==="TP"||reason==="SL"||reason==="LIQ")){ try{ botAutoRes(rec); }catch(e){} }
   paintAll();
 }
 
@@ -11321,6 +11323,21 @@ function botExecClose(cmd,res,reason){
   res.msg="🤖 봇 청산 · "+BY[k].name+" "+Math.round(ratio*100)+"% · "+closes.length+"건 · "+
     (closes.reduce(function(s,c){return s+c.pnl;},0)>=0?"+":"")+fmtInt(closes.reduce(function(s,c){return s+c.pnl;},0))+"원";
   return res;
+}
+/* TP/SL/강제청산으로 봇 포지션이 자동 정리된 결과를 외부 프로그램에 기록 */
+function botAutoRes(rec){
+  var a=BY[rec.k]||{name:rec.k};
+  var lbl=rec.reason==="TP"?"익절":(rec.reason==="SL"?"손절":(rec.reason==="LIQ"?"강제청산":"자동청산"));
+  var res={ok:true, action:"auto_close", at:nowMs(), arenaVer:ARENA_VER,
+    cmdId:"auto-"+rec.id+"-"+rec.closedAt, reason:rec.reason||"",
+    closes:[botRec(rec)],
+    msg:"🤖 봇 자동청산("+lbl+") · "+a.name+" "+(rec.pnl>=0?"+":"")+fmtInt(rec.pnl)+"원",
+    seq:++BOT.seq, cash:Math.round(ST.cash), equity:Math.round(totalEquity()),
+    positions:botPosSnap(), stats:botStats(),
+    page:{key:BOT.key, on:BOT.on, ver:ARENA_VER, at:nowMs()}};
+  BOT.lastRes=res;
+  botLog("close", res.msg);
+  botPushRes(res); botPaint(); botEntryPaint();
 }
 function botExecCloseAll(res,reason){
   var list=(ST.positions||[]).slice();
