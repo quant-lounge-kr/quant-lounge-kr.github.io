@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.03-1">
+<meta name="arena-ver" content="2026.12.05-1">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -262,7 +262,7 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .trade-grid>*{min-width:0}
 @media(min-width:900px){
   .trade-grid{grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:16px;
-    grid-template-areas:"hero hero" "assets assets" "chart ticket" "chart book" "pos ord" "pos radar"}
+    grid-template-areas:"hero hero" "assets assets" "chart ticket" "book ticket" "pos ord" "radar radar"}
   .trade-grid>.hero{grid-area:hero}
   .trade-grid>.assets{grid-area:assets}
   .trade-grid>.chart-card{grid-area:chart}
@@ -674,6 +674,14 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .signal p{margin:0;color:var(--mut)}
 .signal p b{color:var(--txt)}
 .corr{display:grid;grid-template-columns:46px repeat(8,1fr);gap:2px;margin-top:10px;font-size:8px}
+@media(min-width:900px){
+  #radarCard .card-bd{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,420px);gap:6px 20px;align-items:start}
+  #radarCard .card-bd>.rad-strip{grid-column:1;grid-row:1}
+  #radarCard .card-bd>#radarSignals{grid-column:1;grid-row:2;min-width:0}
+  #radarCard .card-bd>.sec-title{grid-column:2;grid-row:1;margin:0 0 6px}
+  #radarCard .card-bd>.sec-title::after{display:none}
+  #radarCard .card-bd>.corr{grid-column:2;grid-row:2;margin-top:0}
+}
 .corr .lb{display:flex;align-items:center;font-size:8.5px;font-weight:700;color:var(--dim)}
 .corr .cc{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:7.5px}
 
@@ -791,7 +799,7 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .lb-empty{padding:18px 8px;text-align:center;color:var(--dim);font-size:11px;line-height:1.6}
 
 /* ---------- 시드 리필 · 요청 · 관리자 · 업데이트 ---------- */
-.seedbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:11px;position:relative}
+.seedbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);position:relative}
 .seed-btn{height:33px;padding:0 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--acc-2) 40%,transparent);
   background:color-mix(in srgb,var(--acc-2) 12%,transparent);color:var(--acc-2);font-size:10.5px;font-weight:800;
   display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .18s var(--ease)}
@@ -799,10 +807,36 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .seed-btn:active{transform:scale(.97)}
 .seed-btn.off{border-color:var(--line-2);background:var(--skel);color:var(--dim)}
 .seed-btn.ghost{border-color:var(--line-2);background:var(--skel);color:var(--txt-2)}
-.seed-note{font-size:9.5px;color:var(--dim);font-weight:700;margin-left:auto;text-align:right;line-height:1.35;white-space:nowrap}
+.seed-note{font-size:9.5px;color:var(--dim);font-weight:700;margin-left:auto;text-align:right;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
 .seed-badge{display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:6px;font-size:8.5px;font-weight:800;
   background:var(--gold-soft);color:var(--gold);white-space:nowrap;margin-left:5px;vertical-align:middle}
 .seed-badge.assist{background:var(--acc-soft);color:var(--acc)}
+.seed-lead{font-size:10.5px;line-height:1.6;margin:0 0 11px}
+@media(max-width:560px){
+  .seedbar{gap:5px}
+  .seed-btn{height:32px;padding:0 10px;font-size:10px}
+  .seed-note{flex:1 1 100%;margin-left:0;text-align:left;font-size:9px;letter-spacing:-.01em}
+}
+/* ---------- v27 · 자율 시드 리필 모달 ---------- */
+.rf-card .modal-body{padding:12px 14px 15px}
+.rf-now{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.rf-now>div{border:1px solid var(--line);border-radius:12px;background:var(--skel);padding:9px 11px;min-width:0}
+.rf-now span{display:block;font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.02em}
+.rf-now b{display:block;margin-top:3px;font-family:var(--f-num);font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-lab{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--mut);margin:0 0 6px}
+.rf-lab .sp{flex:1}
+.rf-lab button{font:inherit;letter-spacing:0;font-size:9.5px;font-weight:700;color:var(--dim);background:none;border:0;padding:0}
+.rf-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 13px}
+.rf-chips button{height:34px;border-radius:10px;border:1px solid var(--line-2);background:var(--skel);color:var(--txt-2);
+  font-family:var(--f-num);font-size:11.5px;font-weight:800;letter-spacing:-.02em;transition:all .16s var(--ease)}
+.rf-chips button:active{transform:scale(.96)}
+.rf-chips button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:var(--acc-soft);color:var(--acc)}
+.rf-prev{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 0 2px;font-size:11.5px;font-weight:800;color:var(--acc);min-height:16px}
+.rf-prev.bad{color:var(--down)}
+.rf-prev .mut{font-size:9px;font-weight:700;white-space:nowrap}
+.rf-msg{margin:8px 0 0;font-size:10.5px;font-weight:800;line-height:1.5;text-align:center;color:var(--up)}
+.rf-card .submit{width:100%;margin-top:10px}
+.rf-foot{font-size:9px;line-height:1.5;color:var(--dim);margin:9px 0 0;text-align:center}
 .adm-gear{opacity:.42;font-size:13px;line-height:1;padding:2px 5px;border-radius:7px;font-weight:800;color:var(--mut)}
 .adm-gear.on{opacity:1;color:var(--acc-2)}
 .adm-gear:active{opacity:.95}
@@ -1870,9 +1904,8 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
             <div><div class="hk-l">승률</div><div class="hk-v" id="kWin">—</div></div>
           </div>
           <div class="seedbar" id="heroSeedBar">
-            <button class="seed-btn js-refill" id="refillHero" type="button">💧 무료 리필 <b>오늘 2/2</b></button>
-            <button class="seed-btn ghost js-req" id="reqHero" type="button">🙋 시드 요청</button>
-            <button class="seed-btn quest-pill js-quest" id="questHero" type="button">🎯 오늘의 미션 <b class="js-questn">0/3</b></button>
+            <button class="seed-btn js-refill" id="refillHero" type="button">💧 시드 리필</button>
+            <button class="seed-btn quest-pill js-quest" id="questHero" type="button">🎯 미션 <b class="js-questn">0/3</b></button>
             <button class="seed-btn hidden-refill js-hrefill" id="hiddenHero" type="button" aria-hidden="true"></button>
             <span class="seed-note" id="heroSeedNote">누적 투입 1억 원 · 리필 0회</span>
           </div>
@@ -2234,11 +2267,10 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
       <div class="card" id="seedCard">
         <div class="card-hd"><h2>💧 시드 리필 · 지원</h2><div class="sp"></div><span class="seed-badge" id="seedBadge">무지원 1억</span></div>
         <div class="card-bd">
-          <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 10px">포지션·대기 주문이 없을 때 하루 2번 시드를 <b>회원 3억 원</b>(게스트 1억 원)으로 다시 채울 수 있어요. 리필·지원을 받으면 랭킹에 배지가 붙고, 수익률은 <b>누적 투입 시드</b> 기준으로 계산돼요.</p>
-          <div class="seedbar" style="margin-top:0">
-            <button class="seed-btn js-refill" id="refillRank" type="button">💧 무료 리필 <b>오늘 2/2</b></button>
-            <button class="seed-btn ghost js-req" id="reqRank" type="button">🙋 관리자 시드 요청</button>
-            <button class="seed-btn quest-pill js-quest" id="questRank" type="button">🎯 오늘의 미션 <b class="js-questn">0/3</b></button>
+          <p class="mut seed-lead">원하는 만큼 시드를 채울 수 있어요. 수익률은 <b>누적 투입 시드</b> 기준으로 계산돼요.</p>
+          <div class="seedbar" style="margin-top:0;padding-top:0;border-top:0">
+            <button class="seed-btn js-refill" id="refillRank" type="button">💧 시드 리필</button>
+            <button class="seed-btn quest-pill js-quest" id="questRank" type="button">🎯 미션 <b class="js-questn">0/3</b></button>
             <button class="seed-btn hidden-refill js-hrefill" id="hiddenRank" type="button" aria-hidden="true"></button>
           </div>
           <p class="hidden-note" id="hiddenNote" hidden></p>
@@ -2518,16 +2550,50 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
   </div>
 </div>
 
+<div class="modal" id="refillModal">
+  <div class="modal-card sm-card rf-card">
+    <div class="modal-hd">
+      <b>💧 시드 리필</b>
+      <span class="seed-badge assist">자율 리필</span>
+      <div style="flex:1"></div>
+      <button class="icon-btn" id="rfClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="rf-now">
+        <div><span>보유 현금</span><b id="rfCash">—</b></div>
+        <div><span>누적 투입 시드</span><b id="rfInj">—</b></div>
+      </div>
+      <div class="rf-lab"><span>빠른 금액</span><span class="sp"></span><button type="button" id="rfClear">입력 지우기</button></div>
+      <div class="rf-chips" id="rfChips">
+        <button type="button" data-add="10000000">+1,000만</button>
+        <button type="button" data-add="50000000">+5,000만</button>
+        <button type="button" data-add="100000000">+1억</button>
+        <button type="button" data-add="300000000">+3억</button>
+        <button type="button" data-add="500000000">+5억</button>
+        <button type="button" data-add="1000000000">+10억</button>
+        <button type="button" data-add="5000000000">+50억</button>
+        <button type="button" data-add="10000000000">+100억</button>
+      </div>
+      <div class="rf-lab"><label for="rfAmt">직접 입력</label></div>
+      <div class="lpx"><input id="rfAmt" type="text" inputmode="numeric" placeholder="예: 150000000" autocomplete="off"><u>원</u></div>
+      <p class="rf-prev" id="rfPrev"><span id="rfPrevTxt">금액을 고르거나 직접 입력하세요</span><span class="mut" id="rfPrevSide">최대 1조 원</span></p>
+      <button class="submit long sm" id="rfGo" type="button">리필 받기</button>
+      <p class="rf-msg" id="rfMsg" hidden></p>
+      <p class="rf-foot">포지션·대기 주문이 있어도 바로 충전돼요 · 횟수 제한 없음</p>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="reqModal">
   <div class="modal-card sm-card">
     <div class="modal-hd">
       <b>🙋 관리자 시드 요청</b>
-      <span class="badge" id="reqBadge">오늘 2/2 리필 남음</span>
+      <span class="badge" id="reqBadge">관리자 지급</span>
       <div style="flex:1"></div>
       <button class="icon-btn" id="reqClose" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 12px">무료 리필을 다 썼거나 더 큰 시드가 필요할 때 요청하세요. 관리자가 확인하고 <b>원하는 만큼</b> 지급해 줍니다. 승인되면 앱을 켜 둔 상태에서 자동으로 들어와요.</p>
+      <p class="mut" style="font-size:10.5px;line-height:1.65;margin:0 0 12px">훨씬 큰 시드가 필요할 때 요청하세요. 관리자가 확인하고 <b>원하는 만큼</b> 지급해 줍니다. 승인되면 앱을 켜 둔 상태에서 자동으로 들어와요.</p>
       <div class="req-sec"><label class="req-lab" for="reqNick">닉네임</label>
         <div class="lpx"><input id="reqNick" type="text" maxlength="12" placeholder="랭킹에 쓸 닉네임" autocomplete="off"><u>NICK</u></div></div>
       <div class="req-sec"><label class="req-lab" for="reqAmt">희망 금액</label>
@@ -2539,7 +2605,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
         </div>
         <div class="lpx"><input id="reqAmt" type="text" inputmode="numeric" placeholder="직접 입력" autocomplete="off"><u>원</u></div></div>
       <div class="req-sec"><label class="req-lab" for="reqReason">사유 (선택)</label>
-        <div class="lpx"><input id="reqReason" type="text" maxlength="60" placeholder="예: 무료 리필을 다 써서요" autocomplete="off"></div></div>
+        <div class="lpx"><input id="reqReason" type="text" maxlength="60" placeholder="예: 큰 시드가 필요해서요" autocomplete="off"></div></div>
       <div class="req-status" id="reqModalStatus" hidden></div>
       <button class="submit long sm" id="reqSubmit" type="button">요청 보내기</button>
     </div>
@@ -2675,7 +2741,7 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
         </div>
         <div class="auth-kv"><span>현금</span><b id="meCash">—</b></div>
         <div class="auth-kv"><span>총 자산</span><b id="meEquity">—</b></div>
-        <div class="auth-kv"><span>무료 리필</span><b id="meRefill">—</b></div>
+        <div class="auth-kv"><span>시드 리필</span><b id="meRefill">—</b></div>
         <div class="auth-kv" id="meHiddenRow" hidden><span>히든 리필</span><b id="meHidden">—</b></div>
         <div class="auth-sync" id="meSync">☁️ 동기화 대기</div>
         <div class="auth-actions">
@@ -2762,7 +2828,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.12.03-1";
+var ARENA_VER = "2026.12.05-1";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -3870,7 +3936,7 @@ function renderHero(){
   d.innerHTML=(pnl>=0?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 14l5-5 5 5"/></svg>'
                       :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg>')+
               '<span>'+fmtPct(pct)+' · '+(flat?"0":(pnl>0?"+":"")+fmtInt(pnl))+'원</span>';
-  $("#heroSub").textContent=(inj>seedBase()+1?("누적 투입 "+shortKrw(inj)+"원"):(authLoggedIn()?"가입 시드 3억 원":"가상 시드 1억 원"))+" · "+ST.positions.length+"개 포지션";
+  $("#heroSub").textContent=(inj>seedBase()+1?("누적 투입 "+krwKo(inj)):(authLoggedIn()?"가입 시드 3억 원":"가상 시드 1억 원"))+" · "+ST.positions.length+"개 포지션";
   $("#kCash").textContent=shortKrw(ST.cash)+"원";
   $("#kCash").className="hk-v num";
   var u=unrealized(), rl=realizedTotal(), fxi=fxTotal();
@@ -5359,7 +5425,6 @@ function rpsGate(){
   if(!ST) return "잠시 후 다시 시도해 주세요";
   if(!authLoggedIn()) return "로그인하면 히든 리필 10억에 도전할 수 있어요";
   if(hiddenUsedToday()) return (ST.hiddenResult==="win"?"오늘 히든 리필 10억을 이미 받았어요 · 내일 다시 열려요":"오늘 가위바위보에서 져서 기회를 썼어요 · 내일 다시 도전");
-  if(refillLeft()>0) return "오늘의 무료 리필 "+REFILL_MAX+"회를 먼저 써야 히든 리필이 열려요";
   if((ST.positions||[]).length||(ST.orders||[]).length) return "보유 포지션·대기 주문을 먼저 정리해야 해요";
   if(totalEquity()>=10000000) return "자산이 1,000만 원 아래로 떨어지면 히든 리필이 열려요";
   return "";
@@ -5405,7 +5470,7 @@ function hpPaint(){
     +'<div class="hp-badge" aria-hidden="true">🔥</div>'
     +'<p class="hp-kicker">SURPRISE</p>'
     +'<h2 class="hp-title" id="hpTitle">⚡ 히든 찬스 발견!</h2>'
-    +'<p class="hp-body">오늘의 무료 리필 2회를 모두 소진했어요.<br>AI 딜러와 <b>가위바위보</b>에서 이기면 <b>10억 원</b>을 드립니다!</p>'
+    +'<p class="hp-body">시드가 <b>1,000만 원</b> 아래로 떨어졌어요.<br>AI 딜러와 <b>가위바위보</b>에서 이기면 <b>10억 원</b>을 드립니다!</p>'
     +'<div class="hp-meta"><span class="hp-chip">비기면 재도전</span><span class="hp-chip">지면 오늘 종료</span></div>'
     +'<button class="hp-go" id="hpGo" type="button">🔥 가위바위보 도전하기</button>'
     +'<button class="hp-later" id="hpLater" type="button">나중에</button>';
@@ -5548,7 +5613,7 @@ function authMePaint(){
   var bd=$("#meBadge"); if(bd){ bd.textContent=seedBadgeText(); bd.className="seed-badge "+(hiddenTotal()>0?"hidden":(injTotal()>seedBase()+1?"assist":"mem")); }
   var c=$("#meCash"); if(c) c.textContent=fmtInt(ST.cash)+"원";
   var e=$("#meEquity"); if(e) e.textContent=fmtInt(totalEquity())+"원";
-  var r=$("#meRefill"); if(r) r.textContent=refillLeft()+"/"+REFILL_MAX+" · "+seedKrw(seedBase())+"원";
+  var r=$("#meRefill"); if(r) r.textContent="총 "+(ST.refillsTotal||0)+"회 · 누적 투입 "+krwKo(injTotal());
   var h=$("#meHidden"), hr=$("#meHiddenRow");
   var known=hiddenKnown();
   if(hr) hr.hidden=!known;
@@ -5751,6 +5816,7 @@ function authInit(){
   document.addEventListener("keydown",function(e){
     var m=$("#authModal"); if(e.key==="Escape"&&m&&m.classList.contains("on")) authModalClose();
     var r=$("#rpsModal"); if(e.key==="Escape"&&r&&r.classList.contains("on")) closeRps();
+    var rf=$("#refillModal"); if(e.key==="Escape"&&rf&&rf.classList.contains("on")) closeRefill();
     if(e.key==="Escape"&&hpOpen()) hpLaterClick();
   });
   try{
@@ -5797,7 +5863,7 @@ function authBackupState(){
 /* ============================================================
    시드 리필(하루 2회) · 시드 요청 · 관리자 지급 · 자동 업데이트
    ============================================================ */
-var REFILL_MAX = 2;
+var REFILL_CAP = 1000000000000; /* v27 · 1회 최대 1조 원, 횟수 제한 없음 */
 var GRANT_PATH = "/posts/_arena_grants";
 var REQ_PATH = "/posts/_arena_seed_requests";
 
@@ -5830,38 +5896,76 @@ function ensureSeedState(){
   if(!ST.passDay) ST.passDay=todayKey();
   if(ST.passDay!==todayKey()){ ST.passDay=todayKey(); ST.passCount=0; }
 }
-function refillLeft(){
-  if(!ST.refillDay||ST.refillDay!==todayKey()) return REFILL_MAX;
-  return Math.max(0, REFILL_MAX-(ST.refillCount||0));
+function refillAmt(){
+  var el=$("#rfAmt");
+  return Math.round(parseNum(el?el.value:""));
 }
-function doRefill(){
+/* 숫자 → 한글 금액 (500000000 → "5억 원", 150000000 → "1억 5,000만 원") */
+function krwKo(v){
+  v=Math.round(+v||0);
+  if(!(v>0)) return "";
+  var units=[["조",1e12],["억",1e8],["만",1e4]], out="", left=v;
+  for(var i=0;i<units.length;i++){
+    var u=units[i][1], n=Math.floor(left/u);
+    if(n>0){ out+=nf0.format(n)+units[i][0]+" "; left-=n*u; }
+  }
+  if(left>0) out+=nf0.format(left)+"원";
+  else out=out.replace(/\s+$/,"")+" 원";
+  return out.replace(/\s+/g," ").trim();
+}
+function refillModalPaint(){
   if(!ST) return;
-  if(refillLeft()<=0){ toast("오늘 무료 리필 "+REFILL_MAX+"회를 다 썼어요 · 내일 0시에 다시 채워져요","bad"); return; }
-  if(ST.positions&&ST.positions.length){ toast("보유 포지션을 먼저 청산해야 리필할 수 있어요","bad"); return; }
-  if(ST.orders&&ST.orders.length){ toast("대기 중인 지정가 주문을 먼저 취소해야 리필할 수 있어요","bad"); return; }
-  var target=seedBase();
-  var need=target-ST.cash;
-  if(!(need>0)){ toast("지금은 리필이 필요 없어요 · 현금 "+shortKrw(ST.cash)+"원","bad"); return; }
-  if(ST.refillDay!==todayKey()){ ST.refillDay=todayKey(); ST.refillCount=0; }
-  ST.cash=target;
-  ST.totalInjected=injTotal()+need;
+  var c=$("#rfCash"), i=$("#rfInj");
+  if(c) c.textContent=fmtInt(ST.cash)+"원";
+  if(i) i.textContent=fmtInt(injTotal())+"원";
+  var p=$("#rfPrev"), t=$("#rfPrevTxt"), side=$("#rfPrevSide");
+  if(!p||!t) return;
+  var amt=refillAmt();
+  p.classList.toggle("bad", amt>REFILL_CAP);
+  if(amt>REFILL_CAP){ t.textContent="1회 최대 1조 원까지 충전할 수 있어요"; if(side) side.textContent=""; }
+  else if(amt>0){ t.textContent="+"+krwKo(amt); if(side) side.textContent="충전 후 현금 "+krwKo((+ST.cash||0)+amt); }
+  else { t.textContent="금액을 고르거나 직접 입력하세요"; if(side) side.textContent="최대 1조 원"; }
+}
+function openRefill(){
+  if(!ST) return;
+  var m=$("#refillModal"); if(!m) return;
+  var a=$("#rfAmt"); if(a) a.value="";
+  var msg=$("#rfMsg"); if(msg){ msg.hidden=true; msg.textContent=""; }
+  var go=$("#rfGo"); if(go){ go.disabled=false; go.textContent="리필 받기"; }
+  $$("#rfChips button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+  refillModalPaint();
+  m.classList.add("on");
+  var bd=$("#refillModal .modal-body"); if(bd) bd.scrollTop=0;
+}
+function closeRefill(){ var m=$("#refillModal"); if(m) m.classList.remove("on"); }
+/* 자율 리필 · 고른 금액만 더한다 (포지션·대기 주문·횟수 제한 없음) */
+function doRefill(addAmt){
+  if(!ST) return false;
+  var amt=Math.round(+addAmt||0);
+  if(!isFinite(amt)||amt<=0){ toast("충전할 금액을 입력해 주세요","bad"); return false; }
+  if(amt>REFILL_CAP){ toast("한 번에 최대 1조 원까지 충전할 수 있어요","bad"); return false; }
+  ST.cash=(+ST.cash||0)+amt;
+  ST.totalInjected=injTotal()+amt;
   ST.refillsTotal=(ST.refillsTotal||0)+1;
-  ST.refillCount=(ST.refillCount||0)+1;
   saveState(); pushEquity(true); paintAll(); cloudTouch(true);
-  toast("💧 시드 리필 완료 · 현금 "+seedKrw(target)+"원 · 오늘 "+refillLeft()+"/"+REFILL_MAX,"good");
+  toast("💧 시드 리필 +"+krwKo(amt)+" · 현금 "+krwKo(ST.cash),"good");
+  return true;
+}
+function refillGo(){
+  var amt=refillAmt();
+  if(!doRefill(amt)) return;
+  var a=$("#rfAmt"); if(a) a.value="";
+  var msg=$("#rfMsg");
+  if(msg){ msg.hidden=false; msg.innerHTML="✅ +"+krwKo(amt)+" 충전 완료 · 현금 <b>"+fmtInt(ST.cash)+"원</b>"; }
+  refillModalPaint();
 }
 
 /* ---------------- 화면 표시 ---------------- */
 function renderSeedUi(){
   if(!ST) return;
-  var left=refillLeft();
-  var txt=left>0?("💧 무료 리필 <b>오늘 "+left+"/"+REFILL_MAX+"</b>"):("💧 무료 리필 <b>오늘 0/"+REFILL_MAX+" 소진</b>");
-  $$(".js-refill").forEach(function(b){
-    b.innerHTML=txt;
-    b.classList.toggle("off", left<=0);
-  });
+  $$(".js-refill").forEach(function(b){ b.innerHTML="💧 시드 리필"; b.classList.remove("off"); });
   var inj=injTotal();
-  var note="누적 투입 "+seedKrw(inj)+"원 · 리필 "+(ST.refillsTotal||0)+"회";
+  var note="누적 투입 "+krwKo(inj)+" · 리필 "+(ST.refillsTotal||0)+"회";
   if(hiddenTotal()>0) note+=" · 🔥 히든 10억 사용";
   var h=$("#heroSeedNote"); if(h) h.textContent=note;
   var r=$("#rankSeedNote"); if(r) r.textContent=note;
@@ -5891,6 +5995,7 @@ function renderSeedUi(){
   }
   var g=$("#admGear");
   if(g){ g.textContent=ADM.on?"⚙️ ON":"⚙️"; g.classList.toggle("on",!!ADM.on); }
+  refillModalPaint();
   renderReqStatus();
 }
 function reqStatusText(r){
@@ -5916,7 +6021,7 @@ function openReq(){
   var n=$("#reqNick"); if(n&&!n.value) n.value=lbNick();
   var a=$("#reqAmt");
   if(a&&!a.value){ a.value=fmtInt(SEED); }
-  var lb=$("#reqBadge"); if(lb){ var lf=refillLeft(); lb.textContent=lf>0?("오늘 "+lf+"/"+REFILL_MAX+" 리필 남음"):("오늘 0/"+REFILL_MAX+" · 소진"); }
+  var lb=$("#reqBadge"); if(lb) lb.textContent="리필 "+((ST&&ST.refillsTotal)||0)+"회";
   renderReqStatus();
   m.classList.add("on");
 }
@@ -6005,7 +6110,7 @@ function fetchMyGrants(){
         }
         if(reset){
           renderSeedUi();
-          if(!n) toast("🔄 관리자가 오늘 리필을 초기화했어요 · "+REFILL_MAX+"회 다시 사용 가능","good");
+          if(!n) toast("🔄 관리자가 리필 기록을 초기화했어요","good");
         }
       }
     })
@@ -6868,7 +6973,7 @@ function adminLoadMembers(force){
           out.push({key:k, uid:uid, me:(uid===me),
             nick:String(r.nick||"").slice(0,12), acc:String(r.acc||"").slice(0,20),
             equity:eq, cash:cash, ret:+(isFinite(ret)?ret:0).toFixed(2), trades:+stt.trades||0,
-            left:Math.max(0,REFILL_MAX-used), refTotal:+rf.total||0,
+            left:0, refTotal:+rf.total||0,
             inj:inj, at:+r.at||0,
             positions:ps, pcnt:ps.length, orders:od});
         });
@@ -7037,7 +7142,7 @@ function giftSend(){
 }
 function giftResetRefill(uid,nick){
   if(!uid) return;
-  if(!confirm("오늘 리필을 초기화할까요?\n"+(nick||uid)+" · 무료 리필 "+REFILL_MAX+"회로 다시 채워집니다")) return;
+  if(!confirm("리필 기록을 초기화할까요?\n"+(nick||uid)+" · 누적 리필 횟수 표시가 초기화됩니다")) return;
   var gid="g"+nowMs().toString(36)+Math.random().toString(36).slice(2,7);
   fetch(FB_BASE+GRANT_PATH+"/"+encodeURIComponent(uid)+"/"+gid+".json",{method:"PUT",
     headers:{"Content-Type":"application/json"},
@@ -7189,7 +7294,27 @@ function verInit(){
 
 /* ---------------- 초기화 ---------------- */
 function seedInit(){
-  $$(".js-refill").forEach(function(b){ b.addEventListener("click",doRefill); });
+  $$(".js-refill").forEach(function(b){ b.addEventListener("click",function(e){ e.preventDefault(); openRefill(); }); });
+  /* v27 · 자율 리필 모달 */
+  var rfC=$("#rfClose"); if(rfC) rfC.addEventListener("click",closeRefill);
+  var rfM=$("#refillModal"); if(rfM) rfM.addEventListener("click",function(e){ if(e.target===rfM) closeRefill(); });
+  var rfG=$("#rfGo"); if(rfG) rfG.addEventListener("click",refillGo);
+  var rfA=$("#rfAmt");
+  if(rfA){
+    rfA.addEventListener("input",refillModalPaint);
+    rfA.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); refillGo(); } });
+  }
+  $$("#rfChips button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var next=refillAmt()+Math.round(+b.dataset.add||0);
+      if(next>REFILL_CAP){ toast("한 번에 최대 1조 원까지 충전할 수 있어요","bad"); return; }
+      var a=$("#rfAmt"); if(a) a.value=next?fmtInt(next):"";
+      b.setAttribute("aria-pressed","true");
+      setTimeout(function(){ b.removeAttribute("aria-pressed"); },220);
+      refillModalPaint();
+    });
+  });
+  var rfX=$("#rfClear"); if(rfX) rfX.addEventListener("click",function(){ var a=$("#rfAmt"); if(a) a.value=""; refillModalPaint(); });
   $$(".js-req").forEach(function(b){ b.addEventListener("click",openReq); });
   var g=$("#admGear"); if(g) g.addEventListener("click",openAdmin);
   var rc=$("#reqClose"); if(rc) rc.addEventListener("click",closeReq);
@@ -7260,7 +7385,8 @@ function seedInit(){
     window.ARENA.pnl={openPos:function(id){ openPnl(pnlFromPos(id)); }, openClosed:function(i){ openPnl(pnlFromClosed(i)); },
       text:function(){ return pnlText(PNL.cur); }, draw:function(){ pnlDraw(PNL.cur); }, cur:function(){ return PNL.cur; },
       copy:pnlCopy, save:pnlSave};
-    window.ARENA.refill={max:function(){ return REFILL_MAX; }, left:refillLeft, doRefill:doRefill};
+    window.ARENA.refill={cap:REFILL_CAP, total:function(){ return ST?(ST.refillsTotal||0):0; },
+      open:openRefill, close:closeRefill, apply:refillGo, give:doRefill, preview:krwKo};
     window.ARENA.fee={state:function(){ return {in:($("#feeIn")||{}).textContent, round:($("#feeRound")||{}).textContent,
       hi:!!($("#feePrev")&&$("#feePrev").classList.contains("hi"))}; }};
     window.ARENA.presence={ping:presencePing, id:presenceId, path:PRESENCE_PATH, body:presenceBody, touch:presenceTouch};
