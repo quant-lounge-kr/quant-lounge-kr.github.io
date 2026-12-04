@@ -4516,14 +4516,25 @@ function advPaint(){
     } else note.textContent="현재가 기준 %";
   }
   var tags={tp:$("#advTagTp"), ro:$("#advTagRo"), tr:$("#advTagTr")};
-  if(tags.tp){ tags.tp.classList.toggle("on", !!ADV.tp); tags.tp.textContent=ADV.tp?("TP/SL "+(ADV.mode==="pct"?advNum($("#tpInput").value)+"/"+advNum($("#slInput").value)+"%":"가격")):"TP/SL"; }
+  if(tags.tp){
+    tags.tp.classList.toggle("on", !!ADV.tp);
+    var tpn=advNum($("#tpInput").value), sln=advNum($("#slInput").value), tpLab="";
+    if(tpn||sln) tpLab=(ADV.mode==="pct")?(tpn+"/"+sln+"%"):"가격";
+    tags.tp.textContent=ADV.tp?("TP/SL"+(tpLab?" "+tpLab:"")):"TP/SL";
+  }
   if(tags.ro) tags.ro.classList.toggle("on", !!ADV.ro);
-  if(tags.tr) tags.tr.classList.toggle("on", !!ADV.tr), tags.tr.textContent=ADV.tr?("TS "+(advNum($("#trInput").value)||"-")+"%"):"TS";
+  if(tags.tr) tags.tr.classList.toggle("on", !!ADV.tr);
+  if(tags.tr) tags.tr.textContent=ADV.tr?("TS "+(advNum($("#trInput").value)||"-")+"%"):"TS";
   var rn=$("#advRoNote");
   if(rn){
     var list=ST?roTargets(selected, SIDE==="long"?1:-1):[];
-    if(!list.length){ rn.textContent="반대 포지션이 없어 이 주문은 차단됩니다. 같은 방향 물타기도 막힙니다."; rn.classList.add("bad"); }
-    else {
+    if(!ADV.ro){
+      rn.textContent="체크하면 신규 진입·물타기 없이 반대 포지션만 줄입니다.";
+      rn.classList.remove("bad");
+    } else if(!list.length){
+      rn.textContent="지금은 줄일 반대 포지션이 없어 주문이 차단됩니다.";
+      rn.classList.add("bad");
+    } else {
       var qty=0; list.forEach(function(p){ qty+=p.qty; });
       rn.textContent="줄일 수 있음 · "+(list[0].side===1?"롱":"숏")+" "+list.length+"건 · "+fmtQty(qty,a);
       rn.classList.remove("bad");
