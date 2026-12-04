@@ -329,6 +329,16 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .evcard b{color:#7ee0b8}
 .evrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 .evrow span{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line2)}
+.alllist{max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch}
+.allrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.05);font-size:11px}
+.allrow:first-child{border-top:0}
+.allrow .anm{flex:1;min-width:0}
+.allrow .anm b{display:block;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allrow .anm small{display:block;font-size:9px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allrow .art{text-align:right;flex:none}
+.allrow .art b{display:block;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.allrow .art small{display:block;font-size:9.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.live-pill{font-size:9px;font-weight:800;color:var(--up);border:1px solid rgba(45,212,160,.4);border-radius:99px;padding:1px 6px}
 .foot{text-align:center;font-size:10px;color:var(--tx3);margin-top:22px;line-height:1.8}
 </style>
 </head>
@@ -454,6 +464,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
     <div class="card">
       <div class="card-h"><h2>포지션 보유 봇</h2><span class="tag" id="posTag">0개</span><span class="sp"><button class="btn sm" id="btnLiveRefresh">↻ 새로고침</button></span></div>
       <div id="posList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>전 봇 실시간 평가</h2><span class="tag" id="allTag">0봇</span><span class="sp"><span class="live-pill" id="allPx">실시간</span></span></div>
+      <div class="alllist" id="allList"></div>
     </div>
 
     <div class="card">
@@ -619,6 +634,17 @@ function won(n){
   return num(n);
 }
 const pct = (n,d=2)=>(n>0?'+':'')+(Number(n)||0).toFixed(d)+'%';
+function wonAmt(n){
+  n = Math.round(Number(n)||0);
+  const neg = n < 0, a = Math.abs(n);
+  let s;
+  if(a >= 100000000){
+    const eok = Math.floor(a/100000000), man = Math.round((a%100000000)/10000);
+    s = eok + '억' + (man > 0 ? ' ' + num(man) + '만' : '') + ' 원';
+  } else if(a >= 10000){ s = num(Math.round(a/10000)) + '만 원'; }
+  else { s = num(a) + ' 원'; }
+  return (neg ? '-' : '') + s;
+}
 const cls = (n)=>n>0?'up':n<0?'dn':'nx';
 function kstClock(ts){ if(!ts) return '-'; const d=new Date(ts+9*3600*1000); return d.toISOString().slice(11,19); }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600); }
@@ -660,7 +686,14 @@ function liveStats(b){
   const posRetPct = (upnl / b.posMargin) * 100;
   const totalPnl = (b.account.totalPnl||0) + (upnl - (Number(b.upnl)||0));
   const seed = b.account.seed || 1;
-  return { upnl, posRetPct, totalPnl, retPct: (totalPnl/seed)*100 };
+  const equity = (b.account.equity||seed) + (upnl - (Number(b.upnl)||0));
+  return { upnl, posRetPct, totalPnl, equity, retPct: (totalPnl/seed)*100 };
+}
+/** 현재가 반영 총 수익률·평가금액 (미보유 시 서버 값) */
+function liveAccount(b){
+  const lv = liveStats(b);
+  if(lv) return { retPct: lv.retPct, equity: lv.equity, pnl: lv.totalPnl, pos: lv };
+  return { retPct: b.account.retPct, equity: b.account.equity, pnl: b.account.totalPnl, pos: null };
 }
 setInterval(()=>{ fetchLivePrice(); }, 2500);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) fetchLivePrice(); });
@@ -1129,6 +1162,19 @@ function renderLive(){
     </div>`).join('')
     : '<div class="empty">지금 포지션을 들고 있는 봇이 없습니다.<br>5분봉 확정 때 조건이 맞으면 자동으로 진입합니다.</div>';
 
+  /* 전 봇 실시간 평가금액·수익률 */
+  const allRows = bots.map(b=>{ const a = liveAccount(b); return {...b, _a:a}; }).sort((x,y)=>y._a.retPct-x._a.retPct);
+  $('#allTag').textContent = allRows.length + '봇';
+  $('#allPx').textContent = livePx ? '2.5초 실시간' : '서버 기준';
+  const aBox = $('#allList');
+  const aTop = aBox.scrollTop;
+  aBox.innerHTML = allRows.map(b=>`
+    <div class="allrow">
+      <div class="anm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${esc(b.name)}</b><small>${b.strategy?(STRAT_LABEL[b.strategy]||esc(b.strategy)):(GROUP_LABEL[b.group]||'')} · ${b.enabled?'가동':'정지'}${b.hasPos?` · ${b.posSide==='long'?'롱':'숏'} ${b.posLev}x`:''}</small></div>
+      <div class="art"><b class="${cls(b._a.retPct)}">${pct(b._a.retPct)}</b><small>${wonAmt(b._a.equity)}</small></div>
+    </div>`).join('');
+  aBox.scrollTop = aTop;
+
   const evs = s.events || [];
   const tpName = {entry:'진입', tp1:'부분익절', exit:'청산', spike:'급변', evolve:'세대'};
   const evClass = {entry:'entry', tp1:'tp1', exit:'exit'};
@@ -1206,12 +1252,13 @@ function renderRank(){
       const rank = b._rank;
       const st = b.stats;
       const lv = liveStats(b);
-      const retPct = lv ? lv.retPct : b.account.retPct;
+      const la = liveAccount(b);
+      const retPct = la.retPct;
       const liveBadge = lv ? `<span class="mkpill ${lv.posRetPct>=0?'up':'dn'}" style="margin-left:0">보유 ${pct(lv.posRetPct)}</span>` : '';
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
         <div class="rnm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${esc(b.name)}</b><small>${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.strategy?`<span class="gtag">${STRAT_LABEL[b.strategy]||esc(b.strategy)}</span>`:gchip(b.group)}${esc(b.author)} · ${b.cfg.lev}x · ${st.trades}건</small></div>
-        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small>${liveBadge}승률 ${st.trades?st.winRate.toFixed(0)+'%':'-'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'-'}</small></div>
+        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small>${wonAmt(la.equity)}</small><small>${liveBadge}승률 ${st.trades?st.winRate.toFixed(0)+'%':'-'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'-'}</small></div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
     }).join('');
