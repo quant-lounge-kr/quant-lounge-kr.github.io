@@ -518,9 +518,9 @@ function renderMetrics(){
     {k:'EMA60', v:num(m.ema60,0), bar:null, sub:m.price>m.ema60?'가격 위':'가격 아래'},
     {k:'RSI(14)', v:(m.rsi||0).toFixed(1), bar:rsiPos, bc:rsiPos>65?'var(--dn)':rsiPos<35?'var(--up)':'var(--acc)'},
     {k:'거래량 배수', v:(m.volRatio||0).toFixed(2)+'x', bar:volPct, bc:(m.volRatio>=1.2)?'var(--up)':'var(--acc)'},
-    {k:'확정 봉', v:(m.candleTime||'').slice(11,16), bar:null, sub:(m.candleAgeSec<600?'최신':'오래됨')},
+    {k:'확정 봉', v:(m.candleTime||'').slice(11,16), bar:null, sub:m.candleAgeSec<=90?'방금 마감':(Math.round(m.candleAgeSec/60)+'분 전 마감')},
   ].map(x=>`<div class="met"><div class="k">${x.k}</div><div class="v">${x.v}</div>${x.bar!=null?`<div class="bar"><i style="width:${x.bar}%;background:${x.bc||'linear-gradient(90deg,var(--acc),var(--acc2))'}"></i></div>`:''}${x.sub?`<div class="k" style="margin-top:3px">${x.sub}</div>`:''}</div>`).join('');
-  $('#mktNote').textContent = `데이터 ${m.source} · ${m.candleTime} KST 확정봉 · ${m.candleAgeSec}초 경과`;
+  $('#mktNote').textContent = `데이터 ${m.source} · ${m.candleTime} KST 봉(5분) 마감 · ${m.candleAgeSec<=90?'방금':Math.round(m.candleAgeSec/60)+'분'} 전 · 다음 5분봉마다 재평가`;
 }
 
 /* =================== 렌더: 포지션 =================== */
