@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>APEX LAB — 24H AI 트레이딩 · 서버형 자동매매 검증 랩</title>
+<meta name="theme-color" content="#0a0d12">
+<meta name="description" content="APEX LAB — 24H AI TRADING & DATA LAB. 서버가 1분마다 도는 멀티 전략 자동매매 검증 랩.">
+<meta property="og:title" content="APEX LAB — 24H AI TRADING &amp; DATA LAB">
+<meta property="og:description" content="여러 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<style>
+:root{
+  --bg:#080b10; --bg2:#0d1118; --card:#10151d; --card2:#141a24; --line:#1e2632;
+  --line2:#2a3444; --tx:#e8edf5; --tx2:#93a1b5; --tx3:#5f6d80;
+  --up:#22d18a; --dn:#f2545b; --acc:#4f8cff; --acc2:#8b6cff; --warn:#ffb02e;
+  --mono:'SF Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%,#13203a 0%,transparent 60%),var(--bg);
+  color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 40px}
+@media(min-width:900px){.wrap{padding:0 22px 56px}}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(8,11,16,.86);border-bottom:1px solid var(--line)}
+.hd{max-width:1180px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media(min-width:900px){.hd{padding:12px 22px}}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:.4px;white-space:nowrap}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up)}
+.brand small{display:block;font-size:9px;letter-spacing:1.4px;color:var(--tx3);font-weight:600}
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srv{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--tx2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.srv b{color:var(--up);font-weight:700}
+.srv.stale b{color:var(--warn)}
+.srv.dead b{color:var(--dn)}
+.srv .led{width:6px;height:6px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:pulse 1.8s infinite}
+.srv.dead .led{background:var(--dn);box-shadow:0 0 8px var(--dn);animation:none}
+.srv.stale .led{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sw{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--tx2);cursor:pointer;user-select:none}
+.sw .track{width:38px;height:21px;border-radius:999px;background:#232c3a;border:1px solid var(--line2);position:relative;transition:.18s}
+.sw .track i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#8a97a8;transition:.18s}
+.sw.on .track{background:rgba(34,209,138,.22);border-color:rgba(34,209,138,.55)}
+.sw.on .track i{left:19px;background:var(--up);box-shadow:0 0 10px rgba(34,209,138,.8)}
+.sw.on span{color:var(--up)}
+.arena-link{font-size:11px;color:var(--tx2);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.arena-link:hover{color:var(--acc);border-color:var(--acc)}
+
+/* ---------- bot strip ---------- */
+.botstrip{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.botstrip::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--tx2);font-size:12px;cursor:pointer;white-space:nowrap;transition:.15s}
+.chip:hover{border-color:var(--line2);color:var(--tx)}
+.chip.act{background:linear-gradient(135deg,rgba(79,140,255,.2),rgba(139,108,255,.16));border-color:rgba(79,140,255,.65);color:#fff;font-weight:700}
+.chip .me{font-size:9px;background:var(--acc);color:#fff;border-radius:4px;padding:1px 4px;font-weight:800}
+.chip.add{border-style:dashed;color:var(--acc);border-color:rgba(79,140,255,.45)}
+.chip .off{color:var(--tx3);font-size:10px}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:12px 0 14px}
+.tab{flex:1;text-align:center;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--tx2);cursor:pointer;transition:.15s;white-space:nowrap}
+.tab.act{background:var(--card2);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 3px 10px rgba(0,0,0,.35)}
+.tab .bdg{display:inline-block;min-width:16px;font-size:9px;background:var(--acc);color:#fff;border-radius:5px;padding:0 4px;margin-left:4px;font-weight:800}
+
+/* ---------- cards ---------- */
+.card{background:linear-gradient(180deg,var(--card),#0c1118);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.card-h{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.card-h h2{font-size:12px;letter-spacing:.6px;margin:0;color:var(--tx2);font-weight:800;text-transform:uppercase}
+.card-h .tag{font-size:9.5px;color:var(--tx3);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.card-h .sp{margin-left:auto;display:flex;gap:6px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:720px){.kpis{grid-template-columns:repeat(6,1fr);gap:10px}}
+.kpi{background:linear-gradient(180deg,var(--card),#0b1017);border:1px solid var(--line);border-radius:12px;padding:10px 9px;min-width:0}
+.kpi .k{font-size:9.5px;color:var(--tx3);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-family:var(--mono);font-size:15px;font-weight:700;margin-top:3px;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:720px){.kpi .v{font-size:17px}}
+.kpi .s{font-size:9.5px;color:var(--tx3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up{color:var(--up)} .dn{color:var(--dn)} .nx{color:var(--tx2)}
+.kpi.hero{background:linear-gradient(150deg,rgba(79,140,255,.16),rgba(139,108,255,.08) 60%,#0b1017);border-color:rgba(79,140,255,.4)}
+
+/* two col */
+.cols{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:820px){.cols.two{grid-template-columns:1fr 1fr}}
+
+/* metrics */
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+@media(min-width:520px){.mgrid{grid-template-columns:repeat(4,1fr)}}
+.met{background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:8px}
+.met .k{font-size:9.5px;color:var(--tx3)}
+.met .v{font-family:var(--mono);font-size:13px;font-weight:700;margin-top:2px}
+.bar{height:4px;border-radius:3px;background:#1b2431;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.trend-pill{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px}
+.trend-up{background:rgba(34,209,138,.14);color:var(--up)}
+.trend-down{background:rgba(242,84,91,.14);color:var(--dn)}
+.trend-flat{background:#1b2431;color:var(--tx2)}
+
+/* position */
+.pos-empty{color:var(--tx3);font-size:12px;text-align:center;padding:18px 6px;line-height:1.7}
+.pos-side{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px}
+.pos-side.long{background:rgba(34,209,138,.15);color:var(--up)}
+.pos-side.short{background:rgba(242,84,91,.15);color:var(--dn)}
+.plrow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.045);font-size:11.5px}
+.plrow:last-child{border:0}
+.plrow .k{color:var(--tx3)}
+.plrow .v{font-family:var(--mono)}
+
+/* buttons */
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--tx);font-size:11.5px;font-weight:700;border-radius:9px;padding:7px 11px;cursor:pointer;transition:.14s;white-space:nowrap;font-family:inherit}
+.btn:hover{border-color:var(--acc);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(135deg,var(--acc),#3d6fe0);border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.dan{background:rgba(242,84,91,.13);border-color:rgba(242,84,91,.45);color:#ff8b90}
+.btn.dan:hover{background:rgba(242,84,91,.2)}
+.btn.sm{font-size:10.5px;padding:5px 9px;border-radius:7px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* table */
+.tw{overflow-x:auto;margin:0 -3px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:100%}
+th{font-size:9.5px;color:var(--tx3);font-weight:700;text-align:right;padding:6px 5px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.2px}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.04);text-align:right;font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(255,255,255,.022)}
+.wk{font-weight:700;color:var(--tx)}
+.wk small{display:block;font-size:9px;color:var(--tx3);font-weight:400;font-family:-apple-system,sans-serif}
+.live-wk{color:var(--up)}
+
+/* filters */
+.fgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.fgrid{grid-template-columns:1.2fr 1.4fr 1fr}}
+.fbox{background:#0b1017;border:1px solid var(--line);border-radius:10px;padding:9px}
+.fbox h3{font-size:10px;color:var(--tx3);margin:0 0 7px;letter-spacing:.5px;font-weight:800;text-transform:uppercase}
+.fcell{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.04)}
+.fcell:last-child{border:0}
+.fcell .lb{font-size:10.5px;color:var(--tx2);font-family:var(--mono)}
+.fcell .st{font-size:10px;color:var(--tx3);font-family:var(--mono);text-align:right;flex:1}
+.fcell .st b{color:var(--tx);font-weight:700}
+.fbtn{font-size:9.5px;font-weight:800;border-radius:6px;padding:2px 7px;border:1px solid var(--line2);background:transparent;color:var(--tx3);cursor:pointer;font-family:inherit}
+.fbtn.blk{background:rgba(242,84,91,.16);border-color:rgba(242,84,91,.5);color:#ff9b9f}
+
+/* settings */
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:640px){.sgrid{grid-template-columns:repeat(4,1fr)}}
+.fld{background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.fld label{display:block;font-size:9.5px;color:var(--tx3);margin-bottom:3px;white-space:nowrap}
+.fld input{width:100%;background:transparent;border:0;color:var(--tx);font-family:var(--mono);font-size:14px;font-weight:700;padding:0;outline:none;min-width:0}
+.fld .u{font-size:9.5px;color:var(--tx3);float:right;margin-top:-17px}
+
+/* logs */
+.logs{display:flex;flex-direction:column;gap:0;max-height:340px;overflow-y:auto}
+.lg{display:flex;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.035);font-size:11px;align-items:flex-start}
+.lg:last-child{border:0}
+.lg .t{font-family:var(--mono);font-size:9.5px;color:var(--tx3);flex:0 0 42px;padding-top:1px}
+.lg .b{flex:1;min-width:0;color:var(--tx2);word-break:break-word;line-height:1.5}
+.lg .tp{font-size:8.5px;font-weight:800;border-radius:4px;padding:1px 4px;flex:0 0 auto;margin-top:1px;letter-spacing:.3px}
+.tp.entry{background:rgba(34,209,138,.16);color:var(--up)}
+.tp.exit{background:rgba(79,140,255,.16);color:#7fb0ff}
+.tp.candle{background:#182130;color:#8ea3bd}
+.tp.skip,.tp.filter{background:rgba(255,176,46,.14);color:var(--warn)}
+.tp.risk{background:rgba(242,84,91,.16);color:#ff8b90}
+.tp.error{background:rgba(242,84,91,.22);color:#ff8b90}
+.tp.config,.tp.week,.tp.info{background:#1a2230;color:#9fb0c6}
+
+/* compare */
+.cmp-wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:11.5px}
+.cmp th{text-align:right;padding:7px 4px;font-size:9.5px}
+.cmp th:nth-child(2),.cmp td:nth-child(2){text-align:left}
+.cmp td{padding:8px 4px;font-size:11.5px}
+.cmp tbody tr{cursor:pointer}
+.cmp tbody tr:hover td{background:rgba(79,140,255,.06)}
+.cmp tbody tr.sel td{background:rgba(79,140,255,.1)}
+.cmp .nm{font-weight:700;color:var(--tx);font-family:-apple-system,sans-serif;font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.cmp .nm small{display:block;font-size:9px;color:var(--tx3);font-weight:600;font-family:var(--mono);margin-top:1px}
+.cmp .rk{font-size:10px;color:var(--tx3);font-family:var(--mono);text-align:center}
+.cmp .rk.top{color:var(--warn);font-weight:800}
+@media(max-width:620px){
+  .cmp .opt{display:none}
+  .cmp .nm{max-width:96px;font-size:11px}
+  .cmp td,.cmp th{padding:7px 3px;font-size:10.5px}
+  .cmp th:nth-child(1){width:22px}
+}
+.badge{font-size:9px;font-weight:800;border-radius:5px;padding:2px 5px;white-space:nowrap}
+.badge.on{background:rgba(34,209,138,.14);color:var(--up)}
+.badge.off{background:#1b2431;color:var(--tx3)}
+.badge.pos{background:rgba(79,140,255,.18);color:#8fb8ff}
+.cmp-detail{background:#0b1017;border:1px solid var(--line2);border-radius:11px;padding:11px;margin-top:10px}
+.cmp-detail h4{margin:0 0 8px;font-size:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cmp-detail .sub{font-size:10px;color:var(--tx3);font-family:var(--mono)}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:9px 0}
+@media(min-width:600px){.mini{grid-template-columns:repeat(4,1fr)}}
+.mini div{background:#101720;border:1px solid var(--line);border-radius:7px;padding:6px 7px;font-size:10px;color:var(--tx3)}
+.mini b{display:block;font-family:var(--mono);font-size:12.5px;color:var(--tx);margin-top:2px}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(3,6,10,.78);backdrop-filter:blur(6px);z-index:90;display:none;align-items:flex-end;justify-content:center;padding:0}
+.ov.open{display:flex}
+@media(min-width:640px){.ov{align-items:center;padding:20px}}
+.modal{background:linear-gradient(180deg,#141b25,#0c1118);border:1px solid var(--line2);border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease}
+@media(min-width:640px){.modal{border-radius:16px;padding:18px}}
+@keyframes up{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 3px;font-size:15px}
+.modal p.hint{margin:0 0 13px;font-size:11px;color:var(--tx3)}
+.mgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mgrid2 .fld{background:#0b1017}
+.mfld{background:#0b1017;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-bottom:8px}
+.mfld label{display:block;font-size:9.5px;color:var(--tx3);margin-bottom:3px}
+.mfld input{width:100%;background:transparent;border:0;color:var(--tx);font-family:var(--mono);font-size:13px;font-weight:700;outline:none}
+.acts{display:flex;gap:7px;margin-top:13px}
+.acts .btn{flex:1;text-align:center;padding:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#171f2b;border:1px solid var(--line2);color:var(--tx);font-size:12px;font-weight:600;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:120;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:10px;color:var(--tx3);line-height:1.6;margin-top:9px}
+.hide{display:none!important}
+.foot{text-align:center;font-size:10px;color:var(--tx3);margin-top:22px;line-height:1.8}
+.foot a{color:var(--tx3)}
+.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.97);opacity:.6}100%{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand"><span class="dot"></span><span>APEX&nbsp;LAB<small>24H AI TRADING &amp; DATA LAB</small></span></div>
+    <div class="hd-right">
+      <div class="srv" id="srvBadge"><span class="led"></span><span id="srvTxt">서버 확인중…</span></div>
+      <div class="sw" id="powerSw" title="선택한 봇 ON/OFF"><span class="track"><i></i></span><span id="powerTxt">OFF</span></div>
+      <a class="arena-link" href="https://quant-lounge-kr.github.io/arena.html">아레나 →</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="botstrip" id="botStrip"></div>
+
+  <div class="tabs">
+    <div class="tab act" data-tab="dash">📊 내 봇 대시보드</div>
+    <div class="tab" data-tab="cmp">🏆 전략 비교 <span class="bdg" id="cmpCount">0</span></div>
+  </div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div id="viewDash">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="cols two">
+      <div class="card">
+        <div class="card-h"><h2>실시간 지표</h2><span class="tag" id="mktTag">5분봉</span><span class="sp" id="trendPill"></span></div>
+        <div class="mgrid" id="metrics"></div>
+        <div class="note" id="mktNote">서버가 방금 본 확정 5분봉 기준입니다.</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>보유 포지션</h2><span class="sp"><button class="btn sm" id="btnCheck">⚡ 지금 1회 점검</button></span></div>
+        <div id="posBox"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>7일 주차별 성적표</h2><span class="sp"><button class="btn sm" id="btnNewWeek">＋ 새 주차 시작</button><button class="btn sm" id="btnCsv">CSV</button></span></div>
+      <div class="tw"><table id="wkTable">
+        <thead><tr><th>주차</th><th>기간</th><th>거래</th><th>승률</th><th>PF</th><th>손익</th><th>수익률</th><th>MDD</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="note">주차는 7일 단위로 자동 마감되고, <b>새 주차 시작</b>으로 직접 끊을 수도 있습니다. 모든 수치는 가상 시드 기준입니다.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>조건별 승률 &amp; 자동 차단</h2><span class="tag">셀의 차단 버튼을 누르면 그 구간 진입을 서버가 건너뜁니다</span></div>
+      <div class="fgrid">
+        <div class="fbox"><h3>시간대 (KST)</h3><div id="fHours"></div></div>
+        <div class="fbox"><h3>RSI 구간</h3><div id="fRsi"></div></div>
+        <div class="fbox"><h3>방향</h3><div id="fSide"></div></div>
+      </div>
+    </div>
+
+    <div class="cols two">
+      <div class="card">
+        <div class="card-h"><h2>전략 파라미터</h2><span class="sp"><button class="btn sm pri" id="btnSaveCfg">저장</button></span></div>
+        <div class="sgrid" id="cfgGrid"></div>
+        <div class="note" id="cfgNote">저장하면 다음 5분봉 확정부터 새 설정으로 진입을 평가합니다. 보유 포지션의 TP/SL은 진입 시점 값으로 유지됩니다.</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>시드 · 봇 관리</h2></div>
+        <div class="note" style="margin-top:0">가상 시드를 다시 1억 원으로 되돌리면 거래 기록과 주차가 초기화됩니다.</div>
+        <div class="mgrid" style="margin-top:10px">
+          <div class="met"><div class="k">현재 시드</div><div class="v" id="seedNow">-</div></div>
+          <div class="met"><div class="k">주차</div><div class="v" id="weekNow">-</div></div>
+          <div class="met"><div class="k">보유</div><div class="v" id="posNow">-</div></div>
+          <div class="met"><div class="k">당일 상태</div><div class="v" id="dayNow">-</div></div>
+        </div>
+        <div class="acts" style="margin-top:11px">
+          <button class="btn dan sm" id="btnReset">시드 1억으로 리셋</button>
+          <button class="btn sm" id="btnCloseAll">전량 청산</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>실시간 서버 판단 로그</h2><span class="tag">최근 30건 · 1분/5분 크론</span></div>
+      <div class="logs" id="logs"></div>
+    </div>
+  </div>
+
+  <!-- ============ COMPARE ============ -->
+  <div id="viewCmp" class="hide">
+    <div class="card">
+      <div class="card-h"><h2>🏆 전략 비교 보드</h2><span class="sp"><button class="btn sm" id="btnRefreshCmp">↻ 새로고침</button><button class="btn sm pri" id="btnCreate2">＋ 새 전략 봇</button></span></div>
+      <div class="cmp-wrap"><table class="cmp" id="cmpTable">
+        <thead><tr><th>#</th><th>전략 / 작성자</th><th class="opt">설정</th><th>거래</th><th>승률</th><th>PF</th><th>수익률</th><th>MDD</th><th>상태</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="note">행을 누르면 주차별·조건별 성적이 열리고, 그 설정을 내 봇으로 바로 복사할 수 있습니다. 수익률 순으로 정렬됩니다.</div>
+      <div id="cmpDetail"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    APEX LAB · 24H AI TRADING &amp; DATA LAB · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 서버가 켜져 있는 동안 PC/폰을 꺼도 1분마다 TP/SL을 점검하고 5분봉마다 진입을 평가합니다.
+  </div>
+</div>
+
+<!-- 모달: 새 봇 -->
+<div class="ov" id="ovCreate">
+  <div class="modal">
+    <h3>＋ 새 전략 봇 만들기</h3>
+    <p class="hint">내 전략을 서버에 올리면 24시간 돌아가고, 모두의 비교 보드에 나란히 뜹니다.</p>
+    <div class="mgrid2">
+      <div class="mfld"><label>작성자 닉네임</label><input id="cAuthor" maxlength="16" placeholder="예: 종환"></div>
+      <div class="mfld"><label>전략 이름</label><input id="cName" maxlength="24" placeholder="예: 5분 EMA 눌림"></div>
+    </div>
+    <div class="mgrid2">
+      <div class="mfld"><label>레버리지 (1~20x)</label><input id="cLev" type="number" step="1" value="5"></div>
+      <div class="mfld"><label>1회 증거금 비중 (%)</label><input id="cMargin" type="number" step="1" value="10"></div>
+      <div class="mfld"><label>TP1 (%)</label><input id="cTp1" type="number" step="0.1" value="1.2"></div>
+      <div class="mfld"><label>TP2 (%)</label><input id="cTp2" type="number" step="0.1" value="2.5"></div>
+      <div class="mfld"><label>SL (%)</label><input id="cSl" type="number" step="0.1" value="0.8"></div>
+      <div class="mfld"><label>가상 시드 (원)</label><input id="cSeed" type="number" step="1000000" value="100000000"></div>
+    </div>
+    <div class="mfld"><label>4자리 PIN (선택 · 내 봇 수정 보호)</label><input id="cPin" type="password" inputmode="numeric" maxlength="4" placeholder="비우면 누구나 설정 변경 가능"></div>
+    <div class="acts">
+      <button class="btn" id="cCancel">취소</button>
+      <button class="btn pri" id="cSubmit">서버에 올리기</button>
+    </div>
+    <div class="note">진입 조건은 공통입니다: 롱 EMA20&gt;EMA60 · RSI 35~48 · 거래량 1.2x / 숏 EMA20&lt;EMA60 · RSI 52~65 · 거래량 1.2x.</div>
+  </div>
+</div>
+
+<!-- 모달: PIN -->
+<div class="ov" id="ovPin">
+  <div class="modal">
+    <h3>🔒 PIN 확인</h3>
+    <p class="hint" id="pinHint">이 봇은 PIN으로 보호되어 있습니다.</p>
+    <div class="mfld"><label>4자리 PIN</label><input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+    <div class="acts">
+      <button class="btn" id="pinCancel">취소</button>
+      <button class="btn pri" id="pinOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =================== 설정 =================== */
+const WORKER = 'https://arena-autobot.dlwhdghks0118.workers.dev';
+const LS = 'autobot_v1_slots';
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } },
+  set(o){ try{ localStorage.setItem(LS, JSON.stringify(o)); }catch(e){} },
+};
+let my = store.get();               // { botId: {pin} }
+let current = localStorage.getItem('autobot_v1_current') || 'default';
+let overview = null;                // /bots 응답
+let detail = null;                  // /status 응답
+let cmpSel = null;
+let tab = 'dash';
+let timer = null;
+let lastCreate = null;
+
+/* =================== 유틸 =================== */
+const $ = (s)=>document.querySelector(s);
+const el = (t,c,h)=>{ const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
+const esc = (s)=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num = (n,d=0)=>Number(n==null?0:n).toLocaleString('en-US',{maximumFractionDigits:d});
+function won(n){
+  n = Math.round(Number(n)||0);
+  const a = Math.abs(n);
+  if(a>=100000000) return (n/100000000).toFixed(2)+'억';
+  if(a>=10000) return (n/10000).toFixed(a>=1000000?0:1)+'만';
+  return num(n);
+}
+const pct = (n,d=2)=>(n>0?'+':'')+(Number(n)||0).toFixed(d)+'%';
+const cls = (n)=>n>0?'up':n<0?'dn':'nx';
+function kstClock(ts){ if(!ts) return '-'; const d=new Date(ts+9*3600*1000); return d.toISOString().slice(11,19); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2400); }
+
+async function api(path, opts){
+  const body = opts && opts.body ? JSON.stringify(opts.body) : undefined;
+  const pin = (opts && opts.pin !== undefined) ? opts.pin : (my[current] && my[current].pin);
+  const headers = {'Content-Type':'application/json'};
+  if(pin) headers['X-Autobot-Pin'] = pin;
+  const res = await fetch(WORKER+path, {
+    method: (opts&&opts.method)||'GET',
+    headers,
+    body,
+    cache:'no-store',
+  });
+  let j; try{ j = await res.json(); }catch(e){ j = {ok:false,error:'서버 응답 파싱 실패'}; }
+  j._status = res.status;
+  return j;
+}
+
+/* =================== PIN 처리 =================== */
+let pendingPin = null;
+function askPin(payload, retryFn){
+  pendingPin = {payload, retryFn};
+  $('#pinHint').textContent = payload ? payload : '이 봇은 PIN으로 보호되어 있습니다.';
+  $('#pinInput').value='';
+  $('#ovPin').classList.add('open');
+  setTimeout(()=>$('#pinInput').focus(),150);
+}
+$('#pinCancel').onclick = ()=>{ $('#ovPin').classList.remove('open'); pendingPin=null; };
+$('#pinOk').onclick = ()=>{
+  const pin = $('#pinInput').value.trim();
+  if(!/^\d{4}$/.test(pin)){ toast('4자리 숫자를 입력하세요'); return; }
+  $('#ovPin').classList.remove('open');
+  const p = pendingPin; pendingPin=null;
+  if(p && p.retryFn) p.retryFn(pin);
+};
+$('#pinInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pinOk').click(); });
+
+function handlePin(res, retryFn){
+  if(res && res.needPin){ askPin('PIN을 입력하면 이 작업을 계속합니다.', retryFn); return true; }
+  return false;
+}
+
+/* =================== 렌더: 헤더/서버 =================== */
+function renderServer(){
+  const s = overview && overview.server;
+  const b = $('#srvBadge'), t = $('#srvTxt');
+  if(!s || !s.lastCronTs){ b.className='srv dead'; t.innerHTML='서버 대기중'; return; }
+  const ago = s.lastCronAgoSec;
+  let k='srv', word='가동중';
+  if(ago>420){ k='srv dead'; word='멈춤?'; }
+  else if(ago>150){ k='srv stale'; word='지연'; }
+  b.className=k;
+  t.innerHTML = `서버 <b>${word}</b> · ${ago<60?ago+'초':Math.round(ago/60)+'분'} 전 점검 · 1분 크론`;
+}
+
+function renderBots(){
+  const strip = $('#botStrip'); strip.innerHTML='';
+  const bots = (overview && overview.bots) || [];
+  bots.forEach(b=>{
+    const c = el('div','chip'+(b.id===current?' act':''));
+    const mine = !!my[b.id];
+    c.innerHTML = `<span>${b.enabled?'':'<span class="off">⏸</span> '}${esc(b.name)}</span>`
+      + (mine?'<span class="me">MY</span>':'')
+      + `<span class="mono" style="font-size:10px;color:${b.account.retPct>=0?'var(--up)':'var(--dn)'}">${pct(b.account.retPct,1)}</span>`;
+    c.onclick = ()=>{ current=b.id; localStorage.setItem('autobot_v1_current', b.id); cmpSel=null; refresh(true); };
+    strip.appendChild(c);
+  });
+  const add = el('div','chip add','＋ 새 전략 봇');
+  add.onclick = openCreate;
+  strip.appendChild(add);
+  $('#cmpCount').textContent = bots.length;
+}
+
+/* =================== 렌더: KPI =================== */
+function renderKpis(){
+  const b = detail && detail.bot; if(!b) return;
+  const a=b.account, st=b.stats;
+  const seedRet = a.retPct;
+  const cells = [
+    {k:'가상 자산', v: won(a.equity)+'원', s:`시드 ${won(a.seed)}`, hero:true, c:cls(a.totalPnl)},
+    {k:'누적 수익률', v: pct(seedRet), s:`${a.totalPnl>=0?'+':''}${num(a.totalPnl)}원`, c:cls(seedRet)},
+    {k:'승률', v: st.trades?st.winRate.toFixed(1)+'%':'-', s:`${st.wins}승 ${st.losses}패 · ${st.trades}건`, c:'nx'},
+    {k:'손익비 (PF)', v: st.trades?st.pf.toFixed(2):'-', s:`평균 +${won(st.avgWin)} / -${won(st.avgLoss)}`, c:'nx'},
+    {k:'MDD', v: st.trades?'-'+st.mddPct.toFixed(2)+'%':'-', s:`최대 -${num(st.mdd)}원`, c: st.mddPct>10?'dn':'nx'},
+    {k:'오늘 손익', v:(a.dayPnl>=0?'+':'')+won(a.dayPnl)+'원', s: b.dayStop?'⛔ 당일 정지':'정상 가동', c:cls(a.dayPnl)},
+  ];
+  $('#kpis').innerHTML = cells.map(c=>
+    `<div class="kpi${c.hero?' hero':''}"><div class="k">${c.k}</div><div class="v ${c.c||''}">${c.v}</div><div class="s">${c.s}</div></div>`
+  ).join('');
+}
+
+/* =================== 렌더: 지표 =================== */
+function renderMetrics(){
+  const s = overview && overview.server; const m = s && s.market;
+  if(!m){ $('#metrics').innerHTML='<div class="met" style="grid-column:1/-1"><div class="k">시장 데이터 대기중</div></div>'; return; }
+  const trend = m.trend==='up'?'<span class="trend-pill trend-up">상승 추세</span>':m.trend==='down'?'<span class="trend-pill trend-down">하락 추세</span>':'<span class="trend-pill trend-flat">횡보</span>';
+  $('#trendPill').innerHTML = trend;
+  $('#mktTag').textContent = (m.symbol||'BTC')+' · 5분봉';
+  const rsiPos = Math.max(0,Math.min(100,m.rsi||0));
+  const volPct = Math.min(100,(m.volRatio||0)/3*100);
+  $('#metrics').innerHTML = [
+    {k:'현재가', v:'$'+num(m.price,1), bar:null},
+    {k:'EMA20', v:num(m.ema20,0), bar:null, sub:m.price>m.ema20?'가격 위':'가격 아래'},
+    {k:'EMA60', v:num(m.ema60,0), bar:null, sub:m.price>m.ema60?'가격 위':'가격 아래'},
+    {k:'RSI(14)', v:(m.rsi||0).toFixed(1), bar:rsiPos, bc:rsiPos>65?'var(--dn)':rsiPos<35?'var(--up)':'var(--acc)'},
+    {k:'거래량 배수', v:(m.volRatio||0).toFixed(2)+'x', bar:volPct, bc:(m.volRatio>=1.2)?'var(--up)':'var(--acc)'},
+    {k:'확정 봉', v:(m.candleTime||'').slice(11,16), bar:null, sub:(m.candleAgeSec<600?'최신':'오래됨')},
+  ].map(x=>`<div class="met"><div class="k">${x.k}</div><div class="v">${x.v}</div>${x.bar!=null?`<div class="bar"><i style="width:${x.bar}%;background:${x.bc||'linear-gradient(90deg,var(--acc),var(--acc2))'}"></i></div>`:''}${x.sub?`<div class="k" style="margin-top:3px">${x.sub}</div>`:''}</div>`).join('');
+  $('#mktNote').textContent = `데이터 ${m.source} · ${m.candleTime} KST 확정봉 · ${m.candleAgeSec}초 경과`;
+}
+
+/* =================== 렌더: 포지션 =================== */
+function renderPos(){
+  const b = detail && detail.bot; if(!b) return;
+  const p = b.pos;
+  const box = $('#posBox');
+  if(!p){
+    box.innerHTML = `<div class="pos-empty">보유 포지션 없음<br><span style="font-size:10.5px">다음 5분봉 확정 때 진입 조건을 다시 봅니다.</span></div>`;
+  } else {
+    const side = p.side==='long'?'<span class="pos-side long">▲ 롱</span>':'<span class="pos-side short">▼ 숏</span>';
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+        ${side}
+        <span class="mono" style="font-size:11px;color:var(--tx2)">${p.lev}x · ${p.openedKst} 진입</span>
+        <span class="mono ${cls(p.upnl)}" style="margin-left:auto;font-size:14px;font-weight:800">${p.upnl>=0?'+':''}${num(p.upnl)}원</span>
+      </div>
+      <div class="plrow"><span class="k">진입가 / 현재가</span><span class="v">${num(p.entryPx,1)} → ${num(p.markPx,1)} <span class="${cls(p.movePct)}">(${pct(p.movePct)})</span></span></div>
+      <div class="plrow"><span class="k">증거금 (${p.lev}x)</span><span class="v">${num(p.margin)}원</span></div>
+      <div class="plrow"><span class="k">TP1 ${p.tp1Done?'✔ 완료':'/ TP2'}</span><span class="v">${num(p.tp1Px,1)} / ${num(p.tp2Px,1)}</span></div>
+      <div class="plrow"><span class="k">손절 (${p.tp1Done?'본절 보호':'SL'})</span><span class="v">${num(p.slPx,1)}</span></div>
+      <div class="plrow"><span class="k">수익률 (증거금 대비)</span><span class="v ${cls(p.retPct)}">${pct(p.retPct)}</span></div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <button class="btn dan sm" style="flex:1" onclick="closeAll()">수동 전량 청산</button>
+      </div>`;
+  }
+  const b2 = detail.bot;
+  $('#posNow').textContent = b2.pos ? (b2.pos.side==='long'?'롱':'숏')+' '+b2.pos.lev+'x' : '없음';
+}
+
+/* =================== 렌더: 주차 =================== */
+function renderWeeks(){
+  const b = detail && detail.bot; if(!b) return;
+  const rows = (b.weeks||[]).slice().reverse().map(w=>{
+    const live = !w.closed;
+    return `<tr>
+      <td class="wk ${live?'live-wk':''}">W${w.i}${live?' <small>진행중</small>':''}</td>
+      <td style="font-size:10px;color:var(--tx3)">${w.startKst.slice(5)} ~ ${w.endKst==='진행중'?'':w.endKst.slice(5)}</td>
+      <td>${w.trades}</td>
+      <td>${w.trades?w.winRate.toFixed(0)+'%':'-'}</td>
+      <td>${w.trades?w.pf.toFixed(2):'-'}</td>
+      <td class="${cls(w.pnl)}">${w.pnl>=0?'+':''}${won(w.pnl)}</td>
+      <td class="${cls(w.pnl)}">${w.trades?pct(w.pnl/b.seed*100):'-'}</td>
+      <td class="dn">${w.trades?'-'+w.mddPct.toFixed(1)+'%':'-'}</td>
+    </tr>`;
+  }).join('');
+  $('#wkTable').querySelector('tbody').innerHTML = rows || '<tr><td colspan="8" style="text-align:center;color:var(--tx3);padding:16px">아직 거래 기록이 없습니다</td></tr>';
+  $('#seedNow').textContent = won(b.seed);
+  $('#weekNow').textContent = 'W'+b.weekIndex;
+  $('#dayNow').textContent = b.dayStop?'정지':'가동';
+  $('#dayNow').className = 'v '+(b.dayStop?'dn':'up');
+}
+
+/* =================== 렌더: 조건/필터 =================== */
+function renderFilters(){
+  const b = detail && detail.bot; if(!b) return;
+  const f = b.filters || {hours:[],rsi:[],side:{}};
+  const hRows = (b.byHour||[]).map((h,i)=>{
+    const on = !!(f.hours||[])[i];
+    return `<div class="fcell"><span class="lb">${h.label}</span>
+      <span class="st">${h.trades?`<b>${h.winRate.toFixed(0)}%</b> · ${h.trades}건 · <span class="${cls(h.pnl)}">${h.pnl>=0?'+':''}${won(h.pnl)}</span>`:'<span style="color:var(--tx3)">기록 없음</span>'}</span>
+      <button class="fbtn ${on?'blk':''}" data-kind="hours" data-i="${i}">${on?'차단중':'차단'}</button></div>`;
+  }).join('');
+  const rRows = (b.byRsi||[]).map((r,i)=>{
+    const on = !!(f.rsi||[])[i];
+    return `<div class="fcell"><span class="lb">${r.label}</span>
+      <span class="st">${r.trades?`<b>${r.winRate.toFixed(0)}%</b> · ${r.trades}건 · <span class="${cls(r.pnl)}">${r.pnl>=0?'+':''}${won(r.pnl)}</span>`:'<span style="color:var(--tx3)">기록 없음</span>'}</span>
+      <button class="fbtn ${on?'blk':''}" data-kind="rsi" data-i="${i}">${on?'차단중':'차단'}</button></div>`;
+  }).join('');
+  const sRows = (b.bySide||[]).map(s=>{
+    const on = !!(f.side||{})[s.key];
+    return `<div class="fcell"><span class="lb">${s.label}</span>
+      <span class="st">${s.trades?`<b>${s.winRate.toFixed(0)}%</b> · ${s.trades}건 · <span class="${cls(s.pnl)}">${s.pnl>=0?'+':''}${won(s.pnl)}</span>`:'<span style="color:var(--tx3)">기록 없음</span>'}</span>
+      <button class="fbtn ${on?'blk':''}" data-kind="side" data-i="${s.key}">${on?'차단중':'차단'}</button></div>`;
+  }).join('');
+  $('#fHours').innerHTML = hRows;
+  $('#fRsi').innerHTML = rRows;
+  $('#fSide').innerHTML = sRows;
+  document.querySelectorAll('.fbtn').forEach(btn=>{
+    btn.onclick = ()=> toggleFilter(btn.dataset.kind, btn.dataset.i);
+  });
+}
+
+async function toggleFilter(kind, i){
+  const b = detail.bot;
+  const f = JSON.parse(JSON.stringify(b.filters || {hours:[],rsi:[],side:{}}));
+  if(kind==='side'){ f.side = f.side||{}; f.side[i] = !f.side[i]; }
+  else { f[kind] = f[kind]||[]; f[kind][+i] = !f[kind][+i]; }
+  const run = async (pin)=>{
+    const res = await api('/config',{method:'POST',body:{botId:current,filters:f},pin});
+    if(handlePin(res, ()=>{ if(res.needPin){ askPin('PIN을 입력하면 차단 필터를 바꿉니다.', (p)=>{ my[current]={...(my[current]||{}),pin:p}; store.set(my); run(p); }); } })) return;
+    if(res.ok){ detail = res; renderAll(); toast('필터 저장 완료'); }
+    else toast(res.error||'실패');
+  };
+  run();
+}
+
+/* =================== 렌더: 설정 =================== */
+const CFG_FIELDS = [
+  ['lev','레버리지','x',1,20,1],
+  ['marginPct','1회 비중','%',1,100,1],
+  ['tp1','TP1','%',0.1,20,0.1],
+  ['tp2','TP2','%',0.1,40,0.1],
+  ['sl','SL','%',0.1,20,0.1],
+  ['dayStopPct','일일 손실한도','%',0.5,50,0.5],
+  ['cooldownMin','재진입 쿨타임','분',0,240,1],
+];
+function renderCfg(){
+  const b = detail && detail.bot; if(!b) return;
+  $('#cfgGrid').innerHTML = CFG_FIELDS.map(([k,label,unit,min,max,step])=>`
+    <div class="fld"><label>${label}</label>
+      <input id="cfg_${k}" type="number" min="${min}" max="${max}" step="${step}" value="${b.cfg[k]}">
+      <span class="u">${unit}</span></div>`).join('');
+}
+
+async function saveCfg(){
+  const body = {botId:current};
+  CFG_FIELDS.forEach(([k])=>{
+    const v = parseFloat($('#cfg_'+k).value);
+    if(isFinite(v)) body[k]=v;
+  });
+  const run = async (pin)=>{
+    const res = await api('/config',{method:'POST',body,pin});
+    if(res.needPin){ askPin('이 봇은 PIN으로 보호되어 있습니다. 설정을 바꾸려면 PIN을 입력하세요.', (p)=>{ my[current]={...(my[current]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail = res; renderAll(); toast('전략 파라미터 저장 완료'); }
+    else toast(res.error||'저장 실패');
+  };
+  run();
+}
+$('#btnSaveCfg').onclick = saveCfg;
+
+/* =================== 렌더: 로그 =================== */
+function renderLogs(){
+  const b = detail && detail.bot; if(!b) return;
+  const tpName = {entry:'진입',exit:'청산',candle:'5분봉',skip:'패스',filter:'차단',risk:'리스크',error:'오류',config:'설정',week:'주차',info:'정보'};
+  const rows = (b.logs||[]).map(l=>{
+    const t = new Date(l.ts+9*3600*1000).toISOString().slice(11,16);
+    return `<div class="lg"><span class="t">${t}</span><span class="tp ${esc(l.type)}">${tpName[l.type]||'로그'}</span><span class="b">${esc(l.msg)}</span></div>`;
+  }).join('');
+  $('#logs').innerHTML = rows || '<div class="pos-empty">로그가 아직 없습니다. 크론이 돌면 1분마다 판단이 쌓입니다.</div>';
+}
+
+/* =================== 렌더: 비교 =================== */
+function renderCmp(){
+  const bots = (overview && overview.bots) || [];
+  const tb = $('#cmpTable').querySelector('tbody');
+  if(!bots.length){ tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--tx3);padding:18px">등록된 봇이 없습니다</td></tr>'; }
+  else {
+    tb.innerHTML = bots.map((b,idx)=>{
+      const st=b.stats;
+      const rank = idx===0?'top':'';
+      return `<tr data-id="${b.id}" class="${cmpSel===b.id?'sel':''}">
+        <td class="rk ${rank}">${idx+1}</td>
+        <td><div class="nm">${esc(b.name)}<small>${esc(b.author)} · ${b.cfg.lev}x · TP ${b.cfg.tp1}/${b.cfg.tp2} · SL ${b.cfg.sl}</small></div></td>
+        <td class="opt mono" style="font-size:10px;color:var(--tx3)">${b.cfg.lev}x·${b.cfg.marginPct}%</td>
+        <td>${st.trades}</td>
+        <td>${st.trades?st.winRate.toFixed(0)+'%':'-'}</td>
+        <td>${st.trades?st.pf.toFixed(2):'-'}</td>
+        <td class="${cls(b.account.retPct)}"><b>${pct(b.account.retPct)}</b></td>
+        <td class="dn">${st.trades?'-'+st.mddPct.toFixed(1)+'%':'-'}</td>
+        <td>${b.enabled?'<span class="badge on">가동</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos" style="margin-left:3px">보유</span>':''}</td>
+      </tr>`;
+    }).join('');
+    tb.querySelectorAll('tr').forEach(tr=>{
+      tr.onclick = ()=>{ cmpSel = (cmpSel===tr.dataset.id)?null:tr.dataset.id; renderCmp(); renderCmpDetail(); };
+    });
+  }
+  renderCmpDetail();
+}
+
+function renderCmpDetail(){
+  const box = $('#cmpDetail');
+  if(!cmpSel){ box.innerHTML=''; return; }
+  const b = ((overview&&overview.bots)||[]).find(x=>x.id===cmpSel);
+  if(!b){ box.innerHTML=''; return; }
+  const wk = (b.weeks||[]).map(w=>`<tr><td class="wk">W${w.i}${w.closed?'':' <small>진행</small>'}</td><td>${w.trades}</td><td>${w.trades?w.winRate.toFixed(0)+'%':'-'}</td><td>${w.trades?w.pf.toFixed(2):'-'}</td><td class="${cls(w.pnl)}">${w.pnl>=0?'+':''}${won(w.pnl)}</td><td class="dn">${w.trades?'-'+w.mddPct.toFixed(1)+'%':'-'}</td></tr>`).join('');
+  const h = (b.byHour||[]).map(x=>`<span style="font-size:10px;color:var(--tx3)">${x.label} <b style="color:var(--tx)">${x.trades?x.winRate.toFixed(0)+'%':'-'}</b></span>`).join(' · ');
+  const r = (b.byRsi||[]).map(x=>`<span style="font-size:10px;color:var(--tx3)">${x.label} <b style="color:var(--tx)">${x.trades?x.winRate.toFixed(0)+'%':'-'}</b></span>`).join(' · ');
+  box.innerHTML = `<div class="cmp-detail pop">
+    <h4>${esc(b.name)} <span class="sub">${esc(b.author)} · W${b.weekIndex} · 시드 ${won(b.seed)}</span></h4>
+    <div class="mini">
+      <div>수익률<b class="${cls(b.account.retPct)}">${pct(b.account.retPct)}</b></div>
+      <div>승률<b>${b.stats.trades?b.stats.winRate.toFixed(1)+'%':'-'}</b></div>
+      <div>손익비 PF<b>${b.stats.trades?b.stats.pf.toFixed(2):'-'}</b></div>
+      <div>MDD<b class="dn">${b.stats.trades?'-'+b.stats.mddPct.toFixed(2)+'%':'-'}</b></div>
+    </div>
+    <div style="font-size:10px;color:var(--tx3);margin-bottom:5px">7일 주차별</div>
+    <div class="tw"><table><thead><tr><th>주차</th><th>거래</th><th>승률</th><th>PF</th><th>손익</th><th>MDD</th></tr></thead><tbody>${wk||'<tr><td colspan="6" style="text-align:center;color:var(--tx3)">기록 없음</td></tr>'}</tbody></table></div>
+    <div style="margin-top:9px;line-height:1.9">시간대 ${h||'-'}<br>RSI ${r||'-'}</div>
+    <div class="acts">
+      <button class="btn pri sm" id="btnApplyCfg">⚡ 이 설정 내 봇에 가져오기</button>
+      <button class="btn sm" id="btnOpenBot">이 봇 자세히 →</button>
+    </div>
+    <div class="note">복사되는 값: 레버리지 ${b.cfg.lev}x · 비중 ${b.cfg.marginPct}% · TP1 ${b.cfg.tp1}% / TP2 ${b.cfg.tp2}% / SL ${b.cfg.sl}% · 손실한도 ${b.cfg.dayStopPct}% · 쿨타임 ${b.cfg.cooldownMin}분 · 차단 필터</div>
+  </div>`;
+  const apply = $('#btnApplyCfg');
+  apply.onclick = ()=> applyCfgFrom(b);
+  const ob = $('#btnOpenBot');
+  ob.onclick = ()=>{ current=b.id; tab='dash'; setTab('dash'); refresh(true); };
+}
+
+async function applyCfgFrom(src){
+  if(src.id === current){ toast('이미 내 봇입니다'); return; }
+  const run = async (pin)=>{
+    const res = await api('/config/apply',{method:'POST',body:{botId:current, fromBotId:src.id},pin});
+    if(res.needPin){ askPin(`내 봇(${detail&&detail.bot?detail.bot.name:current})에 적용하려면 PIN이 필요합니다.`, (p)=>{ my[current]={...(my[current]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail=res; renderAll(); toast(`'${src.name}' 설정을 내 봇에 복사했습니다`); }
+    else toast(res.error||'복사 실패');
+  };
+  run();
+}
+
+/* =================== 액션 =================== */
+async function togglePower(){
+  if(!detail) return;
+  const next = !detail.bot.enabled;
+  const res = await api('/config',{method:'POST',body:{botId:current, enabled:next}});
+  if(res.ok){ detail=res; renderAll(); toast(next?'봇 ON — 다음 5분봉부터 진입 평가':'봇 OFF — 청산 점검은 계속됩니다'); }
+  else toast(res.error||'실패');
+}
+$('#powerSw').onclick = togglePower;
+
+async function runOnce(){
+  const btn = $('#btnCheck'); btn.disabled=true; btn.textContent='점검중…';
+  try{
+    const res = await api('/run-once',{method:'POST',body:{botId:current}});
+    if(res.ok){ detail=res; renderAll(); toast('1회 점검 완료 · '+(res.bot.decision||'판단 기록됨')); }
+    else toast(res.error||'점검 실패');
+  }catch(e){ toast('네트워크 오류'); }
+  btn.disabled=false; btn.textContent='⚡ 지금 1회 점검';
+}
+$('#btnCheck').onclick = runOnce;
+
+async function closeAll(){
+  const run = async (pin)=>{
+    const res = await api('/close-all',{method:'POST',body:{botId:current},pin});
+    if(res.needPin){ askPin('수동 청산하려면 PIN이 필요합니다.', (p)=>{ my[current]={...(my[current]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail=res; renderAll(); toast('전량 청산 완료'); }
+    else toast(res.error||'실패');
+  };
+  run();
+}
+$('#btnCloseAll').onclick = closeAll;
+
+$('#btnNewWeek').onclick = async ()=>{
+  const run = async (pin)=>{
+    const res = await api('/new-week',{method:'POST',body:{botId:current},pin});
+    if(res.needPin){ askPin('새 주차를 시작하려면 PIN이 필요합니다.', (p)=>{ my[current]={...(my[current]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail=res; renderAll(); toast('주차 마감 · W'+res.bot.weekIndex+' 시작'); }
+    else toast(res.error||'실패');
+  };
+  run();
+};
+
+$('#btnReset').onclick = async ()=>{
+  if(!confirm('가상 시드를 1억 원으로 되돌리고 거래 기록을 지웁니다. 계속할까요?')) return;
+  const run = async (pin)=>{
+    const res = await api('/reset-seed',{method:'POST',body:{botId:current, amount:100000000},pin});
+    if(res.needPin){ askPin('시드 리셋에는 PIN이 필요합니다.', (p)=>{ my[current]={...(my[current]||{}),pin:p}; store.set(my); run(p); }); return; }
+    if(res.ok){ detail=res; renderAll(); toast('시드 리셋 완료'); }
+    else toast(res.error||'실패');
+  };
+  run();
+};
+
+$('#btnCsv').onclick = ()=>{
+  const b = detail && detail.bot;
+  if(!b || !b.trades || !b.trades.length){ toast('내보낼 거래 기록이 없습니다'); return; }
+  const head = ['weekIndex','entryTs','exitTs','side','entryPx','exitPx','margin','lev','pnl','retPct','hourKst','emaTrend','rsiAtEntry','volRatio','exitReason'];
+  const lines = [head.join(',')].concat(b.trades.slice().reverse().map(t=>head.map(k=>{
+    const v = t[k];
+    if(k==='entryTs'||k==='exitTs') return new Date(v+9*3600*1000).toISOString().replace('T',' ').slice(0,19);
+    return v==null?'':String(v).replace(/,/g,'');
+  }).join(',')));
+  const blob = new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `autobot_${b.name.replace(/\s+/g,'_')}_W${b.weekIndex}.csv`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast('CSV 내보내기 완료');
+};
+
+/* =================== 탭/모달 =================== */
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('act', x.dataset.tab===t));
+  $('#viewDash').classList.toggle('hide', t!=='dash');
+  $('#viewCmp').classList.toggle('hide', t!=='cmp');
+  if(t==='cmp') renderCmp();
+}
+document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>setTab(x.dataset.tab));
+
+function openCreate(){ lastCreate=null; $('#ovCreate').classList.add('open'); setTimeout(()=>$('#cAuthor').focus(),150); }
+$('#btnCreate2').onclick = openCreate;
+$('#cCancel').onclick = ()=>$('#ovCreate').classList.remove('open');
+$('#btnRefreshCmp').onclick = ()=>{ refresh(true); toast('새로고침'); };
+
+$('#cSubmit').onclick = async ()=>{
+  const body = {
+    author: $('#cAuthor').value.trim() || '익명',
+    name: $('#cName').value.trim() || '무제 전략',
+    lev: parseFloat($('#cLev').value), marginPct: parseFloat($('#cMargin').value),
+    tp1: parseFloat($('#cTp1').value), tp2: parseFloat($('#cTp2').value), sl: parseFloat($('#cSl').value),
+    seed: parseFloat($('#cSeed').value),
+    pin: $('#cPin').value.trim(),
+  };
+  if(!(body.lev>=1&&body.lev<=20)){ toast('레버리지는 1~20'); return; }
+  if(!(body.tp1>0&&body.tp2>body.tp1)){ toast('TP2는 TP1보다 커야 합니다'); return; }
+  if(body.pin && !/^\d{4}$/.test(body.pin)){ toast('PIN은 4자리 숫자'); return; }
+  const btn = $('#cSubmit'); btn.disabled=true; btn.textContent='올리는 중…';
+  const res = await api('/bot/create',{method:'POST',body, pin:''});
+  btn.disabled=false; btn.textContent='서버에 올리기';
+  if(!res.ok){ toast(res.error||'생성 실패'); return; }
+  const id = res.botId;
+  my[id] = {pin: body.pin||''}; store.set(my);
+  current = id; localStorage.setItem('autobot_v1_current', id);
+  $('#ovCreate').classList.remove('open');
+  toast('전략 봇 등록 완료 · 1분 크론이 곧 평가합니다');
+  await refresh(true);
+};
+
+/* =================== 새로고침 =================== */
+async function refresh(hard){
+  try{
+    const ov = await api('/bots');
+    if(ov.ok) overview = ov;
+  }catch(e){}
+  try{
+    const dt = await api('/status?botId='+encodeURIComponent(current));
+    if(dt.ok) detail = dt;
+    else if(dt._status===404 && overview){
+      const first = overview.bots[0];
+      if(first){ current = first.id; localStorage.setItem('autobot_v1_current', first.id); return refresh(hard); }
+    }
+  }catch(e){}
+  renderAll();
+}
+
+function renderAll(){
+  renderServer(); renderBots(); renderKpis(); renderMetrics(); renderPos();
+  renderWeeks(); renderFilters(); renderCfg(); renderLogs();
+  if(tab==='cmp') renderCmp();
+  const b = detail && detail.bot;
+  if(b){
+    const sw = $('#powerSw'); sw.classList.toggle('on', !!b.enabled);
+    $('#powerTxt').textContent = b.enabled?'ON':'OFF';
+    $('#powerTxt').style.color = b.enabled?'var(--up)':'';
+  }
+}
+
+/* =================== 시작 =================== */
+setTab('dash');
+refresh(true);
+timer = setInterval(()=>{ if(!document.hidden) refresh(); }, 20000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refresh(); });
+</script>
+</body>
+</html>
