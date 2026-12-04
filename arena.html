@@ -4319,7 +4319,7 @@ function closePosition(id,portion,reason,fillPx){
   /* 포지션이 사라졌거나 수량이 0이면 걸려 있던 청산 지정가도 정리 */
   if(portion>=0.999||!(p.qty>0)) dropCloseOrdersFor(p.id);
   saveState(); pushEquity();
-  var label = reason==="TP"?"익절":reason==="SL"?"손절":reason==="LIQ"?"강제청산":reason==="지정가"?"청산 지정가":reason==="트레일링"?"트레일링 익절":reason==="Reduce-Only"?"청산 전용 축소":(portion<0.99?"부분청산":"청산");
+  var label = reason==="TP"?"익절":reason==="SL"?"손절":reason==="LIQ"?"강제청산":reason==="지정가"?"청산 지정가":reason==="트레일링"?"트레일링 청산":reason==="Reduce-Only"?"청산 전용 축소":(portion<0.99?"부분청산":"청산");
   toast(label+" · "+a.name+" "+(rec.pnl>=0?"+":"")+fmtInt(rec.pnl)+"원 "+(rec.pnl>=0?"수익":"손실"), rec.pnl>=0?"good":"bad");
   if(reason==="LIQ") sfx("liq"); else sfx(rec.pnl>=0?"win":"loss");
   if(rec.pnl<0) registerLoss(p.k);
