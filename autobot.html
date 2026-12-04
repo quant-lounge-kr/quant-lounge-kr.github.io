@@ -183,7 +183,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .cmp tbody tr:hover td{background:rgba(79,140,255,.06)}
 .cmp tbody tr.sel td{background:rgba(79,140,255,.1)}
 .cmp .nm{font-weight:700;color:var(--tx);font-family:-apple-system,sans-serif;font-size:12px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.cmp .nm small{display:block;font-size:9px;color:var(--tx3);font-weight:600;font-family:var(--mono);margin-top:1px}
+.cmp .nm small{display:block;font-size:9px;color:var(--tx3);font-weight:600;font-family:var(--mono);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp .rk{font-size:10px;color:var(--tx3);font-family:var(--mono);text-align:center}
 .cmp .rk.top{color:var(--warn);font-weight:800}
 @media(max-width:620px){
@@ -485,7 +485,7 @@ function renderKpis(){
     {k:'가상 자산', v: won(a.equity)+'원', s:`시드 ${won(a.seed)}`, hero:true, c:cls(a.totalPnl)},
     {k:'누적 수익률', v: pct(seedRet), s:`${a.totalPnl>=0?'+':''}${num(a.totalPnl)}원`, c:cls(seedRet)},
     {k:'승률', v: st.trades?st.winRate.toFixed(1)+'%':'-', s:`${st.wins}승 ${st.losses}패 · ${st.trades}건`, c:'nx'},
-    {k:'손익비 (PF)', v: st.trades?st.pf.toFixed(2):'-', s:`평균 +${won(st.avgWin)} / -${won(st.avgLoss)}`, c:'nx'},
+    {k:'손익비 (PF)', v: st.trades?(st.pf>=99?'∞':st.pf.toFixed(2)):'-', s:`평균 +${won(st.avgWin)} / -${won(st.avgLoss)}`, c:'nx'},
     {k:'MDD', v: st.trades?'-'+st.mddPct.toFixed(2)+'%':'-', s:`최대 -${num(st.mdd)}원`, c: st.mddPct>10?'dn':'nx'},
     {k:'오늘 손익', v:(a.dayPnl>=0?'+':'')+won(a.dayPnl)+'원', s: b.dayStop?'⛔ 당일 정지':'정상 가동', c:cls(a.dayPnl)},
   ];
@@ -552,7 +552,7 @@ function renderWeeks(){
       <td style="font-size:10px;color:var(--tx3)">${w.startKst.slice(5)} ~ ${w.endKst==='진행중'?'':w.endKst.slice(5)}</td>
       <td>${w.trades}</td>
       <td>${w.trades?w.winRate.toFixed(0)+'%':'-'}</td>
-      <td>${w.trades?w.pf.toFixed(2):'-'}</td>
+      <td>${w.trades?(w.pf>=99?'∞':w.pf.toFixed(2)):'-'}</td>
       <td class="${cls(w.pnl)}">${w.pnl>=0?'+':''}${won(w.pnl)}</td>
       <td class="${cls(w.pnl)}">${w.trades?pct(w.pnl/b.seed*100):'-'}</td>
       <td class="dn">${w.trades?'-'+w.mddPct.toFixed(1)+'%':'-'}</td>
@@ -669,7 +669,7 @@ function renderCmp(){
         <td class="opt mono" style="font-size:10px;color:var(--tx3)">${b.cfg.lev}x·${b.cfg.marginPct}%</td>
         <td>${st.trades}</td>
         <td>${st.trades?st.winRate.toFixed(0)+'%':'-'}</td>
-        <td>${st.trades?st.pf.toFixed(2):'-'}</td>
+        <td>${st.trades?(st.pf>=99?'∞':st.pf.toFixed(2)):'-'}</td>
         <td class="${cls(b.account.retPct)}"><b>${pct(b.account.retPct)}</b></td>
         <td class="dn">${st.trades?'-'+st.mddPct.toFixed(1)+'%':'-'}</td>
         <td>${b.enabled?'<span class="badge on">가동</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos" style="margin-left:3px">보유</span>':''}</td>
@@ -687,7 +687,7 @@ function renderCmpDetail(){
   if(!cmpSel){ box.innerHTML=''; return; }
   const b = ((overview&&overview.bots)||[]).find(x=>x.id===cmpSel);
   if(!b){ box.innerHTML=''; return; }
-  const wk = (b.weeks||[]).map(w=>`<tr><td class="wk">W${w.i}${w.closed?'':' <small>진행</small>'}</td><td>${w.trades}</td><td>${w.trades?w.winRate.toFixed(0)+'%':'-'}</td><td>${w.trades?w.pf.toFixed(2):'-'}</td><td class="${cls(w.pnl)}">${w.pnl>=0?'+':''}${won(w.pnl)}</td><td class="dn">${w.trades?'-'+w.mddPct.toFixed(1)+'%':'-'}</td></tr>`).join('');
+  const wk = (b.weeks||[]).map(w=>`<tr><td class="wk">W${w.i}${w.closed?'':' <small>진행</small>'}</td><td>${w.trades}</td><td>${w.trades?w.winRate.toFixed(0)+'%':'-'}</td><td>${w.trades?(w.pf>=99?'∞':w.pf.toFixed(2)):'-'}</td><td class="${cls(w.pnl)}">${w.pnl>=0?'+':''}${won(w.pnl)}</td><td class="dn">${w.trades?'-'+w.mddPct.toFixed(1)+'%':'-'}</td></tr>`).join('');
   const h = (b.byHour||[]).map(x=>`<span style="font-size:10px;color:var(--tx3)">${x.label} <b style="color:var(--tx)">${x.trades?x.winRate.toFixed(0)+'%':'-'}</b></span>`).join(' · ');
   const r = (b.byRsi||[]).map(x=>`<span style="font-size:10px;color:var(--tx3)">${x.label} <b style="color:var(--tx)">${x.trades?x.winRate.toFixed(0)+'%':'-'}</b></span>`).join(' · ');
   box.innerHTML = `<div class="cmp-detail pop">
@@ -695,7 +695,7 @@ function renderCmpDetail(){
     <div class="mini">
       <div>수익률<b class="${cls(b.account.retPct)}">${pct(b.account.retPct)}</b></div>
       <div>승률<b>${b.stats.trades?b.stats.winRate.toFixed(1)+'%':'-'}</b></div>
-      <div>손익비 PF<b>${b.stats.trades?b.stats.pf.toFixed(2):'-'}</b></div>
+      <div>손익비 PF<b>${b.stats.trades?(b.stats.pf>=99?'∞':b.stats.pf.toFixed(2)):'-'}</b></div>
       <div>MDD<b class="dn">${b.stats.trades?'-'+b.stats.mddPct.toFixed(2)+'%':'-'}</b></div>
     </div>
     <div style="font-size:10px;color:var(--tx3);margin-bottom:5px">7일 주차별</div>
