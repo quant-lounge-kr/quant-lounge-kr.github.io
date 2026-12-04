@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.05-1">
+<meta name="arena-ver" content="2026.12.05-2">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -921,6 +921,92 @@ html[data-theme="light"] .tab[aria-selected="true"]{background:linear-gradient(1
 .modal-hd2{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line)}
 .modal-body{padding:10px 12px 14px;overflow:auto}
 .modal-body .chart-box{height:clamp(300px,60vh,560px)}
+
+/* ---------- v28 · 🤖 외부 자동매매 봇 연동 ---------- */
+.bot-pill{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;margin-left:auto;border-radius:6px;
+  border:1px solid color-mix(in srgb,var(--acc-2) 42%,transparent);background:color-mix(in srgb,var(--acc-2) 10%,transparent);
+  color:var(--acc-2);font-size:9px;font-weight:800;line-height:1;white-space:nowrap;transition:all .18s var(--ease)}
+.bot-pill:hover{background:color-mix(in srgb,var(--acc-2) 20%,transparent)}
+.bot-pill i{width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.bot-pill b{font-size:8px;letter-spacing:.04em}
+.bot-pill.on{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent);background:var(--up-soft)}
+.bot-entry{display:flex;align-items:center;gap:11px;padding:12px 14px;margin-bottom:14px;border-radius:16px;
+  border:1px solid color-mix(in srgb,var(--acc-2) 26%,var(--line));
+  background:linear-gradient(120deg,color-mix(in srgb,var(--acc-2) 9%,transparent),transparent 70%),var(--panel)}
+.bot-entry .be-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none;
+  background:color-mix(in srgb,var(--acc-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc-2) 30%,transparent)}
+.bot-entry .be-tx{flex:1;min-width:0}
+.bot-entry .be-tx b{display:block;font-size:12.5px;font-weight:800}
+.bot-entry .be-tx span{display:block;font-size:10.5px;color:var(--mut);font-weight:600;margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bot-entry .be-go{height:30px;padding:0 12px;border-radius:9px;flex:none;background:var(--acc-soft);
+  border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);color:var(--acc);font-size:11px;font-weight:800;white-space:nowrap}
+.botm-card{max-width:640px}
+.bot-keyrow{display:flex;align-items:center;gap:6px}
+.bot-keybox{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:11px;background:var(--skel);padding:7px 10px}
+.bot-keybox span{display:block;font-size:8.5px;font-weight:800;letter-spacing:.12em;color:var(--dim)}
+.bot-keybox b{display:block;font-family:var(--f-num);font-size:13px;font-weight:800;letter-spacing:.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bot-ib{height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--skel);
+  font-size:10.5px;font-weight:800;color:var(--txt-2);flex:none}
+.bot-ib:hover{color:var(--txt);border-color:color-mix(in srgb,var(--txt) 24%,transparent)}
+.bot-ib:active{transform:scale(.97)}
+.bot-switch{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--panel-solid) 50%,transparent)}
+.bot-switch .tx{flex:1;min-width:0}
+.bot-switch .tx b{display:block;font-size:12px;font-weight:800}
+.bot-switch .tx span{display:block;font-size:10px;color:var(--mut);font-weight:600;margin-top:2px}
+.bot-sw{position:relative;width:52px;height:28px;border-radius:999px;border:1px solid var(--line-2);
+  background:var(--skel);transition:all .2s var(--ease);flex:none}
+.bot-sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:all .22s var(--ease)}
+.bot-sw[aria-checked="true"]{background:var(--up-soft);border-color:color-mix(in srgb,var(--up) 45%,transparent)}
+.bot-sw[aria-checked="true"] i{left:27px;background:var(--up);box-shadow:0 0 10px color-mix(in srgb,var(--up) 60%,transparent)}
+.bot-note{font-size:10px;line-height:1.65;color:var(--mut);margin:9px 0 0}
+.bot-note b{color:var(--txt-2);font-family:var(--f-num);font-size:9.5px;letter-spacing:.02em}
+.bot-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:11px;border:1px solid var(--line);
+  border-radius:13px;overflow:hidden;background:var(--line)}
+.bot-stats>div{background:var(--panel-solid);padding:9px 10px}
+.bot-stats span{display:block;font-size:9px;font-weight:800;color:var(--dim)}
+.bot-stats b{display:block;font-size:13px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bot-stats i{display:block;font-size:9px;color:var(--dim);font-style:normal;margin-top:1px}
+.bot-sec{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:10.5px;font-weight:800;color:var(--txt-2)}
+.bot-sec span{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--dim)}
+.bot-log{max-height:176px;overflow:auto;border:1px solid var(--line);border-radius:12px;
+  background:color-mix(in srgb,var(--panel-solid) 55%,transparent);padding:4px}
+.bot-log .li{display:flex;align-items:flex-start;gap:6px;padding:5px 6px;font-size:10.5px;line-height:1.45;border-bottom:1px solid var(--line)}
+.bot-log .li:last-child{border-bottom:0}
+.bot-log .li t{font-family:var(--f-num);font-size:9.5px;color:var(--dim);flex:none;padding-top:2px;font-style:normal}
+.bot-log .li b{font-weight:800;flex:none;font-size:9px;padding:0 5px;border-radius:5px;height:16px;line-height:16px;
+  color:var(--mut);background:var(--skel)}
+.bot-log .li .m{color:var(--txt-2);font-weight:600;min-width:0;word-break:break-all}
+.bot-log .li.open b{color:var(--up);background:var(--up-soft)}
+.bot-log .li.close b{color:var(--acc);background:var(--acc-soft)}
+.bot-log .li.err b{color:var(--down);background:var(--down-soft)}
+.bot-log .li.info b,.bot-log .li.status b{color:var(--gold);background:var(--gold-soft)}
+.bot-test{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.bot-test .lpx{flex:0 0 122px;height:32px}
+.bot-test .lpx input{font-size:12px}
+.bot-test button{height:32px;padding:0 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--skel);
+  font-size:10.5px;font-weight:800;color:var(--txt-2)}
+.bot-test button:active{transform:scale(.97)}
+.bot-test button[data-bt="long"]{color:var(--up);border-color:color-mix(in srgb,var(--up) 35%,transparent)}
+.bot-test button[data-bt="short"]{color:var(--down);border-color:color-mix(in srgb,var(--down) 35%,transparent)}
+.bot-url{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;
+  background:var(--skel);padding:5px 8px}
+.bot-url code{flex:1;min-width:0;font-family:var(--f-num);font-size:9.5px;color:var(--txt-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot-code{margin:6px 0 0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel-solid) 70%,transparent);font-family:var(--f-num);
+  font-size:9.5px;line-height:1.6;color:var(--txt-2);overflow:auto;max-height:168px;white-space:pre;tab-size:2}
+.bot-acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.bot-acts button{height:38px;flex:1;min-width:132px;border-radius:11px;font-size:11.5px;font-weight:800;
+  border:1px solid var(--line-2);background:var(--skel);color:var(--txt-2)}
+.bot-acts button.pri{background:var(--acc-soft);border-color:color-mix(in srgb,var(--acc) 42%,transparent);color:var(--acc)}
+.bot-pos{display:grid;gap:5px}
+.bot-pos .bp{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:10px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel-solid) 50%,transparent);font-size:10.5px}
+.bot-pos .bp>b{font-size:10.5px;font-weight:800}
+.bot-foot{font-size:9.5px;line-height:1.65;color:var(--dim);margin:10px 0 0}
 
 /* ---------- toast ---------- */
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:300;pointer-events:none;opacity:0;
@@ -1886,7 +1972,8 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
         <div class="card hero" id="heroCard">
           <div class="hero-top">
             <div class="hero-main">
-              <div class="hero-lab"><span>총 자산</span><span class="badge live" style="height:17px;font-size:8.5px" id="challengeDay">DAY 1</span></div>
+              <div class="hero-lab"><span>총 자산</span><span class="badge live" style="height:17px;font-size:8.5px" id="challengeDay">DAY 1</span>
+              <button class="bot-pill" id="botOpenBtn" type="button" title="외부 자동매매 봇 연동"><i></i>🤖 봇 연동</button></div>
               <div class="hero-val num" id="heroTotal">—<small>원</small></div>
               <div class="hero-sub">
                 <span class="delta up" id="heroDelta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 14l5-5 5 5"/></svg><span>—</span></span>
@@ -2139,6 +2226,12 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
 
     <!-- ================= ANALYTICS ================= -->
     <section id="pane-analytics" class="pane hide">
+      <div class="bot-entry" id="botEntry">
+        <div class="be-ic" aria-hidden="true">🤖</div>
+        <div class="be-tx"><b>외부 자동매매 봇 연동</b><span id="botEntrySub">파이썬·트레이딩봇을 붙여 승률·손익비를 실전 검증</span></div>
+        <span class="badge" id="botEntryBadge">OFF</span>
+        <button class="be-go" id="botOpenBtn2" type="button">연동하기</button>
+      </div>
       <div class="metric-grid" id="metricGrid"></div>
       <div style="height:14px"></div>
       <div class="card" id="calCard">
@@ -2326,6 +2419,460 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
     <div class="disc">본 화면은 학습·연습용 가상 매매 시뮬레이터이며 투자 권유가 아닙니다. 표시된 손익은 실제 자산이 아닙니다.</div>
   </div>
 </div>
+
+<div class="modal" id="botModal" role="dialog" aria-modal="true" aria-label="외부 자동매매 봇 연동">
+  <div class="modal-card botm-card">
+    <div class="modal-hd">
+      <b>🤖 봇 연동 테스트</b>
+      <span class="badge" id="botStateBadge">수신 OFF</span>
+      <div style="flex:1"></div>
+      <button class="icon-btn" id="botClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="bot-keyrow">
+        <div class="bot-keybox"><span>BOT KEY</span><b id="botKeyTx">—</b></div>
+        <button class="bot-ib" id="botCopyKey" type="button">복사</button>
+        <button class="bot-ib" id="botNewKey" type="button" title="봇 키 재발급" aria-label="봇 키 재발급">↻</button>
+      </div>
+      <div class="bot-switch">
+        <div class="tx"><b>봇 수신</b><span id="botSyncTx">봇 수신이 꺼져 있습니다 · 명령을 받지 않아요</span></div>
+        <button class="bot-sw" id="botToggle" type="button" role="switch" aria-checked="false" aria-label="봇 수신 켜기"><i></i></button>
+      </div>
+      <p class="bot-note">외부 프로그램이 보낸 주문을 <b>1초</b>마다 확인해 체결합니다. 이 페이지를 열어 둔 동안만 작동하고, <b>60초</b>가 지난 명령은 실행하지 않습니다.<br>종목 <b>BTC · ETH · QQQ · NVDA · SOXL · KOSPI · SAMSUNG · HYNIX</b></p>
+      <div class="bot-stats" id="botStats"></div>
+      <div class="bot-sec">보유 포지션<span id="botPosN">0건</span></div>
+      <div class="bot-pos" id="botPosList"></div>
+      <div class="bot-sec">실시간 판단 · 체결 로그<span>최근 20건</span></div>
+      <div class="bot-log" id="botLog"></div>
+      <div class="bot-sec">🧪 테스트 주문<span>외부 프로그램 없이 바로 확인</span></div>
+      <div class="bot-test" id="botTestBtns">
+        <div class="lpx"><input id="botTestAmt" type="text" inputmode="numeric" value="1000000" aria-label="테스트 증거금"><u>원</u></div>
+        <button type="button" data-bt="long">롱 진입</button>
+        <button type="button" data-bt="short">숏 진입</button>
+        <button type="button" data-bt="close">50% 청산</button>
+        <button type="button" data-bt="closeall">전량 청산</button>
+        <button type="button" data-bt="status">상태</button>
+      </div>
+      <div class="bot-sec">🔌 외부 연동<span>REST · JSON</span></div>
+      <div class="bot-url"><code id="botCmdUrl">—</code><button class="bot-ib" id="botCopyUrl" type="button">복사</button></div>
+      <pre class="bot-code" id="botJsonEx"></pre>
+      <div class="bot-acts">
+        <button type="button" id="botPyCopy" class="pri">🐍 파이썬 샘플 코드 복사</button>
+        <button type="button" id="botCopyJson">JSON 예시 복사</button>
+      </div>
+      <p class="bot-foot">처리 결과는 <span class="mono" style="font-size:9px">/posts/_arena_bot_res/{botKey}</span> 에 기록됩니다 — 체결가·수수료·잔여 현금·보유 포지션·승률·손익비(PF)·MDD.<br>모의투자이며 실제 주문이 아닙니다. 봇 명령은 아레나 화면이 열려 있을 때만 처리됩니다.</p>
+    </div>
+  </div>
+</div>
+<script type="text/plain" id="botPySample">#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+ARENA 외부 자동매매 봇 — 기본 전략 샘플
+=======================================
+아레나 모의투자(https://quant-lounge-kr.github.io/arena.html)의 '🤖 봇 연동'에
+붙여서 승률 · 손익비(PF) · 수익률을 실제로 검증하는 파이썬 프로그램입니다.
+
+준비물
+  1) 아레나 페이지를 브라우저에 열어 둡니다. (봇 명령은 페이지가 열려 있을 때만 실행됩니다)
+  2) 페이지 상단/분석 탭의 '🤖 봇 연동' → '봇 수신 ON' 을 켭니다.
+  3) 아래 BOT_KEY 에 화면에 보이는 봇 키를 그대로 붙여넣습니다.
+  4) python3 arena_bot_sample.py   (외부 라이브러리 없음 · 표준 라이브러리만 사용)
+
+전략 (승률과 손익비의 균형을 보는 기본형)
+  · Coinbase 공개 1분 캔들 → EMA20 / EMA60 추세 필터
+  · RSI(14) 눌림목 진입
+      롱 : EMA20 > EMA60 (상승 추세) + RSI가 45 아래로 눌렸다가 다시 위로 (과매도 탈출)
+      숏 : EMA20 < EMA60 (하락 추세) + RSI가 55 위로 튀었다가 다시 아래로
+  · 고정 익절 +1.6% / 손절 -0.8%  (손익비 2:1)
+  · 하루 시작 자산 대비 -5% 도달 시 그날 자동 정지
+  · 추세가 반대로 뒤집히면 보유 포지션을 청산
+
+주의
+  · 모의투자입니다. 실제 돈은 오가지 않습니다.
+  · 아레나 페이지가 닫혀 있으면 명령이 쌓이지 않고 그대로 만료됩니다(60초).
+"""
+
+import json
+import math
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone, timedelta
+
+# ======================= 설정 =======================
+BOT_KEY = "여기에_봇키를_붙여넣으세요"      # 예: "AR-7K2M-9QXP-4TBH"
+
+SYMBOL       = "BTC"          # 아레나 종목 키: BTC ETH QQQ NVDA SOXL KOSPI SAMSUNG HYNIX
+COINBASE_PROD = "BTC-USD"     # Coinbase 시세 (BTC 전용 · 다른 종목은 아레나에서 직접)
+LEV          = 3              # 레버리지 1~200
+MARGIN_PCT   = 0.15           # 한 번에 넣을 증거금 = 현재 자산의 15%
+TP_PCT       = 0.016          # 익절 +1.6%
+SL_PCT       = 0.008          # 손절 -0.8%
+DAY_MAX_LOSS = 0.05           # 하루 최대 손실 -5% → 당일 정지
+LOOP_SEC     = 20             # 판단 주기(초). 1분봉 기준이므로 20초면 충분
+CANDLES      = 180            # 사용할 1분봉 개수
+DRY_RUN      = False          # True면 주문을 보내지 않고 신호만 출력
+
+FB = "https://quickflex-talk-default-rtdb.asia-southeast1.firebasedatabase.app"
+CMD_PATH = "/posts/_arena_bot_cmd"
+RES_PATH = "/posts/_arena_bot_res"
+LIVE_PATH = "/posts/_arena_bot_live"
+KST = timezone(timedelta(hours=9))
+
+
+# ======================= 공통 유틸 =======================
+def log(msg):
+    print(datetime.now(KST).strftime("[%H:%M:%S] ") + str(msg), flush=True)
+
+
+def http_json(url, method="GET", body=None, timeout=12):
+    data = None
+    headers = {"Cache-Control": "no-store"}
+    if body is not None:
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read().decode("utf-8", "replace")
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return None
+
+
+def arena_url(path, key, sub=None):
+    u = FB + path + "/" + urllib.parse.quote(str(key), safe="")
+    if sub is not None:
+        u += "/" + urllib.parse.quote(str(sub), safe="")
+    return u + ".json"
+
+
+# ======================= 아레나 통신 =======================
+_cmd_seq = 0
+
+
+def send_cmd(payload):
+    """봇 명령을 RTDB에 밀어 넣고 cmdId를 돌려준다."""
+    global _cmd_seq
+    _cmd_seq += 1
+    cid = "py-%d-%d" % (int(time.time() * 1000), _cmd_seq)
+    payload = dict(payload)
+    payload["ts"] = int(time.time() * 1000)
+    payload["cid"] = cid
+    payload["src"] = "arena_bot_sample"
+    if DRY_RUN:
+        log("DRY  " + json.dumps(payload, ensure_ascii=False))
+        return cid
+    http_json(arena_url(CMD_PATH, BOT_KEY, cid), method="PUT", body=payload)
+    return cid
+
+
+def fetch_result():
+    try:
+        return http_json(arena_url(RES_PATH, BOT_KEY))
+    except Exception as e:
+        log("결과 조회 실패: %s" % e)
+        return None
+
+
+def wait_result(cid, timeout=8.0):
+    """방금 보낸 명령의 처리 결과를 기다린다."""
+    if DRY_RUN:
+        return None
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        r = fetch_result()
+        if r and str(r.get("cmdId") or "") == str(cid):
+            return r
+        time.sleep(0.35)
+    log("⚠ 결과 확인 시간 초과 · 아레나 페이지가 열려 있는지 확인하세요")
+    return None
+
+
+def arena_alive():
+    """아레나 페이지가 봇 수신을 켜고 살아 있는지 확인 (15초 이내 하트비트)."""
+    try:
+        d = http_json(arena_url(LIVE_PATH, BOT_KEY))
+    except Exception:
+        return False, "연결 실패"
+    if not isinstance(d, dict) or not d.get("at"):
+        return False, "하트비트 없음 · 페이지에서 '봇 수신 ON'을 켜세요"
+    age = time.time() - float(d["at"]) / 1000.0
+    if age > 15:
+        return False, "하트비트 %d초 경과 · 페이지를 열어 두세요" % int(age)
+    return True, "연결됨 (v%s)" % d.get("ver", "?")
+
+
+def send_status():
+    cid = send_cmd({"action": "status", "reason": "정기 동기화"})
+    return wait_result(cid, timeout=6.0)
+
+
+# ======================= 시세 · 지표 =======================
+def coinbase_candles(product, granularity=60, limit=CANDLES):
+    """Coinbase 공개 캔들 · [time, low, high, open, close, volume] → 오래된 순 정렬"""
+    url = ("https://api.exchange.coinbase.com/products/%s/candles?granularity=%d"
+           % (urllib.parse.quote(product), granularity))
+    req = urllib.request.Request(url, headers={"User-Agent": "arena-bot-sample/1.0"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        rows = json.loads(r.read().decode("utf-8"))
+    rows.sort(key=lambda x: x[0])
+    bars = []
+    now = time.time()
+    for t, low, high, op, close, vol in rows:
+        # 아직 만들어지는 중인 봉은 버린다 (마지막 봉)
+        if t + granularity > now:
+            continue
+        bars.append({"t": t, "o": float(op), "h": float(high), "l": float(low),
+                     "c": float(close), "v": float(vol)})
+    return bars[-limit:]
+
+
+def ema(values, n):
+    if not values:
+        return []
+    k = 2.0 / (n + 1.0)
+    out = [values[0]]
+    for v in values[1:]:
+        out.append(v * k + out[-1] * (1 - k))
+    return out
+
+
+def rsi(values, n=14):
+    """Wilder RSI. 값이 n+1개 미만이면 빈 리스트."""
+    if len(values) < n + 1:
+        return []
+    gains, losses = [], []
+    for i in range(1, len(values)):
+        d = values[i] - values[i - 1]
+        gains.append(max(d, 0.0))
+        losses.append(max(-d, 0.0))
+    ag = sum(gains[:n]) / n
+    al = sum(losses[:n]) / n
+    out = [100.0 if al == 0 else 100.0 - 100.0 / (1.0 + ag / al)]
+    for i in range(n, len(gains)):
+        ag = (ag * (n - 1) + gains[i]) / n
+        al = (al * (n - 1) + losses[i]) / n
+        out.append(100.0 if al == 0 else 100.0 - 100.0 / (1.0 + ag / al))
+    return out
+
+
+def signal_of(bars):
+    """(signal, rsi_now, ema20, ema60) · signal ∈ long / short / None"""
+    if len(bars) < 80:
+        return None, None, None, None
+    closes = [b["c"] for b in bars]
+    e20 = ema(closes, 20)
+    e60 = ema(closes, 60)
+    rs = rsi(closes, 14)
+    if not rs or len(e20) < 3 or len(e60) < 3:
+        return None, None, None, None
+
+    r0, r1 = rs[-1], rs[-2]
+    up = e20[-1] > e60[-1]
+    down = e20[-1] < e60[-1]
+    # 최근 3봉 중 RSI가 45 아래로 눌린 적이 있고, 지금 다시 45를 넘어선다 → 롱
+    pulled_low = min(rs[-3:]) <= 45.0
+    popped_high = max(rs[-3:]) >= 55.0
+    if up and pulled_low and r0 > 45.0 and r0 >= r1:
+        return "long", r0, e20[-1], e60[-1]
+    if down and popped_high and r0 < 55.0 and r0 <= r1:
+        return "short", r0, e20[-1], e60[-1]
+    return None, r0, e20[-1], e60[-1]
+
+
+# ======================= 상태 관리 =======================
+class Desk:
+    def __init__(self):
+        self.last_status = None
+        self.last_status_at = 0.0
+        self.day = None
+        self.day_start_equity = None
+        self.halted = False
+        self.position = None          # 마지막으로 확인한 내 포지션 dict
+        self.last_entry_side = None
+        self.entry_at = 0.0
+
+    def status(self, force=False):
+        if not force and self.last_status and time.time() - self.last_status_at < 12:
+            return self.last_status
+        r = send_status()
+        if r and r.get("stats"):
+            self.last_status = r
+            self.last_status_at = time.time()
+            self._roll_day(r)
+            self._read_position(r)
+        return self.last_status
+
+    def _roll_day(self, r):
+        today = datetime.now(KST).strftime("%Y-%m-%d")
+        equity = float(r.get("equity") or 0)
+        if self.day != today or self.day_start_equity is None:
+            self.day = today
+            self.day_start_equity = equity or None
+            self.halted = False
+            log("새 거래일 %s · 시작 자산 %s원" % (today, f"{equity:,.0f}"))
+
+    def _read_position(self, r):
+        pos = [p for p in (r.get("positions") or []) if p.get("symbol") == SYMBOL]
+        self.position = pos[0] if pos else None
+
+    def day_pnl(self, r):
+        if not self.day_start_equity:
+            return 0.0
+        eq = float(r.get("equity") or 0)
+        return (eq - self.day_start_equity) / self.day_start_equity
+
+    def check_halt(self, r):
+        pnl = self.day_pnl(r)
+        if pnl <= -DAY_MAX_LOSS and not self.halted:
+            self.halted = True
+            log("🛑 당일 손실 %.2f%% → 오늘은 더 진입하지 않습니다" % (pnl * 100))
+        return self.halted
+
+
+def show_stats(r):
+    s = r.get("stats") or {}
+    log("성적표 · 거래 %d · 승률 %.1f%% · PF %.2f · 누적 %s원 · MDD %s원 · 현금 %s원"
+        % (int(s.get("trades") or 0), float(s.get("winRate") or 0), float(s.get("pf") or 0),
+           f"{float(s.get('pnl') or 0):,.0f}", f"{float(s.get('mdd') or 0):,.0f}",
+           f"{float(r.get('cash') or 0):,.0f}"))
+
+
+# ======================= 매매 =======================
+def do_open(desk, side, price, st):
+    equity = float(st.get("equity") or 0)
+    if equity <= 0:
+        log("자산이 0원입니다 · 아레나에서 시드를 리필하세요")
+        return
+    margin = int(equity * MARGIN_PCT)
+    margin = max(10000, min(margin, int(float(st.get("cash") or 0) * 0.95)))
+    if margin < 10000:
+        log("증거금이 부족합니다 (현금 %s원)" % f"{float(st.get('cash') or 0):,.0f}")
+        return
+    tp = round(price * (1 + TP_PCT), 2) if side == "long" else round(price * (1 - TP_PCT), 2)
+    sl = round(price * (1 - SL_PCT), 2) if side == "long" else round(price * (1 + SL_PCT), 2)
+    cid = send_cmd({"action": "open", "symbol": SYMBOL, "side": side, "margin": margin,
+                    "lev": LEV, "tp": tp, "sl": sl, "mode": "iso",
+                    "reason": "EMA 추세 + RSI 눌림목"})
+    r = wait_result(cid)
+    if r and r.get("ok"):
+        f = r.get("fill") or {}
+        log("🟢 %s 진입 · %s원 ×%s · 체결 %s · TP %s / SL %s"
+            % (side.upper(), f"{margin:,}", LEV, f.get("price"), tp, sl))
+        desk.entry_at = time.time()
+        desk.last_entry_side = side
+        desk.last_status = r
+        desk.last_status_at = time.time()
+        desk._read_position(r)
+        show_stats(r)
+    else:
+        err = (r or {}).get("error") or {}
+        log("진입 실패: %s" % (err.get("message") or "응답 없음"))
+
+
+def do_close(desk, ratio, reason):
+    cid = send_cmd({"action": "close", "symbol": SYMBOL, "ratio": ratio, "reason": reason})
+    r = wait_result(cid)
+    if r and r.get("ok"):
+        for c in (r.get("closes") or []):
+            log("🔴 %s 청산 %d%% · 손익 %s원 (%s%%) · %s"
+                % (SYMBOL, int(ratio * 100), f"{float(c.get('pnl') or 0):,.0f}",
+                   float(c.get("pct") or 0), c.get("reason") or reason))
+        desk.last_status = r
+        desk.last_status_at = time.time()
+        desk._read_position(r)
+        show_stats(r)
+    else:
+        err = (r or {}).get("error") or {}
+        log("청산 실패: %s" % (err.get("message") or "응답 없음"))
+    return r
+
+
+def main():
+    log("ARENA 봇 샘플 시작 · 종목 %s · %s초 주기" % (SYMBOL, LOOP_SEC))
+    if BOT_KEY.startswith("여기에"):
+        log("❗ BOT_KEY 에 아레나 화면의 봇 키를 붙여넣으세요.")
+        return 1
+
+    desk = Desk()
+    alive, note = arena_alive()
+    log(("✅ " if alive else "⚠ ") + note)
+
+    st = desk.status(force=True)
+    if not st:
+        log("아레나 상태를 받지 못했습니다 · 봇 수신 ON 상태인지 확인하세요.")
+    else:
+        show_stats(st)
+
+    while True:
+        try:
+            loop_start = time.time()
+            alive, note = arena_alive()
+            if not alive:
+                log("⚠ " + note)
+                time.sleep(LOOP_SEC)
+                continue
+
+            bars = coinbase_candles(COINBASE_PROD)
+            if len(bars) < 80:
+                log("캔들이 부족합니다 (%d개)" % len(bars))
+                time.sleep(LOOP_SEC)
+                continue
+
+            price = bars[-1]["c"]
+            sig, r_now, e20, e60 = signal_of(bars)
+            st = desk.status()
+            if not st:
+                log("상태 동기화 실패 · 다음 주기에 재시도")
+                time.sleep(LOOP_SEC)
+                continue
+
+            pos = desk.position
+            log("가격 %s · RSI %s · EMA20 %s / EMA60 %s · %s"
+                % (f"{price:,.2f}", ("%.1f" % r_now) if r_now is not None else "-",
+                   f"{e20:,.1f}" if e20 else "-", f"{e60:,.1f}" if e60 else "-",
+                   ("보유 %s" % pos.get("side")) if pos else "포지션 없음"))
+
+            if desk.check_halt(st):
+                time.sleep(LOOP_SEC)
+                continue
+
+            if pos:
+                # 추세가 반대로 뒤집히면 정리
+                if (pos.get("side") == "long" and e20 and e60 and e20 < e60) or \
+                   (pos.get("side") == "short" and e20 and e60 and e20 > e60):
+                    do_close(desk, 1.0, "추세 전환")
+                # 같은 방향 신호가 계속 와도 추가 진입은 하지 않는다 (한 번에 한 포지션)
+            elif sig:
+                if time.time() - desk.entry_at < 90:
+                    log("신호 %s · 진입 쿨다운(90초)" % sig)
+                else:
+                    log("신호 %s · 진입 시도" % sig.upper())
+                    do_open(desk, sig, price, st)
+            else:
+                log("신호 없음 · 관망")
+
+            wait = LOOP_SEC - (time.time() - loop_start)
+            time.sleep(max(2.0, wait))
+        except KeyboardInterrupt:
+            log("사용자가 중지했습니다.")
+            return 0
+        except urllib.error.HTTPError as e:
+            log("HTTP 오류 %s · %s" % (e.code, e.reason))
+            time.sleep(LOOP_SEC)
+        except Exception as e:
+            log("오류: %s" % e)
+            time.sleep(LOOP_SEC)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+</script>
 
 <div class="modal" id="questModal">
   <div class="modal-card sm-card">
@@ -2828,7 +3375,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.12.05-1";
+var ARENA_VER = "2026.12.05-2";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -3439,10 +3986,12 @@ function openPosition(k,side,style,lev,mode,amount,tp,sl,fillPx,silent){
     same.entryFx=same.entryFx*(same.margin/totMargin)+fx*(amount/totMargin);
     same.qty+=qty; same.margin=totMargin; same.adds=(same.adds||0)+1; same.lastAddAt=nowMs();
     if(tp>0) same.tp=tp; if(sl>0) same.sl=sl;
+    if(BOT_CTX){ same.bot=1; same.botReason=String(BOT_CTX.reason||"").slice(0,160); }
   } else {
     ST.positions.push({id:"p"+(ST.seq++), k:k, side:side, style:style, lev:L, mode:mode,
       margin:amount, qty:qty, entryNative:px, entryKrw:entryKrw, entryFx:fx,
-      openedAt:nowMs(), tp:tp>0?tp:null, sl:sl>0?sl:null, adds:0, entrySlip:slipPct||0});
+      openedAt:nowMs(), tp:tp>0?tp:null, sl:sl>0?sl:null, adds:0, entrySlip:slipPct||0,
+      bot:(BOT_CTX?1:0), botReason:(BOT_CTX?String(BOT_CTX.reason||"").slice(0,160):"")});
   }
   ST.cash -= amount+fee; ST.fees+=fee;
   saveState();
@@ -3485,7 +4034,9 @@ function closePosition(id,portion,reason,fillPx){
   var rec={id:p.id, k:p.k, side:p.side, style:p.style, lev:p.lev, mode:p.mode,
     entry:p.entryNative, exit:r.px, entryKrw:p.entryKrw, exitKrw:pxKrw,
     qty:closeQty, margin:marginRel, pnl:pnl-fee, fees:fee, pct: marginRel? ((pnl-fee)/marginRel)*100 : 0,
-    openedAt:p.openedAt, closedAt:nowMs(), reason:reason||"수동"};
+    openedAt:p.openedAt, closedAt:nowMs(), reason:reason||"수동",
+    bot:((p.bot||(BOT_CTX?1:0))?1:0),
+    botReason:((BOT_CTX&&BOT_CTX.reason)?String(BOT_CTX.reason).slice(0,160):(p.botReason||""))};
   if(shortfall>0) rec.shortfall=shortfall;
   if(closeSlip>0) rec.slip=+(closeSlip*100).toFixed(3);
   ST.closed.unshift(rec);
@@ -10582,6 +11133,459 @@ function v26Bind(){
   }catch(e){}
 }
 
+/* ============================================================
+   v28 · 🤖 외부 자동매매 봇 연동
+   RTDB /posts/_arena_bot_cmd/{botKey}  ← 외부 프로그램 주문
+   RTDB /posts/_arena_bot_res/{botKey}  → 처리 결과(체결·성적표)
+   ============================================================ */
+var BOT_CMD_PATH="/posts/_arena_bot_cmd", BOT_RES_PATH="/posts/_arena_bot_res", BOT_LIVE_PATH="/posts/_arena_bot_live";
+var BOT_KEY_LS="arena_bot_key_v1", BOT_ON_LS="arena_bot_on_v1", BOT_LOG_LS="arena_bot_log_v1";
+var BOT_MAX_LOG=60, BOT_CMD_TTL=60000;
+var BOT={key:"", on:false, busy:false, pollAt:0, okAt:0, err:"", seen:{}, seq:0, log:[], lastRes:null, liveAt:0, hist:[]};
+var BOT_CTX=null;   /* openPosition / closePosition 이 봇 체결임을 알도록 잠깐 세팅 */
+
+function botKeyNew(){
+  var abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s="", a=[], i;
+  try{ a=new Uint8Array(12); crypto.getRandomValues(a); }catch(e){ for(i=0;i<12;i++) a[i]=Math.floor(Math.random()*256); }
+  for(i=0;i<12;i++) s+=abc[(a[i]||0)%abc.length];
+  return "AR-"+s.slice(0,4)+"-"+s.slice(4,8)+"-"+s.slice(8,12);
+}
+function botSaveKey(){ try{ localStorage.setItem(BOT_KEY_LS,BOT.key); }catch(e){} }
+function botSaveOn(){ try{ localStorage.setItem(BOT_ON_LS,BOT.on?"1":"0"); }catch(e){} }
+function botSaveLog(){ try{ localStorage.setItem(BOT_LOG_LS,JSON.stringify(BOT.log.slice(0,BOT_MAX_LOG))); }catch(e){} }
+function botLoad(){
+  try{
+    BOT.key=localStorage.getItem(BOT_KEY_LS)||"";
+    BOT.on=localStorage.getItem(BOT_ON_LS)==="1";
+    var raw=localStorage.getItem(BOT_LOG_LS);
+    if(raw){ var l=JSON.parse(raw); if(l&&l.length) BOT.log=l.slice(0,BOT_MAX_LOG); }
+  }catch(e){}
+  if(!BOT.key){ BOT.key=botKeyNew(); botSaveKey(); }
+}
+function botLog(kind,msg){
+  BOT.log.unshift({t:nowMs(), kind:kind||"info", msg:String(msg==null?"":msg).slice(0,240)});
+  if(BOT.log.length>BOT_MAX_LOG) BOT.log.length=BOT_MAX_LOG;
+  botSaveLog();
+}
+
+/* ---------- 봇 전용 성적표 ---------- */
+function botClosed(){ return (ST.closed||[]).filter(function(t){ return !!t.bot; }); }
+function botStats(){
+  var c=botClosed().slice().sort(function(a,b){ return (a.closedAt||0)-(b.closedAt||0); });
+  var wins=0, losses=0, gp=0, gl=0, pnl=0, cum=0, peak=0, mdd=0;
+  c.forEach(function(t){
+    var v=+t.pnl||0;
+    pnl+=v;
+    if(v>0){ wins++; gp+=v; } else { losses++; gl+=Math.abs(v); }
+    cum+=v; if(cum>peak) peak=cum; if(peak-cum>mdd) mdd=peak-cum;
+  });
+  var inj=injTotal();
+  if(!(inj>0)) inj=1;
+  return {trades:c.length, wins:wins, losses:losses,
+    winRate:c.length?wins/c.length*100:0,
+    pf:gl>0?gp/gl:(gp>0?99:0),
+    pnl:pnl, gp:gp, gl:gl,
+    mdd:mdd, mddPct:mdd/inj*100,
+    acctMdd:calcMDD(ST.eq), cash:ST.cash, equity:totalEquity()};
+}
+
+/* ---------- 종목·방향 정규화 ---------- */
+function botSym(v){
+  var s=String(v==null?"":v).trim().toUpperCase().replace(/[\s_]/g,"");
+  var al={BTC:"BTC","BTCUSD":"BTC","BTC-USD":"BTC","비트코인":"BTC","비트":"BTC",XBT:"BTC",
+    ETH:"ETH","ETHUSD":"ETH","ETH-USD":"ETH","이더리움":"ETH","이더":"ETH",
+    QQQ:"QQQ","NASDAQ100":"QQQ","나스닥":"QQQ","나스닥100":"QQQ",
+    NVDA:"NVDA","엔비디아":"NVDA",
+    SOXL:"SOXL","SOXL3X":"SOXL",
+    KOSPI:"KOSPI","^KS11":"KOSPI","코스피":"KOSPI",
+    SAMSUNG:"SAMSUNG","005930":"SAMSUNG","005930.KS":"SAMSUNG","삼성":"SAMSUNG","삼성전자":"SAMSUNG",
+    HYNIX:"HYNIX","000660":"HYNIX","000660.KS":"HYNIX","하이닉스":"HYNIX","SK하이닉스":"HYNIX"};
+  var k=al[s];
+  return (k&&BY[k])?k:null;
+}
+function botSide(v){
+  var s=String(v==null?"":v).trim().toLowerCase();
+  if(s==="long"||s==="buy"||s==="롱"||s==="l"||s==="1"||s==="+1") return 1;
+  if(s==="short"||s==="sell"||s==="숏"||s==="s"||s==="-1") return -1;
+  return 0;
+}
+function botRec(r){
+  return {id:r.id, symbol:r.k, name:(BY[r.k]?BY[r.k].name:r.k), side:(r.side===1?"long":"short"),
+    style:r.style, lev:r.lev, entry:r.entry, exit:r.exit, qty:r.qty,
+    pnl:Math.round(r.pnl), fee:Math.round(r.fees||0), pct:+(r.pct||0).toFixed(2), reason:r.reason};
+}
+function botPosSnap(){
+  return (ST.positions||[]).map(function(p){
+    var r=posPnl(p);
+    return {id:p.id, symbol:p.k, name:(BY[p.k]?BY[p.k].name:p.k), side:(p.side===1?"long":"short"),
+      style:p.style, lev:p.lev, mode:p.mode, margin:Math.round(p.margin), qty:+p.qty.toFixed(6),
+      entry:p.entryNative, px:posPx(p), pnl:Math.round(r.pnl), roi:+r.roi.toFixed(2),
+      tp:p.tp||null, sl:p.sl||null, bot:p.bot?1:0, at:p.openedAt};
+  });
+}
+
+/* ---------- 명령 실행 ---------- */
+function botExec(cmd, id){
+  cmd=(cmd&&typeof cmd==="object")?cmd:{};
+  var action=String(cmd.action||"").trim().toLowerCase();
+  var reason=String(cmd.reason==null?"":cmd.reason).slice(0,160);
+  var res={ok:false, action:action, at:nowMs(), arenaVer:ARENA_VER,
+    cmdId:String(cmd.cid||id||""), reason:reason};
+  try{
+    if(action==="open") res=botExecOpen(cmd,res,reason);
+    else if(action==="close") res=botExecClose(cmd,res,reason);
+    else if(action==="close_all") res=botExecCloseAll(res,reason);
+    else if(action==="status"){ res.ok=true; res.msg="상태 동기화"; }
+    else res.error={code:"BAD_ACTION", message:"action 은 open · close · close_all · status 중 하나여야 합니다."};
+  }catch(e){
+    res.ok=false;
+    res.error={code:"EXCEPTION", message:String((e&&e.message)||e).slice(0,180)};
+  }
+  res.seq=++BOT.seq;
+  res.cash=Math.round(ST.cash);
+  res.equity=Math.round(totalEquity());
+  res.positions=botPosSnap();
+  res.stats=botStats();
+  res.page={key:BOT.key, on:BOT.on, ver:ARENA_VER, at:nowMs(), tab:CUR_TAB};
+  BOT.lastRes=res;
+  if(res.ok) botLog((action==="open")?"open":((action==="status")?"status":"close"), res.msg||action);
+  else botLog("err", (res.error&&res.error.message)||"명령 처리 실패");
+  botPushRes(res);
+  botPaint(); botEntryPaint();
+  return res;
+}
+function botExecOpen(cmd,res,reason){
+  var k=botSym(cmd.symbol);
+  if(!k){ res.error={code:"BAD_SYMBOL", message:"종목을 찾을 수 없습니다: "+String(cmd.symbol==null?"":cmd.symbol)}; return res; }
+  var side=botSide(cmd.side);
+  if(!side){ res.error={code:"BAD_SIDE", message:"side 는 long 또는 short 여야 합니다."}; return res; }
+  var style=String(cmd.style||"").toLowerCase()==="spot"?"spot":"fut";
+  var lev=Math.round(+cmd.lev||1);
+  if(!(lev>=1)) lev=1;
+  if(lev>200) lev=200;
+  if(style==="spot") lev=1;
+  var mode=String(cmd.mode||"").toLowerCase()==="cross"?"cross":"iso";
+  var margin=Math.round(+cmd.margin||0);
+  if(!(margin>=10000)){ res.error={code:"BAD_MARGIN", message:"margin(증거금)은 1만 원 이상이어야 합니다."}; return res; }
+  var q=Q[k];
+  if(!q||q.px==null){ res.error={code:"NO_PRICE", message:BY[k].name+" 시세를 아직 받지 못했습니다. 잠시 후 다시 시도하세요."}; return res; }
+  if(margin>ST.cash){
+    res.error={code:"INSUFFICIENT_CASH", message:"잔고 부족 · 보유 현금 "+fmtKrw(ST.cash)+"원 < 증거금 "+fmtKrw(margin)+"원"};
+    return res;
+  }
+  var px=q.px, tp=+cmd.tp||0, sl=+cmd.sl||0, notes=[];
+  if(tp>0 && !(side===1?tp>px:tp<px)){ notes.push("TP는 현재가 "+(side===1?"위":"아래")+"여야 해 무시했습니다"); tp=0; }
+  if(sl>0 && !(side===1?sl<px:sl>px)){ notes.push("SL은 현재가 "+(side===1?"아래":"위")+"여야 해 무시했습니다"); sl=0; }
+  BOT_CTX={bot:1, reason:reason};
+  var ok=false;
+  try{ ok=openPosition(k,side,style,lev,mode,margin,tp,sl,null,true); }
+  finally{ BOT_CTX=null; }
+  if(!ok){ res.error={code:"REJECTED", message:"주문이 거부되었습니다 · 증거금·수수료 한도를 확인하세요."}; return res; }
+  var p=null;
+  for(var i=ST.positions.length-1;i>=0;i--){
+    var x=ST.positions[i];
+    if(x.k===k&&x.side===side&&x.style===style&&x.lev===lev&&x.mode===mode){ p=x; break; }
+  }
+  if(p){ p.bot=1; p.botReason=reason; }
+  var fee=Math.round(margin*(style==="spot"?1:lev)*(style==="spot"?FEE_SPOT:FEE_FUT));
+  res.ok=true;
+  res.fill={symbol:k, name:BY[k].name, side:(side===1?"long":"short"), style:style, lev:lev, mode:mode,
+    margin:margin, price:px, entryKrw:(p?Math.round(p.entryKrw):Math.round(toKrw(px,BY[k]))),
+    qty:(p?+p.qty.toFixed(6):null), tp:(tp||null), sl:(sl||null), fee:fee};
+  res.position=p?{id:p.id, margin:Math.round(p.margin), qty:+p.qty.toFixed(6), entry:p.entryNative}:null;
+  res.msg="🤖 봇 진입 · "+BY[k].name+" "+(side===1?"롱":"숏")+" "+lev+"x · "+fmtKrw(margin)+"원";
+  if(notes.length) res.notes=notes;
+  return res;
+}
+function botExecClose(cmd,res,reason){
+  var k=botSym(cmd.symbol);
+  if(!k){ res.error={code:"BAD_SYMBOL", message:"종목을 찾을 수 없습니다: "+String(cmd.symbol==null?"":cmd.symbol)}; return res; }
+  var side=botSide(cmd.side);
+  var ratio=+cmd.ratio;
+  if(!isFinite(ratio)||ratio<=0) ratio=1;
+  ratio=clamp(ratio,0.01,1);
+  var list=(ST.positions||[]).filter(function(p){ return p.k===k&&(!side||p.side===side); });
+  if(!list.length){ res.error={code:"NO_POSITION", message:BY[k].name+" 보유 포지션이 없습니다."}; return res; }
+  var closes=[];
+  BOT_CTX={bot:1, reason:reason, ratio:ratio};
+  try{
+    list.forEach(function(p){
+      closePosition(p.id,ratio,"🤖 봇"+(reason?" · "+reason:""));
+      var rec=ST.closed[0];
+      if(rec&&rec.id===p.id&&rec.closedAt>=nowMs()-4000) closes.push(botRec(rec));
+    });
+  }finally{ BOT_CTX=null; }
+  if(!closes.length){ res.error={code:"CLOSE_FAILED", message:"청산이 체결되지 않았습니다."}; return res; }
+  res.ok=true;
+  res.closes=closes;
+  res.msg="🤖 봇 청산 · "+BY[k].name+" "+Math.round(ratio*100)+"% · "+closes.length+"건 · "+
+    (closes.reduce(function(s,c){return s+c.pnl;},0)>=0?"+":"")+fmtInt(closes.reduce(function(s,c){return s+c.pnl;},0))+"원";
+  return res;
+}
+function botExecCloseAll(res,reason){
+  var list=(ST.positions||[]).slice();
+  if(!list.length){ res.ok=true; res.msg="청산할 포지션이 없습니다."; res.closes=[]; return res; }
+  var closes=[];
+  BOT_CTX={bot:1, reason:reason, ratio:1};
+  try{
+    list.forEach(function(p){
+      closePosition(p.id,1,"🤖 봇 전체청산"+(reason?" · "+reason:""));
+      var rec=ST.closed[0];
+      if(rec&&rec.id===p.id&&rec.closedAt>=nowMs()-4000) closes.push(botRec(rec));
+    });
+  }finally{ BOT_CTX=null; }
+  res.ok=true; res.closes=closes;
+  var sum=closes.reduce(function(s,c){return s+c.pnl;},0);
+  res.msg="🤖 봇 전체 청산 · "+closes.length+"건 · "+(sum>=0?"+":"")+fmtInt(sum)+"원";
+  return res;
+}
+
+/* ---------- RTDB 수신 ---------- */
+function botHash(s){ var h=5381; for(var i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return String(h); }
+function botAck(id){
+  var url=FB_BASE+BOT_CMD_PATH+"/"+encodeURIComponent(BOT.key)+(id?("/"+encodeURIComponent(id)):"")+".json";
+  try{ fetch(url,{method:"DELETE",cache:"no-store"}).then(null,function(){}); }catch(e){}
+}
+function botPruneSeen(){
+  var t=nowMs(), k;
+  for(k in BOT.seen){ if(BOT.seen[k]&&t-BOT.seen[k]>600000) delete BOT.seen[k]; }
+}
+function botPoll(){
+  if(!BOT.on||BOT.busy||!BOT.key) return;
+  BOT.busy=true; BOT.pollAt=nowMs();
+  var url=FB_BASE+BOT_CMD_PATH+"/"+encodeURIComponent(BOT.key)+".json?_="+nowMs();
+  fetch(url,{cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(data){
+    BOT.okAt=nowMs(); BOT.err="";
+    var items=[];
+    if(data&&typeof data==="object"){
+      if(data.action) items.push({id:null, cmd:data});
+      else Object.keys(data).forEach(function(id){
+        var c=data[id];
+        if(c&&typeof c==="object"&&c.action) items.push({id:id, cmd:c});
+      });
+    }
+    items.sort(function(a,b){ return (+a.cmd.ts||0)-(+b.cmd.ts||0); });
+    var n=0;
+    for(var i=0;i<items.length&&n<8;i++){
+      var it=items[i], sig=(it.id||"one:")+":"+botHash(JSON.stringify(it.cmd));
+      if(BOT.seen[sig]) continue;
+      BOT.seen[sig]=nowMs(); n++;
+      botAck(it.id);
+      var ts=+it.cmd.ts||0;
+      if(ts&&nowMs()-ts>BOT_CMD_TTL){
+        botLog("info","만료된 명령 무시 · "+String(it.cmd.action||"")+" ("+Math.round((nowMs()-ts)/1000)+"초 경과)");
+        continue;
+      }
+      botExec(it.cmd,it.id);
+    }
+    if(n){ botPruneSeen(); botLive(); }
+  }).catch(function(e){
+    BOT.err=(e&&e.message)||"NET";
+  }).then(function(){
+    BOT.busy=false; botPaint(); botEntryPaint();
+  });
+}
+function botLive(){
+  if(!BOT.on) return;
+  if(nowMs()-BOT.liveAt<5000) return;
+  BOT.liveAt=nowMs();
+  var b={at:nowMs(), ver:ARENA_VER, on:1, nick:(lbNick()||""), cash:Math.round(ST.cash), equity:Math.round(totalEquity())};
+  try{
+    fetch(FB_BASE+BOT_LIVE_PATH+"/"+encodeURIComponent(BOT.key)+".json",
+      {method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(null,function(){});
+  }catch(e){}
+}
+function botPushRes(res){
+  BOT.hist.unshift({seq:res.seq, at:res.at, action:res.action, ok:!!res.ok, symbol:(res.fill&&res.fill.symbol)||"",
+    msg:res.msg||(res.error&&res.error.message)||"", cmdId:res.cmdId});
+  if(BOT.hist.length>10) BOT.hist.length=10;
+  var out={};
+  for(var k in res){ if(Object.prototype.hasOwnProperty.call(res,k)) out[k]=res[k]; }
+  out.history=BOT.hist.slice();
+  try{
+    fetch(FB_BASE+BOT_RES_PATH+"/"+encodeURIComponent(BOT.key)+".json",
+      {method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(out),keepalive:true})
+      .then(null,function(){});
+  }catch(e){}
+}
+
+/* ---------- 화면 ---------- */
+function botOnOff(v){
+  var next=(v==null)?!BOT.on:!!v;
+  if(next===BOT.on){ botPaint(); return; }
+  BOT.on=next; botSaveOn();
+  if(BOT.on){ botLog("info","봇 수신 ON · 1초마다 명령을 확인합니다"); botLive(); botPoll(); }
+  else botLog("info","봇 수신 OFF");
+  botPaint(); botEntryPaint();
+  toast(BOT.on?"🤖 봇 수신 ON · 외부 주문을 기다립니다":"🤖 봇 수신 OFF", BOT.on?"good":"");
+}
+function botRegen(){
+  if(!window.confirm("봇 키를 새로 발급하면 기존 외부 프로그램은 연결이 끊깁니다. 계속할까요?")) return;
+  BOT.key=botKeyNew(); botSaveKey(); BOT.seen={};
+  botLog("info","봇 키 재발급 · "+BOT.key);
+  botPaint(); botEntryPaint();
+  toast("🔑 새 봇 키를 발급했습니다","good");
+}
+function botCopy(txt,msg){
+  var done=function(ok){ toast(ok?(msg||"복사했습니다"):"복사 실패 · 길게 눌러 직접 복사하세요", ok?"good":"bad"); };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);}); return; }
+  }catch(e){}
+  try{
+    var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.left="-9999px";
+    document.body.appendChild(ta); ta.select(); var ok=document.execCommand("copy");
+    document.body.removeChild(ta); done(ok);
+  }catch(e2){ done(false); }
+}
+function botPyCode(){
+  var el=document.getElementById("botPySample");
+  return el?el.textContent:"";
+}
+function botStatsHtml(){
+  var s=botStats();
+  var cells=[
+    {l:"총 거래", v:(s.trades||0)+"건", s:(s.wins||0)+"승 "+(s.losses||0)+"패"},
+    {l:"승률", v:s.trades?s.winRate.toFixed(1)+"%":"—", s:s.trades>=10?(s.winRate>=50?"양호":"개선"):"표본 부족"},
+    {l:"손익비 PF", v:s.trades?(s.pf>=99?"∞":s.pf.toFixed(2)):"—", s:s.pf>=1.5?"양호":(s.trades?"기준 1.5":"기록 없음")},
+    {l:"누적 손익", v:(s.pnl>0?"+":"")+shortKrw(s.pnl)+"원", s:"봇 체결 기준", cls:s.pnl===0?"":(s.pnl>0?"up":"down")},
+    {l:"최대 낙폭", v:(s.mdd>0?"-":"")+shortKrw(s.mdd)+"원", s:"MDD "+s.mddPct.toFixed(2)+"%", cls:s.mdd>0?"down":""},
+    {l:"보유 현금", v:shortKrw(s.cash)+"원", s:"총자산 "+shortKrw(s.equity)}
+  ];
+  return cells.map(function(c){
+    return '<div><span>'+c.l+'</span><b class="'+(c.cls||"")+'">'+c.v+'</b><i>'+c.s+'</i></div>';
+  }).join("");
+}
+function botPosHtml(){
+  var l=ST.positions||[];
+  if(!l.length) return '<div class="bp dim">보유 포지션이 없습니다</div>';
+  return l.map(function(p){
+    var r=posPnl(p), cls=r.pnl>=0?"up":"down";
+    return '<div class="bp"><b>'+esc(BY[p.k]?BY[p.k].name:p.k)+'</b>'+
+      '<span class="tag '+(p.side===1?"long":"short")+'">'+(p.side===1?"롱":"숏")+'</span>'+
+      '<span class="dim">'+(p.style==="spot"?"현물":p.lev+"x")+'</span>'+
+      (p.bot?'<span class="badge live" style="height:16px;font-size:8px">🤖 봇</span>':'')+
+      '<span style="flex:1"></span><span class="num '+cls+'">'+(r.pnl>=0?"+":"")+fmtInt(r.pnl)+'원</span></div>';
+  }).join("");
+}
+function botLogHtml(){
+  var l=BOT.log.slice(0,20);
+  if(!l.length) return '<div class="li info"><b>대기</b><span class="m">아직 기록이 없습니다 · 봇 수신을 켜면 명령이 여기에 표시됩니다</span></div>';
+  var lab={open:"진입", close:"청산", err:"오류", info:"안내", status:"상태"};
+  return l.map(function(x){
+    return '<div class="li '+(x.kind||"info")+'"><t>'+fmtTime(x.t)+'</t><b>'+(lab[x.kind]||"로그")+'</b><span class="m">'+esc(x.msg)+'</span></div>';
+  }).join("");
+}
+function botPaint(){
+  botEntryPaint();
+  var m=$("#botModal");
+  if(!m) return;
+  var kb=$("#botKeyTx"); if(kb) kb.textContent=BOT.key||"—";
+  var bd=$("#botStateBadge");
+  if(bd){
+    bd.textContent=BOT.on?(BOT.err?"연결 오류":"수신 ON"):"수신 OFF";
+    bd.className="badge "+(BOT.on?(BOT.err?"warn":"live"):"");
+  }
+  var sw=$("#botToggle");
+  if(sw){ sw.setAttribute("aria-checked", BOT.on?"true":"false"); sw.setAttribute("aria-label", BOT.on?"봇 수신 끄기":"봇 수신 켜기"); }
+  var sy=$("#botSyncTx");
+  if(sy){
+    if(!BOT.on) sy.textContent="봇 수신이 꺼져 있습니다 · 명령을 받지 않아요";
+    else if(BOT.err) sy.textContent="연결 오류 · "+BOT.err;
+    else if(BOT.okAt) sy.textContent="마지막 확인 "+fmtAgo(BOT.okAt)+" · 1초마다 새 명령을 확인합니다";
+    else sy.textContent="첫 확인을 기다리는 중입니다";
+  }
+  var st=$("#botStats"); if(st) st.innerHTML=botStatsHtml();
+  var pn=$("#botPosN"); if(pn) pn.textContent=(ST.positions||[]).length+"건";
+  var pl=$("#botPosList"); if(pl) pl.innerHTML=botPosHtml();
+  var lg=$("#botLog"); if(lg) lg.innerHTML=botLogHtml();
+  var url=$("#botCmdUrl"); if(url) url.textContent=FB_BASE+BOT_CMD_PATH+"/"+(BOT.key||"{botKey}")+".json";
+  var ju=$("#botJsonEx");
+  if(ju){
+    ju.textContent='PUT '+FB_BASE+BOT_CMD_PATH+'/'+(BOT.key||"{botKey}")+'/{cmdId}.json\n'+
+'{\n  "action":"open",   // open | close | close_all | status\n  "symbol":"BTC",    // BTC ETH QQQ NVDA SOXL KOSPI SAMSUNG HYNIX\n  "side":"long",     // long | short\n  "margin":1000000,  // 증거금(원)\n  "lev":3,           // 1~200\n  "tp":49500,        // 선택 · 익절가(현재가 기준 방향 확인)\n  "sl":47800,        // 선택 · 손절가\n  "reason":"EMA 눌림목",\n  "ts":'+nowMs()+'      // 60초 지나면 만료\n}';
+  }
+}
+function botEntryPaint(){
+  var on=BOT.on;
+  var p=$("#botOpenBtn");
+  if(p){
+    p.classList.toggle("on", on);
+    p.innerHTML='<i></i>🤖 봇 연동'+(on?' <b>ON</b>':'');
+  }
+  var b=$("#botEntryBadge");
+  if(b){ b.textContent=on?"수신 ON":"OFF"; b.className="badge "+(on?"live":""); }
+  var s=$("#botEntrySub");
+  if(s){
+    var t=botStats().trades;
+    s.textContent=on?("수신 ON · 봇 체결 "+t+"건 · 1초마다 명령 확인"):"파이썬·트레이딩봇을 붙여 승률·손익비를 실전 검증";
+  }
+}
+function botOpenModal(){
+  var m=$("#botModal"); if(!m) return;
+  botPaint(); m.classList.add("on");
+}
+function botCloseModal(){ var m=$("#botModal"); if(m) m.classList.remove("on"); }
+
+function botTest(kind){
+  var k=selected||"BTC";
+  var amt=Math.round(+($("#botTestAmt")?$("#botTestAmt").value:1000000)||1000000);
+  var cmd=null;
+  if(kind==="long"||kind==="short") cmd={action:"open", symbol:k, side:kind, margin:amt, lev:3, mode:"iso", reason:"모달 테스트"};
+  else if(kind==="close") cmd={action:"close", symbol:k, ratio:0.5, reason:"모달 테스트 부분청산"};
+  else if(kind==="closeall") cmd={action:"close_all", reason:"모달 테스트 전체청산"};
+  else if(kind==="status") cmd={action:"status", reason:"모달 테스트 상태"};
+  if(!cmd) return;
+  if(!BOT.on){
+    botLog("info","테스트는 수신 ON 없이도 실행됩니다 (로컬 주문)");
+  }
+  var r=botExec(cmd,null);
+  if(r.ok) toast(r.msg||"실행 완료","good");
+  else toast((r.error&&r.error.message)||"실행 실패","bad");
+}
+function botBind(){
+  var o1=$("#botOpenBtn"), o2=$("#botOpenBtn2");
+  if(o1) o1.addEventListener("click",botOpenModal);
+  if(o2) o2.addEventListener("click",botOpenModal);
+  var x=$("#botClose"); if(x) x.addEventListener("click",botCloseModal);
+  var m=$("#botModal");
+  if(m) m.addEventListener("click",function(e){ if(e.target===m) botCloseModal(); });
+  var sw=$("#botToggle"); if(sw) sw.addEventListener("click",function(){ botOnOff(); });
+  var ck=$("#botCopyKey"); if(ck) ck.addEventListener("click",function(){ botCopy(BOT.key,"봇 키를 복사했습니다"); });
+  var nk=$("#botNewKey"); if(nk) nk.addEventListener("click",botRegen);
+  var cu=$("#botCopyUrl"); if(cu) cu.addEventListener("click",function(){ botCopy(FB_BASE+BOT_CMD_PATH+"/"+BOT.key+".json","명령 URL을 복사했습니다"); });
+  var cj=$("#botCopyJson"); if(cj) cj.addEventListener("click",function(){ var e=$("#botJsonEx"); botCopy(e?e.textContent:"","JSON 예시를 복사했습니다"); });
+  var cp=$("#botPyCopy"); if(cp) cp.addEventListener("click",function(){ botCopy(botPyCode(),"파이썬 샘플 코드를 복사했습니다"); });
+  var tb=$("#botTestBtns");
+  if(tb) tb.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button[data-bt]"):null;
+    if(b) botTest(b.dataset.bt);
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"&&BOT.on) botPoll();
+  });
+}
+function botInit(){
+  botLoad();
+  botBind();
+  botPaint(); botEntryPaint();
+  setInterval(botPoll,1000);
+  setInterval(botLive,5000);
+  try{
+    window.ARENA=window.ARENA||{};
+    window.ARENA.bot={open:botOpenModal, close:botCloseModal, toggle:botOnOff,
+      key:function(){ return BOT.key; }, isOn:function(){ return BOT.on; },
+      setOn:function(v){ botOnOff(!!v); return BOT.on; },
+      exec:botExec, poll:botPoll, stats:botStats, log:function(){ return BOT.log.slice(0,20); },
+      last:function(){ return BOT.lastRes; }, regen:botRegen, paint:botPaint,
+      paths:{cmd:BOT_CMD_PATH, res:BOT_RES_PATH, live:BOT_LIVE_PATH}, base:FB_BASE,
+      state:function(){ return {key:BOT.key, on:BOT.on, err:BOT.err, pollAt:BOT.pollAt, okAt:BOT.okAt,
+        cash:Math.round(ST.cash), equity:Math.round(totalEquity()), positions:botPosSnap(), stats:botStats()}; }};
+  }catch(e){}
+}
+
 /* ---------- boot ---------- */
 function boot(){
   readColors();
@@ -10601,6 +11605,7 @@ function boot(){
   bindUi();
   v18Bind();
   try{ v26Bind(); }catch(e){}
+  try{ botInit(); }catch(e){}
   setHeadH();
   setFeed("chk");
   paintAll();
