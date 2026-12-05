@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.06-1">
+<meta name="autobot-ver" content="2026.12.06-2">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -230,6 +230,19 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .posum .psum-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:800;color:var(--tx3);margin-bottom:6px;letter-spacing:.01em}
 .posum .psum-h b{color:var(--tx2);font-family:var(--mono)}
 .posum .psum-top small{font-size:9.5px;font-weight:700;opacity:.78;font-family:var(--mono)}
+/* v7.8 — 전체 전적(총 전·승·패 · 롱/숏 승패 요약) */
+.posum.psum-rec{margin-top:0;margin-bottom:9px;background:linear-gradient(180deg,#101822,#0b1118);border-color:var(--line2)}
+.psum-rec .trec-tot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:12px;font-weight:800;color:var(--tx3);white-space:nowrap;overflow:hidden;word-spacing:2px}
+.psum-rec .trec-tot .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.psum-rec .trec-tot b{font-weight:800;color:var(--tx)}
+.psum-rec .trec-tot b.tw{color:var(--up)} .psum-rec .trec-tot b.tl{color:var(--dn)}
+.psum-rec .trec-tot em{flex:0 0 auto;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:-.2px}
+.psum-rec .trec-r{display:flex;align-items:center;gap:6px;padding-top:6px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--tx3);white-space:nowrap;overflow:hidden}
+.psum-rec .trec-r .sd{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:5px;letter-spacing:-.2px;font-family:-apple-system,sans-serif}
+.psum-rec .trec-r .sd.lg{color:var(--up);background:rgba(75,189,147,.14)}
+.psum-rec .trec-r .sd.sh{color:var(--dn);background:rgba(217,122,128,.14)}
+.psum-rec .trec-r .n{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;color:var(--tx2)}
+.psum-rec .trec-r em{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800}
 /* v7.2 — 내 매매 참고용 브리핑 */
 .brief{display:flex;flex-direction:column;gap:7px}
 .brief .brow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#0c1219;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
@@ -740,6 +753,7 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
       <div class="card-h"><h2>포지션 보유 봇</h2><span class="tag" id="posTag">0개</span><span class="sp"><button class="btn sm" id="btnLiveRefresh">↻ 새로고침</button></span></div>
       <div id="posSum"></div>
       <div id="sideSum"></div>
+      <div id="totalRec"></div>
       <div class="psort" id="posSort">
         <span class="lb">정렬</span>
         <button class="rbtn act" data-psort="ret" title="지금 진행 중인 포지션 수익률 순">📈 수익률순</button>
@@ -1868,6 +1882,31 @@ function renderSideSum(sides, total){
     <div class="bar"><i class="lg" style="width:${lp}%"></i><i class="sh" style="width:${Math.max(0,100-lp)}%"></i></div>
   </div>`;
 }
+/* ===== v7.8 — 전체 전적(총 전·승·패 · 롱/숏 승패) =====
+   위 `전체 N봇 누적 승률` 바와 같은 데이터(league.sides)를 합산 → 숫자 100% 일치 */
+function recOf(s){
+  const tr = Math.max(0, Math.round(Number(s && s.trades) || 0));
+  const w  = Math.max(0, Math.round(Number(s && s.wins) || 0));
+  const l  = (s && s.losses != null) ? Math.max(0, Math.round(Number(s.losses) || 0)) : Math.max(0, tr - w);
+  const wr = (s && Number.isFinite(Number(s.winRate)) && s.trades) ? Number(s.winRate) : (tr ? (w / tr) * 100 : 0);
+  return { tr, w, l, wr };
+}
+function recLine(r){ return `${num(r.tr)}전 ${num(r.w)}승 ${num(r.l)}패`; }
+function wrCls(wr, tr){ return !tr ? 'nx' : (wr >= 50 ? 'up' : 'dn'); }
+function renderTotalRec(sides, total){
+  const box = $('#totalRec'); if(!box) return;
+  if(!sides || !sides.long || !sides.short){ box.innerHTML = ''; return; }
+  const L = recOf(sides.long), S = recOf(sides.short);
+  const T = { tr: L.tr + S.tr, w: L.w + S.w, l: L.l + S.l };
+  T.wr = T.tr ? (T.w / T.tr) * 100 : 0;
+  const wr = (v) => `${(Number(v) || 0).toFixed(1)}%`;
+  box.innerHTML = `<div class="posum psum-rec" id="recBox">
+    <div class="psum-h"><span>📋 전체 전적</span><span>${num(total||110)}봇 합산</span></div>
+    <div class="trec-tot"><span class="tt">총 <b>${num(T.tr)}</b>전 <b class="tw">${num(T.w)}</b>승 <b class="tl">${num(T.l)}</b>패</span><em class="${wrCls(T.wr, T.tr)}">승률 ${wr(T.wr)}</em></div>
+    <div class="trec-r"><span class="sd lg">▲ 롱</span><span class="n">${recLine(L)}</span><em class="${wrCls(L.wr, L.tr)}">${wr(L.wr)}</em></div>
+    <div class="trec-r"><span class="sd sh">▼ 숏</span><span class="n">${recLine(S)}</span><em class="${wrCls(S.wr, S.tr)}">${wr(S.wr)}</em></div>
+  </div>`;
+}
 /* ===== v7.2 — 내 매매 참고용 실시간 브리핑 ===== */
 function briefRRHtml(m, px){
   const res = m && m.res != null ? Number(m.res) : null;
@@ -2001,6 +2040,7 @@ function renderLive(){
   $('#posTag').textContent = pos.length + '개' + (livePx?' · 실시간':'');
   renderPosSum(pos, posPx);
   renderSideSum(lg.sides, lg.total);
+  renderTotalRec(lg.sides, lg.total);
   renderBrief(m, posPx, pos);
   $('#posList').innerHTML = pos.length ? pos.map(b=>{
     const g = gaugeOf(b, posPx, b._ret);
