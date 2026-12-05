@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.05-14">
+<meta name="autobot-ver" content="2026.12.06-1">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -203,6 +203,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .pnm{min-width:0;flex:1}
 .pnm b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pnm small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v7.7 — 탄생 시각·포지션 보유시간 배지 */
+.bmeta{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;margin-top:2px;min-width:0}
+.bmeta span{display:inline-block;max-width:100%;font-size:8.5px;font-weight:800;font-family:var(--mono);letter-spacing:-.2px;padding:0 5px;border-radius:5px;border:1px solid var(--line2);color:var(--tx2);background:rgba(255,255,255,.03);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmeta .hld{color:#8fc0ee;border-color:rgba(120,169,221,.38);background:rgba(120,169,221,.09)}
+.bmeta .wt{color:#e6c07a;border-color:rgba(255,209,102,.38);background:rgba(255,209,102,.08)}
 .prt{text-align:right;flex:0 0 auto}
 .prt b{display:block;font-family:var(--mono);font-size:13.5px;font-weight:800}
 .prt small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap}
@@ -276,6 +281,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .wsb.off{color:var(--tx3)}
 .gtag.grad{color:#ffd166;border-color:rgba(255,209,102,.5);background:rgba(255,209,102,.12)}
 .gtag.nr{color:#9fe3ff;border-color:rgba(159,227,255,.38);background:rgba(159,227,255,.07)}
+.gtag.wt{color:#ffe0a3;border-color:rgba(255,193,94,.55);background:rgba(255,193,94,.12)}   /* v7.7 오답테스트 */
 /* ---------- v6 성패 분석 탭 ---------- */
 .anview{display:none;gap:6px;margin-bottom:10px}
 @media(max-width:719px){.anview{display:flex}.ancol.hide-sm{display:none}}
@@ -1003,6 +1009,25 @@ function wonAmt(n){
   return (neg ? '-' : '') + s;
 }
 const cls = (n)=>n>0?'up':n<0?'dn':'nx';
+/* v7.7 — 봇 탄생 시각 · 포지션 보유시간 표시 */
+function kstShort(ms){
+  const n = Number(ms) || 0;
+  if(!n) return '';
+  const d = new Date(n + 9 * 3600 * 1000);
+  return d.toISOString().slice(5, 16).replace('T', ' ');       // 12-06 06:05
+}
+function bornTxt(b){
+  const t = (b && (b.createdKst || kstShort(b.createdAt))) || '';
+  return t ? '탄생 ' + t : '';
+}
+function heldTxt(b, openedTs){
+  const ts = Number(openedTs || (b && b.posOpenedTs) || 0);
+  if(!ts) return '';
+  const m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if(m < 60) return '보유 ' + m + '분';
+  const h = Math.floor(m / 60), mm = m % 60;
+  return '보유 ' + h + '시간' + (mm ? ' ' + mm + '분' : '');
+}
 function kstClock(ts){ if(!ts) return '-'; const d=new Date(ts+9*3600*1000); return d.toISOString().slice(11,19); }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600); }
 
@@ -1983,7 +2008,7 @@ function renderLive(){
     return `<div class="pwrap ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
       <div class="posrow">
         <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'}</span>
-        <div class="pnm"><b>${esc(b.name)}</b><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x · ${b.posOpenedKst||'-'}</small></div>
+        <div class="pnm"><b>${esc(b.name)}</b><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small><div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
         <div class="prt"><b class="${cls(b._ret)}">${pct(b._ret)}</b><small class="pup">${b._upnl>=0?'+':''}${num(b._upnl)}원</small><small class="peq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(b._eq)}</b></small></div>
         <span class="arw2">▾</span>
       </div>
@@ -2061,6 +2086,7 @@ function gchip(g){ return g && GROUP_LABEL[g] ? `<span class="gchip g-${g}">${GR
 /** v7.5b — 고배 A/B/C 조 + 비중(·ATR 손절) 표시 */
 function groupTag(b){
   if(!b || !b.highlev) return '';
+  if(b.wrongtest) return `<span class="gtag wt" title="오답테스트 · 공통 오답 4컷 적용">🧪오답테스트</span>`;
   const g = b.hlGroup || 'A';
   const mp = Number((b.cfg||{}).marginPct);
   const atr = Number((b.cfg||{}).slAtrMult) > 0;
@@ -2203,7 +2229,7 @@ function renderRank(){
         return `<span class="rrec ${cl}" title="누적 성적 ${t2}전 ${w2}승 ${l2}패">승률 ${(Number(s2.winRate)||0).toFixed(0)}% <b>(${w2}승 ${l2}패)</b></span>`; })();
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
@@ -2267,7 +2293,7 @@ function renderRankModal(){
   const st = b.stats || {}, cfg = b.cfg || {}, p = b.pos || null;
   const L = rankModalLive(b);
   const head = $('#rankModalTitle');
-  if(head) head.innerHTML = `${gchip(b.group)}${esc(b.name)}<small>${esc(b.author||'')} · W${b.weekIndex||1} · 시드 ${won(b.seed)} · ${b.enabled?'ON':'OFF'}${b.bankrupt?' · 💀 파산':''}${b.lastRunKst?' · '+esc(b.lastRunKst):''}</small>`;
+  if(head) head.innerHTML = `${gchip(b.group)}${esc(b.name)}<small>${esc(b.author||'')} · W${b.weekIndex||1} · 시드 ${won(b.seed)} · ${b.enabled?'ON':'OFF'}${b.bankrupt?' · 💀 파산':''}${b.createdAt?' · '+bornTxt(b):''}${b.lastRunKst?' · '+esc(b.lastRunKst):''}</small>`;
 
   const tags = [];
   tags.push(`<span class="rmtag on">${cfg.lev!=null?Number(cfg.lev):'-'}x</span>`);
@@ -2278,6 +2304,13 @@ function renderRankModal(){
     if(Number(cfg.slAtrMult)>0) tags.push(`<span class="rmtag on">SL 1.2×ATR (0.5~1.0%)</span>`);
   }
   if(allocLabelOf(b)) tags.push(`<span class="rmtag on" style="color:#c9b8ff;border-color:rgba(160,140,255,.45)">💰 ${ALLOC_ICON[allocIdxOf(b)]} ${allocLabelOf(b)}</span>`);
+  /* v7.7 — 오답테스트: 타점·손절 대조·공통 오답 컷을 모달에 그대로 보여 준다 */
+  if(b.wrongtest){
+    const WT_LBL = { pullback1h:'1h눌림', bb:'볼밴', sweep:'스윕', volx:'거래량', adx:'ADX', cross:'크로스', funding:'펀딩비', retrace:'되돌림', rsiexit:'RSI탈출', base:'기본컷' };
+    tags.push(`<span class="rmtag on" style="color:#ffe0a3;border-color:rgba(255,193,94,.55)">🧪 오답테스트 ${cfg.wtIdx!=null?Number(cfg.wtIdx):''} · ${WT_LBL[cfg.wtSetup]||cfg.wtSetup||'-'}</span>`);
+    tags.push(`<span class="rmtag on">SL ${Number(cfg.sl)}% ${Number(cfg.sl)<=0.3?'칼손절':'여유'}</span>`);
+    tags.push(`<span class="rmtag on">오답 4컷 · 1h역행·RSI 70/30·거래량 0.5x·급변</span>`);
+  }
   tags.push(`<span class="rmtag">${cfg.strategyMode==='auto'?'2모드 자동':cfg.strategyMode==='trend'?'추세 고정':cfg.strategyMode==='range'?'횡보 고정':'자동'}</span>`);
   if(cfg.noRsi) tags.push('<span class="rmtag on">🔓 Non-RSI</span>');
   if(cfg.htfFilter) tags.push('<span class="rmtag on">1h역행</span>');
@@ -2311,7 +2344,8 @@ function renderRankModal(){
       <div><span>손절가 SL</span><b>$${num(p.slPx,0)}</b><small>${p.tp1Done?'본절로 이동됨':'진입 기준'}</small></div>
     </div>
     ${liq?`<div class="rmprow"><span>청산 예정가 (${Number(p.lev)}x)</span><b class="dn">$${num(liq,0)}</b></div>`:''}
-    <div class="rmprow"><span>진입 시각 · 최고 수익</span><b>${esc(p.openedKst||'-')} · +${Number(p.peakPct||0).toFixed(1)}%</b></div>
+    <div class="rmprow"><span>진입 시각 · 보유시간</span><b>${esc(p.openedKst||'-')} · ${heldTxt(b, p.openedTs)||'-'}</b></div>
+    <div class="rmprow"><span>최고 수익</span><b class="up">+${Number(p.peakPct||0).toFixed(1)}%</b></div>
   </div>` : '';
 
   const trs = (b.trades||[]).slice(0,6);
