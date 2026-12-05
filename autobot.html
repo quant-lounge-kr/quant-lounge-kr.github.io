@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.05-11">
+<meta name="autobot-ver" content="2026.12.05-12">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -407,7 +407,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .rrec.fl{color:#e6d3a0;background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.28)}
 .rrec.zero{color:var(--tx3);background:rgba(255,255,255,.04);border-color:var(--line2)}
 /* 390px — 이름에 이미 들어있는 보조 태그(고배·세대·기본)는 숨겨 메타(레버·전략·PF)가 보이게 */
-@media(max-width:430px){.rnm .gtag.hl{display:none}.rnm .gtag.g1{display:none}.rnm .gtag.g2{display:none}.rnm .gtag.base{display:none}}
+@media(max-width:430px){.rnm .gtag.hl{display:none}.rnm .gtag.el25{display:none}.rnm .gtag.g1{display:none}.rnm .gtag.g2{display:none}.rnm .gtag.base{display:none}}
 .rrt .mkpill{margin:2px 0 0;font-size:8.5px;padding:1px 5px}
 .rnm .rent{display:inline-block;max-width:100%;margin:3px 0 0;font-family:var(--mono);font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap;vertical-align:top}
 .rnm .rent.long{color:var(--up);border-color:rgba(45,212,160,.42);background:rgba(45,212,160,.08)}
@@ -540,6 +540,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .chknote{margin-top:8px;font-size:10px;line-height:1.55;color:#d6c38a;background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.25);border-radius:8px;padding:6px 8px}
 .gtag.dead{color:#ffb4b4;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)}
 .gtag.hl{color:#ffd166;border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.07)}
+.gtag.el25{color:#9fc4ea;border-color:rgba(120,169,221,.42);background:rgba(120,169,221,.09)}
 /* v7.3 시드 투입 방식 태그 */
 .gtag.ac{font-size:8.5px;font-weight:800;letter-spacing:-.1px}
 .gtag.ac0{color:#8fc0ee;border-color:rgba(120,169,221,.42);background:rgba(120,169,221,.1)}
@@ -747,15 +748,15 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
         <button class="rbtn" data-r="1">26~50</button>
         <button class="rbtn" data-r="2">51~75</button>
         <button class="rbtn" data-r="3">76~100</button>
-        <button class="rbtn" data-r="4">101~120</button>
       </div>
       <div class="rangebar" id="rankGroupBar">
         <button class="rbtn act" data-g="all">그룹 전체</button>
+        <button class="rbtn" data-g="elite25" title="일반 정예 25명 (highlev:false) — 성적·표본 상위 봇">💠 정예 25</button>
+        <button class="rbtn" data-g="highlev" title="고배 승률 특화 75명 (20~70x · 승률 특화 TP1+본절)">⚡ 고배 75</button>
         <button class="rbtn" data-g="trend">추세 눌림</button>
         <button class="rbtn" data-g="scalp">단타 스캘핑</button>
         <button class="rbtn" data-g="range">횡보 역추세</button>
         <button class="rbtn" data-g="hybrid">2모드</button>
-        <button class="rbtn" data-g="highlev">⚡ 고배 단타</button>
       </div>
       <div class="rangebar" id="rankSixBar">
         <button class="rbtn" id="btnElite" title="거래 10건↑ · 승률 60%↑ · PF 1.3↑ · 누적 손익 +">🏅 우수 봇만</button>
@@ -774,7 +775,7 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
       <div id="evolveCard"></div>
       <div class="league-tools">
         <button class="btn pri grow" id="btnSeed100">🚀 100명 봇 일괄 가동</button>
-        <button class="btn" id="btnSeedHighLev" title="20~100x 고배 단타 10명을 100명 리그 위에 추가합니다">⚡ 고배 단타 10명 추가</button>
+        <button class="btn" id="btnSeedHighLev" title="110명 리그를 일반 정예 25 + 고배 승률 특화 75 = 100명으로 재편합니다">⚡ 25/75 재편 (100명)</button>
         <button class="btn" id="btnAllOn">전체 ON</button>
         <button class="btn" id="btnAllOff">전체 OFF</button>
         <button class="btn dan" id="btnClearLeague">리그 정리</button>
@@ -801,7 +802,7 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
   </div>
 
   <div class="foot">
-    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v7.3 시드 98% 풀 활용(3분할·원샷) · 1,500만 원 미만 즉시 퇴출·변주 신인 충원 · 장세 3대장 스위칭 펀드 · 3분야 챔피언 · 고배 단타(20~100x)·뺄셈 진화 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 봇들이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
+    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v7.5 일반 정예 25 + 고배 승률 특화 75 = 100명 · 고배 제약 해제(volMin 0·쿨타임 0·1h역행 off) · 승률 특화 TP1(0.3~0.6%·60~70% 익절→본절) · 고배 3,000만 원 고속 퇴출 · 장세 3대장 스위칭 펀드 · 3분야 챔피언 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 봇들이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
   </div>
 </div>
 
@@ -2115,7 +2116,8 @@ function rankBots(){
     const q = rankQuery.toLowerCase();
     list = list.filter(b=>String(b.name).toLowerCase().includes(q) || String(b.author).toLowerCase().includes(q) || String(b._rank)===q || String(b.seq)===q || ('#'+b._rank)===q);
   }
-  if(rankGroup!=='all') list = list.filter(b=>b.group===rankGroup);
+  if(rankGroup!=='all' && rankGroup==='elite25') list = list.filter(b=>!b.highlev);
+  else if(rankGroup!=='all') list = list.filter(b=>b.group===rankGroup);
   if(rankMin15) list = list.filter(b=>((b.stats&&b.stats.trades)||0) >= 15);
   if(rankElite) list = list.filter(b=>!!b.elite);
   if(rankRegime) list = list.filter(b=>{ const rs = regimeStatOf(b, rankRegime); return rs.trades > 0; });
@@ -2129,7 +2131,12 @@ function rankBots(){
 function renderRank(){
   const all = (overview && overview.bots) || [];
   $('#rankCount').textContent = all.length;
-  $('#rankTag').textContent = all.length + '개';
+  $('#rankTag').textContent = (() => {
+    const lg = (overview && overview.league) || {};
+    const e = lg.elite != null ? lg.elite : all.filter(b=>!b.highlev).length;
+    const h = lg.highlev != null ? lg.highlev : all.filter(b=>b.highlev).length;
+    return all.length + '개 · 💠정예 ' + e + ' / ⚡고배 ' + h;
+  })();
   const sv = (overview && overview.server) || {};
   $('#genTag').textContent = 'G' + (sv.gen || 1);
   renderEvolveCard(sv.evolve);
@@ -2158,7 +2165,7 @@ function renderRank(){
         return `<span class="rrec ${cl}" title="누적 성적 ${t2}전 ${w2}승 ${l2}패">승률 ${(Number(s2.winRate)||0).toFixed(0)}% <b>(${w2}승 ${l2}패)</b></span>`; })();
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':''}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
@@ -2405,21 +2412,22 @@ $('#btnSeed100').onclick = async ()=>{
 };
 $('#btnSeedHighLev').onclick = async ()=>{
   const btn = $('#btnSeedHighLev');
-  const hv = ((overview && overview.bots) || []).filter(b=>b.highlev).length;
-  if(!confirm(`20~100x 전문 고배 단타 10명을 추가합니다.\n(현재 고배 봇 ${hv}명 · 최대 120슬롯)\n\n· 1회 비중 2~5% · SL 0.25~0.45% · TP 0.4~1.3% · 트레일 0.2~0.35%\n· 20배 이상은 증거금 소진 시 -100% 강제청산\n· 기존 100명 리그·내 봇은 그대로 유지(파산한 고배 봇만 시드 1억 재직립)\n\n계속할까요?`)) return;
-  btn.disabled=true; btn.textContent='투입 중…';
+  const all = (overview && overview.bots) || [];
+  const hv = all.filter(b=>b.highlev).length, ev = all.length - hv;
+  if(!confirm(`리그를 '정예 25 + 고배 75 = 100명' 체제(v7.5)로 재편합니다.\n(현재 ${all.length}봇 · 정예 ${ev} / 고배 ${hv})\n\n· 일반: 성적·표본 상위 25명만 유지(시드·통계·보유 포지션 그대로), 나머지는 정리\n· 고배: 살아있는 고배 봇은 시드·통계 보존 + 20~70x·제약 해제·승률 특화 TP1 재적용\n· 빈 슬롯은 새 1억 원 고배 신인으로 채워 정확히 75명\n· 이미 25/75면 아무것도 바뀌지 않습니다(멱등)\n\n계속할까요?`)) return;
+  btn.disabled=true; btn.textContent='재편 중…';
   try{
-    const res = await api('/league/seed-highlev',{method:'POST',body:{}});
+    const res = await api('/league/reorg75',{method:'POST',body:{}});
     if(res.ok){
-      toast(`⚡ 고배 단타 ${(res.created||[]).length}명 신규 · ${(res.existing||[]).length}명 재투입 · 총 ${res.total}봇`);
+      toast(res.unchanged ? `이미 정예 ${res.elite} · 고배 ${res.highlev} 체제입니다` : `⚡ 재편 완료 · 정예 ${res.elite} + 고배 ${res.highlev} = ${res.botsTotal}명 · 신인 ${res.created} · 정리 ${res.removed}`);
       await refresh(true);
       setTab('rank');
-      rankGroup = 'highlev';
-      document.querySelectorAll('#rankGroupBar .rbtn').forEach(x=>x.classList.toggle('act', x.dataset.g==='highlev'));
+      rankGroup = 'all';
+      document.querySelectorAll('#rankGroupBar .rbtn').forEach(x=>x.classList.toggle('act', x.dataset.g==='all'));
       renderRank();
     } else toast(res.error||'실패');
   }catch(e){ toast('네트워크 오류'); }
-  btn.disabled=false; btn.textContent='⚡ 고배 단타 10명 추가';
+  btn.disabled=false; btn.textContent='⚡ 25/75 재편 (100명)';
 };
 $('#btnAllOn').onclick = async ()=>{
   const res = await api('/league/toggle-all',{method:'POST',body:{enabled:true}});
