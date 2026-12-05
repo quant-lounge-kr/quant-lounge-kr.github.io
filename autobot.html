@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.05-10">
+<meta name="autobot-ver" content="2026.12.05-11">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -550,6 +550,10 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .psort{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 9px}
 .psort .lb{font-size:9px;font-weight:800;color:var(--tx3);letter-spacing:.3px;margin-right:1px}
 .psort .rbtn{padding:4px 9px;font-size:10px}
+/* ===== ?view=1 읽기 전용 모드 ===== */
+.ro-hide{display:none !important}
+.ro-badge{display:none;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.2px;color:#e7c887;background:rgba(216,176,113,.1);border:1px solid rgba(216,176,113,.42);border-radius:999px;padding:4px 9px;white-space:nowrap;line-height:1}
+body.ro .ro-badge{display:inline-flex;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -557,6 +561,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
   <div class="hd">
     <div class="brand"><span class="dot"></span><span>APEX&nbsp;LAB<small>24H TRADING SURVIVAL LEAGUE</small></span></div>
     <div class="hd-right">
+      <span class="ro-badge" id="roBadge" title="공유용 읽기 전용 링크입니다">🔒 읽기 전용</span>
       <div class="srv" id="srvBadge"><span class="led"></span><span id="srvTxt">서버 확인중…</span></div>
       <span class="wsb off" id="wsBadge">⚡ 시세 연결중</span>
       <a class="arena-link" href="https://quant-lounge-kr.github.io/arena.html">아레나 →</a>
@@ -566,7 +571,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 
 <div class="wrap">
   <div class="tabs">
-    <div class="tab act" data-tab="setup">⚙️ 내 봇 설정</div>
+    <div class="tab act" data-tab="setup" id="tabSetup">⚙️ 내 봇 설정</div>
     <div class="tab" data-tab="live">📡 실시간 현황<span class="live-dot" id="liveDot"></span></div>
     <div class="tab" data-tab="rank">🏆 전체 랭킹<span class="bdg" id="rankCount">0</span></div>
     <div class="tab" data-tab="an">📊 성패 분석<span class="bdg" id="anCount">0</span></div>
@@ -898,6 +903,26 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 <script>
 /* =================== 기본 =================== */
 const WORKER = 'https://arena-autobot.dlwhdghks0118.workers.dev';
+/* ===== ?view=1 / ?readonly=1 : 남에게 공유하는 읽기 전용 모드 =====
+   - 진입 탭 = 📡 실시간 현황 · 조작 UI 전부 숨김 · 변경 API(POST) 차단
+   - 관리자 모드는 파라미터 없이 열면 100% 기존과 동일 */
+const RO = (()=>{
+  try{
+    const p = new URLSearchParams(location.search);
+    return p.get('view')==='1' || p.get('readonly')==='1';
+  }catch(e){ return false; }
+})();
+/* RO에서 숨길 조작/변경 UI — 탭·설정 패널·리그 일괄 조작 버튼·복사/적용 버튼 */
+const RO_HIDE = ['#tabSetup','#viewSetup','#btnEvolve','#btnSeed100','#btnSeedHighLev','#btnAllOn','#btnAllOff','#btnClearLeague','#ovRankApply','#ovBotApply'];
+function applyReadOnly(){
+  if(!RO) return;
+  document.body.classList.add('ro');
+  RO_HIDE.forEach(sel=>{ const n = document.querySelector(sel); if(n) n.classList.add('ro-hide'); });
+  /* 성패 분석 안내문 — 복사 버튼 언급 제거 */
+  const note = document.querySelector('#viewAnalyze .note');
+  if(note) note.innerHTML = '성공/실패는 지금까지의 <b>가상 매매 성적</b>을 그대로 모은 것입니다. 표본 3건 미만은 <b>초기 표본</b>으로 표시하고, 행을 누르면 그 봇의 상세를 볼 수 있습니다. 계산은 브라우저에서만 하므로 서버 부하는 없습니다.';
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyReadOnly); else applyReadOnly();
 const LS = 'autobot_v1_slots';
 const store = {
   get(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } },
@@ -1138,11 +1163,13 @@ setInterval(()=>{ fetchLivePrice(); }, 2500);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) fetchLivePrice(); });
 
 async function api(path, opts){
+  const method = (opts && opts.method) || 'GET';
+  if(RO && method !== 'GET') return {ok:false, error:'🔒 읽기 전용 모드에서는 변경할 수 없습니다', _status:403};
   const body = opts && opts.body ? JSON.stringify(opts.body) : undefined;
   const pin = (opts && opts.pin !== undefined) ? opts.pin : (my[myBotId] && my[myBotId].pin);
   const headers = {'Content-Type':'application/json'};
   if(pin) headers['X-Autobot-Pin'] = pin;
-  const res = await fetch(WORKER+path,{method:(opts&&opts.method)||'GET',headers,body,cache:'no-store'});
+  const res = await fetch(WORKER+path,{method,headers,body,cache:'no-store'});
   let j; try{ j = await res.json(); }catch(e){ j = {ok:false,error:'서버 응답 파싱 실패'}; }
   j._status = res.status;
   return j;
@@ -2261,9 +2288,9 @@ function renderRankModal(){
     <div class="rmstat"><div class="rmst"><h6>🎭 장세별</h6>${regRows}</div><div class="rmst"><h6>🕐 세션별</h6>${sesRows}</div></div>
     <div class="rmsec">최근 거래</div>${trHtml}
     <div class="rmsec">최근 로그</div><div class="rmscroll">${lgHtml}</div>
-    <div class="note" style="margin:10px 0 8px">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · EMA ${cfg.emaFast}/${cfg.emaSlow} · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}%</div>`;
+    ${RO ? '' : `<div class="note" style="margin:10px 0 8px">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · EMA ${cfg.emaFast}/${cfg.emaSlow} · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}%</div>`}`;
   const ap = $('#ovRankApply');
-  if(ap){ ap.style.display = (target && target.id !== b.id) ? '' : 'none'; ap.onclick = ()=>{ closeRankModal(); applyFromRank(b); }; }
+  if(ap){ ap.style.display = (!RO && target && target.id !== b.id) ? '' : 'none'; ap.onclick = ()=>{ closeRankModal(); applyFromRank(b); }; }
 }
 /** WS 틱 — 모달이 열려 있으면 숫자만 in-place 패치 */
 function patchRankModal(){
@@ -2503,7 +2530,7 @@ async function openBotModal(id){
     <div class="bdline">${(b.byRegime || []).map(x => `${REG_KR[x.key] || ''} ${x.label || x.key} ${x.trades ? x.winRate.toFixed(0) + '%(' + x.trades + ')' : '-'}`).join(' · ')}<br>세션 ${(b.bySession || []).map(x => `${x.label || x.key} ${statTxt(x)}`).join(' · ') || '-'}<br>
       주차 ${(b.weeks || []).map(w => `W${w.i} ${w.trades}건 ${w.trades ? w.winRate.toFixed(0) + '%' : '-'} ${w.pnl >= 0 ? '+' : ''}${won(w.pnl)}`).join(' · ') || '기록 없음'}</div>`;
   const target = myBots()[0];
-  $('#ovBotApply').style.display = (target && target.id !== b.id) ? '' : 'none';
+  $('#ovBotApply').style.display = (!RO && target && target.id !== b.id) ? '' : 'none';
 }
 $('#ovRankClose').onclick = closeRankModal;
 $('#ovRankClose2').onclick = closeRankModal;
@@ -2519,6 +2546,7 @@ window.addEventListener('resize', ()=>{ if(tab === 'an') applyAnView(); });
 
 /* =================== 탭 =================== */
 function setTab(t){
+  if(RO && t === 'setup') t = 'live';   // 읽기 전용: 설정 탭 자체가 없음
   tab = t;
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('act', x.dataset.tab===t));
   $('#viewSetup').classList.toggle('hide', t!=='setup');
@@ -2905,7 +2933,7 @@ setInterval(checkVersion, 30000);
 setTimeout(checkVersion, 3500);
 
 /* =================== 시작 =================== */
-setTab('setup');
+setTab(RO ? 'live' : 'setup');
 refresh(true);
 timer = setInterval(()=>{ if(!document.hidden) refresh(); }, 15000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refresh(); });
