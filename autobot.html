@@ -1903,7 +1903,7 @@ function renderLive(){
     return `<div class="pwrap ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
       <div class="posrow">
         <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'}</span>
-        <div class="pnm"><b>${esc(b.name)}</b><small>${recordLine(b)} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x · ${b.posOpenedKst||'-'}</small></div>
+        <div class="pnm"><b>${esc(b.name)}</b><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x · ${b.posOpenedKst||'-'}</small></div>
         <div class="prt"><b class="${cls(b._ret)}">${pct(b._ret)}</b><small class="pup">${b._upnl>=0?'+':''}${num(b._upnl)}원</small><small class="peq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(b._eq)}</b></small></div>
         <span class="arw2">▾</span>
       </div>
