@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.05-12">
+<meta name="autobot-ver" content="2026.12.05-13">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -541,6 +541,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .gtag.dead{color:#ffb4b4;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)}
 .gtag.hl{color:#ffd166;border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.07)}
 .gtag.el25{color:#9fc4ea;border-color:rgba(120,169,221,.42);background:rgba(120,169,221,.09)}
+/* v7.5b — 고배 A/B/C 조(비중·SL 성향) 태그 */
+.gtag.hlg{font-size:8px;letter-spacing:-.2px;padding:1px 4px}
+.gtag.hlgA{color:#ffb0b0;border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.1)}
+.gtag.hlgB{color:#8fc0ee;border-color:rgba(120,169,221,.45);background:rgba(120,169,221,.1)}
+.gtag.hlgC{color:#7ee0b8;border-color:rgba(126,224,184,.45);background:rgba(126,224,184,.08)}
 /* v7.3 시드 투입 방식 태그 */
 .gtag.ac{font-size:8.5px;font-weight:800;letter-spacing:-.1px}
 .gtag.ac0{color:#8fc0ee;border-color:rgba(120,169,221,.42);background:rgba(120,169,221,.1)}
@@ -802,7 +807,7 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
   </div>
 
   <div class="foot">
-    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v7.5 일반 정예 25 + 고배 승률 특화 75 = 100명 · 고배 제약 해제(volMin 0·쿨타임 0·1h역행 off) · 승률 특화 TP1(0.3~0.6%·60~70% 익절→본절) · 고배 3,000만 원 고속 퇴출 · 장세 3대장 스위칭 펀드 · 3분야 챔피언 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 봇들이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
+    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v7.5 일반 정예 25 + 고배 75(A 원샷 98% · B 비중 조절 · C 1.2×ATR 넓은 SL+비중 조절) = 100명 · 고배 제약 해제(volMin 0·쿨타임 0·1h역행 off) · 승률 특화 TP1(0.3~0.6%·60~70% 익절→본절) · 3,000만 원 고속 퇴출 · 장세 3대장 스위칭 펀드 · 3분야 챔피언 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 봇들이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
   </div>
 </div>
 
@@ -2028,6 +2033,14 @@ $('#posList').onclick = (e)=>{
 const GROUP_LABEL = {trend:'추세', scalp:'스캘핑', range:'역추세', hybrid:'2모드', highlev:'고배단타'};
 const STRAT_LABEL = {htf:'1h+5m', scalp:'5m단타', swing:'15m스윙', range:'횡보역추세', auto:'2모드', highlev:'고배단타'};
 function gchip(g){ return g && GROUP_LABEL[g] ? `<span class="gchip g-${g}">${GROUP_LABEL[g]}</span>` : ''; }
+/** v7.5b — 고배 A/B/C 조 + 비중(·ATR 손절) 표시 */
+function groupTag(b){
+  if(!b || !b.highlev) return '';
+  const g = b.hlGroup || 'A';
+  const mp = Number((b.cfg||{}).marginPct);
+  const atr = Number((b.cfg||{}).slAtrMult) > 0;
+  return `<span class="gtag hlg hlg${g}" title="${g}조 · 비중 ${isFinite(mp)?mp:'-'}%${atr?' · SL 1.2×ATR(0.5~1.0%)':' · 타이트 SL 0.2~0.45%'}">${g} ${isFinite(mp)?mp+'%':''}${atr?'·ATR':''}</span>`;
+}
 /* ===== v6 3분야 챔피언 단상 (📈 상승장 / 📉 하락장 / ⚖️ 횡보장) ===== */
 const REG_META = { bull:{ t:'📈 상승장 1등', cls:'gold' }, bear:{ t:'📉 하락장 1등', cls:'' }, range:{ t:'⚖️ 횡보장 1등', cls:'' } };
 function regimeStatOf(b, k){ const r = (b && b.regimeStats) || {}; return r[k] || { trades:0, winRate:0, pf:0, pnl:0 }; }
@@ -2165,7 +2178,7 @@ function renderRank(){
         return `<span class="rrec ${cl}" title="누적 성적 ${t2}전 ${w2}승 ${l2}패">승률 ${(Number(s2.winRate)||0).toFixed(0)}% <b>(${w2}승 ${l2}패)</b></span>`; })();
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
@@ -2234,6 +2247,11 @@ function renderRankModal(){
   const tags = [];
   tags.push(`<span class="rmtag on">${cfg.lev!=null?Number(cfg.lev):'-'}x</span>`);
   tags.push(`<span class="rmtag">비중 ${cfg.marginPct!=null?Number(cfg.marginPct):'-'}%</span>`);
+  if(b.highlev){
+    const g = b.hlGroup || 'A';
+    tags.push(`<span class="rmtag on" style="color:${g==='A'?'#ffb0b0':g==='B'?'#8fc0ee':'#7ee0b8'}">${g}조 · ${g==='A'?'원샷 98%':g==='B'?'비중 조절':'넓은 SL'}</span>`);
+    if(Number(cfg.slAtrMult)>0) tags.push(`<span class="rmtag on">SL 1.2×ATR (0.5~1.0%)</span>`);
+  }
   if(allocLabelOf(b)) tags.push(`<span class="rmtag on" style="color:#c9b8ff;border-color:rgba(160,140,255,.45)">💰 ${ALLOC_ICON[allocIdxOf(b)]} ${allocLabelOf(b)}</span>`);
   tags.push(`<span class="rmtag">${cfg.strategyMode==='auto'?'2모드 자동':cfg.strategyMode==='trend'?'추세 고정':cfg.strategyMode==='range'?'횡보 고정':'자동'}</span>`);
   if(cfg.noRsi) tags.push('<span class="rmtag on">🔓 Non-RSI</span>');
