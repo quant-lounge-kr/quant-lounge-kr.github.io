@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.05-13">
+<meta name="autobot-ver" content="2026.12.05-14">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -302,6 +302,25 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .ant small.aneq{display:block;margin-top:1px;font-size:8.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ant small.aneq b{display:inline;font-size:8.5px;color:var(--tx2);font-weight:800}
 .anempty{font-size:10px;color:var(--tx3);padding:8px 2px}
+/* ---------- v7.5c 💀 성패 분석 · 최근 7일 퇴출 이력 ---------- */
+.evcnt{font-size:9.5px;color:#ffb3ba;border:1px solid rgba(217,122,128,.45);background:rgba(217,122,128,.1);border-radius:5px;padding:1px 6px;font-family:var(--mono);font-weight:800;letter-spacing:0}
+.evsum{font-size:9px;color:var(--tx3);line-height:1.6;margin:-5px 0 7px;word-break:keep-all}
+.evsum b{color:var(--tx2);font-family:var(--mono);font-weight:800}
+.evlist{display:flex;flex-direction:column;min-width:0}
+.evrow{padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.045);min-width:0}
+.evrow:last-child{border-bottom:0}
+.evtop{display:flex;align-items:center;gap:5px;min-width:0}
+.evname{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evtag{flex:0 0 auto;font-size:8.5px;font-family:var(--mono);font-weight:700;color:var(--tx2);border:1px solid var(--line2);border-radius:5px;padding:1px 4px;white-space:nowrap}
+.evwhy{flex:0 0 auto;font-size:8.5px;font-weight:800;border-radius:5px;padding:1px 6px;white-space:nowrap;border:1px solid rgba(217,122,128,.5);color:#ffaab1;background:rgba(217,122,128,.12)}
+.evwhy.w{color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.1)}
+.evwhy.b{color:#ff9f9f;border-color:rgba(255,120,120,.55);background:rgba(255,120,120,.16)}
+.evmeta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:3px;font-size:8.5px;color:var(--tx3);font-family:var(--mono);min-width:0}
+.evkv b{color:var(--tx2);font-weight:800}
+.evkv.up b{color:var(--up)} .evkv.dn b{color:var(--dn)}
+.evtime{margin-left:auto;white-space:nowrap}
+.evrep{margin-top:2px;font-size:8.5px;color:var(--warn);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evrep b{font-weight:700}
 #ovBot .modal{max-width:520px}
 /* ---------- v7 랭킹 상세 모달 (모바일 카드형) ---------- */
 #ovRank{z-index:130}
@@ -803,6 +822,12 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
         <section class="ancol bad" id="anBad"></section>
       </div>
       <div class="note">성공/실패는 지금까지의 <b>가상 매매 성적</b>을 그대로 모은 것입니다. 표본 3건 미만은 <b>초기 표본</b>으로 표시하고, 행을 누르면 그 봇의 상세와 <b>내 봇에 복사</b> 버튼이 열립니다. 계산은 브라우저에서만 하므로 서버 부하는 없습니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>💀 최근 7일 퇴출 이력</h2><span class="evcnt" id="evCount">–</span></div>
+      <div class="evsum" id="evSum">불러오는 중…</div>
+      <div class="evlist" id="evList"></div>
+      <div class="note">퇴출 사유 배지 — <b>3,000만↓</b> 30분 손실 한도 · <b>승률 45%↓</b> 15전 이상 저승률 · <b>1,500만↓</b> 파산. 최신순으로 최근 7일 치를 보여주고, 서버는 14일 보관합니다.</div>
     </div>
   </div>
 
@@ -2494,6 +2519,7 @@ function anRow(b, i, kind){
   </div>`;
 }
 function renderAnalyze(){
+  loadEvictions();                       // v7.5c — 퇴출 이력(30초 스로틀)
   const all = (overview && overview.bots) || [];
   const cntEl = $('#anCount'); if(cntEl) cntEl.textContent = all.length;
   if(!all.length) return;
@@ -2529,6 +2555,57 @@ function applyAnView(){
   g.classList.toggle('hide-sm', mobile && anView !== 'good');
   b.classList.toggle('hide-sm', mobile && anView !== 'bad');
   document.querySelectorAll('#anView [data-an]').forEach(x => x.classList.toggle('act', x.dataset.an === anView));
+}
+/* =================== 💀 최근 7일 퇴출 이력 (GET /evictions?days=7) =================== */
+const EV_REASON = { hl_30m: '3,000만↓', hl_low_wr: '승률 45%↓', bankrupt: '1,500만↓' };
+const EV_RCLS = { hl_30m: '', hl_low_wr: ' w', bankrupt: ' b' };
+let evData = null, evAt = 0, evBusy = false, evErr = '';
+function evRow(e){
+  const why = EV_REASON[e.reason] || e.reason || '퇴출';
+  const w = Number(e.wins) || 0, l = Number(e.losses) || 0;
+  const lev = Number(e.lev) || 0, gen = Number(e.gen) || 1;
+  return `<div class="evrow" data-ev="${esc(e.id || '')}">
+    <div class="evtop">
+      <b class="evname" title="${esc(e.name || e.id || '')}">${esc(e.name || e.id || '-')}</b>
+      <span class="evtag">${lev}x</span><span class="evtag">G${gen}</span>
+      <span class="evwhy${EV_RCLS[e.reason] || ''}">${esc(why)}</span>
+    </div>
+    <div class="evmeta">
+      <span class="evkv">시드 <b>${wonAmt(e.eq)}</b></span>
+      <span class="evkv ${w >= l ? 'up' : 'dn'}">${w}승 ${l}패</span>
+      <span class="evtime">${esc(e.tsKst || '-')}</span>
+    </div>
+    ${e.replacedBy ? `<div class="evrep">→ 후임 <b>${esc(e.replacedBy)}</b></div>` : ''}
+  </div>`;
+}
+function renderEvictions(){
+  const list = $('#evList'), cnt = $('#evCount'), sum = $('#evSum');
+  if(!list || !cnt) return;
+  if(!evData){
+    cnt.textContent = '–';
+    if(sum) sum.textContent = evErr ? '퇴출 이력을 불러오지 못했습니다. 잠시 후 자동으로 다시 시도합니다.' : '불러오는 중…';
+    list.innerHTML = '';
+    return;
+  }
+  const items = Array.isArray(evData.items) ? evData.items : [];
+  cnt.textContent = `${Number(evData.count) || items.length}건`;
+  if(sum) sum.innerHTML = items.length
+    ? `최근 퇴출 <b>${esc(String(items[0].tsKst || '').slice(5, 19))}</b> · 서버 보관 ${Number(evData.keepDays) || 14}일 <b>${Number(evData.kept) || items.length}건</b>`
+    : `최근 ${Number(evData.days) || 7}일간 퇴출 기록 없음 · 서버 보관 ${Number(evData.keepDays) || 14}일 0건`;
+  list.innerHTML = items.length ? items.map(evRow).join('') : '<div class="anempty">최근 7일간 퇴출된 봇이 없습니다.</div>';
+}
+async function loadEvictions(force){
+  if(evBusy) return;
+  if(!force && evData && Date.now() - evAt < 30000) return;
+  evBusy = true;
+  try{
+    const r = await fetch(WORKER + '/evictions?days=7&_=' + Date.now(), {cache:'no-store'});
+    const j = await r.json();
+    if(j && j.ok){ evData = j; evAt = Date.now(); evErr = ''; }
+    else { evErr = (j && j.error) || ('HTTP ' + r.status); }
+  }catch(e){ evErr = '네트워크 오류'; }
+  evBusy = false;
+  renderEvictions();
 }
 let ovBotCur = null;
 async function openBotModal(id){
@@ -2581,7 +2658,7 @@ function setTab(t){
   $('#viewAnalyze').classList.toggle('hide', t!=='an');
   if(t==='rank') renderRank();
   if(t==='live') renderLive();
-  if(t==='an') renderAnalyze();
+  if(t==='an'){ renderAnalyze(); loadEvictions(true); }   // v7.5c — 탭 진입 시 퇴출 이력 즉시 갱신
 }
 document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>setTab(x.dataset.tab));
 
