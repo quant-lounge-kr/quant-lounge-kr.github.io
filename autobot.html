@@ -6,6 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
+<meta name="autobot-ver" content="2026.12.05-7">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -435,6 +436,16 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .chkfund .fv{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
 .chkfund .fr{text-align:right;font-size:10.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
 .chkfund .fr b{display:block;font-size:14px;font-weight:800}
+/* v7 🎭 장세 3대장 스위칭 펀드 */
+.asfund{margin-top:8px;border-color:rgba(160,140,255,.32);background:linear-gradient(180deg,rgba(140,120,255,.09),rgba(140,120,255,.02))}
+.asfund .asmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:10px;color:var(--tx2)}
+.asfund .asmeta .who{font-weight:800;color:#c9b8ff;font-family:var(--mono);font-size:10.5px}
+.asfund .asdir{font-weight:800;font-family:var(--mono);font-size:10px;border-radius:6px;padding:1px 5px}
+.asfund .asdir.long{color:var(--up);background:rgba(75,189,147,.12)}
+.asfund .asdir.short{color:var(--dn);background:rgba(217,122,128,.12)}
+.asfund .asstat{display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:6px;font-size:9.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.asfund .asstat b{color:var(--tx);font-weight:800}
+.asfund .fr span{display:block;font-size:9px;color:var(--tx3)}
 .chkspark{display:block;width:100%;height:40px;margin-top:6px}
 .chktop{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
 .chktop span{font-size:9px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line2);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -683,7 +694,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
   </div>
 
   <div class="foot">
-    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v6 장세·세션 승률 · 3분야 챔피언 · Non-RSI 순수돌파 · 평단 게이지 바 · TOP5 펀드·고배 단타(20~100x)·오답 노트 G점진 보완 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 봇들이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
+    APEX LAB · 24H TRADING SURVIVAL LEAGUE · v7 PF·MDD 생존 기준 · 장세 3대장 스위칭 펀드 · 3분야 챔피언 · TOP5 펀드·고배 단타(20~100x)·뺄셈 진화 · Cloudflare Worker cron <span class="mono">* * * * *</span><br>실제 주문이 아닌 <b>가상(모의) 매매</b>입니다. 봇들이 4개 샤드를 1분씩 순환 점검하고, 화면은 2.5초마다 공개 시세로 보유 포지션 %를 실시간으로 다시 계산합니다.
   </div>
 </div>
 
@@ -893,6 +904,7 @@ function patchLive(){
     });
   }
   patchFund(byId);
+  patchAllstarFund();
 }
 /** TOP5 합작 펀드 실시간 재계산 (편입 5봇의 실시간 수익률 평균, 1억 기준) */
 function patchFund(byId){
@@ -1462,6 +1474,57 @@ function sparkSvg(hist, seed){
     <line x1="${P}" y1="${Y(seed).toFixed(1)}" x2="${W-P}" y2="${Y(seed).toFixed(1)}" stroke="#33404e" stroke-dasharray="2 3"/>
     <path d="${line}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>${dot}</svg>`;
 }
+/** v7 — 스위칭 펀드 실시간 평가금액 (WS 틱마다 보유 포지션 반영) */
+function afLiveEq(f, px){
+  if(!f) return 0;
+  const cash = Number(f.cash) || 0, p = f.posInfo, n = Number(px) || 0;
+  if(!p || !(n > 0)) return Number(f.eq) || cash;
+  const qty = Number(p.qty) || 0, entry = Number(p.entryPx) || 0, margin = Number(p.margin) || 0;
+  const dir = p.side === 'long' ? 1 : -1;
+  const upnl = qty * (n - entry) * dir - qty * n * ((Number(f.fee) || 0.05) / 100);
+  return cash + margin + upnl;
+}
+const AF_REG = { bull:'📈 상승장', bear:'📉 하락장', range:'⚖️ 횡보장' };
+function asFundHtml(s){
+  const f = s.allstarFund; if(!f) return '';
+  const seed = Number(f.seed) || 100000000;
+  const eq = afLiveEq(f, livePx || ((s.market && s.market.price) || 0));
+  const ret = ((eq - seed) / seed) * 100;
+  const rg = AF_REG[f.activeRegime] || '⚖️ 판정 대기';
+  const p = f.posInfo;
+  const side = p ? `<span class="asdir ${p.side}">${p.side==='long'?'▲ 롱':'▼ 숏'} ${Number(f.lev)||5}x · 비중 ${Number(f.marginPct)||20}%</span>${p.tp1Done?' <span>TP1 완료·본절</span>':''}` : '<span>포지션 대기</span>';
+  const real = Number(f.realized) || 0;
+  return `<div class="chkfund asfund" id="asFundCard">
+    <div class="fh">
+      <div><div class="fl">🎭 장세 3대장 스위칭 펀드 · 1억 원 출발</div>
+        <div class="fv ${cls(eq-seed)}" id="asFundEq">${wonAmt(eq)}</div></div>
+      <div class="fr">수익률<b class="${cls(ret)}" id="asFundRet">${pct(ret)}</b><span id="asFundAt">${f.atKst?f.atKst.slice(5,16)+' 기준':''}</span></div>
+    </div>
+    <div class="asmeta">
+      <span class="mkpill ${f.activeRegime==='bull'?'up':f.activeRegime==='bear'?'dn':''}">${rg}</span>
+      <span>추종 에이스 <b class="who" id="asFundBot">${esc(f.activeBotName||'선정 대기')}</b></span>
+      <span id="asFundSide">${side}</span>
+    </div>
+    <div class="asstat">
+      <span>누적 거래 <b id="asFundTr">${Number(f.trades)||0}</b>건</span>
+      <span>승률 <b id="asFundWr">${Number(f.trades)?Number(f.winRate||0).toFixed(1)+'%':'-'}</b></span>
+      <span>실현손익 <b class="${cls(real)}" id="asFundPnl">${(real>=0?'+':'')+num(real)}원</b></span>
+      ${p?`<span>평단 <b>$${num(p.entryPx,1)}</b></span><span>TP1/TP2 <b>+${Number(p.t1||0).toFixed(2)}% / +${Number(p.t2||0).toFixed(2)}%</b></span>`:''}
+    </div>
+  </div>`;
+}
+function patchAllstarFund(){
+  const f = ((overview && overview.server) || {}).allstarFund;
+  const eqEl = $('#asFundEq'), retEl = $('#asFundRet');
+  if(!f || !eqEl || !retEl) return;
+  const seed = Number(f.seed) || 100000000;
+  const eq = afLiveEq(f, livePx);
+  const ret = ((eq - seed) / seed) * 100;
+  eqEl.textContent = wonAmt(eq);
+  eqEl.className = 'fv ' + cls(eq - seed);
+  retEl.textContent = pct(ret);
+  retEl.className = cls(ret);
+}
 function renderCheck(){
   const s = (overview && overview.server) || {};
   const box = $('#checkBody'); if(!box) return;
@@ -1483,6 +1546,7 @@ function renderCheck(){
   const evNote = s.evolve && s.evolve.notes && s.evolve.notes.line ? s.evolve.notes.line : null;
   const dnLine = evNote || (dn && dn.line) || null;
   const row = (k,v)=>`<div class="chkrow"><span>${k}</span><b>${v}</b></div>`;
+  const afHtml = asFundHtml(s);
   const as = s.allstar;
   const asPill = as && as.regimeLabel ? `<span class="mkpill ${as.regime==='bull'?'up':as.regime==='bear'?'dn':''}">${esc(as.regimeLabel)}</span>` : '';
   const asHtml = as ? `<div class="allstar" id="allstarRow" ${as.id?`data-id="${esc(as.id)}"`:''}>
@@ -1500,6 +1564,7 @@ function renderCheck(){
       ${sparkSvg(f&&f.hist, seed)}
       <div class="chktop">${topHtml}</div>
     </div>
+    ${afHtml}
     ${asHtml}
     <div class="chkgrid">
       <div class="chkcol"><div class="ch">🧠 학습 적용 봇 (필터·진화)</div>
@@ -1515,7 +1580,7 @@ function renderCheck(){
     </div>
     ${dnLine?`<div class="chknote">🧾 ${esc(dnLine)}</div>`:''}
     ${dn&&(dn.top||[]).length?`<div class="chktop">${dn.top.map(t=>`<span>${esc(t.label)} <b>${t.count}</b></span>`).join('')}</div>`:''}
-    <div class="note">학습 적용 = 차단 필터·세대 진화가 붙은 봇 · 식물 봇 = 48시간 거래 0건 · TOP5 펀드는 파산 봇을 제외한 현재 수익률 상위 5봇을 각 20% 편입해 계산합니다. 오답 노트는 30건·5봇 이상 쌓였을 때만 G+1 보완에 반영합니다.</div>`;
+    <div class="note">학습 적용 = 차단 필터·세대 진화가 붙은 봇 · 식물 봇 = 48시간 거래 0건 · TOP5 펀드는 파산 봇을 제외한 현재 수익률 상위 5봇을 각 20% 편입해 계산합니다. 장세 3대장 펀드는 현재 장세 챔피언 봇의 포지션을 5x·20% 비중으로 추종합니다. 오답 노트는 15건·3봇 이상 쌓였을 때만 G+1 보완에 반영합니다.</div>`;
   const tg = $('#checkTag'); if(tg) tg.textContent = f && f.atKst ? f.atKst.slice(5,16)+' 갱신' : '5분 갱신';
   const ar = $('#allstarRow');
   if(ar && ar.dataset.id) ar.onclick = ()=>{ setTab('rank'); selectRankBot(ar.dataset.id); };
@@ -2427,6 +2492,35 @@ function renderAll(){
   const lg = (overview && overview.league) || {};
   $('#liveDot').classList.toggle('on', (lg.pos||0)>0);
 }
+
+/* =================== 자동 업데이트 (autobot-version.json) =================== */
+const PAGE_VER = (document.querySelector('meta[name="autobot-ver"]') || {}).content || '';
+const UPD_KEY = 'apex.upd.ver.v1';
+let updBusy = false;
+function updTried(v){ try{ return sessionStorage.getItem(UPD_KEY) === v; }catch(e){ return false; } }
+function updMark(v){ try{ sessionStorage.setItem(UPD_KEY, v); }catch(e){} }
+async function checkVersion(){
+  if(updBusy || !PAGE_VER) return;
+  updBusy = true;
+  try{
+    const r = await fetch('autobot-version.json?_=' + Date.now(), {cache:'no-store'});
+    if(r.ok){
+      const d = await r.json();
+      const v = d && d.ver ? String(d.ver) : '';
+      if(v && v !== PAGE_VER && !updTried(v)){
+        updMark(v);
+        try{ toast('새 버전이 올라와 자동으로 새로고침합니다'); }catch(e){}
+        const u = new URL(location.href);
+        u.searchParams.set('v', v);
+        setTimeout(()=>{ try{ location.replace(u.toString()); }catch(e){ try{ location.reload(); }catch(e2){} } }, 1000);
+        return;
+      }
+    }
+  }catch(e){}
+  finally{ updBusy = false; }
+}
+setInterval(checkVersion, 30000);
+setTimeout(checkVersion, 3500);
 
 /* =================== 시작 =================== */
 setTab('setup');
