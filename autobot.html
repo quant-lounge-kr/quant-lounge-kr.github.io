@@ -299,6 +299,8 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .ant small.anrec b{display:inline;font-size:9px}
 .ant small.anrec.up b{color:var(--up)}
 .ant small.anrec.dn b{color:var(--dn)}
+.ant small.aneq{display:block;margin-top:1px;font-size:8.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ant small.aneq b{display:inline;font-size:8.5px;color:var(--tx2);font-weight:800}
 .anempty{font-size:10px;color:var(--tx3);padding:8px 2px}
 #ovBot .modal{max-width:520px}
 /* ---------- v7 랭킹 상세 모달 (모바일 카드형) ---------- */
@@ -1017,6 +1019,17 @@ function patchLive(){
       const t1 = r.querySelector('.rrt b'), t2 = r.querySelector('.rrt small');
       if(t1){ t1.textContent = pct(la.retPct); t1.className = cls(la.retPct); }
       if(t2) t2.textContent = wonAmt(la.equity);
+    });
+  }
+  if(tab === 'an'){
+    const box = $('#anCols');
+    if(box) box.querySelectorAll('.anrow').forEach(r=>{
+      const b = byId[r.dataset.bot]; if(!b) return;
+      const la = liveAccount(b);
+      const rb = r.querySelector('.ant > b'), eq = r.querySelector('.aneq b');
+      if(rb){ rb.textContent = pct(la.retPct); rb.className = cls(la.retPct); }
+      if(eq) eq.textContent = wonAmt(la.equity);
+      r.dataset.eq = Math.round(la.equity);
     });
   }
   patchFund(byId);
@@ -2420,10 +2433,11 @@ function anRow(b, i, kind){
   const w = st.wins != null ? Number(st.wins) : Math.round((t * (Number(st.winRate) || 0)) / 100);
   const l = Math.max(0, t - w);
   const rec = t ? `승률 <b>${Number(st.winRate || 0).toFixed(0)}%</b> (${w}승 ${l}패)` : '<b>0전</b>';
-  return `<div class="anrow" data-bot="${esc(b.id)}">
+  const la = liveAccount(b);                       // v7.3 — 실시간 평가 시드(WS·폴링 갱신)
+  return `<div class="anrow" data-bot="${esc(b.id)}" data-eq="${Math.round(la.equity)}">
     <span class="anrk">${i + 1}</span>
     <div class="anm"><b>${esc(b.name)}</b><small>${anGene(b)} · ${t}건${t < 3 ? ' · <span style="color:#ffd166">초기 표본</span>' : ''}${b.graduated ? ' · 🏅실전합격' : ''}${allocLabelOf(b) ? ' · 💰 ' + allocLabelOf(b) : ''}</small></div>
-    <div class="ant"><b class="${cls(acc.retPct)}">${pct(acc.retPct)}</b><small class="anrec ${t ? (w >= l ? 'up' : 'dn') : ''}">${rec}${b.bankrupt ? ' · 💀' : ''}</small></div>
+    <div class="ant"><b class="${cls(acc.retPct)}">${pct(acc.retPct)}</b><small class="anrec ${t ? (w >= l ? 'up' : 'dn') : ''}">${rec}${b.bankrupt ? ' · 💀' : ''}</small><small class="aneq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(la.equity)}</b></small></div>
   </div>`;
 }
 function renderAnalyze(){
