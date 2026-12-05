@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.05-8">
+<meta name="autobot-ver" content="2026.12.05-9">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -218,6 +218,23 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .posum .bar .sh{background:linear-gradient(90deg,rgba(217,122,128,.95),rgba(217,122,128,.5))}
 .posum .psum-bot{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--tx3);font-family:var(--mono)}
 .posum .psum-bot .px{color:var(--tx2)}
+/* v7.2 — 전체 봇 롱·숏 누적 승률 비교 바 */
+.posum.psum-side{margin-top:8px;margin-bottom:9px}
+.posum .psum-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:800;color:var(--tx3);margin-bottom:6px;letter-spacing:.01em}
+.posum .psum-h b{color:var(--tx2);font-family:var(--mono)}
+.posum .psum-top small{font-size:9.5px;font-weight:700;opacity:.78;font-family:var(--mono)}
+/* v7.2 — 내 매매 참고용 브리핑 */
+.brief{display:flex;flex-direction:column;gap:7px}
+.brief .brow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#0c1219;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.brief .brow>div{min-width:0}
+.brief .bk{font-size:9.5px;color:var(--tx3);font-weight:800;letter-spacing:.01em}
+.brief .bv{font-size:11.5px;font-weight:800;font-family:var(--mono);text-align:right;line-height:1.5;white-space:nowrap}
+.brief .bv small{font-size:9.5px;color:var(--tx3);font-weight:700}
+.brief .bsub{font-size:9.5px;color:var(--tx3);line-height:1.5;margin-top:3px;word-break:keep-all}
+.brief .bbadge{display:inline-block;font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.brief .bbadge.warn{color:var(--dn);border-color:rgba(217,122,128,.55);background:rgba(217,122,128,.12)}
+.brief .bbadge.ok{color:var(--up);border-color:rgba(75,189,147,.5);background:rgba(75,189,147,.1)}
+.brief .bbadge.idle{color:var(--tx3);background:#101822}
 .pwrap{border-bottom:1px solid rgba(255,255,255,.04)}
 .pwrap:last-child{border-bottom:0}
 .pwrap .posrow{border-bottom:0;cursor:pointer}
@@ -650,9 +667,16 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
       <div class="note" id="mkNote">서버가 방금 본 확정 5분봉 기준입니다.</div>
     </div>
 
+    <div class="card" id="cardBrief">
+      <div class="card-h"><h2>🧭 내 매매 참고용 실시간 브리핑</h2><span class="tag" id="briefTag">실시간</span></div>
+      <div class="brief" id="briefBody"></div>
+      <div class="note">※ 본인 매매 참고용 지표 (투자 권유 아님)</div>
+    </div>
+
     <div class="card">
       <div class="card-h"><h2>포지션 보유 봇</h2><span class="tag" id="posTag">0개</span><span class="sp"><button class="btn sm" id="btnLiveRefresh">↻ 새로고침</button></span></div>
       <div id="posSum"></div>
+      <div id="sideSum"></div>
       <div id="posList"></div>
     </div>
 
@@ -947,6 +971,7 @@ function patchLive(){
     if(cells[1]) cells[1].innerHTML = '$' + num(px,1) + '<br><small class="' + cls(b._ret) + '">' + pct(b._ret) + '</small>';
   });
   if(pos.length) patchPosSum(pos, px);
+  patchBrief(px);
   const al = $('#allList');
   if(al) al.querySelectorAll('.allrow').forEach(r=>{
     const b = byId[r.dataset.id]; if(!b) return;
@@ -1396,7 +1421,8 @@ function renderFilters(){
       <span class="st">${r.trades?`<b>${r.winRate.toFixed(0)}%</b> · ${r.trades}건 · <span class="${cls(r.pnl)}">${r.pnl>=0?'+':''}${won(r.pnl)}</span>`:'<span style="color:var(--tx3)">기록 없음</span>'}</span>
       <button class="fbtn ${on?'blk':''}" data-kind="rsi" data-i="${i}">${on?'차단중':'차단'}</button></div>`;
   }).join('');
-  const sRows = (b.bySide||[]).map(s=>{
+  const sRows = ['long','short'].map(k=>{
+    const s = (b.bySide||{})[k] || {key:k, label:k==='long'?'롱':'숏', trades:0, winRate:0, pnl:0};
     const on = !!(f.side||{})[s.key];
     return `<div class="fcell"><span class="lb">${s.label}</span>
       <span class="st">${s.trades?`<b>${s.winRate.toFixed(0)}%</b> · ${s.trades}건 · <span class="${cls(s.pnl)}">${s.pnl>=0?'+':''}${won(s.pnl)}</span>`:'<span style="color:var(--tx3)">기록 없음</span>'}</span>
@@ -1696,6 +1722,92 @@ function patchPosSum(pos, px){
   if(bot) bot.innerHTML = `<span>롱 ${m.lp.toFixed(0)}%${m.dl!=null?` · 현재가 대비 <b class="${cls(m.dl)}">${pct(m.dl)}</b>`:''}</span>
       <span class="px">현재가 $${num(px,1)}${m.ds!=null?` · 숏 ${pct(m.ds)}`:''}</span>`;
 }
+/* ===== v7.2 — 전체 봇 롱·숏 누적 승률 바 ===== */
+function sideTxt(s){
+  if(!s || !s.trades) return '0전';
+  return `${num(s.winRate,1)}% <small>(${s.wins}승 ${s.losses}패)</small>`;
+}
+function renderSideSum(sides, total){
+  const box = $('#sideSum'); if(!box) return;
+  if(!sides || !sides.long || !sides.short){ box.innerHTML = ''; return; }
+  const L = sides.long, S = sides.short;
+  const lw = L.trades ? (Number(L.winRate)||0) : 0;
+  const sw = S.trades ? (Number(S.winRate)||0) : 0;
+  const sum2 = lw + sw;
+  const lp = sum2 > 0 ? Math.round((lw / sum2) * 1000) / 10 : 50;
+  box.innerHTML = `<div class="posum psum-side" id="sideBox">
+    <div class="psum-h"><span>🏅 전체 ${total||110}봇 누적 승률</span><span>롱 <b>${L.trades}</b>건 · 숏 <b>${S.trades}</b>건</span></div>
+    <div class="psum-top"><span class="lr">▲롱 ${sideTxt(L)}</span><span class="sr">▼숏 ${sideTxt(S)}</span></div>
+    <div class="bar"><i class="lg" style="width:${lp}%"></i><i class="sh" style="width:${Math.max(0,100-lp)}%"></i></div>
+  </div>`;
+}
+/* ===== v7.2 — 내 매매 참고용 실시간 브리핑 ===== */
+function briefRRHtml(m, px){
+  const res = m && m.res != null ? Number(m.res) : null;
+  const sup = m && m.sup != null ? Number(m.sup) : null;
+  const p = Number(px) || (m && Number(m.price)) || 0;
+  const dTxt = (v) => (p > 0 ? `${v >= 0 ? '+' : ''}${v.toFixed(1)}%` : '-' );
+  const rd = res && p ? ((res - p) / p) * 100 : null;
+  const sd = sup && p ? ((sup - p) / p) * 100 : null;
+  const rTag = rd != null && rd < 0 ? ' <small>돌파</small>' : '';
+  const sTag = sd != null && sd > 0 ? ' <small>이탈</small>' : '';
+  return `${res != null ? `<span class="dn">저항 $${num(res,1)} (${dTxt(rd)})${rTag}</span>` : '<span class="dn">저항 -</span>'}<br>${sup != null ? `<span class="up">지지 $${num(sup,1)} (${dTxt(sd)})${sTag}</span>` : '<span class="up">지지 -</span>'}`;
+}
+/** 현재 보유 포지션 롱/숏 쏠림 + 펀딩비 → 스퀴즈 경보 */
+function briefSqueeze(m, pos){
+  const nl = (pos||[]).filter(b => b.posSide === 'long').length;
+  const ns = (pos||[]).filter(b => b.posSide === 'short').length;
+  const n = nl + ns;
+  const fund = m && m.fundingRate != null ? Number(m.fundingRate) : 0;
+  const fundTxt = `펀딩 ${fund >= 0 ? '+' : ''}${fund.toFixed(4)}%`;
+  if(!n) return { cls:'idle', tag:'⚪ 판단 보류', line:`보유 포지션 0 · ${fundTxt}`,
+    warn:'봇들이 아직 포지션을 잡지 않아 쏠림은 잴 수 없습니다.' };
+  const lp = Math.round((nl / n) * 1000) / 10, sp = Math.round((ns / n) * 1000) / 10;
+  const mix = `롱 ${lp.toFixed(0)}% (${nl}명) · 숏 ${sp.toFixed(0)}% (${ns}명) · ${fundTxt}`;
+  if(sp >= 80 && fund < 0) return { cls:'warn', tag:'⚠️ 숏 과쏠림', line:mix,
+    warn:'반등 시 스퀴즈 주의 — 숏이 몰린 데다 펀딩비가 음수입니다.' };
+  if(lp >= 80 && fund > 0) return { cls:'warn', tag:'⚠️ 롱 과쏠림', line:mix,
+    warn:'급락 청산 주의 — 롱이 몰린 데다 펀딩비가 양수입니다.' };
+  return { cls:'ok', tag:'✅ 쏠림 양호', line:mix, warn:'한쪽으로 크게 치우치지 않았습니다.' };
+}
+/** 장세·ADX·RSI 조합 → 객관적 시장 해설 1줄 */
+function briefRegimeLine(m){
+  if(!m) return '시장 데이터 대기중';
+  const rg = m.regime || 'range';
+  const adx = m.adx != null ? Number(m.adx) : null;
+  const rsi = m.rsi != null ? Number(m.rsi) : null;
+  const ht = m.htfTrend;
+  const parts = [rg === 'trend' ? '🔥 추세장' : '⚖️ 횡보장'];
+  if(adx != null) parts.push(`ADX ${adx.toFixed(1)} ${adx >= 25 ? '추세 강함' : adx >= 20 ? '추세 형성 중' : '추세 약함'}`);
+  if(rsi != null) parts.push(`RSI ${rsi.toFixed(1)} ${rsi >= 70 ? '과매수권' : rsi >= 55 ? '강세권' : rsi > 45 ? '중립' : rsi > 30 ? '약세권' : '과매도권'}`);
+  if(ht) parts.push(`1h ${ht.trend === 'up' ? '상승' : ht.trend === 'down' ? '하락' : '횡보'} 흐름`);
+  const dir = ht ? ht.trend : (m.trend || 'flat');
+  const tail = rg === 'trend'
+    ? (dir === 'up' ? ' → 상승 추세, 눌림 매수 쪽이 유리' : dir === 'down' ? ' → 하락 추세, 반등 매도 쪽이 유리' : ' → 방향 확인 후 대응이 안전')
+    : (adx != null && adx >= 20 ? ' → 방향성 약함, 박스 상·하단 반응 위주' : ' → 박스권, 추세 추종보다 지지·저항 반응 매매');
+  return parts.join(' · ') + tail;
+}
+function renderBrief(m, px, pos){
+  const box = $('#briefBody'); if(!box) return;
+  if(!m){ box.innerHTML = '<div class="brow"><div class="bk">시장 데이터 대기중</div></div>'; return; }
+  const atrUsd = m.atrUsd != null ? Number(m.atrUsd) : null;
+  const atrPct = m.atrPct != null ? Number(m.atrPct) : null;
+  const sq = briefSqueeze(m, pos);
+  box.innerHTML = `
+    <div class="brow"><div><div class="bk">🎯 가까운 저항 / 지지</div><div class="bsub">최근 5분봉 24개(2시간) 고가·저가 · 현재가 기준 거리</div></div>
+      <div class="bv" id="bfRR">${briefRRHtml(m, px)}</div></div>
+    <div class="brow"><div><div class="bk">📏 적정 손절폭 가이드</div><div class="bsub">${atrUsd != null ? `1봉 흔들림 ±$${num(atrUsd,0)} 이상 여유를 둬야 노이즈에 안 털림` : 'ATR 계산 대기'}</div></div>
+      <div class="bv">${atrUsd != null ? `ATR ±$${num(atrUsd,0)}<br><small>(${(atrPct||0).toFixed(2)}%)</small>` : '-'}</div></div>
+    <div class="brow"><div><div class="bk">🌡️ 쏠림 · 스퀴즈 경보</div><div class="bsub" id="bfSqLine">${esc(sq.line)}</div><div class="bsub">${esc(sq.warn)}</div></div>
+      <div class="bv"><span class="bbadge ${sq.cls}" id="bfSqTag">${esc(sq.tag)}</span></div></div>
+    <div class="brow"><div style="width:100%"><div class="bk">🧭 현재 장세 한 줄 요약</div><div class="bsub" id="bfRegime" style="font-size:10.5px;color:var(--tx2)">${esc(briefRegimeLine(m))}</div></div></div>`;
+}
+/** WS 틱 — 브리핑의 저항/지지 거리만 in-place 갱신(DOM 재생성 없음) */
+function patchBrief(px){
+  const el = $('#bfRR'); if(!el) return;
+  const m = ((overview && overview.server) || {}).market; if(!m) return;
+  el.innerHTML = briefRRHtml(m, px);
+}
 function renderLive(){
   renderCheck();
   const bots = (overview && overview.bots) || [];
@@ -1743,6 +1855,8 @@ function renderLive(){
   }).sort((a,b)=>b._ret-a._ret);
   $('#posTag').textContent = pos.length + '개' + (livePx?' · 실시간':'');
   renderPosSum(pos, posPx);
+  renderSideSum(lg.sides, lg.total);
+  renderBrief(m, posPx, pos);
   $('#posList').innerHTML = pos.length ? pos.map(b=>{
     const g = gaugeOf(b, posPx, b._ret);
     const long = b.posSide==='long';
