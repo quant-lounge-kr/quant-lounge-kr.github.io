@@ -2304,8 +2304,8 @@ function renderRankModal(){
     if(Number(cfg.slAtrMult)>0) tags.push(`<span class="rmtag on">SL 1.2×ATR (0.5~1.0%)</span>`);
   }
   if(allocLabelOf(b)) tags.push(`<span class="rmtag on" style="color:#c9b8ff;border-color:rgba(160,140,255,.45)">💰 ${ALLOC_ICON[allocIdxOf(b)]} ${allocLabelOf(b)}</span>`);
-  /* v7.7 — 오답테스트: 타점·손절 대조·공통 오답 컷을 모달에 그대로 보여 준다 */
-  if(b.wrongtest){
+  /* v7.7 — 오답테스트: 타점·손절 대조·공통 오답 컷을 모달에 그대로 보여 준다 (/bots wrongtest 또는 cfg 표식) */
+  if(b.wrongtest || cfg.wtSetup){
     const WT_LBL = { pullback1h:'1h눌림', bb:'볼밴', sweep:'스윕', volx:'거래량', adx:'ADX', cross:'크로스', funding:'펀딩비', retrace:'되돌림', rsiexit:'RSI탈출', base:'기본컷' };
     tags.push(`<span class="rmtag on" style="color:#ffe0a3;border-color:rgba(255,193,94,.55)">🧪 오답테스트 ${cfg.wtIdx!=null?Number(cfg.wtIdx):''} · ${WT_LBL[cfg.wtSetup]||cfg.wtSetup||'-'}</span>`);
     tags.push(`<span class="rmtag on">SL ${Number(cfg.sl)}% ${Number(cfg.sl)<=0.3?'칼손절':'여유'}</span>`);
