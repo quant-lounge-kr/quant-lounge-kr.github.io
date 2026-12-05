@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.05-7">
+<meta name="autobot-ver" content="2026.12.05-8">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -280,6 +280,53 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .ant small{display:block;font-size:8.5px;color:var(--tx3);font-family:var(--mono)}
 .anempty{font-size:10px;color:var(--tx3);padding:8px 2px}
 #ovBot .modal{max-width:520px}
+/* ---------- v7 랭킹 상세 모달 (모바일 카드형) ---------- */
+#ovRank{z-index:130}
+#ovRank .modal{max-width:600px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh}
+#ovRank .acts{flex-wrap:nowrap}
+#ovRank .acts .btn{flex:1 1 0;min-width:0;padding:10px 8px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmhead{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:8px;padding:14px 14px 10px;background:linear-gradient(180deg,#161e29,#111820);border-bottom:1px solid var(--line)}
+.rmhead .rmt{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.35;word-break:keep-all}
+.rmhead .rmt small{display:block;margin-top:3px;font-size:9.5px;color:var(--tx3);font-family:var(--mono);font-weight:600}
+.rmx{flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:#0d141b;color:var(--tx2);font-size:14px;cursor:pointer;line-height:1}
+.rmx:hover{color:#fff;border-color:var(--acc)}
+#rankModalBody{padding:12px 14px 2px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:80px}
+.rmgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(min-width:520px){.rmgrid{grid-template-columns:repeat(4,1fr)}}
+.rmgrid>div{background:#0f1620;border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-width:0}
+.rmgrid span{display:block;font-size:8.5px;color:var(--tx3);font-weight:700;letter-spacing:.2px}
+.rmgrid b{display:block;margin-top:2px;font-family:var(--mono);font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmsec{font-size:9px;color:var(--tx3);font-weight:800;letter-spacing:.4px;margin:12px 0 5px}
+.rmpos{border:1px solid rgba(120,169,221,.3);background:linear-gradient(180deg,rgba(120,169,221,.07),rgba(120,169,221,.015));border-radius:12px;padding:9px 10px}
+.rmph{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10px;color:var(--tx2)}
+.rmph .rmret{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:800}
+.rmprow{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--tx3);padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.05)}
+.rmprow:last-child{border-bottom:0}
+.rmprow b{color:var(--tx);font-family:var(--mono);font-size:11px}
+.rmp2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.rmp2>div{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:6px 7px;min-width:0}
+.rmp2 span{display:block;font-size:8.5px;color:var(--tx3)}
+.rmp2 b{display:block;font-family:var(--mono);font-size:10.5px;margin-top:1px}
+.rmp2 small{font-size:8px;color:var(--tx3)}
+.rmtags{display:flex;gap:4px;flex-wrap:wrap}
+.rmtag{font-size:9px;font-weight:700;border:1px solid var(--line2);background:#0f1620;color:var(--tx2);border-radius:99px;padding:2px 7px;white-space:nowrap}
+.rmtag.on{color:#9fe3ff;border-color:rgba(159,227,255,.38);background:rgba(159,227,255,.06)}
+.rmstat{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:520px){.rmstat{grid-template-columns:1fr 1fr}}
+.rmst{background:#0f1620;border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-width:0}
+.rmst h6{margin:0 0 5px;font-size:9px;color:var(--tx3);font-weight:800}
+.rmst .rw{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--tx2);padding:2px 0}
+.rmst .rw b{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--tx)}
+.rmst .rw .bar{flex:0 0 34px;height:3px;border-radius:2px;background:#1b2531;overflow:hidden}
+.rmst .rw .bar i{display:block;height:100%;background:var(--acc)}
+.rmtbl{width:100%;border-collapse:collapse;font-size:9.5px}
+.rmtbl th{color:var(--tx3);font-weight:700;text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+.rmtbl th:first-child{text-align:left}
+.rmtbl td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.03);text-align:right;font-family:var(--mono);color:var(--tx2);white-space:nowrap}
+.rmtbl td:first-child{text-align:left;font-family:inherit}
+.rmscroll{max-height:168px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;background:#0c1219;padding:2px 8px}
+.rmtbl td.up{color:var(--up)} .rmtbl td.dn{color:var(--dn)}
+#rankModalBody .lg .tp{background:#182130;color:#8ea3bd}
 .bdmeta{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
 .bdmeta div{background:#0c1219;border:1px solid var(--line);border-radius:8px;padding:6px 7px;min-width:0}
 .bdmeta .k{font-size:8.5px;color:var(--tx3)}
@@ -744,6 +791,21 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
   </div>
 </div>
 
+<!-- 모달: 랭킹 봇 상세 (v7 카드형) -->
+<div class="ov" id="ovRank" role="dialog" aria-modal="true" aria-label="봇 상세">
+  <div class="modal">
+    <div class="rmhead">
+      <div class="rmt" id="rankModalTitle">봇 상세</div>
+      <button class="rmx" id="ovRankClose" aria-label="닫기">✕</button>
+    </div>
+    <div id="rankModalBody"><div class="empty">불러오는 중…</div></div>
+    <div class="acts" style="padding:0 14px 14px">
+      <button class="btn" id="ovRankClose2">닫기</button>
+      <button class="btn pri" id="ovRankApply" style="display:none">⚡ 설정 가져오기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 모달: PIN -->
 <div class="ov" id="ovPin">
   <div class="modal" style="max-width:420px">
@@ -905,6 +967,7 @@ function patchLive(){
   }
   patchFund(byId);
   patchAllstarFund();
+  patchRankModal();
 }
 /** TOP5 합작 펀드 실시간 재계산 (편입 5봇의 실시간 수익률 평균, 1억 기준) */
 function patchFund(byId){
@@ -1688,7 +1751,7 @@ function renderLive(){
     return `<div class="pwrap ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
       <div class="posrow">
         <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'}</span>
-        <div class="pnm"><b>${esc(b.name)}</b><small>평단 $${num(b.posEntry,1)} · ${b.posLev}x · ${b.posOpenedKst||'-'}</small></div>
+        <div class="pnm"><b>${esc(b.name)}</b><small>${recordLine(b)} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x · ${b.posOpenedKst||'-'}</small></div>
         <div class="prt"><b class="${cls(b._ret)}">${pct(b._ret)}</b><small class="pup">${b._upnl>=0?'+':''}${num(b._upnl)}원</small><small class="peq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(b._eq)}</b></small></div>
         <span class="arw2">▾</span>
       </div>
@@ -1792,6 +1855,15 @@ function renderChampions(){
   });
 }
 function genBadge(b){ const g = b.generation||1; return `<span class="gtag ${g>1?'g2':''}">G${g}</span>`; }
+/** v7 — 승률과 승/패를 한 줄로: `승률 75% (3승 1패)` / 거래 0건 `0전` */
+function recordLine(b){
+  const s = (b && b.stats) || {};
+  const t = Number(s.trades) || 0;
+  if(!t) return '0전';
+  const w = s.wins != null ? Number(s.wins) : Math.round((t * (Number(s.winRate) || 0)) / 100);
+  const l = Math.max(0, t - w);
+  return `승률 ${(Number(s.winRate) || 0).toFixed(0)}% (${w}승 ${l}패)`;
+}
 function renderEvolveCard(sm){
   if(!sm){ $('#evolveCard').innerHTML=''; return; }
   const top = (sm.top||[]).map(t=>`<span>${esc(t.n)} · 승률 ${t.wr!=null?Number(t.wr).toFixed(0)+'%':'-'} · PF ${t.pf!=null?(t.pf>=99?'∞':Number(t.pf).toFixed(1)):'-'} · 점수 ${Number(t.score||0).toFixed(0)}</span>`).join('');
@@ -1854,57 +1926,152 @@ function renderRank(){
       const entryBadge = (b.hasPos && Number(b.posEntry)>0) ? `<span class="rent ${b.posSide==='short'?'short':'long'}" title="진입 평단 $${num(b.posEntry,1)}">${sideTxt} $${num(b.posEntry,0)}</span>` : '';
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':''}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · ${b.cfg.lev}x · ${st.trades}건 · ${st.trades?st.winRate.toFixed(0)+'%':'—'} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':''}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${recordLine(b)} · ${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
     }).join('');
     box.querySelectorAll('.rr').forEach(r=>{
-      r.onclick = ()=> selectRankBot(r.dataset.id);
+      r.onclick = (e)=>{ if(e.target.closest('button,.sw,input,select,a,[data-notap]')) return; selectRankBot(r.dataset.id); };
     });
   }
   box.scrollTop = scrollTop;
   if(window.scrollY !== wrapScroll && rankSel) window.scrollTo({top:wrapScroll});
 }
 
+let rankModalId = null;
+/** v7 모달 실시간 계산 — /status의 pos·account 기준(WS 틱마다) */
+function rankModalLive(b){
+  const p = b && b.pos, acc = (b && b.account) || {};
+  if(!p) return { eq: Number(acc.equity)||0, ret: Number(acc.retPct)||0, upnl: 0, retPct: 0, px: 0 };
+  const px = Number(livePx) || Number(p.markPx) || Number(p.entryPx) || 0;
+  const dir = p.side === 'long' ? 1 : -1;
+  const fee = (b.cfg && b.cfg.feePct != null) ? Number(b.cfg.feePct) : 0.05;
+  const upnl = Number(p.qty) * (px - Number(p.entryPx)) * dir - Number(p.qty) * px * (fee / 100);
+  const base = Number(p.upnl) || 0;
+  const eq = (Number(acc.equity) || Number(b.seed) || 0) + (upnl - base);
+  const totalPnl = (Number(acc.totalPnl) || 0) + (upnl - base);
+  const seed = Number(acc.seed) || Number(b.seed) || 1;
+  return { eq, ret: (totalPnl / seed) * 100, upnl, retPct: (upnl / (Number(p.initMargin) || 1)) * 100, px };
+}
+function closeRankModal(){
+  rankModalId = null;
+  const ov = $('#ovRank'); if(ov) ov.classList.remove('open');
+}
+function openRankModal(id){
+  rankModalId = id;
+  const lb = ((overview && overview.bots) || []).find(x => x.id === id);
+  const t = $('#rankModalTitle');
+  if(t) t.innerHTML = `${lb ? esc(lb.name) : '봇 상세'}<small>${lb ? esc(lb.author || '') + ' · ' + (lb.cfg ? Number(lb.cfg.lev) + 'x' : '') : ''}</small>`;
+  const body = $('#rankModalBody');
+  if(body) body.innerHTML = '<div class="empty">불러오는 중…</div>';
+  const ap = $('#ovRankApply'); if(ap) ap.style.display = 'none';
+  $('#ovRank').classList.add('open');
+  if(rankCache[id]) renderRankModal();
+  (async ()=>{
+    try{
+      const res = await api('/status?botId=' + encodeURIComponent(id));
+      if(res.ok) rankCache[id] = res.bot;
+    }catch(e){}
+    if(rankModalId === id) renderRankModal();
+  })();
+}
 async function selectRankBot(id){
-  rankSel = (rankSel===id) ? null : id;
-  renderRank();
-  if(!rankSel){ $('#rankDetail').innerHTML=''; return; }
-  $('#rankDetail').innerHTML = '<div class="detail"><div class="empty">불러오는 중…</div></div>';
-  try{
-    const res = await api('/status?botId='+encodeURIComponent(id));
-    if(res.ok) rankCache[id] = res.bot;
-  }catch(e){}
-  renderRankDetail();
+  rankSel = id;
+  document.querySelectorAll('#rankList .rr').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
+  openRankModal(id);
 }
-function renderRankDetail(){
-  if(!rankSel){ $('#rankDetail').innerHTML=''; return; }
-  const b = rankCache[rankSel];
-  if(!b){ $('#rankDetail').innerHTML='<div class="detail"><div class="empty">불러오지 못했습니다.</div></div>'; return; }
-  const wk = (b.weeks||[]).map(w=>`<tr><td class="wk">W${w.i}${w.closed?'':' <small>진행</small>'}</td><td>${w.trades}</td><td>${w.trades?w.winRate.toFixed(0)+'%':'-'}</td><td>${w.trades?(w.pf>=99?'∞':w.pf.toFixed(2)):'-'}</td><td class="${cls(w.pnl)}">${w.pnl>=0?'+':''}${won(w.pnl)}</td><td>${w.trades?'-'+w.mddPct.toFixed(1)+'%':'-'}</td></tr>`).join('');
-  const hour = (b.byHour||[]).map(x=>`<span style="font-size:10px;color:var(--tx3)">${x.label} <b style="color:var(--tx)">${x.trades?x.winRate.toFixed(0)+'%':'-'}</b></span>`).join(' · ');
-  const rsi = (b.byRsi||[]).map(x=>`<span style="font-size:10px;color:var(--tx3)">${x.label} <b style="color:var(--tx)">${x.trades?x.winRate.toFixed(0)+'%':'-'}</b></span>`).join(' · ');
+/** v7 랭킹 상세 모달 — 4칸 요약 · 보유 포지션 · 설정 태그 · 장세/세션 표 · 최근 거래/로그 */
+function renderRankModal(){
+  const id = rankModalId; if(!id) return;
+  const body = $('#rankModalBody'); if(!body) return;
+  const b = rankCache[id];
+  if(!b){ body.innerHTML = '<div class="empty">불러오지 못했습니다.<br>잠시 후 다시 눌러 주세요.</div>'; return; }
+  const st = b.stats || {}, cfg = b.cfg || {}, p = b.pos || null;
+  const L = rankModalLive(b);
+  const head = $('#rankModalTitle');
+  if(head) head.innerHTML = `${gchip(b.group)}${esc(b.name)}<small>${esc(b.author||'')} · W${b.weekIndex||1} · 시드 ${won(b.seed)} · ${b.enabled?'ON':'OFF'}${b.bankrupt?' · 💀 파산':''}${b.lastRunKst?' · '+esc(b.lastRunKst):''}</small>`;
+
+  const tags = [];
+  tags.push(`<span class="rmtag on">${cfg.lev!=null?Number(cfg.lev):'-'}x</span>`);
+  tags.push(`<span class="rmtag">비중 ${cfg.marginPct!=null?Number(cfg.marginPct):'-'}%</span>`);
+  tags.push(`<span class="rmtag">${cfg.strategyMode==='auto'?'2모드 자동':cfg.strategyMode==='trend'?'추세 고정':cfg.strategyMode==='range'?'횡보 고정':'자동'}</span>`);
+  if(cfg.noRsi) tags.push('<span class="rmtag on">🔓 Non-RSI</span>');
+  if(cfg.htfFilter) tags.push('<span class="rmtag on">1h역행</span>');
+  if(cfg.spikeGuard) tags.push('<span class="rmtag on">급변컷</span>');
+  if(Number(cfg.adxMin)>0) tags.push(`<span class="rmtag on">ADX≥${Number(cfg.adxMin)}</span>`);
+  if(Number(cfg.trailPct)>0) tags.push(`<span class="rmtag on">트레일 ${Number(cfg.trailPct)}%</span>`);
+  if(cfg.fundingFilter) tags.push('<span class="rmtag on">펀딩비</span>');
+  if(cfg.sweepMode) tags.push('<span class="rmtag on">꼬리스윕</span>');
+  if(cfg.atrMode) tags.push('<span class="rmtag on">ATR손절</span>');
+  if(Number(cfg.cooldownMin)>0) tags.push(`<span class="rmtag">쿨타임 ${Number(cfg.cooldownMin)}분</span>`);
+  if(cfg.dayStopPct!=null && Number(cfg.dayStopPct)<100) tags.push(`<span class="rmtag">당일 -${Number(cfg.dayStopPct)}% 정지</span>`);
+
+  const regRows = (b.byRegime||[]).map(r=>{
+    const wr = Number(r.winRate)||0;
+    return `<div class="rw"><span style="flex:0 0 54px">${esc(r.label||r.key||'')}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,wr))}%"></i></span><span>${r.trades||0}건</span><b>${r.trades?wr.toFixed(0)+'% · PF '+(Number(r.pf)>=99?'∞':(Number(r.pf)||0).toFixed(1)):'-'}</b></div>`;
+  }).join('') || '<div class="rw"><span>표본 없음</span></div>';
+  const sesRows = (b.bySession||[]).map(r=>{
+    const wr = Number(r.winRate)||0;
+    return `<div class="rw"><span style="flex:0 0 54px">${esc(r.label||r.key||'')}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,wr))}%"></i></span><span>${r.trades||0}건</span><b>${r.trades?wr.toFixed(0)+'%':'-'}</b></div>`;
+  }).join('') || '<div class="rw"><span>표본 없음</span></div>';
+
+  const liq = p && Number(p.lev)>=20 && Number(p.entryPx)>0
+    ? (p.side==='long' ? Number(p.entryPx)*(1-1/Number(p.lev)) : Number(p.entryPx)*(1+1/Number(p.lev))) : null;
+  const posHtml = p ? `<div class="rmpos" id="rmPos">
+    <div class="rmph"><span class="pside ${p.side}">${p.side==='long'?'▲ 롱':'▼ 숏'}</span><span>${Number(p.lev)||'-'}x · ${p.tp1Done?'TP1 후 본절':'보유 중'}</span><span class="rmret ${cls(L.retPct)}" id="rmPRet">${pct(L.retPct)}</span></div>
+    <div class="rmprow"><span>진입 평단</span><b>$${num(p.entryPx,1)}</b></div>
+    <div class="rmp2">
+      <div><span>현재가</span><b id="rmPx">$${num(L.px,1)}</b></div>
+      <div><span>실시간 평가손익</span><b class="${cls(L.upnl)}" id="rmUpnl">${L.upnl>=0?'+':''}${num(L.upnl)}원</b></div>
+      <div><span>TP1 / TP2</span><b>$${num(p.tp1Px,0)} / $${num(p.tp2Px,0)}</b><small>+${Number(cfg.tp1||0).toFixed(2)}% / +${Number(cfg.tp2||0).toFixed(2)}%</small></div>
+      <div><span>손절가 SL</span><b>$${num(p.slPx,0)}</b><small>${p.tp1Done?'본절로 이동됨':'진입 기준'}</small></div>
+    </div>
+    ${liq?`<div class="rmprow"><span>청산 예정가 (${Number(p.lev)}x)</span><b class="dn">$${num(liq,0)}</b></div>`:''}
+    <div class="rmprow"><span>진입 시각 · 최고 수익</span><b>${esc(p.openedKst||'-')} · +${Number(p.peakPct||0).toFixed(1)}%</b></div>
+  </div>` : '';
+
+  const trs = (b.trades||[]).slice(0,6);
+  const trHtml = trs.length ? `<div class="rmscroll"><table class="rmtbl"><thead><tr><th>시각</th><th>방향</th><th>체결</th><th>손익</th><th>사유</th></tr></thead><tbody>${trs.map(t=>`<tr><td>${esc(kstClock(t.exitTs).slice(0,5))}</td><td>${t.side==='long'?'▲롱':'▼숏'}</td><td>$${num(t.entryPx,0)}→$${num(t.exitPx,0)}</td><td class="${cls(t.pnl)}">${Number(t.retPct)>=0?'+':''}${Number(t.retPct||0).toFixed(2)}%</td><td>${esc(t.exitReason||'')}</td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="rmst" style="color:var(--tx3);font-size:10px">최근 거래 기록이 없습니다.</div>';
+  const logs = (b.logs||[]).slice(0,6);
+  const LBL = {entry:'진입',exit:'청산',tp1:'TP1',candle:'봉',filter:'차단',risk:'리스크',week:'주간',config:'설정',info:'정보',skip:'대기'};
+  const lgHtml = logs.length ? logs.map(l=>{
+    const tp = ['entry','exit','tp1','candle'].includes(l.type) ? l.type : '';
+    return `<div class="lg"><span class="t">${esc(kstClock(l.ts).slice(0,5))}</span><span class="tp ${tp}">${LBL[l.type]||'로그'}</span><span class="b">${esc(l.msg)}</span></div>`;
+  }).join('') : '<div class="rmst" style="color:var(--tx3);font-size:10px">로그가 없습니다.</div>';
+
   const target = myBots()[0];
-  $('#rankDetail').innerHTML = `<div class="detail pop">
-    <h4>${gchip(b.group)}${esc(b.name)} <span class="sub">${esc(b.author)} · W${b.weekIndex} · 시드 ${won(b.seed)} · ${b.cfg.lev}x ${b.strategyMode==='auto'?'2모드':b.strategyMode==='trend'?'추세':'횡보'}</span></h4>
-    <div class="mini">
-      <div>수익률<b class="${cls(b.account.retPct)}">${pct(b.account.retPct)}</b></div>
-      <div>승률<b>${b.stats.trades?b.stats.winRate.toFixed(1)+'%':'-'}</b></div>
-      <div>손익비 PF<b>${b.stats.trades?(b.stats.pf>=99?'∞':b.stats.pf.toFixed(2)):'-'}</b></div>
-      <div>MDD<b class="dn">${b.stats.trades?'-'+b.stats.mddPct.toFixed(2)+'%':'-'}</b></div>
+  body.innerHTML = `
+    <div class="rmgrid">
+      <div><span>보유 시드 (평가금액)</span><b id="rmEq">${wonAmt(L.eq)}</b></div>
+      <div><span>총 수익률</span><b class="${cls(L.ret)}" id="rmRet">${pct(L.ret)}</b></div>
+      <div><span>승률 / PF</span><b>${st.trades?Number(st.winRate||0).toFixed(1)+'% · '+(Number(st.pf)>=99?'∞':(Number(st.pf)||0).toFixed(2)):'-'}</b></div>
+      <div><span>최대낙폭 MDD</span><b class="dn">${st.trades?'-'+Number(st.mddPct||0).toFixed(2)+'%':'-'}</b></div>
     </div>
-    <div style="font-size:10px;color:var(--tx3);margin-bottom:5px">7일 주차별</div>
-    <div class="tw"><table><thead><tr><th>주차</th><th>거래</th><th>승률</th><th>PF</th><th>손익</th><th>MDD</th></tr></thead><tbody>${wk||'<tr><td colspan="6" style="text-align:center;color:var(--tx3)">기록 없음</td></tr>'}</tbody></table></div>
-    <div style="margin-top:9px;line-height:1.9">시간대 ${hour||'-'}<br>RSI ${rsi||'-'}</div>
-    <div class="acts">
-      <button class="btn pri sm" id="btnApplyRank">⚡ 이 설정 내 봇에 가져오기</button>
-    </div>
-    <div class="note">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · 레버리지 ${b.cfg.lev}x · 비중 ${b.cfg.marginPct}% · TP ${b.cfg.tp1}/${b.cfg.tp2}% · SL ${b.cfg.sl}% · EMA ${b.cfg.emaFast}/${b.cfg.emaSlow} · RSI ${b.cfg.rsiLongMin}~${b.cfg.rsiLongMax}/${b.cfg.rsiShortMin}~${b.cfg.rsiShortMax} · ${b.strategyMode==='auto'?'2모드 자동':b.strategyMode==='trend'?'추세장 고정':'횡보장 고정'} · 차단 필터</div>
-  </div>`;
-  const btn = $('#btnApplyRank');
-  if(btn) btn.onclick = ()=> applyFromRank(b);
+    ${p?`<div class="rmsec">현재 보유 포지션</div>${posHtml}`:''}
+    <div class="rmsec">적용 설정</div><div class="rmtags">${tags.join('')}</div>
+    <div class="rmsec">장세별 · 세션별 승률</div>
+    <div class="rmstat"><div class="rmst"><h6>🎭 장세별</h6>${regRows}</div><div class="rmst"><h6>🕐 세션별</h6>${sesRows}</div></div>
+    <div class="rmsec">최근 거래</div>${trHtml}
+    <div class="rmsec">최근 로그</div><div class="rmscroll">${lgHtml}</div>
+    <div class="note" style="margin:10px 0 8px">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · EMA ${cfg.emaFast}/${cfg.emaSlow} · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}%</div>`;
+  const ap = $('#ovRankApply');
+  if(ap){ ap.style.display = (target && target.id !== b.id) ? '' : 'none'; ap.onclick = ()=>{ closeRankModal(); applyFromRank(b); }; }
 }
+/** WS 틱 — 모달이 열려 있으면 숫자만 in-place 패치 */
+function patchRankModal(){
+  const id = rankModalId; if(!id) return;
+  const b = rankCache[id]; if(!b) return;
+  const L = rankModalLive(b);
+  const eq = $('#rmEq'), rt = $('#rmRet'), px = $('#rmPx'), un = $('#rmUpnl'), pr = $('#rmPRet');
+  if(eq) eq.textContent = wonAmt(L.eq);
+  if(rt){ rt.textContent = pct(L.ret); rt.className = cls(L.ret); }
+  if(px) px.textContent = '$' + num(L.px,1);
+  if(un){ un.textContent = (L.upnl>=0?'+':'') + num(L.upnl) + '원'; un.className = cls(L.upnl); }
+  if(pr){ pr.textContent = pct(L.retPct); pr.className = 'rmret ' + cls(L.retPct); }
+}
+
 async function applyFromRank(src){
   const target = myBots()[0];
   if(!target){ toast('먼저 내 봇을 만들어 주세요'); return; }
@@ -2127,6 +2294,10 @@ async function openBotModal(id){
   const target = myBots()[0];
   $('#ovBotApply').style.display = (target && target.id !== b.id) ? '' : 'none';
 }
+$('#ovRankClose').onclick = closeRankModal;
+$('#ovRankClose2').onclick = closeRankModal;
+$('#ovRank').onclick = (e)=>{ if(e.target === $('#ovRank')) closeRankModal(); };
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && rankModalId) closeRankModal(); });
 $('#ovBotClose').onclick = ()=> $('#ovBot').classList.remove('open');
 $('#ovBot').onclick = (e)=>{ if(e.target === $('#ovBot')) $('#ovBot').classList.remove('open'); };
 $('#ovBotApply').onclick = async ()=>{ if(!ovBotCur) return; const src = ovBotCur; $('#ovBot').classList.remove('open'); await applyFromRank(src); };
@@ -2487,7 +2658,7 @@ function renderAll(){
   if(ac) ac.textContent = (overview && overview.count) || 0;
   if(tab==='setup') renderSetup();
   if(tab==='live') renderLive();
-  if(tab==='rank'){ renderRank(); if(rankSel) renderRankDetail(); }
+  if(tab==='rank'){ renderRank(); if(rankModalId) patchRankModal(); }
   if(tab==='an') renderAnalyze();
   const lg = (overview && overview.league) || {};
   $('#liveDot').classList.toggle('on', (lg.pos||0)>0);
