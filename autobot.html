@@ -394,9 +394,16 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .rnm{flex:1;min-width:0}
 .rnm b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rnm small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rrt{flex:0 0 98px;width:98px;text-align:right}
+.rrt{flex:0 0 106px;width:106px;text-align:right}
 .rrt b{display:block;font-family:var(--mono);font-size:13px;font-weight:800}
 .rrt small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v7.3 — 랭킹 행 승패 배지(수익률·시드 사이 독립 줄) */
+.rrec{display:block;margin:1px 0 2px;font-family:var(--mono);font-size:8.5px;font-weight:800;letter-spacing:-.25px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;border-radius:5px;border:1px solid transparent}
+.rrec b{display:inline;font-size:8.5px;font-weight:800}
+.rrec.up{color:#8ee9c6;background:rgba(45,212,160,.12);border-color:rgba(45,212,160,.32)}
+.rrec.dn{color:#ffb0b0;background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.3)}
+.rrec.fl{color:#e6d3a0;background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.28)}
+.rrec.zero{color:var(--tx3);background:rgba(255,255,255,.04);border-color:var(--line2)}
 .rrt .mkpill{margin:2px 0 0;font-size:8.5px;padding:1px 5px}
 .rnm .rent{display:inline-block;max-width:100%;margin:3px 0 0;font-family:var(--mono);font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap;vertical-align:top}
 .rnm .rent.long{color:var(--up);border-color:rgba(45,212,160,.42);background:rgba(45,212,160,.08)}
@@ -2101,10 +2108,16 @@ function renderRank(){
       const liveBadge = lv ? `<span class="mkpill ${lv.posRetPct>=0?'up':'dn'}" style="margin-left:0">보유 ${pct(lv.posRetPct)}</span>` : '';
       const sideTxt = b.posSide==='short'?'▼숏':'▲롱';
       const entryBadge = (b.hasPos && Number(b.posEntry)>0) ? `<span class="rent ${b.posSide==='short'?'short':'long'}" title="진입 평단 $${num(b.posEntry,1)}">${sideTxt} $${num(b.posEntry,0)}</span>` : '';
+      const recBadge = (()=>{ const s2=b.stats||{}, t2=Number(s2.trades)||0;
+        const w2 = s2.wins!=null ? Number(s2.wins) : Math.round(t2*(Number(s2.winRate)||0)/100);
+        const l2 = Math.max(0, t2-w2);
+        if(!t2) return `<span class="rrec zero" title="거래 0건">0전</span>`;
+        const cl = w2 > l2 ? 'up' : w2 < l2 ? 'dn' : 'fl';
+        return `<span class="rrec ${cl}" title="누적 성적 ${t2}전 ${w2}승 ${l2}패">승률 ${(Number(s2.winRate)||0).toFixed(0)}% <b>(${w2}승 ${l2}패)</b></span>`; })();
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':''}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${recordLine(b)} · ${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
-        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small>${wonAmt(la.equity)}</small>${liveBadge}</div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>':''}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}</div>
+        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
     }).join('');
