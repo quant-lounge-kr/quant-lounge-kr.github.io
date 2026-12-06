@@ -1,0 +1,27 @@
+{
+  "name": "나의 피부 저널",
+  "short_name": "피부 저널",
+  "description": "피부과 방문 기록과 다음 관리 주기",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./skin.html",
+  "scope": "./skin.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "skin-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "skin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
