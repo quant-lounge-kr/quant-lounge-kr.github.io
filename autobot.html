@@ -202,6 +202,9 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .pside.short{background:rgba(217,122,128,.15);color:var(--dn)}
 .pnm{min-width:0;flex:1}
 .pnm b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnmn{display:flex;align-items:center;gap:4px;min-width:0}
+.pnmn b{flex:1 1 auto;min-width:0}
+.pnmn .mposbtn{flex:0 0 auto}
 .pnm small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v7.7 — 탄생 시각·포지션 보유시간 배지 */
 .bmeta{display:flex;flex-wrap:nowrap;gap:3px;align-items:center;margin-top:2px;min-width:0}
@@ -561,7 +564,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .evrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 .evrow span{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line2)}
 .alllist{overflow:visible}
-.allrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.05);font-size:11px}
+.allrow{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.05);font-size:11px;cursor:pointer}
 .allrow:first-child{border-top:0}
 .allrow .anm{flex:1;min-width:0}
 .allrow .anm b{display:block;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2076,7 +2079,7 @@ function renderLive(){
     return `<div class="pwrap ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
       <div class="posrow">
         <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'}</span>
-        <div class="pnm"><b>${esc(b.name)}</b><span class="mposbtn">🧭 근거</span><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small><div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
+        <div class="pnm"><div class="pnmn"><b>${esc(b.name)}</b><span class="mposbtn">🧭 근거</span></div><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small><div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
         <div class="prt"><b class="${cls(b._ret)}">${pct(b._ret)}</b><small class="pup">${b._upnl>=0?'+':''}${num(b._upnl)}원</small><small class="peq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(b._eq)}</b></small></div>
         <span class="arw2">▾</span>
       </div>
