@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.06-5">
+<meta name="autobot-ver" content="2026.12.06-6">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -3401,7 +3401,8 @@ setTimeout(checkVersion, 3500);
 /* =================== 시작 =================== */
 setTab(RO ? 'live' : 'setup');
 refresh(true);
-timer = setInterval(()=>{ if(!document.hidden) refresh(); }, 15000);
+/* v2026.12.06-6 — 서버 데이터는 1분 크론에서만 바뀌므로 60초마다 갱신(Firebase 다운로드 한도 보호). 실시간 가격은 별도 웹소켓 */
+timer = setInterval(()=>{ if(!document.hidden) refresh(); }, 60000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refresh(); });
 </script>
 </body>
