@@ -2460,7 +2460,7 @@ function mechHtml(b){
   const chips = [];
   chips.push('<span class="mchip">레버 <b>' + lev + 'x</b></span>');
   chips.push('<span class="mchip">1회 <b>' + first + '%</b></span>');
-  if(b.highlev) chips.push('<span class="mchip hot">' + (b.hlGroup || 'A') + '조</span>');
+  if(b.highlev && !(b.wrongtest || cfg.wtCut)) chips.push('<span class="mchip hot">' + (b.hlGroup || 'A') + '조</span>');
   if(wt) chips.push('<span class="mchip hot">🧪 오답테스트 ' + (cfg.wtIdx != null ? Number(cfg.wtIdx) : '') + '</span>');
   else chips.push('<span class="mchip">EMA <b>' + ef + '/' + es + '</b></span>');
   if(!wt) chips.push('<span class="mchip">RSI 롱 <b>' + rsiL[0] + '~' + rsiL[1] + '</b> · 숏 <b>' + rsiS[0] + '~' + rsiS[1] + '</b></span>');
