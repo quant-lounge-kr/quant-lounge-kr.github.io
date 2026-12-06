@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.06-6">
+<meta name="autobot-ver" content="2026.12.06-7">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -1276,9 +1276,18 @@ async function api(path, opts){
   const pin = (opts && opts.pin !== undefined) ? opts.pin : (my[myBotId] && my[myBotId].pin);
   const headers = {'Content-Type':'application/json'};
   if(pin) headers['X-Autobot-Pin'] = pin;
+  /* 🔑 리그 일괄 관리(/league/*)는 관리자 비밀번호가 필요하다 — 한 번 입력하면 이 기기에 기억 */
+  const isAdmin = method !== 'GET' && /^\/league\//.test(path);
+  const ADM_KEY = 'apex.admin.key.v1';
+  let adm = ''; try{ adm = localStorage.getItem(ADM_KEY) || ''; }catch(e){}
+  if(isAdmin && adm) headers['X-Admin-Key'] = adm;
   const res = await fetch(WORKER+path,{method,headers,body,cache:'no-store'});
   let j; try{ j = await res.json(); }catch(e){ j = {ok:false,error:'서버 응답 파싱 실패'}; }
   j._status = res.status;
+  if(isAdmin && j && j.needAdmin && res.status === 401 && !(opts && opts._admRetry)){
+    const k = window.prompt(adm ? '관리자 비밀번호가 맞지 않습니다. 다시 입력하세요' : '리그 관리 기능은 관리자 비밀번호가 필요합니다');
+    if(k){ try{ localStorage.setItem(ADM_KEY, k.trim()); }catch(e){} return api(path, {...(opts||{}), _admRetry:true}); }
+  }
   return j;
 }
 

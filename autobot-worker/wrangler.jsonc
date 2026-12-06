@@ -1,0 +1,11 @@
+{
+  // APEX LAB 오토봇 Worker — Cloudflare Workers Builds가 이 폴더를 배포한다(Root directory: autobot-worker)
+  "name": "arena-autobot",
+  "main": "worker.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": true,
+  // 대시보드에서 넣은 변수·비밀번호(ADMIN_KEY)를 배포 때 지우지 않는다
+  "keep_vars": true,
+  // 1분 크론 — 반드시 유지(빠지면 봇이 멈춘다)
+  "triggers": { "crons": ["* * * * *"] }
+}
