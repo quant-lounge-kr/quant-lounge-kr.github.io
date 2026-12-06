@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.07-1">
+<meta name="autobot-ver" content="2026.12.07-2">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -2215,8 +2215,8 @@ $('#allList').onclick = (e)=>{
 };
 
 /* =================== 1~100 랭킹 =================== */
-const GROUP_LABEL = {trend:'추세', scalp:'스캘핑', range:'역추세', hybrid:'2모드', highlev:'고배단타'};
-const STRAT_LABEL = {htf:'1h+5m', scalp:'5m단타', swing:'15m스윙', range:'횡보역추세', auto:'2모드', highlev:'고배단타'};
+const GROUP_LABEL = {trend:'추세', scalp:'스캘핑', range:'역추세', hybrid:'2모드', highlev:'고배단타', beast:'🦁야수'};
+const STRAT_LABEL = {htf:'1h+5m', scalp:'5m단타', swing:'15m스윙', range:'횡보역추세', auto:'2모드', highlev:'고배단타', beast:'🦁야수'};
 function gchip(g){ return g && GROUP_LABEL[g] ? `<span class="gchip g-${g}">${GROUP_LABEL[g]}</span>` : ''; }
 /* 🦁 v8.0 — 야수 리그 판별(이름·beast 필드·cfg 표식 어느 쪽이든) */
 function isBeastBot(b){ return !!(b && (b.beast || (b.cfg && b.cfg.beastSetup) || /^\[야수/.test(String(b.name||'')))); }
@@ -2685,7 +2685,7 @@ function renderRankModal(){
   const st = b.stats || {}, cfg = b.cfg || {}, p = b.pos || null;
   const L = rankModalLive(b);
   const head = $('#rankModalTitle');
-  if(head) head.innerHTML = `${gchip(b.group)}${esc(b.name)}<small>${esc(b.author||'')} · W${b.weekIndex||1} · 시드 ${won(b.seed)} · ${b.enabled?'ON':'OFF'}${b.bankrupt?' · 💀 파산':''}${b.createdAt?' · '+bornTxt(b):''}${b.lastRunKst?' · '+esc(b.lastRunKst):''}</small>`;
+  if(head) head.innerHTML = `${isBeastBot(b) ? '<span class="gchip g-highlev">🦁 야수</span>' : gchip(b.group)}${esc(b.name)}<small>${esc(b.author||'')} · W${b.weekIndex||1} · 시드 ${won(b.seed)} · ${b.enabled?'ON':'OFF'}${b.bankrupt?' · 💀 파산':''}${b.createdAt?' · '+bornTxt(b):''}${b.lastRunKst?' · '+esc(b.lastRunKst):''}</small>`;
 
   const tags = [];
   tags.push(`<span class="rmtag on">${cfg.lev!=null?Number(cfg.lev):'-'}x</span>`);
