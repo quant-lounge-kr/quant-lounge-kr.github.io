@@ -1996,13 +1996,13 @@ function briefSqueeze(m){
   if(rank <= 10){
     if(fund < 0) return { cls:'warn', tag:'⚠️ 숏 과쏠림', line, sub,
       warn:`숏 계정 비율 48시간 최고 수준 + 음수 펀딩비 — ${drop ? '하락 지속 시 숏 익절 물량 주의' : '반등 시 숏스퀴즈 주의'}` };
-    return { cls:'mid', tag:'👀 숏 쏠림 주의', line, sub,
-      warn:'숏 계정 비율이 48시간 내 가장 높습니다 — 반등 시 숏스퀴즈 가능성.' };
+    return { cls:'mid', tag:'👀 숏 쪽으로 기움', line, sub,
+      warn:`숏 비중이 48시간 내 최고(롱 ${lp.toFixed(0)}%) — 반등 시 숏스퀴즈 가능성.` };
   }
   if(rank >= 75) return { cls:'mid', tag:'👀 롱 쏠림 주의', line, sub,
     warn:'롱 계정이 48시간 평균보다 많습니다 — 급등 추격보다 눌림 대기가 안전.' };
-  if(rank <= 25) return { cls:'mid', tag:'👀 숏 쏠림 주의', line, sub,
-    warn:'숏 계정이 48시간 평균보다 많습니다 — 급락 추격보다 반등 대기가 안전.' };
+  if(rank <= 25) return { cls:'mid', tag:'👀 숏 쪽으로 기움', line, sub,
+    warn:'숏 비중이 48시간 평균보다 높습니다 — 급락 추격보다 반등 대기가 안전.' };
   return { cls:'ok', tag:'✅ 쏠림 양호', line, sub,
     warn:'48시간 평균 범위 안 — 한쪽으로 크게 치우치지 않았습니다.' };
 }
