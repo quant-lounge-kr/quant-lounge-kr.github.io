@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.07-2">
+<meta name="autobot-ver" content="2026.12.07-3">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -2370,7 +2370,7 @@ function renderRank(){
         return `<span class="rrec ${cl}" title="누적 성적 ${t2}전 ${w2}승 ${l2}패">승률 ${(Number(s2.winRate)||0).toFixed(0)}% <b>(${w2}승 ${l2}패)</b></span>`; })();
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${isBeastBot(b)?'<span class="gtag beast">🦁야수 '+b.cfg.lev+'x</span>'+groupTag(b)+(Number(b.pyrStage)>0?'<span class="gtag bst">🔥'+Number(b.pyrStage)+'단</span>':'')+(b.trailOn?'<span class="gtag bst">트레일ON</span>':''):b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${isBeastBot(b)?'<span class="gtag beast">🦁야수 '+b.cfg.lev+'x</span>'+(Number(b.pyrStage)>0?'<span class="gtag bst">🔥'+Number(b.pyrStage)+'단</span>':'')+(b.trailOn?'<span class="gtag bst">트레일ON</span>':''):b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
