@@ -1983,6 +1983,7 @@ function briefSqueeze(m){
   if(avg != null) bits.push(`48h 평균 ${avg.toFixed(2)}${rank != null ? ` (상위 ${rank.toFixed(0)}%)` : ''}`);
   if(topL != null) bits.push(`톱트레이더 롱 ${topL.toFixed(1)}%`);
   if(oi != null) bits.push(`OI ${usdB(oi)}${oi1 != null ? ` (1h ${oi1>=0?'+':''}${oi1.toFixed(1)}%)` : ''}`);
+  if(m && m.exStale) bits.push('⏸ 수집 지연(직전 값)');
   const sub = bits.join(' · ');
   const drop = m && m.move15Dir === 'down';
   if(rank == null) return { cls:'ok', tag:'⚖️ 비교 불가', line, sub,
