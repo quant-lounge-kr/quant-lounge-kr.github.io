@@ -28,7 +28,7 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v7.13";                                 // v7.13: 🛡 S조 12명(손실 고정 비중·본절+수수료·메이커 진입·쏠림 회피·3연패 휴식) 신설 · 🧊 30초 조회 캐시 · ✂️ 고배 성적 미달 정리 · 🔑 /league/* 관리자 비밀번호(env.ADMIN_KEY)
+const REV = "v8.0";                                 // v7.13: 🛡 S조 12명(손실 고정 비중·본절+수수료·메이커 진입·쏠림 회피·3연패 휴식) 신설 · 🧊 30초 조회 캐시 · ✂️ 고배 성적 미달 정리 · 🔑 /league/* 관리자 비밀번호(env.ADMIN_KEY)
 const REV_PREV = "v7.12";                                 // 엔진 리비전 (v7.11→v7.12: 🧪 오답테스트 10명 4가지 전면 개편 — 0전 족쇄·손익비 교정·타점 교체·2시간 완화)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
@@ -445,6 +445,47 @@ async function fetchSpot() {
 }
 
 /* ---------------- 1시간봉 추세 (15분 캐시) ---------------- */
+/* 🦁 v8.0 — 야수 정밀 판정용 1분봉(직전 2봉의 고/저). 실패해도 크론·매매는 그대로 진행 */
+let M1_CACHE = { at: 0, rows: null, src: null };
+async function fetchM1() {
+  if (M1_CACHE.rows && Date.now() - M1_CACHE.at < 20_000) return M1_CACHE;
+  const tries = [
+    ["kraken", async () => {
+      const r = await fetch("https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1", { headers: UA });
+      if (!r.ok) throw new Error("kraken m1 " + r.status);
+      const j = await r.json();
+      const k = Object.keys(j.result || {}).find((x) => x !== "last");
+      const rows = (j.result[k] || []).map((a) => [+a[0] * 1e3, +a[1], +a[2], +a[3], +a[4], +a[6]]);
+      if (!rows.length) throw new Error("kraken m1 empty");
+      return { rows, src: "kraken" };
+    }],
+    ["coinbase", async () => {
+      const r = await fetch("https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60", { headers: UA });
+      if (!r.ok) throw new Error("coinbase m1 " + r.status);
+      const j = await r.json();
+      const rows = (Array.isArray(j) ? j : []).map((k) => [k[0] * 1e3, k[3], k[2], k[1], k[4], k[5]]).sort((a, b) => a[0] - b[0]);
+      if (!rows.length) throw new Error("coinbase m1 empty");
+      return { rows, src: "coinbase" };
+    }],
+    ["binance", async () => {
+      const r = await fetch("https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=5", { headers: UA });
+      if (!r.ok) throw new Error("binance m1 " + r.status);
+      const j = await r.json();
+      if (!Array.isArray(j) || !j.length) throw new Error("binance m1 empty");
+      const rows = j.map((k) => [+k[0], +k[1], +k[2], +k[3], +k[4], +k[5]]);
+      return { rows, src: "binance" };
+    }]
+  ];
+  for (const [, fn] of tries) {
+    try {
+      const r = await fn();
+      M1_CACHE = { at: Date.now(), rows: r.rows, src: r.src };
+      return M1_CACHE;
+    } catch (_) { /* 다음 소스 */ }
+  }
+  return M1_CACHE.rows ? { ...M1_CACHE, stale: true } : { rows: null, src: null };
+}
+
 async function fetchHTF() {
   const tries = [
     ["binance", async () => {
@@ -1397,8 +1438,8 @@ function addLeg(bot, price, want, now, evs) {
 }
 function openPosition(bot, now, price, side, ind, trend, mode, evs) {
   const cfg = bot.cfg;
-  const tp = cfg.sqSetup ? sqTPSL(cfg, ind, price, side) : effTPSL(cfg, ind);
-  const am = Number(cfg.riskPct) > 0 ? null : allocOf(bot);   // v7.13 — 손실 고정 봇은 분할 계단을 쓰지 않는다
+  const tp = cfg.sqSetup ? sqTPSL(cfg, ind, price, side) : cfg.beastSetup ? beastTPSL(cfg, ind, price, side) : effTPSL(cfg, ind);
+  const am = Number(cfg.riskPct) > 0 || cfg.beastSetup ? null : allocOf(bot);   // v7.13 — 손실 고정 봇은 분할 계단을 쓰지 않는다 · 🦁 v8.0 야수는 불타기 전용
   /* v7.3 — 물타기형은 3차 계단(-1.2%)까지 살아남도록 SL 폭을 넓힌 뒤, 청산선 안쪽으로 보정 */
   const slPct = am && ALLOC[am].kind === "avg" ? guardSL(Math.max(Number(tp.sl) || 0, AVG_LEG_SL_MIN), cfg.lev) : guardSL(tp.sl, cfg.lev);
   const eq = equityOf(bot, price);
@@ -1439,8 +1480,9 @@ function openPosition(bot, now, price, side, ind, trend, mode, evs) {
     legWaitMin: 0,
     tp1Frac: (() => { const f = Number(cfg.tp1Frac); return isFinite(f) && f > 0 ? Math.min(1, f) : 0.5; })(),   // v7.6 TP1 익절 비중(1 = 고배 전량 익절 · 정예·사용자 봇 0.5)
   };
+  if (cfg.beastSetup) beastPosInit(bot.pos, cfg, ind);   // 🦁 v8.0 — 불타기·트레일 상태 초기화
   if (am === "split2") bot.pos.legWaitMin = LEG_CONFIRM_MIN + (Math.abs(hashOf(bot.id)) % 11);   // 5~15분
-  log(bot, "entry", `${side === "long" ? "롱" : "숏"} 진입 @ ${fmt(price)} · 증거금 ${fmt(margin)}원 · ${cfg.lev}x · ${bot.pos.mode === "range" ? "⚖️횡보" : "🔥추세"} · RSI ${ind.rsi.toFixed(1)} · vol ${ind.volRatio.toFixed(2)}x${cfg.noRsi ? " · 🔓순수돌파" : ""} · ${REG_LABEL[bot.pos.regAtEntry] || ""}·${SES_LABEL[bot.pos.sesAtEntry] || ""}${am ? ` · 💰 ${ALLOC[am].label} ${Math.round((margin / (eq || 1)) * 100)}%${bot.pos.legPlan.length ? ` (다음 ${bot.pos.legPlan.length}계단 ${fmt(bot.pos.legPlan.reduce((a, b) => a + b, 0))}원 대기)` : ""}` : ""}${tp.atr ? ` · ATR SL ${slPct}%/TP ${tp.tp1}/${tp.tp2}%` : ` · SL ${slPct}%`}${riskPct > 0 ? ` · 🛡 손실 고정 ${riskPct}%(증거금 ${Math.round((margin / (eq || 1)) * 100)}%)` : ""}`, { side });
+  log(bot, "entry", `${side === "long" ? "롱" : "숏"} 진입 @ ${fmt(price)} · 증거금 ${fmt(margin)}원 · ${cfg.lev}x · ${bot.pos.mode === "range" ? "⚖️횡보" : "🔥추세"} · RSI ${ind.rsi.toFixed(1)} · vol ${ind.volRatio.toFixed(2)}x${cfg.noRsi ? " · 🔓순수돌파" : ""} · ${REG_LABEL[bot.pos.regAtEntry] || ""}·${SES_LABEL[bot.pos.sesAtEntry] || ""}${am ? ` · 💰 ${ALLOC[am].label} ${Math.round((margin / (eq || 1)) * 100)}%${bot.pos.legPlan.length ? ` (다음 ${bot.pos.legPlan.length}계단 ${fmt(bot.pos.legPlan.reduce((a, b) => a + b, 0))}원 대기)` : ""}` : ""}${cfg.beastSetup ? ` · 🦁 야수 SL ${slPct}% · TP 천장 OFF(트레일 ${bot.pos.trailAct}% 활성/${bot.pos.trailPct}%)` : tp.atr ? ` · ATR SL ${slPct}%/TP ${tp.tp1}/${tp.tp2}%` : ` · SL ${slPct}%`}${riskPct > 0 ? ` · 🛡 손실 고정 ${riskPct}%(증거금 ${Math.round((margin / (eq || 1)) * 100)}%)` : ""}`, { side });
   if (evs) evs.push({ ts: now, id: bot.id, n: bot.name, type: "entry", side, px: Math.round(price * 100) / 100, lev: cfg.lev, ret: 0 });
   return true;
 }
@@ -1945,7 +1987,8 @@ function idleRelaxSkipReason(bot, now, price, base) {
   if (bot.enabled === false) return "off";
   if (bot.pos) return "pos";
   if (isUserBot(bot)) return "user";
-  if (isSq(bot)) return "sq";                         // v7.13 — S조는 쉬는 것도 전략(무거래 완화·교체 제외)
+  if (isSq(bot)) return "sq";
+  if (isBeast(bot)) return "beast";   // 🦁 v8.0 — 야수는 무거래 완화·8시간 교체 대상이 아니다                         // v7.13 — S조는 쉬는 것도 전략(무거래 완화·교체 제외)
   if (Number(price) > 0 && equityOf(bot, price) >= IDLE_ACE_EQ) return "ace";
   return null;
 }
@@ -1999,7 +2042,7 @@ function runBot(bot, now, ind, opt, evs) {
 
   /* ⑤ 💀 퇴출 판정 — v7.3: 총 자산이 1,500만 원(시드 1억의 15%) 이하로 내려가면 보유 포지션 청산 후 즉시 퇴출·신인 교체
      v7.5 고배 75 한정 고속 퇴출: ① 총자산 3,000만 원 이하 ② 15전 이상 · 승률 45% 미만 · 적자 → 즉시 퇴출 */
-  if (!bot.bankrupt && isHighLev(bot)) {
+  if (!bot.bankrupt && isHighLev(bot) && !isBeast(bot)) {
     const eqHl = equityOf(bot, price);
     const stHl = statsAll(bot);
     const nHl = (Number(stHl.wins) || 0) + (Number(stHl.losses) || 0);
@@ -2022,7 +2065,27 @@ function runBot(bot, now, ind, opt, evs) {
       return { decision: `고배 고속 퇴출(${hlReason})`, posOnly: !!o.posOnly };
     }
   }
-  if (!bot.bankrupt && bot.seed === DEF_SEED) {
+  if (!bot.bankrupt && isBeast(bot)) {
+    /* 🦁 v8.0 — 야수는 승률로 자르지 않는다. 총자산 1,000만 원 이하(또는 청산)일 때만 퇴출 */
+    const eqB = equityOf(bot, price);
+    if (eqB <= BEAST_EVICT_EQ) {
+      if (bot.pos) finishTrade(bot, now, price, "BANKRUPT", ev);
+      bot.bankrupt = true;
+      bot.bankruptAt = now;
+      bot.enabled = false;
+      bot.evictReason = "beast_1e7";
+      const eqB2 = equityOf(bot, price);
+      bot.lastEquity = eqB2;
+      bot.death = null;
+      bot.deathLogged = true;
+      log(bot, "risk", `🦁 야수 퇴출 · 총자산 ${fmt(eqB2)}원 ≤ 1,000만 원 · 수익률·PF 상위 봇을 부모로 새 야수 후계자 투입`, { bankrupt: true, reason: "beast_1e7" });
+      ev.push({ ts: now, id: bot.id, n: bot.name, type: "bankrupt", reason: "beast_1e7", px: Math.round(price * 100) / 100, eq: Math.round(eqB2), ret: Math.round(((eqB2 - bot.seed) / bot.seed) * 1e4) / 100, msg: `야수 퇴출 · ${fmt(eqB2)}원` });
+      bot.lastRunTs = now;
+      bot.equity = eqB2;
+      return { decision: "야수 1,000만 원 미만 퇴출", posOnly: !!o.posOnly };
+    }
+  }
+  if (!bot.bankrupt && bot.seed === DEF_SEED && !isBeast(bot)) {
     const eqNow = equityOf(bot, price);
     if (eqNow <= BANKRUPT_EQ) {
       if (bot.pos) finishTrade(bot, now, price, "BANKRUPT", ev);
@@ -2059,7 +2122,9 @@ function runBot(bot, now, ind, opt, evs) {
   }
 
   /* 보유 포지션 청산 점검 (매 1분) — 분할 추가진입 → TP1 → TP2 → 트레일링 → SL */
-  if (bot.pos) {
+  if (bot.pos && (isBeast(bot) || bot.pos.beast)) {
+    beastManage(bot, now, ind, ev);   // 🦁 야수 전용: 불타기 → SL 우선 → 트레일 (TP 없음)
+  } else if (bot.pos) {
     const p = bot.pos;
     let movePct = ((price - p.entryPx) / p.entryPx) * 100 * dirOf(p.side);
     if (!isFinite(Number(p.peakPct))) p.peakPct = 0;
@@ -2180,6 +2245,8 @@ function runBot(bot, now, ind, opt, evs) {
     if (cfg.wtCut) {
       /* 🧪 v7.7 오답테스트 — 타점별 신호만 뽑고 공통 오답 컷은 아래 차단 단계에서 건다 */
       want = wtSignal(cfg, ind, trend, price, rlx);
+    } else if (cfg.beastSetup) {
+      want = beastSignal(cfg, ind, trend, price);
     } else if (cfg.sqSetup) {
       /* 🛡 v7.13 S조 — 타점 3종 */
       want = sqSignal(cfg, ind, trend, price);
@@ -2209,10 +2276,14 @@ function runBot(bot, now, ind, opt, evs) {
     }
     const fdr = ind.fundingRate != null ? Number(ind.fundingRate) : 0;
     const sqBlock = cfg.sqSetup && want ? sqGate(bot, ind, want, now) : null;
+    const beastBlock = cfg.beastSetup && want ? beastGate(bot, ind, want, now) : null;
 
     if (!want) {
       decision = "조건 미충족";
       if (newCandle) log(bot, "candle", `${hhmm(ind.candleTime)} 봉 · ${mode === "range" ? "⚖️횡보" : "🔥추세"} · RSI ${ind.rsi.toFixed(1)} · vol ${ind.volRatio.toFixed(2)}x → 미충족${cfg.noRsi ? " (순수돌파)" : ""}`);
+    } else if (beastBlock) {
+      decision = "야수 차단";
+      log(bot, "filter", `🦁 ${beastBlock} → ${want === "long" ? "롱" : "숏"} 진입 보류`, { side: want });
     } else if (sqBlock) {
       decision = "S조 차단";
       log(bot, "filter", `🛡 ${sqBlock} → ${want === "long" ? "롱" : "숏"} 진입 보류`, { side: want });
@@ -2351,6 +2422,17 @@ function idxEntry(bot, now) {
   if (bot.wt || cfg.wtSetup) { e.wt = Number(bot.wt) || Number(cfg.wtIdx) || 1; e.ws = cfg.wtSetup || ""; }
   /* 🛡 v7.13 — S조 표식(번호·타점·1회 손실%) */
   if (bot.sq || cfg.sqSetup) { e.sq = Number(bot.sq) || Number(cfg.sqIdx) || 1; e.qs = cfg.sqSetup || ""; e.rk = Number(cfg.riskPct) || 0; }
+  /* 🦁 v8.0 — 야수 표식: 타점·불타기 단계·재투입 비율·트레일 설정을 인덱스에 축약 저장 */
+  if (isBeast(bot) || cfg.beastSetup) {
+    e.bf = 1;
+    e.bi = Number(cfg.beastIdx) || Number(bot.beast) || 0;
+    e.bs = cfg.beastSetup || "";
+    e.bx = Number(cfg.beastPyr) || 0;
+    e.bta = Number(cfg.beastTrailAct) || 0;
+    e.btp = Number(cfg.beastTrail) || 0;
+    e.bst = Array.isArray(cfg.beastStage) ? cfg.beastStage.join("/") : "";
+    e.bmx = Array.isArray(cfg.beastStage) ? cfg.beastStage.length : 0;
+  }
   if (bot.pos) e.ps = {
     s: bot.pos.side, e: bot.pos.entryPx, q: bot.pos.qty, m: bot.pos.initMargin, l: bot.pos.lev,
     o: bot.pos.openedTs, d: bot.pos.tp1Done ? 1 : 0, p: bot.pos.slPx, md: bot.pos.mode || "trend",
@@ -2359,6 +2441,12 @@ function idxEntry(bot, now) {
     /* v7.3 — 남은 분할 계단·진행 차수(인덱스 스냅샷으로 화면·판정에 사용) */
     lg: Number(bot.pos.legs) || 1, lt: 1 + ((bot.pos.legPlan || []).length + (Number(bot.pos.legs) || 1) - 1),
     rl: (bot.pos.legPlan || []).length,
+    /* 🦁 v8.0 — 야수: 불타기 단수·트레일 상태(인덱스만으로 화면·posActionOf 판정) */
+    ...(bot.pos.beast ? {
+      b: 1, bs: Number(bot.pos.pyrStage) || 0, ta: Number(bot.pos.trailAct) || 0, tc: Number(bot.pos.trailPct) || 0,
+      bm: Number(bot.pos.pyrMax) || 0, on: Number(bot.pos.trailOn) || 0,
+      pp: Math.round((Number(bot.pos.peakPx) || 0) * 100) / 100, fp: Math.round((Number(bot.pos.firstPx) || 0) * 100) / 100
+    } : {}),
   };
   return e;
 }
@@ -2394,12 +2482,26 @@ function idxToApi(e, price, seq) {
     ...(e.wt ? { wrongtest: true, wt: Number(e.wt) } : {}),
     /* 🛡 v7.13 — S조 표식 */
     ...(e.sq ? { squad: "S", sq: Number(e.sq), sqSetup: e.qs || null, riskPct: Number(e.rk) || null } : {}),
+    /* 🦁 v8.0 — 야수 표식 + 불타기 단수·트레일 상태 */
+    ...(e.bf ? {
+      beast: Number(e.bi) || 1,
+      beastSetup: e.bs || null,
+      beastStage: e.bst || "",
+      beastMaxStage: Number(e.bmx) || 0,
+      beastPyr: Number(e.bx) || 0,
+      trailAct: Number(e.bta) || 0,
+      trailPct: Number(e.btp) || 0,
+      pyrStage: p ? Number(p.bs) || 0 : 0,
+      pyrMax: p ? Number(p.bm) || Number(e.bmx) || 0 : Number(e.bmx) || 0,
+      trailOn: p ? !!p.on : false,
+      trailDrop: p && Number(p.pp) > 0 && price > 0 ? Math.round((Math.abs(Number(p.pp) - price) / Number(p.pp)) * 1e4) / 100 : 0
+    } : {}),
     /* v7.7 — 봇 탄생 시각(ms). 화면에서 KST로 포맷한다(교체 투입 시 createdAt = now) */
     createdAt: Number(e.c) || 0,
     /* 💤 v7.9 — 무거래 경과(분)·1단계 완화 여부(무거래 봇만 값이 실린다) */
     idleMin: Number(e.il) || 0,
     idleRelax: !!e.ix,
-    hlGroup: e.sq ? "S" : (e.hl || e.t === "highlev") ? (HL_GROUPS.includes(e.hg) ? e.hg : (Number(e.sm) > 0 ? "C" : (Number(e.mp) < 90 ? "B" : "A"))) : null,
+    hlGroup: e.bf ? null : e.sq ? "S" : (e.hl || e.t === "highlev") ? (HL_GROUPS.includes(e.hg) ? e.hg : (Number(e.sm) > 0 ? "C" : (Number(e.mp) < 90 ? "B" : "A"))) : null,
     group: e.g || "",
     hasPos: !!p,
     posSide: p ? p.s : null,
@@ -2589,6 +2691,8 @@ function serverView(server) {
     rotElite: server && server.rotElite != null ? server.rotElite : null,
     /* 💤 v7.9 — 무거래 유예 기준·완화 중 봇 수·8시간 무거래 교체(이번/누적) */
     idle: server && server.idle ? server.idle : null,
+    /* 🦁 v8.0 — 야수 리그(불타기 단수·트레일 켜진 봇 수) */
+    beast: server && server.beast ? server.beast : null,
     rev: REV,
     gen: server && server.gen ? server.gen : 1,
     genStartKst: server && server.genStartTs ? kstStr(server.genStartTs).slice(0, 10) : null,
@@ -2956,7 +3060,7 @@ function isSq(x) {
   return String(x.name || x.n || "").startsWith(SQ_NAME_PREFIX);
 }
 /** 재편·변주·부모 선정에서 건드리지 않는 실험 슬롯(오답테스트·S조) */
-function isProtectedHl(x) { return isWrongTest(x) || isSq(x); }
+function isProtectedHl(x) { return isWrongTest(x) || isSq(x) || isBeast(x); }   // 🦁 v8.0 야수도 재편·정리에서 보호
 function sqDef(i) { const n = ((Math.floor(Number(i) || 1) - 1) % SQ_N + SQ_N) % SQ_N; return SQ_DEFS[n]; }
 function sqName(i) { const d = sqDef(i); return `[S조${d.i}·${d.label}${d.lev}x]`; }
 function sqCfg(i) {
@@ -3044,6 +3148,470 @@ function sqTPSL(cfg, ind, price, side) {
 }
 
 /** v7.7 오답테스트 봇 판별 — 저장 필드(wt)·cfg 표식·이름 어느 것으로도 인식한다(인덱스 요약은 이름으로) */
+/* ================= 🦁 v8.0 야 수 리 그 (Beast League) =================
+   300~1,000배 성장을 노리는 초고손익비 리그 — 정예·고배·S조와 별도 규칙으로 돈다.
+   · 다단 불타기(Pyramiding): 미실현 수익(UPnL)의 60~80%를 추가 증거금으로 재투입, 최대 3~4단
+   · TP(익절 천장) 삭제 — 고정 TP1/TP2로 자르지 않고 트레일링 스탑으로만 전량 청산
+   · 1분봉 고/저가로 장중 SL·트레일 터치를 정밀 판정(같은 구간 동시 터치면 SL 우선)
+   · 수급(OKX 롱/숏 비율·OI·펀딩비) + 유동성 스윕 + 거래량 폭발 + 추세 정렬 = 야수형 타점 5종
+   · 승률로 자르지 않는다 — 총자산 1,000만 원 이하(또는 청산)일 때만 퇴출, 후계자는 수익률·PF 상위 봇
+*/
+var BEAST_VER = 1;
+var BEAST_N = 25;
+var BEAST_NAME_PREFIX = "[야수";
+var BEAST_EVICT_EQ = 1e7;
+var BEAST_MAX_STAGES = 4;
+var BEAST_SETUPS = [
+  { key: "squeeze", label: "스퀴즈돌파" },
+  { key: "oisweep", label: "OI스윕반전" },
+  { key: "flowfade", label: "수급역행" },
+  { key: "volbreak", label: "거래량폭발" },
+  { key: "fundrev", label: "펀딩반전" }
+];
+var BEAST_LEV_SET = [15, 20, 25, 30, 18];
+var BEAST_STAGE_SET = [
+  [1.2, 2.5, 4.5],
+  [1.0, 2.0, 3.5, 5.5],
+  [1.4, 3.0, 5.0],
+  [1.1, 2.2, 4.0],
+  [1.5, 3.2, 5.5, 8.0]
+];
+var BEAST_PYR_SET = [0.7, 0.65, 0.75, 0.8, 0.6];
+var BEAST_ACT_SET = [1.5, 1.8, 2.2, 1.4, 2.0];
+var BEAST_TRAIL_SET = [0.9, 1.2, 1.5, 1.0, 1.8];
+var BEAST_ATR_SET = [0, 0, 1.2, 0, 1.5];
+var BEAST_MARGIN_SET = [30, 25, 35, 40, 20];
+var BEAST_SL_ATR = { squeeze: 1.6, oisweep: 1.1, flowfade: 1.3, volbreak: 1.5, fundrev: 1.2 };
+var BEAST_SETUP_LABEL = { squeeze: "스퀴즈돌파", oisweep: "OI스윕반전", flowfade: "수급역행", volbreak: "거래량폭발", fundrev: "펀딩반전" };
+function beastDef(i) {
+  const n = (Math.floor(Number(i) || 1) - 1) % BEAST_N + BEAST_N;
+  const k = ((n % BEAST_N) + BEAST_N) % BEAST_N;
+  const v = k % 5, s = Math.floor(k / 5) % BEAST_SETUPS.length;
+  const setup = BEAST_SETUPS[s];
+  return {
+    i: k + 1,
+    key: setup.key,
+    label: setup.label,
+    ver: BEAST_VER,
+    lev: BEAST_LEV_SET[v],
+    stages: BEAST_STAGE_SET[v].slice(),
+    pyrFrac: BEAST_PYR_SET[v],
+    trailAct: BEAST_ACT_SET[v],
+    trailPct: BEAST_TRAIL_SET[v],
+    atrTrail: BEAST_ATR_SET[v],
+    marginPct: BEAST_MARGIN_SET[v],
+    slAtr: BEAST_SL_ATR[setup.key] || 1.3
+  };
+}
+function isBeast(x) {
+  if (!x) return false;
+  if (Number(x.beast) > 0) return true;
+  if (x.cfg && x.cfg.beastSetup) return true;
+  if (x.bf === 1) return true;
+  return String(x.name || x.n || "").startsWith(BEAST_NAME_PREFIX);
+}
+function beastName(i) {
+  const d = beastDef(i);
+  return `[야수${d.i}·${d.label}${d.lev}x]`;
+}
+function beastCfg(i) {
+  const d = beastDef(i);
+  return {
+    ...DEF_CFG,
+    lev: d.lev,
+    marginPct: d.marginPct,
+    tp1: 999,
+    tp2: 999,
+    sl: 1.2,
+    tp1Frac: 1,
+    feePct: 0.05,
+    makerFeePct: 0.02,
+    trailPct: 0,
+    trailAtrMult: 0,
+    slAtrMult: 0,
+    cooldownMin: 3,
+    dayStopPct: 100,
+    autoEvolve: false,
+    strategyMode: "trend",
+    emaFast: 20,
+    emaSlow: 60,
+    volMin: 1,
+    rsiLongMin: 0,
+    rsiLongMax: 100,
+    rsiShortMin: 0,
+    rsiShortMax: 100,
+    htfFilter: false,
+    atrMode: false,
+    spikeGuard: false,
+    adxMin: 0,
+    sweepMode: false,
+    fundingFilter: false,
+    noRsi: false,
+    beastSetup: d.key,
+    beastIdx: d.i,
+    beastVer: BEAST_VER,
+    beastStage: d.stages,
+    beastPyr: d.pyrFrac,
+    beastTrailAct: d.trailAct,
+    beastTrail: d.trailPct,
+    beastAtrTrail: d.atrTrail,
+    beastSlAtr: d.slAtr
+  };
+}
+function beastConforms(cfg) {
+  const c = cfg || {};
+  if (!c.beastSetup || Number(c.beastVer) !== BEAST_VER) return false;
+  const d = beastDef(c.beastIdx);
+  return c.beastSetup === d.key && Number(c.lev) === d.lev && Number(c.beastIdx) === d.i;
+}
+/* 수급·추세 기반 야수형 타점 5종 — 봇마다 하나씩 맡는다 */
+function beastSignal(cfg, ind, trend, price) {
+  if (!(Number(price) > 0)) return null;
+  const s = cfg.beastSetup;
+  const r = Number(ind.rsi) || 0;
+  const vol = Number(ind.volRatio) || 0;
+  const bw = Number(ind.bbWidthPct) || 0;
+  const adx = ind.adx == null ? null : Number(ind.adx);
+  const ex = ind.exchange || {};
+  const rank = ex && ex.rank != null ? Number(ex.rank) : null;
+  const oi1 = ex && ex.oi1hPct != null ? Number(ex.oi1hPct) : null;
+  const rate = Number(ind.fundingRate) || 0;
+  if (s === "squeeze") {
+    if (!(bw > 0 && bw <= 1) || vol < 1.4) return null;
+    if (trend === "up" && r >= 45) return "long";
+    if (trend === "down" && r <= 55) return "short";
+    return null;
+  }
+  if (s === "oisweep") {
+    if (ind.sweep) return ind.sweep;
+    if (oi1 != null && oi1 <= -1) {
+      const o = Number(ind.lastO), h = Number(ind.lastH), l = Number(ind.lastL);
+      if (o > 0 && h > l) {
+        const pos = (price - l) / (h - l);
+        if (pos >= 0.6 && vol >= 1.1) return "long";
+        if (pos <= 0.4 && vol >= 1.1) return "short";
+      }
+    }
+    return null;
+  }
+  if (s === "flowfade") {
+    if (rank == null || vol < 1.1) return null;
+    if (rank >= 85 && trend !== "up") return "short";
+    if (rank <= 15 && trend !== "down") return "long";
+    return null;
+  }
+  if (s === "volbreak") {
+    if (vol < 1.8 || adx == null || adx < 22) return null;
+    if (trend === "up" && r >= 45 && r <= 78) return "long";
+    if (trend === "down" && r <= 55 && r >= 22) return "short";
+    return null;
+  }
+  if (s === "fundrev") {
+    if (vol < 1) return null;
+    if (rate >= 0.02 && trend !== "up") return "short";
+    if (rate <= -0.02 && trend !== "down") return "long";
+    return null;
+  }
+  return null;
+}
+function beastGate(bot, ind, want, now) {
+  const price = Number(ind.price) || 0;
+  if (!(price > 0)) return "가격 없음";
+  if (!want) return "방향 없음";
+  return null;
+}
+/* TP 천장 OFF — 손절선만 ATR로 잡는다(수익은 트레일이 끝낸다) */
+function beastTPSL(cfg, ind, price, side) {
+  const atr = Number(ind.atrPct) || 0;
+  const mult = Number(cfg.beastSlAtr) || 1.3;
+  const raw = atr > 0 ? atr * mult : 1.2;
+  const sl = Math.round(Math.min(1.8, Math.max(0.6, raw)) * 100) / 100;
+  return { tp1: 999, tp2: 999, sl, atr: true };
+}
+function beastPosInit(p, cfg, ind) {
+  p.beast = 1;
+  p.pyrStage = 0;
+  p.pyrMax = Math.min(BEAST_MAX_STAGES, Array.isArray(cfg.beastStage) ? cfg.beastStage.length : 3);
+  p.pyrFrac = Number(cfg.beastPyr) || 0.7;
+  p.trailAct = Number(cfg.beastTrailAct) || 1.5;
+  const at = Number(cfg.beastAtrTrail) || 0;
+  const atr = Number(ind.atrPct) || 0;
+  p.trailPct = at > 0 && atr > 0 ? Math.round(Math.min(2.4, Math.max(0.8, atr * at)) * 100) / 100 : Number(cfg.beastTrail) || 1.2;
+  p.trailOn = 0;
+  p.tp1Done = 0;
+  p.peakPx = p.entryPx;
+  p.firstPx = p.entryPx;
+  return p;
+}
+/* 불타기 — 미실현 수익의 일부를 추가 증거금으로 넣고 평단·수량을 가중 갱신 */
+function beastAdd(bot, price, amt, now) {
+  const p = bot.pos;
+  if (!p || !(price > 0)) return 0;
+  const feePct = Number(bot.cfg.makerFeePct) || Number(bot.cfg.feePct) || 0.05;
+  const margin = capMargin(bot.cash, amt, p.lev, feePct);
+  const fee = margin * p.lev * feePct / 100;
+  if (!(margin >= 1e4) || margin + fee > bot.cash + 1e-6) return 0;
+  const addQty = margin * p.lev / price;
+  const qty = p.qty + addQty;
+  p.entryPx = qty > 0 ? (p.entryPx * p.qty + price * addQty) / qty : price;
+  p.qty = qty;
+  p.margin += margin;
+  p.initMargin += margin;
+  p.entryFee += fee;
+  bot.cash -= margin + fee;
+  p.legs = (Number(p.legs) || 1) + 1;
+  syncPosPrices(p);
+  return margin;
+}
+/* 불타기 뒤 손절선을 본절(1단) 또는 직전 단 기준가 위(2단~)로 끌어올린다 */
+function beastLockSl(bot) {
+  const p = bot.pos;
+  if (!p) return 0;
+  const cfg = bot.cfg || {};
+  const st = Number(p.pyrStage) || 0;
+  if (!st) return p.slPx;
+  const dir = p.side === "long" ? 1 : -1;
+  const base = Number(p.firstPx) || p.entryPx;
+  const stages = Array.isArray(cfg.beastStage) ? cfg.beastStage : [];
+  let lockPct = 0;
+  if (st >= 2 && stages[st - 2] != null) lockPct = Math.max(0.05, Number(stages[st - 2]) - 0.1);
+  const lockPx = base * (1 + dir * lockPct / 100);
+  const bePx = p.entryPx * (1 + dir * 0.05 / 100);
+  const want = dir > 0 ? Math.max(lockPx, bePx) : Math.min(lockPx, bePx);
+  const cur = Number(p.slPx) || 0;
+  let next = want;
+  if (cur > 0) next = dir > 0 ? Math.max(cur, want) : Math.min(cur, want);
+  /* 손절선은 반드시 현재가 안쪽(불리한 쪽)에 있어야 한다 */
+  const price = Number(p.markPx) || 0;
+  if (price > 0) next = dir > 0 ? Math.min(next, price * 0.9995) : Math.max(next, price * 1.0005);
+  p.slPx = Math.round(next * 100) / 100;
+  p.tp1Done = 1;
+  return p.slPx;
+}
+/* 야수 포지션 관리 — 불타기 → (유리/불리 극단 반영) → SL 우선 → 트레일 청산. TP는 없다. */
+function beastManage(bot, now, ind, evs) {
+  const p = bot.pos, cfg = bot.cfg || {};
+  if (!p) return null;
+  const ev = evs || [];
+  const price = Number(ind.price) || 0;
+  if (!(price > 0)) return null;
+  const dir = p.side === "long" ? 1 : -1;
+  if (!(Number(p.firstPx) > 0)) p.firstPx = p.entryPx;
+  if (!(Number(p.peakPx) > 0)) p.peakPx = p.entryPx;
+  const m1 = ind.m1 || null;
+  const hi = m1 && Number(m1.hi) > 0 ? Math.max(price, Number(m1.hi)) : price;
+  const lo = m1 && Number(m1.lo) > 0 ? Math.min(price, Number(m1.lo)) : price;
+  const fav = dir > 0 ? hi : lo;
+  const adv = dir > 0 ? lo : hi;
+  p.markPx = price;
+  /* 고점은 절대가로 추적한다(불타기로 평단이 올라가도 흔들리지 않게) */
+  p.peakPx = dir > 0 ? Math.max(Number(p.peakPx) || fav, fav) : Math.min(Number(p.peakPx) || fav, fav);
+  const firstPct = (x) => (Number(x) - p.firstPx) / p.firstPx * 100 * dir;
+  const entryPct = (x) => (Number(x) - p.entryPx) / p.entryPx * 100 * dir;
+  p.peakPct = Math.round(entryPct(p.peakPx) * 100) / 100;
+  /* ① 다단 불타기 — 첫 진입가 기준 단계별 기준 도달 시마다 UPnL 일부 재투입 */
+  const stages = Array.isArray(cfg.beastStage) ? cfg.beastStage : [];
+  const maxSt = Math.min(BEAST_MAX_STAGES, stages.length);
+  let guard = 0;
+  while ((Number(p.pyrStage) || 0) < maxSt && guard++ < BEAST_MAX_STAGES) {
+    const nextStage = (Number(p.pyrStage) || 0) + 1;
+    if (firstPct(price) < Number(stages[nextStage - 1])) break;
+    const upnl = p.qty * (price - p.entryPx) * dir;
+    const amt = Math.max(0, upnl) * (Number(p.pyrFrac) || 0.7);
+    const added = amt > 0 ? beastAdd(bot, price, amt, now) : 0;
+    if (!(added > 0)) break;
+    p.pyrStage = nextStage;
+    beastLockSl(bot);
+    p.peakPct = Math.round(entryPct(p.peakPx) * 100) / 100;
+    log(bot, "entry", `🔥 ${nextStage}단 불타기 @ ${fmt(price)} · 미실현 ${fmt(Math.max(0, upnl))}원의 ${Math.round((Number(p.pyrFrac) || 0.7) * 100)}% ${fmt(added)}원 재투입 · 증거금 ${fmt(p.margin)}원 · 평단 ${fmt(p.entryPx)} · SL ${Math.round(p.slPx * 100) / 100}`);
+    ev.push({ ts: now, id: bot.id, n: bot.name, type: "entry", side: p.side, px: Math.round(price * 100) / 100, lev: p.lev, leg: p.legs, stage: nextStage, msg: `🔥 ${nextStage}단 불타기 · 재투입 ${fmt(added)}원` });
+  }
+  /* ② 정밀 판정 — 고점(절대가) 대비 되돌림 · 같은 구간에서 SL과 트레일이 겹치면 SL 우선 */
+  const slPx = Number(p.slPx) || 0;
+  const slHit = slPx > 0 && (dir > 0 ? adv <= slPx : adv >= slPx);
+  const peakPx = Number(p.peakPx) || price;
+  const drop = peakPx > 0 ? Math.abs(peakPx - adv) / peakPx * 100 : 0;
+  const trailOn = Number(p.trailAct) > 0 && firstPct(peakPx) >= Number(p.trailAct);
+  p.trailOn = trailOn ? 1 : 0;
+  const trailHit = trailOn && drop >= (Number(p.trailPct) || 0);
+  const lqPx = liqPriceOf(p);
+  const lqHit = lqPx && (dir > 0 ? adv <= lqPx : adv >= lqPx);
+  if (lqHit) {
+    liquidatePosition(bot, now, lqPx, ev);
+    return "LIQ";
+  }
+  if (slHit) {
+    const reason = p.tp1Done ? "BE" : "SL";
+    finishTrade(bot, now, slPx, reason, ev);
+    log(bot, "risk", `🩸 ${reason === "BE" ? "잠금 손절(본절 위)" : "손절"} @ ${fmt(slPx)} · 불타기 ${Number(p.pyrStage) || 0}단 · 고점 ${firstPct(peakPx).toFixed(2)}%`, { reason });
+    return reason;
+  }
+  if (trailHit && bot.pos) {
+    finishTrade(bot, now, price, "TRAIL", ev);
+    log(bot, "risk", `🎯 트레일링 청산 · 고점 $${fmt(peakPx)} (${firstPct(peakPx).toFixed(2)}%) → 되돌림 ${drop.toFixed(2)}% ≥ ${p.trailPct}% · 불타기 ${Number(p.pyrStage) || 0}단`, { reason: "TRAIL" });
+    return "TRAIL";
+  }
+  return null;
+}
+function newBeastBot(id, i, now, gen, parent) {
+  const d = beastDef(i);
+  const cfg = beastCfg(d.i);
+  const pName = parent && (parent.name || parent.n) ? String(parent.name || parent.n) : "";
+  if (parent && parent.cfg && parent.cfg.beastSetup) {
+    /* 부모가 야수면 그 불타기·트레일 곡선을 물려받는다(강한 곡선의 복제) */
+    const pc = parent.cfg;
+    if (Array.isArray(pc.beastStage) && pc.beastStage.length) cfg.beastStage = pc.beastStage.slice(0, BEAST_MAX_STAGES);
+    if (Number(pc.beastPyr) > 0) cfg.beastPyr = Number(pc.beastPyr);
+    if (Number(pc.beastTrailAct) > 0) cfg.beastTrailAct = Number(pc.beastTrailAct);
+    if (Number(pc.beastTrail) > 0) cfg.beastTrail = Number(pc.beastTrail);
+    if (Number(pc.lev) >= 15 && Number(pc.lev) <= 30) cfg.lev = Number(pc.lev);
+  } else if (parent) {
+    /* 부모가 일반 봇이면 그 성적(PF·수익률)에 맞춰 손절 배수를 조인다 */
+    const pf = Number(parent.pf) || 0;
+    const ret = Number(parent.retPct) || 0;
+    if (pf >= 1.2 && ret > 0) cfg.beastSlAtr = Math.round(Math.max(0.9, Number(cfg.beastSlAtr) - 0.15) * 10) / 10;
+    else if (pf < 1) cfg.beastPyr = Math.min(0.85, Math.round((Number(cfg.beastPyr) + 0.05) * 100) / 100);
+  }
+  const bot = newBot(id, beastName(d.i).slice(0, 24), "APEX 야수", now, {
+    cfg,
+    seed: DEF_SEED,
+    gen: gen || 1,
+    mx: null,
+    highlev: true,
+    hlGroup: "",
+    strat: "beast",
+    tier: "야수",
+    filt: d.key,
+    grp: "highlev",
+    tag: "highlev",
+    filters: DEF_FILTERS(),
+    allocMode: null,
+    parent: parent && parent.id ? parent.id : ""
+  });
+  bot.hlGroup = "";
+  bot.beast = d.i;
+  bot.beastVer = BEAST_VER;
+  bot.parentName = pName;
+  bot.enabled = true;
+  const stages = cfg.beastStage || d.stages;
+  log(bot, "config", `🦁 야수 ${d.i} 투입 · ${d.label} · ${cfg.lev}x · 불타기 ${stages.join("/")}% ×최대 ${stages.length}단 (미실현 ${Math.round((Number(cfg.beastPyr) || 0.7) * 100)}% 재투입) · TP 천장 OFF · 트레일 ${cfg.beastTrailAct}% 활성/${Number(cfg.beastAtrTrail) > 0 ? cfg.beastAtrTrail + "×ATR" : cfg.beastTrail + "%"} · 1,000만 원 이하만 퇴출${pName ? ` · 부모 ${pName}` : ""}`);
+  return bot;
+}
+/* 후계자 부모 — 수익률·PF 상위 봇에서 고른다 */
+function pickBeastParent(idx, excludeId) {
+  let best = null, bestScore = -1e12;
+  for (const id of (idx && idx.order) || []) {
+    const e = idx.sum[id];
+    if (!e || e.id === excludeId || e.bk || !e.e) continue;
+    const seed = Number(e.s) > 0 ? Number(e.s) : DEF_SEED;
+    const ret = (Number(e.pl) || 0) / seed * 100;
+    const pf = Math.min(9, Math.max(0, Number(e.pf) || 0));
+    const trades = Math.min(80, Number(e.tr) || 0);
+    const sc = ret + pf * 3 + trades * 0.15;
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = { id: e.id, name: e.n, n: e.n, cfg: null, pf, retPct: Math.round(ret * 100) / 100, trades };
+    }
+  }
+  return best;
+}
+function beastSlotId(datas, used) {
+  for (let k = 0; k < 200; k++) {
+    const id = "B" + Math.random().toString(36).slice(2, 7);
+    if (used && used.has(id)) continue;
+    let dup = false;
+    for (let i = 0; i < SHARDS; i++) if (datas[i] && datas[i].bots && datas[i].bots[id]) dup = true;
+    if (!dup) return id;
+  }
+  return "B" + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 4);
+}
+/* POST /league/beast25 — 야수 25명 투입(멱등). 기존 정예·에이스·오답테스트·S조는 건드리지 않는다. */
+async function leagueBeast25(idx, now, server) {
+  const out = { ok: true, ver: BEAST_VER, created: 0, kept: 0, reset: 0, missing: [], bots: [], total: 0, highlev: 0, beast: 0, replaced: [] };
+  const datas = {};
+  for (let i = 0; i < SHARDS; i++) datas[i] = await readShard(i);
+  const all = [];
+  for (let i = 0; i < SHARDS; i++) {
+    for (const id of Object.keys(datas[i].bots || {})) {
+      const b = datas[i].bots[id];
+      if (!b) continue;
+      if (!b.id) b.id = id;
+      all.push({ b, sh: i });
+    }
+  }
+  if (all.length < 12) return { ...out, ok: false, error: `봇을 충분히 읽지 못했습니다(${all.length}명) — 저장소 상태를 확인하세요` };
+  const byIdx = new Map();
+  for (const x of all.filter((x2) => isBeast(x2.b))) {
+    const k = Number(x2.b.beast) || Number(x2.b.cfg && x2.b.cfg.beastIdx || 0);
+    if (k >= 1 && k <= BEAST_N && !byIdx.has(k)) byIdx.set(k, x);
+  }
+  const fresh = (x, d) => !!x && !!x.b && !x.b.bankrupt && beastConforms(x.b.cfg) && x.b.name === beastName(d.i);
+  if (byIdx.size === BEAST_N && Array.from({ length: BEAST_N }, (_, k) => fresh(byIdx.get(k + 1), beastDef(k + 1))).every(Boolean)) {
+    out.kept = BEAST_N;
+    out.beast = BEAST_N;
+    out.total = idx.order.length;
+    out.bots = Array.from(byIdx.values()).sort((a, b) => Number(a.b.beast) - Number(b.b.beast)).map((x) => ({ id: x.b.id, name: x.b.name, beast: Number(x.b.beast), lev: x.b.cfg.lev, stages: x.b.cfg.beastStage }));
+    return out;
+  }
+  const victims = all.filter((x) => isHighLev(x.b) && !isProtectedHl(x.b) && !x.b.bankrupt);
+  victims.forEach((x) => {
+    const s = surviveScore(x.b);
+    x.sc = s.score * (s.lowSample ? Math.min(1, (Number(s.st.trades) || 0) / MIN_TRADES) : 1) + (x.b.pos ? 1e6 : 0);
+  });
+  victims.sort((a, b) => a.sc - b.sc || (String(a.b.id) < String(b.b.id) ? -1 : 1));
+  const parentIdx = pickBeastParent(idx, "");
+  const parent = parentIdx ? { ...parentIdx, cfg: null } : null;
+  const used = new Set(all.map((x) => x.b.id));
+  const dirty = {};
+  for (let i = 1; i <= BEAST_N; i++) {
+    const d = beastDef(i);
+    const have = byIdx.get(i) || null;
+    if (have && fresh(have, d)) {
+      out.kept += 1;
+      out.bots.push({ id: have.b.id, name: have.b.name, beast: i, lev: have.b.cfg.lev, stages: have.b.cfg.beastStage });
+      continue;
+    }
+    let slot = have;
+    let mode = "reset";
+    if (!slot) {
+      slot = victims.shift() || null;
+      mode = "replace";
+    }
+    if (!slot) {
+      const order = [1, 2, 3].sort((a, b) => Object.keys(datas[a].bots || {}).length - Object.keys(datas[b].bots || {}).length);
+      const sh = order[0];
+      const id = beastSlotId(datas, used);
+      used.add(id);
+      const bot2 = newBeastBot(id, i, now, 1, parent);
+      datas[sh].bots[id] = bot2;
+      idxSync(idx, bot2, sh);
+      if (!idx.order.includes(id)) idx.order.push(id);
+      dirty[sh] = 1;
+      out.created += 1;
+      out.bots.push({ id, name: bot2.name, beast: i, lev: bot2.cfg.lev, stages: bot2.cfg.beastStage, newSlot: true });
+      continue;
+    }
+    const bot = newBeastBot(slot.b.id, i, now, 1, parent);
+    if (mode === "replace") addEviction(server, { ...slot.b, evictReason: "beast_slot" }, now, bot);
+    datas[slot.sh].bots[slot.b.id] = bot;
+    idxSync(idx, bot, slot.sh);
+    dirty[slot.sh] = 1;
+    out.created += 1;
+    if (mode === "reset") out.reset += 1;
+    out.replaced.push({ id: bot.id, from: slot.b.name, to: bot.name, beast: i, mode });
+    out.bots.push({ id: bot.id, name: bot.name, beast: i, lev: bot.cfg.lev, stages: bot.cfg.beastStage, mode });
+  }
+  for (const k of Object.keys(dirty)) await saveShard(Number(k), datas[k]);
+  if (out.created || out.reset) await writeIndex(idx);
+  out.total = idx.order.length;
+  out.highlev = all.filter((x) => isHighLev(x.b)).length;
+  out.beast = out.kept + out.created;
+  if (server) {
+    server.lastBeast = { at: now, atKst: kstStr(now), ver: BEAST_VER, created: out.created, kept: out.kept, ids: out.bots.map((b) => b.name).slice(0, 30) };
+    server.split = { ...server.split || {}, beast: out.beast, total: idx.order.length };
+  }
+  return out;
+}
 function isWrongTest(x) {
   if (!x) return false;
   if (Number(x.wt) > 0) return true;
@@ -3656,6 +4224,21 @@ function refillSlot(idx, shardBots, shId, deadBot, now, server, deaths) {
 
   /* ---------- 고배 75 슬롯 — 고배 부모(뼘승률 차단 필터) 뼈대 + 변주, 없으면 75명 프로파일에서 새로 ---------- */
   if (isHl) {
+    /* 🦁 v8.0 — 야수는 같은 슬롯·같은 타점으로, 수익률·PF 상위 봇을 부모로 후계자를 넣는다 */
+    if (isBeast(deadBot)) {
+      const bi = Number(deadBot.beast) || Number((deadBot.cfg && deadBot.cfg.beastIdx) || 1);
+      const parent = pickBeastParent(idx, deadBot.id);
+      const bot = newBeastBot(deadBot.id, bi, now, gen, parent);
+      addEviction(server, deadBot, now, bot);
+      shardBots[deadBot.id] = bot;
+      idx.shards[shId] = idx.shards[shId] || [];
+      if (!idx.order.includes(bot.id)) idx.order.push(bot.id);
+      idx.sum[bot.id] = idxEntry(bot);
+      delete idx.pos[bot.id];
+      server.gen = Math.max(Number(server.gen) || 1, gen);
+      server.deathNotes = notes;
+      return { id: bot.id, name: bot.name, from: parent ? parent.id : deadBot.id, fromName: parent ? parent.n : deadBot.name, allocMode: null, gen, highlev: true, beast: bi };
+    }
     /* 🧪 v7.7 — 오답테스트 슬롯은 실험을 이어간다: 같은 타점·오답컷으로 새 1억 원 봇을 다시 넣는다(변주 없음) */
     if (isSq(deadBot)) {
       /* 🛡 v7.13 — S조 슬롯은 같은 규격으로 새 1억 원 봇을 다시 넣는다(변주 없음) */
@@ -4430,6 +5013,17 @@ async function runAll(trigger, opts) {
     ind.source = k.source; ind.symbol = k.symbol;
     const spot = await fetchSpot();
     if (spot) { ind.price = spot; ind.spot = true; }
+    /* 🦁 v8.0 — 직전 1분봉 고/저(장중 SL·트레일 터치 정밀 판정) */
+    try {
+      const m1 = await fetchM1();
+      const rows = (m1 && Array.isArray(m1.rows) ? m1.rows : []).filter((r) => r && r[0] + 60_000 <= now + 2_000);
+      const a = rows[rows.length - 1], b = rows[rows.length - 2];
+      if (a) {
+        const hi = Math.max(Number(a[2]) || 0, b ? Number(b[2]) || 0 : 0);
+        const lo = Math.min(Number(a[3]) || 1e12, b ? Number(b[3]) || 1e12 : 1e12);
+        ind.m1 = { hi: hi > 0 ? Math.round(hi * 100) / 100 : 0, lo: lo < 1e12 ? Math.round(lo * 100) / 100 : 0, t: Number(a[0]) || 0, src: m1.src || null, stale: !!m1.stale };
+      } else ind.m1 = null;
+    } catch (_) { ind.m1 = null; }
   } catch (e) {
     server.lastCronTs = now; server.lastTrigger = trigger; server.error = String((e && e.message) || e);
     await saveServer(server);
@@ -4545,6 +5139,29 @@ async function runAll(trigger, opts) {
     } catch (e) { server.migError = String((e && e.message) || e); }
   }
   /* ✂️ v7.13 1회 정리 — S조 투입 뒤, 고배 성적 미달 삭제(총원 축소 · 서버 부담 절감) */
+  if (!(server.mig && server.mig.beast25) && server.mig && server.mig.sq12) {
+    /* 🦁 v8.0 — 야수 25명 1회 자동 투입. 슬롯 상한을 넘기면 투입하지 않고 표시만 남긴다(재시도 트래픽 0) */
+    const inLg = idx ? idx.order.length : Number(server.botsTotal) || 0;
+    if (inLg + BEAST_N > BOT_CAP) {
+      server.mig = { ...(server.mig || {}), beast25: "skip", beast25At: now, beast25Reason: `슬롯 ${inLg}/${BOT_CAP} — ${BEAST_N}명 투입 시 상한 초과` };
+    } else {
+      try {
+        const br = await leagueBeast25(await loadIdx(), now, server);
+        if (br && br.ok) server.mig = { ...(server.mig || {}), beast25: true, beast25At: now, beast25Created: br.created, beast25Kept: br.kept };
+        else {
+          const tries = (Number(server.mig && server.mig.beast25Try) || 0) + 1;
+          server.mig = { ...(server.mig || {}), beast25Try: tries, beast25Err: (br && br.error) || "beast25 failed" };
+          server.migError = (br && br.error) || "beast25 failed";
+          if (tries >= 5) server.mig.beast25 = "error";
+        }
+      } catch (e) {
+        const tries = (Number(server.mig && server.mig.beast25Try) || 0) + 1;
+        server.mig = { ...(server.mig || {}), beast25Try: tries };
+        server.migError = String((e && e.message) || e);
+        if (tries >= 5) server.mig.beast25 = "error";
+      }
+    }
+  }
   if (!(server.mig && server.mig.prune1) && server.mig && server.mig.sq12) {
     try {
       const pr = await leaguePruneHl(await loadIdx(), now, { ...server, ind: { ...(server.ind || {}), price: ind.price } }, { apply: true });
@@ -4612,7 +5229,7 @@ async function runAll(trigger, opts) {
   if (spikeNew) evs.push({ ts: now, id: "market", n: "급변장 감지", type: "spike", msg: `15분 변동폭 ATR×3 초과(${ind.spikeRatio}x) → 1시간 신규 진입 정지` });
   if (autoEvolved) evs.push({ ts: now, id: "league", n: `🧬 세대 진화 G${autoEvolved.gen}`, type: "evolve", msg: `생존 ${autoEvolved.survived} · 기본 ${autoEvolved.baseProtected} · 교체 ${autoEvolved.replaced}` });
   const results = [];
-  const sig = (b) => `${b.trades.length}|${b.logs.length}|${Math.round(b.cash)}|${b.pos ? `1:${b.pos.tp1Done ? 1 : 0}:${Math.round((Number(b.pos.peakPct) || 0) * 100)}` : 0}|${Math.round(b.dayPnl)}|${b.dayStop ? 1 : 0}|${b.weekIndex}|${b.lastCandleTs}|${b.idleRelax ? 1 : 0}`;
+  const sig = (b) => `${b.trades.length}|${b.logs.length}|${Math.round(b.cash)}|${b.pos ? `1:${b.pos.tp1Done ? 1 : 0}:${Math.round((Number(b.pos.peakPct) || 0) * 100)}:${Number(b.pos.pyrStage) || 0}:${Math.round(Number(b.pos.slPx) || 0)}` : 0}|${Math.round(b.dayPnl)}|${b.dayStop ? 1 : 0}|${b.weekIndex}|${b.lastCandleTs}|${b.idleRelax ? 1 : 0}`;
   const dirty = {};
   const touched = new Set();
   let tp1Fixed = 0, evalHl = 0, evalEl = 0, badN = 0, idleEv = 0;
@@ -4630,7 +5247,7 @@ async function runAll(trigger, opts) {
         } catch (e) { results.push({ id, ok: false, error: String((e && e.message) || e) }); continue; }
       }
       /* 🎯 v7.6 — 고배 75는 TP1 도달 시 100% 전량 익절 고정(보유 포지션에도 즉시 반영, 멱등) */
-      if (isHighLev(bot) && !isSq(bot)) {   // v7.13 — S조는 부분익절(0.6~0.7) 유지
+      if (isHighLev(bot) && !isSq(bot) && !isBeast(bot)) {   // v7.13 — S조는 부분익절(0.6~0.7) 유지 · 🦁 야수는 TP 없음
         if (!bot.cfg) bot.cfg = { ...DEF_CFG };
         if (Number(bot.cfg.tp1Frac) !== HL_TP1_FULL) { bot.cfg.tp1Frac = HL_TP1_FULL; dirty[i] = true; tp1Fixed += 1; }
         if (bot.pos && Number(bot.pos.tp1Frac) !== HL_TP1_FULL) { bot.pos.tp1Frac = HL_TP1_FULL; dirty[i] = true; }
@@ -4850,6 +5467,20 @@ async function runAll(trigger, opts) {
     const idleTotal = (Number(server.idleEvictN) || 0) + idleEv;
     server.idleEvictN = idleTotal;
     server.idle = { base: Number(server.idleBaseAt) || 0, relax: relaxN, added: idleEv, total: idleTotal, at: now };
+    /* 🦁 v8.0 야수 리그 요약 — 몇 명이 몇 단까지 불타고 트레일이 켜졌는지 */
+    let bN = 0, bPos = 0, bStageSum = 0, bTrail = 0, bMaxStage = 0;
+    for (const id of idx.order) {
+      const e = idx.sum[id];
+      if (!e || !e.bf) continue;
+      bN += 1;
+      if (e.ps) {
+        bPos += 1;
+        bStageSum += Number(e.ps.bs) || 0;
+        if (e.ps.on) bTrail += 1;
+        bMaxStage = Math.max(bMaxStage, Number(e.ps.bs) || 0);
+      }
+    }
+    server.beast = { n: bN, pos: bPos, stageSum: bStageSum, maxStage: bMaxStage, trailOn: bTrail, ver: BEAST_VER, at: now, atKst: kstStr(now) };
   }
 
   server.lastCronTs = now;
@@ -5188,6 +5819,17 @@ function posActionOf(e, price) {
   if (!p || !price || !(p.e > 0)) return null;
   const dir = p.s === "long" ? 1 : -1;
   const move = ((price - p.e) / p.e) * 100 * dir;
+  if (p.b) {
+    /* 🦁 v8.0 — 야수: TP 없음. SL 먼저, 그다음 절대 고점 대비 트레일 되돌림 */
+    const slB = Number(p.p) || 0;
+    if (slB > 0 && (dir > 0 ? price <= slB : price >= slB)) return p.d ? "BE" : "SL";
+    const fp = Number(p.fp) || Number(p.e) || 0;
+    const pk = dir > 0 ? Math.max(Number(p.pp) || price, price) : Math.min(Number(p.pp) || price, price);
+    const firstPct = fp > 0 ? ((pk - fp) / fp) * 100 * dir : 0;
+    const drop = pk > 0 ? (Math.abs(pk - price) / pk) * 100 : 0;
+    if (Number(p.ta) > 0 && firstPct >= Number(p.ta) && Number(p.tc) > 0 && drop >= Number(p.tc)) return "TRAIL";
+    return null;
+  }
   const t1 = p.t1 != null ? p.t1 : e.t1;
   const t2 = p.t2 != null ? p.t2 : e.t2;
   if (!p.d && move >= t1) return "TP1";
@@ -5301,7 +5943,7 @@ async function handleGet(req, url, path) {
       return json({
         ok: true, server: serverView(server), bots: list, count: list.length,
         league: { total: list.length, on: list.filter((b) => b.enabled).length, pos: list.filter((b) => b.hasPos).length, cap: MAX_BOTS, sides,
-          elite: list.filter((b) => !b.highlev).length, highlev: list.filter((b) => b.highlev).length },
+          elite: list.filter((b) => !b.highlev).length, highlev: list.filter((b) => b.highlev).length, beast: list.filter((b) => !!b.beast).length },
       });
     }
     /* 💀 /evictions?days=7 — 최근 N일(기본 7·최대 14) 퇴출 목록. 일반 events(36건)에서 밀려난 기록도 여기에 남는다 */
@@ -5385,6 +6027,13 @@ async function handleGet(req, url, path) {
     return json({ ok: true, ...r, cap: MAX_BOTS });
   }
 
+  if (path === "/league/beast25") {
+    const now = Date.now();
+    const r = await leagueBeast25(idx, now, server);
+    if (r.ok) server.mig = { ...(server.mig || {}), beast25: true, beast25At: now, beast25Created: r.created, beast25Kept: r.kept };
+    await saveServer(server);
+    return json({ ...r, cap: MAX_BOTS, ver: BEAST_VER, rules: { evictEq: BEAST_EVICT_EQ, maxStage: BEAST_MAX_STAGES, tp: "OFF(트레일링 전용)", sets: BEAST_SETUPS.map((x) => x.label) } }, r.ok ? 200 : 400);
+  }
   if (path === "/league/sq12") {
     /* 🛡 v7.13 S조 12명 투입·보정(멱등) */
     const now = Date.now();

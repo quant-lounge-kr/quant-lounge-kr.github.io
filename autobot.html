@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.06-7">
+<meta name="autobot-ver" content="2026.12.07-1">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -561,6 +561,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .gtag.g2{color:#7ee0b8;border-color:rgba(126,224,184,.4);background:rgba(126,224,184,.08)}
 .gtag.crown{color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.08)}
 .gtag.base{color:#8fb8ff;border-color:rgba(143,184,255,.4)}
+/* 🦁 v8.0 야수 리그 */
+.gtag.beast{color:#ffcf7a;border-color:rgba(255,196,92,.55);background:rgba(255,168,40,.12)}
+.gtag.bst{color:#ffb0b0;border-color:rgba(255,140,140,.5);background:rgba(255,120,120,.1)}
+.bstage{display:block;margin-top:3px;font-size:10px;color:#ffcf7a;line-height:1.45}
+.bstage b{color:#ffe3a8}
 .mkpill{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--tx2);margin-left:4px;vertical-align:1px}
 .mkpill.up{color:var(--up);border-color:rgba(45,212,160,.4)}
 .mkpill.dn{color:var(--dn);border-color:rgba(255,107,107,.4)}
@@ -834,6 +839,7 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
         <button class="rbtn act" data-g="all">그룹 전체</button>
         <button class="rbtn" data-g="elite25" title="일반 정예 25명 (highlev:false) — 성적·표본 상위 봇">💠 정예 25</button>
         <button class="rbtn" data-g="highlev" title="고배 승률 특화 75명 (20~70x · 승률 특화 TP1+본절)">⚡ 고배 75</button>
+        <button class="rbtn" data-g="beast" title="🦁 야수 리그 25명 (15~30x · 다단 불타기 · TP 천장 OFF · 트레일링 전용 · 1,000만 원 이하만 퇴출)">🦁 야수 25</button>
         <button class="rbtn" data-g="trend">추세 눌림</button>
         <button class="rbtn" data-g="scalp">단타 스캘핑</button>
         <button class="rbtn" data-g="range">횡보 역추세</button>
@@ -2130,20 +2136,20 @@ function renderLive(){
     return `<div class="pwrap ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
       <div class="posrow">
         <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'}</span>
-        <div class="pnm"><div class="pnmn"><b>${esc(b.name)}</b><span class="mposbtn">🧭 근거</span></div><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small><div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
+        <div class="pnm"><div class="pnmn"><b>${esc(b.name)}</b><span class="mposbtn">🧭 근거</span></div><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small>${isBeastBot(b) ? `<span class="bstage">🦁 <b>🔥 ${Number(b.pyrStage)||0}/${Number(b.pyrMax)||0}단 불타기</b> · ${b.trailOn ? `트레일 <b>ON</b> 고점 +${Number(b.posPeakPct||0).toFixed(2)}% → 되돌림 ${Number(b.trailDrop||0).toFixed(2)}%/${Number(b.trailPct)||0}%` : `트레일 대기 (첫 진입 +${Number(b.trailAct)||0}% 활성)`}</span>` : ''}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
         <div class="prt"><b class="${cls(b._ret)}">${pct(b._ret)}</b><small class="pup">${b._upnl>=0?'+':''}${num(b._upnl)}원</small><small class="peq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(b._eq)}</b></small></div>
         <span class="arw2">▾</span>
       </div>
       <div class="prow2">
         <div class="pgauge">
           <div class="pgtrack"><i class="pgent" style="left:${g.entry}%"></i><i class="pgdot ${g.dot}" style="left:${g.cur}%"></i></div>
-          <div class="pglbl"><span>SL $${num(sl,0)}</span><span>평단 $${num(b.posEntry,0)}</span><span>TP $${num(tp2||tp1,0)}</span></div>
+          <div class="pglbl"><span>SL $${num(sl,0)}</span><span>평단 $${num(b.posEntry,0)}</span><span>${isBeastBot(b) ? '🦁 트레일 −' + (Number(b.trailPct)||0) + '%' : 'TP $' + num(tp2||tp1,0)}</span></div>
         </div>
       </div>
       <div class="pdet">
         <div class="cell"><div class="k">진입 평단</div><div class="v">$${num(b.posEntry,1)}</div></div>
         <div class="cell"><div class="k">현재가</div><div class="v">$${num(posPx,1)}<br><small class="${cls(b._ret)}">${pct(b._ret)}</small></div></div>
-        <div class="cell"><div class="k">TP1 / TP2</div><div class="v">$${num(tp1,0)} / $${num(tp2,0)}<br><small>+${Number(b.posTp1Pct||0).toFixed(2)}% / +${Number(b.posTp2Pct||0).toFixed(2)}%</small></div></div>
+        ${isBeastBot(b) ? `<div class="cell"><div class="k">🔥 불타기</div><div class="v">${Number(b.pyrStage)||0}/${Number(b.pyrMax)||0}단<br><small>${b.trailOn?'트레일 ON':'TP 천장 OFF'}</small></div></div>` : `<div class="cell"><div class="k">TP1 / TP2</div><div class="v">$${num(tp1,0)} / $${num(tp2,0)}<br><small>+${Number(b.posTp1Pct||0).toFixed(2)}% / +${Number(b.posTp2Pct||0).toFixed(2)}%</small></div></div>`}
         <div class="cell"><div class="k">손절가(SL)</div><div class="v">$${num(sl,1)}<br><small>${liq?`청산 ≈ $${num(liq,0)}`:''}</small></div></div>
       </div>
     </div>`;
@@ -2212,9 +2218,13 @@ $('#allList').onclick = (e)=>{
 const GROUP_LABEL = {trend:'추세', scalp:'스캘핑', range:'역추세', hybrid:'2모드', highlev:'고배단타'};
 const STRAT_LABEL = {htf:'1h+5m', scalp:'5m단타', swing:'15m스윙', range:'횡보역추세', auto:'2모드', highlev:'고배단타'};
 function gchip(g){ return g && GROUP_LABEL[g] ? `<span class="gchip g-${g}">${GROUP_LABEL[g]}</span>` : ''; }
+/* 🦁 v8.0 — 야수 리그 판별(이름·beast 필드·cfg 표식 어느 쪽이든) */
+function isBeastBot(b){ return !!(b && (b.beast || (b.cfg && b.cfg.beastSetup) || /^\[야수/.test(String(b.name||'')))); }
+const BEAST_LBL = { squeeze:'스퀴즈돌파', oisweep:'OI스윕반전', flowfade:'수급역행', volbreak:'거래량폭발', fundrev:'펀딩반전' };
 /** v7.5b — 고배 A/B/C 조 + 비중(·ATR 손절) 표시 */
 function groupTag(b){
   if(!b || !b.highlev) return '';
+  if(isBeastBot(b)) return `<span class="gtag beast" title="야수 리그 · 미실현 수익 다단 불타기 · TP 천장 OFF · 트레일링 전용">🦁야수</span>`;
   if(b.wrongtest) return `<span class="gtag wt" title="오답테스트 · 공통 오답 4컷 적용">🧪오답테스트</span>`;
   const g = b.hlGroup || 'A';
   const mp = Number((b.cfg||{}).marginPct);
@@ -2309,7 +2319,8 @@ function rankBots(){
     const q = rankQuery.toLowerCase();
     list = list.filter(b=>String(b.name).toLowerCase().includes(q) || String(b.author).toLowerCase().includes(q) || String(b._rank)===q || String(b.seq)===q || ('#'+b._rank)===q);
   }
-  if(rankGroup!=='all' && rankGroup==='elite25') list = list.filter(b=>!b.highlev);
+  if(rankGroup==='beast') list = list.filter(isBeastBot);
+  else if(rankGroup!=='all' && rankGroup==='elite25') list = list.filter(b=>!b.highlev);
   else if(rankGroup!=='all') list = list.filter(b=>b.group===rankGroup);
   if(rankMin15) list = list.filter(b=>((b.stats&&b.stats.trades)||0) >= 15);
   if(rankElite) list = list.filter(b=>!!b.elite);
@@ -2328,7 +2339,8 @@ function renderRank(){
     const lg = (overview && overview.league) || {};
     const e = lg.elite != null ? lg.elite : all.filter(b=>!b.highlev).length;
     const h = lg.highlev != null ? lg.highlev : all.filter(b=>b.highlev).length;
-    return all.length + '개 · 💠정예 ' + e + ' / ⚡고배 ' + h;
+    const bz = lg.beast != null ? lg.beast : all.filter(isBeastBot).length;
+    return all.length + '개 · 💠정예 ' + e + ' / ⚡고배 ' + h + (bz ? ' / 🦁야수 ' + bz : '');
   })();
   const sv = (overview && overview.server) || {};
   $('#genTag').textContent = 'G' + (sv.gen || 1);
@@ -2358,7 +2370,7 @@ function renderRank(){
         return `<span class="rrec ${cl}" title="누적 성적 ${t2}전 ${w2}승 ${l2}패">승률 ${(Number(s2.winRate)||0).toFixed(0)}% <b>(${w2}승 ${l2}패)</b></span>`; })();
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${isBeastBot(b)?'<span class="gtag beast">🦁야수 '+b.cfg.lev+'x</span>'+groupTag(b)+(Number(b.pyrStage)>0?'<span class="gtag bst">🔥'+Number(b.pyrStage)+'단</span>':'')+(b.trailOn?'<span class="gtag bst">트레일ON</span>':''):b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
       </div>`;
@@ -2620,6 +2632,49 @@ function mechHtml(b){
     + '</div>';
 }
 const mechSec = (b) => '<div class="rmsec">🧭 매수 · 매도 메커니즘 (매매 근거)</div>' + mechHtml(b);
+/* 🦁 v8.0 — 야수 리그 규칙 카드(불타기·트레일·생존 규칙을 그 봇 설정값으로 풀어 쓴다) */
+function beastMechHtml(b){
+  const cfg = b.cfg || {};
+  const stages = String(b.beastStage || (Array.isArray(cfg.beastStage) ? cfg.beastStage.join('/') : '')).split('/').filter(Boolean);
+  const pyr = Math.round((Number(cfg.beastPyr) || Number(b.beastPyr) || .7) * 100);
+  const act = Number(b.trailAct || cfg.beastTrailAct) || 0;
+  const tp = Number(b.trailPct || cfg.beastTrail) || 0;
+  const atrT = Number(cfg.beastAtrTrail) || 0;
+  const st = Number(b.pyrStage) || 0, mx = Number(b.pyrMax) || Number(b.beastMaxStage) || stages.length;
+  const li = (n, html) => '<div class="ml"><i>' + n + '</i><div>' + html + '</div></div>';
+  return '<div class="mech">'
+    + '<div class="mstrip">'
+    + '<span class="mchip hot">🦁 야수 ' + (b.beast || '') + '</span>'
+    + '<span class="mchip">레버 <b>' + (cfg.lev || '-') + 'x</b></span>'
+    + '<span class="mchip">1회 <b>' + (cfg.marginPct != null ? cfg.marginPct : '-') + '%</b></span>'
+    + '<span class="mchip">타점 <b>' + (BEAST_LBL[b.beastSetup] || b.beastSetup || '-') + '</b></span>'
+    + '<span class="mchip">불타기 <b>' + (st ? st + '/' : '') + mx + '단</b></span>'
+    + '<span class="mchip">재투입 <b>' + pyr + '%</b></span>'
+    + (b.hasPos ? '<span class="mchip hot">🔥 ' + st + '단 · ' + (b.trailOn ? '트레일 ON' : '트레일 대기') + '</span>' : '')
+    + '</div>'
+    + '<div class="mblk buy"><div class="mh">🔥 다단 불타기<span class="nn">미실현 수익(UPnL)의 ' + pyr + '%를 추가 증거금으로</span></div>'
+    + stages.map((v, i) => li('①②③④'.charAt(i) || '·', '<b>+' + v + '%</b> 도달 → 미실현 수익의 <b>' + pyr + '%</b> 재투입 · 평단 가중 갱신 · 손절선 <b>' + (i === 0 ? '본절(진입가) 위' : '직전 ' + i + '단 기준가 위') + '</b>로 잠금')).join('')
+    + (stages.length ? '' : li('·', '단계 설정 없음'))
+    + '</div>'
+    + '<div class="mblk mny"><div class="mh">💰 청산 규칙<span class="nn">TP 천장 없음 — 트레일링 전용</span></div>'
+    + li('①', '<b>트레일링 스탑</b> — 고점 대비 <b>' + tp + '%</b> 되돌리면 <b>전량 청산</b> (첫 진입가 +' + act + '%부터 활성' + (atrT ? ' · 폭 ' + atrT + '×ATR 연동' : '') + ')')
+    + li('②', '<b>손절</b> — 진입 시 1.' + (Number(cfg.beastSlAtr) ? Math.round((Number(cfg.beastSlAtr) % 1) * 10) : '3') + '×ATR(0.6~1.8%) · 불타기 뒤 본절/직전 단 위로 이동')
+    + li('③', '<b>1분봉 정밀 판정</b> — 직전 1분봉 고/저로 장중 터치를 잡고, 같은 봉에서 SL과 트레일이 겹치면 <b>SL 우선</b>')
+    + '</div>'
+    + '<div class="mblk fil"><div class="mh">🛡️ 진입 타점<span class="nn">' + (BEAST_LBL[b.beastSetup] || '') + '</span></div>'
+    + li('·', BEAST_RULES[b.beastSetup] || '수급·추세·거래량 조건 조합')
+    + '</div>'
+    + '<div class="mfoot">생존 규칙 — <b>총자산 1,000만 원 이하만 퇴출</b>(승률로 자르지 않음) · 후계자는 <b>수익률·PF 상위 봇</b> · 메이커 수수료 <b>' + (Number(cfg.makerFeePct) || .02) + '%</b> · 1분 크론마다 판정</div>'
+    + '</div>';
+}
+const BEAST_RULES = {
+  squeeze: '볼린저 폭 <b>1.0%↓</b>(스퀴즈) + 거래량 <b>1.4x↑</b> + 5m EMA 추세 정렬 → 추세 방향 진입',
+  oisweep: 'OKX <b>OI 1h -1.0%↓</b>(급감) + 직전봉 하단/상단 반전 마감 또는 <b>꼬리스윕</b> → 반전 방향',
+  flowfade: 'OKX 롱/숏 계정 비율 <b>48h 백분위 85↑</b> → 숏 / <b>15↓</b> → 롱 (쏠림 반대) + 거래량 1.1x↑',
+  volbreak: '거래량 <b>1.8x↑</b> + ADX <b>22↑</b> + EMA 추세 정렬 + RSI 45~78(롱)/22~55(숏)',
+  fundrev: '펀딩비 <b>+0.02%↑</b> → 숏 / <b>-0.02%↓</b> → 롱 (과열 쏠림 반대) + 거래량 1.0x↑'
+};
+const beastSec = (b) => '<div class="rmsec">🦁 야수 리그 규칙 (300~1,000배 성장 설계)</div>' + beastMechHtml(b);
 
 /** v7 랭킹 상세 모달 — 4칸 요약 · 보유 포지션 · 설정 태그 · 장세/세션 표 · 최근 거래/로그 */
 function renderRankModal(){
@@ -2635,7 +2690,12 @@ function renderRankModal(){
   const tags = [];
   tags.push(`<span class="rmtag on">${cfg.lev!=null?Number(cfg.lev):'-'}x</span>`);
   tags.push(`<span class="rmtag">비중 ${cfg.marginPct!=null?Number(cfg.marginPct):'-'}%</span>`);
-  if(b.highlev){
+  if(isBeastBot(b)){
+    tags.push(`<span class="rmtag on" style="color:#ffcf7a;border-color:rgba(255,196,92,.55)">🦁 야수 ${b.beast||''} · ${BEAST_LBL[b.beastSetup]||b.beastSetup||'-'}</span>`);
+    tags.push(`<span class="rmtag on">불타기 ${String(b.beastStage||'').replace(/\//g,'/') || '-'}% ×최대 ${Number(b.beastMaxStage)||0}단</span>`);
+    tags.push(`<span class="rmtag on">TP 천장 OFF · 트레일 ${Number(b.trailAct)||0}% 활성 / ${Number(b.trailPct)||0}%</span>`);
+    tags.push(`<span class="rmtag">1,000만 원 이하만 퇴출</span>`);
+  } else if(b.highlev){
     const g = b.hlGroup || 'A';
     tags.push(`<span class="rmtag on" style="color:${g==='A'?'#ffb0b0':g==='B'?'#8fc0ee':'#7ee0b8'}">${g}조 · ${g==='A'?'원샷 98%':g==='B'?'비중 조절':'넓은 SL'}</span>`);
     if(Number(cfg.slAtrMult)>0) tags.push(`<span class="rmtag on">SL 1.2×ATR (0.5~1.0%)</span>`);
@@ -2683,6 +2743,9 @@ function renderRankModal(){
     ${liq?`<div class="rmprow"><span>청산 예정가 (${Number(p.lev)}x)</span><b class="dn">$${num(liq,0)}</b></div>`:''}
     <div class="rmprow"><span>진입 시각 · 보유시간</span><b>${esc(p.openedKst||'-')} · ${heldTxt(b, p.openedTs)||'-'}</b></div>
     <div class="rmprow"><span>최고 수익</span><b class="up">+${Number(p.peakPct||0).toFixed(1)}%</b></div>
+    ${isBeastBot(b)?`<div class="rmprow"><span>🔥 불타기</span><b>${Number(b.pyrStage)||0}/${Number(b.pyrMax)||0}단${Number(b.pyrStage)>0?' · 손절선 잠금':''}</b></div>
+    <div class="rmprow"><span>트레일</span><b>${b.trailOn?`ON · 고점 → 되돌림 ${Number(b.trailDrop||0).toFixed(2)}%`:`대기 (첫 진입 +${Number(b.trailAct)||0}% 활성)`}</b></div>
+    <div class="rmprow"><span>TP 천장</span><b>OFF · 트레일링 전용</b></div>`:''}
   </div>` : '';
 
   const trs = (b.trades||[]).slice(0,6);
@@ -2703,7 +2766,7 @@ function renderRankModal(){
       <div><span>승률 / PF</span><b>${st.trades?Number(st.winRate||0).toFixed(1)+'% · '+(Number(st.pf)>=99?'∞':(Number(st.pf)||0).toFixed(2)):'-'}</b></div>
       <div><span>최대낙폭 MDD</span><b class="dn">${st.trades?'-'+Number(st.mddPct||0).toFixed(2)+'%':'-'}</b></div>
     </div>
-    ${mechSec(b)}
+    ${isBeastBot(b) ? beastSec(b) : mechSec(b)}
     ${p?`<div class="rmsec">현재 보유 포지션</div>${posHtml}`:''}
     <div class="rmsec">적용 설정</div><div class="rmtags">${tags.join('')}</div>
     <div class="rmsec">장세별 · 세션별 승률</div>
