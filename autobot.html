@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.06-2">
+<meta name="autobot-ver" content="2026.12.06-3">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -373,6 +373,32 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .rmp2 small{font-size:8px;color:var(--tx3)}
 .rmtags{display:flex;gap:4px;flex-wrap:wrap}
 .rmtag{font-size:9px;font-weight:700;border:1px solid var(--line2);background:#0f1620;color:var(--tx2);border-radius:99px;padding:2px 7px;white-space:nowrap}
+/* ---------- 🧭 매수·매도 메커니즘 카드 (v7.10) ---------- */
+.mech{border:1px solid rgba(120,169,221,.32);background:linear-gradient(180deg,rgba(120,169,221,.07),rgba(9,14,21,.55));border-radius:12px;padding:9px 9px 8px;display:flex;flex-direction:column;gap:6px}
+.mstrip{display:flex;flex-wrap:wrap;gap:4px}
+.mchip{font-size:9px;font-weight:700;border:1px solid var(--line2);border-radius:99px;padding:2px 6px;color:var(--tx2);white-space:nowrap;background:#0f1620}
+.mchip b{color:var(--tx);font-family:var(--mono);font-weight:800}
+.mchip.hot{border-color:rgba(255,193,94,.45);color:#ffe0a3;background:rgba(255,193,94,.08)}
+.mblk{background:#0f1620;border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+.mblk .mh{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;margin-bottom:3px;color:#dfe9f4}
+.mblk .mh .nn{margin-left:auto;font-size:8.5px;font-weight:700;color:var(--tx3);white-space:nowrap}
+.mblk.buy{border-left:2px solid rgba(75,189,147,.75)}
+.mblk.sell{border-left:2px solid rgba(217,122,128,.75)}
+.mblk.fil{border-left:2px solid rgba(216,176,113,.7)}
+.mblk.mny{border-left:2px solid rgba(120,169,221,.7)}
+.mblk.buy .mh{color:#8fd6b4} .mblk.sell .mh{color:#e6a3a7} .mblk.fil .mh{color:#f0cf9b}
+.ml{display:flex;gap:5px;font-size:10px;line-height:1.5;color:var(--tx2);padding:2.5px 0}
+.ml>i{flex:0 0 11px;font-style:normal;color:var(--tx3);font-weight:800;font-family:var(--mono);font-size:8.5px;padding-top:2px}
+.ml>div{flex:1;min-width:0;word-break:break-word}
+.ml b{color:var(--tx);font-weight:800}
+.ml em{font-style:normal;color:#9fc6ee;font-family:var(--mono);font-weight:800;letter-spacing:-.1px}
+.ml .yes{color:var(--up);font-weight:800;font-family:var(--mono);font-size:9px;white-space:nowrap}
+.ml .no{color:var(--dn);font-weight:800;font-family:var(--mono);font-size:9px;white-space:nowrap}
+.ml.dim{opacity:.5}
+.ml .tg{font-size:8.5px;font-weight:800;border-radius:5px;padding:0 4px;margin-right:3px;background:#182130;color:#a8bdd6}
+.mwarn{display:flex;gap:6px;font-size:9.5px;line-height:1.5;background:rgba(216,176,113,.11);border:1px solid rgba(216,176,113,.42);border-radius:9px;padding:6px 7px;color:#ffe0a3;font-weight:600}
+.mfoot{font-size:8.5px;color:var(--tx3);line-height:1.5;padding:1px 2px 0}
+.mposbtn{display:inline-flex;align-items:center;gap:2px;font-size:8.5px;font-weight:800;color:#9fc6ee;border:1px solid rgba(159,198,238,.42);background:rgba(159,198,238,.08);border-radius:99px;padding:0 5px;margin-left:4px;white-space:nowrap}
 .rmtag.on{color:#9fe3ff;border-color:rgba(159,227,255,.38);background:rgba(159,227,255,.06)}
 .rmstat{display:grid;grid-template-columns:1fr;gap:6px}
 @media(min-width:520px){.rmstat{grid-template-columns:1fr 1fr}}
@@ -2050,7 +2076,7 @@ function renderLive(){
     return `<div class="pwrap ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
       <div class="posrow">
         <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'}</span>
-        <div class="pnm"><b>${esc(b.name)}</b><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small><div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
+        <div class="pnm"><b>${esc(b.name)}</b><span class="mposbtn">🧭 근거</span><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small><div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
         <div class="prt"><b class="${cls(b._ret)}">${pct(b._ret)}</b><small class="pup">${b._upnl>=0?'+':''}${num(b._upnl)}원</small><small class="peq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(b._eq)}</b></small></div>
         <span class="arw2">▾</span>
       </div>
@@ -2113,12 +2139,19 @@ $('#posSort').onclick = (e)=>{
   const nm = {ret:'포지션 수익률순', win:'승률 높은순', eq:'보유 시드순'};
   toast('정렬 · ' + (nm[posSortMode] || '수익률순'));
 };
-/* v6 포지션 카드 아코디언 — 2.5초 재렌더에도 열림 상태 유지 */
+/* v6 포지션 카드 아코디언 — 2.5초 재렌더에도 열림 상태 유지.
+   v7.10: 이름·🧭 근거 배지를 누르면 봇 상세(매매 메커니즘) 모달, 그 밖의 영역은 기존처럼 4칸 펼침 */
 $('#posList').onclick = (e)=>{
   const w = e.target.closest('.pwrap'); if(!w) return;
   const id = w.dataset.pos; if(!id) return;
+  if(e.target.closest('.pnm b,.mposbtn')){ openRankModal(id); return; }
   if(posOpen.has(id)) posOpen.delete(id); else posOpen.add(id);
   w.classList.toggle('open');
+};
+/* v7.10 전 봇 실시간 평가 — 행을 누르면 봇 상세(매매 메커니즘) 모달 */
+$('#allList').onclick = (e)=>{
+  const r = e.target.closest('.allrow'); if(!r || !r.dataset.id) return;
+  openRankModal(r.dataset.id);
 };
 
 /* =================== 1~100 랭킹 =================== */
@@ -2316,7 +2349,8 @@ function openRankModal(id){
   (async ()=>{
     try{
       const res = await api('/status?botId=' + encodeURIComponent(id));
-      if(res.ok) rankCache[id] = res.bot;
+      /* v7.10 — 인덱스 요약(highlev·hlGroup·wrongtest·alloc 코드)을 깔고 /status 상세로 덮는다 */
+      if(res.ok) rankCache[id] = { ...(lb || {}), ...res.bot };
     }catch(e){}
     if(rankModalId === id) renderRankModal();
   })();
@@ -2326,6 +2360,201 @@ async function selectRankBot(id){
   document.querySelectorAll('#rankList .rr').forEach(r => r.classList.toggle('sel', r.dataset.id === id));
   openRankModal(id);
 }
+/* ===== v7.10 🧭 매수·매도 메커니즘 카드 =====
+   worker.js 의 runBot()·wtSignal()·effTPSL()·allocOf() 규칙을 이 봇의 cfg 값으로 그대로 풀어 쓴다.
+   숫자는 저장된 설정에서 계산하고, ✓/✗ 는 지금 5분봉 지표(server.market)와 비교한 표시일 뿐이다. */
+const MC = {
+  SL_SAFE: .85, FULL: 98, AVG_SL_MIN: 1.55, WT_HOT: 70, WT_COLD: 30, WT_VOL: .5,
+  NR_HOT: 82, NR_COLD: 18, F_LONG: .03, F_SHORT: -.02, IDLE_PAD: 5, IDLE_ADX: 5, IDLE_FLOOR: .2,
+  C_MIN: .5, C_MAX: 1.0, SWEEP_LOOKBACK: 12, SWEEP_WICK: 1.5, SWEEP_VOL: 1.2,
+  LEGS: { split3_avg: [38, 30, 30], split3_pyr: [38, 30, 30], split2: [49, 49], allin: [98] },
+  WTL: {
+    pullback1h: ['1h 추세 <b>상승</b> + <b>RSI 40~60</b> + 현재가 ≤ <b>EMA20</b>(5m 눌림) 이면 롱',
+      '1h 추세 <b>하락</b> + <b>RSI 40~60</b> + 현재가 ≥ <b>EMA20</b>(반등) 이면 숏'],
+    bb: ['현재가 ≤ <b>볼린저 하단×(1+{tol}%)</b> + <b>RSI ≤ 40</b> 이면 롱',
+      '현재가 ≥ <b>볼린저 상단×(1-{tol}%)</b> + <b>RSI ≥ 60</b> 이면 숏'],
+    sweep: ['직전 12봉(1시간) <b>저점</b> 순간 이탈 → 꼬리 <b>1.5×</b> 몸통 → 종가 안쪽 복귀 + 거래량 <b>1.2x</b>↑ 이면 롱 반전',
+      '직전 12봉(1시간) <b>고점</b> 순간 이탈 → 꼬리 <b>1.5×</b> 몸통 → 종가 안쪽 복귀 + 거래량 <b>1.2x</b>↑ 이면 숏 반전'],
+    volx: ['거래량 <b>≥1.50x</b> 폭발 + 5m <b>EMA 상승</b> 이면 롱 추격',
+      '거래량 <b>≥1.50x</b> 폭발 + 5m <b>EMA 하락</b> 이면 숏 추격'],
+    adx: ['<b>ADX(14) ≥ 25</b> 강추세 + 5m <b>EMA 상승</b> 이면 롱',
+      '<b>ADX(14) ≥ 25</b> 강추세 + 5m <b>EMA 하락</b> 이면 숏'],
+    cross: ['5m <b>EMA5 &gt; EMA20</b> + 현재가 ≥ <b>EMA20</b> 이면 롱',
+      '5m <b>EMA5 &lt; EMA20</b> + 현재가 ≤ <b>EMA20</b> 이면 숏'],
+    funding: ['OKX 펀딩비 <b>≤ -0.02%</b>(숏 쏠림) → 반대 방향 <b>롱</b>',
+      'OKX 펀딩비 <b>≥ +0.03%</b>(롱 쏠림) → 반대 방향 <b>숏</b>'],
+    retrace: ['15분 <b>-0.5%↑</b> 급락 뒤 저점 대비 <b>0.1~0.3%</b> 되돌림이면 롱',
+      '15분 <b>+0.5%↑</b> 급등 뒤 고점 대비 <b>0.1~0.3%</b> 밀림이면 숏'],
+    rsiexit: ['<b>RSI 30~33</b>(과매도 30 탈출) 이면 롱', '<b>RSI 67~70</b>(과열 70 이탈) 이면 숏'],
+    base: ['5m EMA 상승 + <b>RSI 30~70</b> 이면 롱 (오답 4컷만 건 대조군)',
+      '5m EMA 하락 + <b>RSI 30~70</b> 이면 숏 (오답 4컷만 건 대조군)']
+  }
+};
+function r2(v){ return Math.round((Number(v) || 0) * 100) / 100; }
+const liqDist = (lev) => 100 / Math.max(1, Number(lev) || 1);
+const guardSLv = (sl, lev) => r2(Math.max(.05, Math.min(Number(sl) || .8, liqDist(lev) * MC.SL_SAFE)));
+function effTPSLv(cfg, atrPct){
+  const atr = Number(atrPct) || 0, m = Number(cfg.slAtrMult) || 0;
+  if(m > 0 && !cfg.atrMode){
+    const raw = atr * m;
+    return { tp1: Number(cfg.tp1), tp2: Number(cfg.tp2), sl: r2(Math.min(MC.C_MAX, Math.max(MC.C_MIN, raw || MC.C_MIN))), atr: true };
+  }
+  if(cfg.atrMode){
+    const sl = r2(Math.min(3, Math.max(.4, atr * (Number(cfg.atrSlMult) || 1.2))));
+    return { tp1: r2(sl * 1.4), tp2: r2(sl * 2.6), sl, atr: true };
+  }
+  return { tp1: Number(cfg.tp1), tp2: Number(cfg.tp2), sl: Number(cfg.sl), atr: false };
+}
+function relaxOf(cfg){
+  const num = (v, d) => (isFinite(Number(v)) ? Number(v) : d), cl = (v) => Math.max(0, Math.min(100, v));
+  const vm = num(cfg.volMin, 0);
+  return {
+    volMin: vm <= 0 ? 0 : Math.min(vm, Math.max(MC.IDLE_FLOOR, Math.round(vm * 50) / 100)),
+    rsiLongMin: cl(num(cfg.rsiLongMin, 35) - MC.IDLE_PAD), rsiLongMax: cl(num(cfg.rsiLongMax, 48) + MC.IDLE_PAD),
+    rsiShortMin: cl(num(cfg.rsiShortMin, 52) - MC.IDLE_PAD), rsiShortMax: cl(num(cfg.rsiShortMax, 65) + MC.IDLE_PAD),
+    rangeRsiLo: cl(num(cfg.rangeRsiLo == null ? 35 : cfg.rangeRsiLo, 35) + MC.IDLE_PAD),
+    rangeRsiHi: cl(num(cfg.rangeRsiHi == null ? 65 : cfg.rangeRsiHi, 65) - MC.IDLE_PAD),
+    adxMin: Math.max(0, num(cfg.adxMin, 0) - MC.IDLE_ADX)
+  };
+}
+function mechHtml(b){
+  const cfg = b.cfg || {};
+  const mk = ((overview && overview.server && overview.server.market) || {});
+  const lev = Number(cfg.lev) || 0;
+  const am = (b.allocMode && MC.LEGS[b.allocMode]) ? b.allocMode
+    : (b.alloc != null && b.alloc !== '' && !isNaN(Number(b.alloc)) ? ALLOC_KEYS[Number(b.alloc)] : null);
+  const scale = Math.max(.05, Math.min(1, (Number(cfg.marginPct) || MC.FULL) / MC.FULL));
+  const legs = am ? MC.LEGS[am].map((p) => r2(p * scale)) : [];
+  const first = legs.length ? legs[0] : (Number(cfg.marginPct) || 0);
+  const sm = cfg.strategyMode || 'auto';
+  const curRange = (mk.regime || 'trend') === 'range';
+  const volMin = Number(cfg.volMin) || 0;
+  const ef = Number(cfg.emaFast) || 20, es = Number(cfg.emaSlow) || 60, emaSame = (ef === 20 && es === 60);
+  const loR = Number(cfg.rangeRsiLo == null ? 35 : cfg.rangeRsiLo), hiR = Number(cfg.rangeRsiHi == null ? 65 : cfg.rangeRsiHi);
+  const tol = Number(cfg.bbTolPct == null ? .1 : cfg.bbTolPct);
+  const wt = cfg.wtCut ? (cfg.wtSetup || 'base') : null;
+  const atr = Number(mk.atrPct) || 0;
+  const tp = effTPSLv(cfg, atr);
+  const slApplied = (am === 'split3_avg') ? guardSLv(Math.max(Number(tp.sl) || 0, MC.AVG_SL_MIN), lev) : guardSLv(tp.sl, lev);
+  const slCap = r2(liqDist(lev) * MC.SL_SAFE);
+  const frac = (() => { const f = Number(cfg.tp1Frac); return isFinite(f) && f > 0 ? Math.min(1, f) : .5; })();
+  const rlx = b.idleRelax ? relaxOf(cfg) : null;
+  const volShow = rlx ? rlx.volMin : volMin;
+  const rsiL = rlx ? [rlx.rsiLongMin, rlx.rsiLongMax] : [Number(cfg.rsiLongMin), Number(cfg.rsiLongMax)];
+  const rsiS = rlx ? [rlx.rsiShortMin, rlx.rsiShortMax] : [Number(cfg.rsiShortMin), Number(cfg.rsiShortMax)];
+  const loShow = rlx ? rlx.rangeRsiLo : loR, hiShow = rlx ? rlx.rangeRsiHi : hiR;
+  const adxMinShow = rlx ? rlx.adxMin : (Number(cfg.adxMin) || 0);
+  const rsiLive = (mk.rsi == null ? null : Number(mk.rsi));
+  const volLive = (mk.volRatio == null ? null : Number(mk.volRatio));
+  const adxLive = (mk.adx == null ? null : Number(mk.adx));
+  const htf = (mk.htfTrend && mk.htfTrend.trend && mk.htfTrend.trend !== 'flat') ? mk.htfTrend.trend : null;
+  const fdr = (mk.fundingRate == null ? null : Number(mk.fundingRate));
+  const trend5 = mk.trend || null;
+  const spikeOn = !!(mk.spike && mk.spike.active);
+  const chk = (ok, txt) => '<span class="' + (ok ? 'yes' : 'no') + '">' + (ok ? '✓ ' : '✗ ') + txt + '</span>';
+  const markRsi = (lo, hi) => rsiLive == null ? '' : ' ' + chk(rsiLive >= lo && rsiLive <= hi, 'RSI ' + rsiLive.toFixed(1));
+  const markVol = (need) => (volLive == null || need <= 0) ? '' : ' ' + chk(volLive >= need, 'vol ' + volLive.toFixed(2) + 'x');
+  const mrow = (n, html, cls) => '<div class="ml ' + (cls || '') + '"><i>' + n + '</i><div>' + html + '</div></div>';
+
+  /* ---------- 머리말 칩 ---------- */
+  const chips = [];
+  chips.push('<span class="mchip">레버 <b>' + lev + 'x</b></span>');
+  chips.push('<span class="mchip">1회 <b>' + first + '%</b></span>');
+  if(b.highlev) chips.push('<span class="mchip hot">' + (b.hlGroup || 'A') + '조</span>');
+  if(wt) chips.push('<span class="mchip hot">🧪 오답테스트 ' + (cfg.wtIdx != null ? Number(cfg.wtIdx) : '') + '</span>');
+  else chips.push('<span class="mchip">EMA <b>' + ef + '/' + es + '</b></span>');
+  if(!wt) chips.push('<span class="mchip">RSI 롱 <b>' + rsiL[0] + '~' + rsiL[1] + '</b> · 숏 <b>' + rsiS[0] + '~' + rsiS[1] + '</b></span>');
+  chips.push('<span class="mchip">거래량 <b>' + (volShow > 0 ? '≥' + volShow + 'x' : '제한없음') + '</b></span>');
+  chips.push('<span class="mchip">' + (sm === 'auto' ? '2모드 자동 · 지금 ' + (curRange ? '⚖️ 횡보장' : '🔥 추세장') : sm === 'range' ? '⚖️ 횡보장 고정' : '🔥 추세장 고정') + '</span>');
+  if(rlx) chips.push('<span class="mchip hot">💤 무거래 완화</span>');
+
+  /* ---------- ① 매수 (롱) ---------- */
+  const buy = [], sell = [];
+  if(wt){
+    const pair = MC.WTL[wt] || MC.WTL.base;
+    buy.push(pair[0].split('{tol}').join(String(tol)));
+    sell.push(pair[1].split('{tol}').join(String(tol)));
+  } else {
+    const vNeed = volShow > 0 ? volShow : 0, vNeedR = Math.min(volShow, .8);
+    const vClause = vNeed > 0 ? ' + <b>거래량 ≥ ' + vNeed + 'x</b>' : '';
+    const trendLong = cfg.noRsi
+      ? '<span class="tg">🔥 추세장</span>5m <b>EMA' + ef + ' &gt; EMA' + es + '</b> 상승' + vClause + ' 이면 롱 <b>· RSI 무시</b>' + (emaSame && trend5 ? ' ' + chk(trend5 === 'up', 'EMA ' + (trend5 === 'up' ? '상승' : '하락')) : '') + markVol(vNeed)
+      : '<span class="tg">🔥 추세장</span>5m <b>EMA' + ef + ' &gt; EMA' + es + '</b> 상승 + <b>RSI ' + rsiL[0] + '~' + rsiL[1] + '</b>' + vClause + ' 이면 롱' + (emaSame && trend5 ? ' ' + chk(trend5 === 'up', 'EMA ' + (trend5 === 'up' ? '상승' : '하락')) : '') + markRsi(rsiL[0], rsiL[1]) + markVol(vNeed);
+    const trendShort = cfg.noRsi
+      ? '<span class="tg">🔥 추세장</span>5m <b>EMA' + ef + ' &lt; EMA' + es + '</b> 하락' + vClause + ' 이면 숏 <b>· RSI 무시</b>' + (emaSame && trend5 ? ' ' + chk(trend5 === 'down', 'EMA ' + (trend5 === 'up' ? '상승' : '하락')) : '') + markVol(vNeed)
+      : '<span class="tg">🔥 추세장</span>5m <b>EMA' + ef + ' &lt; EMA' + es + '</b> 하락 + <b>RSI ' + rsiS[0] + '~' + rsiS[1] + '</b>' + vClause + ' 이면 숏' + (emaSame && trend5 ? ' ' + chk(trend5 === 'down', 'EMA ' + (trend5 === 'up' ? '상승' : '하락')) : '') + markRsi(rsiS[0], rsiS[1]) + markVol(vNeed);
+    const rangeLong = '<span class="tg">⚖️ 횡보장</span><b>RSI ≤ ' + loShow + '</b> + 현재가 ≤ <b>볼린저 하단×(1+' + tol + '%)</b>' + (vNeedR > 0 ? ' + <b>거래량 ≥ ' + vNeedR + 'x</b>' : '') + ' 이면 롱 (역추세)' + markRsi(0, loShow) + markVol(vNeedR);
+    const rangeShort = '<span class="tg">⚖️ 횡보장</span><b>RSI ≥ ' + hiShow + '</b> + 현재가 ≥ <b>볼린저 상단×(1-' + tol + '%)</b>' + (vNeedR > 0 ? ' + <b>거래량 ≥ ' + vNeedR + 'x</b>' : '') + ' 이면 숏 (역추세)' + markRsi(hiShow, 100) + markVol(vNeedR);
+    if(sm === 'auto'){
+      buy.push(trendLong, rangeLong);
+      sell.push(trendShort, rangeShort);
+    } else if(sm === 'range'){
+      buy.push(rangeLong); sell.push(rangeShort);
+    } else {
+      buy.push(trendLong); sell.push(trendShort);
+    }
+  }
+  if(cfg.sweepMode && !wt){
+    buy.push('<b>🪝 꼬리스윕 롱</b> — 위 조건이 없을 때 직전 12봉 저점 순간 이탈 → 꼬리 <b>1.5×</b> 몸통 → 종가 안쪽 복귀 + 거래량 <b>1.2x</b>↑ <span style="color:var(--tx3)">(ADX 필터 예외)</span>');
+    sell.push('<b>🪝 꼬리스윕 숏</b> — 위 조건이 없을 때 직전 12봉 고점 순간 이탈 → 꼬리 <b>1.5×</b> 몸통 → 종가 안쪽 복귀 + 거래량 <b>1.2x</b>↑ <span style="color:var(--tx3)">(ADX 필터 예외)</span>');
+  }
+  const dimTrend = (sm === 'auto' && curRange) ? 'dim' : '', dimRange = (sm === 'auto' && !curRange) ? 'dim' : '';
+  const buyRows = buy.map((h, i) => mrow('①②③④⑤'.charAt(i) || '·', h, sm === 'auto' && !wt && i === 0 ? dimTrend : sm === 'auto' && !wt && i === 1 ? dimRange : '')).join('');
+  const sellRows = sell.map((h, i) => mrow('①②③④⑤'.charAt(i) || '·', h, sm === 'auto' && !wt && i === 0 ? dimTrend : sm === 'auto' && !wt && i === 1 ? dimRange : '')).join('');
+  const buyHd = wt ? '타점: ' + (MC.WTL[wt] ? ['1h눌림', '볼밴', '스윕', '거래량', 'ADX', '크로스', '펀딩비', '되돌림', 'RSI탈출', '기본컷'][Object.keys(MC.WTL).indexOf(wt)] || wt : wt) : (cfg.noRsi ? 'Non-RSI 순수돌파' : 'EMA · RSI · 거래량');
+
+  /* ---------- ③ 진입 차단 필터 ---------- */
+  const fil = [];
+  fil.push(mrow('①', '<b>1h 역행 금지</b>' + (cfg.htfFilter && !rlx ? ' — 1시간봉 추세 반대 방향 진입 금지 (1h <b>하락</b>이면 롱 ✗ / <b>상승</b>이면 숏 ✗)' + (htf ? ' <span class="no">지금 1h ' + (htf === 'up' ? '상승 → 숏 금지' : '하락 → 롱 금지') + '</span>' : '') : rlx && cfg.htfFilter ? ' — <b>완화로 해제</b> (1h 역행해도 진입)' : ' — 해제 (1h 역행해도 진입)')));
+  fil.push(mrow('②', '<b>최소 거래량</b> — ' + (volShow > 0 ? '거래량 <b>&lt; ' + volShow + 'x</b> 미만이면 진입 보류' + markVol(volShow) : '제한 없음 <em>0</em> (거래량과 무관하게 진입)')));
+  fil.push(mrow('③', '<b>RSI 과열 추격 금지</b> — ' + (wt ? '롱 <b>RSI &gt;70</b> · 숏 <b>RSI &lt;30</b> 이면 추격 금지' + (rsiLive == null ? '' : ' ' + chk(wt ? !(rsiLive > MC.WT_HOT || rsiLive < MC.WT_COLD) : true, 'RSI ' + rsiLive.toFixed(1))) : cfg.noRsi ? '안전 브레이크 — <b>RSI &gt;82</b> 롱 금지 · <b>RSI &lt;18</b> 숏 금지' : '별도 컷 없음 (위 RSI 구간이 과열 구간을 이미 배제)')));
+  fil.push(mrow('④', '<b>급변장 컷</b> — ' + (cfg.spikeGuard ? '최근 15분 변동폭 ≥ <b>ATR×3</b> 이면 <b>1시간 신규 진입 정지</b>' + (spikeOn ? ' <span class="no">지금 발동 중</span>' : ' <span class="yes">지금 정상</span>') : '해제 (급변장에도 진입)')));
+  fil.push(mrow('⑤', '<b>ADX(14) 최소 강도</b> — ' + (adxMinShow > 0 ? 'ADX <b>&lt; ' + adxMinShow + '</b> 이면 추세 진입 보류 (꼬리스윕 진입은 예외)' + (adxLive == null ? '' : ' ' + chk(adxLive >= adxMinShow, 'ADX ' + adxLive.toFixed(1))) : '없음 <em>0</em>')));
+  fil.push(mrow('⑥', '<b>펀딩비 과열</b> — ' + (cfg.fundingFilter ? 'OKX 펀딩 <b>+0.03%↑</b>이면 롱 추격 차단 · <b>-0.02%↓</b>이면 숏 추격 차단' + (fdr == null ? '' : ' <span class="' + (fdr >= MC.F_LONG || fdr <= MC.F_SHORT ? 'no' : 'yes') + '">지금 ' + fdr.toFixed(4) + '%</span>') : '해제 (펀딩비와 무관하게 진입)')));
+  const f = b.filters || {};
+  const hOn = (f.hours || []).map((v, i) => v ? ['00~06', '06~12', '12~18', '18~24'][i] : '').filter(Boolean);
+  const rOn = (f.rsi || []).map((v, i) => v ? ['~30', '30~35', '35~45', '45~55', '55~65', '65~70', '70~'][i] : '').filter(Boolean);
+  const sOn = f.side ? [f.side.long ? '롱' : '', f.side.short ? '숏' : ''].filter(Boolean) : [];
+  fil.push(mrow('⑦', '<b>시간대 · RSI · 방향 차단</b> — ' + ((hOn.length || rOn.length || sOn.length) ? [hOn.length ? '시간 ' + hOn.join('·') + ' 금지' : '', rOn.length ? 'RSI ' + rOn.join('·') + ' 금지' : '', sOn.length ? sOn.join('·') + ' 진입 금지' : ''].filter(Boolean).join(' · ') : '설정 없음 (차단 없음)')));
+  const cd = Number(cfg.cooldownMin) || 0;
+  const dsp = (isFinite(Number(cfg.dayStopPct)) && cfg.dayStopPct != null) ? Number(cfg.dayStopPct) : 100;
+  fil.push(mrow('⑧', '<b>쿨타임 · 당일 정지</b> — ' + (cd > 0 ? '청산 후 <b>' + cd + '분</b> 재진입 금지' : '쿨타임 <em>0</em> (손절 직후에도 즉시 재진입)') + ' · ' + (dsp >= 100 ? '당일 손실 정지 <em>없음</em>' : '당일 <b>-' + dsp + '%</b>에서 신규 진입 정지')));
+  if(lev >= 20) fil.push(mrow('⑨', '<b>20x↑ 강제청산(LIQ)</b> — 가격이 진입가 <b>∓' + r2(liqDist(lev)) + '%</b>에 닿으면 증거금 전액 소진 청산 · SL은 그 <b>85%(' + slCap + '%)</b> 안쪽으로 자동 보정'));
+
+  /* ---------- ④ 투입 · 익절 · 손절 ---------- */
+  const mny = [];
+  mny.push(mrow('①', '레버리지 <b>' + lev + 'x</b> · 1회 투입 <b>자본의 ' + first + '%</b> (수수료 2% 버퍼) · 방식 <b>' + (am ? ALLOC_LABEL[ALLOC_KEYS.indexOf(am)] : '단발') + '</b>'));
+  let legTxt;
+  if(am === 'split3_avg') legTxt = '계단 <b>' + legs.join('% → ') + '%</b> — 1차 진입 후 평단 대비 <b>-0.6%</b>에서 2차, <b>-1.2%</b>에서 3차를 같은 금액으로 추가 (물타기 · 평단·TP/SL 재계산)';
+  else if(am === 'split3_pyr') legTxt = '계단 <b>' + legs.join('% → ') + '%</b> — <b>1차 진입가</b> 대비 <b>+0.8%</b>에서 2차, <b>+1.6%</b>에서 3차 추가 (불타기 · 손절선은 풀지 않음)';
+  else if(am === 'split2') legTxt = '계단 <b>' + legs.join('% → ') + '%</b> — 진입 <b>5~15분</b> 뒤 수익 중이거나 추세가 유지되면 2차 추가';
+  else if(am === 'allin') legTxt = '한 번에 <b>' + legs[0] + '%</b> 전량 진입 — 추가 계단 없음' + (lev >= 20 ? ' (레버 ' + lev + 'x는 청산 거리가 좁아 분할 불가)' : '');
+  else legTxt = '분할 계획 없음 — 1회 <b>' + (Number(cfg.marginPct) || 0) + '%</b> 단발 진입';
+  mny.push(mrow('②', legTxt));
+  mny.push(mrow('③', frac >= 1
+    ? '익절 — <b>TP1 +' + tp.tp1 + '%</b> 도달 시 <b>100% 전량 익절</b>하고 끝 (부분익절·본절 이동 없음)'
+    : '익절 — <b>TP1 +' + tp.tp1 + '%</b>에서 <b>' + Math.round(frac * 100) + '% 부분익절</b> → 남은 <b>' + Math.round((1 - frac) * 100) + '%</b>는 SL을 <b>본절</b>로 옮기고 <b>TP2 +' + tp.tp2 + '%</b>에서 전량 익절'));
+  let slTxt;
+  if(Number(cfg.slAtrMult) > 0 && !cfg.atrMode) slTxt = '손절 — <b>SL -' + slApplied + '%</b> = 변동성 ATR ' + (atr || '-') + '% × <b>' + Number(cfg.slAtrMult) + '</b> (0.5~1.0% 클램프)';
+  else if(cfg.atrMode) slTxt = '손절 — <b>SL -' + slApplied + '%</b> = ATR ' + (atr || '-') + '% × <b>' + (Number(cfg.atrSlMult) || 1.2) + '</b> (0.4~3.0% 클램프) · TP1 = SL×1.4 · TP2 = SL×2.6';
+  else slTxt = '손절 — <b>SL -' + slApplied + '%</b> (설정 ' + Number(cfg.sl) + '%)';
+  if(slApplied !== Number(tp.sl)) slTxt += ' → 청산선 ' + r2(liqDist(lev)) + '%의 85%(' + slCap + '%) 안쪽으로 자동 보정';
+  mny.push(mrow('④', slTxt + (am === 'split3_avg' ? ' · 물타기형은 3차 계단을 살리려 SL 최소 <b>1.55%</b> 확보' : '')));
+  mny.push(mrow('⑤', '트레일링 — ' + (Number(cfg.trailPct) > 0 ? '최고 수익 <b>+' + Math.min(1, Number(tp.tp1) || 0) + '%</b> 도달 뒤 고점 대비 <b>' + Number(cfg.trailPct) + '%</b> 되돌리면 추적 청산' : '없음 <em>0</em> (TP1/TP2/SL로만 청산)')));
+  const evict = b.highlev ? '총자산 <b>3,000만 원↓</b> 또는 <b>15전·승률 45%↓</b>면 즉시 퇴출·신인 교체' : '총자산 <b>1,500만 원↓</b>면 퇴출·신인 교체';
+
+  return '<div class="mech">'
+    + '<div class="mstrip">' + chips.join('') + '</div>'
+    + (rlx ? '<div class="mwarn">💤 <span>4시간 넘게 매매가 없어 <b>1단계 완화</b>가 적용 중 — 거래량 <b>' + (volMin || 0) + '→' + rlx.volMin + 'x</b> · RSI 롱 <b>' + rsiL[0] + '~' + rsiL[1] + '</b> / 숏 <b>' + rsiS[0] + '~' + rsiS[1] + '</b> · ADX <b>' + (Number(cfg.adxMin) || 0) + '→' + rlx.adxMin + '</b>' + (cfg.htfFilter ? ' · 1h역행 <b>해제</b>' : '') + '. 첫 신규 진입이 체결되면 원래 조건으로 돌아갑니다.</span></div>' : '')
+    + '<div class="mblk buy"><div class="mh">📈 매수(롱) 진입 조건<span class="nn">' + buyHd + '</span></div>' + buyRows + '</div>'
+    + '<div class="mblk sell"><div class="mh">📉 매도(숏) 진입 조건<span class="nn">' + (wt ? '같은 타점의 반대 방향' : '롱의 정확한 대칭') + '</span></div>' + sellRows + '</div>'
+    + '<div class="mblk fil"><div class="mh">🛡️ 진입 차단 필터<span class="nn">하나라도 걸리면 진입 안 함</span></div>' + fil.join('') + '</div>'
+    + '<div class="mblk mny"><div class="mh">💰 투입 · 익절 · 손절 규칙<span class="nn">' + (am ? ALLOC_LABEL[ALLOC_KEYS.indexOf(am)] : '단발') + '</span></div>' + mny.join('') + '</div>'
+    + '<div class="mfoot">' + evict + ' · 수수료 <b>' + (Number(cfg.feePct) || .05) + '%</b>/편도 · 5분봉 확정 지표(EMA·RSI·볼밴·ATR·ADX) + 1h 추세 + OKX 펀딩비로 1분 크론마다 판정 · ✓/✗는 지금 시장값 기준</div>'
+    + '</div>';
+}
+const mechSec = (b) => '<div class="rmsec">🧭 매수 · 매도 메커니즘 (매매 근거)</div>' + mechHtml(b);
+
 /** v7 랭킹 상세 모달 — 4칸 요약 · 보유 포지션 · 설정 태그 · 장세/세션 표 · 최근 거래/로그 */
 function renderRankModal(){
   const id = rankModalId; if(!id) return;
@@ -2408,6 +2637,7 @@ function renderRankModal(){
       <div><span>승률 / PF</span><b>${st.trades?Number(st.winRate||0).toFixed(1)+'% · '+(Number(st.pf)>=99?'∞':(Number(st.pf)||0).toFixed(2)):'-'}</b></div>
       <div><span>최대낙폭 MDD</span><b class="dn">${st.trades?'-'+Number(st.mddPct||0).toFixed(2)+'%':'-'}</b></div>
     </div>
+    ${mechSec(b)}
     ${p?`<div class="rmsec">현재 보유 포지션</div>${posHtml}`:''}
     <div class="rmsec">적용 설정</div><div class="rmtags">${tags.join('')}</div>
     <div class="rmsec">장세별 · 세션별 승률</div>
