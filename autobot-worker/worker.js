@@ -3277,14 +3277,14 @@ function beastSignal(cfg, ind, trend, price) {
   const oi1 = ex && ex.oi1hPct != null ? Number(ex.oi1hPct) : null;
   const rate = Number(ind.fundingRate) || 0;
   if (s === "squeeze") {
-    if (!(bw > 0 && bw <= 1) || vol < 1.4) return null;
+    if (!(bw > 0 && bw <= 1.6) || vol < 1.2) return null;   // v8.0b — 실제 5분봉 볼밴 폭(1~3%)에 맞춰 1.6%·1.2x
     if (trend === "up" && r >= 45) return "long";
     if (trend === "down" && r <= 55) return "short";
     return null;
   }
   if (s === "oisweep") {
     if (ind.sweep) return ind.sweep;
-    if (oi1 != null && oi1 <= -1) {
+    if (oi1 != null && oi1 <= -0.6) {
       const o = Number(ind.lastO), h = Number(ind.lastH), l = Number(ind.lastL);
       if (o > 0 && h > l) {
         const pos = (price - l) / (h - l);
@@ -3295,21 +3295,21 @@ function beastSignal(cfg, ind, trend, price) {
     return null;
   }
   if (s === "flowfade") {
-    if (rank == null || vol < 1.1) return null;
-    if (rank >= 85 && trend !== "up") return "short";
-    if (rank <= 15 && trend !== "down") return "long";
+    if (rank == null || vol < 1) return null;
+    if (rank >= 80 && trend !== "up") return "short";
+    if (rank <= 20 && trend !== "down") return "long";
     return null;
   }
   if (s === "volbreak") {
-    if (vol < 1.8 || adx == null || adx < 22) return null;
+    if (vol < 1.5 || adx == null || adx < 20) return null;
     if (trend === "up" && r >= 45 && r <= 78) return "long";
     if (trend === "down" && r <= 55 && r >= 22) return "short";
     return null;
   }
   if (s === "fundrev") {
-    if (vol < 1) return null;
-    if (rate >= 0.02 && trend !== "up") return "short";
-    if (rate <= -0.02 && trend !== "down") return "long";
+    if (vol < 0.8) return null;
+    if (rate >= 0.01 && trend !== "up") return "short";
+    if (rate <= -0.01 && trend !== "down") return "long";
     return null;
   }
   return null;
