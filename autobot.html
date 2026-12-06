@@ -2523,7 +2523,8 @@ function mechHtml(b){
 
   /* ---------- ④ 투입 · 익절 · 손절 ---------- */
   const mny = [];
-  mny.push(mrow('①', '레버리지 <b>' + lev + 'x</b> · 1회 투입 <b>자본의 ' + first + '%</b> (수수료 2% 버퍼) · 방식 <b>' + (am ? ALLOC_LABEL[ALLOC_KEYS.indexOf(am)] : '단발') + '</b>'));
+  const amLabel = am ? (am === 'allin' ? '원샷 ' + first + '%' : ALLOC_LABEL[ALLOC_KEYS.indexOf(am)]) : '단발';
+  mny.push(mrow('①', '레버리지 <b>' + lev + 'x</b> · 1회 투입 <b>자본의 ' + first + '%</b> (수수료 2% 버퍼) · 방식 <b>' + amLabel + '</b>'));
   let legTxt;
   if(am === 'split3_avg') legTxt = '계단 <b>' + legs.join('% → ') + '%</b> — 1차 진입 후 평단 대비 <b>-0.6%</b>에서 2차, <b>-1.2%</b>에서 3차를 같은 금액으로 추가 (물타기 · 평단·TP/SL 재계산)';
   else if(am === 'split3_pyr') legTxt = '계단 <b>' + legs.join('% → ') + '%</b> — <b>1차 진입가</b> 대비 <b>+0.8%</b>에서 2차, <b>+1.6%</b>에서 3차 추가 (불타기 · 손절선은 풀지 않음)';
@@ -2549,7 +2550,7 @@ function mechHtml(b){
     + '<div class="mblk buy"><div class="mh">📈 매수(롱) 진입 조건<span class="nn">' + buyHd + '</span></div>' + buyRows + '</div>'
     + '<div class="mblk sell"><div class="mh">📉 매도(숏) 진입 조건<span class="nn">' + (wt ? '같은 타점의 반대 방향' : '롱의 정확한 대칭') + '</span></div>' + sellRows + '</div>'
     + '<div class="mblk fil"><div class="mh">🛡️ 진입 차단 필터<span class="nn">하나라도 걸리면 진입 안 함</span></div>' + fil.join('') + '</div>'
-    + '<div class="mblk mny"><div class="mh">💰 투입 · 익절 · 손절 규칙<span class="nn">' + (am ? ALLOC_LABEL[ALLOC_KEYS.indexOf(am)] : '단발') + '</span></div>' + mny.join('') + '</div>'
+    + '<div class="mblk mny"><div class="mh">💰 투입 · 익절 · 손절 규칙<span class="nn">' + amLabel + '</span></div>' + mny.join('') + '</div>'
     + '<div class="mfoot">' + evict + ' · 수수료 <b>' + (Number(cfg.feePct) || .05) + '%</b>/편도 · 5분봉 확정 지표(EMA·RSI·볼밴·ATR·ADX) + 1h 추세 + OKX 펀딩비로 1분 크론마다 판정 · ✓/✗는 지금 시장값 기준</div>'
     + '</div>';
 }
