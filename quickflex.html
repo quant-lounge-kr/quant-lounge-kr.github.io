@@ -2952,6 +2952,7 @@ html.theme-light .ft-grade.b4{color:#b23b2c}
 .ft-sec p{margin:0;font-size:calc(12px*var(--fs-scale));line-height:1.68;color:var(--tx-2);font-weight:600;letter-spacing:-.02em;word-break:keep-all}
 .ft-sec p+p{margin-top:7px}
 .ft-sec .ft-dim{margin-top:8px;font-size:calc(10.5px*var(--fs-scale));line-height:1.6;color:var(--tx-3);font-weight:600}
+.ft-sec p.ft-trait{margin:0 0 6px;font-size:calc(10.5px*var(--fs-scale));font-weight:750;color:var(--mint-tx-b);letter-spacing:-.01em;word-break:keep-all}
 .ft-relnote{background:rgba(var(--mint-rgb),.07);border:1px solid rgba(var(--mint-rgb),.2);border-radius:11px;padding:8px 10px;color:var(--tx-2)!important}
 .ft-relnote b{color:var(--mint-tx-b);font-weight:850}
 .ft-meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
@@ -2982,6 +2983,9 @@ html.theme-light .ft-hr.warn{color:#b23b2c}
 .ft-dt summary::-webkit-details-marker{display:none}
 .ft-dt summary em{font-style:normal;font-size:calc(9px*var(--fs-scale));font-weight:650;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ft-dt[open] summary{border-bottom:1px solid var(--line)}
+.ft-dt summary em{margin-left:auto}
+.ft-dt summary:after{content:"▾";flex:none;font-size:calc(9px*var(--fs-scale));color:var(--tx-3);transition:transform .18s}
+.ft-dt[open] summary:after{transform:rotate(180deg)}
 .ft-dt>*:not(summary){margin-left:13px;margin-right:13px}
 .ft-dt>*:not(summary):first-of-type{margin-top:11px}
 .ft-dt>*:not(summary):last-child{margin-bottom:12px}
@@ -16059,6 +16063,7 @@ function ftResultHTML(ctx){
   }
   var relTxt=ftRelLine(ctx);
   h+='<div class="ft-sec"><div class="ft-sec-h"><i>💬</i>총운<span class="ft-god">'+ctx.god+'</span></div>'+
+     '<p class="ft-trait">'+esc(FT_ZODIAC_TRAIT[ctx.zodiac]+' '+FT_ZODIAC[ctx.zodiac][0]+'띠 · '+FT_SIGN_TRAIT[ctx.sign.n]+'의 '+ctx.sign.n)+'</p>'+
      '<p>'+esc(FT_TXT_TOTAL[ctx.god])+' '+esc(FT_BAND_SUF[band.k])+'</p>'+
      (relTxt?'<p class="ft-relnote">'+relTxt+'</p>':'')+
      '<div class="ft-meters">'+
