@@ -15658,8 +15658,7 @@ function ftYearMonth(y,m,d){
   var first=((yStem%5)*2+2)%10;
   return {
     cycleYear:start, yearStem:yStem, yearBranch:yBranch,
-    monthIdx:idx, monthStem:(first+idx)%10, monthBranch:(2+idx)%12,
-    ipchun:t[0]
+    monthIdx:idx, monthStem:(first+idx)%10, monthBranch:(2+idx)%12
   };
 }
 
@@ -15936,15 +15935,6 @@ function ftCalcScore(ctx){
 }
 var FT_MONEY_GOD={'비견':6,'겁재':-2,'식신':12,'상관':6,'편재':16,'정재':14,'편관':-9,'정관':5,'편인':2,'정인':7};
 var FT_SAFE_GOD={'비견':0,'겁재':-4,'식신':6,'상관':-2,'편재':-3,'정재':6,'편관':-12,'정관':8,'편인':-4,'정인':5};
-function ftRelBonus(ctx,map){
-  var s=0;
-  ctx.rels.forEach(function(r){
-    var v=map[r.type];
-    if(v==null) v=(r.type==='육합'||r.type==='삼합')?1:0;
-    s+=v*r.w;
-  });
-  return s;
-}
 function ftCalcMoney(ctx){
   var s=60+(FT_MONEY_GOD[ctx.god]||0);
   ctx.rels.forEach(function(r){
@@ -15996,9 +15986,6 @@ function ftGoodHour(ctx){
 function ftDateLabel(p,sd){
   var s=sd.y+'.'+('0'+sd.m).slice(-2)+'.'+('0'+sd.d).slice(-2);
   return s+(p.calType==='lunar'?' (음력으로 입력)':' (양력)');
-}
-function ftElChip(el){
-  return '<span class="ft-el ft-el-'+el+'">'+FT_EL_HJ[el]+' '+FT_EL[el]+'</span>';
 }
 function ftSetupHTML(p,edit){
   var bd=p?String(p.birthDate||''):'', cal=p&&p.calType==='lunar'?'lunar':'solar', bt=p&&p.birthTime!=null?String(p.birthTime):'unknown';
