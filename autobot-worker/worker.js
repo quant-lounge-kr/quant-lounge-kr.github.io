@@ -28,8 +28,8 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.0";                                 // v7.13: 🛡 S조 12명(손실 고정 비중·본절+수수료·메이커 진입·쏠림 회피·3연패 휴식) 신설 · 🧊 30초 조회 캐시 · ✂️ 고배 성적 미달 정리 · 🔑 /league/* 관리자 비밀번호(env.ADMIN_KEY)
-const REV_PREV = "v7.12";                                 // 엔진 리비전 (v7.11→v7.12: 🧪 오답테스트 10명 4가지 전면 개편 — 0전 족쇄·손익비 교정·타점 교체·2시간 완화)
+const REV = "v8.1";                                 // v8.1: 🐞 랭킹 평가금액 중복 합산 수정 — TP1 부분익절 뒤에도 초기 증거금(initMargin)을 더해 자산이 뻥튀기되던 idxToApi·idxEquityOf·스냅샷 복원을 남은 증거금(pos.margin)으로 교체
+const REV_PREV = "v8.0";                            // 직전 리비전 (v8.0: 🦁 야수 리그 25명 · 다단 불타기 · TP 천장 OFF · 트레일링 전용)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
 const SHARD_SOFT = BOT_CAP / SHARDS;                 // 기본 분배 목표 (4샤드 × 25)
@@ -2382,6 +2382,8 @@ function isHighLev(x) {
   if (!x) return false;
   return !!(x.highlev || x.hl === 1 || x.tag === "highlev" || String(x.id || "").startsWith("HL"));
 }
+/** 인덱스 숫자 — 소수 6자리까지만 남긴다. 현금·증거금을 정수로 반올림하면 평가금액이 /status와 1원씩 어긋나므로 최소 정밀도만 유지 */
+function idxNum6(x) { const v = Number(x); return isFinite(v) ? Math.round(v * 1e6) / 1e6 : 0; }
 /** 인덱스에 남기는 초경량 슬롯 요약 (수십 바이트~수백 바이트) */
 function idxEntry(bot, now) {
   const st = statsAll(bot);              // v6.4 — 누적 카운터 + 최근 거래(전체 이력 그대로)
@@ -2392,7 +2394,7 @@ function idxEntry(bot, now) {
     id: bot.id, n: bot.name, a: bot.author, e: bot.enabled ? 1 : 0,
     t: bot.tag || "", p: bot.pin ? 1 : 0, c: bot.createdAt || 0,
     g: bot.grp || "",
-    s: bot.seed, ca: Math.round(bot.cash), pm: bot.pos ? Math.round(bot.pos.margin) : 0,
+    s: bot.seed, ca: Math.round(bot.cash), pm: bot.pos ? idxNum6(bot.pos.margin) : 0,   // v8.1 — pm = 남은 증거금(pos.margin·소수 6자리)
     lv: cfg.lev, mp: cfg.marginPct, t1: cfg.tp1, t2: cfg.tp2, sl: cfg.sl, fee: cfg.feePct,
     md: cfg.strategyMode || "auto", ae: cfg.autoEvolve !== false,
     ef: cfg.emaFast, es: cfg.emaSlow, vm: cfg.volMin,
@@ -2467,7 +2469,10 @@ function idxToApi(e, price, seq) {
   const t2p = p ? (p.t2 != null ? p.t2 : e.t2) : null;
   const pxOf = (pct) => (p && p.e && pct != null ? Math.round(p.e * (1 + (dir * pct) / 100) * 100) / 100 : null);
   const upnl = p && price ? p.q * (price - p.e) * (p.s === "long" ? 1 : -1) - p.q * price * (e.fee / 100) : 0;
-  const eq = e.ca + (p ? p.m : 0) + upnl;
+  /* 🐞 v8.1 — 평가금액 = 현금 + **남은** 증거금(e.pm) + 미실현손익.  (구버전은 p.m = 초기 증거금 initMargin 을 더해,
+     TP1 부분익절로 현금에 돌아온 증거금까지 중복 합산 → 랭킹 자산이 부풀었다. 이제 equityOf(bot, price)와 같은 식) */
+  const pm = p ? (e.pm != null ? Number(e.pm) : Number(p.m) || 0) : 0;
+  const eq = (Number(e.ca) || 0) + pm + upnl;
   const reg = {};
   REG_KEYS.forEach((k, i) => { const r = regStatOf((e.rg || [])[i]); reg[k] = { trades: r.trades, winRate: r.winRate, pf: r.pf }; });
   const ses = {};
@@ -2507,10 +2512,10 @@ function idxToApi(e, price, seq) {
     posSide: p ? p.s : null,
     posEntry: p ? p.e : null,
     posLev: p ? p.l : null,
-    posMargin: p ? Math.round(p.m) : 0,
+    posMargin: p ? Math.round(pm) : 0,        // v8.1 — 남은 증거금(포지션을 지탱하는 실제 금액)
     posOpenedTs: p && p.o ? Number(p.o) : null,
     posOpenedKst: p && p.o ? kstStr(p.o).slice(5, 16) : null,
-    posRetPct: p && p.m > 0 && price ? Math.round((upnl / p.m) * 10000) / 100 : 0,
+    posRetPct: p && pm > 0 && price ? Math.round((upnl / pm) * 10000) / 100 : 0,   // v8.1 — 남은 증거금 기준(TP1 뒤 수익률이 반토막 나 보이지 않게)
     posSlPx: p && p.p ? Math.round(p.p * 100) / 100 : null,
     posTp1Pct: t1p, posTp2Pct: t2p,
     posTp1Px: pxOf(t1p), posTp2Px: pxOf(t2p),
@@ -2543,7 +2548,7 @@ function idxToApi(e, price, seq) {
       wtCut: !!e.ws, wtSetup: e.ws || null, wtIdx: e.wt == null ? null : Number(e.wt),
     },
     account: {
-      seed: e.s, cash: e.ca, locked: p ? p.m : 0,
+      seed: e.s, cash: Math.round(Number(e.ca) || 0), locked: p ? Math.round(pm) : 0,   // v8.1 — locked = 남은 증거금(/status와 동일)
       equity: Math.round(eq),
       totalPnl: Math.round(eq - e.s),
       retPct: e.s > 0 ? Math.round(((eq - e.s) / e.s) * 10000) / 100 : 0,
@@ -4084,8 +4089,11 @@ function botFromIdxEntry(e, base, now) {
     const feePct = Number(b.cfg.feePct) || 0.05;
     const dir = p.s === "long" ? 1 : -1;
     const ep = Number(p.e) || 0, m = Number(p.m) || 0, lv = Number(p.l) || b.cfg.lev;
+    /* 🐞 v8.1 — p.m 은 초기 증거금(initMargin), 실제 잠긴 금액은 e.pm(남은 증거금). 예전엔 둘 다 초기값으로 복원해
+       TP1 부분익절 봇을 되살리면 현금 + 초기 증거금이 되어 자산이 부풀었다. */
+    const curM = Number(e.pm) > 0 ? Number(e.pm) : m;
     b.pos = {
-      id: "r" + (Number(p.o) || now), side: p.s, entryPx: ep, qty: Number(p.q), margin: m, initMargin: m,
+      id: "r" + (Number(p.o) || now), side: p.s, entryPx: ep, qty: Number(p.q), margin: curM, initMargin: m,
       lev: lv, openedTs: Number(p.o) || now, tp1Done: !!p.d, entryFee: (m * lv * feePct) / 100,
       pnlSoFar: 0, peakPct: Number(p.pk) || 0,
       tp1Px: ep * (1 + (dir * (Number(p.t1) || b.cfg.tp1)) / 100),
@@ -4094,7 +4102,7 @@ function botFromIdxEntry(e, base, now) {
       t1: Number(p.t1) || b.cfg.tp1, t2: Number(p.t2) || b.cfg.tp2, s0: b.cfg.sl, atrMode: false,
       rsiAtEntry: null, volRatio: null, emaTrend: null, hourKst: kstHour(now), mode: p.md || "trend",
       regAtEntry: null, sesAtEntry: null, allocMode: b.allocMode, legs: Number(p.lg) || 1,
-      baseEq: b.cash + m, firstPx: ep, legPlan: [], legWaitMin: 0, tp1Frac: b.cfg.tp1Frac,
+      baseEq: b.cash + curM, firstPx: ep, legPlan: [], legWaitMin: 0, tp1Frac: b.cfg.tp1Frac,
     };
   } else b.pos = null;
   /* 누적 통계 복원 — 요약(건수·승·손익·PF·MDD·장세·세션·롱숏)만 남아 있으므로 그 값으로 acc를 되살린다.
@@ -5534,11 +5542,12 @@ async function runAll(trigger, opts) {
   return { ok: true, results, server, evalShard };
 }
 
-/** 인덱스 요약만으로 현재가 평가금액 */
+/** 인덱스 요약만으로 현재가 평가금액 — v8.1: 남은 증거금(e.pm)을 쓴다(idxToApi와 같은 식) */
 function idxEquityOf(e, price) {
   const p = e.ps;
   const upnl = p && price ? p.q * (price - p.e) * (p.s === "long" ? 1 : -1) - p.q * price * (e.fee / 100) : 0;
-  return e.ca + (p ? p.m : 0) + upnl;
+  const pm = p ? (e.pm != null ? Number(e.pm) : Number(p.m) || 0) : 0;
+  return (Number(e.ca) || 0) + pm + upnl;
 }
 
 /** ⑥ 🏆 TOP5 합작 펀드 — 살아남은(파산 제외) 봇 상위 5의 실시간 수익률 평균(각 20%), 1억 원 기준 */
@@ -5834,8 +5843,8 @@ function posActionOf(e, price) {
   const t2 = p.t2 != null ? p.t2 : e.t2;
   if (!p.d && move >= t1) return "TP1";
   if (move >= t2) return "TP2";
-  /* 🔥 20배 이상 강제청산 — 스냅샷(남은 증거금)으로 판정 */
-  const curM = p.m * (p.d ? 0.5 : 1);
+  /* 🔥 20배 이상 강제청산 — 스냅샷의 남은 증거금(e.pm)으로 판정(v8.1). 옛 인덱스(pm 없음)는 초기 증거금×TP1 잔량으로 근사 */
+  const curM = Number(e.pm) > 0 ? Number(e.pm) : p.m * (p.d ? 0.5 : 1);
   if ((p.l || 0) >= LIQ_LEV && p.q > 0 && curM > 0) {
     const lq = p.s === "long" ? p.e - curM / p.q : p.e + curM / p.q;
     if (p.s === "long" ? price <= lq : price >= lq) return "LIQ";
