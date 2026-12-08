@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.09-3">
+<meta name="qf-ver" content="2026.12.09-4">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2916,40 +2916,149 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 .lv-ft:active{transform:scale(.96)}
 .lv-ft em{font-style:normal;font-size:calc(13px * var(--fs-scale));line-height:1}
 .lv-ft b{font-size:calc(8.5px * var(--fs-scale));font-weight:750;color:var(--mint-tx-b);letter-spacing:-.01em}
+/* ---- 🔮 실제 만세력 · 띠 · 별자리 운세 ---- */
 .ft-modal{max-width:400px}
-.ft-card{position:relative;overflow:hidden;margin-top:2px;padding:20px 16px 16px;border-radius:18px;text-align:center;
-  border:1px solid rgba(var(--mint-rgb),.22);
-  background:radial-gradient(130% 100% at 50% 0%,rgba(var(--mint-rgb),.2),rgba(var(--mint-rgb),.03) 62%),rgba(var(--fg-rgb),.03)}
-.ft-card:before{content:"";position:absolute;left:-20%;right:-20%;top:-45%;height:70%;pointer-events:none;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(var(--mint-rgb),.3),transparent 70%);filter:blur(14px)}
-.ft-orb{position:relative;display:block;font-size:calc(36px * var(--fs-scale));line-height:1;margin:0 auto 10px;
-  filter:drop-shadow(0 8px 18px rgba(var(--mint-rgb),.45));animation:ftFloat 3.6s ease-in-out infinite}
-@keyframes ftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.ft-day{position:relative;font-size:calc(9.5px * var(--fs-scale));font-weight:700;letter-spacing:.06em;color:var(--mint-tx-b);margin-bottom:8px}
-.ft-txt{position:relative;margin:0 auto;max-width:302px;font-size:calc(15px * var(--fs-scale));line-height:1.62;font-weight:680;
-  letter-spacing:-.02em;color:var(--tx);word-break:keep-all}
-.ft-meta{position:relative;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:14px}
-.ft-color,.ft-num{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;
-  font-size:calc(10px * var(--fs-scale));font-weight:600;color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
-.ft-color i{width:11px;height:11px;border-radius:50%;flex:none;
-  background:linear-gradient(160deg,var(--fc),var(--fd));
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.18)}
-.ft-color b,.ft-num b{font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums}
-.ft-acts{display:flex;gap:7px;margin-top:13px}
-.ft-b{height:44px;border-radius:12px;font-size:calc(12px * var(--fs-scale));font-weight:700;letter-spacing:-.02em;
+.ft-prof{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);margin-bottom:9px}
+.ft-prof-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ft-prof-tx b{font-size:calc(12.5px*var(--fs-scale));font-weight:800;color:var(--tx);letter-spacing:-.02em;word-break:keep-all}
+.ft-prof-tx span{font-size:calc(10px*var(--fs-scale));font-weight:650;color:var(--tx-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-edit{flex:none;height:29px;padding:0 10px;border-radius:999px;font-size:calc(10px*var(--fs-scale));font-weight:750;color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.3);white-space:nowrap}
+.ft-edit:active{transform:scale(.96)}
+.ft-hero{display:flex;align-items:center;gap:13px;padding:14px 13px;border-radius:18px;border:1px solid rgba(var(--mint-rgb),.26);
+  background:radial-gradient(120% 130% at 0% 0%,rgba(var(--mint-rgb),.22),rgba(var(--cyan-rgb),.1) 58%,rgba(var(--fg-rgb),.02) 100%),var(--panel-a);
+  box-shadow:0 18px 36px -32px rgba(var(--mint-rgb),1)}
+.ft-ring{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--mint) calc(var(--p) * 1%),rgba(var(--fg-rgb),.1) 0)}
+.ft-ring-in{width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:var(--panel-a);
+  box-shadow:inset 0 0 0 1px rgba(var(--fg-rgb),.05)}
+.ft-ring-in b{font-size:calc(23px*var(--fs-scale));font-weight:900;color:var(--tx);line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ft-ring-in span{font-size:calc(8.5px*var(--fs-scale));font-weight:750;color:var(--tx-3)}
+.ft-hero-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.ft-hero-k{font-size:calc(10px*var(--fs-scale));font-weight:700;color:var(--tx-2);letter-spacing:-.01em;word-break:keep-all}
+.ft-hero-k b{color:var(--tx);font-weight:850}
+.ft-grade{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 9px;border-radius:999px;
+  font-size:calc(10.5px*var(--fs-scale));font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.ft-grade.b1{color:#0b3b2c;background:linear-gradient(135deg,#8ff0bd,#4fe0c4)}
+.ft-grade.b2{color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.16);border:1px solid rgba(var(--mint-rgb),.36)}
+.ft-grade.b3{color:var(--tx-2);background:rgba(var(--fg-rgb),.07);border:1px solid var(--line)}
+.ft-grade.b4{color:#ffb4a8;background:rgba(255,120,100,.14);border:1px solid rgba(255,120,100,.3)}
+html.theme-light .ft-grade.b4{color:#b23b2c}
+.ft-hero-s{margin:0;font-size:calc(12px*var(--fs-scale));line-height:1.5;font-weight:700;color:var(--tx);letter-spacing:-.02em;word-break:keep-all}
+.ft-sec{margin-top:11px;padding:12px 13px 12px;border-radius:16px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.ft-sec-h{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:calc(11px*var(--fs-scale));font-weight:850;color:var(--tx);letter-spacing:-.01em}
+.ft-sec-h i{font-style:normal;font-size:calc(12px*var(--fs-scale))}
+.ft-god{margin-left:auto;padding:2px 8px;border-radius:999px;font-size:calc(9px*var(--fs-scale));font-weight:800;color:var(--mint-tx-b);
+  background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.26);white-space:nowrap;letter-spacing:-.01em}
+.ft-sec p{margin:0;font-size:calc(12px*var(--fs-scale));line-height:1.68;color:var(--tx-2);font-weight:600;letter-spacing:-.02em;word-break:keep-all}
+.ft-sec p+p{margin-top:7px}
+.ft-sec .ft-dim{margin-top:8px;font-size:calc(10.5px*var(--fs-scale));line-height:1.6;color:var(--tx-3);font-weight:600}
+.ft-relnote{background:rgba(var(--mint-rgb),.07);border:1px solid rgba(var(--mint-rgb),.2);border-radius:11px;padding:8px 10px;color:var(--tx-2)!important}
+.ft-relnote b{color:var(--mint-tx-b);font-weight:850}
+.ft-meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.ft-meter{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 9px;border-radius:11px;background:rgba(var(--fg-rgb),.05);border:1px solid var(--line)}
+.ft-meter span{flex:none;font-size:calc(9.5px*var(--fs-scale));font-weight:750;color:var(--tx-2);white-space:nowrap}
+.ft-meter i{flex:1;min-width:14px;height:5px;border-radius:999px;background:rgba(var(--fg-rgb),.1);overflow:hidden}
+.ft-meter i em{display:block;height:100%;width:calc(var(--v) * 1%);border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--cyan))}
+.ft-meter b{flex:none;font-size:calc(10px*var(--fs-scale));font-weight:850;color:var(--tx);font-variant-numeric:tabular-nums}
+.ft-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ft-tag{padding:3px 8px;border-radius:999px;font-size:calc(9.5px*var(--fs-scale));font-weight:700;color:var(--tx-3);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line);white-space:nowrap}
+.ft-tag.good{color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.12);border-color:rgba(var(--mint-rgb),.28)}
+.ft-hours{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ft-hr-l{font-size:calc(9.5px*var(--fs-scale));font-weight:750;color:var(--tx-3);align-self:center;margin-right:1px}
+.ft-hr{padding:4px 8px;border-radius:8px;font-size:calc(9.5px*var(--fs-scale));font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+.ft-hr.warn{color:#ffb4a8;background:rgba(255,120,100,.12);border:1px solid rgba(255,120,100,.26)}
+html.theme-light .ft-hr.warn{color:#b23b2c}
+.ft-hr.good{color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.26)}
+.ft-hr.ok{color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.ft-lucky{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ft-lk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 3px;border-radius:12px;background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);min-width:0}
+.ft-lk span{font-size:calc(9px*var(--fs-scale));font-weight:700;color:var(--tx-3);white-space:nowrap}
+.ft-lk b{display:flex;align-items:center;gap:4px;font-size:calc(11px*var(--fs-scale));font-weight:850;color:var(--tx);white-space:nowrap}
+.ft-lk b i{width:10px;height:10px;border-radius:50%;flex:none;background:linear-gradient(160deg,var(--fc),var(--fd));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.2)}
+.ft-dt{margin-top:11px;border-radius:16px;background:rgba(var(--fg-rgb),.03);border:1px solid var(--line);overflow:hidden}
+.ft-dt summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 13px;cursor:pointer;
+  font-size:calc(11px*var(--fs-scale));font-weight:800;color:var(--tx)}
+.ft-dt summary::-webkit-details-marker{display:none}
+.ft-dt summary em{font-style:normal;font-size:calc(9px*var(--fs-scale));font-weight:650;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft-dt[open] summary{border-bottom:1px solid var(--line)}
+.ft-dt>*:not(summary){margin-left:13px;margin-right:13px}
+.ft-dt>*:not(summary):first-of-type{margin-top:11px}
+.ft-dt>*:not(summary):last-child{margin-bottom:12px}
+.ft-pils{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ft-pil{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:11px;background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);min-width:0}
+.ft-pil-l{font-size:calc(8.5px*var(--fs-scale));font-weight:700;color:var(--tx-3)}
+.ft-pil-c{font-size:calc(17px*var(--fs-scale));font-weight:800;line-height:1.2;letter-spacing:.02em}
+.ft-pil-none{color:var(--tx-3);font-weight:600}
+.ft-pil em{font-style:normal;font-size:calc(8.5px*var(--fs-scale));font-weight:700;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ft-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line);font-size:calc(10.5px*var(--fs-scale))}
+.ft-line:first-of-type{border-top:0}
+.ft-line>span{flex:none;font-weight:700;color:var(--tx-3)}
+.ft-line>b{font-weight:750;color:var(--tx);text-align:right;word-break:keep-all;min-width:0}
+.ft-line>b i{font-style:normal;color:var(--mint-tx-b);font-weight:850}
+.ft-relb{font-size:calc(9.5px*var(--fs-scale))}
+.ft-obars{display:flex;flex-direction:column;gap:5px;padding:8px 0 4px}
+.ft-ob{display:flex;align-items:center;gap:7px;font-size:calc(9.5px*var(--fs-scale));font-weight:700;color:var(--tx-2)}
+.ft-ob>span{flex:0 0 38px;white-space:nowrap}
+.ft-ob>i{flex:1;height:6px;border-radius:999px;background:rgba(var(--fg-rgb),.09);overflow:hidden;min-width:20px}
+.ft-ob>i em{display:block;height:100%;border-radius:999px;background:currentColor;opacity:.85}
+.ft-ob>b{flex:0 0 12px;text-align:right;color:var(--tx);font-weight:850;font-variant-numeric:tabular-nums}
+.ft-el-0{color:#3ecf94}html.theme-light .ft-el-0{color:#0f8a63}
+.ft-el-1{color:#f2705c}html.theme-light .ft-el-1{color:#c2392b}
+.ft-el-2{color:#d9a520}html.theme-light .ft-el-2{color:#a97400}
+.ft-el-3{color:#a7b3c4}html.theme-light .ft-el-3{color:#6b7787}
+.ft-el-4{color:#5b93e8}html.theme-light .ft-el-4{color:#2b5fb0}
+.ft-acts{display:flex;gap:7px;margin-top:12px}
+.ft-b{height:44px;border-radius:12px;font-size:calc(12px*var(--fs-scale));font-weight:700;letter-spacing:-.02em;
   display:flex;align-items:center;justify-content:center;transition:.14s}
 .ft-b:active{transform:scale(.985)}
-.ft-b.ghost{flex:0 0 auto;padding:0 13px;font-size:calc(10.5px * var(--fs-scale));font-weight:650;color:var(--tx-2);
+.ft-b.ghost{flex:0 0 auto;padding:0 13px;font-size:calc(10.5px*var(--fs-scale));font-weight:650;color:var(--tx-2);
   background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);white-space:nowrap}
 .ft-b.go{flex:1 1 auto;color:var(--on-accent);font-weight:800;
   background:linear-gradient(135deg,var(--mint-hi),var(--mint) 55%,var(--cyan));
   box-shadow:0 10px 22px -12px rgba(var(--mint-rgb),.85)}
-.ft-skipon{margin:12px 0 0;font-size:calc(10px * var(--fs-scale));line-height:1.6;color:var(--tx-3);text-align:center}
-.ft-skipon button{margin-left:4px;padding:3px 9px;border-radius:999px;font-size:calc(10px * var(--fs-scale));font-weight:700;
-  color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.26)}
-.ft-note{margin:11px 0 0;font-size:calc(9.5px * var(--fs-scale));line-height:1.6;color:var(--tx-3);text-align:center;letter-spacing:-.01em;word-break:keep-all}
-html.theme-light .ft-card{background:radial-gradient(130% 100% at 50% 0%,rgba(var(--mint-rgb),.16),rgba(var(--mint-rgb),.02) 62%),#fbfdfe}
-html.theme-light .pf-card{box-shadow:0 16px 30px -26px rgba(15,23,42,.5)}
+.ft-skipon{margin:11px 0 0;font-size:calc(10px*var(--fs-scale));line-height:1.6;color:var(--tx-3);text-align:center;word-break:keep-all}
+.ft-skipon button{margin-left:4px;padding:3px 9px;border-radius:999px;font-size:calc(10px*var(--fs-scale));font-weight:750;
+  color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.26);white-space:nowrap}
+.ft-note{margin:11px 0 0;font-size:calc(9.5px*var(--fs-scale));line-height:1.6;color:var(--tx-3);text-align:center;letter-spacing:-.01em;word-break:keep-all}
+/* 생년월일 입력 */
+.ft-setup{display:flex;flex-direction:column;gap:9px;padding-top:2px}
+.ft-setup-hd{display:flex;align-items:flex-start;gap:10px;padding:13px 13px;border-radius:16px;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(var(--mint-rgb),.2),rgba(var(--cyan-rgb),.08) 60%,rgba(var(--fg-rgb),.02) 100%);
+  border:1px solid rgba(var(--mint-rgb),.24)}
+.ft-setup-ic{flex:none;font-size:calc(26px*var(--fs-scale));line-height:1;filter:drop-shadow(0 6px 14px rgba(var(--mint-rgb),.4))}
+.ft-setup-hd b{display:block;font-size:calc(13.5px*var(--fs-scale));font-weight:850;color:var(--tx);letter-spacing:-.02em;margin-bottom:3px}
+.ft-setup-hd p{margin:0;font-size:calc(10.5px*var(--fs-scale));line-height:1.6;color:var(--tx-2);font-weight:600;word-break:keep-all}
+.ft-f{display:flex;flex-direction:column;gap:5px}
+.ft-f>span{font-size:calc(10px*var(--fs-scale));font-weight:750;color:var(--tx-2)}
+.ft-f input,.ft-f select{width:100%;min-width:0;box-sizing:border-box;height:44px;padding:0 12px;border-radius:12px;
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);color:var(--tx);
+  font-size:calc(13px*var(--fs-scale));font-weight:700;font-family:inherit;letter-spacing:-.01em;-webkit-appearance:none;appearance:none}
+.ft-f select{background-image:none}
+.ft-f input:focus,.ft-f select:focus{outline:none;border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.06)}
+.ft-f input::-webkit-date-and-time-value{text-align:left}
+.ft-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ft-seg button{height:40px;border-radius:11px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.05);
+  font-size:calc(12px*var(--fs-scale));font-weight:750;color:var(--tx-2)}
+.ft-seg button.on{background:linear-gradient(135deg,rgba(var(--mint-rgb),.26),rgba(var(--cyan-rgb),.16));
+  border-color:rgba(var(--mint-rgb),.6);color:var(--tx);box-shadow:0 8px 18px -14px rgba(var(--mint-rgb),.9)}
+.ft-seg button.on{color:var(--mint-tx-b)}
+.ft-chk{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:11px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);
+  font-size:calc(11px*var(--fs-scale));font-weight:700;color:var(--tx-2)}
+.ft-chk input{width:17px;height:17px;accent-color:var(--mint)}
+.ft-save{height:48px;border-radius:13px;font-size:calc(13px*var(--fs-scale));font-weight:850;color:var(--on-accent);
+  background:linear-gradient(135deg,var(--mint-hi),var(--mint) 55%,var(--cyan));box-shadow:0 12px 24px -14px rgba(var(--mint-rgb),.9);letter-spacing:-.02em}
+.ft-save:active{transform:scale(.985)}
+.ft-link{align-self:center;padding:7px 10px;font-size:calc(10.5px*var(--fs-scale));font-weight:700;color:var(--tx-2);text-decoration:underline;text-underline-offset:3px}
+.ft-err{margin:0;font-size:calc(10.5px*var(--fs-scale));font-weight:700;color:#ffb4a8;background:rgba(255,120,100,.1);border:1px solid rgba(255,120,100,.24);border-radius:10px;padding:7px 10px}
+html.theme-light .ft-err{color:#b23b2c}
+.ft-fine{margin:0;font-size:calc(9px*var(--fs-scale));line-height:1.55;color:var(--tx-3);text-align:center;word-break:keep-all}
+html.theme-light .ft-hero{box-shadow:0 16px 30px -30px rgba(15,23,42,.55)}
+html.theme-light .ft-pf-card{box-shadow:none}
+@media(max-width:340px){
+  .ft-meters{grid-template-columns:minmax(0,1fr)}
+  .ft-lucky{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:430px){
   .lv-chip{gap:6px;padding:7px 9px}
   .lv-chip .lv-tx span{display:none}
@@ -5222,7 +5331,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.09-3';
+const QF_VER = '2026.12.09-4';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14256,7 +14365,7 @@ function bkXor(u8,pw){
 }
 function bkCollect(){
   var keys={};
-  [KEY,CAR_KEY,PREF_KEY,WAGE_KEY,INS_KEY,INSP_KEY,INSP_META_KEY].forEach(function(k){
+  [KEY,CAR_KEY,PREF_KEY,WAGE_KEY,INS_KEY,INSP_KEY,INSP_META_KEY,FT_PROFILE_KEY].forEach(function(k){
     try{ var v=localStorage.getItem(k); if(v!=null&&v!=='') keys[k]=v; }catch(e){}
   });
   return {v:1,at:Date.now(),ver:QF_VER,keys:keys};
@@ -15346,348 +15455,316 @@ function lvRender(){
 }
 function lvOpen(){ openMS('mLevelWrap'); }
 
-/* ================= v2026.11.28-12 · 🔮 오늘의 퀵플렉서 운세 ================= */
+/* ================= v2026.12.09-4 · 🔮 실제 만세력 · 띠 · 별자리 운세 =================
+   외부 API 없이 순수 JS. 일주는 JDN 기준(1900-01-01 甲戌日 검증), 년·월주는 입춘·절기(태양황경),
+   음력은 한국천문연구원(KARI) 음양력 표(korean-lunar-calendar 0.4.0, MIT) 1900~2050 구간을 압축해 내장. */
 var FT_SKIP_KEY='quickflex.fortuneSkipUntil.v1';
 var FT_LAST_KEY='quickflex.fortuneLastDay.v1';
-var FT_TODAY_KEY='quickflex.fortuneToday.v1';
+var FT_PROFILE_KEY='quickflex.fortuneProfile.v1';
 var FT_DAY_MS=86400000;
-var FT_COLORS=[
-  {n:'민트',c:'#4fe0c4',d:'#0d9488'},
-  {n:'샴페인 골드',c:'#f0d48a',d:'#b58a1e'},
-  {n:'스카이 블루',c:'#8cc7f7',d:'#2b6cb0'},
-  {n:'코랄 핑크',c:'#f9a3b4',d:'#c2415c'},
-  {n:'라벤더',c:'#c8b8f7',d:'#7c66c9'},
-  {n:'선셋 오렌지',c:'#f8b878',d:'#c46a10'},
-  {n:'포레스트 그린',c:'#9bd49e',d:'#2f7d4f'},
-  {n:'아이보리',c:'#f6eedd',d:'#a89a80'},
-  {n:'체리 레드',c:'#f68d8d',d:'#b32d2d'},
-  {n:'딥 네이비',c:'#8b9bd0',d:'#2b3a67'},
-  {n:'레몬 옐로',c:'#f4e08a',d:'#b3900f'},
-  {n:'실버 그레이',c:'#d7dfe8',d:'#7b8794'}
+var FT_UI={mode:'auto',cal:'solar'};
+var FT_TODAYONLY=false;
+
+/* ---------- 기초 상수 ---------- */
+var FT_GAN='甲乙丙丁戊己庚辛壬癸';
+var FT_ZHI='子丑寅卯辰巳午未申酉戌亥';
+var FT_GAN_KO=['갑','을','병','정','무','기','경','신','임','계'];
+var FT_ZHI_KO=['자','축','인','묘','진','사','오','미','신','유','술','해'];
+var FT_GAN_EL=[0,0,1,1,2,2,3,3,4,4];
+var FT_ZHI_EL=[4,2,0,0,2,1,1,2,3,3,2,4];
+var FT_ZHI_MAIN=[9,5,0,1,4,2,3,5,6,7,4,8];
+var FT_EL=['목','화','토','금','수'];
+var FT_EL_HJ=['木','火','土','金','水'];
+var FT_EL_COLOR=['초록','빨강','노랑','흰색','검정'];
+var FT_EL_DIR=['동쪽','남쪽','중앙','서쪽','북쪽'];
+var FT_EL_NUM=['3 · 8','2 · 7','5 · 10','4 · 9','1 · 6'];
+var FT_EL_P=['이','가','가','이','가'];
+var FT_EL_ITEM=['초록 장갑이나 나무 소품','빨간 키링이나 따뜻한 색 조명','노란 수첩이나 황토색 소품','흰 손수건이나 금속 소품','검정·남색 장갑이나 물병'];
+var FT_EL_HEX=[['#8ff0bd','#2f8f5b'],['#ffb0a1','#c2392b'],['#f7df94','#a97400'],['#ffffff','#8b97a6'],['#a9c8ff','#274b8f']];
+var FT_ZODIAC=[['쥐','🐭'],['소','🐮'],['호랑이','🐯'],['토끼','🐰'],['용','🐲'],['뱀','🐍'],['말','🐴'],['양','🐑'],['원숭이','🐵'],['닭','🐔'],['개','🐶'],['돼지','🐷']];
+var FT_ZODIAC_TRAIT=['재빠르게 기회를 잡는','묵묵히 쌓아 올리는','앞장서서 길을 여는','사람 마음을 여는','판을 키우는','속을 읽는','멈추지 않고 달리는','주변을 챙기는','요령이 빠른','새벽을 여는','한번 맡으면 끝까지 가는','복을 나눠 주는'];
+var FT_SIGNS=[
+  {n:'염소자리',s:'♑',el:2,from:[12,22]},
+  {n:'물병자리',s:'♒',el:0,from:[1,20]},
+  {n:'물고기자리',s:'♓',el:4,from:[2,19]},
+  {n:'양자리',s:'♈',el:1,from:[3,21]},
+  {n:'황소자리',s:'♉',el:2,from:[4,20]},
+  {n:'쌍둥이자리',s:'♊',el:0,from:[5,21]},
+  {n:'게자리',s:'♋',el:4,from:[6,21]},
+  {n:'사자자리',s:'♌',el:1,from:[7,23]},
+  {n:'처녀자리',s:'♍',el:2,from:[8,23]},
+  {n:'천칭자리',s:'♎',el:0,from:[9,23]},
+  {n:'전갈자리',s:'♏',el:4,from:[10,23]},
+  {n:'사수자리',s:'♐',el:1,from:[11,22]}
 ];
-var QF_FORTUNES=[
-  "엘리베이터가 문을 활짝 열고 기다려 줄 거예요. 오늘은 엘베 운!",
-  "지하주차장 명당 한 자리가 비워져 있을 거예요.",
-  "오늘 첫 신호등은 초록으로 반겨 줄 거예요.",
-  "송장이 가벼운 날이에요. 손목이 편안해질 거예요.",
-  "프레시백이 유난히 잘 붙는 날, 회수 운이 트였어요.",
-  "단골 손님이 오늘따라 웃으면서 인사해 줄 거예요.",
-  "커피 한 잔이 공짜로 생기는 날이에요. 누가 사 줄지도 몰라요.",
-  "야식 배달이 나보다 먼저 도착하는 날이에요.",
-  "오늘따라 비가 짧게 그쳐서 우산 없이도 다닐 만해요.",
-  "눈길이 미끄러운 대신 마음은 사뿐할 거예요.",
-  "바람이 등 뒤에서 밀어 줘서 오르막이 가벼워요.",
-  "터널을 빠져나오면 기분 좋은 풍경이 기다리고 있어요.",
-  "골목길이 지름길로 바뀌는 날이에요.",
-  "경비실 아저씨가 따뜻한 말 한마디 건네 줄 거예요.",
-  "무인택배함이 딱 한 칸 비어 있을 거예요.",
-  "계단 대신 엘리베이터를 타게 될 행운이 있어요.",
-  "배송 완료 알림이 울릴 때마다 미소가 번질 거예요.",
-  "물량이 고르게 흘러서 손이 안 꼬여요.",
-  "장거리 한 건이 사이좋게 끼워질 거예요.",
-  "오후에는 도로가 예상보다 한산할 거예요.",
-  "휴게소 커피가 유난히 맛있게 느껴질 날이에요.",
-  "주유등이 켜지기 전에 싼 주유소를 만나게 돼요.",
-  "타이어 공기압이 딱 맞아서 승차감이 좋아요.",
-  "오늘 브레이크는 정확하게, 마음은 여유롭게 쓰면 좋아요.",
-  "세차하면 비가 온다는 속설이 오늘은 빗나갈 거예요.",
-  "내비가 이상하게 좋은 길을 골라 줄 거예요.",
-  "오르막 언덕에서 힘을 아끼는 요령이 떠오를 거예요.",
-  "한강 다리를 건널 때 노을이 예뻐서 잠깐 멈추고 싶어질 거예요.",
-  "새벽 도로가 조용해서 라디오가 더 잘 들릴 거예요.",
-  "첫 배송지에서 좋은 소식이 생길 거예요.",
-  "마지막 배송이 유난히 빨리 끝날 거예요.",
-  "반품 한 건이 생각보다 수월하게 처리될 거예요.",
-  "문 앞에 붙은 쪽지가 오늘따라 다정하게 느껴져요.",
-  "오늘 만나는 주민 중 한 분이 꼭 칭찬을 건넬 거예요.",
-  "캠프 소장님이 오늘은 유독 너그러울 거예요.",
-  "동료가 대신 한 건을 들어줄지도 몰라요.",
-  "실수 대신 요령이 먼저 떠오를 거예요.",
-  "장갑을 새로 끼고 나선 기분, 손끝이 따뜻할 거예요.",
-  "우편함에 예상 못 한 작은 선물이 있을 거예요.",
-  "정산 금액이 마음에 드는 숫자로 끝날 거예요.",
-  "잔돈이 딱 맞아떨어지는 날이에요.",
-  "오늘은 계좌에 작은 기쁨이 입금될 거예요.",
-  "보험 갱신 안내가 좋은 조건으로 올 거예요.",
-  "차량 점검에서 별일 없이 통과할 거예요.",
-  "주차 딱지를 피해 갈 재치가 생기는 날이에요.",
-  "신호 위반 카메라가 오늘만큼은 너그러워요.",
-  "뒤차가 상냥해서 끼어들기 눈치가 덜 보여요.",
-  "음악 선곡이 신의 한 수가 될 거예요.",
-  "이어폰이 갑자기 살아나는 행운, 한쪽만 들려도 기분 좋아요.",
-  "휴대폰 배터리가 생각보다 오래 갈 거예요.",
-  "편의점 원플러스원이 딱 내가 원한 품목에 걸릴 거예요.",
-  "김밥 한 줄이 유난히 맛있게 느껴지는 날이에요.",
-  "뜨끈한 국물 한 그릇이 나를 살릴 거예요.",
-  "치킨이 예상보다 빨리 도착할 거예요.",
-  "오늘 만난 손님이 내 이름을 기억하고 있을 거예요.",
-  "오랜만에 연락 오는 친구가 좋은 소식을 들고 와요.",
-  "가족이 보낸 문자 한 통이 큰 힘이 될 거예요.",
-  "웃음이 잘 터지는 날이에요.",
-  "거울 앞에서 한 번 더 웃어 보면 좋은 일이 따라와요.",
-  "하루에 한 번, 예상 못 한 칭찬을 듣게 될 거예요.",
-  "내 판단이 유난히 정확한 날이에요.",
-  "망설이던 일을 오늘 결정하면 잘 풀릴 거예요.",
-  "숫자 계산이 술술 풀리는 하루예요.",
-  "정산서에서 숨은 한 건을 발견하게 될 거예요.",
-  "누가 봐도 믿음직한 하루가 될 거예요.",
-  "새로 산 장비가 제값을 톡톡히 할 거예요.",
-  "말 한마디가 사람을 웃게 만들 거예요.",
-  "작은 친절이 큰 칭찬으로 돌아오는 날이에요.",
-  "길에서 옛 지인을 만날지도 몰라요.",
-  "엘리베이터에서 만난 이웃과 반가운 인사를 나눠요.",
-  "손님이 문 앞까지 나와 기다려 줄 거예요.",
-  "아이가 손 흔들어 주는 배송지가 있을 거예요.",
-  "강아지 산책 손님과 눈이 마주쳐 웃게 될 거예요.",
-  "고양이가 택배 앞에서 인사하는 날이에요.",
-  "도시락이 남들보다 맛있어 보이는 날이에요.",
-  "김치찌개 한 그릇이 내 하루를 구할지도 몰라요.",
-  "단 음식이 유난히 당길 거예요.",
-  "아이스크림 하나가 더위를 날려 줄 거예요.",
-  "따뜻한 차 한 잔이 손을 녹여 줄 거예요.",
-  "담배 대신 심호흡이 더 좋을 거예요.",
-  "물을 자주 마시면 운이 붙어요.",
-  "스트레칭 한 번이 어깨를 살릴 거예요.",
-  "5분 일찍 도착하는 여유가 생겨요.",
-  "냄새나는 골목을 피해 갈 수 있어요.",
-  "발걸음이 가벼워 백 걸음이 열 걸음 같아요.",
-  "사진 한 장 찍고 싶은 하늘이 펼쳐져요.",
-  "무지개를 볼 확률이 아주 조금 높은 날이에요.",
-  "오늘 밤 달이 유난히 밝아 길을 밝혀 줄 거예요.",
-  "별을 보려고 고개를 들면 좋은 생각이 떠올라요.",
-  "아침 해가 등 뒤에서 응원해 줄 거예요.",
-  "구름이 걷히는 속도가 내 기분과 같을 거예요.",
-  "창문을 열면 기분 좋은 바람이 들어와요.",
-  "세탁물이 금방 마를 거예요.",
-  "우산을 접는 타이밍이 완벽해요.",
-  "장바구니에 담은 물건이 세일을 만날 거예요.",
-  "교통카드 잔액이 넉넉하게 남아 있어요.",
-  "주머니에서 동전을 발견할 거예요.",
-  "쿠폰이 딱 필요한 순간에 쓰이게 돼요.",
-  "작은 아르바이트 제안이 들어올지도 몰라요.",
-  "누군가 내 이름을 검색할지도 몰라요.",
-  "통화 연결음이 짧을 거예요.",
-  "문자가 늦게 와도 기분이 상하지 않는 날이에요.",
-  "약속이 취소돼도 오히려 좋아요.",
-  "일정이 조금 어긋나도 결과는 좋아요.",
-  "늦잠 대신 개운함이 올 거예요.",
-  "알람보다 먼저 눈이 떠질 거예요.",
-  "첫 끼를 챙겨 먹으면 하루가 잘 풀려요.",
-  "양말 한 짝 잃어버려도 웃어넘길 수 있어요.",
-  "휴대폰을 두고 내려도 금방 찾을 거예요.",
-  "잊고 있던 물건이 눈앞에 나타나요.",
-  "오래된 빚 대신 오랜 인연이 떠올라요.",
-  "사과하고 싶던 사람에게 먼저 연락해 보세요.",
-  "고맙다는 말을 들을 일이 생겨요.",
-  "내가 먼저 건넨 인사가 하루를 바꿔요.",
-  "웃는 얼굴이 최고의 장비예요.",
-  "안전벨트가 나를 지켜 줄 거예요.",
-  "속도를 줄이면 오히려 빨리 도착해요.",
-  "한 번 쉬어 가면 두 배로 편해져요.",
-  "물 한 모금이 판단을 맑게 해요.",
-  "깜빡이를 켜면 길이 열려요.",
-  "사이드미러에 행운이 비쳐요.",
-  "블랙박스가 웃을 일이 없을 거예요.",
-  "견인차를 만나도 웃으며 지나갈 거예요.",
-  "타이어에 돌이 안 박혀요.",
-  "기름값이 아깝지 않은 하루예요.",
-  "세차장이 붐비지 않아요.",
-  "새벽 공기가 유난히 상쾌해요.",
-  "첫 손님이 좋은 기운을 가져와요.",
-  "마지막 손님이 훈훈한 말을 남겨요.",
-  "중간에 한 번 웃으면 끝까지 순조로워요.",
-  "예상보다 일찍 퇴근할 수 있어요.",
-  "집에 돌아가는 길이 짧게 느껴져요.",
-  "냉장고에 내가 좋아하는 게 남아 있어요.",
-  "씻고 나면 피로가 절반으로 줄어요.",
-  "침대가 나를 반갑게 맞아 줄 거예요.",
-  "베개가 딱 맞는 각도를 찾을 거예요.",
-  "꿈에 좋은 풍경이 나올 거예요.",
-  "눈을 감으면 좋은 노래가 들려요.",
-  "옆 사람의 하품이 전염되지 않아요.",
-  "웃음 참기 어려운 순간이 한 번 와요.",
-  "작은 실수도 귀엽게 넘어가요.",
-  "지각하지 않을 시간 관리가 돼요.",
-  "우연히 딱 맞는 주차 자리를 만나요.",
-  "엘리베이터 버튼이 내 층에서 멈춰요.",
-  "문고리에 걸린 봉투가 없어요.",
-  "배송지 초인종이 한 번에 눌려요.",
-  "인터폰이 바로 연결돼요.",
-  "경비실 통과가 술술 풀려요.",
-  "지도에 없는 지름길을 발견해요.",
-  "한적한 골목에서 좋은 향기를 만나요.",
-  "빵집 냄새에 발이 멈출 거예요.",
-  "붕어빵 하나가 행운을 부어 줘요.",
-  "호떡이 생각나는 날이에요.",
-  "어묵 국물이 몸을 녹여요.",
-  "라면에 계란 하나가 딱이에요.",
-  "컵밥이 유난히 든든해요.",
-  "샐러드가 맛있게 느껴지는 날이에요.",
-  "과일 하나가 기분을 바꿔요.",
-  "초콜릿이 필요할지도 몰라요.",
-  "껌 하나로 입가심이 즐거워요.",
-  "이어폰 줄이 안 꼬여요.",
-  "노래방에 가고 싶어질 거예요.",
-  "좋아하는 노래가 라디오에 나와요.",
-  "새 노래를 알게 될 거예요.",
-  "흥얼거리던 멜로디가 생각나요.",
-  "발끝으로 박자를 타게 돼요.",
-  "사진첩에서 좋은 추억을 만나요.",
-  "오래된 사진 한 장이 힘이 돼요.",
-  "지갑 속 사진이 미소 짓게 해요.",
-  "옷장에서 잊고 있던 옷을 발견해요.",
-  "신발 끈이 안 풀려요.",
-  "새 양말이 발을 기쁘게 해요.",
-  "모자 하나가 햇빛을 막아 줘요.",
-  "장갑을 끼면 손이 따뜻해요.",
-  "목도리를 감으면 마음이 포근해요.",
-  "핫팩 하나가 하루를 지켜요.",
-  "따뜻한 물로 샤워하면 개운해요.",
-  "반신욕 한 번이 피로를 씻어요.",
-  "발 마사지가 신의 선물이에요.",
-  "스트레칭 후 몸이 가벼워요.",
-  "계단 오르기가 운동이 돼요.",
-  "만 보를 걸어도 지치지 않아요.",
-  "가볍게 뛰어도 숨이 차지 않아요.",
-  "무게중심이 잘 잡혀요.",
-  "짐을 나르는 요령이 떠올라요.",
-  "손수레가 잘 굴러가요.",
-  "카트가 내 편이에요.",
-  "끈이 잘 묶여요.",
-  "상자 모서리가 손을 안 찔러요.",
-  "테이프가 잘 끊겨요.",
-  "스캐너가 한 번에 인식해요.",
-  "앱이 끊기지 않아요.",
-  "배터리가 예상보다 오래 가요.",
-  "신호가 잘 잡혀요.",
-  "문자가 바로 도착해요.",
-  "전화가 한 번에 연결돼요.",
-  "안내 방송이 친절하게 들려요.",
-  "엘리베이터가 오래 안 기다리게 해요.",
-  "계단 불이 다 켜져 있어요.",
-  "복도가 환해요.",
-  "현관문이 부드럽게 열려요.",
-  "자물쇠가 잘 풀려요.",
-  "차 키가 바로 찾아져요.",
-  "스마트 키 배터리가 넉넉해요.",
-  "시동이 한 번에 걸려요.",
-  "워셔액이 넉넉해요.",
-  "와이퍼가 깔끔하게 닦아요.",
-  "히터가 금방 따뜻해져요.",
-  "에어컨이 시원해요.",
-  "창문을 열면 공기가 좋아요.",
-  "창밖 풍경이 영화 같아요.",
-  "신호 대기에서 좋은 생각이 나요.",
-  "차 안이 나만의 쉼터가 돼요.",
-  "목적지까지 노래 세 곡이면 닿아요.",
-  "지도가 친절해요.",
-  "건물 번호가 잘 보여요.",
-  "호수가 딱 맞아떨어져요.",
-  "동 번호를 헷갈리지 않아요.",
-  "초인종 위치를 한눈에 찾아요.",
-  "문 앞에 신발이 많지 않아요.",
-  "택배함 번호가 기억나요.",
-  "비밀번호를 한 번에 눌러요.",
-  "서명이 예쁘게 나와요.",
-  "사인 요청이 반가워요.",
-  "사진 촬영 요청이 없어요.",
-  "검수 없이 통과해요.",
-  "반송 없이 마무리돼요.",
-  "취소 건이 없어요.",
-  "주소 오류가 없어요.",
-  "연락 두절이 없어요.",
-  "부재중이 적어요.",
-  "재방문 없이 끝나요.",
-  "한 번에 완료되는 날이에요.",
-  "물량이 딱 맞게 떨어져요.",
-  "빈 손으로 돌아오지 않아요.",
-  "손님이 문을 열어 주고 기다려요.",
-  "경비실이 친절해요.",
-  "관리사무소가 협조적이에요.",
-  "이웃이 엘베를 잡아 줘요.",
-  "누가 문을 잡아 줘요.",
-  "길을 물어보기 좋은 날이에요.",
-  "누가 길을 알려 줘요.",
-  "모르는 사람이 웃어 줘요.",
-  "아이가 손을 흔들어 줘요.",
-  "어르신이 고맙다고 해 줘요.",
-  "청년이 짐을 들어 줘요.",
-  "동료가 커피를 사 줘요.",
-  "후배가 먼저 인사해요.",
-  "선배가 조언을 건네요.",
-  "소장님이 칭찬해요.",
-  "캠프 분위기가 화기애애해요.",
-  "회의가 짧게 끝나요.",
-  "공지가 좋은 소식이에요.",
-  "일당이 기분 좋게 계산돼요.",
-  "수당이 하나 더 붙어요.",
-  "팁을 받을지도 몰라요.",
-  "정산이 빨리 끝나요.",
-  "통장이 흐뭇해요.",
-  "저축할 마음이 생겨요.",
-  "작은 선물을 사고 싶어져요.",
-  "필요한 물건이 세일에 걸려요.",
-  "무료배송을 만나요.",
-  "적립금이 쌓여 있어요.",
-  "포인트가 딱 맞아 써져요.",
-  "리뷰를 쓰면 기분이 좋아져요.",
-  "첫 리뷰에 답글이 달려요.",
-  "좋아요가 하나 늘어요.",
-  "내 글에 누가 공감해요.",
-  "수다방에 좋은 글을 쓰게 돼요.",
-  "누군가 내 농담에 웃어요.",
-  "알림이 반가운 소식이에요.",
-  "메일함에 좋은 소식이 있어요.",
-  "문자 한 통이 마음을 녹여요.",
-  "전화 한 통이 힘이 돼요.",
-  "영상통화가 즐거워요.",
-  "사진을 보내고 싶어져요.",
-  "하늘 사진을 찍게 돼요.",
-  "노을이 예뻐서 멈춰 서요.",
-  "바람이 좋아 창문을 열어요.",
-  "빨래가 잘 말라요.",
-  "집이 포근하게 느껴져요.",
-  "소파가 나를 부르지 않아요.",
-  "청소가 술술 돼요.",
-  "정리가 잘 돼요.",
-  "버릴 것을 버리는 날이에요.",
-  "새것을 들이는 날이에요.",
-  "초를 켜고 싶어져요.",
-  "향이 좋은 비누를 만나요.",
-  "식물에 물을 주면 잘 자라요.",
-  "화분이 새 잎을 내요.",
-  "반려동물이 애교를 부려요.",
-  "길고양이가 따라와요.",
-  "새 소리가 반가워요.",
-  "산책이 즐거워요.",
-  "공원 벤치가 비어 있어요.",
-  "그늘을 찾으면 딱 좋아요.",
-  "해가 따뜻해요.",
-  "저녁이 기다려져요.",
-  "내일이 기대되는 하루예요.",
-  "오늘 하루, 무사히 잘 마치면 그게 제일 큰 행운이에요."
-];
+var FT_SIGN_TRAIT={'염소자리':'묵직한 책임감','물병자리':'남다른 발상','물고기자리':'물처럼 스며드는 공감','양자리':'불꽃 같은 추진력','황소자리':'흔들리지 않는 중심','쌍둥이자리':'빠른 재치','게자리':'사람을 감싸는 온기','사자자리':'무대를 밝히는 자신감','처녀자리':'꼼꼼한 손끝','천칭자리':'균형을 잡는 눈','전갈자리':'한번 꽂히면 끝까지','사수자리':'멀리 보는 낙천'};
+var FT_GOD_INFO={
+  '비견':'나와 같은 기운','겁재':'나와 같은 기운 · 경쟁','식신':'내가 낳는 기운 · 먹복','상관':'내가 낳는 기운 · 재주',
+  '편재':'내가 다스리는 기운 · 뜬돈','정재':'내가 다스리는 기운 · 정산','편관':'나를 누르는 기운 · 압박','정관':'나를 다스리는 기운 · 질서',
+  '편인':'나를 낳아주는 기운 · 요령','정인':'나를 낳아주는 기운 · 도움'
+};
+var FT_GOD_W={'비견':5,'겁재':1,'식신':12,'상관':4,'편재':10,'정재':11,'편관':-8,'정관':5,'편인':2,'정인':8};
+var FT_YUKHAP=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
+var FT_CHUNG=[[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
+var FT_SAMHAP=[[8,0,4],[2,6,10],[11,3,7],[5,9,1]];
+var FT_HYUNG=[[2,5,8],[1,10,7],[0,3]];
+var FT_PA=[[0,9],[1,4],[2,11],[3,6],[5,8],[7,10]];
+var FT_HAE=[[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+var FT_REL_W={'육합':7,'삼합':5,'충':-9,'형':-6,'파':-4,'해':-3};
+
+function ftHash(s){
+  var h=2166136261,i;
+  for(i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function ftPairHas(list,a,b){
+  for(var i=0;i<list.length;i++){
+    var p=list[i];
+    if(p.length===2&&((p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a))) return true;
+  }
+  return false;
+}
+
+/* ---------- 음력 ↔ 양력 (KARI 표 · 1900~2050) ---------- */
+var FT_LUNAR_HEX='82c60ab5830084bd82c404ae82c60a5782fe554dc2c40d2682c60d958301465582c4056ac2c609ad8300255d82c404ae83006a5bc2c40a4d82c40d2583005da982c60b55c2c4056a83002ada82c6095d830074bbc2c4049b82c40a4b83005b4b82c406a9c2c40ad483024bb582c402b682c6095bc300253782c4049782fe665682c40e4ac2c60ea5830156a982c605b582c402b6c30138ae82c4092e83017c8d82c40c95c2c40d4a83016d8a82c60b6982c6056dc301425b82c4025d82c4092d83002d2bc2c40a9583007d5582c40b4a82c60b55c301555582c604db82c4025b83013857c2c4052b83008a9b82c4069582c406aac3006aea82c60ab582c404b683004aaec2c60a5782c4052782fe372682c60d95c30076b582c4056a82c609ad830054ddc2c404ae82c40a4e83004d4d82c40d25c3008d5982c40b5482c60d6a8301695ac2c6095b82c4049b83004a9b82c40a4bc300ab2782c406a582c406d483026b75c2c402b682c6095b830054b782c40497c2c4064b82fe374a82c60ea5830086d9c2c605ad82c402b68300596e82c4092ec2c40c9683004e9582c40d4a82c60da5c300275582c4056c83027abb82c4025dc2c4092d83005cab82c40a9582c40b4ac3013b4a82c60b558300955d82c404bac2c60a5b8300555782c4052b82c40a95c3004b9582c406aa82c60ad5830026b5c2c404b683006a6e82c60a5782c40527c2fe56a682c60d9382c405aa83003b6ac2c6096d8300b4af82c404ae82c40a4dc3016d0d82c40d2582c40d5283005dd4c2c60b6a82c6096d8300255b82c4049bc3007a5782c40a4b82c40b2583015b25c2c406d482c60ada830138b6';
+function ftLunarData(y){
+  var i=y-1899, s=FT_LUNAR_HEX.substr(i*8,8);
+  return s?parseInt(s,16)>>>0:0;
+}
+function ftLunarLeapMonth(y){ return (ftLunarData(y)>>>12)&15; }
+function ftLunarYearDays(y){ return (ftLunarData(y)>>>17)&511; }
+function ftLunarMonthDays(y,m,leap){
+  var d=ftLunarData(y);
+  if(leap&&ftLunarLeapMonth(y)===m) return ((d>>>16)&1)?30:29;
+  return ((d>>>(12-m))&1)?30:29;
+}
+function ftSolarLeap(y){ return !!((ftLunarData(y)>>>30)&1); }
+function ftSolarMonthDays(y,m){ return m===2?(ftSolarLeap(y)?29:28):[31,28,31,30,31,30,31,31,30,31,30,31][m-1]; }
+function ftLunarDaysBeforeYear(y){
+  var s=0,i; for(i=1899;i<y;i++) s+=ftLunarYearDays(i); return s;
+}
+function ftLunarDaysBeforeMonth(y,m){
+  var s=0,i,lp=ftLunarLeapMonth(y);
+  for(i=1;i<m;i++){
+    s+=ftLunarMonthDays(y,i,false);
+    if(lp===i) s+=ftLunarMonthDays(y,i,true);
+  }
+  return s;
+}
+function ftLunarAbs(y,m,d,leap){
+  var a=ftLunarDaysBeforeYear(y)+ftLunarDaysBeforeMonth(y,m)+d;
+  if(leap&&ftLunarLeapMonth(y)===m) a+=ftLunarMonthDays(y,m,false);
+  return a;
+}
+function ftSolarOrd(y,m,d){
+  var s=0,i; for(i=1900;i<y;i++) s+=(ftSolarLeap(i)?366:365);
+  for(i=1;i<m;i++) s+=ftSolarMonthDays(y,i);
+  return s+d-1;
+}
+function ftOrdToSolar(ord){
+  var y=1900,rem=ord,m=1;
+  while(y<2051){ var yd=(ftSolarLeap(y)?366:365); if(rem<yd) break; rem-=yd; y++; }
+  while(m<12){ var md=ftSolarMonthDays(y,m); if(rem<md) break; rem-=md; m++; }
+  return {y:y,m:m,d:rem+1};
+}
+var FT_LUNAR_ANCHOR=null;
+function ftLunarAnchor(){   /* 1900-01-01 음력 = 1900-01-31 양력 */
+  if(FT_LUNAR_ANCHOR==null) FT_LUNAR_ANCHOR=ftLunarAbs(1900,1,1,false);
+  return FT_LUNAR_ANCHOR;
+}
+function ftLunarToSolar(y,m,d,leap){
+  if(!(y>=1900&&y<=2050)||!m||m<1||m>12||!d||d<1||d>30) return null;
+  if(leap&&ftLunarLeapMonth(y)!==m) return null;
+  if(d>ftLunarMonthDays(y,m,!!leap)) return null;
+  return ftOrdToSolar(ftLunarAbs(y,m,d,!!leap)-ftLunarAnchor()+30);
+}
+function ftSolarToLunar(y,m,d){
+  if(!(y>=1900&&y<=2050)||!m||m<1||m>12||!d||d<1||d>31) return null;
+  if(d>ftSolarMonthDays(y,m)) return null;
+  var l=ftSolarOrd(y,m,d)-30+ftLunarAnchor();
+  if(l<1) return null;
+  var ly=1899;
+  while(ly<2050&&l>ftLunarYearDays(ly)){ l-=ftLunarYearDays(ly); ly++; }
+  var lm=1,leap=false,lp=ftLunarLeapMonth(ly);
+  while(lm<=12){
+    var md=ftLunarMonthDays(ly,lm,false);
+    if(l<=md) break;
+    l-=md;
+    if(lp===lm){
+      var ld=ftLunarMonthDays(ly,lm,true);
+      if(l<=ld){ leap=true; break; }
+      l-=ld;
+    }
+    lm++;
+  }
+  if(lm>12) return null;
+  return {y:ly,m:lm,d:l,leap:leap};
+}
+
+/* ---------- 60갑자 · 절기 ---------- */
+function ftJdn(y,m,d){
+  var a=Math.floor((14-m)/12), yy=y+4800-a, mm=m+12*a-3;
+  return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;
+}
+function ftDayIndex(y,m,d){ return ((ftJdn(y,m,d)+49)%60+60)%60; }
+function ftSunLong(jd){
+  var T=(jd-2451545)/36525, rad=Math.PI/180;
+  var L0=280.46646+36000.76983*T+0.0003032*T*T;
+  var M=357.52911+35999.05029*T-0.0001537*T*T;
+  var C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M*rad)+(0.019993-0.000101*T)*Math.sin(2*M*rad)+0.000289*Math.sin(3*M*rad);
+  var lam=L0+C-0.00569-0.00478*Math.sin((125.04-1934.136*T)*rad);
+  return ((lam%360)+360)%360;
+}
+function ftTermJd(y,deg,am,ad){
+  var jd=ftJdn(y,am,ad)-0.5,i,cur,diff;
+  for(i=0;i<4;i++){
+    cur=ftSunLong(jd);
+    diff=((deg-cur+540)%360)-180;
+    jd+=diff/0.98564736;
+  }
+  return jd;
+}
+function ftJdKstDate(jd){
+  var dt=new Date((jd+9/24-2440587.5)*86400000);
+  return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate(),h:dt.getUTCHours(),mi:dt.getUTCMinutes()};
+}
+var FT_TERM_CACHE={};
+var FT_TERM_DEFS=[[315,2,4,2],[345,3,6,3],[15,4,5,4],[45,5,6,5],[75,6,6,6],[105,7,7,7],[135,8,8,8],[165,9,8,9],[195,10,8,10],[225,11,7,11],[255,12,7,0],[285,1,6,1]];
+function ftTerms(y){
+  if(FT_TERM_CACHE[y]) return FT_TERM_CACHE[y];
+  var out=[],i,d,jd;
+  for(i=0;i<12;i++){
+    d=FT_TERM_DEFS[i];
+    jd=ftTermJd(i===11?y+1:y,d[0],d[1],d[2]);
+    out.push({br:d[3],jd:jd,date:ftJdKstDate(jd),ord:null});
+    out[i].ord=ftJdn(out[i].date.y,out[i].date.m,out[i].date.d)+0.5;
+  }
+  FT_TERM_CACHE[y]=out;
+  return out;
+}
+function ftYearMonth(y,m,d){
+  var noon=ftJdn(y,m,d)+0.5;
+  var t0=ftTerms(y);
+  var start=(noon<t0[0].ord)?y-1:y;
+  var t=(start===y)?t0:ftTerms(start);
+  var idx=0,i;
+  for(i=0;i<12;i++){ if(noon>=t[i].ord) idx=i; }
+  var yIdx=((start-4)%60+60)%60;
+  var yStem=yIdx%10, yBranch=yIdx%12;
+  var first=((yStem%5)*2+2)%10;
+  return {
+    cycleYear:start, yearStem:yStem, yearBranch:yBranch,
+    monthIdx:idx, monthStem:(first+idx)%10, monthBranch:(2+idx)%12,
+    ipchun:t[0]
+  };
+}
+
+/* ---------- 사주 · 십신 · 관계 ---------- */
+function ftTenGod(myStem,otherStem){
+  var me=FT_GAN_EL[myStem],ot=FT_GAN_EL[otherStem];
+  var same=(myStem%2)===(otherStem%2);
+  if(me===ot) return same?'비견':'겁재';
+  if((me+1)%5===ot) return same?'식신':'상관';
+  if((me+2)%5===ot) return same?'편재':'정재';
+  if((me+3)%5===ot) return same?'편관':'정관';
+  return same?'편인':'정인';
+}
+function ftRelation(a,b){
+  if(a===b&&(a===4||a===6||a===9||a===11)) return '형';
+  if(ftPairHas(FT_YUKHAP,a,b)) return '육합';
+  if(ftPairHas(FT_CHUNG,a,b)) return '충';
+  if(ftPairHas(FT_HYUNG,a,b)) return '형';
+  if(ftPairHas(FT_PA,a,b)) return '파';
+  if(ftPairHas(FT_HAE,a,b)) return '해';
+  var i,j;
+  for(i=0;i<FT_SAMHAP.length;i++){
+    var g=FT_SAMHAP[i], hit=0;
+    for(j=0;j<g.length;j++){ if(g[j]===a||g[j]===b) hit++; }
+    if(hit===2) return '삼합';
+  }
+  return '';
+}
+function ftStarSign(m,d){
+  /* 월·일 기준 경계표 */
+  var md=m*100+d;
+  if(md>=1222||md<120) return FT_SIGNS[0];
+  if(md<219) return FT_SIGNS[1];
+  if(md<321) return FT_SIGNS[2];
+  if(md<420) return FT_SIGNS[3];
+  if(md<521) return FT_SIGNS[4];
+  if(md<621) return FT_SIGNS[5];
+  if(md<723) return FT_SIGNS[6];
+  if(md<823) return FT_SIGNS[7];
+  if(md<923) return FT_SIGNS[8];
+  if(md<1023) return FT_SIGNS[9];
+  if(md<1122) return FT_SIGNS[10];
+  return FT_SIGNS[11];
+}
+function ftChart(sd,birthTime){
+  var ym=ftYearMonth(sd.y,sd.m,sd.d);
+  var di=ftDayIndex(sd.y,sd.m,sd.d);
+  var dayStem=di%10,dayBranch=di%12;
+  var ch={
+    year:{stem:ym.yearStem,branch:ym.yearBranch},
+    month:{stem:ym.monthStem,branch:ym.monthBranch},
+    day:{stem:dayStem,branch:dayBranch},
+    hour:null
+  };
+  if(birthTime!=='unknown'&&birthTime!==''&&birthTime!=null){
+    var hb=parseInt(birthTime,10);
+    if(hb>=0&&hb<12) ch.hour={stem:((dayStem%5)*2+hb)%10,branch:hb};
+  }
+  return ch;
+}
+function ftBalance(ch){
+  var b=[0,0,0,0,0],k;
+  ['year','month','day','hour'].forEach(function(p){
+    var v=ch[p]; if(!v) return;
+    b[FT_GAN_EL[v.stem]]++; b[FT_ZHI_EL[v.branch]]++;
+  });
+  return b;
+}
+function ftHourShort(b){
+  var s=(b*2+23)%24,e=(s+2)%24;
+  function t(x){ return ('0'+x).slice(-2); }
+  return FT_ZHI_KO[b]+'시 ('+t(s)+'~'+t(e)+'시)';
+}
+function ftHourRange(b){
+  var s=(b*2+23)%24,e=(s+2)%24;
+  function f(h){ var ap=h<12?'오전':'오후',hh=h%12; if(hh===0) hh=12; return ap+' '+hh+'시'; }
+  return f(s)+'~'+f(e)+' ('+FT_ZHI_KO[b]+'시)';
+}
+
+/* ---------- 프로필 ---------- */
+function ftProfileRaw(){
+  try{
+    var p=JSON.parse(localStorage.getItem(FT_PROFILE_KEY)||'null');
+    if(p&&/^\d{4}-\d{2}-\d{2}$/.test(String(p.birthDate||''))) return p;
+  }catch(e){}
+  return null;
+}
+function ftProfileSet(p){
+  p=p||{};
+  p.at=Date.now();
+  try{ localStorage.setItem(FT_PROFILE_KEY,JSON.stringify(p)); }catch(e){}
+  try{ if(typeof qfCloudTouch==='function') qfCloudTouch(); }catch(e){}
+}
+function ftProfileSolar(p){
+  if(!p) return null;
+  var a=String(p.birthDate||'').split('-'), y=+a[0],m=+a[1],d=+a[2];
+  if(!(y>=1900&&y<=2050)||!m||!d) return null;
+  if(p.calType==='lunar'){
+    var s=ftLunarToSolar(y,m,d,!!p.birthLeap);
+    if(!s) return null;
+    return {y:s.y,m:s.m,d:s.d,lunar:{y:y,m:m,d:d,leap:!!p.birthLeap}};
+  }
+  var lun=ftSolarToLunar(y,m,d);
+  if(!lun) return null;
+  return {y:y,m:m,d:d,lunar:lun};
+}
 function ftDayStr(d){
   d=d||new Date();
   return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-}
-function ftTodayRec(){
-  var day=ftDayStr(), rec=null;
-  try{ rec=JSON.parse(localStorage.getItem(FT_TODAY_KEY)||'null'); }catch(e){}
-  if(rec&&typeof rec==='object'&&rec.day===day&&rec.idx>=0&&rec.idx<QF_FORTUNES.length) return rec;
-  /* 날짜 시드로 300개 중 한 가지를 고른다 → 같은 날에는 언제 열어도 같은 운세 */
-  var s=day+'|quickflex-fortune-v1', h=2166136261;
-  for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
-  h=h>>>0;
-  var idx=h%QF_FORTUNES.length;
-  var col=FT_COLORS[idx%FT_COLORS.length];
-  rec={day:day,idx:idx,color:col.n,num:((idx*37)%99)+1};
-  try{ localStorage.setItem(FT_TODAY_KEY,JSON.stringify(rec)); }catch(e){}
-  return rec;
-}
-function ftColorOf(name){
-  for(var i=0;i<FT_COLORS.length;i++){ if(FT_COLORS[i].n===name) return FT_COLORS[i]; }
-  return FT_COLORS[0];
 }
 function ftSkipUntil(){ try{ return Number(localStorage.getItem(FT_SKIP_KEY)||0)||0; }catch(e){ return 0; } }
 function ftLastDay(){ try{ return localStorage.getItem(FT_LAST_KEY)||''; }catch(e){ return ''; } }
@@ -15695,7 +15772,7 @@ function ftMarkToday(){ try{ localStorage.setItem(FT_LAST_KEY,ftDayStr()); }catc
 function ftSkipSet(on){
   try{ if(on) localStorage.setItem(FT_SKIP_KEY,String(Date.now()+7*FT_DAY_MS)); else localStorage.removeItem(FT_SKIP_KEY); }catch(e){}
 }
-function ftOpen(){ ftMarkToday(); openMS('mFortuneWrap'); }
+function ftOpen(){ ftMarkToday(); FT_UI.mode='auto'; openMS('mFortuneWrap'); }
 function ftAutoShow(){
   try{
     if(ftSkipUntil()>Date.now()) return;
@@ -15703,43 +15780,470 @@ function ftAutoShow(){
     ftOpen();
   }catch(e){}
 }
+
+
+/* ---------- 오늘 · 점수 ---------- */
+function ftTodayInfo(){
+  var now=new Date();
+  var y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+  var ym=ftYearMonth(y,m,d), idx=ftDayIndex(y,m,d);
+  return {y:y,m:m,d:d,wd:now.getDay(),ym:ym,gan:idx%10,zhi:idx%12,
+    name:FT_GAN[idx%10]+FT_ZHI[idx%12],ganEl:FT_GAN_EL[idx%10],zhiEl:FT_ZHI_EL[idx%12]};
+}
+function ftBand(s){
+  if(s>=90) return {k:'대박',e:'🌟',c:'b1',short:'오늘은 크게 믿어도 좋아요'};
+  if(s>=82) return {k:'아주 좋음',e:'☀️',c:'b2',short:'한 걸음 더 나가 보세요'};
+  if(s>=74) return {k:'좋음',e:'🌤',c:'b2',short:'평소처럼만 해도 이득이에요'};
+  if(s>=66) return {k:'순조',e:'🌈',c:'b3',short:'무난하게 흐르는 하루'};
+  if(s>=58) return {k:'무난',e:'⛅',c:'b3',short:'작은 확인이 하루를 지켜줘요'};
+  if(s>=50) return {k:'조심',e:'🌧',c:'b4',short:'서두르지 마세요'};
+  return {k:'주의',e:'⛈',c:'b4',short:'한 건씩, 천천히 가세요'};
+}
+var FT_BAND_SUF={대박:'망설이던 일을 밀어붙여도 좋은 날이에요.', '아주 좋음':'평소보다 한 걸음 더 나가 보세요.',
+  좋음:'평소처럼만 해도 이득이 남습니다.', 순조:'욕심은 반만 부리면 충분해요.',
+  무난:'작은 확인 하나가 하루를 지켜줍니다.', 조심:'급한 마음이 일을 꼬이게 하는 날이에요.',
+  주의:'무리하면 탈이 나니 한 건씩 가세요.'};
+var FT_GOD_SHORT={'비견':'내 힘으로 가는 날','겁재':'겨루는 날','식신':'편안한 날','상관':'재주가 도는 날',
+  '편재':'뜬돈이 오는 날','정재':'정산이 맞는 날','편관':'압박이 드는 날','정관':'질서가 돕는 날','편인':'요령이 트는 날','정인':'도움이 오는 날'};
+var FT_TXT_TOTAL={
+  '비견':'내 힘으로 밀고 나가는 날이에요. 남의 속도에 맞추지 말고 내 라인대로 움직이면 물량이 잘 붙습니다.',
+  '겁재':'동료와 힘을 겨루는 기운이 들어와요. 남의 페이스에 휩쓸리지만 않으면 손해 없이 지나갑니다.',
+  '식신':'편안하게 흘러가는 기운이에요. 무리하지 않아도 일이 술술 풀리고, 입에 좋은 복까지 따라옵니다.',
+  '상관':'재주와 말이 앞서는 날이에요. 현장에서 한마디가 힘이 되지만, 세게 나가면 구설이 붙습니다.',
+  '편재':'뜬돈과 물량이 움직이는 기운이에요. 장거리 한 건, 추가 배송 한 건이 사이좋게 끼어듭니다.',
+  '정재':'정산이 또박또박 맞아떨어지는 기운이에요. 오늘 넣은 건수는 그대로 통장에 남습니다.',
+  '편관':'바깥에서 압박이 들어오는 기운이에요. 단속·민원·급한 콜이 몰릴 수 있으니 속도를 반 박자 줄이세요.',
+  '정관':'규칙과 질서가 나를 도와주는 날이에요. 정해진 동선대로 움직이면 클레임 없이 깔끔하게 끝납니다.',
+  '편인':'잔머리와 요령이 잘 도는 기운이에요. 지름길이 눈에 들어오지만, 확인 없이 넘기면 탈이 납니다.',
+  '정인':'누가 뒤에서 도와주는 기운이에요. 소장님·동료·단골의 한마디가 오늘의 물량을 바꿉니다.'
+};
+var FT_TXT_MONEY={
+  '비견':'내가 먼저 잡은 건은 내 것이에요. 경쟁이 붙어도 양보하지 마세요.',
+  '겁재':'지출이 새는 기운이에요. 기름값·간식값이 평소보다 크게 느껴집니다. 카드 한 번 덜 긁으면 그게 이익이에요.',
+  '식신':'일한 만큼 차곡차곡 쌓여요. 추가 건은 욕심내지 않아도 알아서 들어옵니다.',
+  '상관':'말로 푼 돈이 아까운 날이에요. 흥정보다 정해진 단가대로 가는 게 남는 장사입니다.',
+  '편재':'예상 밖의 추가 배송·팁·장거리 콜이 들어올 수 있어요. 눈에 보이는 기회는 놓치지 마세요.',
+  '정재':'오늘 기록한 건수만큼 정확히 들어옵니다. 정산서를 한 번 더 확인하면 더 좋아요.',
+  '편관':'과태료·수리비 같은 지출이 숨어 있어요. 나가기 전에 차 상태를 한 번 보세요.',
+  '정관':'규정대로 처리한 건이 그대로 돈이 됩니다. 반품·프레시백도 꼼꼼히 챙기세요.',
+  '편인':'요령이 돈이 되는 날이에요. 동선을 한 번만 바꿔도 기름값이 남습니다.',
+  '정인':'도와주는 사람 덕에 남는 장사예요. 동료가 준 정보 하나가 물량으로 바뀝니다.'
+};
+var FT_TXT_SAFE={
+  '비견':'내 운전에 자신이 붙는 날이에요. 자신감이 과속이 되지 않게만 하세요.',
+  '겁재':'남과 겨루다 무리한 끼어들기가 나올 수 있어요. 한 대 양보하면 사고가 사라집니다.',
+  '식신':'마음이 느긋해져 판단이 부드러운 날이에요. 편안할수록 기본을 지키세요.',
+  '상관':'말이 앞서다 신호를 놓칠 수 있어요. 통화는 반드시 세워서 하세요.',
+  '편재':'급한 콜을 쫓다 속도가 붙기 쉬워요. 목적지가 바뀌어도 서행부터.',
+  '정재':'정해진 길로만 다니면 탈이 없어요. 익숙한 길일수록 방심을 조심하세요.',
+  '편관':'압박이 운전대에 그대로 전해지는 날이에요. 재촉이 들어와도 속도를 이기지 마세요.',
+  '정관':'규칙을 지키면 그 자체가 방어막이 됩니다. 안전벨트·신호·제한속도 기본부터.',
+  '편인':'딴생각이 스며들기 쉬워요. 내비를 보다 앞차를 놓치지 마세요.',
+  '정인':'도와주는 기운이 도로에서도 이어져요. 양보받으면 가볍게 손 들어 인사하세요.'
+};
+var FT_TXT_REL={
+  '충':'오늘은 부딪힘의 기운이 있어요. 급정거·끼어들기를 피하고 앞차와 거리를 한 대 더 두세요.',
+  '형':'서로 틀어지는 기운이에요. 주차장과 좁은 골목에서 특히 천천히, 말다툼은 삼가세요.',
+  '파':'흐름이 끊기는 기운이에요. 신호가 바뀌는 순간과 무리한 좌회전을 조심하세요.',
+  '해':'은근한 방해가 생기는 날이에요. 내비와 실제 도로가 다를 수 있으니 진입 전 한 번 더 확인하세요.',
+  '육합':'길이 풀리는 기운이에요. 막히던 구간이 의외로 뚫립니다.',
+  '삼합':'기운이 모이는 날이에요. 같은 방향의 일이 연달아 잘 풀립니다.'
+};
+var FT_TXT_ONLY={
+  0:'나무의 기운이 뻗는 날 — 시작하기 좋고 몸이 가볍습니다.',
+  1:'불의 기운이 강한 날 — 열기가 오르고 마음이 급해져요. 속도보다 여유를 먼저 챙기세요.',
+  2:'흙의 기운이 두터운 날 — 중심이 잡히고 꾸준함이 이깁니다.',
+  3:'쇠의 기운이 서는 날 — 정리와 마무리에 강합니다. 날카로움이 말다툼이 되지 않게만 하세요.',
+  4:'물의 기운이 흐르는 날 — 길이 열리고 흐름이 부드럽습니다.'
+};
+
+function ftBuildCtx(p){
+  var t=ftTodayInfo();
+  var ctx={today:t,rels:[],jit:0};
+  if(!p){
+    ctx.only=true;
+    ctx.lack=ftTodayLack(t);
+    ctx.score=Math.max(48,Math.min(80,60+(t.ganEl===t.zhiEl?7:2)+((ftHash(ftDayStr())%7)-3)));
+    ctx.band=ftBand(ctx.score);
+    return ctx;
+  }
+  var sd=ftProfileSolar(p);
+  if(!sd) return null;
+  var ch=ftChart(sd,p.birthTime);
+  ctx.p=p; ctx.sd=sd; ctx.ch=ch;
+  var dayStem=ch.day.stem;
+  ctx.god=ftTenGod(dayStem,t.gan);
+  ctx.godB=ftTenGod(dayStem,FT_ZHI_MAIN[t.zhi]);
+  ctx.balance=ftBalance(ch);
+  ctx.lack=ftLackEl(ctx.balance,t);
+  ctx.over=ftOverEl(ctx.balance);
+  var zbr=t.zhi;
+  function rel(label,b,w){ var r=ftRelation(b,zbr); if(r) ctx.rels.push({label:label,type:r,branch:b,partner:zbr,w:w}); }
+  rel('년지',ch.year.branch,0.6);
+  rel('일지',ch.day.branch,1.0);
+  if(ch.hour) rel('시지',ch.hour.branch,0.5);
+  ctx.sign=ftStarSign(sd.m,sd.d);
+  ctx.zodiac=ch.year.branch;
+  ctx.jit=(ftHash(sd.y+'-'+sd.m+'-'+sd.d+'|'+ftDayStr())%5)-2;
+  ctx.score=ftCalcScore(ctx);
+  ctx.band=ftBand(ctx.score);
+  ctx.money=ftCalcMoney(ctx);
+  ctx.safe=ftCalcSafe(ctx);
+  return ctx;
+}
+function ftTodayLack(t){
+  var b=[0,0,0,0,0];
+  b[t.ganEl]++; b[t.zhiEl]++;
+  var min=99,i,cand=[];
+  for(i=0;i<5;i++){ if(b[i]<min){ min=b[i]; cand=[i]; } }
+  return (cand.indexOf(t.zhiEl)>=0)?t.zhiEl:cand[0];
+}
+function ftLackEl(b,t){
+  var min=99,i,cand=[];
+  for(i=0;i<5;i++){ if(b[i]<min){ min=b[i]; cand=[i]; } else if(b[i]===min) cand.push(i); }
+  if(cand.length===1) return cand[0];
+  if(cand.indexOf(t.ganEl)>=0) return t.ganEl;
+  if(cand.indexOf(t.zhiEl)>=0) return t.zhiEl;
+  return cand[0];
+}
+function ftOverEl(b){
+  var max=-1,i,el=0;
+  for(i=0;i<5;i++){ if(b[i]>max){ max=b[i]; el=i; } }
+  return el;
+}
+function ftCalcScore(ctx){
+  var s=60,b=ctx.balance,lack=ctx.lack,over=ctx.over;
+  s+=FT_GOD_W[ctx.god]||0;
+  s+=(FT_GOD_W[ctx.godB]||0)*0.5;
+  ctx.rels.forEach(function(r){ s+=(FT_REL_W[r.type]||0)*r.w; });
+  if(ctx.today.ganEl===lack) s+=3;
+  if(ctx.today.zhiEl===lack) s+=6;
+  if(b[over]>=3){
+    if(ctx.today.ganEl===over) s-=2;
+    if(ctx.today.zhiEl===over) s-=2;
+  }
+  if(ctx.today.ganEl===ctx.today.zhiEl) s+=1;
+  var se=ctx.sign.el, te=ctx.today.zhiEl;
+  if(se===te) s+=2;
+  else if((se+1)%5===te) s+=1;
+  else if((te+2)%5===se) s-=2;
+  s+=ctx.jit;
+  return Math.round(Math.max(38,Math.min(97,s)));
+}
+var FT_MONEY_GOD={'비견':6,'겁재':-2,'식신':12,'상관':6,'편재':16,'정재':14,'편관':-9,'정관':5,'편인':2,'정인':7};
+var FT_SAFE_GOD={'비견':0,'겁재':-4,'식신':6,'상관':-2,'편재':-3,'정재':6,'편관':-12,'정관':8,'편인':-4,'정인':5};
+function ftRelBonus(ctx,map){
+  var s=0;
+  ctx.rels.forEach(function(r){
+    var v=map[r.type];
+    if(v==null) v=(r.type==='육합'||r.type==='삼합')?1:0;
+    s+=v*r.w;
+  });
+  return s;
+}
+function ftCalcMoney(ctx){
+  var s=60+(FT_MONEY_GOD[ctx.god]||0);
+  ctx.rels.forEach(function(r){
+    if(r.type==='육합'||r.type==='삼합') s+=4*r.w;
+    else s+=({충:-4,'형':-3,'파':-2,'해':-1}[r.type]||0)*r.w;
+  });
+  if(ctx.today.zhiEl===ctx.lack) s+=4;
+  if(ctx.rels.length===0) s+=2;
+  return Math.round(Math.max(30,Math.min(98,s)));
+}
+function ftCalcSafe(ctx){
+  var s=80+(FT_SAFE_GOD[ctx.god]||0);
+  ctx.rels.forEach(function(r){
+    var v={'충':-12,'형':-8,'파':-6,'해':-4,'육합':5,'삼합':4}[r.type]||0;
+    s+=v*r.w;
+  });
+  if(ctx.today.ganEl===ctx.today.zhiEl) s-=3;
+  if(ctx.today.zhiEl===ctx.over&&ctx.balance[ctx.over]>=3) s-=2;
+  return Math.round(Math.max(30,Math.min(98,s)));
+}
+function ftCautionHours(ctx){
+  var arr=[],i;
+  function push(b){ if(arr.indexOf(b)<0) arr.push(b); }
+  if(ctx.rels){
+    for(i=0;i<ctx.rels.length;i++){
+      var r=ctx.rels[i];
+      if(r.type==='충'||r.type==='형'||r.type==='파'||r.type==='해') push(r.partner);
+    }
+  }
+  for(i=0;i<FT_CHUNG.length;i++){
+    if(FT_CHUNG[i][0]===ctx.today.zhi) push(FT_CHUNG[i][1]);
+    if(FT_CHUNG[i][1]===ctx.today.zhi) push(FT_CHUNG[i][0]);
+    if(ctx.ch&&FT_CHUNG[i][0]===ctx.ch.day.branch) push(FT_CHUNG[i][1]);
+    if(ctx.ch&&FT_CHUNG[i][1]===ctx.ch.day.branch) push(FT_CHUNG[i][0]);
+  }
+  arr.sort(function(a,b){ return ((a*2+23)%24)-((b*2+23)%24); });
+  return arr.slice(0,3);
+}
+function ftGoodHour(ctx){
+  var t=ctx.today.zhi,i;
+  for(i=0;i<FT_YUKHAP.length;i++){
+    if(FT_YUKHAP[i][0]===t) return FT_YUKHAP[i][1];
+    if(FT_YUKHAP[i][1]===t) return FT_YUKHAP[i][0];
+  }
+  return -1;
+}
+
+/* ---------- 화면 ---------- */
+function ftDateLabel(p,sd){
+  var s=sd.y+'.'+('0'+sd.m).slice(-2)+'.'+('0'+sd.d).slice(-2);
+  return s+(p.calType==='lunar'?' (음력으로 입력)':' (양력)');
+}
+function ftElChip(el){
+  return '<span class="ft-el ft-el-'+el+'">'+FT_EL_HJ[el]+' '+FT_EL[el]+'</span>';
+}
+function ftSetupHTML(p,edit){
+  var bd=p?String(p.birthDate||''):'', cal=p&&p.calType==='lunar'?'lunar':'solar', bt=p&&p.birthTime!=null?String(p.birthTime):'unknown';
+  var h='<div class="ft-setup">';
+  h+='<div class="ft-setup-hd"><span class="ft-setup-ic">🔮</span><div><b>진짜 만세력으로 보는 오늘</b>'+
+     '<p>생년월일만 넣으면 60갑자 일진·십신·내 띠와 별자리로 오늘을 읽어드려요. 생일은 이 기기와 내 계정에만 저장됩니다.</p></div></div>';
+  h+='<label class="ft-f"><span>생년월일</span><input type="date" id="ftBirth" value="'+esc(bd)+'" min="1900-01-01" max="2050-12-31" aria-label="생년월일"></label>';
+  h+='<div class="ft-f"><span>달력</span><div class="ft-seg" id="ftCalSeg">'+
+     '<button type="button" data-cal="solar" class="'+(cal==='solar'?'on':'')+'">양력</button>'+
+     '<button type="button" data-cal="lunar" class="'+(cal==='lunar'?'on':'')+'">음력</button></div></div>';
+  h+='<label class="ft-f"><span>태어난 시간</span><select id="ftBirthTime" aria-label="태어난 시간"><option value="unknown">모름 (시주 없이)</option>';
+  for(var i=0;i<12;i++){
+    h+='<option value="'+i+'"'+(bt===String(i)?' selected':'')+'>'+ftHourShort(i)+'</option>';
+  }
+  h+='</select></label>';
+  h+='<label class="ft-chk" id="ftLeapWrap" hidden><input type="checkbox" id="ftLeap" '+(p&&p.birthLeap?'checked':'')+'> <span id="ftLeapTx">윤달</span></label>';
+  h+='<p class="ft-err" id="ftErr" hidden></p>';
+  h+='<button type="button" class="ft-save" id="ftSave">저장하고 오늘 운세 보기</button>';
+  h+='<button type="button" class="ft-link" id="ftNoBirth">생년월일 없이 오늘 일진만 보기</button>';
+  if(edit) h+='<button type="button" class="ft-link" id="ftCancel">취소</button>';
+  h+='<p class="ft-fine">양력·음력 모두 한국천문연구원 음양력 표로 변환하고, 띠와 년주는 입춘 기준으로 계산해요.</p>';
+  h+='</div>';
+  return h;
+}
+function ftSkipHTML(){
+  var skip=ftSkipUntil();
+  if(skip<=Date.now()) return '';
+  var left=Math.ceil((skip-Date.now())/FT_DAY_MS);
+  return '<p class="ft-skipon">지금은 일주일 동안 안 보기가 켜져 있어요'+(left>0?(' · D-'+left):'')+'<button type="button" id="ftUnskip">다시 보기</button></p>';
+}
+function ftResultHTML(ctx){
+  var t=ctx.today, band=ctx.band;
+  var h='';
+  if(ctx.p){
+    h+='<div class="ft-prof"><div class="ft-prof-tx">'+
+       '<b>'+esc(ftDateLabel(ctx.p,ctx.sd))+'</b>'+
+       '<span>'+FT_GAN[ctx.ch.year.stem]+FT_ZHI[ctx.ch.year.branch]+'년 · '+FT_ZODIAC[ctx.zodiac][0]+'띠 '+FT_ZODIAC[ctx.zodiac][1]+' · '+ctx.sign.s+' '+ctx.sign.n+'</span></div>'+
+       '<button type="button" class="ft-edit" id="ftEdit">내 생일 수정</button></div>';
+  }else{
+    h+='<div class="ft-prof"><div class="ft-prof-tx"><b>오늘 일진만 보는 중</b>'+
+       '<span>생년월일을 넣으면 내 사주까지 겹쳐 봐요</span></div>'+
+       '<button type="button" class="ft-edit" id="ftEdit">생일 넣기</button></div>';
+  }
+  h+='<div class="ft-hero">'+
+     '<div class="ft-ring" style="--p:'+ctx.score+'"><div class="ft-ring-in"><b>'+ctx.score+'</b><span>점</span></div></div>'+
+     '<div class="ft-hero-tx">'+
+       '<span class="ft-hero-k">'+(t.m)+'월 '+(t.d)+'일 '+['일','월','화','수','목','금','토'][t.wd]+'요일 · <b>'+t.name+'</b>일 · '+FT_EL_HJ[t.ganEl]+'·'+FT_EL_HJ[t.zhiEl]+' 기운</span>'+
+       '<span class="ft-grade '+band.c+'">'+band.e+' '+band.k+'</span>'+
+       '<p class="ft-hero-s">'+esc(ftHeadline(ctx))+'</p>'+
+     '</div></div>';
+  if(ctx.only){
+    h+='<div class="ft-sec"><div class="ft-sec-h"><i>💬</i>오늘의 일진</div><p>'+esc(FT_TXT_ONLY[t.zhiEl])+'</p>'+
+       '<p class="ft-dim">오늘은 '+t.name+'일, '+FT_EL_HJ[t.ganEl]+'·'+FT_EL_HJ[t.zhiEl]+' 기운이 겹친 날이에요. 생년월일을 넣으면 내 일간과 오늘 일진의 십신·합충까지 겹쳐서 훨씬 정확하게 봐드려요.</p></div>';
+    h+='<div class="ft-sec"><div class="ft-sec-h"><i>🚚</i>운전·안전운</div><p>'+esc(FT_TXT_SAFE['정관'])+'</p>'+
+       '<div class="ft-hours"><span class="ft-hr warn">주의 '+ftHourRange(ftCautionHours(ctx)[0])+'</span></div></div>';
+    h+='<div class="ft-sec"><div class="ft-sec-h"><i>🍀</i>오늘의 행운</div>'+ftLuckyHTML(ctx)+'</div>';
+    h+=ftSkipHTML();
+    h+='<div class="ft-acts"><button type="button" class="ft-b ghost" id="ftSkip">일주일 동안 안 보기</button>'+
+       '<button type="button" class="ft-b go" id="ftToday">오늘도 안전운전!</button></div>';
+    h+='<p class="ft-note">생일을 넣으면 띠·별자리·사주까지 반영한 운세로 바뀌어요. 더보기 → 기타 · 홈의 🔮 버튼에서 언제든 다시 볼 수 있어요.</p>';
+    return h;
+  }
+  var relTxt=ftRelLine(ctx);
+  h+='<div class="ft-sec"><div class="ft-sec-h"><i>💬</i>총운<span class="ft-god">'+ctx.god+'</span></div>'+
+     '<p>'+esc(FT_TXT_TOTAL[ctx.god])+' '+esc(FT_BAND_SUF[band.k])+'</p>'+
+     (relTxt?'<p class="ft-relnote">'+relTxt+'</p>':'')+
+     '<div class="ft-meters">'+
+       '<div class="ft-meter"><span>물량·재물</span><i style="--v:'+ctx.money+'"><em></em></i><b>'+ctx.money+'</b></div>'+
+       '<div class="ft-meter"><span>안전운</span><i style="--v:'+ctx.safe+'"><em></em></i><b>'+ctx.safe+'</b></div>'+
+     '</div></div>';
+  h+='<div class="ft-sec"><div class="ft-sec-h"><i>📦</i>물량·재물운</div><p>'+esc(FT_TXT_MONEY[ctx.god])+'</p>'+
+     '<div class="ft-tags"><span class="ft-tag'+(ctx.money>=70?' good':'')+'">물량 지수 '+ctx.money+'</span>'+
+     '<span class="ft-tag">'+FT_EL_HJ[ctx.lack]+' 기운 보충</span></div></div>';
+  h+='<div class="ft-sec"><div class="ft-sec-h"><i>🚚</i>운전·안전운</div><p>'+esc(FT_TXT_SAFE[ctx.god])+'</p>'+
+     '<div class="ft-hours">'+ftHoursHTML(ctx)+'</div></div>';
+  h+='<div class="ft-sec"><div class="ft-sec-h"><i>🍀</i>오늘의 행운</div>'+ftLuckyHTML(ctx)+
+     '<p class="ft-dim">사주에 '+FT_EL[ctx.lack]+'('+FT_EL_HJ[ctx.lack]+')'+FT_EL_P[ctx.lack]+' 모자라요. '+FT_EL_COLOR[ctx.lack]+' 소품, '+FT_EL_DIR[ctx.lack]+', '+FT_EL_NUM[ctx.lack]+' 숫자가 오늘의 빈자리를 채워줍니다.</p></div>';
+  h+='<details class="ft-dt"><summary>사주 자세히 보기<em>년·월·일·시 · 십신 · 합충 · 오행</em></summary>'+ftDetailHTML(ctx)+'</details>';
+  h+=ftSkipHTML();
+  h+='<div class="ft-acts"><button type="button" class="ft-b ghost" id="ftSkip">일주일 동안 안 보기</button>'+
+     '<button type="button" class="ft-b go" id="ftToday">오늘도 안전운전!</button></div>';
+  h+='<p class="ft-note">일주는 60갑자 기준일 계산, 년·월주는 입춘과 절기(태양황경), 음력은 한국천문연구원 음양력 표로 계산했어요. 운세는 하루 한 번 새로 나옵니다.</p>';
+  return h;
+}
+function ftHeadline(ctx){
+  if(ctx.only) return '오늘은 '+FT_EL[ctx.today.zhiEl]+' 기운이 도는 날 · '+ctx.band.short;
+  return FT_GOD_SHORT[ctx.god]+' · '+ctx.band.short;
+}
+function ftRelLine(ctx){
+  if(!ctx.rels.length) return '';
+  var order={'충':5,'형':4,'파':3,'해':2,'삼합':1,'육합':0};
+  var list=ctx.rels.slice().sort(function(a,b){ return (order[b.type]||0)-(order[a.type]||0); });
+  var r=list[0];
+  var name={'육합':'육합','삼합':'삼합(반합)','충':'충','형':'형','파':'파','해':'해'}[r.type];
+  var note={'육합':'기운이 서로 붙어 일이 부드럽게 풀려요.','삼합':'기운이 모여 힘이 커져요. 같은 방향의 일이 연달아 잘 풀립니다.','충':'서로 부딪히는 기운이라 변수와 급한 일이 생기기 쉬워요.','형':'틀어지는 기운이라 말다툼·클레임이 붙기 쉬워요.','파':'흐름이 끊기는 기운이라 계획이 한 번 꺾일 수 있어요.','해':'은근한 방해가 숨어 있는 날이에요.'}[r.type];
+  return '<b>'+r.label+' '+FT_ZHI[r.branch]+' × 오늘 '+FT_ZHI[r.partner]+' — '+name+'</b> '+esc(note);
+}
+function ftHoursHTML(ctx){
+  var c=ftCautionHours(ctx), g=ftGoodHour(ctx), h='';
+  if(c.length){
+    h+='<span class="ft-hr-l">조심할 시간</span>';
+    for(var i=0;i<c.length;i++) h+='<span class="ft-hr warn">'+ftHourRange(c[i])+'</span>';
+  }else{
+    h+='<span class="ft-hr ok">따로 조심할 시간대는 없어요</span>';
+  }
+  if(g>=0) h+='<span class="ft-hr good">행운 '+ftHourRange(g)+'</span>';
+  return h;
+}
+function ftLuckyHTML(ctx){
+  var el=ctx.lack;
+  return '<div class="ft-lucky">'+
+    '<div class="ft-lk"><span>행운의 색</span><b><i style="--fc:'+FT_EL_HEX[el][0]+';--fd:'+FT_EL_HEX[el][1]+'"></i>'+FT_EL_COLOR[el]+'</b></div>'+
+    '<div class="ft-lk"><span>방향</span><b>'+FT_EL_DIR[el]+'</b></div>'+
+    '<div class="ft-lk"><span>숫자</span><b>'+FT_EL_NUM[el]+'</b></div>'+
+    '</div><p class="ft-dim">'+esc(FT_EL_ITEM[el])+'을 챙기면 오늘 기운이 한결 부드러워져요.</p>';
+}
+function ftPillarHTML(label,v,dayStem,isDay){
+  if(!v) return '<div class="ft-pil"><span class="ft-pil-l">'+label+'</span><b class="ft-pil-c ft-pil-none">·</b><b class="ft-pil-c ft-pil-none">·</b><em>모름</em></div>';
+  var ge=FT_GAN_EL[v.stem], ze=FT_ZHI_EL[v.branch];
+  var god=isDay?'일간':ftTenGod(dayStem,v.stem);
+  return '<div class="ft-pil"><span class="ft-pil-l">'+label+'</span>'+
+    '<b class="ft-pil-c ft-el-'+ge+'">'+FT_GAN[v.stem]+'</b>'+
+    '<b class="ft-pil-c ft-el-'+ze+'">'+FT_ZHI[v.branch]+'</b>'+
+    '<em>'+god+'</em></div>';
+}
+function ftDetailHTML(ctx){
+  var ch=ctx.ch, sd=ctx.sd, b=ctx.balance;
+  var h='<div class="ft-pils">'+
+    ftPillarHTML('년주',ch.year,ch.day.stem,false)+
+    ftPillarHTML('월주',ch.month,ch.day.stem,false)+
+    ftPillarHTML('일주',ch.day,ch.day.stem,true)+
+    ftPillarHTML('시주',ch.hour,ch.day.stem,false)+'</div>';
+  h+='<div class="ft-line"><span>오늘 일진</span><b>'+ctx.today.name+' · '+FT_EL_HJ[ctx.today.ganEl]+'·'+FT_EL_HJ[ctx.today.zhiEl]+' 기운</b></div>';
+  h+='<div class="ft-line"><span>내 일간</span><b>'+FT_GAN[ch.day.stem]+' '+FT_EL[FT_GAN_EL[ch.day.stem]]+' · 오늘은 <i>'+ctx.god+'</i></b></div>';
+  h+='<div class="ft-line"><span>십신 뜻</span><b>'+esc(FT_GOD_INFO[ctx.god])+'</b></div>';
+  if(ctx.rels.length){
+    h+='<div class="ft-line"><span>합·충</span><b class="ft-relb">'+ctx.rels.map(function(r){
+      return r.label+' '+FT_ZHI[r.branch]+'·'+FT_ZHI[r.partner]+' '+({'삼합':'삼합(반합)'}[r.type]||r.type);
+    }).join(' / ')+'</b></div>';
+  }else{
+    h+='<div class="ft-line"><span>합·충</span><b>오늘 일진과 특별한 합·충은 없어요</b></div>';
+  }
+  h+='<div class="ft-obars">';
+  for(var i=0;i<5;i++){
+    h+='<div class="ft-ob"><span>'+FT_EL_HJ[i]+' '+FT_EL[i]+'</span><i class="ft-el-'+i+'"><em style="width:'+Math.round(b[i]/8*100)+'%"></em></i><b>'+b[i]+'</b></div>';
+  }
+  h+='</div>';
+  h+='<div class="ft-line"><span>음력 생일</span><b>'+(sd.lunar?(sd.lunar.y+'.'+('0'+sd.lunar.m).slice(-2)+'.'+('0'+sd.lunar.d).slice(-2)+(sd.lunar.leap?' (윤달)':'')):'-')+'</b></div>';
+  h+='<p class="ft-fine">입춘·절기(태양황경)와 JDN 60갑자, 한국천문연구원 음양력 표 기준입니다. 태어난 시간을 넣으면 시주와 오행 분포까지 반영돼요.</p>';
+  return h;
+}
 function ftRender(){
   var box=$('#ftBody'); if(!box) return;
-  var rec=ftTodayRec(), col=ftColorOf(rec.color), txt=QF_FORTUNES[rec.idx]||'';
-  var d=new Date(), wd=['일','월','화','수','목','금','토'][d.getDay()];
-  var skip=ftSkipUntil(), left=Math.ceil((skip-Date.now())/FT_DAY_MS);
-  var h='<div class="ft-card">'+
-    '<span class="ft-orb" aria-hidden="true">🔮</span>'+
-    '<div class="ft-day">'+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+wd+'요일 · 오늘의 한 줄</div>'+
-    '<p class="ft-txt">'+esc(txt)+'</p>'+
-    '<div class="ft-meta">'+
-      '<span class="ft-color"><i style="--fc:'+col.c+';--fd:'+col.d+'" aria-hidden="true"></i>행운의 색 <b>'+esc(col.n)+'</b></span>'+
-      '<span class="ft-num">행운의 숫자 <b>'+rec.num+'</b></span>'+
-    '</div>'+
-  '</div>'+
-  (skip>Date.now()
-    ? '<p class="ft-skipon">지금은 일주일 동안 안 보기가 켜져 있어요'+(left>0?(' · D-'+left):'')+'<button type="button" id="ftUnskip">다시 보기</button></p>'
-    : '')+
-  '<div class="ft-acts">'+
-    '<button type="button" class="ft-b ghost" id="ftSkip">일주일 동안 안 보기</button>'+
-    '<button type="button" class="ft-b go" id="ftToday">오늘도 안전운전!</button>'+
-  '</div>'+
-  '<p class="ft-note">운세는 하루에 한 번 새로 나와요. 더보기 → 기타 · 홈의 🔮 버튼에서 언제든 다시 볼 수 있어요.</p>';
-  box.innerHTML=h;
+  var p=ftProfileRaw();
+  var mode=FT_UI.mode;
+  if(mode==='auto'){
+    if(!p&&!FT_TODAYONLY) mode='setup';
+    else mode=p?'view':'only';
+  }
+  if(mode==='setup'||mode==='edit'){
+    box.innerHTML=ftSetupHTML(mode==='edit'?p:null,mode==='edit');
+    ftSetupPaint(p,mode==='edit');
+    return;
+  }
+  var ctx=ftBuildCtx(p);
+  if(!ctx){
+    box.innerHTML=ftSetupHTML(p,true)+'';
+    ftSetupPaint(p,true);
+    var e=$('#ftErr'); if(e){ e.hidden=false; e.textContent='그 생년월일은 변환할 수 없어요(1900~2050년). 다시 확인해 주세요.'; }
+    return;
+  }
+  box.innerHTML=ftResultHTML(ctx);
+}
+function ftSetupPaint(p,edit){
+  var wrap=$('#ftLeapWrap');
+  var calBtn=document.querySelectorAll('#ftCalSeg [data-cal]');
+  var cal=p&&p.calType==='lunar'?'lunar':'solar';
+  for(var i=0;i<calBtn.length;i++) calBtn[i].className=(calBtn[i].getAttribute('data-cal')===cal?'on':'');
+  ftLeapPaint();
+}
+function ftLeapPaint(){
+  var inp=$('#ftBirth'), wrap=$('#ftLeapWrap'), tx=$('#ftLeapTx');
+  if(!inp||!wrap) return;
+  var v=String(inp.value||'');
+  var lunar=false, seg=$('#ftCalSeg');
+  if(seg){
+    var on=seg.querySelector('[data-cal].on');
+    lunar=!!(on&&on.getAttribute('data-cal')==='lunar');
+  }
+  if(!lunar||v.length!==10){ wrap.hidden=true; return; }
+  var a=v.split('-'), y=+a[0], m=+a[1];
+  var lp=ftLunarLeapMonth(y);
+  if(lp===m){ wrap.hidden=false; if(tx) tx.textContent='윤'+(m)+'월 (윤달)'; }
+  else wrap.hidden=true;
+}
+function ftSaveProfile(){
+  var inp=$('#ftBirth'), seg=$('#ftCalSeg'), sel=$('#ftBirthTime'), leap=$('#ftLeap'), err=$('#ftErr');
+  var v=String(inp?inp.value:'');
+  function fail(msg){ if(err){ err.hidden=false; err.textContent=msg; } }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ fail('생년월일을 넣어 주세요.'); return; }
+  var a=v.split('-'), y=+a[0], m=+a[1], d=+a[2];
+  if(!(y>=1900&&y<=2050)){ fail('1900년부터 2050년 사이로 넣어 주세요.'); return; }
+  var cal='solar';
+  if(seg){ var on=seg.querySelector('[data-cal].on'); if(on) cal=on.getAttribute('data-cal'); }
+  var isLeap=!!(leap&&leap.checked&&!$('#ftLeapWrap').hidden);
+  if(cal==='lunar'){
+    if(d>ftLunarMonthDays(y,m,isLeap)){ fail('그 음력 달에는 '+ftLunarMonthDays(y,m,isLeap)+'일까지만 있어요.'); return; }
+    if(!ftLunarToSolar(y,m,d,isLeap)){ fail('음력 날짜를 확인해 주세요.'); return; }
+  }else{
+    if(d>ftSolarMonthDays(y,m)){ fail('그 달에는 '+ftSolarMonthDays(y,m)+'일까지만 있어요.'); return; }
+    if(!ftSolarToLunar(y,m,d)){ fail('양력 날짜를 확인해 주세요.'); return; }
+  }
+  var bt=sel?String(sel.value):'unknown';
+  ftProfileSet({birthDate:v,calType:cal,birthTime:bt,birthLeap:isLeap?true:false});
+  FT_UI.mode='auto'; FT_TODAYONLY=false;
+  ftRender();
+  toast('생일을 저장했어요 · 이제 진짜 만세력으로 봐요');
 }
 function ftBind(){
   var w=$('#mFortuneWrap');
-  if(w) w.addEventListener('click',function(e){
-    if(e.target.closest('#ftSkip')){
-      ftSkipSet(true); ftMarkToday(); closeMS('mFortuneWrap');
-      toast('일주일 동안 운세 팝업을 쉬어갈게요'); return;
-    }
-    if(e.target.closest('#ftUnskip')){
-      ftSkipSet(false); toast('다음날부터 다시 하루 한 번 운세를 보여드릴게요');
-      ftRender(); return;
-    }
-    if(e.target.closest('#ftToday')){ ftMarkToday(); closeMS('mFortuneWrap'); return; }
-  });
+  if(w){
+    w.addEventListener('click',function(e){
+      var cal=e.target.closest('#ftCalSeg [data-cal]');
+      if(cal){
+        var seg=$('#ftCalSeg'), all=seg?seg.querySelectorAll('[data-cal]'):[];
+        for(var i=0;i<all.length;i++) all[i].className=(all[i]===cal?'on':'');
+        ftLeapPaint(); return;
+      }
+      if(e.target.closest('#ftSave')){ ftSaveProfile(); return; }
+      if(e.target.closest('#ftEdit')){ FT_UI.mode=ftProfileRaw()?'edit':'setup'; ftRender(); return; }
+      if(e.target.closest('#ftCancel')){ FT_UI.mode='auto'; ftRender(); return; }
+      if(e.target.closest('#ftNoBirth')){ FT_TODAYONLY=true; FT_UI.mode='auto'; ftRender(); return; }
+      if(e.target.closest('#ftSkip')){
+        ftSkipSet(true); ftMarkToday(); closeMS('mFortuneWrap');
+        toast('일주일 동안 운세 팝업을 쉬어갈게요'); return;
+      }
+      if(e.target.closest('#ftUnskip')){
+        ftSkipSet(false); toast('다음날부터 다시 하루 한 번 운세를 보여드릴게요');
+        ftRender(); return;
+      }
+      if(e.target.closest('#ftToday')){ ftMarkToday(); closeMS('mFortuneWrap'); return; }
+    });
+    w.addEventListener('change',function(e){
+      if(e.target&&(e.target.id==='ftBirth'||e.target.closest&&e.target.closest('#ftCalSeg'))) ftLeapPaint();
+    });
+    w.addEventListener('input',function(e){
+      if(e.target&&e.target.id==='ftBirth') ftLeapPaint();
+    });
+  }
   var hc=$('#homeFtChip');
   if(hc) hc.addEventListener('click',function(){ ftOpen(); });
   var mr=$('#mFortune');
@@ -15887,6 +16391,7 @@ function qfBundle(){
   try{ b.data.insp={data:JSON.parse(JSON.stringify(inspData)),meta:JSON.parse(JSON.stringify(inspMeta))}; }catch(e){}
   try{ b.data.game={d:mgDelta(),at:mgDeltaAt()}; }catch(e){}
   try{ b.data.gift={m:mgGiftLedger()}; }catch(e){}
+  try{ var fp=ftProfileRaw(); if(fp) b.data.fortune=fp; }catch(e){}
   return b;
 }
 function qfSyncLabel(){
@@ -15994,6 +16499,17 @@ function qfApplyBundle(b){
   }
   if(d.car&&typeof d.car==='object'){ try{ car=normalizeCar(d.car); saveCar(); n++; }catch(e){} }
   if(d.wage&&typeof d.wage==='object'){ try{ wage=normalizeWage(d.wage); saveWage(); n++; }catch(e){} }
+  if(d.fortune&&d.fortune.birthDate){
+    try{
+      var lp=ftProfileRaw();
+      if(!lp||(Number(d.fortune.at)||0)>(Number(lp.at)||0)){
+        localStorage.setItem(FT_PROFILE_KEY,JSON.stringify(d.fortune));
+        var fw=$('#mFortuneWrap');
+        if(fw&&!fw.hidden) ftRender();
+      }
+      n++;
+    }catch(e){}
+  }
   if(d.insp&&d.insp.data&&typeof d.insp.data==='object'){
     try{
       var cur={}; try{ cur=JSON.parse(localStorage.getItem(INSP_KEY)||'{}')||{}; }catch(e2){}
