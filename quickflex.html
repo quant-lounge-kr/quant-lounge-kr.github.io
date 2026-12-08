@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.11.29-9">
+<meta name="qf-ver" content="2026.12.09-1">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -513,6 +513,18 @@ svg{display:block}
 .qstep:active{background:rgba(var(--mint-rgb),.16);color:var(--mint-tx);border-color:rgba(var(--mint-rgb),.34);transform:scale(.95)}
 .qstep.minus:active{background:rgba(var(--rose-rgb),.2);color:var(--rose-tx);border-color:rgba(var(--rose-rgb),.46)}
 .row.rate-on .qsteps{display:none}
+/* 🏠 방문 가구수 — 단가 없는 콤팩트 1줄 바 (일반 배송 카드 하단 · 프레시백 위) */
+.h-bar{display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.h-k{display:inline-flex;align-items:center;gap:3px;font-size:calc(11px * var(--fs-scale));font-weight:650;color:var(--tx-2);letter-spacing:-.02em;white-space:nowrap;flex:none}
+.h-k i{font-style:normal;font-size:calc(10px * var(--fs-scale));opacity:.9;line-height:1}
+.h-ref{display:inline-block;font-size:calc(9px * var(--fs-scale));font-weight:700;color:var(--cyan-tx-c);background:rgba(var(--cyan-rgb),.1);border:1px solid rgba(var(--cyan-rgb),.24);border-radius:999px;padding:2px 6px;letter-spacing:-.02em;white-space:nowrap;flex:none;line-height:1.25;margin-left:1px}
+.h-step{margin-left:auto;display:flex;align-items:center;background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);border-radius:9px;height:30px;flex:none;overflow:hidden}
+.h-step button{width:27px;height:28px;display:grid;place-items:center;color:var(--tx-2);font-size:calc(14px * var(--fs-scale));font-weight:600;line-height:1}
+.h-step button:active{color:var(--mint);background:rgba(var(--fg-rgb),.06)}
+.h-step input{width:40px;height:28px;text-align:center;font-size:calc(13px * var(--fs-scale));font-weight:700;color:var(--tx);letter-spacing:-.02em;background:none;font-variant-numeric:tabular-nums}
+.h-u{padding:0 7px 0 1px;font-size:calc(9.5px * var(--fs-scale));font-weight:650;color:var(--tx-3);letter-spacing:-.02em;white-space:nowrap}
+html.qf-fs-large .h-ref,html.qf-fs-xlarge .h-ref{display:none}
+html.qf-fs-large .h-k,html.qf-fs-xlarge .h-k{letter-spacing:-.05em}
 html.theme-light .qstep{background:#f5f8fc;border-color:#e5ebf4;color:#475569}
 html.theme-light .qstep.minus{color:#b91c1c;background:#fdf3f3;border-color:#f6d7d7}
 html.theme-light .qstep:active{background:#e6f7f3;color:#0f766e;border-color:#b7e5db}
@@ -3686,14 +3698,15 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
         <button class="bp-item" type="button" data-bp="1"><em>2</em>배송 전쟁터</button>
         <button class="bp-item" type="button" data-bp="2"><em>3</em>오늘도 배송 중</button>
         <button class="bp-item" type="button" data-bp="3"><em>4</em>행복을 배송합니다</button>
-        <button class="bp-item" type="button" data-bp="4"><em>5</em>The Entertainer</button>
-        <button class="bp-item" type="button" data-bp="5"><em>6</em>윌리엄 텔 서곡</button>
-        <button class="bp-item" type="button" data-bp="6"><em>7</em>환희의 송가</button>
-        <button class="bp-item" type="button" data-bp="7"><em>8</em>산왕의 궁전에서</button>
-        <button class="bp-item" type="button" data-bp="8"><em>9</em>Jingle Bells</button>
-        <button class="bp-item" type="button" data-bp="9"><em>10</em>Maple Leaf Rag</button>
+        <button class="bp-item" type="button" data-bp="4"><em>5</em>퀵플렉스 인생 만세</button>
+        <button class="bp-item" type="button" data-bp="5"><em>6</em>The Entertainer</button>
+        <button class="bp-item" type="button" data-bp="6"><em>7</em>윌리엄 텔 서곡</button>
+        <button class="bp-item" type="button" data-bp="7"><em>8</em>환희의 송가</button>
+        <button class="bp-item" type="button" data-bp="8"><em>9</em>산왕의 궁전에서</button>
+        <button class="bp-item" type="button" data-bp="9"><em>10</em>Jingle Bells</button>
+        <button class="bp-item" type="button" data-bp="10"><em>11</em>Maple Leaf Rag</button>
       </div>
-      <div class="bp-cred">🎼 5~10번은 퍼블릭 도메인·CC0 공개 음원<br><span>Wikimedia Commons · US Marine Band · US Air Force Band · Musopen · James Brigham</span></div>
+      <div class="bp-cred">🎼 6~11번은 퍼블릭 도메인·CC0 공개 음원<br><span>Wikimedia Commons · US Marine Band · US Air Force Band · Musopen · James Brigham</span></div>
     </div>
     <div class="monthbar">
       <button class="nav" id="prevM" aria-label="이전 달">
@@ -5200,7 +5213,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.11.29-9';
+const QF_VER = '2026.12.09-1';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5413,7 +5426,9 @@ function normalize(d){
       var hours=hround(Math.min(24,Math.max(0,fnum(day.hours))));
       /* hoursCustom: 그 날짜만 직접 지정한 시간인지. 예전 데이터(hours>0)는 개별 지정으로 본다. */
       var custom=(day.hoursCustom===true)||(day.hoursCustom===undefined&&hours>0);
-      if(items.length||exps.length||hours>0) days[k]={items:items,expenses:exps,hours:hours,hoursCustom:!!custom};
+      /* 🏠 방문 가구수: 단가 없는 순수 기록 (수입·건수·시급 계산에서 제외) */
+      var households=Math.max(0,Math.min(99999,Math.floor(num(day.households)||0)));
+      if(items.length||exps.length||hours>0||households>0) days[k]={items:items,expenses:exps,hours:hours,hoursCustom:!!custom,households:households};
     });
   }
   return {presets:presets,goal:Math.max(0,num(d.goal)||3000000),days:days,mode:d.mode==='net'?'net':'gross'};
@@ -5494,7 +5509,7 @@ function rateCmpHTML(rate,cls){
 /* ---------------- day math ---------------- */
 function dayObj(key,create){
   var d=state.days[key];
-  if(!d&&create){ d=state.days[key]={items:[],expenses:[],hours:0,hoursCustom:false}; }
+  if(!d&&create){ d=state.days[key]={items:[],expenses:[],hours:0,hoursCustom:false,households:0}; }
   return d;
 }
 function dGross(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].rate||0)*(d.items[i].count||0);return s;}
@@ -5805,7 +5820,7 @@ function prune(key){
     return false;
   });
   d.expenses=d.expenses.filter(function(e){ return e.amount>0 || (e.name||'').trim()!=='' || e===_freshExp; });
-  if(!d.items.length&&!d.expenses.length&&!(d.hours>0)) delete state.days[key];
+  if(!d.items.length&&!d.expenses.length&&!(d.hours>0)&&!(d.households>0)) delete state.days[key];
 }
 var _fresh=null, _freshExp=null;
 
@@ -5857,6 +5872,55 @@ function rowHTML(pid,iid,r){
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function escAttr(s){return esc(s);}
 
+/* ---------------- 🏠 방문 가구수 (단가 없는 순수 기록 · 수입/건수/시급/EXP 제외) ---------------- */
+function dayHouse(key){
+  var d=state.days[key];
+  return d?Math.max(0,Math.floor(num(d.households)||0)):0;
+}
+function generalDeliv(key){
+  var d=state.days[key]; if(!d) return 0;
+  var s=0;
+  d.items.forEach(function(i){
+    if(!i.presetId) return;
+    var p=null;
+    for(var j=0;j<state.presets.length;j++) if(state.presets[j].id===i.presetId){ p=state.presets[j]; break; }
+    if(p&&/일반\s*배송/.test(p.name||'')) s+=(i.count||0);
+  });
+  return s;
+}
+function hRateTxt(gc,hh){ return (Math.round(gc/hh*10)/10).toFixed(1)+'건'; }
+function houseBarHTML(key){
+  var hh=dayHouse(key), gc=generalDeliv(key);
+  var ref=(hh>0&&gc>0)?'<span class="h-ref" data-href>가구당 '+hRateTxt(gc,hh)+'</span>':'';
+  return '<div class="h-bar" data-house>'+
+    '<span class="h-k"><i>🏠</i>방문 가구수</span>'+ref+
+    '<div class="h-step">'+
+      '<button type="button" data-hdec aria-label="가구수 하나 빼기">−</button>'+
+      '<input data-house-inp type="text" inputmode="numeric" pattern="[0-9]*" value="'+(hh||'')+'" placeholder="0" aria-label="방문 가구수">'+
+      '<button type="button" data-hinc aria-label="가구수 하나 더하기">+</button>'+
+      '<span class="h-u">가구</span>'+
+    '</div></div>';
+}
+/* 스테퍼·숫자 입력 후 포커스를 잃지 않고 배지·참고치만 갱신 */
+function updateHouseUI(){
+  if(!sel) return;
+  var bar=document.querySelector('#itemsList .h-bar'); if(!bar) return;
+  var hh=dayHouse(sel), gc=generalDeliv(sel);
+  var inp=bar.querySelector('[data-house-inp]');
+  if(inp&&document.activeElement!==inp) inp.value=hh?hh:'';
+  var ref=bar.querySelector('[data-href]');
+  var step=bar.querySelector('.h-step');
+  if(hh>0&&gc>0){
+    var txt='가구당 '+hRateTxt(gc,hh);
+    if(ref) ref.textContent=txt;
+    else if(step&&step.parentNode){
+      var sp=document.createElement('span');
+      sp.className='h-ref'; sp.setAttribute('data-href',''); sp.textContent=txt;
+      step.parentNode.insertBefore(sp,step);
+    }
+  }else if(ref&&ref.parentNode){ ref.parentNode.removeChild(ref); }
+}
+
 function renderPanel(){
   var panel=$('#panel');
   if(!sel){
@@ -5878,9 +5942,14 @@ function renderPanel(){
 
   var day=state.days[sel];
   var html='';
+  /* 가구수 바는 '일반 배송' 카드 하단에 붙는다 (없으면 첫 번째 항목) */
+  var genPid=null;
+  state.presets.forEach(function(p){ if(genPid===null&&/일반\s*배송/.test(p.name||'')) genPid=p.id; });
+  if(genPid===null&&state.presets.length) genPid=state.presets[0].id;
   state.presets.forEach(function(p){
     var it=day.items.filter(function(i){return i.presetId===p.id;})[0]||null;
     html+=rowHTML(p.id,null,{item:it,preset:p});
+    if(p.id===genPid) html+=houseBarHTML(sel);
   });
   day.items.filter(function(i){return !i.presetId;}).forEach(function(it){
     html+=rowHTML(null,it.id,{item:it,preset:null});
@@ -5950,7 +6019,7 @@ function setHours(v){
   var d=dayObj(sel,true);
   d.hours=h;
   d.hoursCustom=true;          /* 이 날짜만 개별 시간 (설정의 고정값은 그대로) */
-  if(!d.items.length&&!d.expenses.length&&!(h>0)) delete state.days[sel];
+  if(!d.items.length&&!d.expenses.length&&!(h>0)&&!(d.households>0)) delete state.days[sel];
   save();
   updateHoursUI();
   updatePanelTotals();
@@ -5963,7 +6032,7 @@ function revertHours(){
   if(!d) return;
   d.hours=0;
   d.hoursCustom=false;         /* 그날만 고정값으로 되돌리기 */
-  if(!d.items.length&&!d.expenses.length) delete state.days[sel];
+  if(!d.items.length&&!d.expenses.length&&!(d.households>0)) delete state.days[sel];
   save();
   updateHoursUI();
   updatePanelTotals();
@@ -5976,11 +6045,13 @@ function updatePanelTotals(){
   var g=dGross(sel), e=dExp(sel), c=dCount(sel), net=g-e, hrs=dHours(sel);
   var day=state.days[sel];
   $('#dpTotal').textContent=won(g);
-  var sub=c+'건';
-  if(hrs>0) sub+=' · '+fmtH(hrs)+'시간';
+  var hh=dayHouse(sel);
+  var sub=(c>0||!hh)?(won(c)+'건'):'';
+  if(hh>0) sub+=(sub?' · ':'')+won(hh)+'가구';
+  if(hrs>0) sub+=(sub?' · ':'')+fmtH(hrs)+'시간';
   if(mode==='net') sub+=' · 순수익 '+wonW(net);
   else if(e>0) sub+=' · 순수익 '+wonW(net);
-  else sub+=' · 항목 '+(day?day.items.filter(function(i){return i.count>0;}).length:0)+'개';
+  else if(c>0||!hh) sub+=' · 항목 '+(day?day.items.filter(function(i){return i.count>0;}).length:0)+'개';
   $('#dpSub').textContent=sub;
   var cap=$('#dpCap');
   if(cap){
@@ -6001,6 +6072,7 @@ function updatePanelTotals(){
     if(alt&&Math.abs(alt.v-rb.v)>=1) f+='<span class="hr sub">'+alt.lab+' 시급 <b>'+wonW(Math.round(alt.v/hrs))+'</b><i>/h</i></span>';
   }
   $('#dpFoot').innerHTML=f;
+  updateHouseUI();
 }
 function updateRowAmounts(){
   var list=$('#itemsList');
@@ -6091,7 +6163,13 @@ function bind(){
   var dpBody=$('#dpBody');
   dpBody.addEventListener('input',function(e){
     var t=e.target;
-    if(t.hasAttribute('data-count')){
+    if(t.hasAttribute('data-house-inp')){
+      var cleanH=t.value.replace(/[^\d]/g,'').slice(0,5);
+      if(cleanH!==t.value) t.value=cleanH;
+      var dh=dayObj(sel,true); if(!dh) return;
+      dh.households=cleanH?parseInt(cleanH,10):0;
+      refresh();
+    }else if(t.hasAttribute('data-count')){
       var row=t.closest('.row');
       var pid=row.getAttribute('data-pid'), iid=row.getAttribute('data-iid');
       var clean=t.value.replace(/[^\d]/g,'').slice(0,5);
@@ -6158,6 +6236,18 @@ function bind(){
 
   list.addEventListener('click',function(e){
     var t=e.target;
+    var hbar=t.closest('.h-bar');
+    if(hbar){
+      if(t.hasAttribute('data-hinc')||t.hasAttribute('data-hdec')){
+        var hd=dayObj(sel,true); if(!hd) return;
+        var step=t.hasAttribute('data-hinc')?1:-1;
+        hd.households=Math.max(0,Math.min(99999,(hd.households||0)+step));
+        var hinp=hbar.querySelector('[data-house-inp]');
+        if(hinp) hinp.value=hd.households||'';
+        refresh();
+      }
+      return;
+    }
     var row=t.closest('.row'); if(!row) return;
     var pid=row.getAttribute('data-pid'), iid=row.getAttribute('data-iid');
 
@@ -7929,16 +8019,16 @@ function bindCar(){
 /* ---------------- export ---------------- */
 function monthCSV(){
   var pre=view.y+'-'+pad(view.m+1)+'-';
-  var rows=[['날짜','요일','건수','근무시간','총수입','지출','순수익']];
-  var tG=0,tE=0,tC=0,tH=0;
+  var rows=[['날짜','요일','건수','가구수','근무시간','총수입','지출','순수익']];
+  var tG=0,tE=0,tC=0,tH=0,tHh=0;
   Object.keys(state.days).filter(function(k){return k.indexOf(pre)===0;}).sort().forEach(function(k){
-    var c=dCount(k),g=dGross(k),e=dExp(k),h=dHours(k);
-    if(!c&&!g&&!e&&!h) return;
+    var c=dCount(k),g=dGross(k),e=dExp(k),h=dHours(k),hh=dayHouse(k);
+    if(!c&&!g&&!e&&!h&&!hh) return;
     var dt=new Date(k+'T00:00:00');
-    rows.push([k,DOW[dt.getDay()],c,h,g,e,g-e]);
-    tC+=c;tG+=g;tE+=e;tH+=h;
+    rows.push([k,DOW[dt.getDay()],c,hh,h,g,e,g-e]);
+    tC+=c;tG+=g;tE+=e;tH+=h;tHh+=hh;
   });
-  if(rows.length>1) rows.push(['합계','',tC,hround(tH),tG,tE,tG-tE]);
+  if(rows.length>1) rows.push(['합계','',tC,tHh,hround(tH),tG,tE,tG-tE]);
   return rows.map(function(r){return r.join(',');}).join('\n');
 }
 function copyText(txt,msg){
@@ -13043,6 +13133,7 @@ var QF_PLAYLIST=[
   {src:'quickflex-bgm-2.mp3',title:'배송 전쟁터'},
   {src:'quickflex-bgm-3.mp3',title:'오늘도 배송 중'},
   {src:'quickflex-bgm.mp3',title:'행복을 배송합니다'},
+  {src:'quickflex-bgm-11.mp3',title:'퀵플렉스 인생 만세'},
   {src:'quickflex-bgm-5.mp3',title:'The Entertainer'},
   {src:'quickflex-bgm-6.mp3',title:'윌리엄 텔 서곡'},
   {src:'quickflex-bgm-7.mp3',title:'환희의 송가'},
@@ -14871,6 +14962,7 @@ function dpCopyApply(){
   });
   var sh=s?dHours(src.key):0;
   if(sh>0){ d.hours=sh; d.hoursCustom=true; }
+  d.households=s?Math.max(0,Math.floor(num(s.households)||0)):0;
   save();
   renderPanel();
   refresh();
