@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.09-2">
+<meta name="qf-ver" content="2026.12.09-3">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -278,13 +278,16 @@ svg{display:block}
 }
 .goal-form button{height:34px;padding:0 13px;border-radius:9px;background:rgba(var(--mint-rgb),.16);color:var(--mint-tx);font-size:calc(12px * var(--fs-scale));font-weight:650;border:1px solid rgba(var(--mint-rgb),.25)}
 
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:1fr 1fr;row-gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
 .stat{min-width:0;padding:0 9px;border-left:1px solid var(--line)}
-.stat:first-child{padding-left:0;border-left:0}
+.stat:nth-child(odd){padding-left:0;border-left:0}
 .stat k{display:block;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);font-weight:500;letter-spacing:-.01em;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat b{display:block;font-size:calc(14px * var(--fs-scale));font-weight:670;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat b span{font-size:calc(10px * var(--fs-scale));font-weight:500;color:var(--tx-3);margin-left:1px}
 .stat s{display:block;font-size:calc(10px * var(--fs-scale));color:var(--tx-2);text-decoration:none;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 총 가구 보조줄은 큰 글자(1.32x)에서도 잘리지 않고 두 줄로 흐르게 */
+#sHHSub{white-space:normal;overflow:visible;line-height:1.28}
+#sHHSub .hhseg{white-space:nowrap}
 
 /* ---------- 오늘 날씨 바 ---------- */
 .wx{
@@ -3808,6 +3811,11 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
             <b id="sWeek">0<span>원</span></b>
             <s>주간 누적</s>
           </div>
+          <div class="stat">
+            <k>총 가구 · 일평균</k>
+            <b id="sHH">0<span>가구</span></b>
+            <s id="sHHSub">아직 기록 없음</s>
+          </div>
         </div>
       </section>
 
@@ -5214,7 +5222,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.09-2';
+const QF_VER = '2026.12.09-3';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5538,13 +5546,16 @@ function dHoursShow(k){
 
 function monthAgg(y,m){
   var pre=y+'-'+pad(m+1)+'-',g=0,e=0,c=0,dd=0,h=0;
+  var hhD=0,hhT=0,hhG=0,hhA=0;
   for(var k in state.days){
     if(k.indexOf(pre)!==0) continue;
     var cc=dCount(k), hh=dHours(k);
     if(cc>0||hh>0) dd++;
     c+=cc; h+=hh; g+=dGross(k); e+=dExp(k);
+    var hus=dayHouse(k);
+    if(hus>0){ hhD++; hhT+=hus; hhG+=generalDeliv(k); hhA+=cc; }
   }
-  return {gross:g,exp:e,count:c,days:dd,hours:h};
+  return {gross:g,exp:e,count:c,days:dd,hours:h,hhDays:hhD,hhTotal:hhT,hhGen:hhG,hhAll:hhA};
 }
 function yearAgg(y){
   var pre=y+'-',g=0,e=0,c=0,dd=0,h=0,i;
@@ -5705,6 +5716,19 @@ function renderHero(){
   $('#sDays').innerHTML=a.days+'<span>일</span>';
   $('#sAvg').textContent=a.days?won(a.gross/a.days)+'원':'—';
   $('#sWeek').innerHTML=won(weekAgg())+'<span>원</span>';
+  // 총 가구 · 일평균 (가구수가 기록된 날만 모아서 평균 — 왜곡 방지)
+  var hhT=a.hhTotal||0, hhD=a.hhDays||0;
+  var hhEl=$('#sHH'), hhSubEl=$('#sHHSub');
+  if(hhEl) hhEl.innerHTML=won(hhT)+'<span>가구</span>';
+  if(hhSubEl){
+    if(hhT>0){
+      var hhGen=(a.hhGen||0)>0?(a.hhGen||0):(a.hhAll||0);
+      var hhRate=(Math.round(hhGen/hhT*10)/10).toFixed(1);
+      hhSubEl.innerHTML='<span class="hhseg">일 '+won(Math.round(hhT/hhD))+'가구</span> <span class="hhseg">· 가구당 '+hhRate+'건</span>';
+    }else{
+      hhSubEl.textContent='아직 기록 없음';
+    }
+  }
 
   // toggle
   var seg=$('#seg');
@@ -7441,8 +7465,9 @@ function spSummary(cfg){
 /* 기간(from~to) 합계 */
 function rangeAgg(from,to){
   var g=0,e=0,c=0,dd=0,h=0,best=null,bestV=0;
+  var hhD=0,hhT=0,hhG=0,hhA=0;
   var d=new Date(from+'T00:00:00'), end=new Date(to+'T00:00:00');
-  if(isNaN(d.getTime())||isNaN(end.getTime())) return {gross:0,exp:0,count:0,days:0,hours:0,best:null,bestV:0};
+  if(isNaN(d.getTime())||isNaN(end.getTime())) return {gross:0,exp:0,count:0,days:0,hours:0,best:null,bestV:0,hhDays:0,hhTotal:0,hhGen:0,hhAll:0};
   var guard=0;
   while(d<=end&&guard<400){
     guard++;
@@ -7450,10 +7475,12 @@ function rangeAgg(from,to){
     var cc=dCount(k), hh=dHours(k), gg=dGross(k), ee=dExp(k);
     if(cc>0||hh>0) dd++;
     c+=cc; h+=hh; g+=gg; e+=ee;
+    var hus=dayHouse(k);
+    if(hus>0){ hhD++; hhT+=hus; hhG+=generalDeliv(k); hhA+=cc; }
     if(gg>bestV){ bestV=gg; best=k; }
     d.setDate(d.getDate()+1);
   }
-  return {gross:g,exp:e,count:c,days:dd,hours:h,best:best,bestV:bestV};
+  return {gross:g,exp:e,count:c,days:dd,hours:h,best:best,bestV:bestV,hhDays:hhD,hhTotal:hhT,hhGen:hhG,hhAll:hhA};
 }
 /* 홈·통계용: 기본(1일~말일)이면 기존 monthAgg 그대로 */
 function periodAgg(y,m){
