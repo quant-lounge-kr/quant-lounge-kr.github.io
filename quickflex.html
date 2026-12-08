@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.09-1">
+<meta name="qf-ver" content="2026.12.09-2">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -513,18 +513,19 @@ svg{display:block}
 .qstep:active{background:rgba(var(--mint-rgb),.16);color:var(--mint-tx);border-color:rgba(var(--mint-rgb),.34);transform:scale(.95)}
 .qstep.minus:active{background:rgba(var(--rose-rgb),.2);color:var(--rose-tx);border-color:rgba(var(--rose-rgb),.46)}
 .row.rate-on .qsteps{display:none}
-/* 🏠 방문 가구수 — 단가 없는 콤팩트 1줄 바 (일반 배송 카드 하단 · 프레시백 위) */
-.h-bar{display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
-.h-k{display:inline-flex;align-items:center;gap:3px;font-size:calc(11px * var(--fs-scale));font-weight:650;color:var(--tx-2);letter-spacing:-.02em;white-space:nowrap;flex:none}
-.h-k i{font-style:normal;font-size:calc(10px * var(--fs-scale));opacity:.9;line-height:1}
-.h-ref{display:inline-block;font-size:calc(9px * var(--fs-scale));font-weight:700;color:var(--cyan-tx-c);background:rgba(var(--cyan-rgb),.1);border:1px solid rgba(var(--cyan-rgb),.24);border-radius:999px;padding:2px 6px;letter-spacing:-.02em;white-space:nowrap;flex:none;line-height:1.25;margin-left:1px}
-.h-step{margin-left:auto;display:flex;align-items:center;background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);border-radius:9px;height:30px;flex:none;overflow:hidden}
-.h-step button{width:27px;height:28px;display:grid;place-items:center;color:var(--tx-2);font-size:calc(14px * var(--fs-scale));font-weight:600;line-height:1}
-.h-step button:active{color:var(--mint);background:rgba(var(--fg-rgb),.06)}
-.h-step input{width:40px;height:28px;text-align:center;font-size:calc(13px * var(--fs-scale));font-weight:700;color:var(--tx);letter-spacing:-.02em;background:none;font-variant-numeric:tabular-nums}
-.h-u{padding:0 7px 0 1px;font-size:calc(9.5px * var(--fs-scale));font-weight:650;color:var(--tx-3);letter-spacing:-.02em;white-space:nowrap}
-html.qf-fs-large .h-ref,html.qf-fs-xlarge .h-ref{display:none}
-html.qf-fs-large .h-k,html.qf-fs-xlarge .h-k{letter-spacing:-.05em}
+/* 🏠 방문 가구수 — 단가 없는 순수 기록 · 일반 배송 건수 스테퍼와 단가 칩 사이 인라인 알약 */
+.h-inline{display:flex;align-items:center;gap:3px;height:32px;padding:0 9px 0 8px;border-radius:10px;flex:0 1 auto;min-width:0;
+  margin-left:auto;margin-right:auto;background:rgba(var(--cyan-rgb),.085);border:1px solid rgba(var(--cyan-rgb),.24);transition:background .15s,border-color .15s}
+.h-inline:focus-within{background:rgba(var(--cyan-rgb),.13);border-color:rgba(var(--cyan-rgb),.44)}
+.h-inline i{font-style:normal;font-size:calc(11px * var(--fs-scale));line-height:1;flex:none;opacity:.95}
+.h-inline input{width:calc(34px * var(--fs-scale));min-width:0;height:30px;padding:0;text-align:center;font-variant-numeric:tabular-nums;
+  font-size:calc(13.5px * var(--fs-scale));font-weight:700;color:var(--cyan-tx-c);letter-spacing:-.02em;background:none}
+.h-inline input::placeholder{color:rgba(var(--cyan-rgb),.55);font-weight:600}
+.h-inline .h-u{padding-left:1px;font-size:calc(9.5px * var(--fs-scale));font-weight:650;color:var(--tx-3);letter-spacing:-.02em;white-space:nowrap;flex:none}
+.h-ref{display:inline-block;font-size:calc(9px * var(--fs-scale));font-weight:700;color:var(--cyan-tx-c);background:rgba(var(--cyan-rgb),.1);border:1px solid rgba(var(--cyan-rgb),.24);border-radius:999px;padding:2px 6px;letter-spacing:-.02em;white-space:nowrap;flex:none;line-height:1.25;margin-left:2px}
+.row.has-house .chip{margin-left:0}
+html.qf-fs-large .h-ref,html.qf-fs-xlarge .h-ref{letter-spacing:-.04em;padding:2px 5px}
+html.qf-fs-large .h-inline,html.qf-fs-xlarge .h-inline{gap:2px;padding:0 7px 0 6px}
 html.theme-light .qstep{background:#f5f8fc;border-color:#e5ebf4;color:#475569}
 html.theme-light .qstep.minus{color:#b91c1c;background:#fdf3f3;border-color:#f6d7d7}
 html.theme-light .qstep:active{background:#e6f7f3;color:#0f766e;border-color:#b7e5db}
@@ -5213,7 +5214,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.09-1';
+const QF_VER = '2026.12.09-2';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5834,13 +5835,14 @@ function rowHTML(pid,iid,r){
   var editing=rateEdit&&((pid&&rateEdit.pid===pid)||(iid&&rateEdit.iid===iid));
   var keyAttr=pid?('data-pid="'+pid+'"'):('data-iid="'+iid+'"');
 
-  var h='<div class="row'+(editing?' rate-on':'')+'" '+keyAttr+'>';
+  var h='<div class="row'+(editing?' rate-on':'')+(r.house?' has-house':'')+'" '+keyAttr+'>';
   h+='<div class="r-top">';
   if(pid){
     h+='<span class="r-name">'+esc(name)+'</span>';
   }else{
     h+='<input class="r-name-inp" data-name value="'+escAttr(name)+'" placeholder="항목 이름" aria-label="항목 이름">';
   }
+  if(r.house) h+=houseRefHTML(sel);
   h+='<span class="r-amt'+(amt?'':' zero')+'" data-amt>'+(amt?wonW(amt):'0원')+'</span>';
   h+='</div>';
 
@@ -5848,6 +5850,7 @@ function rowHTML(pid,iid,r){
   h+='<div class="stepper"><button data-dec aria-label="하나 빼기">−</button>'+
      '<input data-count inputmode="numeric" pattern="[0-9]*" value="'+(count||'')+'" placeholder="0" aria-label="갯수">'+
      '<button data-inc aria-label="하나 더하기">+</button></div>';
+  if(r.house) h+=houseInlineHTML(sel);
   /* 퀵 스텝: 프레시백·반품/기타는 작은 단위, 일반 배송·직접 추가 항목은 큰 단위 */
   var smallRow=/프레시|fresh|반품|회수|불량|기타/i.test(name||'');
   var qsteps=smallRow?[5,10,50]:[10,50,100];
@@ -5889,34 +5892,36 @@ function generalDeliv(key){
   return s;
 }
 function hRateTxt(gc,hh){ return (Math.round(gc/hh*10)/10).toFixed(1)+'건'; }
-function houseBarHTML(key){
+/* 일반 배송 행 제목 옆 작은 참고 배지 (가구수>0 && 일반배송>0) */
+function houseRefHTML(key){
   var hh=dayHouse(key), gc=generalDeliv(key);
-  var ref=(hh>0&&gc>0)?'<span class="h-ref" data-href>가구당 '+hRateTxt(gc,hh)+'</span>':'';
-  return '<div class="h-bar" data-house>'+
-    '<span class="h-k"><i>🏠</i>방문 가구수</span>'+ref+
-    '<div class="h-step">'+
-      '<button type="button" data-hdec aria-label="가구수 하나 빼기">−</button>'+
-      '<input data-house-inp type="text" inputmode="numeric" pattern="[0-9]*" value="'+(hh||'')+'" placeholder="0" aria-label="방문 가구수">'+
-      '<button type="button" data-hinc aria-label="가구수 하나 더하기">+</button>'+
-      '<span class="h-u">가구</span>'+
-    '</div></div>';
+  if(!(hh>0&&gc>0)) return '';
+  return '<span class="h-ref" data-href>가구당 '+hRateTxt(gc,hh)+'</span>';
 }
-/* 스테퍼·숫자 입력 후 포커스를 잃지 않고 배지·참고치만 갱신 */
+/* 일반 배송 건수 스테퍼와 단가 칩 사이에 들어가는 콤팩트 입력 알약 */
+function houseInlineHTML(key){
+  var hh=dayHouse(key);
+  return '<span class="h-inline" data-house>'+'<i>🏠</i>'+
+    '<input data-house-inp type="text" inputmode="numeric" pattern="[0-9]*" value="'+(hh||'')+'" placeholder="0" aria-label="방문 가구수">'+
+    '<span class="h-u">가구</span></span>';
+}
+/* 입력 후 포커스를 잃지 않고 배지·참고치만 갱신 */
 function updateHouseUI(){
   if(!sel) return;
-  var bar=document.querySelector('#itemsList .h-bar'); if(!bar) return;
+  var box=document.querySelector('#itemsList .h-inline'); if(!box) return;
+  var row=box.closest('.row');
   var hh=dayHouse(sel), gc=generalDeliv(sel);
-  var inp=bar.querySelector('[data-house-inp]');
+  var inp=box.querySelector('[data-house-inp]');
   if(inp&&document.activeElement!==inp) inp.value=hh?hh:'';
-  var ref=bar.querySelector('[data-href]');
-  var step=bar.querySelector('.h-step');
+  var ref=row?row.querySelector('.r-top [data-href]'):null;
   if(hh>0&&gc>0){
     var txt='가구당 '+hRateTxt(gc,hh);
     if(ref) ref.textContent=txt;
-    else if(step&&step.parentNode){
+    else if(row){
       var sp=document.createElement('span');
       sp.className='h-ref'; sp.setAttribute('data-href',''); sp.textContent=txt;
-      step.parentNode.insertBefore(sp,step);
+      var nm=row.querySelector('.r-name');
+      if(nm&&nm.parentNode) nm.parentNode.insertBefore(sp,nm.nextSibling);
     }
   }else if(ref&&ref.parentNode){ ref.parentNode.removeChild(ref); }
 }
@@ -5942,14 +5947,13 @@ function renderPanel(){
 
   var day=state.days[sel];
   var html='';
-  /* 가구수 바는 '일반 배송' 카드 하단에 붙는다 (없으면 첫 번째 항목) */
+  /* 가구수 입력은 '일반 배송' 행 안(건수 스테퍼와 단가 칩 사이)에 붙는다 (없으면 첫 번째 항목) */
   var genPid=null;
   state.presets.forEach(function(p){ if(genPid===null&&/일반\s*배송/.test(p.name||'')) genPid=p.id; });
   if(genPid===null&&state.presets.length) genPid=state.presets[0].id;
   state.presets.forEach(function(p){
     var it=day.items.filter(function(i){return i.presetId===p.id;})[0]||null;
-    html+=rowHTML(p.id,null,{item:it,preset:p});
-    if(p.id===genPid) html+=houseBarHTML(sel);
+    html+=rowHTML(p.id,null,{item:it,preset:p,house:(p.id===genPid)});
   });
   day.items.filter(function(i){return !i.presetId;}).forEach(function(it){
     html+=rowHTML(null,it.id,{item:it,preset:null});
@@ -6223,6 +6227,8 @@ function bind(){
   dpBody.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&e.target.hasAttribute('data-rate-input')){
       e.preventDefault(); e.target.blur();
+    }else if(e.key==='Enter'&&e.target.hasAttribute('data-house-inp')){
+      e.preventDefault(); e.target.blur();
     }
   });
   dpBody.addEventListener('focusout',function(e){
@@ -6236,18 +6242,9 @@ function bind(){
 
   list.addEventListener('click',function(e){
     var t=e.target;
-    var hbar=t.closest('.h-bar');
-    if(hbar){
-      if(t.hasAttribute('data-hinc')||t.hasAttribute('data-hdec')){
-        var hd=dayObj(sel,true); if(!hd) return;
-        var step=t.hasAttribute('data-hinc')?1:-1;
-        hd.households=Math.max(0,Math.min(99999,(hd.households||0)+step));
-        var hinp=hbar.querySelector('[data-house-inp]');
-        if(hinp) hinp.value=hd.households||'';
-        refresh();
-      }
-      return;
-    }
+    if(t.hasAttribute('data-house-inp')) return;                       /* 입력中 직접 입력 유지 */
+    var hbox=t.closest('.h-inline');
+    if(hbox){ var hinp=hbox.querySelector('[data-house-inp]'); if(hinp&&document.activeElement!==hinp) hinp.focus(); return; }
     var row=t.closest('.row'); if(!row) return;
     var pid=row.getAttribute('data-pid'), iid=row.getAttribute('data-iid');
 
