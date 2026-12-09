@@ -3554,9 +3554,12 @@ async function leagueBeast25(idx, now, server) {
   }
   if (all.length < 12) return { ...out, ok: false, error: `봇을 충분히 읽지 못했습니다(${all.length}명) — 저장소 상태를 확인하세요` };
   const byIdx = new Map();
-  for (const x of all.filter((x2) => isBeast(x2.b) && !isBankkul(x2.b))) {
+  for (const x of all.filter((x2) => isBeast(x2.b) && !isBankkul(x2.b) && !isUserBot(x2.b))) {
     const k = Number(x.b.beast) || Number(x.b.cfg && x.b.cfg.beastIdx || 0);   // 🐞 v8.2 — 반복 본문 변수명 오타(x2)로 야수가 이미 있으면 ReferenceError 가 나던 것을 수정
-    if (k >= 1 && k <= BEAST_N && !byIdx.has(k)) byIdx.set(k, x);
+    if (!(k >= 1 && k <= BEAST_N)) continue;
+    /* 🐞 v8.2 — 같은 번호를 쓰는 봇이 둘 이상(사용자 봇이 야수 설정을 복사한 경우 등)이면 이름이 정규 야수명인 봇을 슬롯 주인으로 고른다 */
+    const cur = byIdx.get(k);
+    if (!cur || (String(cur.b.name) !== beastName(k) && String(x.b.name) === beastName(k))) byIdx.set(k, x);
   }
   const fresh = (x, d) => !!x && !!x.b && !x.b.bankrupt && beastConforms(x.b.cfg) && x.b.name === beastName(d.i);
   if (byIdx.size === BEAST_N && Array.from({ length: BEAST_N }, (_, k) => fresh(byIdx.get(k + 1), beastDef(k + 1))).every(Boolean)) {
@@ -3672,7 +3675,7 @@ function newBankkulBot(id, now, gen) {
   bot.bankkul = 1;
   bot.hlGroup = "";            // 야수와 같이 A/B/C 조 표식을 쓰지 않는다
   bot.enabled = true;
-  log(bot, "config", `🍯 반꿀 투입 · [야수${BANK_SRC}·${BEAST_SETUP_LABEL.oisweep}25x] 정반대 · 1억 원 · ${cfg.lev}x · 신호 반전(롱↔숟) · 불타기 ${(cfg.beastStage || []).join("/")}% ×최대 ${(cfg.beastStage || []).length}단 (미실현 ${Math.round(Number(cfg.beastPyr) * 100)}% 재투입) · TP 천장 OFF · 트레일 ${cfg.beastTrailAct}% 활성/${Number(cfg.beastAtrTrail) > 0 ? cfg.beastAtrTrail + "×ATR" : cfg.beastTrail + "%"} · 1,000만 원 이하만 퇴출`);
+  log(bot, "config", `🍯 반꿀 투입 · [야수${BANK_SRC}·${BEAST_SETUP_LABEL.oisweep}25x] 정반대 · 1억 원 · ${cfg.lev}x · 신호 반전(롱↔숏) · 불타기 ${(cfg.beastStage || []).join("/")}% ×최대 ${(cfg.beastStage || []).length}단 (미실현 ${Math.round(Number(cfg.beastPyr) * 100)}% 재투입) · TP 천장 OFF · 트레일 ${cfg.beastTrailAct}% 활성/${Number(cfg.beastAtrTrail) > 0 ? cfg.beastAtrTrail + "×ATR" : cfg.beastTrail + "%"} · 1,000만 원 이하만 퇴출`);
   return bot;
 }
 /* 🍯 반꿀 1명 투입(멱등) — 이미 살아 있으면 그대로 둔다. 빈 슬롯(고배 샤드)에만 새로 넣는다. */
