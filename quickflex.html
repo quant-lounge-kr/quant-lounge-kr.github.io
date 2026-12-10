@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.10-3">
+<meta name="qf-ver" content="2026.12.10-4">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -404,7 +404,24 @@ svg{display:block}
 .ml-rv.bad{color:var(--rose-tx)}
 
 /* ---------- calendar ---------- */
-.cal{margin-top:10px;padding:12px 9px 9px}
+.cal{margin-top:10px;padding:11px 9px 9px}
+/* ---------- 정산 기간 달력 헤더 ---------- */
+.cal-head{display:flex;align-items:center;gap:6px;padding:0 1px 9px;min-width:0}
+.cal-per{display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden}
+.cal-per-k{flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;
+  font-size:calc(8.5px * var(--fs-scale));font-weight:750;letter-spacing:-.01em;white-space:nowrap;
+  color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.24)}
+.cal-per-k.off{color:var(--tx-3);background:rgba(var(--fg-rgb),.045);border-color:var(--line)}
+.cal-per-t{display:block;flex:0 1 auto;min-width:0;font-size:calc(11px * var(--fs-scale));font-weight:700;
+  color:var(--tx-2);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cal-per-d{font-size:calc(8.5px * var(--fs-scale));font-weight:600;color:var(--tx-3);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.cal-sw{flex:none;display:inline-flex;align-items:center;gap:3px;height:23px;padding:0 8px;border-radius:999px;
+  font-size:calc(9px * var(--fs-scale));font-weight:700;letter-spacing:-.02em;color:var(--tx-3);
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);transition:.15s;white-space:nowrap}
+.cal-sw svg{width:10px;height:10px;opacity:.8}
+.cal-sw.on{color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border-color:rgba(var(--mint-rgb),.28)}
+.cal-sw:active{transform:scale(.96)}
 .dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 1px 7px}
 .dow span{text-align:center;font-size:calc(10px * var(--fs-scale));font-weight:600;color:var(--tx-3);letter-spacing:.02em}
 .dow span:first-child{color:rgba(var(--rose-rgb),.72)}
@@ -448,7 +465,19 @@ svg{display:block}
 .cell.sel{border-color:rgba(var(--mint-rgb),.85);background:linear-gradient(180deg,rgba(var(--mint-rgb),.20),rgba(var(--mint-rgb),.09));box-shadow:0 0 0 1px rgba(var(--mint-rgb),.22)}
 .cell.sel .d{color:var(--mint-ink)}
 .cell.sel .d{font-weight:750}
-
+/* 정산 기간 달력: 범위 밖 날짜(흐림) · 월/일 표기 · 메모 미리보기 */
+.cell.out{opacity:.3;background:transparent;border-color:transparent;pointer-events:none}
+.cell.out .d{color:var(--tx-3);font-size:calc(10px * var(--fs-scale))}
+.cell.mmemo{background:linear-gradient(180deg,rgba(var(--amber-rgb),.075),rgba(var(--amber-rgb),.03));border-color:rgba(var(--amber-rgb),.13)}
+.cell .d.md{font-size:calc(9px * var(--fs-scale));font-weight:700;letter-spacing:-.06em}
+.cell .mm{display:block;width:100%;margin-top:auto;padding:1px 1px 0;
+  font-size:calc(7.5px * var(--fs-scale));line-height:1.15;font-weight:600;
+  color:rgba(var(--amber-rgb),.82);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.cell.sel .mm{color:var(--amber-tx)}
+.cell .mm .mi{font-size:calc(7px * var(--fs-scale))}
+.cell .mm.only{font-size:calc(8px * var(--fs-scale));line-height:1.2;letter-spacing:0}
+html.theme-light .cell.out{opacity:.34}
+html.theme-light .cell .mm{color:rgba(180,120,10,.9)}
 /* ---------- footer tools ---------- */
 .tools{display:flex;align-items:center;gap:10px;padding:12px 4px 0;font-size:calc(10.5px * var(--fs-scale));color:var(--tx-3)}
 .tools button{font-size:calc(10.5px * var(--fs-scale));color:var(--tx-3);font-weight:550;transition:.15s;letter-spacing:-.01em}
@@ -595,6 +624,32 @@ html.qf-fs-large .qstep,html.qf-fs-xlarge .qstep{letter-spacing:-.05em}
 .dp-foot .hr b{color:var(--cyan-tx)}
 .dp-foot .hr i{font-style:normal;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);margin-left:1px}
 .dp-foot .hr.sub b{color:rgba(var(--mint2-rgb),.72);font-size:calc(11px * var(--fs-scale))}
+
+/* ---------- 날짜 메모 ---------- */
+.memo{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
+.memo-head{display:flex;align-items:center;gap:6px;padding-bottom:7px}
+.memo-ic{font-size:calc(11px * var(--fs-scale));line-height:1}
+.memo-t{font-size:calc(11px * var(--fs-scale));font-weight:650;color:var(--tx-2);letter-spacing:-.01em}
+.memo-n{margin-left:auto;font-size:calc(9px * var(--fs-scale));font-weight:650;color:var(--amber-tx);
+  background:rgba(var(--amber-rgb),.1);border:1px solid rgba(var(--amber-rgb),.22);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.memo-clr{margin-left:auto;height:21px;padding:0 8px;border-radius:999px;font-size:calc(9px * var(--fs-scale));font-weight:650;
+  letter-spacing:-.01em;color:rgba(var(--rose-rgb),.9);background:rgba(var(--rose-rgb),.08);border:1px solid rgba(var(--rose-rgb),.2);white-space:nowrap}
+.memo-clr:active{transform:scale(.95)}
+.memo-chips{display:flex;gap:5px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.memo-chips::-webkit-scrollbar{display:none}
+.memo-chip{flex:none;height:25px;padding:0 10px;border-radius:999px;font-size:calc(10px * var(--fs-scale));font-weight:600;
+  letter-spacing:-.01em;color:var(--tx-3);background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);transition:.14s;white-space:nowrap}
+.memo-chip:active{transform:scale(.95)}
+.memo-chip.on{color:var(--amber-tx);background:rgba(var(--amber-rgb),.12);border-color:rgba(var(--amber-rgb),.32)}
+.memo-ta{width:100%;min-height:46px;height:46px;padding:8px 10px;border-radius:10px;resize:none;overflow:auto;
+  font-size:calc(11.5px * var(--fs-scale));line-height:1.5;color:var(--tx);letter-spacing:-.01em;
+  background:rgba(var(--fg-rgb),.035);border:1px solid var(--line-2);transition:border-color .15s}
+.memo-ta::placeholder{color:rgba(var(--tx3-rgb),.8)}
+.memo-ta:focus{border-color:rgba(var(--amber-rgb),.45);background:rgba(var(--amber-rgb),.05)}
+.memo-foot{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:calc(9px * var(--fs-scale));color:rgba(var(--tx3-rgb),.9);letter-spacing:-.01em}
+.memo-foot .memo-ok{margin-left:auto;color:rgba(var(--mint2-rgb),.78);font-weight:600;opacity:0;transition:opacity .2s}
+.memo-foot .memo-ok.on{opacity:1}
+html.theme-light .memo-chip.on{background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.28);color:#b45309}
 .hr-tgt{font-size:calc(9.5px * var(--fs-scale));font-weight:650;color:rgba(var(--mint2-rgb),.78);letter-spacing:-.02em;white-space:nowrap}
 .hr-tgt.under{color:rgba(var(--amber-rgb),.82)}
 
@@ -2274,6 +2329,22 @@ html.theme-light .bp-item.on em{color:#0f766e}
 .per-prev{margin:10px 0 0;font-size:calc(10px * var(--fs-scale));line-height:1.6;color:var(--tx-3);letter-spacing:-.01em}
 .per-prev b{color:var(--mint-tx);font-weight:700}
 .per-prev i{font-style:normal;color:var(--amber-tx);font-weight:650}
+/* 정산 기간 시트: 달력 표시 설정 */
+.cal-seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:11px;
+  background:rgba(var(--fg-rgb),.045);border:1px solid var(--line)}
+.cal-seg button{height:34px;border-radius:8px;font-size:calc(11px * var(--fs-scale));font-weight:650;color:var(--tx-3);letter-spacing:-.02em;transition:.15s}
+.cal-seg button.on{background:rgba(var(--mint-rgb),.16);color:var(--mint-tx);box-shadow:inset 0 0 0 1px rgba(var(--mint-rgb),.24)}
+.cal-hint{margin:7px 0 0;font-size:calc(9.5px * var(--fs-scale));line-height:1.55;color:rgba(var(--tx3-rgb),.95);letter-spacing:-.01em}
+.cal-tog{display:flex;align-items:center;gap:8px;margin-top:11px;padding:9px 11px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(var(--fg-rgb),.03)}
+.cal-tog-t{flex:1;min-width:0;font-size:calc(11px * var(--fs-scale));font-weight:600;color:var(--tx-2);letter-spacing:-.01em}
+.cal-tog-t s{display:block;text-decoration:none;font-size:calc(9px * var(--fs-scale));font-weight:500;color:var(--tx-3);margin-top:2px}
+.tog{flex:none;position:relative;width:42px;height:25px;border-radius:999px;background:rgba(var(--fg-rgb),.1);
+  border:1px solid var(--line-2);transition:.18s}
+.tog i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:rgba(var(--fg-rgb),.55);transition:.18s}
+.tog[aria-checked="true"]{background:rgba(var(--mint-rgb),.28);border-color:rgba(var(--mint-rgb),.45)}
+.tog[aria-checked="true"] i{left:19px;background:var(--mint)}
+html.theme-light .tog i{background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,.18)}
 
 /* --- 라이트 모드 보정 --- */
 html.theme-light .cell.today .d,
@@ -4002,6 +4073,17 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
       </section>
 
       <section class="cal card">
+        <div class="cal-head" id="calHead">
+          <div class="cal-per" id="calPer">
+            <span class="cal-per-k" id="calPerK">정산 기간</span>
+            <b class="cal-per-t" id="calPerT">—</b>
+            <span class="cal-per-d" id="calPerD"></span>
+          </div>
+          <button class="cal-sw" id="calModeBtn" type="button" aria-label="달력 표시 방식 바꾸기" title="정산 기간 달력 ↔ 1일~말일 달력">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="15.4" rx="3"/><path d="M3.4 9.6h17.2M8 3.2v3.6M16 3.2v3.6"/></svg>
+            <b id="calModeTx">정산 기간</b>
+          </button>
+        </div>
         <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="grid" id="grid"></div>
       </section>
@@ -4053,6 +4135,26 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
           </div>
           <div class="hrs-alt">
             <button class="hrs-def hrs-rev" id="hrsRevert" data-hrevert hidden></button>
+          </div>
+        </div>
+        <div class="memo" id="memoBox">
+          <div class="memo-head">
+            <span class="memo-ic" aria-hidden="true">📝</span>
+            <span class="memo-t">날짜 메모</span>
+            <button class="memo-clr" id="memoClr" type="button" hidden>지우기</button>
+          </div>
+          <div class="memo-chips" id="memoChips" role="group" aria-label="자주 쓰는 메모 태그">
+            <button class="memo-chip" type="button" data-mtag="휴무">휴무</button>
+            <button class="memo-chip" type="button" data-mtag="대타">대타</button>
+            <button class="memo-chip" type="button" data-mtag="차량점검">차량점검</button>
+            <button class="memo-chip" type="button" data-mtag="조기퇴근">조기퇴근</button>
+            <button class="memo-chip" type="button" data-mtag="지각">지각</button>
+            <button class="memo-chip" type="button" data-mtag="컨디션">컨디션</button>
+          </div>
+          <textarea class="memo-ta" id="memoTa" maxlength="200" rows="2" placeholder="예: 오후 3시 조기퇴근, 차량 점검" aria-label="날짜 메모"></textarea>
+          <div class="memo-foot">
+            <span>건수가 없어도 이 날짜에 저장돼요</span>
+            <span class="memo-ok" id="memoOk">✓ 저장됨</span>
           </div>
         </div>
         <div class="exp">
@@ -4823,6 +4925,17 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
         <div class="per-inp"><input id="perPayDay" inputmode="numeric" maxlength="2" placeholder="—" aria-label="입금 예정일"><span>일</span></div>
       </div>
       <p class="per-prev" id="perPreview">이번 정산 기간 <b>—</b></p>
+      <div class="sheet-sep"></div>
+      <div class="bd-lab">홈 달력에 보여줄 기간<span>바로 적용</span></div>
+      <div class="cal-seg" id="calModeSeg" role="group" aria-label="달력 표시 기간">
+        <button type="button" data-calmode="period" aria-pressed="true">정산 기간 달력</button>
+        <button type="button" data-calmode="month" aria-pressed="false">1일 ~ 말일</button>
+      </div>
+      <p class="cal-hint" id="calModeHint">시작일~마감일을 한 달력에 담아 보여줘요.</p>
+      <div class="cal-tog">
+        <span class="cal-tog-t">📝 달력에 메모 미리보기<s>끄면 📝 표시만 남아요</s></span>
+        <button class="tog" id="memoPrevTog" type="button" role="switch" aria-checked="true" aria-label="달력 메모 미리보기"><i></i></button>
+      </div>
       <button class="sheet-btn" id="perSave" style="margin-top:12px">저장</button>
     </div>
   </div>
@@ -5431,7 +5544,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.10-3';
+const QF_VER = '2026.12.10-4';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5613,6 +5726,8 @@ var state, view, sel=null, mode='gross', expOpen=false, rateEdit=null;
 var CAR_KEY='quickflex.car.v1', PREF_KEY='quickflex.prefs.v1';
 var WAGE_KEY='quickflex.wage.v1';
 var car=null, taxRate=3.3, taxCustom=false, taxCustomRate=5.5, wkMode='gross', stPeriod='month', TAB='home';
+/* 📅 달력 표시 방식: 'period' 정산 기간 달력(시작일~마감일) / 'month' 1일~말일 */
+var calMode='period', memoPrev=true;
 var wearEdit=null;
 var wage=null;
 var MIX_COLORS=['#2dd4bf','#38bdf8','#fbbf24','#fb7185','#a78bfa','#34d399','#f472b6','#facc15'];
@@ -5646,7 +5761,9 @@ function normalize(d){
       var custom=(day.hoursCustom===true)||(day.hoursCustom===undefined&&hours>0);
       /* 🏠 방문 가구수: 단가 없는 순수 기록 (수입·건수·시급 계산에서 제외) */
       var households=Math.max(0,Math.min(99999,Math.floor(num(day.households)||0)));
-      if(items.length||exps.length||hours>0||households>0) days[k]={items:items,expenses:exps,hours:hours,hoursCustom:!!custom,households:households};
+      /* 📝 날짜 메모: 건수가 0건인 날에도 메모만 따로 저장한다 */
+      var memo=String(day.memo==null?'':day.memo).replace(/\r/g,'').slice(0,200);
+      if(items.length||exps.length||hours>0||households>0||memo.trim()) days[k]={items:items,expenses:exps,hours:hours,hoursCustom:!!custom,households:households,memo:memo};
     });
   }
   return {presets:presets,goal:Math.max(0,num(d.goal)||3000000),days:days,mode:d.mode==='net'?'net':'gross',
@@ -5763,7 +5880,7 @@ function rateCmpHTML(rate,cls){
 /* ---------------- day math ---------------- */
 function dayObj(key,create){
   var d=state.days[key];
-  if(!d&&create){ d=state.days[key]={items:[],expenses:[],hours:0,hoursCustom:false,households:0}; }
+  if(!d&&create){ d=state.days[key]={items:[],expenses:[],hours:0,hoursCustom:false,households:0,memo:''}; }
   return d;
 }
 function dGross(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].rate||0)*(d.items[i].count||0);return s;}
@@ -6259,35 +6376,142 @@ function bindRestSheet(){
 }
 
 /* ---------------- render: calendar ---------------- */
+/* 📝 그 날짜 메모 (없으면 '') */
+function dayMemo(k){ var d=state.days[k]; return d?String(d.memo||''):''; }
+/* 지금 보고 있는 달의 '달력 표시 범위' — 정산 기간 달력이면 시작일~마감일, 아니면 1일~말일 */
+function calRange(){
+  var y=view.y,m=view.m;
+  if(calMode==='period'){
+    var p=spPeriod(y,m);
+    return {from:p.from,to:p.to,per:(SP.mode!=='month')?p:null,mode:'period',y:y,m:m};
+  }
+  return {from:y+'-'+pad(m+1)+'-01',to:y+'-'+pad(m+1)+'-'+pad(spDim(y,m)),
+          per:(SP.mode!=='month')?spPeriod(y,m):null,mode:'month',y:y,m:m};
+}
+/* 그 날짜가 속한 정산 주기의 '마감 월' — 기간 달력이 처음 열 달 */
+function viewOfKey(k){
+  var d=new Date(String(k||'').slice(0,10)+'T00:00:00');
+  if(isNaN(d.getTime())) d=new Date();
+  var y=d.getFullYear(), m=d.getMonth();
+  if(calMode!=='period'||SP.mode==='month') return {y:y,m:m};
+  var cut=(SP.mode==='fixed26')?25:(SP.endDay||25);
+  if(d.getDate()>cut){ var n=new Date(y,m+1,1); return {y:n.getFullYear(),m:n.getMonth()}; }
+  return {y:y,m:m};
+}
+function viewToday(){ return viewOfKey(qfTodayKey()); }
+/* 정산 기간 표기 — 같은 해면 연도를 한 번만 (2026.11.26 ~ 12.25), 해가 바뀌면 둘 다 (2026.12.26 ~ 2027.1.25) */
+function perRangeTxt(p){
+  if(!p||!p.from||!p.to) return '';
+  var fy=p.from.slice(0,4), ty=p.to.slice(0,4);
+  var f=(+p.from.slice(5,7))+'.'+(+p.from.slice(8,10));
+  var t=(+p.to.slice(5,7))+'.'+(+p.to.slice(8,10));
+  return (fy===ty)?(fy+'.'+f+' ~ '+t):(fy+'.'+f+' ~ '+ty+'.'+t);
+}
+/* 달력 헤더: 지금 보는 정산 기간 + 표시 방식 토글 */
+function renderCalHead(r){
+  r=r||calRange();
+  var on=(calMode==='period');
+  var kEl=$('#calPerK'), tEl=$('#calPerT'), dEl=$('#calPerD');
+  var cut=(SP.mode==='fixed26')?25:SP.endDay;
+  if(kEl){
+    kEl.textContent=(on&&r.per)?('마감 '+cut+'일'):'1일~말일';
+    kEl.classList.toggle('off',!(on&&r.per));
+    kEl.hidden=!(on&&r.per);
+  }
+  if(tEl){
+    if(on&&r.per){
+      tEl.textContent=perRangeTxt(r.per);
+      /* 좁은 화면·큰 글자에서 넘치면 짧은 표기로 */
+      if(tEl.scrollWidth>tEl.clientWidth+2) tEl.textContent=r.per.label;
+    }else{
+      tEl.textContent=(r.m+1)+'월 1일 ~ '+spDim(r.y,r.m)+'일';
+    }
+    tEl.title=on&&r.per?(r.per.from+' ~ '+r.per.to):'';
+  }
+  if(dEl){
+    dEl.textContent=(on&&SP.payDay)?('익월 '+SP.payDay+'일 입금'):'';
+    dEl.hidden=!(on&&SP.payDay);
+  }
+  var sw=$('#calModeBtn'), swTx=$('#calModeTx');
+  if(sw){
+    sw.classList.toggle('on',on);
+    sw.setAttribute('aria-pressed',on?'true':'false');
+  }
+  if(swTx) swTx.textContent=on?'정산 기간':'1일~말일';
+  var pm=$('#prevM'), nm=$('#nextM');
+  if(pm) pm.setAttribute('aria-label',(on&&SP.mode!=='month')?'이전 정산 기간':'이전 달');
+  if(nm) nm.setAttribute('aria-label',(on&&SP.mode!=='month')?'다음 정산 기간':'다음 달');
+  var seg=$('#calModeSeg');
+  if(seg) Array.prototype.forEach.call(seg.children,function(b){
+    var sel2=b.getAttribute('data-calmode')===calMode;
+    b.classList.toggle('on',sel2);
+    b.setAttribute('aria-pressed',sel2?'true':'false');
+  });
+  var hint=$('#calModeHint');
+  if(hint) hint.textContent=(calMode==='period')
+    ? (SP.mode==='month'?'지금은 1일~말일 정산이라 달력도 한 달 그대로예요. 마감일을 정하면 그 기간으로 바뀌어요.'
+                        :('전월 '+spPeriod(view.y,view.m).from.slice(8,10)+'일 ~ 이번 달 '+(SP.mode==='fixed26'?25:SP.endDay)+'일을 한 달력에 보여줘요. 달력 위 ‹ › 버튼은 정산 주기 단위로 움직여요.'))
+    :'달력 한 달(1일~말일) 그대로 보여줘요. 위 정산 기간은 홈 요약·통계에 그대로 적용돼요.';
+  var tog=$('#memoPrevTog');
+  if(tog){
+    tog.setAttribute('aria-checked',memoPrev?'true':'false');
+  }
+}
 function renderCalendar(){
   var y=view.y,m=view.m;
-  var first=new Date(y,m,1).getDay();
-  var last=new Date(y,m+1,0).getDate();
-  var cells=[],i;
-  for(i=0;i<first;i++) cells.push(0);
-  for(i=1;i<=last;i++) cells.push(i);
-  while(cells.length%7) cells.push(0);
-
-  var pre=y+'-'+pad(m+1)+'-',max=0,min=Infinity;
-  for(i=0;i<cells.length;i++){
-    if(!cells[i]) continue;
-    var gv=dGross(pre+pad(cells[i]));
-    if(gv>0){ max=Math.max(max,gv); min=Math.min(min,gv); }
+  var r=calRange();
+  var keys=[],i;
+  if(r.mode==='period'){
+    var a=new Date(r.from+'T00:00:00'), b2=new Date(r.to+'T00:00:00');
+    a.setDate(a.getDate()-a.getDay());                 /* 기간 시작일이 든 주의 일요일 */
+    b2.setDate(b2.getDate()+(6-b2.getDay()));          /* 기간 마감일이 든 주의 토요일 */
+    var d=new Date(a.getTime()), guard=0;
+    while(d<=b2&&guard<80){
+      guard++;
+      keys.push(dkey(d.getFullYear(),d.getMonth(),d.getDate()));
+      d.setDate(d.getDate()+1);
+    }
+  }else{
+    var first=new Date(y,m,1).getDay(), last=new Date(y,m+1,0).getDate();
+    for(i=0;i<first;i++) keys.push('');
+    for(i=1;i<=last;i++) keys.push(y+'-'+pad(m+1)+'-'+pad(i));
+    while(keys.length%7) keys.push('');
   }
+
+  var max=0,min=Infinity;
+  keys.forEach(function(k){
+    if(!k||k<r.from||k>r.to) return;
+    var gv=dGross(k);
+    if(gv>0){ if(gv>max) max=gv; if(gv<min) min=gv; }
+  });
   if(!isFinite(min)) min=0;
-  var bestKey=monthBest(y,m).key;
+  var bestKey=null;
+  if(r.mode==='period'){
+    try{ bestKey=rangeAgg(r.from,r.to).best; }catch(e0){ bestKey=null; }
+  }else{
+    bestKey=monthBest(y,m).key;
+  }
   var now=new Date(), tKey=dkey(now.getFullYear(),now.getMonth(),now.getDate());
   var html='';
 
-  cells.forEach(function(d){
-    if(!d){ html+='<div class="cell blank"></div>'; return; }
-    var k=pre+pad(d), c=dCount(k), g=dGross(k), e=dExp(k), hh=dHours(k);
+  keys.forEach(function(k){
+    if(!k){ html+='<div class="cell blank"></div>'; return; }
+    var kd=new Date(k+'T00:00:00');
+    var mm=kd.getMonth()+1, dd=kd.getDate();
+    /* 기간 밖 날짜: 흐리게 비활성으로만 표시 */
+    if(k<r.from||k>r.to){
+      html+='<div class="cell out" aria-hidden="true"><span class="d'+(dd===1?' md':'')+'">'+
+        (dd===1?(mm+'/'+dd):dd)+'</span></div>';
+      return;
+    }
+    var c=dCount(k), g=dGross(k), e=dExp(k), hh=dHours(k), memo=dayMemo(k);
     var amt=mode==='net'?(g-e):g;
-    var wd=new Date(y,m,d).getDay();
+    var wd=kd.getDay();
     var hi=holInfo(k);
     var rest=isRestDay(k);
     var cls='cell';
     if(c>0||hh>0) cls+=' has';
+    if(memo&&!(c>0||hh>0)) cls+=' mmemo';
     if(wd===0) cls+=' sun'; else if(wd===6) cls+=' sat';
     if(rest) cls+=' rest';
     if(hi) cls+=hi.h?' hol':' ev';
@@ -6299,18 +6523,82 @@ function renderCalendar(){
       var t=max>min?Math.max(0,Math.min(1,(v-min)/(max-min))):0.6;
       style=' style="--t:'+(0.42+t*0.95).toFixed(2)+'"';
     }
-    html+='<button class="'+cls+'" data-k="'+k+'"'+style+' aria-label="'+(m+1)+'월 '+d+'일'+(hi?', '+esc(hi.n):'')+(rest?', 고정휴무':'')+'">'+
+    /* 월이 바뀌는 날·기간 시작일은 월/일로 표기 */
+    var md=(r.mode==='period'&&(dd===1||k===r.from));
+    var memoLine='';
+    if(memo){
+      var one=memo.replace(/\s+/g,' ').trim();
+      memoLine='<span class="mm'+(memoPrev?'':' only')+'" title="'+escAttr(one)+'">📝'+(memoPrev?(' '+esc(one)):'')+'</span>';
+    }
+    var aria=mm+'월 '+dd+'일'+(hi?', '+hi.n:'')+(rest?', 고정휴무':'')+(memo?(', 메모: '+memo.replace(/\s+/g,' ')):'');
+    html+='<button class="'+cls+'" data-k="'+k+'"'+style+' aria-label="'+escAttr(aria)+'">'+
       (k===bestKey?'<span class="cr" aria-hidden="true">👑</span>':'')+
-      '<span class="d">'+d+'</span>'+
+      '<span class="d'+(md?' md':'')+'">'+(md?(mm+'/'+dd):dd)+'</span>'+
       (rest?'<span class="rs" aria-hidden="true">휴</span>':'')+
       (hi?'<span class="hd">'+esc(hi.s)+'</span>':'')+
       (c>0?'<span class="c">'+won(c)+'건</span>':'')+
       (amt?'<span class="a">'+compact(amt)+'</span>':'')+
       (hh>0?'<span class="h">'+fmtH(hh)+'h</span>':'')+
+      memoLine+
       '</button>';
   });
   $('#grid').innerHTML=html;
   $('#mlabel').innerHTML=y+'년 <span>'+(m+1)+'월</span>';
+  renderCalHead(r);
+}
+
+/* ---------------- 📝 날짜 메모 ---------------- */
+var memoOkTimer=null, memoTypeTimer=null;
+function memoWords(v){
+  return String(v||'').split(',').map(function(x){return x.trim();}).filter(function(x){return x; });
+}
+function updateMemoChips(){
+  var v=sel?dayMemo(sel):'';
+  var ws=memoWords(v);
+  Array.prototype.forEach.call(document.querySelectorAll('#memoChips .memo-chip'),function(b){
+    var on=ws.indexOf(b.getAttribute('data-mtag'))>=0;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var clr=$('#memoClr'); if(clr) clr.hidden=!v;
+}
+/* 메모 저장 — 배송 건수가 0건인 날에도 메모만으로 기록이 남는다 */
+function memoSave(v){
+  if(!sel) return;
+  v=String(v==null?'':v).replace(/\r/g,'').replace(/\s+$/,'').slice(0,200);
+  var d=state.days[sel];
+  if(!d){ if(!v) return; d=dayObj(sel,true); }
+  if(!d) return;
+  d.memo=v;
+  if(!v&&!d.items.length&&!d.expenses.length&&!(d.hours>0)&&!(d.households>0)) delete state.days[sel];
+  save();
+  renderCalendar();
+  updateMemoChips();
+  var ok=$('#memoOk');
+  if(ok){
+    ok.classList.add('on');
+    clearTimeout(memoOkTimer);
+    memoOkTimer=setTimeout(function(){ ok.classList.remove('on'); },1400);
+  }
+}
+function memoRender(){
+  var ta=$('#memoTa');
+  if(!ta) return;
+  var v=sel?dayMemo(sel):'';
+  if(document.activeElement!==ta) ta.value=v;
+  ta.disabled=!sel;
+  updateMemoChips();
+}
+function memoToggleTag(tag){
+  if(!sel||!tag) return;
+  var ta=$('#memoTa');
+  var cur=ta?ta.value:dayMemo(sel);
+  var ws=memoWords(cur);
+  var i=ws.indexOf(tag);
+  if(i>=0) ws.splice(i,1); else ws.push(tag);
+  var next=ws.join(', ');
+  if(ta) ta.value=next;
+  memoSave(next);
 }
 
 /* ---------------- day panel ---------------- */
@@ -6341,7 +6629,7 @@ function prune(key){
     return false;
   });
   d.expenses=d.expenses.filter(function(e){ return e.amount>0 || (e.name||'').trim()!=='' || e===_freshExp; });
-  if(!d.items.length&&!d.expenses.length&&!(d.hours>0)&&!(d.households>0)) delete state.days[key];
+  if(!d.items.length&&!d.expenses.length&&!(d.hours>0)&&!(d.households>0)&&!((d.memo||'').trim())) delete state.days[key];
 }
 var _fresh=null, _freshExp=null;
 
@@ -6455,6 +6743,7 @@ function renderPanel(){
       return '<span><b>'+esc(p.name)+'</b><s>'+won(p.rate)+'원</s></span>';
     }).join('');
     renderCopyChip();
+    memoRender();
     return;
   }
   var y=+sel.slice(0,4), m=+sel.slice(5,7), d=+sel.slice(8,10);
@@ -6499,6 +6788,7 @@ function renderPanel(){
   updatePanelTotals();
   updateHoursUI();
   renderCopyChip();
+  memoRender();
 }
 function updateHoursUI(){
   var inp=$('[data-hours]'); if(!inp) return;
@@ -6543,7 +6833,7 @@ function setHours(v){
   var d=dayObj(sel,true);
   d.hours=h;
   d.hoursCustom=true;          /* 이 날짜만 개별 시간 (설정의 고정값은 그대로) */
-  if(!d.items.length&&!d.expenses.length&&!(h>0)&&!(d.households>0)) delete state.days[sel];
+  if(!d.items.length&&!d.expenses.length&&!(h>0)&&!(d.households>0)&&!((d.memo||'').trim())) delete state.days[sel];
   save();
   updateHoursUI();
   updatePanelTotals();
@@ -6556,7 +6846,7 @@ function revertHours(){
   if(!d) return;
   d.hours=0;
   d.hoursCustom=false;         /* 그날만 고정값으로 되돌리기 */
-  if(!d.items.length&&!d.expenses.length&&!(d.households>0)) delete state.days[sel];
+  if(!d.items.length&&!d.expenses.length&&!(d.households>0)&&!((d.memo||'').trim())) delete state.days[sel];
   save();
   updateHoursUI();
   updatePanelTotals();
@@ -6663,9 +6953,63 @@ function bind(){
   $('#nextM').addEventListener('click',function(){ shiftMonth(1); });
   $('#todayBtn').addEventListener('click',function(){
     var n=new Date();
-    view={y:n.getFullYear(),m:n.getMonth()};
+    view=viewOfKey(dkey(n.getFullYear(),n.getMonth(),n.getDate()));
     renderHero(); renderCalendar();
     selectDay(dkey(n.getFullYear(),n.getMonth(),n.getDate()));
+  });
+
+  /* 📅 달력 표시 방식: 정산 기간 달력 ↔ 1일~말일 달력 */
+  var cmBtn=$('#calModeBtn');
+  if(cmBtn) cmBtn.addEventListener('click',function(){
+    calMode=(calMode==='period')?'month':'period';
+    savePrefs();
+    renderCalendar();
+    if(TAB==='stats') renderStats();
+    toast(calMode==='period'
+      ?((SP.mode==='month')?'1일~말일 정산이라 달력도 한 달 그대로예요':'정산 기간 달력으로 봐요 ('+spPeriod(view.y,view.m).label+')')
+      :'1일~말일 달력으로 봐요');
+  });
+  var cmSeg=$('#calModeSeg');
+  if(cmSeg) cmSeg.addEventListener('click',function(e){
+    var b=e.target.closest('[data-calmode]'); if(!b) return;
+    e.preventDefault();
+    var v=b.getAttribute('data-calmode');
+    if(v!==calMode){ calMode=v; savePrefs(); }
+    renderCalHead();
+    renderCalendar();
+    try{ if(TAB==='home') window.scrollTo(0,0); }catch(e0){}
+  });
+  var mpTog=$('#memoPrevTog');
+  if(mpTog) mpTog.addEventListener('click',function(){
+    memoPrev=!memoPrev;
+    savePrefs();
+    renderCalHead();
+    renderCalendar();
+    toast(memoPrev?'달력에 메모를 미리 보여줘요':'달력에는 📝 표시만 남겨요');
+  });
+
+  /* 📝 날짜 메모 */
+  var mTa=$('#memoTa');
+  if(mTa){
+    mTa.addEventListener('input',function(){
+      var v=String(mTa.value||'');
+      if(v.length>200){ v=v.slice(0,200); mTa.value=v; }
+      clearTimeout(memoTypeTimer);
+      memoTypeTimer=setTimeout(function(){ memoSave(v); },180);
+    });
+    mTa.addEventListener('blur',function(){ memoSave(mTa.value); });
+  }
+  var mChips=$('#memoChips');
+  if(mChips) mChips.addEventListener('click',function(e){
+    var b=e.target.closest('[data-mtag]'); if(!b) return;
+    e.preventDefault();
+    memoToggleTag(b.getAttribute('data-mtag'));
+  });
+  var mClr=$('#memoClr');
+  if(mClr) mClr.addEventListener('click',function(){
+    var ta2=$('#memoTa'); if(ta2) ta2.value='';
+    memoSave('');
+    toast('메모를 지웠어요');
   });
 
   $('#seg').addEventListener('click',function(e){
@@ -7514,6 +7858,7 @@ function renderPerSheet(){
 function openPeriodSheet(){
   spDraft={mode:SP.mode,endDay:SP.endDay,payDay:SP.payDay};
   renderPerSheet();
+  renderCalHead();
   openMS('mPeriodWrap');
 }
 function bindPeriodSheet(){
@@ -7551,12 +7896,15 @@ function bindPeriodSheet(){
     var pd=parseInt(($('#perPayDay')||{}).value,10)||0;
     d.payDay=(pd>=1&&pd<=28)?pd:0;
     SP=normSP(d);
+    /* 정산 기간을 정하면 홈 달력도 그 기간으로 바로 보여준다 */
+    if(SP.mode!=='month') calMode='period';
     savePrefs();
     renderHero(); renderCalendar(); renderMoreRows();
     if(TAB==='stats') renderStats();
     if(sel) updatePanelTotals();
     closeMS('mPeriodWrap');
-    toast(SP.mode==='month'?'정산 기간을 1일 ~ 말일로 저장했어요':'정산 기간을 '+spSummary(SP)+' 기준으로 저장했어요');
+    toast(SP.mode==='month'?'정산 기간을 1일 ~ 말일로 저장했어요 · 달력도 한 달 그대로예요'
+      :'정산 기간을 '+spSummary(SP)+' 기준으로 저장했어요 · 달력도 그 기간으로 표시');
   });
 }
 /* ---------------- receipt ---------------- */
@@ -8010,10 +8358,12 @@ function loadPrefs(){
     if(p&&p.wkMode==='count') wkMode='count';
     if(p&&p.stPeriod==='year') stPeriod='year';
     if(p&&p.sp) SP=normSP(p.sp);
+    if(p&&(p.calMode==='period'||p.calMode==='month')) calMode=p.calMode;
+    if(p&&typeof p.memoPrev==='boolean') memoPrev=p.memoPrev;
   }catch(e){}
 }
 function savePrefs(){
-  try{ localStorage.setItem(PREF_KEY,JSON.stringify({taxRate:taxRate,wkMode:wkMode,stPeriod:stPeriod,taxCustom:taxCustom,taxCustomRate:taxCustomRate,sp:SP})); }catch(e){}
+  try{ localStorage.setItem(PREF_KEY,JSON.stringify({taxRate:taxRate,wkMode:wkMode,stPeriod:stPeriod,taxCustom:taxCustom,taxCustomRate:taxCustomRate,sp:SP,calMode:calMode,memoPrev:memoPrev})); }catch(e){}
 }
 
 /* ---------------- bottom tabs ---------------- */
@@ -14806,7 +15156,7 @@ function bkApply(model){
   state=load(); car=loadCar(); loadPrefs(); wage=loadWage();
   mode=state.mode||'gross';
   var now=new Date();
-  view={y:now.getFullYear(),m:now.getMonth()};
+  view=viewOfKey(dkey(now.getFullYear(),now.getMonth(),now.getDate()));
   sel=null;
   try{ renderHero(); renderCalendar(); renderPanel(); renderStats(); renderCar(); renderMoreRows(); }catch(e){}
   return n;
@@ -17137,7 +17487,7 @@ function boot(){
   wage=loadWage();
   mode=state.mode||'gross';
   var n=new Date();
-  view={y:n.getFullYear(),m:n.getMonth()};
+  view=viewOfKey(dkey(n.getFullYear(),n.getMonth(),n.getDate()));
   bind();
   bindNew();
   voteLoadMine(); votePaint();
