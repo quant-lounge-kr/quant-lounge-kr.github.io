@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.10-1">
+<meta name="qf-ver" content="2026.12.10-2">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2541,6 +2541,8 @@ html.theme-light .pace-t b{color:#0f766e}
 #paceInp::-webkit-outer-spin-button,#paceInp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #paceInp:focus{outline:none;color:var(--mint-tx-b)}
 .pace-step.set #paceInp{color:var(--mint-tx-b)}
+.pstep-lab{flex:none;display:flex;align-items:center;padding:0 2px 0 6px;font-style:normal;
+  font-size:calc(9px * var(--fs-scale));font-weight:600;color:var(--tx-3);line-height:1}
 .pstep-n span{font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);font-weight:600;line-height:1}
 /* 단가 · 현재 일평균 비교 */
 .pace-sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px;
@@ -3936,6 +3938,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
             <div class="pace-row">
               <span class="pace-t" id="paceTx"></span>
               <span class="pace-step" id="paceStep">
+                <i class="pstep-lab">남은</i>
                 <button type="button" class="pstep" data-pstep="-1" aria-label="남은 근무일 하루 줄이기">−</button>
                 <label class="pstep-n"><input id="paceInp" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="남은 예상 근무일수"><span>일</span></label>
                 <button type="button" class="pstep" data-pstep="1" aria-label="남은 근무일 하루 늘리기">+</button>
@@ -5376,7 +5379,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.10-1';
+const QF_VER = '2026.12.10-2';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5963,6 +5966,7 @@ function paceBuild(el){
   el.innerHTML='<div class="pace-row">'+
     '<span class="pace-t" id="paceTx"></span>'+
     '<span class="pace-step" id="paceStep">'+
+      '<i class="pstep-lab">남은</i>'+
       '<button type="button" class="pstep" data-pstep="-1" aria-label="남은 근무일 하루 줄이기">−</button>'+
       '<label class="pstep-n"><input id="paceInp" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="남은 예상 근무일수"><span>일</span></label>'+
       '<button type="button" class="pstep" data-pstep="1" aria-label="남은 근무일 하루 늘리기">+</button>'+
