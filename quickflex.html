@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.10-4">
+<meta name="qf-ver" content="2026.12.11-1">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -422,6 +422,30 @@ svg{display:block}
 .cal-sw svg{width:10px;height:10px;opacity:.8}
 .cal-sw.on{color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border-color:rgba(var(--mint-rgb),.28)}
 .cal-sw:active{transform:scale(.96)}
+/* ---------- 🌙 달력 직접 터치 휴무 편집 ---------- */
+.cal-sw.restedit{font-weight:750}
+.cal-sw.restedit.on{color:var(--on-accent);background:linear-gradient(135deg,var(--violet-tx),var(--violet));
+  border-color:transparent;box-shadow:0 4px 12px -7px rgba(var(--violet-rgb),.95)}
+.cal-resthint{margin:-1px 1px 8px;padding:6px 9px;border-radius:9px;font-size:calc(9.5px * var(--fs-scale));
+  font-weight:650;line-height:1.45;letter-spacing:-.02em;color:var(--violet-tx);
+  background:rgba(var(--violet-rgb),.1);border:1px solid rgba(var(--violet-rgb),.26)}
+.cal-resthint b{font-weight:800}
+.cal.rest-mode{box-shadow:inset 0 0 0 1px rgba(var(--violet-rgb),.3)}
+.cal.rest-mode .grid{gap:4px}
+.cal.rest-mode .cell{border-color:rgba(var(--violet-rgb),.2);background:rgba(var(--violet-rgb),.05);cursor:pointer}
+.cal.rest-mode .cell.has{border-color:rgba(var(--fg-rgb),.1);background:rgba(var(--fg-rgb),.03);opacity:.5}
+.cal.rest-mode .cell.rest{background:rgba(var(--violet-rgb),.17);border-color:rgba(var(--violet-rgb),.52)}
+.cal.rest-mode .cell.rest .d{color:var(--violet-tx);opacity:1}
+.cal.rest-mode .cell.rest .rs{color:var(--violet-tx);opacity:.95}
+.dp-restrow{display:flex;align-items:center;gap:6px;margin-top:6px;min-height:22px}
+.dp-restb{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 9px;border-radius:999px;flex:none;
+  font-size:calc(9.5px * var(--fs-scale));font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);transition:.15s}
+.dp-restb:active{transform:scale(.95)}
+.dp-restb.on{color:var(--violet-tx);background:rgba(var(--violet-rgb),.16);border-color:rgba(var(--violet-rgb),.42)}
+.dp-restb.dis{opacity:.55}
+.dp-resthint{font-size:calc(9px * var(--fs-scale));font-weight:600;letter-spacing:-.02em;color:var(--tx-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 1px 7px}
 .dow span{text-align:center;font-size:calc(10px * var(--fs-scale));font-weight:600;color:var(--tx-3);letter-spacing:.02em}
 .dow span:first-child{color:rgba(var(--rose-rgb),.72)}
@@ -4079,11 +4103,13 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
             <b class="cal-per-t" id="calPerT">—</b>
             <span class="cal-per-d" id="calPerD"></span>
           </div>
+          <button class="cal-sw restedit" id="calRestBtn" type="button" aria-pressed="false" aria-label="달력에서 날짜를 눌러 휴무 지정·해제" title="달력에서 날짜를 눌러 휴무 지정·해제">🌙 휴무</button>
           <button class="cal-sw" id="calModeBtn" type="button" aria-label="달력 표시 방식 바꾸기" title="정산 기간 달력 ↔ 1일~말일 달력">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="15.4" rx="3"/><path d="M3.4 9.6h17.2M8 3.2v3.6M16 3.2v3.6"/></svg>
             <b id="calModeTx">정산 기간</b>
           </button>
         </div>
+        <div class="cal-resthint" id="calRestHint" hidden><b>휴무 편집</b> · 날짜를 눌러 휴무를 켜고 끄세요. 기록이 있는 날은 그대로 둬요.</div>
         <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="grid" id="grid"></div>
       </section>
@@ -4105,6 +4131,10 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
       <div class="dp-head">
         <div class="dp-hl">
           <div class="dp-date" id="dpDate">—</div>
+          <div class="dp-restrow" id="dpRestRow" hidden>
+            <button class="dp-restb" id="dpRestBtn" type="button" aria-pressed="false">🌙 휴무로 지정</button>
+            <span class="dp-resthint" id="dpRestHint"></span>
+          </div>
           <div class="dp-tags" id="dpTags" hidden></div>
           <div class="dp-sub" id="dpSub">—</div>
         </div>
@@ -4834,7 +4864,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
   <div class="modal msheet" role="dialog" aria-modal="true" aria-label="고정휴무 요일">
     <div class="m-head"><b>🌙 고정휴무 요일</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
     <div class="m-body">
-      <p class="sheet-desc">매주 쉬는 날을 골라두면 <b>남은 예상 근무일수</b>에서 빼고 하루 필요 개수를 계산해요. 그날 배송을 입력하면 정상 근무일로 바뀝니다.</p>
+      <p class="sheet-desc">매주 쉬는 날을 골라두면 <b>남은 예상 근무일수</b>에서 빼고 하루 필요 개수를 계산해요. 그날 배송을 입력하면 정상 근무일로 바뀝니다.<br>달력 위 <b>🌙 휴무</b> 버튼을 누르면 날짜를 직접 눌러 하루만 지정·해제할 수 있어요.</p>
       <div class="rest-days" id="restDays">
         <button type="button" data-rest="1">월</button>
         <button type="button" data-rest="2">화</button>
@@ -5544,7 +5574,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.10-4';
+const QF_VER = '2026.12.11-1';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5767,7 +5797,7 @@ function normalize(d){
     });
   }
   return {presets:presets,goal:Math.max(0,num(d.goal)||3000000),days:days,mode:d.mode==='net'?'net':'gross',
-          paceDays:normPaceDays(d.paceDays),restDays:normRestDays(d.restDays)};
+          paceDays:normPaceDays(d.paceDays),restDays:normRestDays(d.restDays),restOverrides:normRestOv(d.restOverrides)};
 }
 /* 🌙 고정휴무 요일 (0=일 … 6=토, 중복·범위 밖 제거) */
 function normRestDays(raw){
@@ -5782,14 +5812,57 @@ function normRestDays(raw){
   out.sort(function(a,b){return a-b;});
   return out;
 }
-/* 그 날짜가 고정휴무 요일인가 — 실제 배송·근무 기록이 있으면 정상 근무일로 본다 */
+/* 🌙 날짜별 개별 휴무 오버라이드 — "YYYY-MM-DD": 1(그날만 휴무) | 0(그날만 근무) */
+function normRestOv(raw){
+  var out={};
+  if(raw&&typeof raw==='object'){
+    Object.keys(raw).forEach(function(k){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var v=raw[k];
+      if(v===1||v==='1'||v===true) out[k]=1;
+      else if(v===0||v==='0'||v===false) out[k]=0;
+    });
+  }
+  return out;
+}
+/* 그 날짜가 휴무인가
+   ① 실제 배송·근무 기록이 있으면 무조건 근무일 ② 개별 지정(1)/해제(0) ③ 고정휴무 요일 */
 function isRestDay(key){
+  if(!key) return false;
+  if(dCount(key)>0||dHours(key)>0) return false;
+  var ov=state&&state.restOverrides?state.restOverrides:null;
+  if(ov){
+    if(ov[key]===1) return true;
+    if(ov[key]===0) return false;
+  }
   var arr=state&&state.restDays?state.restDays:[];
   if(!arr.length) return false;
   var d=new Date(key+'T00:00:00');
   if(isNaN(d.getTime())) return false;
-  if(arr.indexOf(d.getDay())<0) return false;
-  return !(dCount(key)>0||dHours(key)>0);
+  return arr.indexOf(d.getDay())>=0;
+}
+/* 휴무로 지정해 둔 날에 실제 기록이 들어오면 개별 지정을 스스로 정리한다 */
+function restCleanStale(){
+  var ov=state&&state.restOverrides;
+  if(!ov) return false;
+  var ch=false;
+  Object.keys(ov).forEach(function(k){
+    if(ov[k]!==1) return;
+    if(dCount(k)>0||dHours(k)>0){ delete ov[k]; ch=true; }
+  });
+  return ch;
+}
+/* 고정휴무 요일이 바뀌면 의미가 없어진 개별 값 정리 (고정휴무 요일의 1 · 근무 요일의 0) */
+function restOvPrune(){
+  var ov=state&&state.restOverrides;
+  if(!ov) return;
+  var arr=state.restDays||[];
+  Object.keys(ov).forEach(function(k){
+    var d=new Date(k+'T00:00:00');
+    if(isNaN(d.getTime())){ delete ov[k]; return; }
+    var fixed=arr.indexOf(d.getDay())>=0;
+    if((fixed&&ov[k]===1)||(!fixed&&ov[k]===0)) delete ov[k];
+  });
 }
 /* 📈월 목표 하루 필요 개수: 정산 기간별로 사용자가 직접 정한 '남은 예상 근무일수' ("YYYY-MM-DD~YYYY-MM-DD":일수) */
 function normPaceDays(raw){
@@ -5813,7 +5886,10 @@ function load(){
 }
 function save(){
   var ok=true;
-  try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ ok=false; }
+  try{
+    restCleanStale();
+    localStorage.setItem(KEY,JSON.stringify(state));
+  }catch(e){ ok=false; }
   if(typeof lvRefresh==='function') lvRefresh();
   if(typeof qfCloudTouch==='function') qfCloudTouch();
   return ok;
@@ -6354,6 +6430,7 @@ function bindRestSheet(){
       var hadManual=false;
       /* 고정휴무가 바뀌면 그 기간의 수동 근무일수는 지우고 자동 계산으로 다시 맞춘다 */
       if(state.restDays.join(',')!==prev){
+        restOvPrune();
         var c=null; try{ c=paceCtx(); }catch(e){}
         if(c&&c.saved!==null){ hadManual=true; paceSetDays(c.key,null); }
       }
@@ -6373,6 +6450,87 @@ function bindRestSheet(){
   });
   var mr=$('#mRest');
   if(mr) mr.addEventListener('click',function(){ openRestSheet(); });
+}
+
+/* ---------- 🌙 달력 직접 터치 휴무 편집 (날짜별 개별 휴무) ---------- */
+var REST_EDIT=false;
+function restOvMap(){
+  if(!state.restOverrides||typeof state.restOverrides!=='object') state.restOverrides={};
+  return state.restOverrides;
+}
+function restKeyTxt(k){
+  var d=new Date(String(k||'').slice(0,10)+'T00:00:00');
+  if(isNaN(d.getTime())) return String(k||'');
+  return (d.getMonth()+1)+'월 '+d.getDate()+'일';
+}
+/* 그 날짜의 휴무를 뒤집는다 (기록이 있는 날은 지정 불가) */
+function restToggle(key){
+  if(!key) return {ok:false,reason:'bad'};
+  if(dCount(key)>0||dHours(key)>0) return {ok:false,reason:'record'};
+  var d=new Date(key+'T00:00:00');
+  if(isNaN(d.getTime())) return {ok:false,reason:'bad'};
+  var fixed=(state.restDays||[]).indexOf(d.getDay())>=0;
+  var ov=restOvMap();
+  var rest=isRestDay(key), msg='';
+  if(rest){
+    if(fixed){ ov[key]=0; msg='이날만 근무일로 바꿨어요'; }
+    else{ delete ov[key]; msg='휴무를 풀었어요'; }
+  }else{
+    if(fixed){ delete ov[key]; msg='고정휴무로 되돌렸어요'; }
+    else{ ov[key]=1; msg='휴무로 지정했어요'; }
+  }
+  var paceAuto=false;
+  try{ var c=paceCtx(); if(c&&c.saved!==null){ paceSetDays(c.key,null); paceAuto=true; } }catch(e){}
+  return {ok:true,rest:isRestDay(key),msg:msg,paceAuto:paceAuto,fixed:fixed,key:key};
+}
+/* 휴무 편집 모드 표시 (버튼 · 안내 줄 · 달력 강조) */
+function restEditUI(){
+  var b=$('#calRestBtn'), hint=$('#calRestHint'), head=$('#calHead');
+  var cal=head&&head.closest?head.closest('.cal'):null;
+  if(b){
+    b.classList.toggle('on',REST_EDIT);
+    b.setAttribute('aria-pressed',REST_EDIT?'true':'false');
+    b.textContent=REST_EDIT?'완료':'🌙 휴무';
+    b.setAttribute('aria-label',REST_EDIT?'휴무 편집 끝내기':'달력에서 날짜를 눌러 휴무 지정·해제');
+    b.title=REST_EDIT?'휴무 편집 끝내기':'달력에서 날짜를 눌러 휴무 지정·해제';
+  }
+  if(hint) hint.hidden=!REST_EDIT;
+  if(cal) cal.classList.toggle('rest-mode',REST_EDIT);
+}
+function restEditSet(on){ REST_EDIT=!!on; restEditUI(); }
+function restEditExit(){ if(!REST_EDIT) return; REST_EDIT=false; restEditUI(); }
+/* 달력 날짜 탭 (편집 모드) */
+function restTap(key){
+  var r=restToggle(key);
+  if(!r.ok){
+    if(r.reason==='record') toast('기록이 있는 날은 휴무로 지정할 수 없어요');
+    return;
+  }
+  save();
+  renderCalendar(); renderHero();
+  if(TAB==='stats') renderStats();
+  if(sel===key) renderPanel();
+  toast('🌙 '+restKeyTxt(key)+' · '+r.msg+(r.paceAuto?' · 남은 근무일 자동 조정':''));
+}
+/* 날짜 패널 상단 휴무 스위치 */
+function renderDpRest(){
+  var b=$('#dpRestBtn'), hint=$('#dpRestHint'), row=$('#dpRestRow');
+  if(!b) return;
+  if(row) row.hidden=!sel;
+  if(!sel) return;
+  var rest=isRestDay(sel);
+  var rec=(dCount(sel)>0||dHours(sel)>0);
+  var d=new Date(sel+'T00:00:00');
+  var fixed=!isNaN(d.getTime())&&(state.restDays||[]).indexOf(d.getDay())>=0;
+  var ov=(state.restOverrides||{})[sel];
+  b.classList.toggle('on',rest);
+  b.classList.toggle('dis',rec);
+  b.setAttribute('aria-pressed',rest?'true':'false');
+  b.textContent=rest?'🌙 휴무 풀기':'🌙 휴무로 지정';
+  if(hint){
+    hint.textContent=rec?'기록이 있는 날':(rest?(fixed?'고정휴무 요일':'개별 휴무일')
+      :(ov===0?'이날만 근무일':'근무일로 계산'));
+  }
 }
 
 /* ---------------- render: calendar ---------------- */
@@ -6509,6 +6667,7 @@ function renderCalendar(){
     var wd=kd.getDay();
     var hi=holInfo(k);
     var rest=isRestDay(k);
+    var ovN=(state.restOverrides||{})[k];
     var cls='cell';
     if(c>0||hh>0) cls+=' has';
     if(memo&&!(c>0||hh>0)) cls+=' mmemo';
@@ -6530,7 +6689,7 @@ function renderCalendar(){
       var one=memo.replace(/\s+/g,' ').trim();
       memoLine='<span class="mm'+(memoPrev?'':' only')+'" title="'+escAttr(one)+'">📝'+(memoPrev?(' '+esc(one)):'')+'</span>';
     }
-    var aria=mm+'월 '+dd+'일'+(hi?', '+hi.n:'')+(rest?', 고정휴무':'')+(memo?(', 메모: '+memo.replace(/\s+/g,' ')):'');
+    var aria=mm+'월 '+dd+'일'+(hi?', '+hi.n:'')+(rest?(ovN===1?', 개별 휴무':', 고정휴무'):'')+(memo?(', 메모: '+memo.replace(/\s+/g,' ')):'');
     html+='<button class="'+cls+'" data-k="'+k+'"'+style+' aria-label="'+escAttr(aria)+'">'+
       (k===bestKey?'<span class="cr" aria-hidden="true">👑</span>':'')+
       '<span class="d'+(md?' md':'')+'">'+(md?(mm+'/'+dd):dd)+'</span>'+
@@ -6744,6 +6903,7 @@ function renderPanel(){
     }).join('');
     renderCopyChip();
     memoRender();
+    renderDpRest();
     return;
   }
   var y=+sel.slice(0,4), m=+sel.slice(5,7), d=+sel.slice(8,10);
@@ -6856,6 +7016,7 @@ function revertHours(){
 function updatePanelTotals(){
   if(!sel) return;
   renderDayTags();
+  renderDpRest();
   var g=dGross(sel), e=dExp(sel), c=dCount(sel), net=g-e, hrs=dHours(sel);
   var day=state.days[sel];
   $('#dpTotal').textContent=won(g);
@@ -6952,6 +7113,7 @@ function bind(){
   $('#prevM').addEventListener('click',function(){ shiftMonth(-1); });
   $('#nextM').addEventListener('click',function(){ shiftMonth(1); });
   $('#todayBtn').addEventListener('click',function(){
+    restEditExit();
     var n=new Date();
     view=viewOfKey(dkey(n.getFullYear(),n.getMonth(),n.getDate()));
     renderHero(); renderCalendar();
@@ -7020,8 +7182,15 @@ function bind(){
 
   $('#grid').addEventListener('click',function(e){
     var c=e.target.closest('.cell'); if(!c||!c.getAttribute('data-k')) return;
-    selectDay(c.getAttribute('data-k'));
+    var kk=c.getAttribute('data-k');
+    if(REST_EDIT){ restTap(kk); return; }
+    selectDay(kk);
   });
+  /* 🌙 달력 휴무 편집 모드 · 날짜 패널 휴무 스위치 */
+  var calRest=$('#calRestBtn');
+  if(calRest) calRest.addEventListener('click',function(){ restEditSet(!REST_EDIT); });
+  var dpRest=$('#dpRestBtn');
+  if(dpRest) dpRest.addEventListener('click',function(){ if(sel) restTap(sel); });
 
   $('#dpClose').addEventListener('click',function(){ closeSheet(true); });
   $('#backdrop').addEventListener('click',function(){ closeSheet(true); });
@@ -7307,7 +7476,8 @@ function bind(){
   $('#mClear').addEventListener('click',function(){ openMS('mDelWrap'); });
   var clearGo=$('#mClearGo');
   if(clearGo) clearGo.addEventListener('click',function(){
-    state.days={}; state.paceDays={}; save();
+    state.days={}; state.paceDays={}; state.restOverrides={}; save();
+    restEditExit();
     sel=null; renderHero(); renderCalendar(); renderPanel();
     if(TAB==='stats') renderStats();
     closeMS('mDelWrap');
@@ -7326,6 +7496,7 @@ function bind(){
 }
 
 function shiftMonth(n){
+  restEditExit();
   var m=view.m+n, y=view.y;
   if(m<0){m=11;y--;} else if(m>11){m=0;y++;}
   view={y:y,m:m};
@@ -7515,7 +7686,10 @@ function renderMoreRows(){
   var pv2=$('#mPeriodV');
   if(pv2) pv2.textContent=spSummary(SP);
   var rv=$('#mRestV');
-  if(rv) rv.textContent=restSummary();
+  if(rv){
+    var ovn=0; Object.keys(state.restOverrides||{}).forEach(function(k){ if(state.restOverrides[k]===1) ovn++; });
+    rv.textContent=restSummary()+(ovn?(' · 개별 '+ovn+'일'):'');
+  }
   var bv=$('#mBackupV');
   if(bv){
     var blast=bkLast();
@@ -8372,6 +8546,7 @@ function goTab(t){
   /* 수다방은 이용 안내·개인정보 동의 후에만 입장 (다른 탭은 그대로) */
   if(t==='lounge'&&!lgAgreed()){ lgAgreeOpen(); return; }
   if(t!=='home') closeSheet(true);
+  if(t!=='home') restEditExit();
   var prev=TAB;
   TAB=t;
   Array.prototype.forEach.call(document.querySelectorAll('.view'),function(v){
@@ -17226,6 +17401,8 @@ function qfApplyBundle(b){
       if(!local.paceDays||typeof local.paceDays!=='object') local.paceDays={};
       Object.keys(cloud.paceDays||{}).forEach(function(k){ if(local.paceDays[k]===undefined) local.paceDays[k]=cloud.paceDays[k]; });
       if(!(local.restDays&&local.restDays.length)&&cloud.restDays&&cloud.restDays.length) local.restDays=cloud.restDays;
+      if(!local.restOverrides||typeof local.restOverrides!=='object') local.restOverrides={};
+      Object.keys(cloud.restOverrides||{}).forEach(function(k){ if(local.restOverrides[k]===undefined) local.restOverrides[k]=cloud.restOverrides[k]; });
       if((!local.presets||!local.presets.length)&&Array.isArray(cloud.presets)&&cloud.presets.length) local.presets=cloud.presets;
       if(!(local.goal>0)&&cloud.goal>0) local.goal=cloud.goal;
       state=normalize(local); save(); n++;
