@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-2">
+<meta name="qf-ver" content="2026.12.11-3">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5654,7 +5654,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-2';
+const QF_VER = '2026.12.11-3';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -6260,7 +6260,7 @@ function renderHero(){
 
 /* ---------------- 💰 예상 급여 ---------------- */
 var payOpen=false, payCountId=0;
-/* 급여일 예상 수령액: 현재 보고 있는 정산 기간의 누적 + (일평균 × 남은 근무일) 에서 공제율 적용 */
+/* 급여일 예상 총금액: 현재 보고 있는 정산 기간의 누적 + (일평균 × 남은 근무일) — 공제 없이 총수입 기준 */
 function payEstCtx(){
   var now=new Date();
   var isCur=(view.y===now.getFullYear()&&view.m===now.getMonth());
@@ -6272,20 +6272,18 @@ function payEstCtx(){
   var auto=paceDefaultDays(p);
   var days=(saved===null?auto:saved);
   var remain=isPast?0:(isCur?days:days);
-  var base=(mode==='net')?(a.gross-a.exp):a.gross;   /* 히어로 카드와 같은 기준 */
+  var base=a.gross;                                  /* 총수입 기준 (공제 없음) */
   var avg=(a.days>0)?(base/a.days):0;
-  var projected=Math.round(base+avg*remain);
-  var rate=Math.max(0,Math.min(50,Number(taxRate)||0));
-  var net=Math.round(projected*(1-rate/100));
+  var total=Math.round(base+avg*remain);
   return {period:p,agg:a,key:key,saved:saved,auto:auto,days:days,remain:remain,
-          base:base,avg:avg,projected:projected,rate:rate,net:Math.max(0,net),
+          base:base,avg:avg,total:total,
           isCur:isCur,isPast:isPast};
 }
 function payEstSub(c){
   var parts=[];
-  parts.push('<b>'+(mode==='net'?'순수익':'총수입')+'</b> 기준 '+(c.rate>0?fmtPct(c.rate)+'% 공제':'공제 없음'));
+  parts.push('일평균 <b>'+won(c.avg)+'원</b>');
   if(c.isPast) parts.push('<b>'+(view.m+1)+'월</b> 마감 기준');
-  else parts.push('남은 <b>'+c.remain+'일</b> 기준');
+  else parts.push('남은 <b>'+c.remain+'일</b> 반영');
   var pay=spPayLabel();
   if(pay) parts.push('<span class="pay-pay">'+pay+'</span>');
   return parts.join('<span class="pay-dot">·</span>');
@@ -6294,7 +6292,7 @@ function renderPayEst(){
   var chip=$('#payChip'); if(!chip) return;
   var c=payEstCtx();
   var val=$('#payVal'), sub=$('#paySub'), amt=chip.querySelector('.pay-amt');
-  if(val) val.textContent=won(c.net);
+  if(val) val.textContent=won(c.total);
   if(sub) sub.innerHTML=(c.agg.days>0)?payEstSub(c):'기록이 쌓이면 예상 급여가 계산돼요';
   if(amt) amt.classList.toggle('zero',!(c.agg.days>0));
   chip.classList.toggle('open',payOpen);
@@ -6302,15 +6300,15 @@ function renderPayEst(){
   var idle=chip.querySelector('.pay-idle'); if(idle) idle.hidden=payOpen;
   chip.setAttribute('aria-expanded',payOpen?'true':'false');
   chip.setAttribute('aria-label',payOpen?'예상 급여 접기':'예상 급여 보기');
-  if(payOpen&&chip._lastNet!==undefined&&chip._lastNet!==c.net){
+  if(payOpen&&chip._lastAmt!==undefined&&chip._lastAmt!==c.total){
     chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump');
   }
-  chip._lastNet=c.net;
+  chip._lastAmt=c.total;
 }
 /* 0 → 예상 금액 카운트업 (열릴 때 한 번) */
 function payCountUp(){
   var el=$('#payVal'); if(!el) return;
-  var to=payEstCtx().net;
+  var to=payEstCtx().total;
   var reduce=false;
   try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   var id=++payCountId;
