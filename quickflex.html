@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.09-4">
+<meta name="qf-ver" content="2026.12.10-1">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2515,15 +2515,46 @@ html.theme-light .rp-a .ipb{color:#b91c1c;background:#fdeced;border-color:rgba(2
 .calc-btn:active{transform:scale(.94);background:rgba(var(--cyan-rgb),.18)}
 html.theme-light .calc-btn{color:#1d4ed8;background:#e8f1fe;border-color:rgba(37,99,235,.2)}
 
-/* 목표 페이스 코치 */
-.pace{display:flex;align-items:center;gap:5px;margin-top:9px;font-size:calc(9.8px * var(--fs-scale));line-height:1.55;
-  color:var(--tx-3);letter-spacing:-.02em;min-width:0;flex-wrap:wrap}
+/* 목표 페이스 코치 · 남은 예상 근무일 기준 하루 필요 개수 */
+.pace{margin-top:9px;font-size:calc(9.8px * var(--fs-scale));line-height:1.5;
+  color:var(--tx-3);letter-spacing:-.02em;min-width:0}
 .pace[hidden]{display:none}
-.pace .pace-i{flex:none;font-size:calc(11px * var(--fs-scale));line-height:1}
-.pace b{font-weight:750;color:var(--mint-tx-b);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pace-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pace-t{flex:1 1 130px;min-width:0}
+.pace .pace-i{font-size:calc(11px * var(--fs-scale));line-height:1}
+.pace-t b{font-weight:750;color:var(--mint-tx-b);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pace.done{color:var(--mint-tx-b);font-weight:650}
 .pace.done b{color:var(--mint-tx)}
-html.theme-light .pace b{color:#0f766e}
+html.theme-light .pace-t b{color:#0f766e}
+/* 남은 예상 근무일 스테퍼 [− 12일 +] */
+.pace-step{flex:none;margin-left:auto;display:flex;align-items:stretch;height:27px;border-radius:9px;
+  background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);overflow:hidden}
+.pace-step[hidden]{display:none}
+.pstep{width:24px;display:grid;place-items:center;font-size:calc(12.5px * var(--fs-scale));font-weight:700;
+  color:var(--tx-2);line-height:1;-webkit-tap-highlight-color:transparent;transition:background .12s,color .12s}
+.pstep:active{background:rgba(var(--mint-rgb),.18);color:var(--mint-tx-b)}
+.pstep-n{display:flex;align-items:center;gap:1px;padding:0 4px 0 2px;
+  border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#paceInp{width:2.7ch;min-width:0;height:100%;padding:0;border:0;background:none;text-align:right;
+  font-family:inherit;font-size:calc(10.5px * var(--fs-scale));font-weight:800;color:var(--tx);
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;border-radius:0}
+#paceInp::-webkit-outer-spin-button,#paceInp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#paceInp:focus{outline:none;color:var(--mint-tx-b)}
+.pace-step.set #paceInp{color:var(--mint-tx-b)}
+.pstep-n span{font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);font-weight:600;line-height:1}
+/* 단가 · 현재 일평균 비교 */
+.pace-sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px;
+  font-size:calc(9.2px * var(--fs-scale));color:var(--tx-3);letter-spacing:-.02em}
+.pace-sub[hidden]{display:none}
+.pace-sub b{font-weight:700;color:var(--tx-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+html.theme-light .pace-sub b{color:#3f4d61}
+.pace-sub .sep{opacity:.55;margin:0 1px}
+.pchip{flex:none;font-style:normal;font-weight:750;padding:1px 5px;border-radius:6px;line-height:1.35;
+  font-size:calc(9px * var(--fs-scale));border:1px solid transparent;white-space:nowrap}
+.pchip.ok{color:var(--mint-tx);background:rgba(var(--mint-rgb),.13);border-color:rgba(var(--mint-rgb),.24)}
+.pchip.low{color:var(--amber-tx);background:rgba(var(--amber-rgb),.14);border-color:rgba(var(--amber-rgb),.26)}
+html.theme-light .pchip.ok{background:#d9f7f2;border-color:#a7ece0;color:#0b6b60}
+html.theme-light .pchip.low{background:#fdf1d8;border-color:#f3dcaa;color:#92400e}
 
 /* 차량관리 · 소모품 임박 */
 .due-alert{grid-column:1/-1;display:flex;align-items:center;gap:8px;width:100%;text-align:left;
@@ -3901,7 +3932,17 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
             <span class="goal-pct" id="goalPct">0%</span>
           </button>
           <div class="bar"><i id="goalFill"></i></div>
-          <div class="pace" id="paceLine" hidden></div>
+          <div class="pace" id="paceLine" hidden>
+            <div class="pace-row">
+              <span class="pace-t" id="paceTx"></span>
+              <span class="pace-step" id="paceStep">
+                <button type="button" class="pstep" data-pstep="-1" aria-label="남은 근무일 하루 줄이기">−</button>
+                <label class="pstep-n"><input id="paceInp" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="남은 예상 근무일수"><span>일</span></label>
+                <button type="button" class="pstep" data-pstep="1" aria-label="남은 근무일 하루 늘리기">+</button>
+              </span>
+            </div>
+            <div class="pace-sub" id="paceSub" hidden></div>
+          </div>
           <form class="goal-form" id="goalForm" hidden>
             <input id="goalInput" inputmode="numeric" placeholder="월 목표 금액" aria-label="월 목표 금액">
             <button type="submit">저장</button>
@@ -5335,7 +5376,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.09-4';
+const QF_VER = '2026.12.10-1';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -5553,7 +5594,21 @@ function normalize(d){
       if(items.length||exps.length||hours>0||households>0) days[k]={items:items,expenses:exps,hours:hours,hoursCustom:!!custom,households:households};
     });
   }
-  return {presets:presets,goal:Math.max(0,num(d.goal)||3000000),days:days,mode:d.mode==='net'?'net':'gross'};
+  return {presets:presets,goal:Math.max(0,num(d.goal)||3000000),days:days,mode:d.mode==='net'?'net':'gross',
+          paceDays:normPaceDays(d.paceDays)};
+}
+/* 📈월 목표 하루 필요 개수: 정산 기간별로 사용자가 직접 정한 '남은 예상 근무일수' ("YYYY-MM-DD~YYYY-MM-DD":일수) */
+function normPaceDays(raw){
+  var out={};
+  if(raw&&typeof raw==='object'){
+    Object.keys(raw).forEach(function(k){
+      if(!/^\d{4}-\d{2}-\d{2}~\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var n=Math.round(Number(raw[k]));
+      if(!(n>=0)||!isFinite(n)) return;
+      out[k]=Math.min(400,n);
+    });
+  }
+  return out;
 }
 function load(){
   try{
@@ -5850,32 +5905,168 @@ function renderHero(){
   });
 }
 
-/* 목표 페이스 코치 (목표까지 남은 날·하루 필요액) */
-function renderPace(){
-  var el=$('#paceLine'); if(!el) return;
+/* 목표 페이스 코치 (남은 예상 근무일 기준 하루 필요 개수) */
+function paceAmountTxt(n){
+  n=Math.max(0,Math.round(Number(n)||0));
+  var c=compact(n);
+  return c?c+'원':'0원';
+}
+/* 하루 필요 개수 계산에 쓰는 '일반 단가' (이름에 '일반'이 들어간 프리셋 → 없으면 첫 프리셋) */
+function paceRatePreset(){
+  var ps=state.presets||[], pick=null, i;
+  for(i=0;i<ps.length;i++){
+    if(ps[i]&&/일반/.test(String(ps[i].name||''))){ pick=ps[i]; break; }
+  }
+  if(!pick) pick=ps[0]||null;
+  return {rate:pick?Math.max(0,Math.round(Number(pick.rate)||0)):0,
+          name:pick?String(pick.name||'일반 배송'):'일반 배송'};
+}
+function pacePeriodKey(p){ return p.from+'~'+p.to; }
+/* 기본값: 정산 기간 종료일까지 남은 날 (오늘 기록이 있으면 오늘 제외, 없으면 오늘 포함) */
+function paceDefaultDays(p){
+  var today=qfTodayKey();
+  var hasToday=(dCount(today)>0||dHours(today)>0);
+  var left=qfDayDiff(today,p.to)+(hasToday?0:1);
+  if(!(left>0)) left=0;
+  if(left>400) left=400;
+  return left;
+}
+function paceSavedDays(key){
+  var v=state.paceDays?state.paceDays[key]:undefined;
+  return (typeof v==='number'&&isFinite(v)&&v>=0)?Math.round(v):null;
+}
+/* days=null 이면 저장값을 지워 기본값(자동 계산)으로 되돌린다 */
+function paceSetDays(key,days){
+  if(!state.paceDays||typeof state.paceDays!=='object') state.paceDays={};
+  if(days===null||days===undefined){ delete state.paceDays[key]; return; }
+  days=Math.round(Number(days)||0);
+  if(!(days>=0)) days=0;
+  if(days>400) days=400;
+  state.paceDays[key]=days;
+  var ks=Object.keys(state.paceDays).sort();      /* 오래된 기간 값 정리 (최근 24개 유지) */
+  while(ks.length>24) delete state.paceDays[ks.shift()];
+}
+/* 현재 보고 있는 달의 목표 페이스 정보 */
+function paceCtx(){
   var g=state.goal||0;
   var now=new Date();
-  if(!(g>0)||view.y!==now.getFullYear()||view.m!==now.getMonth()){
-    el.hidden=true; el.innerHTML=''; el.classList.remove('done'); return;
-  }
+  if(!(g>0)||view.y!==now.getFullYear()||view.m!==now.getMonth()) return null;
   var p=spPeriod(view.y,view.m);
-  var a=rangeAgg(p.from,p.to);
+  var key=pacePeriodKey(p);
+  var saved=paceSavedDays(key);
+  var def=paceDefaultDays(p);
+  return {g:g,p:p,key:key,agg:rangeAgg(p.from,p.to),saved:saved,def:def,
+          days:(saved===null?def:saved)};
+}
+/* 스테퍼 마크업 (다른 달을 보다 돌아와도 구조가 남도록 비우지 않고 숨기기만 한다) */
+function paceBuild(el){
+  el.innerHTML='<div class="pace-row">'+
+    '<span class="pace-t" id="paceTx"></span>'+
+    '<span class="pace-step" id="paceStep">'+
+      '<button type="button" class="pstep" data-pstep="-1" aria-label="남은 근무일 하루 줄이기">−</button>'+
+      '<label class="pstep-n"><input id="paceInp" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="남은 예상 근무일수"><span>일</span></label>'+
+      '<button type="button" class="pstep" data-pstep="1" aria-label="남은 근무일 하루 늘리기">+</button>'+
+    '</span>'+
+  '</div>'+
+  '<div class="pace-sub" id="paceSub" hidden></div>';
+  paceBind(el);
+}
+/* 스테퍼·숫자 입력 바인딩 (구조를 다시 그려도 중복 바인딩되지 않게) */
+function paceBind(root){
+  root=root||document;
+  var get=function(sel){ return (root.id===sel.slice(1))?root:(root.querySelector?root.querySelector(sel):null); };
+  var step=get('#paceStep');
+  if(step&&!step._pb){
+    step._pb=1;
+    step.addEventListener('click',function(e){
+      var t=e.target;
+      var b=(t&&t.closest)?t.closest('[data-pstep]'):null;
+      if(!b) return;
+      e.preventDefault();
+      paceAdjust(parseInt(b.getAttribute('data-pstep'),10)||0);
+    });
+  }
+  var inp=get('#paceInp');
+  if(inp&&!inp._pb){
+    inp._pb=1;
+    inp.addEventListener('input',function(){
+      var v=inp.value.replace(/[^\d]/g,'').slice(0,3);
+      if(v!==inp.value) inp.value=v;
+    });
+    ['change','blur'].forEach(function(ev){ inp.addEventListener(ev,paceCommit); });
+    inp.addEventListener('focus',function(){ try{ inp.select(); }catch(e){} });
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ e.preventDefault(); inp.blur(); }
+    });
+  }
+}
+function renderPace(){
+  var el=$('#paceLine'); if(!el) return;
+  if(!$('#paceTx',el)) paceBuild(el);
+  var c=paceCtx();
+  if(!c){ el.hidden=true; el.classList.remove('done'); return; }
+  var txEl=$('#paceTx'), stepEl=$('#paceStep'), subEl=$('#paceSub'), inp=$('#paceInp');
+  var a=c.agg, g=c.g;
   el.hidden=false;
+
   if(a.gross>=g){
     el.classList.add('done');
-    el.innerHTML='<span class="pace-i" aria-hidden="true">🎉</span><span class="pace-t">이번 달 목표 달성 완료!</span>';
+    if(stepEl) stepEl.hidden=true;
+    if(subEl){ subEl.hidden=true; subEl.innerHTML=''; }
+    if(txEl) txEl.innerHTML='<span class="pace-i" aria-hidden="true">🎉</span> 월 목표 달성 <b>+'+paceAmountTxt(a.gross-g)+'</b> 초과';
     return;
   }
+
   el.classList.remove('done');
-  var today=qfTodayKey();
-  var left=qfDayDiff(today,p.to)+1;
-  if(left<1) left=1;
-  var need=Math.max(0,(g-a.gross)/left);
-  var per=(a.count>0&&a.gross>0)?(a.gross/a.count):0;
-  if(!(per>0)){ per=(state.presets.length&&state.presets[0].rate)?state.presets[0].rate:800; }
-  var cnt=per>0?Math.round(need/per):0;
-  el.innerHTML='<span class="pace-i" aria-hidden="true">🎯</span><span class="pace-t">목표까지 남은 <b>'+left+'일</b> · 하루 평균 <b>'+wonW(need)+'</b>'+
-    (cnt>0?'(약 '+won(cnt)+'건)':'')+' 필요</span>';
+  var remain=g-a.gross;
+  var pr=paceRatePreset();
+  var needCnt=(pr.rate>0&&c.days>0)?Math.ceil(remain/(pr.rate*c.days)):0;
+
+  if(txEl){
+    txEl.innerHTML='목표까지 <b>'+paceAmountTxt(remain)+'</b>'+
+      (needCnt>0?' · 하루 약 <b>'+won(needCnt)+'개</b>'
+               :(c.days>0?'':' · 남은 근무일 <b>0일</b>'));
+  }
+  if(stepEl){
+    stepEl.hidden=false;
+    stepEl.classList.toggle('set',c.saved!==null);
+    stepEl.setAttribute('title','남은 예상 근무일수 (숫자를 누르면 직접 입력)');
+  }
+  if(inp&&document.activeElement!==inp) inp.value=String(c.days);
+
+  if(subEl){
+    var avg=a.days>0?(a.count/a.days):null;
+    var h='<span>일반 단가 <b>'+(pr.rate>0?wonW(pr.rate):'—')+'</b> 기준</span>'+
+          '<span class="sep">·</span>'+
+          '<span>현재 일평균 <b>'+(avg===null?'—':won(Math.round(avg))+'개')+'</b></span>';
+    if(avg!==null&&needCnt>0){
+      var diff=Math.round(avg)-needCnt;
+      h+=diff>=0?('<em class="pchip ok">하루 '+won(diff)+'개 여유</em>')
+                :('<em class="pchip low">하루 '+won(-diff)+'개 부족</em>');
+    }
+    subEl.innerHTML=h;
+    subEl.hidden=false;
+  }
+}
+/* 스테퍼 −/+ (1일 단위) */
+function paceAdjust(delta){
+  var c=paceCtx(); if(!c) return;
+  var v=c.days+delta;
+  if(v<0) v=0;
+  if(v>400) v=400;
+  if(v===c.def) paceSetDays(c.key,null);   /* 기본값과 같아지면 자동 계산으로 복귀 */
+  else paceSetDays(c.key,v);
+  save(); renderHero();
+}
+/* 숫자 직접 입력 확정 (비우면 기본값으로) */
+function paceCommit(){
+  var c=paceCtx(); if(!c) return;
+  var inp=$('#paceInp'); if(!inp) return;
+  var raw=String(inp.value||'').replace(/[^\d]/g,'').slice(0,3);
+  var v=raw?Math.min(400,parseInt(raw,10)):null;
+  var store=(v===null||v===c.def)?null:v;   /* 비우거나 기본값과 같으면 자동 계산으로 */
+  if(store!==c.saved){ paceSetDays(c.key,store); save(); renderHero(); }
+  inp.value=String(store===null?c.def:store);
 }
 
 /* ---------------- render: calendar ---------------- */
@@ -6509,6 +6700,9 @@ function bind(){
     toast('목표를 '+wonW(state.goal)+'로 저장했어요');
   });
 
+  // 목표 페이스 · 남은 예상 근무일 스테퍼 [− 12일 +]
+  paceBind(document);
+
   // tools
   $('#csvBtn').addEventListener('click',function(){ copyCSV(); });
   $('#jsonBtn').addEventListener('click',function(){ copyJSON(); });
@@ -6576,7 +6770,7 @@ function bind(){
   $('#mClear').addEventListener('click',function(){ openMS('mDelWrap'); });
   var clearGo=$('#mClearGo');
   if(clearGo) clearGo.addEventListener('click',function(){
-    state.days={}; save();
+    state.days={}; state.paceDays={}; save();
     sel=null; renderHero(); renderCalendar(); renderPanel();
     if(TAB==='stats') renderStats();
     closeMS('mDelWrap');
@@ -16484,6 +16678,8 @@ function qfApplyBundle(b){
       var local=(state&&state.days)?JSON.parse(JSON.stringify(state)):normalize({});
       var cloud=normalize(d.settle);
       Object.keys(cloud.days||{}).forEach(function(k){ if(!local.days[k]) local.days[k]=cloud.days[k]; });
+      if(!local.paceDays||typeof local.paceDays!=='object') local.paceDays={};
+      Object.keys(cloud.paceDays||{}).forEach(function(k){ if(local.paceDays[k]===undefined) local.paceDays[k]=cloud.paceDays[k]; });
       if((!local.presets||!local.presets.length)&&Array.isArray(cloud.presets)&&cloud.presets.length) local.presets=cloud.presets;
       if(!(local.goal>0)&&cloud.goal>0) local.goal=cloud.goal;
       state=normalize(local); save(); n++;
