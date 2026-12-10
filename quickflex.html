@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-7">
+<meta name="qf-ver" content="2026.12.11-8">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -4244,6 +4244,178 @@ html.theme-light .gdart .agtx{fill:#7a4600}
   box-shadow:0 14px 26px -16px rgba(var(--mint-rgb),.9)}
 .gd-close:active{transform:scale(.99)}
 .gd-sign{margin:0;text-align:center;font-size:calc(13px * var(--fs-scale));line-height:1.6;color:var(--tx-3);word-break:keep-all}
+/* ===== v2026.12.11-8 · 🎪 독립 풀스크린 다크 엔터 라운지 ===== */
+.ent{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  background:radial-gradient(130% 105% at 50% -20%,#1b2842 0%,#101a2c 44%,#0a0f1e 100%),#0c1222;
+  color:#e9eff8;color-scheme:dark;
+  /* 라운지는 앱 테마와 무관하게 항상 딥 네이비 — 토큰을 다크 값으로 고정 */
+  --bg:#0c1222;--bg-rgb:12,18,34;
+  --deep-rgb:8,12,24;--deep2-rgb:9,14,27;--deep3-rgb:9,13,24;
+  --card-a:#111a2e;--card-b:#0e1626;--panel-a:#131d33;--panel-b:#0f1829;--panel-b-rgb:15,24,41;
+  --field:#111a2e;--field-focus:#131e35;
+  --raise-rgb:22,32,52;--raise2-rgb:28,40,64;
+  --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);
+  --tx:#e9eff8;--tx-2:#a3b1c7;--tx-3:#6f7e96;--tx-rgb:233,239,248;--tx3-rgb:111,126,150;
+  --txt-b:#e9eff8;--txt-c:#e9eff8;--txt-d:#e9eff8;--txt-e:#e9eff8;--txt-f:#e9eff8;
+  --fg-rgb:255,255,255;--gray-rgb:124,137,158;--slate-rgb:148,163,184;--slate2-rgb:154,168,189;
+  --mint:#2dd4bf;--mint-rgb:45,212,191;--mint2-rgb:94,234,212;--mint-hi:#5eead4;
+  --mint-tx:#8ff0e3;--mint-tx-b:#7fe9db;--mint-tx-c:#9df3e8;--mint-ink:#d6fff9;--mint-ink-b:#c9fbf4;--mint-tx-rgb:157,243,232;
+  --cyan:#38bdf8;--cyan-rgb:56,189,248;--cyan-tx:#7dd8f8;--cyan-tx-b:#8fd8f8;--cyan-tx2-rgb:154,230,248;
+  --amber:#fbbf24;--amber-rgb:251,191,36;--amber-tx:#fcd77a;--amber-tx-b:#f5d68a;--amber-tx-d:#ffe9cc;
+  --orange:#fb923c;--orange-rgb:251,146,60;--orange-b-rgb:253,186,116;
+  --rose:#fb7185;--rose-rgb:251,113,133;--rose-tx:#fecdd3;
+  --violet:#a78bfa;--violet-rgb:167,139,250;--violet-tx:#c4b5fd;
+  --on-accent:#08211f;--sunken:rgba(0,0,0,.26);--scrim:rgba(4,7,12,.62)}
+.ent[hidden]{display:none!important}
+body.ent-open{overflow:hidden}
+.ent-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:calc(13px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.ent-shell{width:100%;max-width:960px;margin:0 auto}
+.ent-hub[hidden],.ent-play[hidden]{display:none!important}
+
+/* 상단 바 · ← 홈으로 | 내 EXP·Lv | 🎁 EXP 선물 */
+.ent-top{display:flex;align-items:center;gap:9px;margin:0 0 20px}
+.ent-back{appearance:none;flex:none;display:inline-flex;align-items:center;gap:3px;margin:0;padding:9px 15px 9px 11px;
+  border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);
+  color:#b9c6da;font:inherit;font-size:calc(12.5px * var(--fs-scale));font-weight:800;letter-spacing:-.03em;
+  cursor:pointer;white-space:nowrap;transition:.13s;-webkit-tap-highlight-color:transparent}
+.ent-back svg{width:14px;height:14px;flex:none}
+.ent-back b{font-weight:800}
+.ent-back:active{transform:scale(.97);background:rgba(255,255,255,.1)}
+.ent-back.sm{padding:7px 12px 7px 9px;font-size:calc(11.5px * var(--fs-scale))}
+.ent-wallet{margin-left:auto;display:flex;align-items:center;gap:9px;min-width:0}
+.ent-w{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:right}
+.ent-w-l1{display:flex;align-items:baseline;justify-content:flex-end;gap:4px;white-space:nowrap}
+.ent-exp{font-size:calc(14px * var(--fs-scale));font-weight:900;letter-spacing:-.04em;color:#f2f6ff;
+  line-height:1.1;font-variant-numeric:tabular-nums}
+.ent-exp i{font-style:normal;font-size:calc(9px * var(--fs-scale));font-weight:800;color:#71809a;margin-left:3px;letter-spacing:0}
+.ent-w-l1 u{text-decoration:none;color:#5a6880;font-size:calc(10px * var(--fs-scale));line-height:1}
+.ent-lv{font-style:normal;font-size:calc(11.5px * var(--fs-scale));font-weight:900;letter-spacing:-.03em;color:#8ff0e3;white-space:nowrap}
+.ent-tier{font-style:normal;font-size:calc(9px * var(--fs-scale));font-weight:700;color:#6f7e96;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.ent-gift{appearance:none;flex:none;display:inline-flex;align-items:center;gap:4px;margin:0;padding:9px 14px;border-radius:999px;
+  border:1px solid rgba(255,214,110,.55);color:#3a2500;font:inherit;font-size:calc(11.5px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;transition:.13s;
+  background:linear-gradient(160deg,#ffe08a,#f5c24a 52%,#e0a92b);
+  box-shadow:0 10px 22px -14px rgba(250,190,60,.75),inset 0 1px 0 rgba(255,255,255,.55)}
+.ent-gift b{font-weight:900}
+.ent-gift:active{transform:scale(.96)}
+
+/* 타이틀 */
+.ent-head{margin:0 0 16px}
+.ent-head h1{margin:0;font-size:calc(26px * var(--fs-scale));font-weight:900;letter-spacing:-.045em;line-height:1.2;
+  color:#f4f8ff;text-shadow:0 2px 22px rgba(120,140,255,.22)}
+.ent-head p{margin:7px 0 0;font-size:calc(12px * var(--fs-scale));font-weight:650;line-height:1.5;
+  color:#8b9ab1;letter-spacing:-.02em;word-break:keep-all}
+
+/* 🔮 오늘의 운세 풀와이드 배너 */
+.ent-banner{appearance:none;position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:12px;
+  width:100%;margin:0 0 13px;padding:16px 17px;border-radius:16px;text-align:left;color:#fff;font:inherit;cursor:pointer;
+  border:1px solid rgba(255,255,255,.13);
+  background:linear-gradient(100deg,#3b1f5e 0%,#55305f 36%,#7a4a52 68%,#8b6a4a 100%);
+  box-shadow:0 22px 40px -30px rgba(120,70,200,.95),inset 0 1px 0 rgba(255,255,255,.14);transition:.15s}
+.ent-banner::after{content:"";position:absolute;inset:-40% -6% -60% 42%;z-index:-1;pointer-events:none;
+  background:radial-gradient(58% 70% at 62% 46%,rgba(255,206,160,.26),transparent 72%)}
+.ent-banner:active{transform:scale(.993)}
+.ent-bn-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+  font-size:calc(21px * var(--fs-scale));background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.ent-bn-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ent-bn-tx b{font-size:calc(15.5px * var(--fs-scale));font-weight:900;letter-spacing:-.03em;color:#fff;line-height:1.25}
+.ent-bn-tx i{font-style:normal;font-size:calc(10.5px * var(--fs-scale));font-weight:650;color:rgba(255,240,230,.78);
+  letter-spacing:-.01em;line-height:1.4;word-break:keep-all}
+.ent-bn-go{flex:none;display:inline-flex;align-items:center;gap:2px;padding:7px 11px;border-radius:999px;
+  font-size:calc(10.5px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;white-space:nowrap;color:#fff;
+  background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.ent-bn-go svg{width:11px;height:11px;flex:none}
+
+/* 게임 카드 — 3열 그리드(데스크톱) · 가로 스냅(모바일) */
+.ent-games{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 13px}
+.ent-card{appearance:none;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;
+  align-items:flex-start;width:auto;margin:0;padding:13px 14px 14px;min-height:142px;border-radius:16px;text-align:left;
+  color:#e9eff8;font:inherit;cursor:pointer;transition:.15s;
+  border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(158deg,rgba(36,50,80,.9),rgba(15,23,40,.97));
+  box-shadow:0 20px 34px -30px rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.06)}
+.ent-card::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-42%;height:120%;z-index:-1;pointer-events:none;
+  background:radial-gradient(58% 100% at 50% 100%,var(--glow,rgba(140,130,255,.7)),transparent 70%)}
+.ent-card[data-tone="violet"]{--glow:rgba(146,96,250,.85);border-color:rgba(167,139,250,.3)}
+.ent-card[data-tone="blue"]{--glow:rgba(64,140,255,.72);border-color:rgba(96,165,250,.28)}
+.ent-card[data-tone="mint"]{--glow:rgba(30,205,160,.68);border-color:rgba(45,212,191,.26)}
+.ent-card:active{transform:scale(.985)}
+.ent-card-ic{flex:none;font-size:calc(23px * var(--fs-scale));line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}
+.ent-card-bd{display:flex;flex-direction:column;gap:5px;margin-top:auto;min-width:0;width:100%}
+.ent-card-go{position:absolute;top:12px;right:12px;flex:none;padding:4px 9px;border-radius:999px;font-size:calc(9.5px * var(--fs-scale));
+  font-weight:800;letter-spacing:-.02em;white-space:nowrap;color:#d6e2f5;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.ent-card-t{font-size:calc(17px * var(--fs-scale));font-weight:900;letter-spacing:-.03em;
+  color:#f2f6ff;line-height:1.25;word-break:keep-all}
+.ent-card-d{margin:0;font-size:calc(11px * var(--fs-scale));font-weight:650;line-height:1.5;
+  color:#94a3bb;letter-spacing:-.01em;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ent-card.on{border-color:rgba(255,255,255,.34)}
+
+/* 🏆 순위표 바 + 리스트 */
+.ent-rank{margin:0 0 12px;padding:12px 12px 10px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(170deg,rgba(24,34,55,.92),rgba(11,18,32,.96));
+  box-shadow:0 20px 34px -32px rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.05)}
+.ent-rk-bar{display:flex;align-items:center;gap:9px}
+.ent-rk-t{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:calc(14px * var(--fs-scale));
+  font-weight:900;letter-spacing:-.035em;color:#f2f6ff;white-space:nowrap}
+.ent-rk-pills{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.ent-rk-pills::-webkit-scrollbar{display:none}
+.ent-rk-p{appearance:none;flex:none;margin:0;padding:6px 11px;border-radius:999px;font:inherit;
+  font-size:calc(10.5px * var(--fs-scale));font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;transition:.13s;
+  color:#a8b6cb;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12)}
+.ent-rk-p:active{transform:scale(.97)}
+.ent-rk-p.on{color:#2c1e00;border-color:transparent;
+  background:linear-gradient(160deg,#ffe6a6,#f5c451);box-shadow:0 8px 18px -12px rgba(250,190,60,.9)}
+.ent-rk-note{margin-left:auto;flex:none;font-size:calc(9.5px * var(--fs-scale));font-weight:700;
+  color:#6f7e96;letter-spacing:-.01em;white-space:nowrap}
+.ent-rk-list{margin-top:9px;display:flex;flex-direction:column;gap:4px}
+.ent-rk-list .rk-row{padding:8px 10px;border-radius:11px;border-color:rgba(255,255,255,.07);background:rgba(255,255,255,.035)}
+.ent-rk-list .rk-row:active{transform:scale(.993);background:rgba(255,255,255,.06)}
+.ent-rk-list .rk-row.me{border-color:rgba(45,212,191,.42);background:rgba(45,212,191,.1)}
+.ent-rk-list .rk-row.adm{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.ent-rk-list .rk-nk b{font-size:calc(11.5px * var(--fs-scale))}
+.ent-rk-list .rk-nk span{font-size:calc(8.5px * var(--fs-scale))}
+.ent-rk-list .rk-empty{padding:16px 10px}
+.ent-rk-more{appearance:none;display:block;width:100%;margin:8px 0 0;padding:7px 0;border:0;border-radius:10px;
+  background:transparent;color:#7f8ea6;font:inherit;font-size:calc(10px * var(--fs-scale));font-weight:800;
+  letter-spacing:-.01em;text-align:center;cursor:pointer;transition:.13s}
+.ent-rk-more:active{color:#c4b5fd;background:rgba(255,255,255,.04)}
+.ent-legal{margin:0 2px;font-size:calc(9px * var(--fs-scale));font-weight:600;line-height:1.6;color:#5b6980;
+  letter-spacing:-.01em;word-break:keep-all}
+
+/* 게임 플레이 화면은 라운지 안에서 가운데·모바일 폭으로 */
+html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,18,34,.86) 36%,rgba(12,18,34,.97))}
+.ent-play{max-width:430px;margin:0 auto;padding-top:2px}
+.ent-play .mg-playbar{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1);border-radius:999px}
+
+@media (max-width:719px){
+  .ent-scroll{padding-left:14px;padding-right:14px}
+  .ent-head h1{font-size:calc(23px * var(--fs-scale))}
+  .ent-head p{font-size:calc(11px * var(--fs-scale))}
+  .ent-games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+  .ent-card{min-height:150px;padding:13px 13px 14px}
+  .ent-card:nth-child(3){grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:0;padding:13px 14px}
+  .ent-card:nth-child(3) .ent-card-bd{margin:0;flex:1;width:auto}
+  .ent-card:nth-child(3) .ent-card-go{position:static;flex:none}
+  .ent-card:nth-child(3) .ent-card-d{-webkit-line-clamp:1}
+  .ent-card-t{font-size:calc(15px * var(--fs-scale))}
+  .ent-banner{padding:14px 14px;gap:10px}
+  .ent-bn-ic{width:38px;height:38px;font-size:calc(18px * var(--fs-scale))}
+  .ent-bn-tx b{font-size:calc(14.5px * var(--fs-scale))}
+  .ent-bn-tx i{font-size:calc(9.5px * var(--fs-scale))}
+  .ent-bn-go{padding:6px 9px;font-size:calc(9.5px * var(--fs-scale))}
+  .ent-tier{display:none}
+  .ent-rk-note{display:none}
+}
+@media (max-width:379px){
+  .ent-gift{padding:8px 11px;font-size:calc(10.5px * var(--fs-scale))}
+  .ent-back{padding:8px 12px 8px 9px}
+}
 </style>
 
 </head>
@@ -4727,7 +4899,7 @@ html.theme-light .gdart .agtx{fill:#7a4600}
 
   <section class="view" data-view="lounge" hidden>
     <div class="ch-room" id="chRoom">
-      <button class="mg-bar" id="mgBar" type="button" aria-pressed="false" aria-controls="mgPane">
+      <button class="mg-bar" id="mgBar" type="button" aria-pressed="false" aria-controls="entView">
         <span class="mg-bar-ic" aria-hidden="true">🎮</span>
         <span class="mg-bar-tx"><b>미니게임</b><span id="mgBarSub">럭키 사다리 · 비트코인 선물 · 택배 레이싱</span></span>
         <span class="mg-bar-tag" id="mgBarTag">3종 OPEN</span>
@@ -4851,54 +5023,7 @@ html.theme-light .gdart .agtx{fill:#7a4600}
         </div>
       </div>
 
-      <div class="mg-pane" id="mgPane" hidden>
-        <div class="mg-wrap">
-
-          <!-- ===== 🎮 라운지 허브 ===== -->
-          <div class="mg-hub" id="mgHub">
-            <div class="mg-topbar mg-wallet">
-              <button class="mg-back" id="mgHubBack" type="button" aria-label="홈으로 돌아가기">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
-                <b>홈으로</b>
-              </button>
-              <div class="mg-tw">
-                <b class="mg-exp" id="mgExp">0<i>EXP</i></b>
-                <span class="mg-tier"><em class="mg-lv" id="mgLv">Lv.1</em><i id="mgTier">새내기 퀵플렉서</i></span>
-              </div>
-              <button class="mg-gift" id="mgGiftTop" type="button" aria-label="EXP 선물 보내기">🎁 <b>EXP 선물</b></button>
-            </div>
-
-            <button class="mg-fortune" id="mgFortune" type="button" aria-haspopup="dialog" aria-label="오늘의 운세 보러 가기">
-              <span class="mgf-ic" aria-hidden="true">🔮</span>
-              <span class="mgf-tx"><b>오늘의 운세</b><i>생년월일로 보는 사주 일진</i></span>
-              <span class="mgf-go">보러 가기
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-              </span>
-            </button>
-
-            <div class="mg-hubh"><b>🎮 게임</b><span>EXP를 걸고 놀아요</span></div>
-            <div class="mg-lobby" id="mgLobby" role="tablist" aria-label="미니게임 선택"></div>
-
-            <button class="mg-rankfull" id="mgRankBtn" type="button">
-              <span class="mg-rf-ic" aria-hidden="true">🏆</span>
-              <span class="mg-rf-tx"><b>실시간 랭킹</b><i>성실왕 · 수익왕</i></span>
-              <span class="mg-rf-go" aria-hidden="true">→</span>
-            </button>
-
-            <p class="mg-legal">ⓘ EXP는 현금·기프티콘 등 재산적 가치로 환전·매매할 수 없는 무료 앱 내 활동 점수입니다. 유저 간 현금 거래 시도 시 이용이 제한됩니다.</p>
-          </div>
-
-          <!-- ===== 게임 플레이 화면 ===== -->
-          <div class="mg-play" id="mgPlay" hidden>
-            <div class="mg-playbar">
-              <button class="mg-back sm" id="mgPlayBack" type="button" aria-label="게임 로비로 돌아가기">← 로비</button>
-              <span class="mg-ptitle" id="mgPlayTitle">게임</span>
-              <span class="mg-pbal"><b id="mgPlayExp">0</b> EXP · <i class="mg-dl" id="mgDelta">게임 손익 0</i></span>
-            </div>
-            <div class="mg-stage" id="mgStage"></div>
-          </div>
-        </div>
-      </div>
+      <!-- 🎮 미니게임은 v2026.12.11-8부터 채팅 탭 안이 아닌 독립 풀스크린 라운지(#entView)로 열린다 -->
 
       <div class="ch-compose" id="chCompose">
         <div class="ch-nickbar" id="chNickBar" hidden>
@@ -5131,6 +5256,72 @@ html.theme-light .gdart .agtx{fill:#7a4600}
     <p class="more-foot" id="moreFoot">퀵플렉스 정산 · QUICKFLEX<br>아이폰은 공유 → 홈 화면에 추가</p>
   </section>
 </main>
+
+<!-- ===== 🎪 v2026.12.11-8 · 독립 풀스크린 다크 엔터 라운지 ===== -->
+<div class="ent" id="entView" hidden>
+  <div class="ent-scroll" id="entScroll">
+    <div class="ent-shell">
+
+      <!-- 라운지 허브 -->
+      <div class="ent-hub" id="mgHub">
+        <div class="ent-top mg-wallet">
+          <button class="ent-back" id="mgHubBack" type="button" aria-label="홈으로 돌아가기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+            <b>홈으로</b>
+          </button>
+          <div class="ent-wallet">
+            <span class="ent-w">
+              <span class="ent-w-l1"><b class="ent-exp" id="mgExp">0<i>EXP</i></b><u>·</u><em class="ent-lv" id="mgLv">Lv.1</em></span>
+              <i class="ent-tier" id="mgTier">새내기 퀵플렉서</i>
+            </span>
+            <button class="ent-gift" id="mgGiftTop" type="button" aria-label="EXP 선물 보내기">🎁 <b>EXP 선물</b></button>
+          </div>
+        </div>
+
+        <header class="ent-head">
+          <h1>🎪 엔터테인먼트</h1>
+          <p>잠깐 쉬어 가는 곳. 기록은 닉네임·레벨로 순위표에 올라가요.</p>
+        </header>
+
+        <button class="ent-banner" id="mgFortune" type="button" aria-haspopup="dialog" aria-label="오늘의 운세 보러 가기">
+          <span class="ent-bn-ic" aria-hidden="true">🔮</span>
+          <span class="ent-bn-tx"><b>오늘의 운세</b><i>생년월일로 보는 사주 일진 · 매일 새로 바뀌어요</i></span>
+          <span class="ent-bn-go">보러 가기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+          </span>
+        </button>
+
+        <div class="ent-games" id="mgLobby" role="tablist" aria-label="미니게임 선택"></div>
+
+        <section class="ent-rank" aria-label="순위표">
+          <div class="ent-rk-bar">
+            <span class="ent-rk-t">🏆 순위표</span>
+            <div class="ent-rk-pills" id="entRkPills" role="tablist" aria-label="순위 종류">
+              <button class="ent-rk-p on" type="button" data-rk-tab="exp" role="tab" aria-selected="true">👑 성실왕</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="game" role="tab" aria-selected="false">💰 수익왕</button>
+            </div>
+            <span class="ent-rk-note" id="entRkNote">불러오는 중…</span>
+          </div>
+          <div class="ent-rk-list" id="entRkList"></div>
+          <button class="ent-rk-more" id="entRkMore" type="button">전체 순위 보기 →</button>
+        </section>
+
+        <p class="ent-legal">ⓘ EXP는 현금·기프티콘 등 재산적 가치로 환전·매매할 수 없는 무료 앱 내 활동 점수입니다.</p>
+      </div>
+
+      <!-- 게임 플레이 화면 -->
+      <div class="mg-play ent-play" id="mgPlay" hidden>
+        <div class="mg-playbar">
+          <button class="ent-back sm" id="mgPlayBack" type="button" aria-label="게임 로비로 돌아가기">← 로비</button>
+          <span class="mg-ptitle" id="mgPlayTitle">게임</span>
+          <span class="mg-pbal"><b id="mgPlayExp">0</b> EXP · <i class="mg-dl" id="mgDelta">게임 손익 0</i></span>
+        </div>
+        <div class="mg-stage" id="mgStage"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <nav class="tabbar" id="tabbar" role="tablist" aria-label="하단 메뉴">
   <div class="tabbar-in">
@@ -6071,7 +6262,7 @@ html.theme-light .gdart .agtx{fill:#7a4600}
         <p class="gd-line">동료들과 수다 떨고, <em>🎮 미니게임</em>도 해요. 로그인 없이 닉네임만!</p>
         <ol class="gd-steps">
           <li><i>1</i>아래 <em>실시간 채팅</em> 탭 → 채팅 · 게시판 · 공지</li>
-          <li><i>2</i>홈 위 <em>🎮 미니게임</em> 버튼을 누르면 곧바로 게임 로비가 열려요 (탭 안 전체폭 <em>🎮 미니게임</em> 바도 그대로)</li>
+          <li><i>2</i>홈 위·수다방 위 <em>🎮 미니게임</em> 버튼을 누르면 <em>🎪 엔터테인먼트 라운지</em>가 전체 화면으로 열려요</li>
           <li><i>3</i><em>🏁 퇴근인증</em>은 건수·시간만 보여요 (금액은 안 보여요)</li>
         </ol>
         <p class="gd-tip">💡 욕설·광고는 원탭 <em>신고</em>, 불편한 사람은 <em>차단</em>할 수 있어요.</p>
@@ -6199,7 +6390,7 @@ html.theme-light .gdart .agtx{fill:#7a4600}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-7';
+const QF_VER = '2026.12.11-8';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9968,8 +10159,13 @@ function lgAgreeYes(){
   lgAgreeSave();
   lgAgreeClose();
   qipLoad();                 /* 동의한 기기에서만 IP 조회 */
+  if(MG_WANT){               /* 홈 🎮 버튼으로 들어온 경우 채팅 탭을 거치지 않고 라운지를 바로 연다 */
+    MG_WANT=false;
+    try{ mgShow(true); }catch(e){}
+    toast('🎪 엔터테인먼트 라운지에 입장했어요');
+    return;
+  }
   goTab('lounge');
-  mgWantFlush();             /* 홈 🎮 미니게임 버튼으로 들어온 경우 로비까지 자동 오픈 */
   toast('수다방에 입장했어요');
 }
 function lgAgreeNo(){
@@ -11308,16 +11504,21 @@ function mgAdminRefresh(){
 }
 
 /* ---- 프레임워크: 로비 · 스테이지 · 게임 열기 ---- */
+var MG_CARD={ ladder:{tone:'violet',desc:'출목표 보고 홀·짝에 걸어요. 맞히면 1.95배, 조합은 3.8배.'},
+  btc:{tone:'blue',desc:'롱·숏 5x~200x. 격리·교차, TP/SL·부분청산까지.'},
+  racing:{tone:'mint',desc:'4대 트럭 중 1등을 골라요. 맞히면 3.8배.'} };
 function mgBuildLobby(){
   var box=$('#mgLobby'); if(!box) return;
   var sub=$('#mgBarSub');
   if(sub) sub.textContent=MINIGAMES.map(function(g){ return g.name||g.id; }).join(' · ');
   var tag=$('#mgBarTag'); if(tag) tag.textContent=MINIGAMES.length+'종 OPEN';
   box.innerHTML=MINIGAMES.map(function(g){
-    return '<button class="mg-lobby-b" type="button" data-g="'+esc(g.id)+'" role="tab" aria-selected="false">'+
-      '<span class="mg-lb-ic" aria-hidden="true">'+(g.icon||'🎮')+'</span>'+
-      '<span class="mg-lb-tx"><b>'+esc(g.name||g.id)+'</b><i>'+esc(g.tag||'')+'</i></span>'+
-      '<span class="mg-card-go">플레이 →</span></button>';
+    var c=MG_CARD[g.id]||{};
+    return '<button class="ent-card" type="button" data-g="'+esc(g.id)+'" data-tone="'+(c.tone||'violet')+'" role="tab" aria-selected="false">'+
+      '<span class="ent-card-ic" aria-hidden="true">'+(g.icon||'🎮')+'</span>'+
+      '<span class="ent-card-bd"><b class="ent-card-t">'+esc(g.name||g.id)+'</b>'+
+      '<i class="ent-card-d">'+esc(c.desc||g.tag||'')+'</i></span>'+
+      '<span class="ent-card-go">플레이 →</span></button>';
   }).join('');
 }
 /* 로비(허브) ↔ 게임 플레이 화면 전환 */
@@ -11325,7 +11526,7 @@ function mgPlayMode(on){
   var hub=$('#mgHub'), play=$('#mgPlay');
   if(hub) hub.hidden=!!on;
   if(play) play.hidden=!on;
-  var pane=$('#mgPane'); if(pane) pane.scrollTop=0;
+  var sc=$('#entScroll'); if(sc) sc.scrollTop=0;
   try{ window.scrollTo(0,0); }catch(e){}
 }
 function mgStageOf(id){ var st=$('#mgStage'); return st?st.querySelector('[data-game="'+id+'"]'):null; }
@@ -11351,7 +11552,7 @@ function mgOpenGame(id){
   if(stage) Array.prototype.forEach.call(stage.children,function(sec){ sec.hidden=sec.getAttribute('data-game')!==g.id; });
   var sec=mgBuildGame(g);
   if(sec) sec.hidden=false;
-  Array.prototype.forEach.call(document.querySelectorAll('#mgLobby .mg-lobby-b'),function(b){
+  Array.prototype.forEach.call(document.querySelectorAll('#mgLobby [data-g]'),function(b){
     var on=b.getAttribute('data-g')===g.id;
     b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
     if(on&&b.scrollIntoView){ try{ b.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} }
@@ -11359,7 +11560,7 @@ function mgOpenGame(id){
   var tt=$('#mgPlayTitle'); if(tt) tt.textContent=(g.icon?g.icon+' ':'')+(g.name||g.id);
   mgPlayMode(true);
   if(typeof g.enter==='function'){ try{ g.enter(sec); }catch(e){} }
-  var pane=$('#mgPane'); if(pane) pane.scrollTop=0;
+  var sc=$('#entScroll'); if(sc) sc.scrollTop=0;
   mgPaintWallet();
   if(sec&&typeof g.paint==='function'){ try{ g.paint(sec); }catch(e){} }
 }
@@ -11373,37 +11574,83 @@ function mgLeaveGame(){
   if(g&&typeof g.leave==='function'){ try{ g.leave(); }catch(e){} }
 }
 function mgPaint(){
-  var room=$('#chRoom'); if(!room) return;
-  room.classList.toggle('mg-on',MG.on);
-  var bar=$('#mgBar'); if(bar) bar.setAttribute('aria-pressed',MG.on?'true':'false');
-  var pane=$('#mgPane'); if(pane) pane.hidden=!MG.on;
+  /* 라운지는 채팅 탭 밖 독립 화면(#entView)이라 수다방 쪽은 항상 원래대로 */
+  var room=$('#chRoom'); if(room) room.classList.remove('mg-on');
+  var bar=$('#mgBar'); if(bar) bar.setAttribute('aria-pressed','false');
+  var pane=$('#mgPane'); if(pane) pane.hidden=true;
 }
-function mgShow(on){
-  MG.on=!!on;
-  if(MG.on){ mgBuildLobby(); mgPaintWallet(); mgPlayMode(false); }
-  else mgLeaveGame();
+/* v2026.12.11-8 · 독립 풀스크린 라운지 열기/닫기 */
+var ENT_OPEN=false;
+function entRankPaint(){
+  var box=$('#entRkList'); if(!box) return;
+  var tab=(QFR.tab==='game')?'game':'exp';
+  var sp=rankSplit(tab), mine=qfMyRankKey(), i, h='', myNo=0, myE=null;
+  Array.prototype.forEach.call(document.querySelectorAll('#entRkPills [data-rk-tab]'),function(b){
+    var on=b.getAttribute('data-rk-tab')===tab;
+    b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
+  });
+  for(i=0;i<sp.norm.length;i++){ if(sp.norm[i].key===mine){ myNo=i+1; myE=sp.norm[i]; break; } }
+  var note=$('#entRkNote');
+  if(note){
+    if(QFR.err) note.textContent='연결 실패';
+    else if(QFR.busy&&!sp.norm.length) note.textContent='불러오는 중…';
+    else if(sp.norm.length) note.textContent='상위 '+Math.min(5,sp.norm.length)+'명 · '+(QFR.at?lgFmtTime(QFR.at):'');
+    else note.textContent='';
+  }
+  if(QFR.err){ h='<div class="rk-empty">'+esc(QFR.err)+'</div>'; }
+  else if(!sp.norm.length){
+    h='<div class="rk-empty">'+(QFR.busy?'랭킹을 불러오는 중…':'아직 랭킹 기록이 없어요.<br>게임을 한 번 하면 자동으로 올라가요.')+'</div>';
+  }else{
+    h='<div class="rk-list">';
+    for(i=0;i<sp.norm.length&&i<5;i++) h+=rankRowHTML(sp.norm[i],i+1,tab,sp.norm[i].key===mine);
+    h+='</div>';
+    if(myE&&myNo>5){
+      h+=rankRowHTML(myE,myNo,tab,true);
+    }
+  }
+  box.innerHTML=h;
+}
+function entOpen(){
+  var v=$('#entView'); if(!v) return;
+  ENT_OPEN=true; MG.on=true;
+  v.hidden=false;
+  document.body.classList.add('ent-open');
+  try{ document.documentElement.style.overflow='hidden'; }catch(e){}
+  mgBuildLobby(); mgPaintWallet(); mgPlayMode(false);
+  var sc=$('#entScroll'); if(sc) sc.scrollTop=0;
+  entRankPaint();
+  try{ rankPublish(); }catch(e){}
+  try{ rankLoad().then(function(){ entRankPaint(); },function(){ entRankPaint(); }); }catch(e){}
   mgPaint();
 }
-/* 홈 상단 🎮 미니게임 버튼 → 실시간 채팅(수다방) 탭으로 이동해 곷바로 게임 로비까지 오픈 */
+function entClose(){
+  var v=$('#entView'); if(!v) return;
+  ENT_OPEN=false; MG.on=false; v.hidden=true;
+  document.body.classList.remove('ent-open');
+  try{ document.documentElement.style.overflow=''; }catch(e){}
+  mgLeaveGame();
+  mgPlayMode(false);
+  mgPaint();
+}
+function mgShow(on){
+  if(on){ mgBuildLobby(); mgPaintWallet(); mgPlayMode(false); entOpen(); }
+  else entClose();
+}
+/* 홈 상단 · 수다방 상단 🎮 버튼 → 채팅 탭이 아니라 독립 라운지를 바로 연다 */
 var MG_WANT=false;
 function openMgLobby(){
-  var go=function(){
-    goTab('lounge');
-    try{ mgShow(true); }catch(e){}
-    try{ window.scrollTo(0,0); }catch(e){}
-  };
   if(!lgAgreed()){ MG_WANT=true; lgAgreeOpen(); return; }
-  go();
+  mgShow(true);
 }
 function mgWantFlush(){
   if(!MG_WANT) return;
   MG_WANT=false;
-  try{ if(TAB==='lounge'){ mgShow(true); try{ window.scrollTo(0,0); }catch(e){} } }catch(e){}
+  try{ mgShow(true); }catch(e){}
 }
 function bindMini(){
   var hm=$('#homeMgChip');
   if(hm) hm.addEventListener('click',function(){ openMgLobby(); });
-  var hb=$('#mgHubBack'); if(hb) hb.addEventListener('click',function(){ goTab('home'); });
+  var hb=$('#mgHubBack'); if(hb) hb.addEventListener('click',function(){ entClose(); try{ goTab('home'); }catch(e){} });
   var pv=$('#mgPlayBack'); if(pv) pv.addEventListener('click',function(){ mgPlayMode(false); });
   var mf=$('#mgFortune'); if(mf) mf.addEventListener('click',function(){ ftOpen(); });
   var mgt=$('#mgGiftTop'); if(mgt) mgt.addEventListener('click',function(){
@@ -11411,21 +11658,19 @@ function bindMini(){
     giftOpen();
   });
   var bar=$('#mgBar');
-  if(bar) bar.addEventListener('click',function(){
-    mgShow(!MG.on);
-    if(MG.on){ try{ window.scrollTo(0,0); }catch(e){} }
-  });
+  if(bar) bar.addEventListener('click',function(){ openMgLobby(); });
   var lobby=$('#mgLobby');
   if(lobby) lobby.addEventListener('click',function(e){
     var b=e.target.closest('[data-g]'); if(!b) return;
     mgOpenGame(b.getAttribute('data-g'));
   });
   var rb=$('#mgRankBtn'); if(rb) rb.addEventListener('click',function(){ rankOpen(); });
+  var rm=$('#entRkMore'); if(rm) rm.addEventListener('click',function(){ rankOpen(); });
   var gbx=$('#mgGiftBoxBtn'); if(gbx) gbx.addEventListener('click',function(){ giftBoxOpen(); });
   var rk=$('#lgRankChip'); if(rk) rk.addEventListener('click',function(){ rankOpen(); });
   document.addEventListener('click',function(e){
     var tb=e.target.closest('[data-rk-tab]');
-    if(tb){ QFR.tab=(tb.getAttribute('data-rk-tab')==='game')?'game':'exp'; rankPaint(); return; }
+    if(tb){ QFR.tab=(tb.getAttribute('data-rk-tab')==='game')?'game':'exp'; rankPaint(); try{ entRankPaint(); }catch(err){} return; }
     var gr=e.target.closest('[data-gift-key]');
     if(gr){
       var k=gr.getAttribute('data-gift-key'), en=QFR.map[k];
@@ -13159,16 +13404,21 @@ function rankNorm(k,v){
 function rankLoad(){
   if(QFR.busy) return Promise.resolve(QFR.map);
   QFR.busy=true;
-  return lgApi(QR_PATH+'.json?orderBy=%22updatedAt%22&limitToLast=400').then(function(d){
-    var map={},k,e,cut=Date.now()-1000*60*60*24*45;
-    for(k in (d||{})){ e=rankNorm(k,d[k]); if(e&&e.updatedAt>cut) map[k]=e; }
+  /* orderBy 쿼리는 규칙에 .indexOn이 없으면 400이 나므로, 전체를 받아 클라이언트에서 정렬한다 */
+  return lgApi(QR_PATH+'.json').then(function(d){
+    var map={},k,e,cut=Date.now()-1000*60*60*24*45,arr=[];
+    for(k in (d||{})){ e=rankNorm(k,d[k]); if(e&&e.updatedAt>cut) arr.push(e); }
+    arr.sort(function(a,b){ return b.updatedAt-a.updatedAt; });
+    for(var i=0;i<arr.length&&i<400;i++) map[arr[i].key]=arr[i];
     QFR.map=map; QFR.err=''; QFR.at=Date.now(); QFR.busy=false;
     if($('#mRankWrap')&&!$('#mRankWrap').hidden) rankPaint();
+    try{ if(ENT_OPEN) entRankPaint(); }catch(e2){}
     return map;
   },function(){
     QFR.err='랭킹을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     QFR.busy=false; QFR.at=Date.now();
     if($('#mRankWrap')&&!$('#mRankWrap').hidden) rankPaint();
+    try{ if(ENT_OPEN) entRankPaint(); }catch(e2){}
     return QFR.map;
   });
 }
