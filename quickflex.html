@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-1">
+<meta name="qf-ver" content="2026.12.11-2">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -724,6 +724,72 @@ html.theme-light .memo-chip.on{background:rgba(217,119,6,.1);border-color:rgba(2
 .streak-pill b{font-weight:800;color:var(--amber-tx-d)}
 .streak-note{font-size:calc(10px * var(--fs-scale));color:var(--tx-3);letter-spacing:-.01em;white-space:nowrap}
 .streak-note b{color:var(--tx-2);font-weight:650}
+
+/* ---------- 💰 예상 급여 칩 ---------- */
+.hero-chips{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.hero-chips .hero-streak{margin-top:0}
+.pay-chip{
+  position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  height:23px;padding:0 10px;border-radius:999px;overflow:hidden;
+  font-size:calc(10.5px * var(--fs-scale));font-weight:750;letter-spacing:-.01em;color:var(--mint-tx);
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.16),rgba(var(--cyan-rgb),.08));
+  border:1px solid rgba(var(--mint-rgb),.32);
+  box-shadow:0 6px 16px -12px rgba(var(--mint-rgb),.9);
+  transition:border-radius .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease,padding .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.pay-chip:active{transform:scale(.96)}
+.pay-chip.open{
+  flex:1 1 100%;height:auto;min-height:46px;padding:8px 12px;border-radius:14px;
+  align-items:flex-start;justify-content:flex-start;text-align:left;
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.17),rgba(var(--cyan-rgb),.1) 48%,rgba(var(--amber-rgb),.12));
+  border-color:rgba(var(--mint-rgb),.42);
+  box-shadow:0 14px 30px -22px rgba(var(--mint-rgb),.95),inset 0 1px 0 rgba(var(--fg-rgb),.07);
+  animation:payPop .34s cubic-bezier(.2,1.3,.4,1);
+}
+.pay-idle{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pay-open{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;width:100%;min-width:0}
+.pay-amt{display:flex;align-items:baseline;gap:2px;line-height:1;white-space:nowrap;min-width:0}
+.pay-amt .pay-em{align-self:center;margin-right:3px;font-size:calc(11px * var(--fs-scale));line-height:1;font-style:normal}
+.pay-amt b{
+  font-size:calc(19px * var(--fs-scale));font-weight:820;letter-spacing:-.035em;line-height:1.02;
+  color:var(--mint-ink-b);text-shadow:0 0 18px rgba(var(--mint-rgb),.4);
+}
+.pay-amt i{margin-left:1px;font-style:normal;font-size:calc(11.5px * var(--fs-scale));font-weight:650;color:var(--mint-tx)}
+.pay-amt.zero b{opacity:.55;text-shadow:none}
+.pay-sub{font-size:calc(9.5px * var(--fs-scale));font-weight:550;line-height:1.4;letter-spacing:-.01em;color:var(--tx-3);white-space:normal}
+.pay-sub b{color:var(--tx-2);font-weight:700}
+.pay-sub .pay-dot{margin:0 3px;opacity:.45;font-style:normal}
+.pay-sub .pay-pay{color:var(--amber-tx);font-weight:700;white-space:nowrap}
+.pay-chip.open::after{
+  content:"";position:absolute;top:-45%;bottom:-45%;left:0;width:28%;pointer-events:none;z-index:0;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);
+  transform:translateX(-180%) rotate(8deg);
+  animation:payShine 1.15s cubic-bezier(.3,.6,.3,1) .05s 2;
+}
+.pay-fx{position:absolute;z-index:1;font-style:normal;font-size:calc(9px * var(--fs-scale));line-height:1;
+  color:var(--amber-tx);opacity:0;pointer-events:none;text-shadow:0 0 8px rgba(var(--amber-rgb),.85)}
+.pay-chip.open .pay-fx{animation:paySpark .95s ease-out forwards}
+.pay-fx.fx1{right:13%;top:5px;animation-delay:.02s}
+.pay-fx.fx2{right:5%;top:20px;animation-delay:.16s}
+.pay-fx.fx3{right:22%;top:2px;animation-delay:.3s;font-size:calc(7.5px * var(--fs-scale))}
+.pay-fx.fx4{right:32%;top:12px;animation-delay:.4s;font-size:calc(7px * var(--fs-scale))}
+.pay-fx.fx5{right:2%;top:4px;animation-delay:.5s;font-size:calc(6.5px * var(--fs-scale))}
+.pay-chip.bump .pay-amt b{animation:payBump .4s ease}
+@keyframes payPop{0%{transform:scale(.94);opacity:.55}55%{transform:scale(1.015)}100%{transform:scale(1);opacity:1}}
+@keyframes payShine{0%{transform:translateX(-180%) rotate(8deg)}100%{transform:translateX(460%) rotate(8deg)}}
+@keyframes paySpark{0%{opacity:0;transform:scale(.3) translateY(2px)}35%{opacity:1;transform:scale(1.15) translateY(-1px)}100%{opacity:0;transform:scale(.5) translateY(-8px)}}
+@keyframes payBump{0%{transform:scale(1)}40%{transform:scale(1.06);filter:brightness(1.18)}100%{transform:scale(1)}}
+html.theme-light .pay-chip{color:#0f766e;background:linear-gradient(135deg,rgba(13,148,136,.11),rgba(37,99,235,.06));border-color:rgba(13,148,136,.28)}
+html.theme-light .pay-chip.open{background:linear-gradient(135deg,#ffffff,#f2fbf9 52%,#fff9ee);border-color:rgba(13,148,136,.34);box-shadow:0 12px 26px -20px rgba(15,23,42,.45),inset 0 1px 0 #ffffff}
+html.theme-light .pay-amt b{color:#0f766e;text-shadow:none}
+html.theme-light .pay-amt i{color:#0f766e}
+html.theme-light .pay-chip.open::after{background:linear-gradient(100deg,transparent,rgba(13,148,136,.16),transparent)}
+html.theme-light .pay-sub .pay-pay{color:#b45309}
+@media (prefers-reduced-motion: reduce){
+  .pay-chip.open,.pay-chip.open .pay-fx,.pay-chip.open::after,.pay-chip.bump .pay-amt b{animation:none}
+  .pay-fx{display:none}
+}
 
 /* ---------- receipt button ---------- */
 .tools .rc-btn{
@@ -4044,7 +4110,21 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
         <div class="hero-sub" id="heroSub">기록을 시작해 보세요</div>
         <div class="hero-period" id="heroPeriod" hidden></div>
         <div class="hero-rate" id="heroRate" hidden></div>
-        <div class="hero-streak" id="heroStreak" hidden></div>
+        <div class="hero-chips">
+          <div class="hero-streak" id="heroStreak" hidden></div>
+          <button type="button" class="pay-chip" id="payChip" aria-expanded="false" aria-label="예상 급여 보기">
+            <span class="pay-idle" aria-hidden="true">💰 예상 급여</span>
+            <span class="pay-open" id="payOpen" hidden>
+              <span class="pay-amt"><i class="pay-em" aria-hidden="true">💰</i><b id="payVal">0</b><i>원</i></span>
+              <span class="pay-sub" id="paySub"></span>
+              <i class="pay-fx fx1" aria-hidden="true">✦</i>
+              <i class="pay-fx fx2" aria-hidden="true">✧</i>
+              <i class="pay-fx fx3" aria-hidden="true">✦</i>
+              <i class="pay-fx fx4" aria-hidden="true">✧</i>
+              <i class="pay-fx fx5" aria-hidden="true">✦</i>
+            </span>
+          </button>
+        </div>
 
         <div class="goal">
           <button class="goal-line" id="goalBtn">
@@ -5574,7 +5654,7 @@ html.qf-fs-xlarge .mg-bc-rng{display:none}
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-1';
+const QF_VER = '2026.12.11-2';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -6173,6 +6253,84 @@ function renderHero(){
   Array.prototype.forEach.call(seg.children,function(b){
     b.classList.toggle('on',b.getAttribute('data-mode')===mode);
   });
+
+  // 💰 예상 급여 칩 (펼쳐져 있으면 최신 값으로 다시 계산)
+  renderPayEst();
+}
+
+/* ---------------- 💰 예상 급여 ---------------- */
+var payOpen=false, payCountId=0;
+/* 급여일 예상 수령액: 현재 보고 있는 정산 기간의 누적 + (일평균 × 남은 근무일) 에서 공제율 적용 */
+function payEstCtx(){
+  var now=new Date();
+  var isCur=(view.y===now.getFullYear()&&view.m===now.getMonth());
+  var isPast=(view.y<now.getFullYear()||(view.y===now.getFullYear()&&view.m<now.getMonth()));
+  var p=spPeriod(view.y,view.m);
+  var a=periodAgg(view.y,view.m);
+  var key=pacePeriodKey(p);
+  var saved=paceSavedDays(key);
+  var auto=paceDefaultDays(p);
+  var days=(saved===null?auto:saved);
+  var remain=isPast?0:(isCur?days:days);
+  var base=(mode==='net')?(a.gross-a.exp):a.gross;   /* 히어로 카드와 같은 기준 */
+  var avg=(a.days>0)?(base/a.days):0;
+  var projected=Math.round(base+avg*remain);
+  var rate=Math.max(0,Math.min(50,Number(taxRate)||0));
+  var net=Math.round(projected*(1-rate/100));
+  return {period:p,agg:a,key:key,saved:saved,auto:auto,days:days,remain:remain,
+          base:base,avg:avg,projected:projected,rate:rate,net:Math.max(0,net),
+          isCur:isCur,isPast:isPast};
+}
+function payEstSub(c){
+  var parts=[];
+  parts.push('<b>'+(mode==='net'?'순수익':'총수입')+'</b> 기준 '+(c.rate>0?fmtPct(c.rate)+'% 공제':'공제 없음'));
+  if(c.isPast) parts.push('<b>'+(view.m+1)+'월</b> 마감 기준');
+  else parts.push('남은 <b>'+c.remain+'일</b> 기준');
+  var pay=spPayLabel();
+  if(pay) parts.push('<span class="pay-pay">'+pay+'</span>');
+  return parts.join('<span class="pay-dot">·</span>');
+}
+function renderPayEst(){
+  var chip=$('#payChip'); if(!chip) return;
+  var c=payEstCtx();
+  var val=$('#payVal'), sub=$('#paySub'), amt=chip.querySelector('.pay-amt');
+  if(val) val.textContent=won(c.net);
+  if(sub) sub.innerHTML=(c.agg.days>0)?payEstSub(c):'기록이 쌓이면 예상 급여가 계산돼요';
+  if(amt) amt.classList.toggle('zero',!(c.agg.days>0));
+  chip.classList.toggle('open',payOpen);
+  var openEl=$('#payOpen'); if(openEl) openEl.hidden=!payOpen;
+  var idle=chip.querySelector('.pay-idle'); if(idle) idle.hidden=payOpen;
+  chip.setAttribute('aria-expanded',payOpen?'true':'false');
+  chip.setAttribute('aria-label',payOpen?'예상 급여 접기':'예상 급여 보기');
+  if(payOpen&&chip._lastNet!==undefined&&chip._lastNet!==c.net){
+    chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump');
+  }
+  chip._lastNet=c.net;
+}
+/* 0 → 예상 금액 카운트업 (열릴 때 한 번) */
+function payCountUp(){
+  var el=$('#payVal'); if(!el) return;
+  var to=payEstCtx().net;
+  var reduce=false;
+  try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var id=++payCountId;
+  if(reduce||!to){ el.textContent=won(to); return; }
+  var t0=0, dur=640;
+  el.textContent='0';
+  function step(ts){
+    if(id!==payCountId||!document.body.contains(el)) return;
+    if(!t0) t0=ts;
+    var k=Math.min(1,(ts-t0)/dur);
+    var ease=1-Math.pow(1-k,3);
+    el.textContent=won(Math.round(to*ease));
+    if(k<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function payEstToggle(){
+  payOpen=!payOpen;
+  renderPayEst();
+  if(payOpen) payCountUp(); else payCountId++;
 }
 
 /* 목표 페이스 코치 (남은 예상 근무일 기준 하루 필요 개수) */
@@ -7179,6 +7337,10 @@ function bind(){
     mode=b.getAttribute('data-mode'); state.mode=mode; save();
     renderHero(); renderCalendar(); updatePanelTotals();
   });
+
+  /* 💰 예상 급여 칩 토글 */
+  var payChip=$('#payChip');
+  if(payChip) payChip.addEventListener('click',payEstToggle);
 
   $('#grid').addEventListener('click',function(e){
     var c=e.target.closest('.cell'); if(!c||!c.getAttribute('data-k')) return;
