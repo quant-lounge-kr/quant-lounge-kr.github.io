@@ -28,13 +28,29 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.2";                                 // v8.2: 🍯 반꿀 — [야수8·OI스윕반전25x]의 신호 방향만 뒤집는 정반대 봇 1명(cfg.invertSignal) 추가. 야수형 불타기·트레일·TP 천장 OFF 골격 승계
-const REV_PREV = "v8.1";                            // 직전 리비전 (v8.1: 🐞 TP1 부분익절 뒤 초기 증거금 중복 합산 수정)
+const REV = "v8.4";                                 // v8.4: 🧾 실전 체결 — 시장가 진입·청산에 슬리피지 0.02% · 즉시 체결 진입은 테이커 수수료 · v8.3: 💸 비용 모델 집계(bot.cx·인덱스 cx → 순기대값 화면) + ✂️ 리그 50명 체제(/league/trim · 새 봇 생성 상한 50) + 쓰기 응답 본문 끄기(print=silent)
+const REV_PREV = "v8.3";                            // 직전 리비전 (v8.3: 비용 모델 + 리그 50명 체제)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
 const SHARD_SOFT = BOT_CAP / SHARDS;                 // 기본 분배 목표 (4샤드 × 25)
 const SHARD_CAP = SHARD_SOFT;                        // 샤드당 최대 슬롯 = 25 (4×25 = 100)
 const MAX_BOTS = BOT_CAP;                            // 100
+/* ✂️ v8.3 — Firebase 무료 한도(다운로드 10GB/월) 안 안정 운영을 위한 리그 목표 인원.
+   샤드 구조(4×25)와 BOT_CAP은 그대로 두고, 새 봇 생성·시드 투입만 이 수에서 막는다.
+   퇴출·무거래 교체는 같은 슬롯에 신인을 넣으므로 총원이 다시 늘지 않는다. */
+const LEAGUE_TARGET = 50;
+const TRIM_MIN_KEEP = 30;                            // /league/trim 안전선 — 한 번에 이 아래로는 줄이지 않는다
+/* 💾 v8.3 — Firebase REST 쓰기(PUT·PATCH)는 기본으로 쓴 데이터를 응답 본문에 그대로 돌려준다(= 다운로드로 집계).
+   print=silent 를 붙이면 성공 시 204 No Content 만 돌아와 그 다운로드가 0이 된다. 문제가 생기면 false로 되돌린다. */
+const WRITE_SILENT = true;
+const silentUrl = (url) => (WRITE_SILENT ? url + (url.includes("?") ? "&" : "?") + "print=silent" : url);
+/* 🧾 v8.4 — 실전 체결. 크론이 1분마다 현재가로 바로 사고팔기 때문에 지정가(메이커)가 아니라 시장가(테이커)로 본다.
+   시장가 체결은 호가를 한 칸 이상 밀어 불리한 쪽으로 SLIP_PCT(%)만큼 비싸게 사고 싸게 판다. 익절(TP1·TP2)은 지정가로 보고 그대로 둔다. */
+const SLIP_PCT = 0.02;
+const slipPx = (price, side, entry) => {
+  const buy = entry ? side === "long" : side !== "long";
+  return price * (1 + ((buy ? 1 : -1) * SLIP_PCT) / 100);
+};
 /* ---------------- v7.5 정예 25 + 고배 승률 특화 75 ---------------- */
 const ELITE_N = 25;                                  // 일반 정예(highlev:false) 목표 인원
 const HIGHLY_N = 75;                                 // 고배 승률 특화(highlev:true) 목표 인원
@@ -862,7 +878,7 @@ async function readJSONSized(url) {
 }
 const jsonBytes = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
 async function writeJSON(url, obj) {
-  const r = await fetch(url, { method: "PUT", headers: { ...UA, "Content-Type": "application/json" }, body: JSON.stringify(obj) });
+  const r = await fetch(silentUrl(url), { method: "PUT", headers: { ...UA, "Content-Type": "application/json" }, body: JSON.stringify(obj) });
   if (!r.ok) throw new Error("write " + r.status);
   return true;
 }
@@ -1052,7 +1068,7 @@ async function saveShard(i, data) {
  * 보낸 객체를 기존 값에 깊게 병합하고 null은 삭제로 처리하므로, 바뀐 잎새만 골라
  * 보내면 쓰기 트래픽이 수십 분의 1로 줄어든다. (배열은 숫자 키 객체로 병합 — 꼬리 삭제는 null) */
 async function patchJSON(url, obj) {
-  return fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) });
+  return fetch(silentUrl(url), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) });
 }
 /** 🔑 Firebase REST PATCH는 '한 단계 update'다 — 중첩 객체를 보내면 그 노드를 통째로 갈아 끼운다.
  *  그래서 차분은 잎새까지 펼친 다중 경로({ "bots/H7002/cfg/lev": 30, "bots/H7002/pos": null })로 보낸다. */
@@ -1318,6 +1334,7 @@ function liquidatePosition(bot, now, liqPx, evs) {
     exitReason: "LIQ", tp1Done: p.tp1Done, mode: p.mode || "trend",
     peakPct: Math.round((p.peakPct || 0) * 100) / 100, sweep: p.sweepAtEntry ? 1 : 0,
   };
+  cxStamp(tr, p);   // 💸 v8.3 — 실제 수수료·진입 명목금액(메모리 전용 · 저장 형식 불변)
   pushTrade(bot, tr);
   bot.dayPnl += pnl;
   bot.lastExit[p.side] = now;
@@ -1414,6 +1431,7 @@ function syncPosPrices(p) {
 function addLeg(bot, price, want, now, evs) {
   const p = bot.pos;
   if (!p || !(price > 0)) return 0;
+  price = slipPx(price, p.side, true);   // 🧾 v8.4
   const feePct = Number(bot.cfg.feePct) || 0.05;
   const margin = capMargin(bot.cash, want, p.lev, feePct);
   const entryFee = (margin * p.lev * feePct) / 100;
@@ -1438,6 +1456,7 @@ function addLeg(bot, price, want, now, evs) {
 }
 function openPosition(bot, now, price, side, ind, trend, mode, evs) {
   const cfg = bot.cfg;
+  price = slipPx(price, side, true);   // 🧾 v8.4 — 시장가 진입 슬리피지
   const tp = cfg.sqSetup ? sqTPSL(cfg, ind, price, side) : cfg.beastSetup ? beastTPSL(cfg, ind, price, side) : effTPSL(cfg, ind);
   const am = Number(cfg.riskPct) > 0 || cfg.beastSetup ? null : allocOf(bot);   // v7.13 — 손실 고정 봇은 분할 계단을 쓰지 않는다 · 🦁 v8.0 야수는 불타기 전용
   /* v7.3 — 물타기형은 3차 계단(-1.2%)까지 살아남도록 SL 폭을 넓힌 뒤, 청산선 안쪽으로 보정 */
@@ -1449,7 +1468,7 @@ function openPosition(bot, now, price, side, ind, trend, mode, evs) {
   const want = riskPct > 0
     ? Math.min((eq * FULL_SEED_PCT) / 100, ((eq * riskPct) / 100) / (Math.max(0.05, slPct) / 100) / Math.max(1, Number(cfg.lev) || 1))
     : am ? (eq * pcts[0]) / 100 : Math.min(bot.cash, (eq * cfg.marginPct) / 100);
-  const feeIn = Number(cfg.makerFeePct) > 0 ? Number(cfg.makerFeePct) : cfg.feePct;   // v7.13 — 지정가 진입이면 메이커 수수료
+  const feeIn = Number(cfg.feePct) || 0.05;   // 🧾 v8.4 — 즉시 체결 진입은 테이커 수수료 (v7.13 메이커 가정 폐기: 현재가에 바로 체결되는 지정가는 없다)
   const margin = capMargin(bot.cash, want, cfg.lev, feeIn);
   const entryFee = (margin * cfg.lev * feeIn) / 100;
   if (margin < 1000 || margin + entryFee > bot.cash + 1e-6) {
@@ -1496,12 +1515,14 @@ function closePortion(bot, price, frac) {
   const pnl = gross - exitFee;
   bot.cash += margin + pnl;
   p.qty -= qty; p.margin -= margin; p.pnlSoFar += pnl;
+  p.exitFees = (Number(p.exitFees) || 0) + exitFee;   // 💸 v8.3 — 청산 수수료 누적(비용 모델 집계용 · 회계에는 영향 없음)
   return { qty, margin, gross, exitFee, pnl };
 }
 
 function finishTrade(bot, now, price, reason, evs) {
   const p = bot.pos;
   if (!p) return null;
+  if (reason !== "TP1" && reason !== "TP2") price = slipPx(price, p.side, false);   // 🧾 v8.4 — 손절·트레일·수동은 시장가 청산
   closePortion(bot, price, 1);
   const pnl = p.pnlSoFar - p.entryFee;
   const tr = {
@@ -1519,6 +1540,7 @@ function finishTrade(bot, now, price, reason, evs) {
     mktRegime: p.regAtEntry || null,
     session: p.sesAtEntry || null,
   };
+  cxStamp(tr, p);   // 💸 v8.3 — 실제 수수료·진입 명목금액(메모리 전용 · 저장 형식 불변)
   pushTrade(bot, tr);
   bot.dayPnl += pnl;
   bot.lastExit[p.side] = now;
@@ -1615,12 +1637,62 @@ function accOf(bot) {
 }
 /** 거래를 배열에 넣고, 넘친 옛 거래를 누적 카운터로 옮긴다 */
 function pushTrade(bot, tr) {
-  bot.trades.push(tr);
   /* 💤 v7.9 무거래 판정 기준 — 모든 청산이 이 곳을 지나므로 마지막 체결 시각을 여기서 기록한다 */
   bot.lastTradeTs = Math.max(Number(bot.lastTradeTs) || 0, Number(tr && tr.exitTs) || Date.now());
   bot.idleRelax = false; bot.idleRelaxAt = 0;     // 매매가 있었으므로 1단계 완화는 끝난 것으로 본다
+  cxAdd(bot, tr);                                 // 💸 v8.3 — 비용 누적(거래를 배열에 넣기 전 상태로 보충 집계)
+  bot.trades.push(tr);
   while (bot.trades.length > maxTradesOf(bot)) accFold(bot, bot.trades.shift());
 }
+/* ---------------- 💸 v8.3 비용 모델 집계 ----------------
+ * 순기대값 화면이 쓰는 누적 카운터. 화면이 슬리피지·메이커/테이커 수수료를 바꿔 끼워 다시 계산할 수 있도록
+ * 엔진 수수료를 뺀 '수수료 전' 손익과 진입 명목금액(증거금×레버리지)을 함께 남긴다.
+ *   bot.cx = [청산 건수, 순손익 합(엔진 수수료 차감 후), 엔진 수수료 합, 진입 명목금액 합, 봇 탄생 시각]
+ * · 탄생 시각(createdAt)이 다르면 같은 슬롯에 교체 투입된 새 봇 → 0부터 다시 센다(차분 저장이 옛 값을 지우지 못해도 안전)
+ * · 업그레이드 직후에는 남아 있는 최근 거래로 한 번 보충 집계한다(수수료는 설정 요율로 추정)
+ * · Firebase 읽기·쓰기 횟수는 늘지 않는다 — 거래가 끝날 때 이미 저장되는 봇 레코드·인덱스에 숫자 몇 개가 붙을 뿐 */
+function cxStamp(tr, p) {
+  tr.fee = (Number(p.entryFee) || 0) + (Number(p.exitFees) || 0);
+  tr.ntl = (Number(p.initMargin) || 0) * (Number(p.lev) || 1);
+  return tr;
+}
+/** 저장 형식에 수수료가 없는 옛 거래 1건의 수수료 추정 — 진입은 메이커 요율(있으면), 청산은 기본 요율 */
+function cxFeeEst(cfg, t) {
+  const c = cfg || {};
+  const fIn = Number(c.makerFeePct) > 0 ? Number(c.makerFeePct) : (Number(c.feePct) || 0.05);
+  const fOut = Number(c.feePct) || 0.05;
+  const ntl = (Number(t.margin) || 0) * (Number(t.lev) || 1);
+  const ex = t.exitReason === "LIQ" ? 0 : ntl * ((Number(t.exitPx) || 0) / (Number(t.entryPx) || 1));
+  return (ntl * fIn + ex * fOut) / 100;
+}
+function cxRow(n, net, fee, ntl) {
+  return [n, Math.round(net), Math.round(fee), Math.round(ntl)];
+}
+/** 지금 봇의 비용 카운터(없거나 다른 봇 것이면 최근 거래로 추정) — 원본은 건드리지 않는다 */
+function cxView(bot) {
+  const born = Number(bot.createdAt) || 0;
+  const c = bot.cx;
+  if (Array.isArray(c) && c.length >= 5 && Number(c[4]) === born) return cxRow(Number(c[0]) || 0, Number(c[1]) || 0, Number(c[2]) || 0, Number(c[3]) || 0);
+  let n = 0, net = 0, fee = 0, ntl = 0;
+  for (const t of bot.trades || []) {
+    if (!t || !(Number(t.margin) > 0)) continue;
+    n += 1; net += Number(t.pnl) || 0;
+    fee += t.fee != null ? Number(t.fee) || 0 : cxFeeEst(bot.cfg, t);
+    ntl += t.ntl != null ? Number(t.ntl) || 0 : (Number(t.margin) || 0) * (Number(t.lev) || 1);
+  }
+  return cxRow(n, net, fee, ntl);
+}
+/** 거래 1건을 비용 카운터에 더한다(pushTrade 안에서만 호출) */
+function cxAdd(bot, tr) {
+  const base = cxView(bot);
+  const fee = tr.fee != null ? Number(tr.fee) || 0 : cxFeeEst(bot.cfg, tr);
+  const ntl = tr.ntl != null ? Number(tr.ntl) || 0 : (Number(tr.margin) || 0) * (Number(tr.lev) || 1);
+  const r = cxRow(base[0] + 1, base[1] + (Number(tr.pnl) || 0), base[2] + fee, base[3] + ntl);
+  r.push(Number(bot.createdAt) || 0);
+  bot.cx = r;
+}
+/** 초기화(시드 리셋·계좌 재출발) — 차분 저장은 키 삭제를 보내지 않으므로 0으로 덮어쓴다 */
+function cxReset(bot) { bot.cx = [0, 0, 0, 0, Number(bot.createdAt) || 0]; }
 /** v7.6 — 고배 봇은 상세 거래를 6건만 보관(1분 실행으로 거래가 빨라져 샤드가 커지는 것을 막는다). 누적 통계는 acc로 100% 승계 */
 function maxTradesOf(bot) { return bot && bot.highlev ? HL_MAX_TRADES : MAX_TRADES; }
 function maxLogsOf(bot) { return bot && bot.highlev ? HL_MAX_LOGS : MAX_LOGS; }
@@ -2424,6 +2496,8 @@ function idxEntry(bot, now) {
     lt: bot.trades.length ? bot.trades[bot.trades.length - 1].exitTs || 0 : 0,
     lr: bot.lastRunTs || 0,
   };
+  /* 💸 v8.3 — 비용 모델 카운터 [건수, 순손익, 엔진 수수료, 진입 명목금액] (거래가 있는 봇만 · 약 30바이트) */
+  { const cx = cxView(bot); if (cx[0] > 0) e.cx = cx; }
   /* 💤 v7.9 — 무거래 봇만 마커를 싣는다(정상 봇 인덱스 크기 영향 0 · 화면·검증용) */
   if (Number(bot.idleMin) >= idleRelaxMinOf(bot)) { e.il = Math.round(Number(bot.idleMin)) || 0; if (bot.idleRelax) e.ix = 1; }
   /* 🧪 v7.7 — 오답테스트 10명만 마커를 실어 보낸다(일반 봇 인덱스 크기 영향 0) */
@@ -2511,6 +2585,9 @@ function idxToApi(e, price, seq) {
     } : {}),
     /* v7.7 — 봇 탄생 시각(ms). 화면에서 KST로 포맷한다(교체 투입 시 createdAt = now) */
     createdAt: Number(e.c) || 0,
+    /* 💸 v8.3 — 비용 모델 집계(순기대값 화면) · 엔진 수수료 요율(진입 메이커 요율은 cfg에만 있어 따로 싣는다) */
+    ...(Array.isArray(e.cx) ? { cost: { n: Number(e.cx[0]) || 0, net: Number(e.cx[1]) || 0, fee: Number(e.cx[2]) || 0, ntl: Number(e.cx[3]) || 0 } } : {}),
+    feePct: Number(e.fee) || 0.05,
     /* 💤 v7.9 — 무거래 경과(분)·1단계 완화 여부(무거래 봇만 값이 실린다) */
     idleMin: Number(e.il) || 0,
     idleRelax: !!e.ix,
@@ -2627,6 +2704,7 @@ function summaryOf(bot, price) {
     weekIndex: bot.weekIndex,
     weekStartKst: new Date(bot.weekStartTs + KST).toISOString().slice(0, 10),
     stats: stAll,
+    cost: (() => { const c = cxView(bot); return { n: c[0], net: c[1], fee: c[2], ntl: c[3] }; })(),   // 💸 v8.3
     weekStats: weekStatsAll(bot, bot.weekIndex),
     weeks: bot.weeks.map((w) => ({
       i: w.i, startKst: new Date(w.startTs + KST).toISOString().slice(0, 10),
@@ -3360,7 +3438,8 @@ function beastPosInit(p, cfg, ind) {
 function beastAdd(bot, price, amt, now) {
   const p = bot.pos;
   if (!p || !(price > 0)) return 0;
-  const feePct = Number(bot.cfg.makerFeePct) || Number(bot.cfg.feePct) || 0.05;
+  price = slipPx(price, p.side, true);   // 🧾 v8.4 — 불타기도 시장가
+  const feePct = Number(bot.cfg.feePct) || 0.05;   // 🧾 v8.4 — 테이커
   const margin = capMargin(bot.cash, amt, p.lev, feePct);
   const fee = margin * p.lev * feePct / 100;
   if (!(margin >= 1e4) || margin + fee > bot.cash + 1e-6) return 0;
@@ -3948,7 +4027,7 @@ async function leagueSeedHighLev(idx, now) {
           bot.cash = DEF_SEED;
           bot.pos = null;
           bot.trades = [];
-          delete bot.acc;
+          delete bot.acc; cxReset(bot);
           bot.dayPnl = 0; bot.dayStop = false; bot.dayKey = kstDayKey(now); bot.dayStartEquity = DEF_SEED;
           bot.lastExit = { long: 0, short: 0 };
           log(bot, "config", `♻️ 파산 고배 봇 재투입 · 시드를 1억 원으로 재직립(거래 기록 초기화)`);
@@ -4866,6 +4945,75 @@ async function leagueSq12(idx, now, server) {
  *   서버 부담(Firebase 다운로드)을 줄이려는 목적. apply:false 면 목록만 돌려준다(드라이런).
  */
 const PRUNE_MIN_TRADES = 5;
+/**
+ * ✂️ v8.3 리그 50명 정리 — 기본은 드라이런(아무것도 지우지 않음).
+ *   · 드라이런: 전 봇의 배율·수익률·거래수·승률·PF·보호 여부와, 50명까지 줄일 '추천 제외 후보'를 돌려준다.
+ *     추천 순서: ① 보호 안 된 고배(A·B·C조) 성적 미달 → ② 보호 안 된 고배 나머지(낮은 점수부터)
+ *     → ③ 실험군(오답테스트·S조·야수) 성적 미달. 정예·사용자 봇은 추천하지 않는다.
+ *   · 실제 삭제: { apply:true, ids:[...] } — 사람이 고른 id 목록만 지운다(추천 목록을 자동 적용하지 않음).
+ *     포지션이 있으면 현재가로 청산 기록 후 퇴출 이력(evict) "trim"으로 남긴다. 결과 총원이 TRIM_MIN_KEEP 미만이면 거부.
+ */
+async function leagueTrim(idx, now, server, opts) {
+  const o = opts || {};
+  const target = Math.max(TRIM_MIN_KEEP, Math.floor(Number(o.target) || LEAGUE_TARGET));
+  const price = Number(server && server.ind && server.ind.price) || 0;
+  const out = { ok: true, apply: !!o.apply, target, before: 0, after: 0, bots: [], suggest: [], removed: [], missing: [], shortfall: 0 };
+  if (!(price > 0)) return { ...out, ok: false, error: "현재가가 없어 평가할 수 없습니다" };
+  const datas = {};
+  for (let i = 0; i < SHARDS; i++) datas[i] = await readShard(i);
+  const all = [];
+  for (let i = 0; i < SHARDS; i++) for (const id of Object.keys(datas[i].bots || {})) { const b = datas[i].bots[id]; if (b) { if (!b.id) b.id = id; all.push({ b, sh: i }); } }
+  out.before = all.length;
+  if (all.length < TRIM_MIN_KEEP) return { ...out, ok: false, error: `봇을 충분히 읽지 못했습니다(${all.length}명) — 중단` };
+  const groupOf = (b) => isBankkul(b) ? "반꿀" : isBeast(b) ? "야수" : isSq(b) ? "S조" : isWrongTest(b) ? "오답테스트" : isHighLev(b) ? (hlGroupOf(b) || "A") + "조" : isUserBot(b) ? "사용자" : "정예";
+  const rows = all.map(({ b, sh }) => {
+    const st = statsAll(b);
+    const eq = equityOf(b, price);
+    const ret = b.seed > 0 ? ((eq - b.seed) / b.seed) * 100 : 0;
+    const tr = Number(st.trades) || 0, pf = Number(st.pf) || 0;
+    const bad = ret < 0 || (tr >= PRUNE_MIN_TRADES && pf < 1);
+    return { id: b.id, sh, name: b.name, group: groupOf(b), highlev: isHighLev(b), protected: isProtectedHl(b), lev: Number(b.cfg && b.cfg.lev) || 0,
+      retPct: Math.round(ret * 100) / 100, trades: tr, winRate: st.winRate, pf: st.pf, pos: !!b.pos, bad, score: surviveScore(b).score };
+  });
+  rows.sort((a, b) => (a.highlev === b.highlev ? 0 : a.highlev ? -1 : 1) || a.retPct - b.retPct);
+  out.bots = rows;
+  const need = Math.max(0, all.length - target);
+  const byScore = (a, b) => (a.score - b.score) || (a.retPct - b.retPct);
+  const t1 = rows.filter((r) => r.highlev && !r.protected && r.bad).sort(byScore);
+  const t2 = rows.filter((r) => r.highlev && !r.protected && !r.bad).sort(byScore);
+  const t3 = rows.filter((r) => r.highlev && r.protected && r.bad).sort(byScore);
+  out.suggest = [...t1.map((r) => ({ ...r, why: "고배 성적 미달" })), ...t2.map((r) => ({ ...r, why: "고배 하위 점수" })), ...t3.map((r) => ({ ...r, why: "실험군 성적 미달" }))].slice(0, need);
+  out.shortfall = Math.max(0, need - out.suggest.length);
+  out.after = all.length;
+  if (!o.apply) return out;
+  const ids = Array.isArray(o.ids) ? Array.from(new Set(o.ids.map(String))) : [];
+  if (!ids.length) return { ...out, ok: false, error: "지울 봇 id 목록(ids)이 필요합니다 — 드라이런 결과에서 골라 보내세요" };
+  const at = new Map(all.map((x) => [String(x.b.id), x]));
+  out.missing = ids.filter((id) => !at.has(id));
+  if (out.missing.length) return { ...out, ok: false, error: `없는 봇 id: ${out.missing.join(", ")}` };
+  if (all.length - ids.length < TRIM_MIN_KEEP) return { ...out, ok: false, error: `정리 후 ${all.length - ids.length}명 — 안전선 ${TRIM_MIN_KEEP}명 미만이라 중단` };
+  const dirty = {};
+  for (const id of ids) {
+    const { b, sh } = at.get(id);
+    if (b.pos) finishTrade(b, now, price, "TRIM", []);
+    b.bankruptAt = now; b.lastEquity = equityOf(b, price); b.evictReason = "trim";
+    addEviction(server, b, now, null);
+    delete datas[sh].bots[id];
+    idxRemove(idx, id);
+    dirty[sh] = 1;
+    out.removed.push({ id, name: b.name, sh });
+  }
+  for (const k of Object.keys(dirty)) await saveShard(Number(k), datas[k]);
+  await writeIndex(idx);
+  out.after = idx.order.length;
+  if (server) {
+    server.botsTotal = idx.order.length;
+    server.lastTrim = { at: now, atKst: kstStr(now), removed: out.removed.length, total: idx.order.length, target };
+    server.split = { ...(server.split || {}), total: idx.order.length };
+  }
+  return out;
+}
+
 async function leaguePruneHl(idx, now, server, opts) {
   const o = opts || {};
   const price = Number(server && server.ind && server.ind.price) || 0;
@@ -5032,7 +5180,7 @@ async function leagueRepairAccounts(idx, now, server, opts) {
       if (bot.pos) { bot.pos = null; }
       bot.cash = bot.seed;
       bot.trades = [];
-      delete bot.acc;
+      delete bot.acc; cxReset(bot);
       bot.dayPnl = 0; bot.dayStop = false; bot.dayKey = kstDayKey(now); bot.dayStartEquity = bot.seed;
       bot.lastExit = { long: 0, short: 0 };
       bot.weekIndex = 1; bot.weekStartTs = now; bot.weeks = [{ i: 1, startTs: now, endTs: null, closed: false }];
@@ -6136,7 +6284,7 @@ async function handleGet(req, url, path) {
 
   /* ---------- 리그 일괄 제어 ---------- */
   if (path === "/league/seed") {
-    const count = Math.min(MAX_BOTS, Math.max(1, Math.floor(Number(body.count != null ? body.count : MAX_BOTS)) || MAX_BOTS));
+    const count = Math.min(LEAGUE_TARGET, Math.max(1, Math.floor(Number(body.count != null ? body.count : LEAGUE_TARGET)) || LEAGUE_TARGET));
     const matrix = !!(body.matrix === true || body.matrix === "true");
     const r = await leagueSeed(idx, count, Date.now(), { matrix });
     if (!server.gen) server.gen = 1;
@@ -6198,6 +6346,14 @@ async function handleGet(req, url, path) {
     if (r.ok) server.mig = { ...(server.mig || {}), sq12: true, sq12At: now, sq12Created: r.created };
     await saveServer(server);
     return json({ ...r, cap: MAX_BOTS }, r.ok ? 200 : 400);
+  }
+
+  if (path === "/league/trim") {
+    /* ✂️ v8.3 리그 50명 정리 — 기본 드라이런. {apply:true, ids:[...]} 로 고른 봇만 실제 삭제 */
+    const now = Date.now();
+    const r = await leagueTrim(idx, now, server, { apply: body.apply === true || body.apply === "true", ids: body.ids, target: body.target });
+    if (r.ok && r.apply) await saveServer(server);
+    return json(r, r.ok ? 200 : 400);
   }
 
   if (path === "/league/prune-hl") {
@@ -6517,7 +6673,7 @@ async function handleGet(req, url, path) {
   }
 
   if (path === "/bot/create") {
-    if (idx.order.length >= MAX_BOTS) return json({ ok: false, error: `슬롯은 최대 ${MAX_BOTS}개까지입니다` }, 429);
+    if (idx.order.length >= LEAGUE_TARGET) return json({ ok: false, error: `리그는 ${LEAGUE_TARGET}명 체제입니다(Firebase 무료 한도 보호) — 봇을 빼고 만드세요` }, 429);
     const now = Date.now();
     // 빈 자리가 가장 많은 샤드에 배치
     let shard = 0;
@@ -6695,7 +6851,7 @@ async function handleGet(req, url, path) {
     if (!(await checkPin(bot, req, body))) return json({ ok: false, error: "PIN이 필요합니다", needPin: true }, 403);
     const amount = num(body.amount || body.seed, DEF_SEED, 100000, 1e12);
     bot.seed = amount; bot.cash = amount; bot.pos = null;
-    bot.trades = []; delete bot.acc; bot.dayPnl = 0; bot.dayStop = false;
+    bot.trades = []; delete bot.acc; cxReset(bot); bot.dayPnl = 0; bot.dayStop = false;
     bot.dayKey = kstDayKey(Date.now()); bot.dayStartEquity = amount;
     bot.lastExit = { long: 0, short: 0 };
     bot.weeks = [{ i: bot.weekIndex, startTs: Date.now(), endTs: null, closed: false }];

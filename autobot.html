@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.08-1">
+<meta name="autobot-ver" content="2026.12.12-1">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -640,6 +640,35 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .ro-hide{display:none !important}
 .ro-badge{display:none;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.2px;color:#e7c887;background:rgba(216,176,113,.1);border:1px solid rgba(216,176,113,.42);border-radius:999px;padding:4px 9px;white-space:nowrap;line-height:1}
 body.ro .ro-badge{display:inline-flex;flex-shrink:0}
+
+/* ---------- 💸 v8.3 비용 모델 · 봇별 순기대값 ---------- */
+.evx-ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+@media(min-width:720px){.evx-ctl{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.evx-ctl .fld select{width:100%;background:transparent;border:0;color:var(--tx);font-family:inherit;font-size:12.5px;font-weight:700;padding:0;outline:none;min-width:0;-webkit-appearance:none;appearance:none}
+.evx-ctl .fld select option{background:#0b1017;color:var(--tx)}
+.evx-ctl .fld.wide{grid-column:span 2}
+.evx-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.evx-tile{background:#0b1017;border:1px solid var(--line);border-radius:11px;padding:9px 10px;min-width:0}
+.evx-tile .k{font-size:9.5px;color:var(--tx3);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evx-tile .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:17px;font-weight:800;margin-top:2px;white-space:nowrap}
+.evx-tile .s{font-size:9.5px;color:var(--tx3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evx-tile .v.up,.evx-row .v.up{color:var(--up)} .evx-tile .v.dn,.evx-row .v.dn{color:var(--dn)}
+.evx-list{display:flex;flex-direction:column;gap:5px}
+.evx-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center;background:#0d141b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.evx-row:hover{border-color:var(--line2)}
+.evx-row .rk{font-family:var(--mono);font-size:10.5px;color:var(--tx3);text-align:right}
+.evx-row .nm{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evx-row .sub{grid-column:2/4;font-size:10px;color:var(--tx3);font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evx-row .sub b.up{color:var(--up);font-weight:700} .evx-row .sub b.dn{color:var(--dn);font-weight:700}
+.evx-row .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;font-weight:800;text-align:right;white-space:nowrap}
+.evx-row .v small{display:block;font-size:9px;color:var(--tx3);font-weight:600}
+.evx-bar{grid-column:2/4;position:relative;height:4px;background:#121b24;border-radius:3px;overflow:hidden;margin-top:3px}
+.evx-bar i{position:absolute;top:0;bottom:0;left:50%;width:0;border-radius:3px;transform-origin:left center}
+.evx-bar i.up{background:var(--up)} .evx-bar i.dn{background:var(--dn);transform-origin:right center}
+.evx-bar::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line2)}
+.evx-row.thin{opacity:.55}
+.evx-more{margin-top:8px;width:100%}
+.evx-note{font-size:10px;color:var(--tx3);line-height:1.6;margin-top:9px}
 </style>
 </head>
 <body>
@@ -874,6 +903,34 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
 
   <!-- ============ 4. 성패 분석 ============ -->
   <div id="viewAnalyze" class="hide">
+    <!-- 💸 v8.3 비용 모델 · 봇별 순기대값 -->
+    <div class="card" id="evxCard">
+      <div class="card-h"><h2>💸 비용 모델 · 봇별 순기대값</h2><span class="tag" id="evxTag">거래 1건당</span></div>
+      <div class="evx-ctl">
+        <div class="fld wide"><label>거래소 수수료</label><select id="evxEx">
+          <option value="bn">바이낸스 일반 · 메이커 0.02% · 테이커 0.05%</option>
+          <option value="bnb">바이낸스 BNB 할인 · 0.018% · 0.045%</option>
+          <option value="bb">바이비트 일반 · 0.02% · 0.055%</option>
+          <option value="custom">직접 입력</option>
+        </select></div>
+        <div class="fld"><label>메이커 (%)</label><input id="evxMk" type="number" step="0.001" min="0" inputmode="decimal"></div>
+        <div class="fld"><label>테이커 (%)</label><input id="evxTk" type="number" step="0.001" min="0" inputmode="decimal"></div>
+        <div class="fld"><label>진입 주문</label><select id="evxIn"><option value="t">시장가 (테이커)</option><option value="m">지정가 (메이커)</option></select></div>
+        <div class="fld"><label>청산 주문</label><select id="evxOut"><option value="t">시장가 (테이커)</option><option value="m">지정가 (메이커)</option></select></div>
+        <div class="fld"><label>슬리피지 (시장가 1회 %)</label><input id="evxSl" type="number" step="0.005" min="0" inputmode="decimal"></div>
+        <div class="fld"><label>최소 표본 (건)</label><input id="evxMin" type="number" step="1" min="1" inputmode="numeric"></div>
+      </div>
+      <div class="rangebar" id="evxGrp">
+        <button class="rbtn act" data-g="all">전체</button>
+        <button class="rbtn" data-g="elite">💠 정예</button>
+        <button class="rbtn" data-g="hl">⚡ 고배</button>
+        <button class="rbtn" data-g="beast">🦁 야수</button>
+      </div>
+      <div class="evx-sum" id="evxSum"></div>
+      <div class="evx-list" id="evxList"><div class="empty">불러오는 중…</div></div>
+      <button class="btn sm evx-more hide" id="evxMore">전체 보기</button>
+      <div class="evx-note">수수료 전 손익 = 엔진 순손익 + 엔진이 이미 뗀 수수료. 여기에 위에서 고른 요율과 슬리피지를 <b>진입 명목금액(증거금×레버리지)</b> 기준으로 다시 빼서 <b>순기대값</b>을 냅니다(청산 금액은 진입과 같다고 봄). <b>엣지</b>는 수수료 전 손익 ÷ 명목금액이고, 엣지가 왕복 비용보다 작으면 스캘핑으로는 남는 것이 없습니다. 서버 v8.3 이전 거래는 남아 있는 최근 거래(정예 12건·고배 5건)만 추정 요율로 들어가서 표본이 실제 거래 수보다 적을 수 있습니다. 서버 v8.4부터는 엔진이 체결가에 슬리피지 0.02%를 이미 넣으므로 슬리피지 칸은 0으로 두면 됩니다. 행을 누르면 봇 상세가 열립니다.</div>
+    </div>
     <div class="card">
       <div class="card-h"><h2>📊 성패 분석</h2><span class="tag" id="anTag">표본 3건↑ 우선</span></div>
       <div class="anview" id="anView">
@@ -2664,7 +2721,7 @@ function beastMechHtml(b){
     + '<div class="mblk fil"><div class="mh">🛡️ 진입 타점<span class="nn">' + (BEAST_LBL[b.beastSetup] || '') + '</span></div>'
     + li('·', BEAST_RULES[b.beastSetup] || '수급·추세·거래량 조건 조합')
     + '</div>'
-    + '<div class="mfoot">생존 규칙 — <b>총자산 1,000만 원 이하만 퇴출</b>(승률로 자르지 않음) · 후계자는 <b>수익률·PF 상위 봇</b> · 메이커 수수료 <b>' + (Number(cfg.makerFeePct) || .02) + '%</b> · 1분 크론마다 판정</div>'
+    + '<div class="mfoot">생존 규칙 — <b>총자산 1,000만 원 이하만 퇴출</b>(승률로 자르지 않음) · 후계자는 <b>수익률·PF 상위 봇</b> · 테이커 수수료 <b>' + (Number(cfg.feePct) || .05) + '%</b> + 슬리피지 0.02% · 1분 크론마다 판정</div>'
     + '</div>';
 }
 const BEAST_RULES = {
@@ -2953,7 +3010,121 @@ function anRow(b, i, kind){
     <div class="ant"><b class="${cls(acc.retPct)}">${pct(acc.retPct)}</b><small class="anrec ${t ? (w >= l ? 'up' : 'dn') : ''}">${rec}${b.bankrupt ? ' · 💀' : ''}</small><small class="aneq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(la.equity)}</b></small></div>
   </div>`;
 }
+
+/* =================== 💸 v8.3 비용 모델 · 봇별 순기대값 ===================
+   데이터: /bots 응답의 cost {n, net, fee, ntl} — 이미 불러온 목록만 쓴다(추가 서버·Firebase 호출 0).
+   순기대값/건 = (순손익 + 엔진 수수료 − 명목금액 × 모델 비용%) ÷ 건수 */
+const EVX_LS = 'apex.cost.v1';
+const EVX_EX = { bn:{mk:0.02,tk:0.05}, bnb:{mk:0.018,tk:0.045}, bb:{mk:0.02,tk:0.055} };
+const EVX_DEF = { ex:'bn', mk:0.02, tk:0.05, inT:'t', outT:'t', slip:0, min:5, grp:'all' };
+let evxSet = (()=>{ try{ return {...EVX_DEF, ...(JSON.parse(localStorage.getItem(EVX_LS)||'{}'))}; }catch(e){ return {...EVX_DEF}; } })();
+let evxAll = false, evxAnimSig = '';
+function evxSave(){ try{ localStorage.setItem(EVX_LS, JSON.stringify(evxSet)); }catch(e){} }
+function evxNum(v, d){ const n = parseFloat(v); return isFinite(n) && n >= 0 ? n : d; }
+/** 모델 왕복 비용(%) — 진입·청산 요율 + 시장가 체결마다 슬리피지 */
+function evxCostPct(st){
+  const fin = st.inT === 'm' ? st.mk : st.tk, fout = st.outT === 'm' ? st.mk : st.tk;
+  return fin + fout + (st.inT === 't' ? st.slip : 0) + (st.outT === 't' ? st.slip : 0);
+}
+function evxRows(st){
+  const all = (overview && overview.bots) || [];
+  const cp = evxCostPct(st);
+  return all.filter(b => b.cost && b.cost.n > 0 && b.cost.ntl > 0).filter(b => {
+    if(st.grp === 'beast') return !!b.beast;
+    if(st.grp === 'hl') return b.highlev && !b.beast;
+    if(st.grp === 'elite') return !b.highlev && !b.beast;
+    return true;
+  }).map(b => {
+    const c = b.cost, gross = c.net + c.fee;
+    const edge = gross / c.ntl * 100;                  // 수수료 전 엣지(명목금액 대비 %)
+    const net = gross - c.ntl * cp / 100;
+    return { b, n: c.n, avgNtl: c.ntl / c.n, edge, cost: cp, netEdge: edge - cp,
+      ev: net / c.n, engEv: c.net / c.n, engFeePct: c.fee / c.ntl * 100, thin: c.n < st.min };
+  }).sort((x, y) => (x.thin - y.thin) || (y.ev - x.ev));
+}
+function evxSyncCtl(){
+  const st = evxSet;
+  $('#evxEx').value = st.ex; $('#evxMk').value = st.mk; $('#evxTk').value = st.tk;
+  $('#evxIn').value = st.inT; $('#evxOut').value = st.outT; $('#evxSl').value = st.slip; $('#evxMin').value = st.min;
+  document.querySelectorAll('#evxGrp [data-g]').forEach(x => x.classList.toggle('act', x.dataset.g === st.grp));
+}
+function evxBind(){
+  if(!$('#evxCard') || evxBind.done) return; evxBind.done = true;
+  evxSyncCtl();
+  const upd = (patch)=>{ evxSet = {...evxSet, ...patch}; evxSave(); evxAll = false; renderEv(true); };
+  $('#evxEx').onchange = (e)=>{ const p = EVX_EX[e.target.value]; upd(p ? {ex:e.target.value, mk:p.mk, tk:p.tk} : {ex:'custom'}); evxSyncCtl(); };
+  $('#evxMk').onchange = (e)=>{ upd({ex:'custom', mk:evxNum(e.target.value, evxSet.mk)}); evxSyncCtl(); };
+  $('#evxTk').onchange = (e)=>{ upd({ex:'custom', tk:evxNum(e.target.value, evxSet.tk)}); evxSyncCtl(); };
+  $('#evxIn').onchange = (e)=>upd({inT:e.target.value});
+  $('#evxOut').onchange = (e)=>upd({outT:e.target.value});
+  $('#evxSl').onchange = (e)=>{ upd({slip:evxNum(e.target.value, evxSet.slip)}); evxSyncCtl(); };
+  $('#evxMin').onchange = (e)=>{ upd({min:Math.max(1, Math.round(evxNum(e.target.value, evxSet.min)))}); evxSyncCtl(); };
+  document.querySelectorAll('#evxGrp [data-g]').forEach(x => x.onclick = ()=>{ upd({grp:x.dataset.g}); evxSyncCtl(); });
+  $('#evxMore').onclick = ()=>{ evxAll = !evxAll; renderEv(true); };
+}
+/* Motion(UI 움직임) — 이 화면에서만 필요할 때 불러온다. 못 불러오면 움직임 없이 그대로 보인다 */
+let evxMotion = null;
+function evxLoadMotion(){
+  if(evxMotion) return evxMotion;
+  evxMotion = import('https://cdn.jsdelivr.net/npm/motion@12/+esm').then(m => m && m.animate ? m : null).catch(()=>null);
+  return evxMotion;
+}
+function evxAnimate(box){
+  evxLoadMotion().then(m => {
+    if(!m || !box || !box.isConnected) return;
+    const rows = box.querySelectorAll('.evx-row');
+    rows.forEach((r, i) => { try{ m.animate(r, {opacity:[0,1], y:[6,0]}, {duration:.28, delay:Math.min(i, 14) * .025, ease:'easeOut'}); }catch(e){} });
+    box.querySelectorAll('.evx-bar i').forEach((b, i) => { try{ m.animate(b, {scaleX:[0,1]}, {duration:.45, delay:.08 + Math.min(i, 14) * .025, ease:'easeOut'}); }catch(e){} });
+  });
+}
+function renderEv(force){
+  if(!$('#evxCard')) return;
+  evxBind();
+  const st = evxSet;
+  const all = (overview && overview.bots) || [];
+  const rows = evxRows(st);
+  const cp = evxCostPct(st);
+  $('#evxTag').textContent = `왕복 비용 ${cp.toFixed(3)}% · 표본 ${st.min}건↑`;
+  const list = $('#evxList'), sum = $('#evxSum'), more = $('#evxMore');
+  if(!all.length){ list.innerHTML = '<div class="empty">불러오는 중…</div>'; sum.innerHTML = ''; more.classList.add('hide'); return; }
+  if(!all.some(b => b.cost)){
+    sum.innerHTML = '';
+    list.innerHTML = '<div class="empty">서버(워커)가 <b>v8.3</b>으로 업데이트되면 봇별 비용 집계가 이 화면에 나타납니다.</div>';
+    more.classList.add('hide'); return;
+  }
+  const ok = rows.filter(r => !r.thin);
+  const pos = ok.filter(r => r.ev > 0).length;
+  const tN = ok.reduce((a, r) => a + r.n, 0);
+  const wEdge = tN ? ok.reduce((a, r) => a + r.edge * r.n, 0) / tN : 0;
+  const best = ok[0];
+  sum.innerHTML =
+    `<div class="evx-tile"><div class="k">순기대값 플러스</div><div class="v ${pos ? 'up' : 'dn'}">${pos}<span style="font-size:11px;color:var(--tx3)"> / ${ok.length}봇</span></div><div class="s">비용 ${cp.toFixed(3)}% 뺀 뒤</div></div>` +
+    `<div class="evx-tile"><div class="k">평균 엣지 (수수료 전)</div><div class="v ${wEdge - cp > 0 ? 'up' : 'dn'}">${pct(wEdge, 3)}</div><div class="s">비용 ${cp.toFixed(3)}% 대비 ${pct(wEdge - cp, 3)}</div></div>` +
+    `<div class="evx-tile"><div class="k">1등 순기대값/건</div><div class="v ${best && best.ev > 0 ? 'up' : 'dn'}">${best ? (best.ev > 0 ? '+' : '') + won(best.ev) : '–'}</div><div class="s">${best ? esc(best.b.name) : '표본 부족'}</div></div>`;
+  if(!rows.length){ list.innerHTML = '<div class="empty">이 조건에 해당하는 봇이 아직 청산 거래가 없습니다.</div>'; more.classList.add('hide'); return; }
+  const shown = evxAll ? rows : rows.slice(0, 15);
+  const maxAbs = Math.max(0.0001, ...shown.map(r => Math.abs(r.netEdge)));
+  list.innerHTML = shown.map((r, i) => {
+    const w = Math.min(50, Math.abs(r.netEdge) / maxAbs * 50);
+    const c = r.ev > 0 ? 'up' : 'dn';
+    const bar = r.netEdge >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`;
+    return `<div class="evx-row${r.thin ? ' thin' : ''}" data-id="${esc(r.b.id)}" title="엔진 기록 ${won(r.engEv)}원/건 · 엔진 수수료 ${r.engFeePct.toFixed(3)}%">
+      <div class="rk">${r.thin ? '·' : i + 1}</div>
+      <div class="nm">${esc(r.b.name)}</div>
+      <div class="v ${c}">${r.ev > 0 ? '+' : ''}${won(r.ev)}<small>/건</small></div>
+      <div class="sub">${r.n}건${r.thin ? '(표본 부족)' : ''} · 명목 ${won(r.avgNtl)} · 엣지 <b class="${r.edge > 0 ? 'up' : 'dn'}">${pct(r.edge, 3)}</b> − 비용 ${r.cost.toFixed(3)}% = <b class="${c}">${pct(r.netEdge, 3)}</b></div>
+      <div class="evx-bar"><i class="${r.netEdge >= 0 ? 'up' : 'dn'}" style="${bar}"></i></div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.evx-row').forEach(x => x.onclick = ()=>{ if(typeof openRankModal === 'function') openRankModal(x.dataset.id); });
+  more.classList.toggle('hide', rows.length <= 15);
+  more.textContent = evxAll ? '상위 15개만 보기' : `전체 ${rows.length}개 보기`;
+  /* 설정·목록이 바뀔 때만 움직인다(1분 자동 새로고침마다 깜빡이지 않게) */
+  const sig = JSON.stringify(st) + '|' + evxAll + '|' + shown.map(r => r.b.id).join(',');
+  if(force || sig !== evxAnimSig){ evxAnimSig = sig; evxAnimate(list); }
+}
 function renderAnalyze(){
+  try{ renderEv(); }catch(e){}   // 💸 v8.3 — 비용 모델 · 봇별 순기대값
   loadEvictions();                       // v7.5c — 퇴출 이력(30초 스로틀)
   const all = (overview && overview.bots) || [];
   const cntEl = $('#anCount'); if(cntEl) cntEl.textContent = all.length;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.05-5">
+<meta name="arena-ver" content="2026.12.12-1">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -3622,7 +3622,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.12.05-5";
+var ARENA_VER = "2026.12.12-1";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -4120,6 +4120,7 @@ var ORDTYPE = "market";
 var LEV = 10;
 var MMODE = "iso";
 var FEE_FUT = 0.0004, FEE_SPOT = 0.00015, MMR = 0.002;
+var FEE_FUT_MAKER = 0.0002;   /* v31 · 지정가(메이커) 체결은 선물 0.02% — 시장가(테이커) 0.04% */
 
 function posPx(p){ var q=Q[p.k]; return q&&q.px!=null?q.px:p.entryNative; }
 function posPnl(p){
@@ -4204,7 +4205,7 @@ function openPosition(k,side,style,lev,mode,amount,tp,sl,fillPx,silent,opts){
   opts=opts||{};
   if(!q||q.px==null){ toast("시세를 받아오는 중입니다. 잠시 후 다시 시도하세요.","bad"); return false; }
   var L = style==="spot"?1:lev;
-  var feeRate = style==="spot"?FEE_SPOT:FEE_FUT;
+  var feeRate = feeRateOf(style, !!opts.maker);
   amount=Math.round(amount||0);
   if(amount<10000){ toast("최소 주문 금액은 1만 원입니다.","bad"); return false; }
   if(!isFinite(amount)) return false;
@@ -4250,9 +4251,11 @@ function openPosition(k,side,style,lev,mode,amount,tp,sl,fillPx,silent,opts){
   var trPct = +opts.trailPct>0?+opts.trailPct:0;
   if(same){
     var totMargin=same.margin+amount;
-    same.entryKrw=(same.entryKrw*same.margin + entryKrw*amount)/totMargin;
-    same.entryNative=same.entryNative*(same.margin/totMargin)+px*(amount/totMargin);
-    same.entryFx=same.entryFx*(same.margin/totMargin)+fx*(amount/totMargin);
+    /* v31 · 평단은 수량 가중 평균(= 총 명목 ÷ 총 수량). 예전 증거금 가중은 가격이 다를 때 평단이 높게 잡혔다 */
+    var totQty=same.qty+qty;
+    same.entryKrw=(same.entryKrw*same.qty + entryKrw*qty)/totQty;
+    same.entryNative=(same.entryNative*same.qty + px*qty)/totQty;
+    same.entryFx=(same.entryFx*same.qty + fx*qty)/totQty;
     same.qty+=qty; same.margin=totMargin; same.adds=(same.adds||0)+1; same.lastAddAt=nowMs();
     if(tp>0) same.tp=tp; if(sl>0) same.sl=sl;
     if(trPct>0) same.trail={pct:trPct, best:px, at:nowMs()};
@@ -4294,9 +4297,12 @@ function closePosition(id,portion,reason,fillPx){
     }
   }
   var pnl = closeQty*(pxKrw-p.entryKrw)*(p.side===1?1:-1);
-  var feeRate = p.style==="spot"?FEE_SPOT:FEE_FUT;
+  var feeRate = feeRateOf(p.style, reason==="지정가");
   var fee = closeQty*pxKrw*feeRate;
   var marginRel = p.margin*portion;
+  /* v31 · 격리 강제청산은 실제 거래소처럼 그 포지션의 증거금을 전부 잃는다
+     (남은 유지증거금은 청산 수수료·보험기금으로 넘어가 돌려받지 못함) */
+  if(reason==="LIQ" && p.mode!=="cross" && p.style!=="spot"){ pnl=-marginRel; fee=0; }
   ST.cash += marginRel + pnl - fee;
   ST.fees += fee;
   var shortfall=0;
@@ -4471,6 +4477,7 @@ function reduceOnlyOrder(k, orderSide, qtyNeed, limitPx){
 var TRAIL_SAVE_AT=0;
 function trailCheck(){
   if(!ST||!ST.positions||!ST.positions.length) return 0;
+  if(GAP.busy||gapNeeded()) return 0;
   var fired=0, moved=false;
   for(var i=ST.positions.length-1;i>=0;i--){
     var p=ST.positions[i];
@@ -4821,7 +4828,7 @@ function checkCloseOrders(){
     var hit = co.side===1 ? q.px>=co.limitPx : q.px<=co.limitPx;
     if(!hit) continue;
     ST.closeOrders.splice(i,1); saveState();
-    closePosition(co.pid, co.portion, "지정가", q.px);
+    closePosition(co.pid, co.portion, "지정가", co.limitPx);   /* v31 · 지정가는 지정한 가격에 메이커로 체결 */
   }
 }
 
@@ -4835,7 +4842,7 @@ function addAlertCheck(k,side){
 }
 
 /* ---------------- 지정가 주문 ---------------- */
-function feeRateOf(style){ return style==="spot"?FEE_SPOT:FEE_FUT; }
+function feeRateOf(style,maker){ return style==="spot"?FEE_SPOT:(maker?FEE_FUT_MAKER:FEE_FUT); }
 function placeLimitOrder(k,side,style,lev,mode,amount,limitPx,tp,sl,trailPct){
   var a=BY[k], q=Q[k];
   if(!q||q.px==null){ toast("시세를 받아오는 중입니다. 잠시 후 다시 시도하세요.","bad"); return false; }
@@ -4900,12 +4907,14 @@ function checkLimitOrders(){
     var a=BY[o.k];
     ST.orders.splice(i,1);
     ST.cash+=o.reserved;   /* 예약금 해제 후 진입 로직에서 다시 차감 */
-    var ok=openPosition(o.k,o.side,o.style,o.lev,o.mode,o.amount,o.tp||0,o.sl||0,o.limitPx,true,{trailPct:o.trailPct||0});
+    var ok=openPosition(o.k,o.side,o.style,o.lev,o.mode,o.amount,o.tp||0,o.sl||0,o.limitPx,true,{trailPct:o.trailPct||0, maker:true});
     if(!ok){ toast("지정가 체결 실패 · "+a.name+" · 주문 가능 금액 부족","bad"); continue; }
     toast("✅ 지정가 체결 · "+a.name+" "+(o.side===1?"롱":"숏")+" @ "+fmtPrice(o.limitPx,a)+" · "+fmtInt(o.amount)+"원","good");
   }
 }
 function checkOrders(){
+  if(gapGuard()) return;
+  ST.chkAt=nowMs();
   checkLimitOrders();
   checkCloseOrders();
   trailCheck();
@@ -4923,6 +4932,121 @@ function checkOrders(){
       for(var j=ST.positions.length-1;j>=0;j--){ if(ST.positions[j]) closePosition(ST.positions[j].id,1,"LIQ"); }
     }
   }
+}
+
+/* ============================================================
+   v31 · 자리 비운 동안 놓친 TP·SL·트레일링·강제청산 따라잡기
+   - 아이폰은 화면을 끄거나 앱을 닫으면 페이지가 멈춘다. 돌아왔을 때 현재가 하나만 보면
+     그 사이 손절선을 찍고 돌아온 가격을 놓친다.
+   - 마지막 점검(ST.chkAt) 이후 45초 넘게 비었으면 1분봉(5시간 넘으면 1시간봉 보충)을 받아
+     봉 순서대로 다시 판정한다. 한 봉 안에서는 불리한 쪽(손절·청산)을 먼저 본다.
+   - 체결가: 트리거 가격, 봉 시가가 이미 넘어가 있으면(갭) 시가.
+   ============================================================ */
+var GAP={busy:false, at:0, n:0};
+var GAP_MIN=45000;
+function gapNeeded(){
+  if(!ST||!(ST.chkAt>0)) return false;
+  if(nowMs()-ST.chkAt<=GAP_MIN) return false;
+  return (ST.positions||[]).some(function(p){ return p.tp||p.sl||p.trail||p.ibot||p.style!=="spot"; });
+}
+function gapGuard(){
+  if(GAP.busy) return true;
+  if(!gapNeeded()) return false;
+  gapStart();
+  return true;
+}
+function gapTimeout(pr,ms){
+  return Promise.race([pr, new Promise(function(res){ setTimeout(function(){ res(null); },ms); })]);
+}
+function gapBars(k, from){
+  var a=BY[k];
+  function merge(h1, m1){
+    h1=h1||[]; m1=m1||[];
+    var first=m1.length?+m1[0][0]*1000:Infinity, out=[];
+    h1.forEach(function(b){ var t=+b[0]*1000; if(t+3600000>from && t<first) out.push(b.concat([3600])); });
+    m1.forEach(function(b){ var t=+b[0]*1000; if(t+60000>from) out.push(b.concat([60])); });
+    out.sort(function(x,y){ return x[0]-y[0]; });
+    return out;
+  }
+  if(a&&a.kind==="coin"){
+    var jobs=[gapTimeout(fetchCoinCandles(k,"1m"),8000)];
+    jobs.push(nowMs()-from>4.5*3600000 ? gapTimeout(fetchCoinCandles(k,"1h"),8000) : Promise.resolve(null));
+    return Promise.all(jobs).then(function(r){
+      return merge(r[1]||(nowMs()-from>4.5*3600000?barsFor(k,"1h"):null), r[0]||barsFor(k,"1m"));
+    });
+  }
+  return Promise.resolve(merge(barsFor(k,"1h"), barsFor(k,"1m")));
+}
+/* 한 봉에서 포지션 하나를 판정 → 청산했으면 true */
+function gapBar(p, b){
+  var o=+b[1], h=+b[2], l=+b[3], L=p.side===1;
+  if(!(h>0)||!(l>0)) return false;
+  var endMs=(+b[0]+(+b[6]||60))*1000;
+  function adv(level){ return L ? (l<=level) : (h>=level); }
+  function fav(level){ return L ? (h>=level) : (l<=level); }
+  function worse(level){ return L ? Math.min(level,o) : Math.max(level,o); }   /* 갭이면 시가 */
+  function better(level){ return L ? Math.max(level,o) : Math.min(level,o); }
+  function shut(reason, px, portion){
+    var id=p.id;
+    closePosition(id, portion||1, reason, px);
+    var r=ST.closed[0];
+    if(r&&r.id===id){ r.closedAt=Math.min(nowMs(),endMs); r.late=1; }
+    GAP.n++;
+    return !(portion<1);
+  }
+  var liq=liqPrice(p);
+  if(p.ibot){
+    var m=p.ibot, c=IBOT.cfg||{};
+    if(!m.beMoved){
+      var slp=ibLevel(p,-(+c.sl||m.sl||0.8)), t1=ibLevel(p,+c.tp1||m.tp1||1.2);
+      if(liq && adv(liq) && (!(L?slp>liq:slp<liq) || (L?o<=liq:o>=liq))) return shut("LIQ", liq);
+      if(adv(slp)) return shut("SL", worse(slp));
+      if(fav(t1)){ shut("TP1", t1, 0.5); m.beMoved=1; m.bePx=p.entryNative; return false; }
+      return false;
+    }
+    var t2=ibLevel(p,+c.tp2||m.tp2||2.5);
+    if(adv(p.entryNative)) return shut("BE", worse(p.entryNative));
+    if(fav(t2)) return shut("TP2", t2);
+    return false;
+  }
+  /* 손절선이 청산가보다 앞에 있으면 손절이 먼저. 봉 시가부터 청산가를 넘었으면(갭) 강제청산 */
+  var slFirst=!!(p.sl && (!liq || (L?p.sl>liq:p.sl<liq)));
+  if(liq && adv(liq) && (!slFirst || (L?o<=liq:o>=liq))) return shut("LIQ", liq);
+  if(p.sl && adv(p.sl)) return shut("SL", worse(p.sl));
+  if(p.trail && +p.trail.pct>0){
+    var best=+p.trail.best>0?+p.trail.best:p.entryNative, pct=+p.trail.pct;
+    var stop=L?best*(1-pct/100):best*(1+pct/100);
+    if(adv(stop)){ p.trail.best=best; p.trail.hit=nowMs(); return shut("트레일링", worse(stop)); }
+    p.trail.best=L?Math.max(best,h):Math.min(best,l);
+  }
+  if(p.tp && fav(p.tp)) return shut("TP", better(p.tp));
+  return false;
+}
+function gapStart(){
+  if(GAP.busy) return;
+  GAP.busy=true; GAP.at=nowMs(); GAP.n=0;
+  var from=+ST.chkAt||nowMs();
+  var keys={};
+  (ST.positions||[]).forEach(function(p){ keys[p.k]=1; });
+  var ks=Object.keys(keys);
+  Promise.all(ks.map(function(k){ return gapBars(k,from).catch(function(){ return []; }); })).then(function(all){
+    ks.forEach(function(k,i){
+      var bars=all[i]||[];
+      bars.forEach(function(b){
+        (ST.positions||[]).slice().forEach(function(p){
+          if(p.k!==k) return;
+          if(+b[0]*1000+(+b[6]||60)*1000<=(+p.openedAt||0)) return;   /* 진입 전 봉은 건너뜀 */
+          try{ gapBar(p,b); }catch(e){}
+        });
+      });
+    });
+  }).catch(function(){}).then(function(){
+    var n=GAP.n, mins=Math.round((nowMs()-from)/60000);
+    GAP.busy=false; ST.chkAt=nowMs();
+    try{ iBotSweep(); }catch(e){}
+    saveState(); paintAll();
+    if(n>0) toast("⏪ 자리 비운 "+mins+"분 동안 "+n+"건 체결 · 봉 기록으로 다시 판정했어요","");
+  });
 }
 
 var lastEqPush=0;
@@ -5149,6 +5273,8 @@ function tkAfterOrder(){
 function renderFeePreview(o){
   var box=$("#feePrev"); if(!box) return;
   var feeIn=o?o.fee:0, feeRound=feeIn*2, margin=o?o.margin:0;
+  /* v31 · 지정가 진입은 메이커 요율(진입) + 테이커 요율(청산 추정) */
+  if(STYLE!=="spot" && ORDTYPE==="limit" && feeIn>0){ var mk=feeIn*FEE_FUT_MAKER/FEE_FUT; feeRound=mk+feeIn; feeIn=mk; }
   var inEl=$("#feeIn"), rdEl=$("#feeRound"), wn=$("#feeWarn");
   if(inEl) inEl.textContent=feeIn>0?(fmtInt(feeIn)+"원"):"—";
   if(rdEl) rdEl.textContent=feeRound>0?(fmtInt(feeRound)+"원"):"—";
@@ -9957,23 +10083,24 @@ function fundingTick(){
   var now=nowMs();
   if(!isFinite(ST.fundNext)||ST.fundNext<=0){ ST.fundNext=nextFunding(now); return; }
   if(now<ST.fundNext) return;
-  var period=ST.fundNext, total=0, n=0;
+  var period=ST.fundNext, total=0, n=0, paid=0;
   if(REALISM.on){
+    /* v31 · 펀딩비는 롱이 내고 숏이 받는다(양수 펀딩 기준). 예전에는 숏도 냈다 */
     (ST.positions||[]).forEach(function(p){
       if(p.style==="spot") return;
       var aa=BY[p.k]||{cur:"KRW"};
       var pxKrw=toKrw(posPx(p), aa);
       var notional=Math.abs(p.qty*((isFinite(pxKrw)&&pxKrw>0)?pxKrw:p.entryKrw));
       var fee=notional*FUND_RATE;
-      if(fee>0){ total+=fee; n++; }
+      if(fee>0){ total+=(p.side===1?fee:-fee); if(p.side===1) paid+=fee; n++; }
     });
   }
-  if(total>0){
-    ST.cash-=total; ST.fees=(ST.fees||0)+total;
+  if(n>0 && (total!==0||paid>0)){
+    ST.cash-=total; ST.fees=(ST.fees||0)+paid;
     if(!Array.isArray(ST.fundLog)) ST.fundLog=[];
     ST.fundLog.unshift({t:period, amt:total, n:n});
     if(ST.fundLog.length>50) ST.fundLog.length=50;
-    toast("⏱ 펀딩비 정산 · "+n+"개 포지션 · -"+fmtInt(total)+"원","bad");
+    toast("⏱ 펀딩비 정산 · "+n+"개 포지션 · "+(total>0?"-":"+")+fmtInt(Math.abs(total))+"원"+(total>0?" 지급":" 수령"), total>0?"bad":"good");
   }
   /* 오프라인이 길었어도 최대 1회만 정산하고 다음 주기로 넘어간다 */
   ST.fundNext=nextFunding(now);
@@ -12166,7 +12293,8 @@ function botInit(){
   botLoad();
   botBind();
   botPaint(); botEntryPaint();
-  setInterval(botPoll,1000);
+  /* v31 · 화면이 보일 때 1초, 숨겨져 있으면 5초마다 — Firebase 읽기 횟수를 줄인다 */
+  setInterval(function(){ if(document.visibilityState!=="hidden"||nowMs()-BOT.pollAt>=5000) botPoll(); },1000);
   setInterval(botLive,5000);
   try{
     window.ARENA=window.ARENA||{};
@@ -12345,23 +12473,39 @@ function iBotIngest(r, quiet){
   return rec;
 }
 function iBotSweep(){
-  var cl=ST.closed||[], added=0;
-  for(var i=0;i<cl.length&&i<40;i++){
+  /* v31 · 한 번 진입 = 거래 1건. TP1 50% 부분익절과 나머지 청산(TP2·본절·손절)을 합쳐서 기록한다.
+     예전엔 2건으로 세고, 본절 청산은 수수료 때문에 패배로 잡혀 승률·PF가 흔들렸다 */
+  var cl=ST.closed||[], added=0, groups={}, order=[];
+  for(var i=0;i<cl.length&&i<80;i++){
     var r=cl[i];
     if(!r.ibot) continue;
-    var key=r.id+":"+r.closedAt;
-    if(IBOT.seen[key]) continue;
-    IBOT.seen[key]=1;
-    var rec=iBotIngest({weekIndex:r.ibWeek, entryTs:r.openedAt, exitTs:r.closedAt, symbol:r.k,
-      side:(r.side===1?"long":"short"), entryPx:r.entry, exitPx:r.exit, margin:r.margin, lev:r.lev,
-      pnl:r.pnl, retPct:r.pct, hourKst:r.ibHour, emaTrend:r.ibTrend, rsiAtEntry:r.ibRsi,
-      volRatio:r.ibVol, exitReason:r.reason});
+    var gk=r.id+":"+r.openedAt;
+    if(!groups[gk]){ groups[gk]=[]; order.push(gk); }
+    groups[gk].push(r);
+  }
+  for(var j=order.length-1;j>=0;j--){
+    var g=groups[order[j]], fin=g[0];
+    var still=(ST.positions||[]).some(function(p){ return p.id===fin.id && p.openedAt===fin.openedAt; });
+    if(still) continue;
+    var dup=false;
+    for(var t=IBOT.trades.length-1;t>=0&&t>=IBOT.trades.length-200;t--){
+      var x=IBOT.trades[t];
+      if(x.entryTs===fin.openedAt && x.symbol===fin.k){ dup=true; break; }
+    }
+    if(dup) continue;
+    var pnl=0, margin=0, part=false;
+    g.forEach(function(r2){ pnl+=+r2.pnl||0; margin+=+r2.margin||0; if(r2!==fin) part=true; });
+    var rp=margin?pnl/margin*100:0;
+    var rec=iBotIngest({weekIndex:fin.ibWeek, entryTs:fin.openedAt, exitTs:fin.closedAt, symbol:fin.k,
+      side:(fin.side===1?"long":"short"), entryPx:fin.entry, exitPx:fin.exit, margin:margin, lev:fin.lev,
+      pnl:pnl, retPct:rp, hourKst:fin.ibHour, emaTrend:fin.ibTrend, rsiAtEntry:fin.ibRsi,
+      volRatio:fin.ibVol, exitReason:fin.reason}, true);
     if(!rec) continue;
-    if(r.side===1) IBOT.cool.long=r.closedAt; else IBOT.cool.short=r.closedAt;
+    if(fin.side===1) IBOT.cool.long=fin.closedAt; else IBOT.cool.short=fin.closedAt;
     added++;
-    var nm=(BY[r.k]&&BY[r.k].name)||r.k;
-    iBotLog(r.pnl>=0?"close":"err",(r.pnl>=0?"✅ ":"🔻 ")+rec.exitReason+" 청산 · "+nm+" "+
-      (r.pnl>=0?"+":"")+fmtInt(r.pnl)+"원 ("+(r.pct>=0?"+":"")+Number(r.pct||0).toFixed(2)+"%)");
+    var nm=(BY[fin.k]&&BY[fin.k].name)||fin.k;
+    iBotLog(pnl>=0?"close":"err",(pnl>=0?"✅ ":"🔻 ")+(part?"TP1+":"")+rec.exitReason+" 청산 · "+nm+" "+
+      (pnl>=0?"+":"")+fmtInt(pnl)+"원 ("+(rp>=0?"+":"")+rp.toFixed(2)+"%)");
   }
   if(added){ iBotSaveTrades(); iBotCheckDay(); iBotPaintWK(); }
   return added;
@@ -12401,6 +12545,7 @@ function iBotClose(p, reason, ratio, fillPx){
 function ibLevel(p,pct){ return p.entryNative*(1+(pct/100)*p.side); }
 function iBotManage(){
   var c=IBOT.cfg; if(!c) return;
+  if(GAP.busy||gapNeeded()) return;
   var any=false;
   (ST.positions||[]).slice().forEach(function(p){
     if(!p.ibot) return;
@@ -12416,11 +12561,13 @@ function iBotManage(){
         saveState();
       } else if(pct<=-(+c.sl)){
         iBotLog("err","🛑 SL −"+c.sl+"% · 전량 손절");
-        iBotClose(p,"SL",1,ibLevel(p,-(+c.sl)));
+        /* v31 · 손절은 시장가 — 이미 더 밀렸으면 지금 가격으로 체결(예전엔 −0.8%로만 적혔다) */
+        var slL=ibLevel(p,-(+c.sl));
+        iBotClose(p,"SL",1,p.side===1?Math.min(slL,px):Math.max(slL,px));
       }
     } else {
       if(pct>=+c.tp2){ iBotClose(p,"TP2",1,ibLevel(p,+c.tp2)); iBotLog("close","🏁 TP2 +"+c.tp2+"% · 나머지 50% 전량 익절"); }
-      else if(pct<=0){ iBotClose(p,"BE",1,p.entryNative); iBotLog("info","⚖️ 본절 보호 · 남은 50%를 진입가에 청산"); }
+      else if(pct<=0){ iBotClose(p,"BE",1,p.side===1?Math.min(p.entryNative,px):Math.max(p.entryNative,px)); iBotLog("info","⚖️ 본절 보호 · 남은 50%를 청산"); }
     }
   });
   if(any) iBotSweep();
