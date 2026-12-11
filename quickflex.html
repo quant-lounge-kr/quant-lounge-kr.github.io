@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-16">
+<meta name="qf-ver" content="2026.12.11-17">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3742,10 +3742,10 @@ html.qf-fs-large .ch-head-r,html.qf-fs-xlarge .ch-head-r{margin-left:0;flex-wrap
   background:linear-gradient(118deg,rgba(var(--amber-rgb),.2),rgba(var(--fg-rgb),.03) 74%)}
 .mg-lobby-b[data-g="btc"] .mg-lb-ic{background:rgba(var(--amber-rgb),.18);border-color:rgba(var(--amber-rgb),.32)}
 .mg-lobby-b[data-g="btc"] .mg-card-go{color:var(--amber-tx);background:rgba(var(--amber-rgb),.16);border:1px solid rgba(var(--amber-rgb),.32)}
-.mg-lobby-b[data-g="racing"]{border-color:rgba(var(--mint-rgb),.32);
+.mg-lobby-b[data-g="trunk"]{border-color:rgba(var(--mint-rgb),.32);
   background:linear-gradient(118deg,rgba(var(--mint-rgb),.2),rgba(var(--fg-rgb),.03) 74%)}
-.mg-lobby-b[data-g="racing"] .mg-lb-ic{background:rgba(var(--mint-rgb),.18);border-color:rgba(var(--mint-rgb),.32)}
-.mg-lobby-b[data-g="racing"] .mg-card-go{color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.16);border:1px solid rgba(var(--mint-rgb),.32)}
+.mg-lobby-b[data-g="trunk"] .mg-lb-ic{background:rgba(var(--mint-rgb),.18);border-color:rgba(var(--mint-rgb),.32)}
+.mg-lobby-b[data-g="trunk"] .mg-card-go{color:var(--mint-tx-b);background:rgba(var(--mint-rgb),.16);border:1px solid rgba(var(--mint-rgb),.32)}
 .mg-rankfull{appearance:none;display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:11px 12px;border-radius:16px;
   text-align:left;color:var(--tx);font:inherit;cursor:pointer;transition:.14s;
   border:1px solid rgba(var(--amber-rgb),.38);
@@ -3910,95 +3910,108 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
 .mg-log-row .s.up{color:var(--mint-tx)}.mg-log-row .s.dn{color:var(--rose-tx)}
 .mg-log-none{font-size:calc(10px * var(--fs-scale));font-weight:700;color:var(--tx-3)}
 
-/* 🚚 택배 레이싱 */
-.mg-racebox{padding:11px 11px 10px}
-.mg-race-hd{display:flex;align-items:center;gap:6px;margin:0 2px 7px}
-.mg-race-hd b{font-size:calc(11px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em}
-.mg-race-hd span{margin-left:auto;font-size:calc(9.5px * var(--fs-scale));font-weight:800;color:var(--tx-3);
-  letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mg-race-hd span.on{color:var(--mint-tx)}
-.mg-rtrack{position:relative;display:flex;flex-direction:column;gap:3px;padding:7px 6px 6px;border-radius:13px;
-  background:linear-gradient(180deg,rgba(var(--fg-rgb),.075),rgba(var(--fg-rgb),.025));
-  border:1px solid var(--line);overflow:hidden}
-.mg-rlane{position:relative;display:flex;align-items:flex-end;gap:5px;height:42px}
-.mg-rno{flex:none;width:24px;height:18px;margin-bottom:5px;border-radius:6px;display:grid;place-items:center;
-  font-size:calc(9px * var(--fs-scale));font-weight:900;color:#fff;letter-spacing:-.02em;
-  box-shadow:0 3px 8px -6px rgba(0,0,0,.9)}
-.mg-rno.c1{background:linear-gradient(160deg,#60a5fa,#2563eb)}
-.mg-rno.c2{background:linear-gradient(160deg,#4ade80,#16a34a)}
-.mg-rno.c3{background:linear-gradient(160deg,#fbbf24,#d97706)}
-.mg-rno.c4{background:linear-gradient(160deg,#f87171,#dc2626)}
-.mg-rroad{position:relative;flex:1;min-width:0;height:22px;margin-bottom:2px;border-radius:7px;
-  background:repeating-linear-gradient(90deg,rgba(var(--fg-rgb),.09) 0 10px,rgba(var(--fg-rgb),.045) 10px 20px);
-  border:1px solid rgba(var(--fg-rgb),.06)}
-.mg-rroad:after{content:"";position:absolute;left:3px;right:3px;top:50%;height:1px;transform:translateY(-.5px);
-  background:repeating-linear-gradient(90deg,rgba(var(--fg-rgb),.2) 0 6px,transparent 6px 13px)}
-.mg-rfin{position:absolute;right:0;top:0;bottom:0;width:8px;border-radius:0 6px 6px 0;opacity:.92;
-  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.92) 0 25%,rgba(30,41,59,.85) 0 50%) 0 0/8px 8px}
-.mg-rflag{position:absolute;right:-1px;bottom:100%;font-size:calc(10px * var(--fs-scale));line-height:1;
-  transform:translateY(-1px);text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.mg-rtruck{position:absolute;bottom:0;left:1.5%;width:22px;height:19px;transform:translateX(-50%);z-index:2;
-  display:grid;place-items:center}
-.mg-rtruck b{font-size:calc(14px * var(--fs-scale));line-height:1;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-.mg-rtruck.mine:after{content:"";position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);
-  width:16px;height:2px;border-radius:2px;background:var(--mint-tx);opacity:.85}
-.mg-rtruck.win b{animation:mgRcWin .5s ease-in-out infinite alternate}
-@keyframes mgRcWin{0%{transform:translateY(0) rotate(-3deg)}100%{transform:translateY(-4px) rotate(3deg)}}
-.mg-rbub{position:absolute;left:50%;bottom:calc(100% + 1px);transform:translateX(-50%);opacity:0;
-  white-space:nowrap;padding:2px 6px;border-radius:999px;font-size:calc(8px * var(--fs-scale));font-weight:900;
-  letter-spacing:-.02em;line-height:1.35;color:#0b1220;background:#f8fafc;
-  border:1px solid rgba(15,23,42,.14);box-shadow:0 6px 12px -8px rgba(0,0,0,.85);
-  pointer-events:none;transition:opacity .12s;z-index:3}
-.mg-rbub.on{opacity:1}
-.mg-rbub.e0{background:#fde68a;border-color:#f59e0b}
-.mg-rbub.e1{background:#fbcfe8;border-color:#ec4899}
-.mg-rbub.e2{background:#fecaca;border-color:#ef4444}
-.mg-rbub.e3{background:#fdba74;border-color:#f97316}
-.mg-rorder{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;min-height:0}
-.mg-rom{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;
-  font-size:calc(9px * var(--fs-scale));font-weight:900;color:var(--tx-2);letter-spacing:-.02em;
-  background:rgba(var(--fg-rgb),.06);border:1px solid var(--line);white-space:nowrap}
-.mg-rom em{font-style:normal;font-weight:900;padding:0 3px;border-radius:4px;background:rgba(var(--fg-rgb),.09);color:var(--tx-3)}
-.mg-rom.r1 em{background:rgba(245,158,11,.24);color:#f59e0b}
-.mg-rom.r2 em{background:rgba(148,163,184,.28);color:#94a3b8}
-.mg-rom.r3 em{background:rgba(180,120,70,.26);color:#c08457}
-.mg-rom.mine{color:var(--mint-tx);background:rgba(var(--mint-rgb),.14);border-color:rgba(var(--mint-rgb),.34)}
-.mg-rres{font-size:calc(11.5px * var(--fs-scale));font-weight:800;color:var(--tx-2);letter-spacing:-.02em;
-  text-align:center;line-height:1.5;margin-top:6px;word-break:keep-all}
-.mg-rres.win{color:var(--mint-tx)}.mg-rres.lose{color:var(--rose-tx)}.mg-rres.live{color:var(--amber-tx)}
-.mg-rres b{font-size:calc(14px * var(--fs-scale));font-weight:900;letter-spacing:-.03em}
-.mg-rmode{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mg-rmode button{appearance:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;margin:0;
-  border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.045);color:var(--tx-2);
-  font:inherit;cursor:pointer;transition:.13s}
-.mg-rmode button b{font-size:calc(11px * var(--fs-scale));font-weight:900;letter-spacing:-.03em;color:var(--tx);
-  white-space:nowrap}
-.mg-rmode button span{font-size:calc(9px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.01em;
-  font-variant-numeric:tabular-nums;white-space:nowrap}
-.mg-rmode button.on{border-color:rgba(var(--mint-rgb),.6);background:linear-gradient(135deg,rgba(var(--mint-rgb),.22),rgba(var(--cyan-rgb),.12))}
-.mg-rmode button.on b,.mg-rmode button.on span{color:var(--mint-tx)}
-.mg-rmode button:disabled{opacity:.55}
-.mg-rpicks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mg-rpick{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 9px;margin:0;
-  border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.045);color:var(--tx-2);
-  font:inherit;cursor:pointer;transition:.13s;min-width:0}
-.mg-rpick-h{display:flex;align-items:center;gap:5px;max-width:100%;font-size:calc(10.5px * var(--fs-scale));
-  font-weight:900;letter-spacing:-.03em;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mg-rpick-h i{flex:none;width:7px;height:7px;border-radius:50%;display:block}
-.mg-rpick-t{font-size:calc(8px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.02em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.mg-rpick.c1 i{background:#3b82f6}.mg-rpick.c2 i{background:#22c55e}
-.mg-rpick.c3 i{background:#f59e0b}.mg-rpick.c4 i{background:#ef4444}
-.mg-rpick.c1.on{border-color:rgba(59,130,246,.72);background:rgba(59,130,246,.16)}
-.mg-rpick.c2.on{border-color:rgba(34,197,94,.72);background:rgba(34,197,94,.16)}
-.mg-rpick.c3.on{border-color:rgba(245,158,11,.75);background:rgba(245,158,11,.17)}
-.mg-rpick.c4.on{border-color:rgba(239,68,68,.72);background:rgba(239,68,68,.16)}
-.mg-rpick:active{transform:scale(.985)}
-.mg-rpick:disabled{opacity:.55}
-.mg-go.race{border-color:rgba(var(--amber-rgb),.5);
-  background:linear-gradient(135deg,rgba(var(--amber-rgb),.62),rgba(var(--violet-rgb),.5));
+/* 📦 트렁크 차곡차곡 (v2026.12.11-17 · 택배 레이싱 자리 · 박스를 트렁크에 쌓는 퍼즐) */
+.mg-tkbox{padding:11px 11px 12px}
+.mg-tk-hd{display:flex;align-items:center;gap:6px;margin:0 2px 8px}
+.mg-tk-hd b{font-size:calc(11.5px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em}
+.mg-tk-hd span{margin-left:auto;font-size:calc(9.5px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.01em}
+.mg-tk-hd span.on{color:var(--mint-tx)}
+.mg-tk-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.mg-tk-stat span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:10px;
+  background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);font-size:calc(8.5px * var(--fs-scale));font-weight:800;color:var(--tx-3);white-space:nowrap}
+.mg-tk-stat span b{font-size:calc(12.5px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mg-tk-stat span.bad b{color:var(--rose-tx)}
+.mg-tk-stat span.pt b{color:var(--mint-tx)}
+.mg-tk-now{display:flex;align-items:center;gap:8px;min-height:46px;margin-bottom:8px;padding:6px 8px;border-radius:12px;
+  background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.mg-tk-now .lab{font-size:calc(8.5px * var(--fs-scale));font-weight:800;color:var(--tx-3);white-space:nowrap}
+.mg-tk-now .cur{flex:1;min-width:0;display:flex;align-items:center;gap:7px}
+.mg-tk-now .cur b{font-size:calc(11.5px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-tk-now .cur i{font-style:normal;font-size:calc(9px * var(--fs-scale));font-weight:800;color:var(--tx-3)}
+.mg-tk-now .cur i.hv{color:var(--rose-tx)}.mg-tk-now .cur i.lt{color:var(--amber-tx)}
+.mg-tk-now .nx{flex:none;display:flex;align-items:center;gap:5px;padding-left:8px;border-left:1px solid var(--line)}
+.mg-tk-mini{flex:none;display:grid;gap:1px}
+.mg-tk-mini u{display:block;width:7px;height:7px;border-radius:2px;background:transparent}
+.mg-tk-mini u.f{background:#c08a55}
+.mg-tk-mini.w1 u.f{background:#e8c99b}.mg-tk-mini.w3 u.f{background:#7c4f2c}
+.mg-tk-timer{height:4px;margin:-3px 2px 8px;border-radius:99px;background:rgba(var(--fg-rgb),.07);overflow:hidden}
+.mg-tk-timer i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint-tx),var(--amber-tx));transform-origin:left center}
+.mg-tk-timer.low i{background:var(--rose-tx)}
+.mg-tk-car{position:relative;padding:10px 14px 0;border-radius:22px 22px 12px 12px;
+  background:linear-gradient(180deg,rgba(var(--fg-rgb),.10),rgba(var(--fg-rgb),.05));border:1px solid var(--line)}
+.mg-tk-lid{position:absolute;left:10px;right:10px;top:-7px;height:9px;border-radius:9px 9px 3px 3px;
+  background:linear-gradient(180deg,rgba(var(--fg-rgb),.22),rgba(var(--fg-rgb),.10));transform-origin:50% 100%}
+.mg-tk-lamp{position:absolute;top:18px;width:6px;height:34px;border-radius:4px;background:linear-gradient(180deg,#f87171,#b91c1c);
+  box-shadow:0 0 10px -2px rgba(239,68,68,.8)}
+.mg-tk-lamp.l{left:4px}.mg-tk-lamp.r{right:4px}
+.mg-tk-trunk{position:relative;width:100%;aspect-ratio:6/5;border-radius:10px;overflow:hidden;touch-action:pan-y;cursor:pointer;
+  background-color:rgba(0,0,0,.28);
+  background-image:linear-gradient(rgba(var(--fg-rgb),.07) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--fg-rgb),.07) 1px,transparent 1px);
+  background-size:calc(100% / 6) calc(100% / 5);box-shadow:inset 0 10px 24px -14px rgba(0,0,0,.9)}
+html.theme-light .mg-tk-trunk{background-color:#e7ecf2}
+.mg-tk-trunk.live{touch-action:none}
+.mg-tk-col{position:absolute;top:0;bottom:0;pointer-events:none;background:rgba(var(--mint-rgb),.08);transition:left .1s,width .1s}
+.mg-tk-col.no{background:rgba(var(--rose-rgb),.10)}
+.mg-tk-b{position:absolute;padding:2px;box-sizing:border-box;pointer-events:none}
+.mg-tk-b > div{position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:6px;overflow:hidden;
+  background:linear-gradient(160deg,#d6a46f,#b07a46);border:1px solid rgba(0,0,0,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 4px -2px rgba(0,0,0,.6)}
+.mg-tk-b > div:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:16%;max-width:12px;transform:translateX(-50%);background:rgba(255,255,255,.16)}
+.mg-tk-b.w1 > div{background:linear-gradient(160deg,#f3dcb5,#dcb98a)}
+.mg-tk-b.w3 > div{background:linear-gradient(160deg,#8f5e36,#5f3b1f)}
+.mg-tk-b .no{position:absolute;left:3px;top:3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;
+  display:grid;place-items:center;background:#1e293b;color:#fff;font-size:calc(10.5px * var(--fs-scale));font-weight:900;font-variant-numeric:tabular-nums}
+.mg-tk-b .kg{position:absolute;right:3px;bottom:2px;font-size:calc(8.5px * var(--fs-scale));font-weight:900;color:rgba(30,20,10,.78);letter-spacing:-.02em}
+.mg-tk-b.w3 .kg{color:rgba(255,240,220,.88)}
+.mg-tk-b .tag{position:absolute;right:3px;top:2px;font-size:calc(10px * var(--fs-scale));line-height:1}
+.mg-tk-b.buried > div{box-shadow:inset 0 0 0 2px rgba(239,68,68,.75)}
+.mg-tk-b.crushed{transform:scaleY(.82) skewX(-4deg);transform-origin:50% 100%}
+.mg-tk-b.crushed > div{filter:saturate(.6) brightness(.85);
+  background-image:linear-gradient(115deg,transparent 44%,rgba(0,0,0,.45) 45%,transparent 47%),linear-gradient(160deg,#e8c99b,#c9a473)}
+.mg-tk-b.ghost{opacity:.5}
+.mg-tk-b.ghost > div{border:2px dashed rgba(var(--mint-rgb),.95);box-shadow:none}
+.mg-tk-b.ghost.no > div{border-color:rgba(239,68,68,.95);background:rgba(239,68,68,.25)}
+.mg-tk-b.drop > div{animation:mgTkDrop .32s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes mgTkDrop{0%{transform:translateY(var(--dy,-120%))}100%{transform:translateY(0)}}
+.mg-tk-pop{position:absolute;z-index:5;transform:translate(-50%,-50%);pointer-events:none;padding:3px 8px;border-radius:999px;
+  font-size:calc(10.5px * var(--fs-scale));font-weight:900;white-space:nowrap;color:#fff;background:rgba(15,23,42,.86);
+  animation:mgTkPop 1s ease-out forwards}
+.mg-tk-pop.bad{background:rgba(220,38,38,.92)}.mg-tk-pop.good{background:rgba(13,148,136,.92)}
+@keyframes mgTkPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  70%{opacity:1;transform:translate(-50%,-90%) scale(1)}100%{opacity:0;transform:translate(-50%,-120%)}}
+.mg-tk-intro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;opacity:0}
+.mg-tk-intro b{padding:8px 16px;border-radius:14px;background:rgba(15,23,42,.88);color:#fff;
+  font-size:calc(18px * var(--fs-scale));font-weight:900;letter-spacing:-.03em;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)}
+.mg-tk-intro.css{animation:mgTkIntro 1.1s ease-out forwards}
+@keyframes mgTkIntro{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+.mg-tk-bumper{height:12px;margin:8px -8px 0;border-radius:0 0 10px 10px;background:linear-gradient(180deg,rgba(var(--fg-rgb),.16),rgba(var(--fg-rgb),.07))}
+.mg-tk-pad{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;margin-top:9px}
+.mg-tk-pad button{appearance:none;padding:10px 4px;margin:0;border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.05);
+  color:var(--tx);font:inherit;font-size:calc(12px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;cursor:pointer;transition:.12s;touch-action:manipulation}
+.mg-tk-pad button:active{transform:scale(.96)}
+.mg-tk-pad button:disabled{opacity:.4;cursor:default}
+.mg-tk-res{margin-top:9px;text-align:center;font-size:calc(11px * var(--fs-scale));font-weight:800;color:var(--tx-2);letter-spacing:-.02em;line-height:1.55}
+.mg-tk-res.win{color:var(--mint-tx)}.mg-tk-res.lose{color:var(--rose-tx)}
+.mg-tk-res .gr{display:inline-grid;place-items:center;width:46px;height:46px;margin:2px auto 4px;border-radius:50%;
+  font-size:calc(22px * var(--fs-scale));font-weight:900;color:#fff;background:linear-gradient(160deg,#fbbf24,#d97706);box-shadow:0 8px 20px -8px rgba(217,119,6,.9)}
+.mg-tk-res .gr.g-A{background:linear-gradient(160deg,#2dd4bf,#0d9488)}
+.mg-tk-res .gr.g-B{background:linear-gradient(160deg,#60a5fa,#2563eb)}
+.mg-tk-res .gr.g-C{background:linear-gradient(160deg,#a78bfa,#7c3aed)}
+.mg-tk-res .gr.g-D{background:linear-gradient(160deg,#94a3b8,#475569)}
+.mg-tk-res .gr.css{animation:mgTkStamp .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes mgTkStamp{0%{opacity:0;transform:scale(2.2) rotate(-18deg)}100%{opacity:1;transform:none}}
+.mg-tk-res .brk{display:block;margin-top:2px;font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--tx-3)}
+.mg-tk-rules{margin:0;padding:0 0 0 2px;list-style:none;display:flex;flex-direction:column;gap:5px}
+.mg-tk-rules li{font-size:calc(10px * var(--fs-scale));font-weight:700;color:var(--tx-2);line-height:1.5;letter-spacing:-.01em;word-break:keep-all}
+.mg-tk-rules li b{color:var(--tx);font-weight:900}
+.mg-go.tk{border-color:rgba(var(--amber-rgb),.5);
+  background:linear-gradient(135deg,rgba(var(--amber-rgb),.62),rgba(var(--mint-rgb),.45));
   box-shadow:0 16px 30px -20px rgba(var(--amber-rgb),1)}
+.mg-go.tk.play{background:linear-gradient(135deg,rgba(var(--mint-rgb),.62),rgba(var(--cyan-rgb),.48));border-color:rgba(var(--mint-rgb),.55)}
+@media (prefers-reduced-motion:reduce){
+  .mg-tk-b.drop > div,.mg-tk-pop,.mg-tk-intro.css,.mg-tk-res .gr.css{animation:none}
+  .mg-tk-pop{display:none}
+}
 
 /* 📈 비트코인 선물 프로 거래소 모드 (v2026.11.29-8 · 격리/교차 · 추가진입 · 반전·TP/SL·클로즈 · 부분청산) */
 .mg-mode2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;
@@ -7022,7 +7035,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-16';
+const QF_VER = '2026.12.11-17';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -12522,7 +12535,7 @@ function mgAdminRefresh(){
 /* ---- 프레임워크: 로비 · 스테이지 · 게임 열기 ---- */
 var MG_CARD={ lotto:{tone:'gold',desc:'번호 추천 100 EXP · 응모 1게임 5,000 EXP.'},
   btc:{tone:'blue',desc:'가상 USDT 지갑으로 롱·숏 5x~200x. 캔들·10호가·지정가.'},
-  racing:{tone:'mint',desc:'4대 트럭 중 1등을 골라요. 맞히면 3.8배.'} };
+  trunk:{tone:'mint',desc:'박스를 트렁크에 차곡차곡. 잘 쌓으면 최대 2배.'} };
 function mgBuildLobby(){
   var box=$('#mgLobby'); if(!box) return;
   var sub=$('#mgBarSub');
@@ -15060,303 +15073,473 @@ function btxCheck(mark){
   g.paintPos();
 }
 
-/* ---- 🚚 택배 레이싱 (3번째 미니게임 · 공평 25% · 7.5초 레이스 · 다단계 역전) ---- */
-var MG_RC_KEY='qf_game_race_hist';
-var MG_RC_T=[
-  {no:1,nm:'번개 로켓차',cls:'c1',tag:'스타트 빠름'},
-  {no:2,nm:'골목 달인차',cls:'c2',tag:'꾸준한 페이스'},
-  {no:3,nm:'야간 폭주차',cls:'c3',tag:'막판 스퍼트'},
-  {no:4,nm:'오배완 전설차',cls:'c4',tag:'운 터지면 폭주'}
-];
-var MG_RC_EVT=[
-  {tx:'⚡ 내리막 부스터!',a:0.055,cls:'e0'},
-  {tx:'😍 이쁜여자 발견!',a:-0.062,cls:'e1'},
-  {tx:'🚦 신호 걸림!',a:-0.046,cls:'e2'},
-  {tx:'🔥 분노의 질주!!!',a:0.082,cls:'e3'}
-];
-var MG_RC_WIN=0.19, MG_RC_DUR=7500;
-function mgRcHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_RC_KEY)||'[]'); return Array.isArray(a)?a.slice(0,10):[]; }catch(e){ return []; } }
-function mgRcHistPush(r){ var a=mgRcHist(); a.unshift(r); a=a.slice(0,10); try{ localStorage.setItem(MG_RC_KEY,JSON.stringify(a)); }catch(e){} }
-function mgRcShuffle(){ var a=[0,1,2,3],i,j,t; for(i=3;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i];a[i]=a[j];a[j]=t; } return a; }
-function mgRcModeName(m){ return m==='place'?'2등 안에 들기':'1등 맞히기'; }
-function mgRcOdds(m){ return m==='place'?1.8:3.8; }
-function mgRcFinals(order){ var g=[0,0.055,0.105,0.155], f=[0,0,0,0], k; for(k=0;k<4;k++) f[order[k]]=1-g[k]; return f; }
-mgDefine({
-  id:'racing', name:'택배 레이싱', icon:'🚚', tag:'1등 맞히면 3.8배',
-  state:{bet:250,pick:-1,mode:'win',running:false,last:null,raf:0,t0:0,prog:[0,0,0,0],fin:[0,0,0,0],order:[],events:[],bub:[-1,-1,-1,-1]},
-  mount:function(){
-    var lanes='',picks='',i,t;
-    for(i=0;i<4;i++){
-      t=MG_RC_T[i];
-      lanes+='<div class="mg-rlane" data-l="'+i+'">'+
-        '<span class="mg-rno '+t.cls+'">'+t.no+'</span>'+
-        '<div class="mg-rroad" data-road="'+i+'">'+
-          '<span class="mg-rfin" aria-hidden="true"></span>'+
-          '<span class="mg-rflag" aria-hidden="true">🏁</span>'+
-          '<div class="mg-rtruck" data-truck="'+i+'"><span class="mg-rbub"></span><b>🚚</b></div>'+
-        '</div></div>';
-      picks+='<button class="mg-rpick '+t.cls+'" type="button" data-pick="'+i+'" aria-pressed="false">'+
-        '<span class="mg-rpick-h"><i aria-hidden="true"></i>'+t.no+'번 · '+t.nm+'</span>'+
-        '<span class="mg-rpick-t">'+t.tag+'</span></button>';
+/* ---- 📦 트렁크 차곡차곡 (3번째 미니게임 · v2026.12.11-17 · 택배 레이싱 자리) ----
+   박스가 하나씩 오면 트렁크(가로 6칸 × 세로 5칸)에 쌓는다. 박스는 떨어진 자리에서 가장 높은 곳에 걸쳐 멈춘다.
+   점수: 실은 칸 ×10 · 먼저 내릴 박스가 나중 박스에 안 깔리면 +15 · 무거운 박스(15kg↑)가 가벼운 박스(3kg↓)를 누르면 −40
+   등급(만점 대비): S 92%↑ 2배 · A 85%↑ 1.5배 · B 75%↑ 1배(본전) · C 60%↑ 0.5배 · D 0  (참가비 0 = 연습) */
+var MG_TK_KEY='qf_game_trunk_hist', MG_TK_BEST='qf_game_trunk_best';
+var MG_TK_C=6, MG_TK_R=5, MG_TK_SEC=9;
+var MG_TK_PT={cell:10,order:15,crush:40};
+var MG_TK_GRADE=[{g:'S',r:0.92,m:2},{g:'A',r:0.85,m:1.5},{g:'B',r:0.75,m:1},{g:'C',r:0.60,m:0.5},{g:'D',r:0,m:0}];
+var MG_TK_SHAPES=[[1,1],[1,1],[2,1],[2,1],[1,2],[2,2],[3,1],[1,2],[3,2]];
+function mgTkHist(){ try{ var a=JSON.parse(localStorage.getItem(MG_TK_KEY)||'[]'); return Array.isArray(a)?a.slice(0,10):[]; }catch(e){ return []; } }
+function mgTkHistPush(r){ var a=mgTkHist(); a.unshift(r); a=a.slice(0,10); try{ localStorage.setItem(MG_TK_KEY,JSON.stringify(a)); }catch(e){} }
+function mgTkBest(){ try{ var n=parseInt(localStorage.getItem(MG_TK_BEST),10); return isNaN(n)?0:n; }catch(e){ return 0; } }
+function mgTkRand(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+/* 오늘의 박스 묶음: 합계 26~30칸(트렁크 30칸) · 배송 순서는 무작위 */
+function mgTkQueue(){
+  var q=[], area=0, guard=0, i, s, w, h, a, p, wt;
+  while(area<26&&guard++<80){
+    s=MG_TK_SHAPES[Math.floor(Math.random()*MG_TK_SHAPES.length)];
+    a=s[0]*s[1];
+    if(area+a>30) continue;
+    if(area>=22&&a>=4&&Math.random()<0.7) continue;
+    q.push({w:s[0],h:s[1]}); area+=a;
+  }
+  var stops=[]; for(i=0;i<q.length;i++) stops.push(i+1);
+  for(i=stops.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=stops[i]; stops[i]=stops[j]; stops[j]=t; }
+  for(i=0;i<q.length;i++){
+    a=q[i].w*q[i].h; p=Math.random();
+    if(a===1) wt=p<0.5?1:(p<0.92?2:3);
+    else if(a===2) wt=p<0.25?1:(p<0.72?2:3);
+    else wt=p<0.06?1:(p<0.5?2:3);
+    q[i].id=i; q[i].stop=stops[i]; q[i].wt=wt;
+    q[i].kg=wt===1?mgTkRand(1,3):(wt===2?mgTkRand(5,10):mgTkRand(15,25));
+    q[i].x=0; q[i].y=0; q[i].placed=false; q[i].lost=false; q[i].crushed=false;
+  }
+  return q;
+}
+function mgTkGrid(){ var g=[],r,c; for(r=0;r<MG_TK_R;r++){ g.push([]); for(c=0;c<MG_TK_C;c++) g[r].push(-1); } return g; }
+/* x칸에서 내려놓으면 멈추는 높이(y=바닥 0) */
+function mgTkLand(grid,x,w){
+  var y=0,c,r;
+  for(c=x;c<x+w;c++){ for(r=MG_TK_R-1;r>=0;r--){ if(grid[r][c]>=0){ if(r+1>y) y=r+1; break; } } }
+  return y;
+}
+/* 박스 내려놓기 → {ok, y, crushed:[ids]} */
+function mgTkPlace(grid,boxes,b,x){
+  var y=mgTkLand(grid,x,b.w), c, r, hit=[];
+  if(y+b.h>MG_TK_R){ b.lost=true; return {ok:false,y:y,crushed:hit}; }
+  for(r=y;r<y+b.h;r++) for(c=x;c<x+b.w;c++) grid[r][c]=b.id;
+  b.x=x; b.y=y; b.placed=true;
+  if(y>0&&b.wt===3){
+    for(c=x;c<x+b.w;c++){
+      var u=grid[y-1][c];
+      if(u>=0&&boxes[u]&&boxes[u].wt===1&&!boxes[u].crushed){ boxes[u].crushed=true; hit.push(u); }
     }
-    return '<div class="mg-box mg-racebox">'+
-        '<div class="mg-race-hd"><b>🏁 4대의 배송 트럭</b><span id="mgRLive">출발 대기</span></div>'+
-        '<div class="mg-rtrack" id="mgRTrack">'+lanes+'</div>'+
-        '<div class="mg-rres" id="mgRRes">트럭을 고르고 레이스를 시작하세요</div>'+
-        '<div class="mg-rorder" id="mgROrder"></div>'+
+  }
+  return {ok:true,y:y,crushed:hit};
+}
+/* 나중에 내릴 박스에 깔린 박스인가 */
+function mgTkBuried(boxes,b){
+  if(!b.placed) return false;
+  for(var i=0;i<boxes.length;i++){
+    var o=boxes[i];
+    if(!o.placed||o===b||o.stop<=b.stop) continue;
+    if(o.y>=b.y+b.h&&o.x<b.x+b.w&&o.x+o.w>b.x) return true;
+  }
+  return false;
+}
+function mgTkScore(boxes){
+  var s={cells:0,loaded:0,lost:0,crushed:0,buried:0,order:0,pts:0,max:0,ratio:0,grade:'D',mul:0},i,b;
+  for(i=0;i<boxes.length;i++){
+    b=boxes[i]; s.max+=b.w*b.h*MG_TK_PT.cell+MG_TK_PT.order;
+    if(b.lost){ s.lost++; continue; }
+    if(!b.placed) continue;
+    s.loaded++; s.cells+=b.w*b.h;
+    if(b.crushed) s.crushed++;
+    if(mgTkBuried(boxes,b)) s.buried++; else s.order++;
+  }
+  s.pts=Math.max(0,s.cells*MG_TK_PT.cell+s.order*MG_TK_PT.order-s.crushed*MG_TK_PT.crush);
+  s.ratio=s.max?s.pts/s.max:0;
+  for(i=0;i<MG_TK_GRADE.length;i++){ if(s.ratio>=MG_TK_GRADE[i].r-1e-9){ s.grade=MG_TK_GRADE[i].g; s.mul=MG_TK_GRADE[i].m; break; } }
+  return s;
+}
+/* 💫 움직임 라이브러리: 화려한 연출은 Anime.js, 화면 요소 움직임은 Motion (CDN 지연 로드 · 실패하면 CSS 애니메이션 그대로) */
+var MG_TK_LIB={p:null,anime:null,motion:null};
+function mgTkReduced(){ try{ return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
+function mgTkLibs(){
+  if(MG_TK_LIB.p) return MG_TK_LIB.p;
+  var imp=function(u){ try{ return (new Function('u','return import(u)'))(u); }catch(e){ return Promise.reject(e); } };
+  var one=function(u,k){ return imp(u).then(function(m){ if(m&&typeof m.animate==='function') MG_TK_LIB[k]=m; },function(){}); };
+  MG_TK_LIB.p=Promise.all([
+    one('https://cdn.jsdelivr.net/npm/animejs@4/+esm','anime'),
+    one('https://cdn.jsdelivr.net/npm/motion@12/+esm','motion')
+  ]).then(function(){ return MG_TK_LIB; },function(){ return MG_TK_LIB; });
+  return MG_TK_LIB.p;
+}
+function mgTkMotion(el,kf,opt){
+  if(!el||mgTkReduced()||!MG_TK_LIB.motion) return false;
+  try{ MG_TK_LIB.motion.animate(el,kf,opt||{type:'spring',stiffness:420,damping:26}); return true; }catch(e){ return false; }
+}
+function mgTkAnime(el,props){
+  if(!el||mgTkReduced()||!MG_TK_LIB.anime) return false;
+  try{ MG_TK_LIB.anime.animate(el,props); return true; }catch(e){ return false; }
+}
+mgDefine({
+  id:'trunk', name:'트렁크 차곡차곡', icon:'📦', tag:'잘 쌓으면 최대 2배',
+  state:{bet:0,phase:'idle',q:[],grid:null,cur:0,x:0,left:MG_TK_SEC,raf:0,ts:0,last:null,paid:0,pick:-1},
+  mount:function(){
+    return '<div class="mg-box mg-tkbox">'+
+        '<div class="mg-tk-hd"><b>🚗 오늘의 트렁크</b><span id="mgTkLive">짐 싣기 대기</span></div>'+
+        '<div class="mg-tk-stat" id="mgTkStat"></div>'+
+        '<div class="mg-tk-now" id="mgTkNow"></div>'+
+        '<div class="mg-tk-timer" id="mgTkTimer"><i></i></div>'+
+        '<div class="mg-tk-car">'+
+          '<span class="mg-tk-lid" id="mgTkLid" aria-hidden="true"></span>'+
+          '<span class="mg-tk-lamp l" aria-hidden="true"></span><span class="mg-tk-lamp r" aria-hidden="true"></span>'+
+          '<div class="mg-tk-trunk" id="mgTkTrunk" role="application" aria-label="트렁크. 누른 자리 위로 박스가 옮겨져요">'+
+            '<div class="mg-tk-col" id="mgTkCol" hidden></div>'+
+            '<div class="mg-tk-layer" id="mgTkLayer"></div>'+
+            '<div class="mg-tk-b ghost" id="mgTkGhost" hidden><div></div></div>'+
+            '<div class="mg-tk-intro" id="mgTkIntro"><b>트렁크 오픈!</b></div>'+
+          '</div>'+
+          '<div class="mg-tk-bumper" aria-hidden="true"></div>'+
+        '</div>'+
+        '<div class="mg-tk-pad" id="mgTkPad">'+
+          '<button type="button" data-tk="l" aria-label="왼쪽으로">◀</button>'+
+          '<button type="button" data-tk="rot">⟳ 돌리기</button>'+
+          '<button type="button" data-tk="r" aria-label="오른쪽으로">▶</button>'+
+        '</div>'+
+        '<div class="mg-tk-res" id="mgTkRes"></div>'+
       '</div>'+
       '<div class="mg-box">'+
-        '<div class="mg-lab">경기 방식</div>'+
-        '<div class="mg-rmode" role="group" aria-label="경기 방식">'+
-          '<button type="button" data-rmode="win" class="on" aria-pressed="true"><b>1등 맞히기</b><span>3.8배</span></button>'+
-          '<button type="button" data-rmode="place" aria-pressed="false"><b>2등 안에 들기</b><span>1.8배</span></button>'+
+        '<div class="mg-lab">참가 EXP <b id="mgTkBetV">연습</b></div>'+
+        '<div class="mg-chips" id="mgTkBetChips" role="group" aria-label="참가 EXP 빠른 선택">'+
+          '<button type="button" data-tkbet="0" class="on">연습</button>'+
+          '<button type="button" data-tkbet="50">50</button>'+
+          '<button type="button" data-tkbet="250">250</button>'+
+          '<button type="button" data-tkbet="500">500</button>'+
+          '<button type="button" data-tkbet="2500">2,500</button>'+
+          '<button type="button" data-tkbet="max">최대</button>'+
         '</div>'+
-        '<div class="mg-lab" style="margin-top:11px">트럭 선택</div>'+
-        '<div class="mg-rpicks" id="mgRPicks">'+picks+'</div>'+
-        '<div class="mg-lab" style="margin-top:11px">거는 EXP <b id="mgRBetV">250</b></div>'+
-        '<div class="mg-chips" id="mgRBetChips" role="group" aria-label="거는 EXP 빠른 선택">'+
-          '<button type="button" data-rbet="50">50</button>'+
-          '<button type="button" data-rbet="250" class="on">250</button>'+
-          '<button type="button" data-rbet="500">500</button>'+
-          '<button type="button" data-rbet="2500">2,500</button>'+
-          '<button type="button" data-rbet="max">최대</button>'+
-        '</div>'+
-        '<div class="mg-inrow"><input id="mgRBetIn" inputmode="numeric" autocomplete="off" placeholder="직접 입력" aria-label="거는 EXP 직접 입력"><span>EXP</span></div>'+
+        '<div class="mg-inrow"><input id="mgTkBetIn" inputmode="numeric" autocomplete="off" placeholder="직접 입력 (0 = 연습)" aria-label="참가 EXP 직접 입력"><span>EXP</span></div>'+
       '</div>'+
-      '<div class="mg-action"><button class="mg-go race" id="mgRGo" type="button">🚚 레이스 시작</button></div>'+
+      '<div class="mg-action"><button class="mg-go tk" id="mgTkGo" type="button">📦 짐 싣기 시작</button></div>'+
       '<div class="mg-box">'+
-        '<div class="mg-lab">최근 레이스 <span id="mgRLogN"></span></div>'+
-        '<div class="mg-log" id="mgRLog"><span class="mg-log-none">아직 레이스가 없어요</span></div>'+
+        '<div class="mg-lab">쌓는 법</div>'+
+        '<ul class="mg-tk-rules">'+
+          '<li>트렁크를 누르거나 ◀ ▶ 로 자리를 고르고, <b>내려놓기</b>를 눌러요. 박스마다 '+MG_TK_SEC+'초가 지나면 그 자리에 그냥 놓여요.</li>'+
+          '<li>박스의 <b>숫자는 배송 순서</b>예요. 1번을 제일 먼저 내리니까 위쪽에 둘수록 좋아요. 나중 박스에 깔리면 빨간 테두리가 생겨요.</li>'+
+          '<li><b>15kg 넘는 박스</b>를 <b>3kg 이하 박스</b> 위에 올리면 찌그러져요 💥</li>'+
+          '<li>점수: 실은 칸 ×'+MG_TK_PT.cell+' · 안 깔린 박스 +'+MG_TK_PT.order+' · 찌그러짐 −'+MG_TK_PT.crush+'. 트렁크 위로 넘치는 박스는 못 실어요.</li>'+
+          '<li>등급: <b>S 2배</b> · A 1.5배 · B 본전 · C 0.5배 · D 0. 참가 EXP는 시작할 때 내고, 끝나면 등급만큼 돌려받아요.</li>'+
+        '</ul>'+
       '</div>'+
-      '<p class="mg-note" id="mgRNote">트럭 4대는 매번 똑같이 25% 확률로 1등이 돼요. 화면의 레이스는 그 결과를 그대로 보여줘요.</p>';
+      '<div class="mg-box">'+
+        '<div class="mg-lab">최근 기록 <span id="mgTkLogN"></span></div>'+
+        '<div class="mg-log" id="mgTkLog"><span class="mg-log-none">아직 기록이 없어요</span></div>'+
+      '</div>'+
+      '<p class="mg-note" id="mgTkNote"></p>';
   },
   bind:function(root){
     var self=this; this.root=root;
     root.addEventListener('click',function(e){
       var b=e.target.closest('button'); if(!b||b.disabled) return;
-      if(b.hasAttribute('data-pick')){ self.state.pick=Number(b.getAttribute('data-pick')); self.paint(root); return; }
-      if(b.hasAttribute('data-rmode')){ self.state.mode=(b.getAttribute('data-rmode')==='place')?'place':'win'; self.paint(root); return; }
-      if(b.hasAttribute('data-rbet')){
-        var v=b.getAttribute('data-rbet');
-        self.state.bet=(v==='max')?Math.max(1,mgUsableExp()):(parseInt(v,10)||0);
+      var k=b.getAttribute('data-tk');
+      if(k==='l'){ self.move(-1); return; }
+      if(k==='r'){ self.move(1); return; }
+      if(k==='rot'){ self.rotate(); return; }
+      if(b.hasAttribute('data-tkbet')){
+        var v=b.getAttribute('data-tkbet');
+        self.state.bet=(v==='max')?Math.max(0,mgUsableExp()):(parseInt(v,10)||0);
         self.paint(root); return;
       }
-      if(b.id==='mgRGo'){ self.start(root); return; }
+      if(b.id==='mgTkGo'){
+        if(self.state.phase==='play') self.drop(); else self.start(root);
+        return;
+      }
     });
-    var inp=root.querySelector('#mgRBetIn');
+    var inp=root.querySelector('#mgTkBetIn');
     if(inp) inp.addEventListener('input',function(){
       var v=parseInt(String(inp.value).replace(/[^0-9]/g,''),10);
       self.state.bet=isNaN(v)?0:v; self.paint(root);
     });
+    var tr=root.querySelector('#mgTkTrunk'), down=false;
+    var aim=function(e){
+      var st=self.state; if(st.phase!=='play') return;
+      var b=st.q[st.cur]; if(!b||!tr) return;
+      var r=tr.getBoundingClientRect(); if(!r.width) return;
+      var col=Math.floor((e.clientX-r.left)/r.width*MG_TK_C);
+      var x=Math.max(0,Math.min(MG_TK_C-b.w,col-Math.floor((b.w-1)/2)));
+      if(x!==st.x){ st.x=x; self.drawAim(); }
+    };
+    if(tr){
+      tr.addEventListener('pointerdown',function(e){ down=true; aim(e); try{ tr.setPointerCapture(e.pointerId); }catch(x){} });
+      tr.addEventListener('pointermove',function(e){ if(down||e.pointerType==='mouse') aim(e); });
+      tr.addEventListener('pointerup',function(){ down=false; });
+      tr.addEventListener('pointercancel',function(){ down=false; });
+    }
+    root.addEventListener('keydown',function(e){
+      if(self.state.phase!=='play') return;
+      if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')) return;
+      var k=e.key;
+      if(k==='ArrowLeft'){ self.move(-1); e.preventDefault(); }
+      else if(k==='ArrowRight'){ self.move(1); e.preventDefault(); }
+      else if(k==='ArrowUp'){ self.rotate(); e.preventDefault(); }
+      else if(k==='ArrowDown'||k===' '){ self.drop(); e.preventDefault(); }
+    });
   },
   enter:function(root){
     this.root=root||this.root;
-    var st=this.state;
-    if(!st.running){
-      if(st.last&&st.last.o&&st.last.o.length===4){
-        st.order=st.last.o.slice(); st.fin=mgRcFinals(st.order); st.prog=st.fin.slice();
-      }else if(!(st.prog&&st.prog.length===4)){
-        st.prog=[0,0,0,0]; st.fin=[0,0,0,0];
-      }
-    }
-    this.clearBubbles();
-    if(st.last&&st.last.o&&st.last.o.length===4){
-      var w=this.root?this.root.querySelector('.mg-rtruck[data-truck="'+(st.last.o[0]|0)+'"]'):null;
-      if(w) w.classList.add('win');
-    }
-    this.layout();
-    if(this.root) this.paint(this.root);
+    try{ mgTkLibs(); }catch(e){}
+    this.redraw(); this.paint(this.root);
   },
   leave:function(){
-    var st=this.state;
-    if(st.running){ try{ this.finish(this.root); }catch(e){} }
+    if(this.state.phase==='play'){ try{ this.finish(true); }catch(e){} }
   },
   start:function(root){
     var self=this, st=this.state;
-    root=root||this.root; if(!root||st.running) return;
-    var u=mgUsableExp();
-    if(u<1){ toast('배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'); return; }
-    var bet=Math.floor(Number(st.bet)||0);
-    if(bet<1){ toast('거는 EXP를 1 이상으로 정해 주세요'); return; }
-    if(bet>u){ st.bet=u; self.paint(root); toast('보유 EXP('+won(u)+')까지만 걸 수 있어요'); return; }
-    if(!(st.pick>=0&&st.pick<=3)){ toast('트럭을 하나 골라 주세요'); return; }
-    var order=mgRcShuffle(), evOrder=mgRcShuffle(), evs=[], k;
-    for(k=0;k<4;k++) evs.push({i:k,truck:evOrder[k],at:0.12+Math.random()*0.54});
-    st.order=order; st.fin=mgRcFinals(order); st.events=evs;
-    st.prog=[0,0,0,0]; st.last=null; st.bet=bet;
-    st.running=true; st.t0=0;
-    this.clearBubbles(); this.layout(); this.paint(root);
+    root=root||this.root; if(!root||st.phase==='play') return;
+    var bet=Math.max(0,Math.floor(Number(st.bet)||0)), u=mgUsableExp();
+    if(bet>0&&u<1){ toast('배송이나 출석·수다방 활동으로 EXP를 모으면 참여할 수 있어요! 연습은 언제든 돼요'); return; }
+    if(bet>u){ st.bet=u; self.paint(root); toast('보유 EXP('+won(u)+')까지만 낼 수 있어요'); return; }
+    st.bet=bet; st.paid=bet;
+    if(bet>0) mgSettle(-bet);
+    st.q=mgTkQueue(); st.grid=mgTkGrid(); st.cur=0; st.last=null;
+    st.phase='play';
+    this.redraw(); this.nextBox(true); this.paint(root);
+    try{ var tr=root.querySelector('#mgTkTrunk'); if(tr){ tr.setAttribute('tabindex','0'); tr.classList.add('live'); } }catch(e){}
     try{
-      var box=root.querySelector('.mg-racebox');
+      var box=root.querySelector('.mg-tkbox');
       if(box&&box.scrollIntoView) setTimeout(function(){ try{ box.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} },60);
     }catch(e){}
-    var step=function(ts){
-      if(!st.running) return;
-      if(!st.t0) st.t0=ts;
-      var t=Math.min(1,(ts-st.t0)/MG_RC_DUR);
-      self.frame(t);
-      if(t<1) st.raf=requestAnimationFrame(step);
-      else self.finish(root);
+    this.intro();
+    var tick=function(ts){
+      if(st.phase!=='play') return;
+      var dt=st.ts?Math.min(0.1,(ts-st.ts)/1000):0; st.ts=ts;
+      st.left-=dt;
+      self.paintTimer();
+      if(st.left<=0){ self.drop(true); }
+      if(st.phase==='play') st.raf=requestAnimationFrame(tick);
     };
-    st.raf=requestAnimationFrame(step);
+    st.ts=0; st.raf=requestAnimationFrame(tick);
   },
-  frame:function(t){
-    var st=this.state, fin=st.fin, pr=st.prog, i, e;
-    for(i=0;i<4;i++){
-      /* 7.5초 레이스 · 초반 → 중반 → 막판 역전이 계속 나오는 다단계 곡선 */
-      var lead=0;
-      if(i===0) lead=0.070*Math.pow(1-t,2.2);
-      else if(i===1) lead=0.014*Math.sin(Math.PI*t);
-      else if(i===2) lead=-0.022+0.058*Math.pow(t,2.4);
-      else lead=0.032*Math.sin(Math.PI*2.2*t)*(0.35+0.65*t);
-      lead+=0.011*Math.sin(Math.PI*4*t+i*1.7)*(1-t*0.65);
-      var bump=0, act=-1;
-      for(e=0;e<st.events.length;e++){
-        var E=st.events[e]; if(E.truck!==i) continue;
-        var uu=t-E.at;
-        if(uu>0&&uu<MG_RC_WIN){
-          bump+=E.a*Math.sin(Math.PI*uu/MG_RC_WIN);
-          if(uu<=MG_RC_WIN*0.86) act=e;
-        }
-      }
-      var shape=t+lead+bump; if(shape<0) shape=0;
-      var v=fin[i]*shape;
-      if(v>fin[i]) v=fin[i];
-      if(v>pr[i]) pr[i]=v;
-      this.bubble(i,act);
-    }
-    this.layout();
-    var li=0;
-    for(i=1;i<4;i++) if(pr[i]>pr[li]) li=i;
-    var lv=this.root?this.root.querySelector('#mgRLive'):null;
-    if(lv){ lv.className='on'; lv.textContent='🏁 1위 '+(li+1)+'번 · '+Math.round(t*100)+'%'; }
-  },
-  bubble:function(i,evIdx){
+  intro:function(){
     var root=this.root; if(!root) return;
-    var lane=root.querySelector('.mg-rlane[data-l="'+i+'"]'); if(!lane) return;
-    var bub=lane.querySelector('.mg-rbub'); if(!bub) return;
-    if(evIdx<0){
-      if(bub.className!=='mg-rbub'){ bub.className='mg-rbub'; this.state.bub[i]=-1; }
+    var el=root.querySelector('#mgTkIntro'), lid=root.querySelector('#mgTkLid');
+    if(!el) return;
+    el.classList.remove('css'); el.style.opacity='';
+    var done=mgTkAnime(el,{opacity:[{to:1,duration:160},{to:1,duration:650},{to:0,duration:280}],
+      scale:[{from:1.7,to:1,duration:520,ease:'outElastic(1, .55)'},{to:.92,duration:570}]});
+    if(!done){ void el.offsetWidth; el.classList.add('css'); }
+    if(lid) mgTkAnime(lid,{rotateX:[{from:0,to:-70,duration:420,ease:'outBack'}],opacity:[{from:1,to:.55,duration:420}]});
+  },
+  nextBox:function(first){
+    var st=this.state;
+    while(st.cur<st.q.length&&(st.q[st.cur].placed||st.q[st.cur].lost)) st.cur++;
+    if(st.cur>=st.q.length){ this.finish(false); return; }
+    var b=st.q[st.cur];
+    st.x=Math.max(0,Math.min(MG_TK_C-b.w,Math.floor((MG_TK_C-b.w)/2)));
+    st.left=MG_TK_SEC;
+    this.drawAim(); this.paintNow(); this.paintStat();
+    if(!first) mgTkMotion(this.root&&this.root.querySelector('#mgTkNow'),{opacity:[.4,1],y:[-6,0]});
+  },
+  move:function(d){
+    var st=this.state; if(st.phase!=='play') return;
+    var b=st.q[st.cur]; if(!b) return;
+    st.x=Math.max(0,Math.min(MG_TK_C-b.w,st.x+d)); this.drawAim();
+  },
+  rotate:function(){
+    var st=this.state; if(st.phase!=='play') return;
+    var b=st.q[st.cur]; if(!b||b.w===b.h) return;
+    var t=b.w; b.w=b.h; b.h=t;
+    st.x=Math.max(0,Math.min(MG_TK_C-b.w,st.x));
+    this.drawAim(); this.paintNow();
+  },
+  drop:function(auto){
+    var st=this.state; if(st.phase!=='play') return;
+    var b=st.q[st.cur]; if(!b) return;
+    var res=mgTkPlace(st.grid,st.q,b,st.x);
+    if(res.ok){
+      var el=this.boxEl(b,true);
+      if(el){
+        var dy='-'+Math.round((MG_TK_R-b.y)/b.h*100)+'%';
+        if(!mgTkMotion(el.firstChild,{y:[dy,'0%']},{type:'spring',stiffness:520,damping:22})){ el.style.setProperty('--dy',dy); el.classList.add('drop'); }
+      }
+      var i;
+      for(i=0;i<res.crushed.length;i++){
+        var cb=st.q[res.crushed[i]], ce=this.boxEl(cb);
+        if(ce) ce.classList.add('crushed');
+        this.pop(cb,'💥 찌그러짐 −'+MG_TK_PT.crush,'bad');
+      }
+      if(auto&&!res.crushed.length) this.pop(b,'⏱ 시간 끝','');
+    }else{
+      this.pop({x:st.x,y:MG_TK_R-1,w:b.w,h:1},'🙅 안 들어가요 · 다음 차로','bad');
+    }
+    this.markBuried();
+    st.cur++;
+    this.nextBox(false);
+  },
+  finish:function(forced){
+    var st=this.state; if(st.phase!=='play') return;
+    if(st.raf){ try{ cancelAnimationFrame(st.raf); }catch(e){} st.raf=0; }
+    var i;
+    if(forced) for(i=0;i<st.q.length;i++){ if(!st.q[i].placed) st.q[i].lost=true; }
+    st.phase='done';
+    var s=mgTkScore(st.q), bet=st.paid||0, pay=Math.round(bet*s.mul), d=pay-bet;
+    if(pay>0) mgSettle(pay);
+    var best=mgTkBest(), nb=s.pts>best;
+    if(nb){ try{ localStorage.setItem(MG_TK_BEST,String(s.pts)); }catch(e){} }
+    var rec={p:s.pts,g:s.grade,b:bet,d:d,n:s.loaded,q:st.q.length,c:s.crushed,t:Date.now(),nb:nb?1:0};
+    mgTkHistPush(rec); st.last=rec; st.paid=0;
+    var ce=this.root&&this.root.querySelector('#mgTkCol'), gh=this.root&&this.root.querySelector('#mgTkGhost');
+    if(ce) ce.hidden=true; if(gh) gh.hidden=true;
+    var trk=this.root&&this.root.querySelector('#mgTkTrunk'); if(trk) trk.classList.remove('live');
+    this.paint(this.root); this.paintStat();
+    var gr=this.root&&this.root.querySelector('#mgTkRes .gr');
+    if(gr&&!mgTkAnime(gr,{scale:{from:2.4,to:1},rotate:{from:-20,to:0},opacity:{from:0,to:1},duration:700,ease:'outElastic(1, .5)'})) gr.classList.add('css');
+    var msg=(bet>0)?(d>0?('🎉 '+s.grade+'등급 · +'+won(d)+' EXP'):(d<0?('📦 '+s.grade+'등급 · '+won(d)+' EXP'):('📦 '+s.grade+'등급 · 본전'))):('📦 연습 '+s.grade+'등급 · '+won(s.pts)+'점');
+    if(forced) msg='중간에 나와서 남은 박스는 못 실은 걸로 끝났어요 · '+msg;
+    toast(msg+(nb?' · 🏆 최고 기록!':''));
+  },
+  boxEl:function(b,create){
+    var root=this.root; if(!root||!b) return null;
+    var layer=root.querySelector('#mgTkLayer'); if(!layer) return null;
+    var el=layer.querySelector('[data-bid="'+b.id+'"]');
+    if(!el&&create){
+      el=document.createElement('div'); el.setAttribute('data-bid',String(b.id));
+      el.innerHTML='<div><span class="no">'+b.stop+'</span>'+(b.wt===1?'<span class="tag" aria-hidden="true">🥚</span>':'')+'<span class="kg">'+b.kg+'kg</span></div>';
+      layer.appendChild(el);
+    }
+    if(el){
+      el.className='mg-tk-b w'+b.wt+(b.crushed?' crushed':'')+(el.classList.contains('buried')?' buried':'');
+      this.pos(el,b.x,b.y,b.w,b.h);
+      el.setAttribute('aria-label',b.stop+'번째 배송 '+b.kg+'kg'+(b.crushed?' 찌그러짐':''));
+    }
+    return el;
+  },
+  pos:function(el,x,y,w,h){
+    el.style.left=(x/MG_TK_C*100)+'%'; el.style.bottom=(y/MG_TK_R*100)+'%';
+    el.style.width=(w/MG_TK_C*100)+'%'; el.style.height=(h/MG_TK_R*100)+'%';
+  },
+  markBuried:function(){
+    var st=this.state, i, el;
+    for(i=0;i<st.q.length;i++){
+      if(!st.q[i].placed) continue;
+      el=this.boxEl(st.q[i]); if(el) el.classList.toggle('buried',mgTkBuried(st.q,st.q[i]));
+    }
+  },
+  redraw:function(){
+    var root=this.root; if(!root) return;
+    var layer=root.querySelector('#mgTkLayer'); if(layer) layer.innerHTML='';
+    var st=this.state, i;
+    for(i=0;i<st.q.length;i++) if(st.q[i].placed) this.boxEl(st.q[i],true);
+    this.markBuried();
+    var ce=root.querySelector('#mgTkCol'), gh=root.querySelector('#mgTkGhost');
+    if(st.phase!=='play'){ if(ce) ce.hidden=true; if(gh) gh.hidden=true; }
+    else this.drawAim();
+    this.paintStat(); this.paintNow(); this.paintTimer();
+  },
+  drawAim:function(){
+    var root=this.root, st=this.state; if(!root||st.phase!=='play') return;
+    var b=st.q[st.cur]; if(!b) return;
+    var ce=root.querySelector('#mgTkCol'), gh=root.querySelector('#mgTkGhost');
+    var y=mgTkLand(st.grid,st.x,b.w), fit=y+b.h<=MG_TK_R;
+    if(ce){ ce.hidden=false; ce.style.left=(st.x/MG_TK_C*100)+'%'; ce.style.width=(b.w/MG_TK_C*100)+'%'; ce.classList.toggle('no',!fit); }
+    if(gh){
+      gh.hidden=false;
+      gh.className='mg-tk-b ghost w'+b.wt+(fit?'':' no');
+      this.pos(gh,st.x,fit?y:Math.max(0,MG_TK_R-b.h),b.w,b.h);
+      gh.firstChild.innerHTML='<span class="no">'+b.stop+'</span>';
+    }
+  },
+  pop:function(b,txt,cls){
+    var root=this.root; if(!root||!b) return;
+    var tr=root.querySelector('#mgTkTrunk'); if(!tr) return;
+    var p=document.createElement('span');
+    p.className='mg-tk-pop'+(cls?' '+cls:''); p.textContent=txt;
+    p.style.left=Math.max(18,Math.min(82,(b.x+b.w/2)/MG_TK_C*100))+'%';
+    p.style.top=Math.max(10,(1-(b.y+b.h)/MG_TK_R)*100+6)+'%';
+    tr.appendChild(p);
+    setTimeout(function(){ try{ p.remove(); }catch(e){} },1050);
+  },
+  paintTimer:function(){
+    var root=this.root; if(!root) return;
+    var st=this.state, t=root.querySelector('#mgTkTimer'); if(!t) return;
+    var f=st.phase==='play'?Math.max(0,Math.min(1,st.left/MG_TK_SEC)):0;
+    var i=t.firstChild; if(i) i.style.transform='scaleX('+f.toFixed(3)+')';
+    t.classList.toggle('low',st.phase==='play'&&st.left<3);
+  },
+  paintStat:function(){
+    var root=this.root; if(!root) return;
+    var st=this.state, el=root.querySelector('#mgTkStat'); if(!el) return;
+    var s=mgTkScore(st.q||[]), n=(st.q||[]).length;
+    el.innerHTML='<span>실은 박스<b>'+s.loaded+'/'+(n||'–')+'</b></span>'+
+      '<span class="'+(s.crushed?'bad':'')+'">찌그러짐<b>'+s.crushed+'</b></span>'+
+      '<span class="'+(s.buried?'bad':'')+'">깔린 박스<b>'+s.buried+'</b></span>'+
+      '<span class="pt">점수<b>'+won(s.pts)+'</b></span>';
+  },
+  paintNow:function(){
+    var root=this.root; if(!root) return;
+    var st=this.state, el=root.querySelector('#mgTkNow'); if(!el) return;
+    if(st.phase!=='play'){
+      var best=mgTkBest();
+      el.innerHTML='<span class="cur"><span class="lab">'+(st.phase==='done'?'한 판 끝!':'박스가 하나씩 와요')+'</span>'+
+        '<i>'+(best?('🏆 최고 '+won(best)+'점'):'첫 기록에 도전해 보세요')+'</i></span>';
       return;
     }
-    var ev=this.state.events[evIdx]; if(!ev) return;
-    var def=MG_RC_EVT[ev.i]; if(!def) return;
-    if(this.state.bub[i]!==evIdx){
-      this.state.bub[i]=evIdx;
-      bub.textContent=def.tx;
-      bub.className='mg-rbub on '+def.cls;
-    }
-    var road=lane.querySelector('.mg-rroad'); if(!road) return;
-    var rw=road.clientWidth||0, bw=bub.offsetWidth||0;
-    if(!rw||!bw) return;
-    var c=rw*(2+this.state.prog[i]*94.5)/100;
-    var left=Math.max(0,Math.min(c-bw/2,rw-bw));
-    var dx=left-(c-bw/2);
-    bub.style.transform='translateX(calc(-50% + '+dx.toFixed(1)+'px))';
-  },
-  layout:function(){
-    var root=this.root; if(!root) return;
-    var st=this.state;
-    for(var i=0;i<4;i++){
-      var el=root.querySelector('.mg-rtruck[data-truck="'+i+'"]');
-      if(el){ el.style.left=(2+st.prog[i]*94.5)+'%'; el.classList.toggle('mine',st.pick===i); }
-    }
-  },
-  clearBubbles:function(){
-    var root=this.root; if(!root) return;
-    this.state.bub=[-1,-1,-1,-1];
-    Array.prototype.forEach.call(root.querySelectorAll('.mg-rbub'),function(b){ b.className='mg-rbub'; b.textContent=''; b.style.transform=''; });
-    Array.prototype.forEach.call(root.querySelectorAll('.mg-rtruck'),function(el){ el.classList.remove('win'); });
-  },
-  finish:function(root){
-    var st=this.state;
-    if(!st.running) return;
-    if(st.raf){ try{ cancelAnimationFrame(st.raf); }catch(e){} st.raf=0; }
-    st.running=false;
-    st.prog=(st.fin||[1,1,1,1]).slice();
-    this.clearBubbles();
-    this.layout();
-    var w=this.root?this.root.querySelector('.mg-rtruck[data-truck="'+(st.order[0]|0)+'"]'):null;
-    if(w) w.classList.add('win');
-    this.settle();
-    this.paint(root||this.root);
-  },
-  settle:function(){
-    var st=this.state, order=st.order||[0,1,2,3], k, rank=0;
-    for(k=0;k<4;k++){ if(order[k]===st.pick){ rank=k+1; break; } }
-    var bet=Math.max(1,Math.floor(Number(st.bet)||0));
-    var odds=mgRcOdds(st.mode);
-    var win=st.mode==='place'?(rank>=1&&rank<=2):(rank===1);
-    var delta=win?Math.round(bet*(odds-1)):-bet;
-    mgSettle(delta);
-    var rec={w:order[0]+1,o:order.slice(),mode:st.mode,pick:st.pick,win:win?1:0,d:delta,t:Date.now()};
-    mgRcHistPush(rec);
-    st.last=rec;
-    toast(win?('🎉 '+(st.mode==='place'?'2등 안에 들었어요':'1등 적중!')+' · +'+won(delta)+' EXP'):
-              ('😢 아쉬워요 · '+won(delta)+' EXP'));
+    var b=st.q[st.cur], nx=null, i;
+    for(i=st.cur+1;i<st.q.length;i++){ if(!st.q[i].placed&&!st.q[i].lost){ nx=st.q[i]; break; } }
+    var mini=function(o){
+      var h='<span class="mg-tk-mini w'+o.wt+'" style="grid-template-columns:repeat('+o.w+',7px)">', k;
+      for(k=0;k<o.w*o.h;k++) h+='<u class="f"></u>';
+      return h+'</span>';
+    };
+    var wl=function(o){ return o.wt===3?'<i class="hv">무거움 '+o.kg+'kg</i>':(o.wt===1?'<i class="lt">🥚 가벼움 '+o.kg+'kg</i>':'<i>'+o.kg+'kg</i>'); };
+    el.innerHTML='<span class="cur">'+(b?mini(b):'')+'<span style="display:flex;flex-direction:column;min-width:0">'+
+        '<b>'+(b?b.stop+'번째 배송 · '+b.w+'×'+b.h:'')+'</b>'+(b?wl(b):'')+'</span></span>'+
+      '<span class="nx"><span class="lab">다음</span>'+(nx?mini(nx)+'<b style="font-size:calc(11px * var(--fs-scale));font-weight:900;color:var(--tx)">'+nx.stop+'</b>':'<span class="lab">없음</span>')+'</span>';
   },
   paint:function(root){
     root=root||this.root; if(!root) return;
-    var st=this.state, u=mgUsableExp(), a=mgRcHist();
-    var bv=root.querySelector('#mgRBetV'); if(bv) bv.textContent=won(st.bet);
-    var inp=root.querySelector('#mgRBetIn');
-    if(inp&&document.activeElement!==inp) inp.value=st.bet?String(st.bet):'';
-    Array.prototype.forEach.call(root.querySelectorAll('[data-rmode]'),function(b){
-      var on=b.getAttribute('data-rmode')===st.mode;
-      b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.disabled=st.running;
-    });
-    Array.prototype.forEach.call(root.querySelectorAll('[data-pick]'),function(b){
-      var on=Number(b.getAttribute('data-pick'))===st.pick;
-      b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.disabled=st.running;
-    });
-    Array.prototype.forEach.call(root.querySelectorAll('[data-rbet]'),function(b){
-      var v=b.getAttribute('data-rbet');
+    var st=this.state, u=mgUsableExp(), a=mgTkHist(), play=st.phase==='play';
+    var bv=root.querySelector('#mgTkBetV'); if(bv) bv.textContent=st.bet>0?won(st.bet):'연습';
+    var inp=root.querySelector('#mgTkBetIn');
+    if(inp){ if(document.activeElement!==inp) inp.value=st.bet?String(st.bet):''; inp.disabled=play; }
+    Array.prototype.forEach.call(root.querySelectorAll('[data-tkbet]'),function(b){
+      var v=b.getAttribute('data-tkbet');
       var on=(v==='max')?(u>0&&Math.floor(st.bet)===u):(Math.floor(st.bet)===Number(v));
-      b.classList.toggle('on',on); b.disabled=st.running;
+      b.classList.toggle('on',on); b.disabled=play;
     });
-    var go=root.querySelector('#mgRGo'), note=root.querySelector('#mgRNote');
+    Array.prototype.forEach.call(root.querySelectorAll('[data-tk]'),function(b){ b.disabled=!play; });
+    var go=root.querySelector('#mgTkGo');
     if(go){
-      go.disabled=st.running||u<1;
-      go.textContent=st.running?'🏁 질주 중…':(st.pick>=0?('🚚 '+(st.pick+1)+'번 트럭에 걸기'):'🚚 레이스 시작');
+      go.disabled=false;
+      go.classList.toggle('play',play);
+      go.textContent=play?'⤓ 여기에 내려놓기':(st.phase==='done'?'📦 한 판 더':'📦 짐 싣기 시작')+(st.bet>0?(' · '+won(st.bet)+' EXP'):' · 연습');
     }
+    var lv=root.querySelector('#mgTkLive');
+    if(lv){ lv.className=play?'on':''; lv.textContent=play?('박스 '+Math.min(st.cur+1,st.q.length)+' / '+st.q.length):(st.last?('지난 판 '+st.last.g+'등급'):'짐 싣기 대기'); }
+    var note=root.querySelector('#mgTkNote');
     if(note){
-      if(u<1){ note.className='mg-note warn'; note.textContent='배송이나 출석·수다방 활동으로 EXP를 모으면 다시 참여할 수 있어요!'; }
-      else if(st.running){ note.className='mg-note'; note.textContent='레이스 중… 7.5초 뒤에 결과가 나와요.'; }
-      else { note.className='mg-note'; note.textContent='1등 맞히기 3.8배 · 2등 안에 들기 1.8배 · 트럭마다 1등 확률은 25%로 같아요. (7.5초 레이스)'; }
+      if(u<1&&!play){ note.className='mg-note warn'; note.textContent='EXP가 없어도 연습은 할 수 있어요. 배송이나 출석·수다방 활동으로 EXP를 모으면 걸고 할 수 있어요.'; }
+      else if(play){ note.className='mg-note'; note.textContent='다른 화면으로 나가면 남은 박스는 못 실은 걸로 바로 끝나요.'; }
+      else { note.className='mg-note'; note.textContent='실력 게임이에요. 박스 묶음과 배송 순서는 매 판 무작위로 정해져요.'; }
     }
-    var res=root.querySelector('#mgRRes');
+    var res=root.querySelector('#mgTkRes');
     if(res){
-      if(st.running){ res.className='mg-rres live'; res.innerHTML='<b>레이스 진행 중…</b>'; }
+      if(play){ res.className='mg-tk-res'; res.innerHTML=''; }
       else if(st.last){
-        var d=Number(st.last.d)||0;
-        res.className='mg-rres '+(st.last.win?'win':'lose');
-        res.innerHTML=(st.last.win?'🎉 <b>+'+won(d)+' EXP</b>':'😢 <b>'+won(d)+' EXP</b>')+
-          ' · '+mgRcModeName(st.last.mode)+' · '+(st.last.pick+1)+'번 트럭';
-      }else{ res.className='mg-rres'; res.textContent='트럭을 고르고 레이스를 시작하세요'; }
+        var L=st.last, d=Number(L.d)||0, s=mgTkScore(st.q||[]);
+        res.className='mg-tk-res'+(L.b>0?(d>0?' win':(d<0?' lose':'')):'');
+        res.innerHTML='<span class="gr g-'+esc(L.g)+'">'+esc(L.g)+'</span><br>'+
+          '<b>'+won(L.p)+'점</b> · '+(L.b>0?(d>0?'+'+won(d)+' EXP':(d<0?won(d)+' EXP':'본전')):'연습')+(L.nb?' · 🏆 최고 기록':'')+
+          '<span class="brk">실은 칸 '+s.cells+'×'+MG_TK_PT.cell+' + 안 깔린 박스 '+s.order+'×'+MG_TK_PT.order+(s.crushed?(' − 찌그러짐 '+s.crushed+'×'+MG_TK_PT.crush):'')+(s.lost?(' · 못 실은 박스 '+s.lost+'개'):'')+'</span>';
+      }else{ res.className='mg-tk-res'; res.textContent='참가 EXP를 고르고 짐 싣기를 시작하세요'; }
     }
-    var ord=root.querySelector('#mgROrder');
-    if(ord){
-      if(st.last&&st.last.o&&st.last.o.length===4){
-        var md=['1위','2위','3위','4위'];
-        ord.innerHTML=st.last.o.map(function(ti,k){
-          var t=MG_RC_T[ti]||MG_RC_T[0];
-          return '<span class="mg-rom r'+(k+1)+(ti===st.last.pick?' mine':'')+'"><em>'+md[k]+'</em>'+t.no+'번</span>';
-        }).join('');
-      }else ord.innerHTML='';
-    }
-    var lv=root.querySelector('#mgRLive');
-    if(lv&&!st.running){ lv.className=''; lv.textContent=st.last?('지난 1위 '+st.last.w+'번'):'출발 대기'; }
-    var log=root.querySelector('#mgRLog');
+    var log=root.querySelector('#mgTkLog');
     if(log){
-      log.innerHTML=!a.length?'<span class="mg-log-none">아직 레이스가 없어요</span>':
+      log.innerHTML=!a.length?'<span class="mg-log-none">아직 기록이 없어요</span>':
         a.map(function(r){
           var d=Number(r.d)||0;
-          return '<div class="mg-log-row"><span class="d">'+r.w+'번 1위</span>'+
-            '<span class="l">'+(r.mode==='place'?'2등 안':'1등')+' · '+(Number(r.pick)+1)+'번</span>'+
-            '<span class="s'+(d>0?' up':(d<0?' dn':''))+'">'+(d>0?'+':'')+won(d)+'</span></div>';
+          return '<div class="mg-log-row"><span class="d">'+esc(r.g)+'등급 · '+won(r.p)+'점</span>'+
+            '<span class="l">'+r.n+'/'+r.q+'개'+(r.c?(' · 💥'+r.c):'')+'</span>'+
+            '<span class="s'+(d>0?' up':(d<0?' dn':''))+'">'+(r.b>0?((d>0?'+':'')+won(d)):'연습')+'</span></div>';
         }).join('');
     }
-    var ln=root.querySelector('#mgRLogN'); if(ln) ln.textContent=a.length?(a.length+'건'):'';
+    var ln=root.querySelector('#mgTkLogN'); if(ln) ln.textContent=a.length?(a.length+'판'):'';
+    this.paintNow(); this.paintTimer();
   }
 });
 
@@ -19533,7 +19716,7 @@ function lvRender(){
       '<li class="lv-guide-login'+(info.loginExp>0?' on':'')+'">🔐 로그인 상태 보너스<em>+'+won(LV_LOGIN_EXP)+' EXP</em></li>'+
       '<li class="lv-guide-signup'+(info.signupExp>0?' on':'')+'">🎉 회원가입 축하 보너스<em>+'+won(LV_SIGNUP_EXP)+' EXP</em></li>'+
       '<li>🎁 EXP 선물 받기<em>받은 만큼</em></li>'+
-      '<li>🎮 미니게임 (🎱 로또추첨 · 📈 모의투자 · 택배 레이싱)<em>걸어서 얻거나 잃은 만큼</em></li>'+
+      '<li>🎮 미니게임 (🎱 로또추첨 · 📈 모의투자 · 📦 트렁크 차곡차곡)<em>걸어서 얻거나 잃은 만큼</em></li>'+
       '<li>🛡️ 하루 배송 EXP 상한<em>하루 '+won(LV_DAY_CAP)+'건까지</em></li>'+
       '<li>🛡️ 하루 활동 EXP 상한<em>'+won(LV_ACT_CAP)+' EXP · 미래 날짜 제외</em></li>'+
     '</ul>';
