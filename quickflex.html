@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-22">
+<meta name="qf-ver" content="2026.12.11-23">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -4759,7 +4759,9 @@ html.qf-fs-xlarge .btx-pos-acts button{font-size:calc(7.6px * var(--fs-scale))}
   background:linear-gradient(135deg,rgba(var(--mint-rgb),.18),rgba(var(--cyan-rgb),.12))}
 .mg-rankb:active{transform:scale(.985)}
 .rk-wrap{padding:2px 0 4px}
-.rk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px}
+.rk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}
+.rk-cap{margin:0 2px 9px;font-size:calc(11px * var(--fs-scale));font-weight:650;color:var(--tx-2)}
+.rk-v small{font-size:.72em;font-weight:650;opacity:.75}
 .rk-tab{appearance:none;padding:9px 4px;margin:0;border-radius:12px;border:1px solid var(--line);
   background:rgba(var(--fg-rgb),.04);color:var(--tx-2);font:inherit;font-size:calc(10.5px * var(--fs-scale));
   font-weight:900;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
@@ -6002,8 +6004,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <div class="ent-rk-bar">
             <span class="ent-rk-t">🏆 순위표</span>
             <div class="ent-rk-pills" id="entRkPills" role="tablist" aria-label="순위 종류">
-              <button class="ent-rk-p on" type="button" data-rk-tab="exp" role="tab" aria-selected="true">👑 성실왕</button>
-              <button class="ent-rk-p" type="button" data-rk-tab="game" role="tab" aria-selected="false">💰 수익왕</button>
+              <button class="ent-rk-p on" type="button" data-rk-tab="dash" role="tab" aria-selected="true">🌅 새벽 질주</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="btc" role="tab" aria-selected="false">📈 모의투자</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="lotto" role="tab" aria-selected="false">🎱 로또</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
             </div>
             <span class="ent-rk-note" id="entRkNote">불러오는 중…</span>
           </div>
@@ -7100,7 +7104,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-22';
+const QF_VER = '2026.12.11-23';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -12565,10 +12569,15 @@ function mgUsableExp(){
   try{ return Math.max(0,Number(calcLevelInfo().exp)||0); }catch(e){ return 0; }
 }
 /* 게임 정산: delta 만큼 EXP 지갑을 움직이고, 총 EXP가 0 밑으로는 내려가지 않게 한다 */
-function mgSettle(delta){
+/* v2026.12.11-23 · 게임별 순위: 게임별 손익을 따로 적어 둔다 (전체 게임 손익 qf_game_exp_delta 는 그대로) */
+var MG_BY_KEY='qf_game_exp_by_v1';
+function mgByGame(){ try{ var o=JSON.parse(localStorage.getItem(MG_BY_KEY)||'null'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+function mgByAdd(gid,v){ if(!gid) return; try{ var o=mgByGame(); o[gid]=Math.round((Number(o[gid])||0)+(Number(v)||0)); localStorage.setItem(MG_BY_KEY,JSON.stringify(o)); }catch(e){} }
+function mgSettle(delta,gid){
   if(mgAdminExp()){ mgPaintWallet(); try{ lvRefresh(); }catch(e){} return MG_ADMIN_EXP; }
-  var base=mgBaseExp(), d=Math.max(-base, mgDelta()+Math.round(Number(delta)||0));
+  var prev=mgDelta(), base=mgBaseExp(), d=Math.max(-base, prev+Math.round(Number(delta)||0));
   mgSetDelta(d,Date.now());
+  if(gid) mgByAdd(gid,d-prev);
   mgPaintWallet();
   try{ lvRefresh(); }catch(e){}
   try{ qfCloudTouch(); }catch(e){}
@@ -12677,7 +12686,7 @@ function mgPaint(){
 var ENT_OPEN=false;
 function entRankPaint(){
   var box=$('#entRkList'); if(!box) return;
-  var tab=(QFR.tab==='game')?'game':'exp';
+  var tab=rankTabId(QFR.tab);
   var sp=rankSplit(tab), mine=qfMyRankKey(), i, h='', myNo=0, myE=null;
   Array.prototype.forEach.call(document.querySelectorAll('#entRkPills [data-rk-tab]'),function(b){
     var on=b.getAttribute('data-rk-tab')===tab;
@@ -12693,7 +12702,7 @@ function entRankPaint(){
   }
   if(QFR.err){ h='<div class="rk-empty">'+esc(QFR.err)+'</div>'; }
   else if(!sp.norm.length){
-    h='<div class="rk-empty">'+(QFR.busy?'랭킹을 불러오는 중…':'아직 랭킹 기록이 없어요.<br>게임을 한 번 하면 자동으로 올라가요.')+'</div>';
+    h='<div class="rk-empty">'+(QFR.busy?'랭킹을 불러오는 중…':('아직 '+esc(rankTabOf(tab).nm)+' 기록이 없어요.<br>게임을 한 번 하면 자동으로 올라가요.'))+'</div>';
   }else{
     h='<div class="rk-list">';
     for(i=0;i<sp.norm.length&&i<5;i++) h+=rankRowHTML(sp.norm[i],i+1,tab,sp.norm[i].key===mine);
@@ -12764,7 +12773,7 @@ function bindMini(){
   var rk=$('#lgRankChip'); if(rk) rk.addEventListener('click',function(){ rankOpen(); });
   document.addEventListener('click',function(e){
     var tb=e.target.closest('[data-rk-tab]');
-    if(tb){ QFR.tab=(tb.getAttribute('data-rk-tab')==='game')?'game':'exp'; rankPaint(); try{ entRankPaint(); }catch(err){} return; }
+    if(tb){ QFR.tab=rankTabId(tb.getAttribute('data-rk-tab')); rankPaint(); try{ entRankPaint(); }catch(err){} return; }
     var gr=e.target.closest('[data-gift-key]');
     if(gr){
       var k=gr.getAttribute('data-gift-key'), en=QFR.map[k];
@@ -12984,7 +12993,7 @@ function ltSavedGrade(pay){
     var rank=res?res.rank:0, exp=(draw&&rank>0&&rank<=5)?(LT_EXP[rank]||0):0;
     if(exp&&pay!==false&&!sv.paid[i]){
       sv.paid[i]=1; changed=true; paidNow+=exp;
-      try{ mgSettle(exp); }catch(e){}
+      try{ mgSettle(exp,'lotto'); }catch(e){}
     }
     rows.push({nums:g.nums,type:g.type,rank:rank,hits:res?res.hits:0,bonusHit:res?res.bonus:false,exp:exp,paid:!!sv.paid[i]});
   }
@@ -13250,7 +13259,7 @@ mgDefine({
     }
     st.out={games:games,at:Date.now(),mode:st.mode,seeds:seeds,label:label,type:ltTypeOf(st.mode,(st.mode==='pick')?st.fix.length:0)};
     st.drawing=true;
-    mgSettle(-LT_REC);
+    mgSettle(-LT_REC,'lotto');
     this.paint(root);
     var out=root.querySelector('#ltOut'); if(!out){ st.drawing=false; return; }
     var html='';
@@ -13334,7 +13343,7 @@ mgDefine({
       toast('EXP가 부족해요 — '+games.length+'게임 응모에 '+won(cost)+' EXP 필요 (보유 '+won(mgUsableExp())+' EXP)');
       return;
     }
-    mgSettle(-cost);
+    mgSettle(-cost,'lotto');
     sv=sv||{round:nx.round,date:nx.date,at:Date.now(),games:[],paid:[],mode:st.mode};
     sv.round=nx.round; sv.date=nx.date; sv.at=Date.now();
     for(i=0;i<games.length;i++){ sv.games.push({nums:games[i],type:type}); sv.paid.push(0); }
@@ -13517,7 +13526,7 @@ mgDefine({
           for(i=0;i<g.rows.length;i++) if(g.rows[i].rank&&(best===0||g.rows[i].rank<best)) best=g.rows[i].rank;
           sh+='<div class="lt-sv-ft">'+(best?('🎉 '+ltRankName(best)+' 적중!'):'이번 회차는 아쉽게 낙첨이에요')+
             (paidSum?(' · 이번 회차 보상 +'+won(paidSum)+' EXP'):'')+'</div>'+
-            '<div class="lt-sv-ft">당첨금은 회차·게임당 1번만 지급되고, 수익왕(게임 손익)에 함께 잡혀요.</div>';
+            '<div class="lt-sv-ft">당첨금은 회차·게임당 1번만 지급되고, 🎱 로또 순위(당첨 손익)에 함께 잡혀요.</div>';
         }else{
           sh+='<div class="lt-sv-ft">토요일 밤 추첨 뒤에 실제 당첨번호가 올라오면 자동으로 채점돼요. 응모 '+g.rows.length+'/'+LT_MAX_TICKETS+'게임 · 투자 '+won(LT_TICKET*g.rows.length)+' EXP</div>';
         }
@@ -14027,7 +14036,7 @@ function btxSwapPaint(){
       prev.className='btx-swap-prev'+(a>w.bal?' bad':'');
       if(a<BTX_RATE) prev.innerHTML='10 USDT부터 바꿀 수 있어요 · 보유 <b>'+btxU(w.bal)+'</b> USDT';
       else if(a>w.bal) prev.innerHTML='보유 USDT보다 많아요 · 최대 <b>'+won(btxSwMaxOut())+'</b> USDT';
-      else prev.innerHTML='<b>'+won(aa)+' USDT</b> → <b>'+won(aa/BTX_RATE)+' EXP</b> · 레벨·수익왕 바로 반영';
+      else prev.innerHTML='<b>'+won(aa)+' USDT</b> → <b>'+won(aa/BTX_RATE)+' EXP</b> · 레벨 바로 반영';
     }
     if(go){ go.disabled=!ok2; go.textContent='USDT → EXP 환전하기'; }
   }
@@ -16220,6 +16229,7 @@ mgDefine({
     S.over=true; st.phase='done'; st.cd=0; st.paused=false; st.hold={}; st.keyS=false;
     var score=mgDsScore(S), G=mgDsGrade(score), bet=st.paid||0, pay=Math.round(bet*G.m), d=pay-bet, m=mgDsMeters(S);
     if(pay>0) mgSettle(pay);
+    setTimeout(function(){ try{ rankPublish(true); }catch(e){} },900);
     if(!forced){ mgDsSfx('over'); setTimeout(function(){ mgDsSfx('grade',{g:G.g}); },620); }
     var best=mgDsBest(), nb=score>best.s;
     mgDsLsSet(MG_DS_BEST,{s:Math.max(best.s,score),m:Math.max(best.m,m),n:Math.max(best.n,S.delivered)});
@@ -16364,7 +16374,24 @@ mgDefine({
 var MG_GIFT_LEDGER='qf_gift_ledger_v1', MG_GIFT_SENT='qf_gift_sent_v1';
 var MG_GIFT_DAY_LIMIT=50000;
 var QR_PATH='/posts/_leaderboard', QG_PATH='/posts/_gifts';
-var QFR={tab:'exp',map:{},at:0,busy:false,err:'',pub:0};
+var QFR={tab:'dash',map:{},at:0,busy:false,err:'',pub:0};
+/* v2026.12.11-23 · 게임별 순위 탭 (예전 💰 수익왕 = 전체 게임 손익 합계는 게임별로 나눔) */
+var QFR_TABS=[
+  {id:'dash', ic:'🌅', nm:'새벽 질주', full:'새벽 질주 배송 · 최고 점수', unit:'점'},
+  {id:'btc',  ic:'📈', nm:'모의투자',  full:'모의투자 · 누적 손익', unit:'USDT', sign:true},
+  {id:'lotto',ic:'🎱', nm:'로또',      full:'로또추첨 · 당첨 손익', unit:'EXP', sign:true},
+  {id:'exp',  ic:'👑', nm:'성실왕',    full:'성실왕 · 총 EXP', unit:'EXP'}
+];
+function rankTabOf(t){ for(var i=0;i<QFR_TABS.length;i++) if(QFR_TABS[i].id===t) return QFR_TABS[i]; return QFR_TABS[0]; }
+function rankTabId(t){ if(t==='game') return 'dash'; return rankTabOf(t).id; }
+function rankMyGames(){
+  var g={}, by=mgByGame();
+  try{ var b=mgDsBest(); if(b.s>0) g.dash=Math.round(b.s); }catch(e){}
+  try{ var w=btxWallet(), hs=mgBtcHist(); if(w.pnl!==0||hs.length) g.btc=Math.round(Number(w.pnl)||0); }catch(e){}
+  if(Object.prototype.hasOwnProperty.call(by,'lotto')) g.lotto=Math.round(Number(by.lotto)||0);
+  return g;
+}
+function rankVal(e,tab){ if(tab==='exp') return e.exp; var v=e.games?e.games[tab]:undefined; return (typeof v==='number')?v:null; }
 var QGF={t:null,amt:0,busy:false,msg:'',ok:false,announce:true};
 function mgGiftLedger(){
   try{ var d=JSON.parse(localStorage.getItem(MG_GIFT_LEDGER)||'{}'); return (d&&typeof d==='object'&&!Array.isArray(d))?d:{}; }catch(e){ return {}; }
@@ -16426,6 +16453,7 @@ function rankPublish(force){
     lv:Math.max(1,Math.min(100,parseInt(info.lv,10)||1)),
     exp:Math.max(0,Math.round(info.exp)),
     gameDelta:Math.round(mgDelta()),
+    games:rankMyGames(),
     isAdmin:mgAdminExp()?1:0,
     uid:qfMyUid(),
     cid:qfCid(),
@@ -16446,6 +16474,7 @@ function rankNorm(k,v){
     lv:Math.max(1,Math.min(100,parseInt(v.lv,10)||1)),
     exp:Math.max(0,Math.round(Number(v.exp)||0)),
     gameDelta:Math.round(Number(v.gameDelta)||0),
+    games:(function(g){ var o={},k; if(g&&typeof g==='object'&&!Array.isArray(g)){ for(k in g){ if(k==='dash'||k==='btc'||k==='lotto'){ var n=Number(g[k]); if(isFinite(n)) o[k]=Math.round(n); } } } return o; })(v.games),
     isAdmin:(v.isAdmin===1||v.isAdmin===true),
     uid:String(v.uid||''),
     cid:String(v.cid||''),
@@ -16475,9 +16504,10 @@ function rankLoad(){
 }
 function rankSorted(tab){
   var arr=[], k, e;
-  for(k in QFR.map){ e=QFR.map[k]; if(e) arr.push(e); }
+  tab=rankTabId(tab);
+  for(k in QFR.map){ e=QFR.map[k]; if(e&&rankVal(e,tab)!==null) arr.push(e); }   /* 그 게임 기록이 있는 사람만 */
   arr.sort(function(a,b){
-    var av=(tab==='game')?a.gameDelta:a.exp, bv=(tab==='game')?b.gameDelta:b.exp;
+    var av=rankVal(a,tab), bv=rankVal(b,tab);
     if(bv!==av) return bv-av;
     if(a.exp!==b.exp) return b.exp-a.exp;
     return String(a.nick).localeCompare(String(b.nick));
@@ -16490,31 +16520,32 @@ function rankSplit(tab){
   return {norm:norm,adm:adm};
 }
 function rankValTxt(e,tab){
-  var v=(tab==='game')?e.gameDelta:e.exp;
-  return (v>0&&tab==='game'?'+':'')+won(v);
+  var T=rankTabOf(rankTabId(tab)), v=rankVal(e,T.id); if(v===null) return '—';
+  return (v>0&&T.sign?'+':'')+won(v)+(T.unit==='점'?'점':'');
 }
 function rankRowHTML(e,no,tab,mine){
   var cls='rk-row'+(mine?' me':'')+(e.isAdmin?' adm':'');
-  var sub=(e.isAdmin?'👑 운영자 · ':'')+'Lv.'+e.lv+(tab==='exp'?(' · 게임 '+(e.gameDelta>0?'+':'')+won(e.gameDelta)):(' · '+won(e.exp)+' EXP'));
+  tab=rankTabId(tab);
+  var T=rankTabOf(tab), rv=rankVal(e,tab);
+  var sub=(e.isAdmin?'👑 운영자 · ':'')+'Lv.'+e.lv+(tab==='exp'?(' · 게임 '+(e.gameDelta>0?'+':'')+won(e.gameDelta)):(' · '+won(e.exp)+' EXP'))+(tab==='btc'||tab==='lotto'?'':'');
   var noTxt=e.isAdmin?'👑':(no<=3?String(no):String(no));
   var noCls='rk-no'+(no===1?' p1':(no===2?' p2':(no===3?' p3':'')));
   return '<button class="'+cls+'" type="button" data-gift-key="'+esc(e.key)+'">'+
     '<span class="'+noCls+'">'+noTxt+'</span>'+
     '<span class="rk-nk"><b>'+esc(e.nick)+'</b><span>'+esc(sub)+'</span></span>'+
-    '<span class="rk-v'+((tab==='game'&&e.gameDelta<0)?' dn':(tab==='game'&&e.gameDelta>0?' up':''))+'">'+esc(rankValTxt(e,tab))+'</span>'+
+    '<span class="rk-v'+((T.sign&&rv<0)?' dn':(T.sign&&rv>0?' up':''))+'">'+esc(rankValTxt(e,tab))+(T.sign?'<small> '+T.unit+'</small>':'')+'</span>'+
   '</button>';
 }
 function rankPaint(){
   var body=$('#rkBody'); if(!body) return;
-  var tab=(QFR.tab==='game')?'game':'exp';
+  var tab=rankTabId(QFR.tab), TT=rankTabOf(tab);
   var sp=rankSplit(tab), mine=qfMyRankKey(), i, h='', myNo=0, myE=null;
   for(i=0;i<sp.norm.length;i++){ if(sp.norm[i].key===mine){ myNo=i+1; myE=sp.norm[i]; break; } }
   var admMe=null;
   for(i=0;i<sp.adm.length;i++){ if(sp.adm[i].key===mine){ admMe=sp.adm[i]; break; } }
-  h+='<div class="rk-tabs">'+
-    '<button class="rk-tab'+(tab==='exp'?' on':'')+'" type="button" data-rk-tab="exp">👑 성실왕 · 총 EXP</button>'+
-    '<button class="rk-tab'+(tab==='game'?' on':'')+'" type="button" data-rk-tab="game">🎰 수익왕 · 게임 순익</button>'+
-    '</div>';
+  h+='<div class="rk-tabs">';
+  for(i=0;i<QFR_TABS.length;i++) h+='<button class="rk-tab'+(tab===QFR_TABS[i].id?' on':'')+'" type="button" data-rk-tab="'+QFR_TABS[i].id+'">'+QFR_TABS[i].ic+' '+QFR_TABS[i].nm+'</button>';
+  h+='</div><div class="rk-cap">'+esc(TT.ic+' '+TT.full)+(tab==='lotto'?' · 12월 11일부터 집계':'')+'</div>';
   /* 내 순위 */
   if(admMe){
     h+='<div class="rk-me"><span class="rk-me-i">👑</span>'+
@@ -16522,11 +16553,11 @@ function rankPaint(){
       '<span class="rk-me-v">'+esc(rankValTxt(admMe,tab))+'</span></div>';
   }else if(myE){
     h+='<div class="rk-me"><span class="rk-me-i">#'+myNo+'</span>'+
-      '<span class="rk-me-t"><b>'+esc(myE.nick)+' (나)</b><span>Lv.'+myE.lv+' · '+(tab==='exp'?'총 EXP':'게임 순이익')+' 순위</span></span>'+
+      '<span class="rk-me-t"><b>'+esc(myE.nick)+' (나)</b><span>Lv.'+myE.lv+' · '+esc(TT.nm)+' 순위</span></span>'+
       '<span class="rk-me-v">'+esc(rankValTxt(myE,tab))+'</span></div>';
   }else{
     h+='<div class="rk-me"><span class="rk-me-i">?</span>'+
-      '<span class="rk-me-t"><b>아직 순위에 없어요</b><span>'+(mine?'랭킹에 참가하는 중이에요. 잠시 뒤 다시 열어 보세요.':'닉네임을 정하면 자동으로 랭킹에 참가해요')+'</span></span>'+
+      '<span class="rk-me-t"><b>아직 순위에 없어요</b><span>'+(!mine?'닉네임을 정하면 자동으로 랭킹에 참가해요':(tab==='exp'?'랭킹에 참가하는 중이에요. 잠시 뒤 다시 열어 보세요.':(esc(TT.nm)+' 게임을 한 번 하면 올라가요')))+'</span></span>'+
       '<span class="rk-me-v">—</span></div>';
   }
   if(QFR.err){ h+='<div class="rk-empty">'+esc(QFR.err)+'</div>'; }
@@ -16539,7 +16570,7 @@ function rankPaint(){
     h+='</div>';
   }
   /* 본선 TOP 20 */
-  h+='<div class="rk-sec">'+(tab==='exp'?'👑 성실왕':'🎰 수익왕')+' TOP 20 <span>'+(QFR.at?('업데이트 '+lgFmtTime(QFR.at)):'')+'</span></div>';
+  h+='<div class="rk-sec">'+esc(TT.ic+' '+TT.nm)+' TOP 20 <span>'+(QFR.at?('업데이트 '+lgFmtTime(QFR.at)):'')+'</span></div>';
   if(sp.norm.length){
     h+='<div class="rk-list">';
     for(i=0;i<sp.norm.length&&i<20;i++) h+=rankRowHTML(sp.norm[i],i+1,tab,sp.norm[i].key===mine);
@@ -16547,12 +16578,12 @@ function rankPaint(){
   }else{
     h+='<div class="rk-empty">아직 참가자가 없어요.</div>';
   }
-  h+='<p class="rk-foot">랭킹에는 닉네임·레벨·EXP·게임 손익만 올라가요. 수입·정산 금액은 서버로 보내지 않아요.<br>'+
+  h+='<p class="rk-foot">랭킹에는 닉네임·레벨·EXP·게임별 기록(새벽 질주 최고 점수·모의투자 손익·로또 손익)만 올라가요. 수입·정산 금액은 서버로 보내지 않아요.<br>'+
     '닉네임을 누르면 🎁 EXP 선물을 보낼 수 있어요. (선물은 로그인한 사람끼리)</p>';
   body.innerHTML=h;
 }
 function rankOpen(tab){
-  if(tab) QFR.tab=tab;
+  if(tab) QFR.tab=rankTabId(tab);
   openMS('mRankWrap');
   rankPaint();
   rankPublish(true);
