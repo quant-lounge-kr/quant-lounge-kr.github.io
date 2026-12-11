@@ -3296,20 +3296,41 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 .lv-ft:active{transform:scale(.96)}
 .lv-ft em{font-style:normal;font-size:calc(13px * var(--fs-scale));line-height:1}
 .lv-ft b{font-size:calc(8.5px * var(--fs-scale));font-weight:750;color:var(--mint-tx-b);letter-spacing:-.01em}
-/* 홈 상단 · 🎮 미니게임 바로가기 (운세 버튼 자리) — 황금색 + 빛 스윕 (v2026.12.11-13) */
-.lv-mg{position:relative;overflow:hidden;min-width:58px;padding:0 9px;
-  border-color:rgba(255,205,90,.75);
-  background:linear-gradient(150deg,#ffeaa8 0%,#f7c847 36%,#e2a41d 70%,#ca8a10 100%);
-  box-shadow:0 9px 20px -13px rgba(201,134,15,.95),inset 0 1px 0 rgba(255,255,255,.6)}
-.lv-mg em{font-size:calc(13.5px * var(--fs-scale));text-shadow:0 1px 1px rgba(120,74,0,.32)}
-.lv-mg b{color:#4a2f00;font-weight:900;white-space:nowrap;letter-spacing:-.03em;
-  text-shadow:0 1px 0 rgba(255,255,255,.42)}
-.lv-mg::after{content:'';position:absolute;top:-60%;left:-70%;width:56%;height:220%;
-  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 100%);
+/* 홈 상단 · 🎮 미니게임 바로가기 (운세 버튼 자리) — 메탈릭 골드 + 광택 스윕 + 별빛 (v2026.12.11-13) */
+.lv-mg{position:relative;overflow:hidden;min-width:60px;padding:0 10px;
+  border:1px solid rgba(255,238,186,.9);
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.55) 7%,rgba(255,255,255,0) 27%),
+    linear-gradient(158deg,#fff8dd 0%,#ffe7a0 16%,#f8c94a 40%,#dea11b 58%,#f7d267 76%,#eab223 92%,#d99a16 100%);
+  animation:lvMgGlow 3.4s ease-in-out infinite}
+@keyframes lvMgGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,209,102,.42),0 10px 22px -14px rgba(196,132,12,.95),
+    0 0 14px -6px rgba(255,196,64,.45),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 1px rgba(146,92,0,.3)}
+  50%{box-shadow:0 0 0 1px rgba(255,225,146,.66),0 12px 26px -14px rgba(196,132,12,1),
+    0 0 22px -4px rgba(255,205,80,.78),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 1px rgba(146,92,0,.3)}}
+.lv-mg em{font-size:calc(13.5px * var(--fs-scale));filter:drop-shadow(0 1px 1px rgba(120,74,0,.35))}
+.lv-mg b{color:#3d2700;font-size:calc(9.5px * var(--fs-scale));font-weight:900;white-space:nowrap;
+  letter-spacing:-.04em;text-shadow:0 1px 0 rgba(255,255,255,.62)}
+/* 사선으로 스윽 지나가는 광택 */
+.lv-mg::after{content:'';position:absolute;top:-60%;left:-72%;width:52%;height:220%;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 100%);
   transform:rotate(14deg);pointer-events:none;
-  animation:lvMgSheen 3.6s ease-in-out infinite}
-@keyframes lvMgSheen{0%,56%{left:-70%}80%,100%{left:132%}}
-@media (prefers-reduced-motion: reduce){ .lv-mg::after{animation:none;opacity:0} }
+  animation:lvMgSheen 3.2s ease-in-out infinite}
+@keyframes lvMgSheen{0%,52%{left:-72%}78%,100%{left:132%}}
+/* 모서리 별빛 ✦ */
+.lv-mg::before{content:'✦';position:absolute;top:1px;right:5px;font-size:8px;line-height:1;
+  color:#fffdf2;text-shadow:0 0 4px rgba(255,232,150,.95),0 0 9px rgba(255,205,80,.85);
+  pointer-events:none;animation:lvMgSpark 2.6s ease-in-out infinite}
+.lv-mg b::after{content:'✦';position:absolute;right:3px;bottom:0;font-size:6px;line-height:1;
+  color:#fffbe8;text-shadow:0 0 4px rgba(255,232,150,.9);pointer-events:none;
+  animation:lvMgSpark 3.1s ease-in-out .8s infinite}
+@keyframes lvMgSpark{
+  0%,100%{opacity:.3;transform:scale(.65) rotate(-8deg)}
+  42%{opacity:1;transform:scale(1.18) rotate(8deg)}
+  68%{opacity:.45;transform:scale(.85) rotate(0deg)}}
+@media (prefers-reduced-motion: reduce){
+  .lv-mg{animation:none}
+  .lv-mg::after,.lv-mg::before,.lv-mg b::after{animation:none;opacity:0} }
 /* ---- 🔮 실제 만세력 · 띠 · 별자리 운세 ---- */
 .ft-modal{max-width:400px}
 .ft-prof{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);margin-bottom:9px}
