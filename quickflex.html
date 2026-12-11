@@ -5290,6 +5290,108 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 @media (max-width:359px){.txe-grid{grid-template-columns:1fr}.txe-iw input{width:88px}}
 </style>
 
+<style>
+/* ===== v-38 · 업무 시작·종료 / 일상점검 표시 / 기간 단가 / 걸음수 ===== */
+.wk-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 9px 9px 13px;border-radius:14px;
+  background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.wk-bar[hidden],.insp-nudge[hidden],.stp[hidden]{display:none!important}
+.wk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wk-tx b{display:flex;align-items:center;gap:6px;font-size:calc(12px * var(--fs-scale));font-weight:700;color:var(--tx);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.wk-tx span{font-size:calc(10px * var(--fs-scale));color:var(--tx-3);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-btn{flex:none;height:34px;padding:0 13px;border-radius:10px;border:0;font-size:calc(11.5px * var(--fs-scale));font-weight:700;letter-spacing:-.01em;
+  color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));transition:transform .1s}
+.wk-btn:active{transform:scale(.96)}
+.wk-btn.stop{color:#fff;background:linear-gradient(135deg,rgba(var(--rose-rgb),.98),rgba(var(--rose-rgb),.78))}
+.wk-btn.again{color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.3)}
+.wk-bar.run{border-color:rgba(var(--rose-rgb),.32);background:linear-gradient(180deg,rgba(var(--rose-rgb),.085),rgba(var(--rose-rgb),.025))}
+.wk-bar.done{border-color:rgba(var(--mint-rgb),.22)}
+.wk-bar.pick{border-color:rgba(var(--amber-rgb),.38);background:rgba(var(--amber-rgb),.065)}
+.wk-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:rgb(var(--rose-rgb));box-shadow:0 0 0 3px rgba(var(--rose-rgb),.2);animation:wkPulse 1.6s ease-in-out infinite}
+@keyframes wkPulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.wk-dot{animation:none}}
+.wk-cancel{font:inherit;color:var(--tx-3);text-decoration:underline;background:none;border:0;padding:0;margin:0}
+.wk-pick{display:flex;gap:6px;flex:none}
+.wk-pick button{height:34px;padding:0 12px;border-radius:10px;font-size:calc(11.5px * var(--fs-scale));font-weight:700;color:var(--mint-tx);
+  background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.32)}
+.wk-pick button:active{transform:scale(.96)}
+.wk-pick .wk-skip{color:var(--tx-2);background:transparent;border-color:var(--line)}
+.wk-bar.pick{flex-wrap:wrap}
+.bk2-chk input,.insp-nd-row input{-webkit-appearance:none;appearance:none;width:19px;height:19px;flex:none;margin:0;
+  border-radius:6px;border:1.5px solid rgba(var(--fg-rgb),.24);background:rgba(var(--fg-rgb),.06);position:relative;cursor:pointer;transition:.13s}
+.bk2-chk input:checked,.insp-nd-row input:checked{background:linear-gradient(135deg,var(--mint-hi),var(--mint));border-color:transparent}
+.bk2-chk input:checked::after,.insp-nd-row input:checked::after{content:'';position:absolute;left:6px;top:1.5px;width:5px;height:10px;
+  border:solid var(--on-accent);border-width:0 2px 2px 0;transform:rotate(40deg)}
+.wk-bar.pick .wk-tx{flex:1 1 100%}
+.wk-bar.pick .wk-pick{width:100%}
+.wk-bar.pick .wk-pick button{flex:1}
+
+.insp-nudge{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:8px 6px 8px 12px;border-radius:14px;
+  background:rgba(var(--amber-rgb),.07);border:1px solid rgba(var(--amber-rgb),.3)}
+.in-ic{font-size:calc(16px * var(--fs-scale));flex:none}
+.in-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.in-tx b{font-size:calc(11.5px * var(--fs-scale));font-weight:700;color:var(--tx);letter-spacing:-.01em}
+.in-tx span{font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.in-go{flex:none;height:32px;padding:0 12px;border-radius:9px;font-size:calc(11px * var(--fs-scale));font-weight:700;
+  color:rgb(var(--amber-rgb));background:rgba(var(--amber-rgb),.13);border:1px solid rgba(var(--amber-rgb),.35)}
+.in-x{flex:none;width:30px;height:32px;border:0;background:none;color:var(--tx-3);font-size:calc(12px * var(--fs-scale))}
+.insp-nd-row{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:12px;
+  background:rgba(var(--fg-rgb),.035);border:1px solid var(--line);font-size:calc(11px * var(--fs-scale));color:var(--tx-2);cursor:pointer}
+.insp-nd-row input{width:18px;height:18px;accent-color:var(--mint);flex:none}
+.insp-cal-note{margin:6px 0 0;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);line-height:1.6}
+.insp-cal-note i{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 3px 0 1px;vertical-align:1px}
+.insp-cal-note i.ok{background:rgba(var(--mint-rgb),.9)}
+.insp-cal-note i.bad{background:rgb(var(--rose-rgb))}
+
+.cell .ip{position:absolute;left:3px;bottom:3px;width:6px;height:6px;border-radius:50%;pointer-events:none}
+.cell .ip.ok{background:rgba(var(--mint-rgb),.85)}
+.cell .ip.bad{background:rgb(var(--rose-rgb));box-shadow:0 0 0 2px rgba(var(--rose-rgb),.22)}
+.cell.ibad:not(.sel){border-color:rgba(var(--rose-rgb),.5)}
+
+.stp{margin-top:9px;padding:9px 11px 10px;border-radius:13px;background:rgba(var(--fg-rgb),.03);border:1px solid var(--line)}
+.stp-top{display:flex;align-items:center;gap:7px}
+.stp-k{font-size:calc(11.5px * var(--fs-scale));font-weight:650;color:var(--tx-2);letter-spacing:-.01em;flex:none}
+.stp-hint{flex:1;min-width:0;font-size:calc(9.5px * var(--fs-scale));color:rgba(var(--tx3-rgb),.95);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp-inp{flex:none;width:84px;height:30px;border-radius:9px;padding:0 8px;text-align:right;font-size:calc(13.5px * var(--fs-scale));font-weight:650;
+  color:var(--tx);background:var(--sunken);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.stp-u{flex:none;font-size:calc(10px * var(--fs-scale));font-weight:600;color:var(--tx-3);margin-left:-3px}
+.stp-acts{display:flex;gap:5px;margin-top:8px}
+.stp-acts button{flex:1;min-width:0;height:27px;border-radius:8px;font-size:calc(10.5px * var(--fs-scale));font-weight:600;letter-spacing:-.01em;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.045);border:1px solid var(--line)}
+.stp-acts button:active{transform:scale(.97)}
+.stp-ol{margin:0;padding-left:20px;font-size:calc(12px * var(--fs-scale));line-height:1.7;color:var(--tx-2)}
+.stp-ol li{margin-bottom:6px}
+.stp-ol b{color:var(--tx);font-weight:700}
+.stp-tip{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:calc(10.5px * var(--fs-scale));line-height:1.65;color:var(--tx-3);
+  background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.stp-tip b{color:var(--tx-2)}
+.stp-tip code{font-size:calc(10px * var(--fs-scale));word-break:break-all;color:var(--mint-tx)}
+.stp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stp-kpi{padding:10px 10px 11px;border-radius:11px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line);min-width:0}
+.stp-kpi k{display:block;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3)}
+.stp-kpi b{display:block;margin-top:3px;font-size:calc(15px * var(--fs-scale));font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp-kpi b small{font-size:calc(10px * var(--fs-scale));font-weight:600;color:var(--tx-3);margin-left:1px}
+
+.bk-open{width:100%;margin-top:8px}
+.bk2-f{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.bk2-f>span{width:50px;flex:none;font-size:calc(11px * var(--fs-scale));font-weight:650;color:var(--tx-2)}
+.bk2-f select,.bk2-f input{flex:1;min-width:0;height:40px;border-radius:10px;padding:0 10px;font-size:calc(13px * var(--fs-scale));
+  color:var(--tx);background:var(--sunken);border:1px solid var(--line);font-family:inherit}
+.bk2-f input[type=date]{padding:0 6px;font-size:calc(12px * var(--fs-scale))}
+.bk2-f em,.bk2-f i{font-style:normal;font-size:calc(11px * var(--fs-scale));color:var(--tx-3);flex:none}
+.bk2-q{display:flex;gap:5px;margin:-2px 0 10px 58px}
+.bk2-q button{flex:1;min-width:0;height:28px;border-radius:8px;font-size:calc(10px * var(--fs-scale));font-weight:600;color:var(--tx-2);
+  background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);white-space:nowrap}
+.bk2-chk{display:flex;align-items:flex-start;gap:8px;margin:4px 0 12px;font-size:calc(11px * var(--fs-scale));line-height:1.5;color:var(--tx-2);cursor:pointer}
+.bk2-chk input{width:17px;height:17px;flex:none;margin-top:1px;accent-color:var(--mint)}
+.bk2-prev{padding:11px 12px;border-radius:12px;font-size:calc(11px * var(--fs-scale));line-height:1.65;color:var(--tx-3);
+  background:rgba(var(--fg-rgb),.03);border:1px dashed var(--line)}
+.bk2-prev b{color:var(--tx);font-weight:700}
+.bk2-prev b.up{color:var(--mint-tx)}
+.bk2-prev b.dn{color:rgb(var(--rose-rgb))}
+.bk2-undo{margin-left:4px;height:26px;padding:0 10px;border-radius:8px;font-size:calc(10.5px * var(--fs-scale));font-weight:700;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+#bulkApply:disabled{opacity:.42}
+</style>
 </head>
 <body>
 
@@ -5402,6 +5504,9 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <em aria-hidden="true">🎮</em><b>미니게임</b>
       </button>
       </div>
+
+      <div class="wk-bar" id="wkBar" hidden></div>
+      <div class="insp-nudge" id="inspNudge" role="status" hidden></div>
 
       <section class="hero card">
         <div class="hero-top">
@@ -5558,6 +5663,18 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
             <button class="hrs-def hrs-rev" id="hrsRevert" data-hrevert hidden></button>
           </div>
         </div>
+        <div class="stp" id="stpBox" hidden>
+          <div class="stp-top">
+            <span class="stp-k">👟 걸음수</span>
+            <span class="stp-hint" id="stpHint">건강 앱 걸음수를 넣어 두면 활동량이 쌓여요</span>
+            <input class="stp-inp" id="stpInp" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="걸음수">
+            <span class="stp-u">보</span>
+          </div>
+          <div class="stp-acts">
+            <button type="button" id="stpPaste">📋 붙여넣기</button>
+            <button type="button" id="stpHow">아이폰 단축어 만드는 법</button>
+          </div>
+        </div>
         <div class="memo" id="memoBox">
           <div class="memo-head">
             <span class="memo-ic" aria-hidden="true">📝</span>
@@ -5701,6 +5818,15 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         </div>
         <div class="mixbar" id="mixBar"></div>
         <div class="mixlist" id="mixList"></div>
+      </div>
+
+      <div class="card scard" id="stpCard" hidden>
+        <div class="sc-head">
+          <span class="sc-t">👟 걸음수</span>
+          <span class="sc-h" id="stpPer">—</span>
+        </div>
+        <div class="stp-kpis" id="stpKpis"></div>
+        <p class="sc-note">날짜 창에서 넣은 걸음수를 모아 보여줘요.</p>
       </div>
 
       <div class="card scard" style="display:flex;flex-direction:column;justify-content:center;gap:11px">
@@ -6278,10 +6404,56 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       <p class="sheet-desc">갯수만 넣으면 단가로 자동 계산해요.</p>
       <div id="presetList"></div>
       <button class="ghost-btn" id="addPreset" style="margin-top:8px;width:100%">＋ 프리셋 추가</button>
-      <p class="sc-note">단가를 바꿔도 이미 입력한 날짜의 금액은 그대로 남아요.</p>
+      <button class="ghost-btn bk-open" id="bulkOpen" type="button">📅 기간 단가 한꺼번에 바꾸기</button>
+      <p class="sc-note">단가를 바꿔도 이미 입력한 날짜의 금액은 그대로 남아요. 지난 날짜까지 바꾸려면 <b>기간 단가 한꺼번에 바꾸기</b>를 써요.</p>
     </div>
     <div class="m-foot">
       <button class="sheet-btn" id="presetSave">💾 저장하고 닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mBulkWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="기간 단가 한꺼번에 바꾸기">
+    <div class="m-head"><b>📅 기간 단가 한꺼번에 바꾸기</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <p class="sheet-desc">회사 단가가 바뀌었는데 지난 날짜에 옛 단가로 넣었을 때 써요.<br>고른 기간에 넣은 그 항목의 단가만 바뀌고, 건수는 그대로예요.</p>
+      <div class="bk2-f"><span>항목</span><select id="bulkPreset" aria-label="바꿀 단가 항목"></select></div>
+      <div class="bk2-f"><span>새 단가</span><input id="bulkRate" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="예: 850" aria-label="새 단가"><em>원</em></div>
+      <div class="bk2-f"><span>기간</span><input type="date" id="bulkFrom" aria-label="시작 날짜"><i>~</i><input type="date" id="bulkTo" aria-label="끝 날짜"></div>
+      <div class="bk2-q" role="group" aria-label="기간 빠르게 고르기">
+        <button type="button" data-bq="per">이번 정산 기간</button>
+        <button type="button" data-bq="prev">지난 정산 기간</button>
+        <button type="button" data-bq="month">이번 달</button>
+      </div>
+      <label class="bk2-chk"><input type="checkbox" id="bulkFut" checked><span>앞으로 넣을 날도 이 단가로 계산 (프리셋 단가도 바꾸기)</span></label>
+      <div class="bk2-prev" id="bulkPrev" aria-live="polite">항목과 새 단가를 넣으면 바뀌는 날짜가 여기에 보여요.</div>
+    </div>
+    <div class="m-foot">
+      <button class="sheet-btn" id="bulkApply" type="button" disabled>바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mStpWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="걸음수 단축어 만드는 법">
+    <div class="m-head"><b>👟 걸음수 단축어 만드는 법</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <p class="sheet-desc">아이폰 건강 앱의 오늘 걸음수를 복사해 주는 단축어를 한 번만 만들어 두면, 퇴근할 때 실행하고 퀵플렉스에서 붙여넣기만 하면 돼요.</p>
+      <ol class="stp-ol">
+        <li>아이폰 <b>단축어</b> 앱을 열고 오른쪽 위 <b>＋</b></li>
+        <li><b>동작 추가</b> → 검색에 <b>건강</b> → <b>건강 샘플 찾기</b>를 골라요</li>
+        <li>조건을 <b>유형: 걸음</b>, <b>시작 날짜: 오늘</b>로 맞춰요</li>
+        <li>검색에 <b>통계</b> → <b>통계 계산</b>을 넣고 <b>합계</b>로 바꿔요</li>
+        <li>검색에 <b>클립보드</b> → <b>클립보드에 복사</b>를 넣어요</li>
+        <li>이름을 <b>퀵플렉스 걸음수</b>로 저장해요 (처음 실행 때 건강 데이터 접근을 허용해요)</li>
+        <li>퇴근할 때 단축어를 실행하고, 퀵플렉스 날짜 창 <b>👟 걸음수</b>에서 <b>📋 붙여넣기</b></li>
+      </ol>
+      <p class="stp-tip"><b>더 편하게:</b> 단축어 앱 <b>자동화</b>에서 매일 퇴근 시간에 이 단축어가 저절로 돌게 해 둘 수 있어요.<br>
+      <b>사파리로 쓰는 분:</b> 마지막에 <b>URL 열기</b>를 더하고 <code>https://quant-lounge-kr.github.io/quickflex.html?steps=</code> 뒤에 통계 결과를 붙이면 열자마자 들어가요. (홈 화면 앱은 붙여넣기를 써 주세요)<br>
+      <b>갤럭시:</b> 삼성 헬스에서 숫자를 보고 직접 넣어 주세요.</p>
     </div>
   </div>
 </div>
@@ -6326,6 +6498,8 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       <div class="insp-note" id="inspNoteBox" hidden>
         <textarea id="inspNote" maxlength="300" rows="3" placeholder="불량 항목 조치 내용을 적어두세요. 예) 좌측 후미등 전구 교체"></textarea>
       </div>
+      <label class="insp-nd-row"><input type="checkbox" id="inspNdTog"><span>점검 안 한 날, 앱을 열면 홈에 알려 주기</span></label>
+      <p class="insp-cal-note">홈 달력 왼쪽 아래 점: <i class="ok"></i>점검함 · <i class="bad"></i>불량 있음</p>
       <p class="insp-foot-note">화물자동차 운수사업법 시행규칙 [별지 제14호의5서식] 11개 항목 · 기록은 이 기기에만 저장돼요.</p>
     </div>
     <div class="insp-bar"><button class="sheet-btn" id="inspImage" type="button">📄 월간 점검표 이미지 저장</button></div>
@@ -6912,7 +7086,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-37';
+const QF_VER = '2026.12.11-38';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8213,6 +8387,7 @@ function renderCalendar(){
       return;
     }
     var c=dCount(k), g=dGross(k), e=dExp(k), hh=dHours(k), memo=dayMemo(k);
+    var ist=inspCalState(k);
     var amt=mode==='net'?(g-e):g;
     var wd=kd.getDay();
     var hi=holInfo(k);
@@ -8226,6 +8401,7 @@ function renderCalendar(){
     if(hi) cls+=hi.h?' hol':' ev';
     if(k===tKey) cls+=' today';
     if(k===sel) cls+=' sel';
+    if(ist==='bad') cls+=' ibad';
     var style='';
     if((c>0||hh>0)&&max>0){
       var v=(mode==='net'?Math.max(0,amt):g);
@@ -8239,7 +8415,7 @@ function renderCalendar(){
       var one=memo.replace(/\s+/g,' ').trim();
       memoLine='<span class="mm'+(memoPrev?'':' only')+'" title="'+escAttr(one)+'">📝'+(memoPrev?(' '+esc(one)):'')+'</span>';
     }
-    var aria=mm+'월 '+dd+'일'+(hi?', '+hi.n:'')+(rest?(ovN===1?', 개별 휴무':', 고정휴무'):'')+(memo?(', 메모: '+memo.replace(/\s+/g,' ')):'');
+    var aria=mm+'월 '+dd+'일'+(hi?', '+hi.n:'')+(rest?(ovN===1?', 개별 휴무':', 고정휴무'):'')+(memo?(', 메모: '+memo.replace(/\s+/g,' ')):'')+(ist==='bad'?', 일상점검 불량':(ist==='ok'?', 일상점검 함':''));
     html+='<button class="'+cls+'" data-k="'+k+'"'+style+' aria-label="'+escAttr(aria)+'">'+
       (k===bestKey?'<span class="cr" aria-hidden="true">👑</span>':'')+
       '<span class="d'+(md?' md':'')+'">'+(md?(mm+'/'+dd):dd)+'</span>'+
@@ -8249,6 +8425,7 @@ function renderCalendar(){
       (amt?'<span class="a">'+compact(amt)+'</span>':'')+
       (hh>0?'<span class="h">'+fmtH(hh)+'h</span>':'')+
       memoLine+
+      (ist?'<span class="ip '+ist+'" aria-hidden="true"></span>':'')+
       '</button>';
   });
   $('#grid').innerHTML=html;
@@ -19451,7 +19628,7 @@ function bkXor(u8,pw){
 }
 function bkCollect(){
   var keys={};
-  [KEY,CAR_KEY,PREF_KEY,WAGE_KEY,INS_KEY,INSP_KEY,INSP_META_KEY,FT_PROFILE_KEY].forEach(function(k){
+  [KEY,CAR_KEY,PREF_KEY,WAGE_KEY,INS_KEY,INSP_KEY,INSP_META_KEY,FT_PROFILE_KEY,STP_KEY].forEach(function(k){
     try{ var v=localStorage.getItem(k); if(v!=null&&v!=='') keys[k]=v; }catch(e){}
   });
   return {v:1,at:Date.now(),ver:QF_VER,keys:keys};
@@ -21981,6 +22158,7 @@ function qfBundle(){
   try{ b.data.car=JSON.parse(JSON.stringify(car)); }catch(e){}
   try{ b.data.wage=JSON.parse(JSON.stringify(wage)); }catch(e){}
   try{ b.data.insp={data:JSON.parse(JSON.stringify(inspData)),meta:JSON.parse(JSON.stringify(inspMeta))}; }catch(e){}
+  try{ b.data.steps=JSON.parse(JSON.stringify(stpData)); }catch(e){}
   try{ b.data.game={d:mgDelta(),at:mgDeltaAt()}; }catch(e){}
   try{ var uw=btxWallet(); b.data.usdt={bal:uw.bal,pnl:uw.pnl,carry:uw.carry,at:uw.at||Date.now()}; }catch(e){}
   try{ var ltsv=ltSavedGet(); if(ltsv) b.data.lotto=ltsv; }catch(e){}
@@ -22166,6 +22344,9 @@ function qfApplyBundleInner(b){
       }
       inspLoad(); inspRefreshRow(); n++;
     }catch(e){}
+  }
+  if(d.steps&&typeof d.steps==='object'){
+    try{ if(stpMerge(d.steps)){ n++; stpPaint(); stpStatsPaint(); } }catch(e){}
   }
   if(vis){ try{ renderHero(); renderCalendar(); renderPanel(); renderStats(); renderCar(); renderWageUI(); renderMoreRows(); }catch(e){} }
   lvRefresh();
@@ -22687,6 +22868,7 @@ function qfRestoreAny(obj){
         inspLoad(); inspRefreshRow();
       }catch(e){}
     }
+    if(typeof K[STP_KEY]==='string'){ try{ stpMerge(JSON.parse(K[STP_KEY])); }catch(e){} }
     var extra=[PREF_KEY,INS_KEY,INSP_META_KEY,FT_PROFILE_KEY];
     if(typeof QC_KEY!=='undefined') extra.push(QC_KEY);
     extra.forEach(function(k){
@@ -23608,6 +23790,445 @@ function hgOnOpen(){
   hgRender();
 }
 
+/* ================= v-38 · 택배의달인과 비교해 넣은 4가지 =================
+   ① ⏱ 업무 시작·종료 버튼 → 그날 근무시간 자동 입력
+   ② 🔧 일상점검 달력 표시(초록 점=점검, 빨강=불량) + 점검 안 한 날 홈 알림
+   ③ 📅 기간 단가 한꺼번에 바꾸기 (지난 날짜 단가 일괄 수정, 되돌리기)
+   ④ 👟 걸음수 (아이폰 단축어 → 붙여넣기 · ?steps= 주소 · 직접 입력) */
+
+/* ---- 공통 ---- */
+function dalKeyOf(ts){ var d=new Date(ts); return dkey(d.getFullYear(),d.getMonth(),d.getDate()); }
+function dalMD(k){ return (+String(k).slice(5,7))+'/'+(+String(k).slice(8,10)); }
+
+/* ---- ① 업무 시작·종료 ---- */
+var WK_KEY='quickflex.work.v1';
+var WK={run:0,log:{}}, wkPick=null, wkTimer=null;
+function wkLoad(){
+  try{
+    var o=JSON.parse(localStorage.getItem(WK_KEY)||'{}')||{};
+    WK.run=Math.max(0,Number(o.run)||0);
+    WK.log=(o.log&&typeof o.log==='object'&&!Array.isArray(o.log))?o.log:{};
+  }catch(e){ WK={run:0,log:{}}; }
+  if(WK.run>Date.now()+300000) WK.run=0;
+}
+function wkSave(){
+  var cut=dalKeyOf(Date.now()-62*86400000);
+  Object.keys(WK.log).forEach(function(k){ if(k<cut||!Array.isArray(WK.log[k])) delete WK.log[k]; });
+  try{ localStorage.setItem(WK_KEY,JSON.stringify({run:WK.run,log:WK.log})); }catch(e){}
+}
+function wkHM(ts){ var d=new Date(ts); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function wkDur(ms){
+  var m=Math.max(0,Math.floor(ms/60000)), h=Math.floor(m/60); m=m%60;
+  return h?(h+'시간 '+m+'분'):(m+'분');
+}
+function wkStart(){
+  if(WK.run) return;
+  WK.run=Date.now(); wkPick=null; wkSave(); wkPaint();
+  toast('업무 시작 '+wkHM(WK.run)+' · 끝나면 업무 종료를 눌러 주세요',2800);
+}
+function wkCancel(){
+  if(!WK.run) return;
+  WK.run=0; wkPick=null; wkSave(); wkPaint();
+  toast('업무 시작을 취소했어요');
+}
+function wkStop(){
+  if(!WK.run) return;
+  var s=WK.run, e=Date.now();
+  if(e-s<60000){ WK.run=0; wkSave(); wkPaint(); toast('1분이 안 돼서 기록하지 않았어요'); return; }
+  var ks=dalKeyOf(s), ke=dalKeyOf(e);
+  if(ks!==ke){ wkPick={s:s,e:e,a:ks,b:ke}; wkPaint(); return; }   /* 새벽 근무: 어느 날짜에 넣을지 고르게 */
+  wkCommit(ks,s,e);
+}
+function wkCommit(key,s,e){
+  var capped=false;
+  if(e-s>24*3600000){ e=s+24*3600000; capped=true; }
+  var arr=Array.isArray(WK.log[key])?WK.log[key]:[];
+  arr.push([s,e]);
+  WK.log[key]=arr; WK.run=0; wkPick=null;
+  var ms=0;
+  arr.forEach(function(p){ ms+=Math.max(0,(Number(p[1])||0)-(Number(p[0])||0)); });
+  var h=hround(Math.min(24,ms/3600000));
+  if(!(h>0)) h=0.1;
+  var d=dayObj(key,true);
+  d.hours=h; d.hoursCustom=true;
+  wkSave(); save();
+  try{ renderHero(); renderCalendar(); if(sel) renderPanel(); if(TAB==='stats') renderStats(); }catch(err){}
+  wkPaint();
+  toast(dalMD(key)+' 근무시간 '+fmtH(h)+'시간을 넣었어요'+(capped?' (24시간까지만 넣었어요)':''),3200);
+}
+function wkPaint(){
+  var el=$('#wkBar'); if(!el) return;
+  var now=Date.now(), tk=dalKeyOf(now), h='', cls='wk-bar';
+  if(wkPick){
+    cls+=' pick';
+    h='<div class="wk-tx"><b>자정을 넘겨 일했어요</b><span>'+dalMD(wkPick.a)+' '+wkHM(wkPick.s)+' ~ '+dalMD(wkPick.b)+' '+wkHM(wkPick.e)+' · '+wkDur(wkPick.e-wkPick.s)+' · 어느 날짜에 넣을까요?</span></div>'+
+      '<div class="wk-pick"><button type="button" data-wk="pa">'+dalMD(wkPick.a)+'</button><button type="button" data-wk="pb">'+dalMD(wkPick.b)+'</button><button type="button" class="wk-skip" data-wk="cancel">기록 안 함</button></div>';
+  }else if(WK.run){
+    cls+=' run';
+    h='<div class="wk-tx"><b><i class="wk-dot" aria-hidden="true"></i>업무 중 · '+wkDur(now-WK.run)+'</b>'+
+      '<span>'+(dalKeyOf(WK.run)===tk?'':dalMD(dalKeyOf(WK.run))+' ')+wkHM(WK.run)+' 시작 · <button type="button" class="wk-cancel" data-wk="cancel">잘못 눌렀어요</button></span></div>'+
+      '<button type="button" class="wk-btn stop" data-wk="stop">■ 업무 종료</button>';
+  }else{
+    var arr=WK.log[tk];
+    if(Array.isArray(arr)&&arr.length){
+      cls+=' done';
+      h='<div class="wk-tx"><b>오늘 '+wkHM(arr[0][0])+' ~ '+wkHM(arr[arr.length-1][1])+'</b><span>근무시간 '+fmtH(dHours(tk))+'시간으로 넣었어요</span></div>'+
+        '<button type="button" class="wk-btn again" data-wk="start">▶ 다시 시작</button>';
+    }else{
+      h='<div class="wk-tx"><b>⏱ 출근하면 눌러 주세요</b><span>퇴근 때 종료를 누르면 근무시간이 자동으로 들어가요</span></div>'+
+        '<button type="button" class="wk-btn go" data-wk="start">▶ 업무 시작</button>';
+    }
+  }
+  el.className=cls;
+  el.innerHTML=h;
+  el.hidden=false;
+  clearInterval(wkTimer); wkTimer=null;
+  if(WK.run) wkTimer=setInterval(function(){ if(!document.hidden) wkPaint(); },30000);
+}
+function wkBind(){
+  var el=$('#wkBar'); if(!el) return;
+  el.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-wk]'):null; if(!b) return;
+    var a=b.getAttribute('data-wk');
+    if(a==='start') wkStart();
+    else if(a==='stop') wkStop();
+    else if(a==='cancel') wkCancel();
+    else if(a==='pa'&&wkPick) wkCommit(wkPick.a,wkPick.s,wkPick.e);
+    else if(a==='pb'&&wkPick) wkCommit(wkPick.b,wkPick.s,wkPick.e);
+  });
+}
+
+/* ---- ② 일상점검 달력 표시 · 홈 알림 ---- */
+function inspCalState(k){
+  var r=inspData&&inspData[k]; if(!r||!r.items) return '';
+  var x=0,f=0;
+  for(var i=0;i<r.items.length;i++){ var v=r.items[i]; if(v==='x'){ x++; f++; } else if(v==='o') f++; }
+  return x?'bad':(f?'ok':'');
+}
+function inspAnyFilled(k){
+  var r=inspData&&inspData[k]; if(!r||!r.items) return false;
+  for(var i=0;i<r.items.length;i++){ if(r.items[i]) return true; }
+  return false;
+}
+var IND_KEY='quickflex.inspNudge.v1';
+function indGet(){ try{ var o=JSON.parse(localStorage.getItem(IND_KEY)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+function indSet(o){ try{ localStorage.setItem(IND_KEY,JSON.stringify(o)); }catch(e){} }
+function indRecent(){
+  var t=qfTodayKey(), cut=dalKeyOf(Date.now()-14*86400000);
+  for(var k in (inspData||{})){ if(k<t&&k>=cut&&inspAnyFilled(k)) return true; }
+  return false;
+}
+/* 켜짐: 직접 켰거나, 안 건드렸는데 최근 2주 안에 점검 기록이 있을 때 */
+function indOn(){ var o=indGet(); if(o.mode===false) return false; if(o.mode===true) return true; return indRecent(); }
+function indPaint(){
+  var el=$('#inspNudge'); if(!el) return;
+  var t=qfTodayKey(), o=indGet(), show=false;
+  try{ show=indOn()&&o.hide!==t&&new Date().getHours()>=5&&!isRestDay(t)&&!inspAnyFilled(t); }catch(e){ show=false; }
+  el.hidden=!show;
+  if(show) el.innerHTML='<span class="in-ic" aria-hidden="true">🔧</span>'+
+    '<span class="in-tx"><b>오늘 일상점검을 아직 안 했어요</b><span>운행 전에 11개 항목을 확인해 두세요</span></span>'+
+    '<button type="button" class="in-go" data-ind="go">점검하기</button>'+
+    '<button type="button" class="in-x" data-ind="x" aria-label="오늘은 그만 보기">✕</button>';
+  var tg=$('#inspNdTog'); if(tg) tg.checked=indOn();
+}
+function indBind(){
+  var el=$('#inspNudge');
+  if(el) el.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-ind]'):null; if(!b) return;
+    if(b.getAttribute('data-ind')==='go'){ openMS('mInspWrap'); return; }
+    var o=indGet(); o.hide=qfTodayKey(); indSet(o); indPaint();
+    toast('오늘은 그만 보여 드릴게요. 끄려면 일상점검 화면에서 바꿔요',3000);
+  });
+  var tg=$('#inspNdTog');
+  if(tg) tg.addEventListener('change',function(){
+    var o=indGet(); o.mode=!!tg.checked; if(tg.checked) delete o.hide; indSet(o); indPaint();
+    toast(tg.checked?'점검 안 한 날 홈에 알려 드릴게요':'점검 알림을 껐어요');
+  });
+}
+
+/* ---- ③ 기간 단가 한꺼번에 바꾸기 ---- */
+var BULK_UNDO=null;
+function bulkSetRange(r){
+  var f=$('#bulkFrom'), t=$('#bulkTo');
+  if(f) f.value=r.from; if(t) t.value=r.to;
+}
+function bulkRangeOf(which){
+  var v=viewToday(), y=v.y, m=v.m;
+  if(which==='prev'){ m--; if(m<0){ m=11; y--; } }
+  if(which==='month'){
+    var n=new Date();
+    return {from:dkey(n.getFullYear(),n.getMonth(),1),to:dkey(n.getFullYear(),n.getMonth(),spDim(n.getFullYear(),n.getMonth()))};
+  }
+  var p=spPeriod(y,m);
+  return {from:p.from,to:p.to};
+}
+function bulkOpen(){
+  try{ presetSyncRows(); save(); }catch(e){}
+  var s=$('#bulkPreset');
+  if(s) s.innerHTML=state.presets.map(function(p){
+    return '<option value="'+escAttr(p.id)+'">'+esc(p.name)+' · 지금 '+won(p.rate)+'원</option>';
+  }).join('');
+  var r=$('#bulkRate'); if(r) r.value='';
+  var fu=$('#bulkFut'); if(fu) fu.checked=true;
+  bulkSetRange(bulkRangeOf('per'));
+  BULK_UNDO=null;
+  bulkPreview();
+  openMS('mBulkWrap');
+}
+function bulkCalc(){
+  var pid=($('#bulkPreset')||{}).value, p=null;
+  state.presets.forEach(function(x){ if(x.id===pid) p=x; });
+  var rs=String(($('#bulkRate')||{}).value||'').replace(/[^\d]/g,'');
+  var from=($('#bulkFrom')||{}).value||'', to=($('#bulkTo')||{}).value||'';
+  if(!p||rs===''||!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)) return null;
+  if(from>to){ var tt=from; from=to; to=tt; }
+  var rate=Math.min(1000000,parseInt(rs,10)||0);
+  var c={p:p,rate:rate,from:from,to:to,days:0,items:0,delta:0,olds:{},list:[]};
+  Object.keys(state.days).sort().forEach(function(k){
+    if(k<from||k>to) return;
+    var d=state.days[k], hit=false;
+    (d.items||[]).forEach(function(it){
+      var mine=(it.presetId===p.id)||(!it.presetId&&String(it.name)===String(p.name));
+      if(!mine||it.rate===rate) return;
+      hit=true; c.items++;
+      c.delta+=(rate-(it.rate||0))*(it.count||0);
+      c.olds[it.rate]=1;
+      c.list.push([k,it.id,it.rate]);
+    });
+    if(hit) c.days++;
+  });
+  return c;
+}
+function bulkPreview(msg){
+  var el=$('#bulkPrev'), btn=$('#bulkApply'); if(!el||!btn) return;
+  if(msg){ el.innerHTML=msg; btn.disabled=true; return; }
+  var c=bulkCalc(), fut=!!($('#bulkFut')||{}).checked;
+  if(!c){ el.innerHTML='항목과 새 단가를 넣으면 바뀌는 날짜가 여기에 보여요.'; btn.disabled=true; btn.textContent='바꾸기'; return; }
+  var presetToo=fut&&c.p.rate!==c.rate;
+  var per=dalMD(c.from)+' ~ '+dalMD(c.to);
+  if(!c.days){
+    el.innerHTML=per+'에는 <b>'+esc(c.p.name)+'</b> 단가가 '+won(c.rate)+'원이 아닌 날이 없어요.'+(presetToo?'<br>프리셋 단가만 '+won(c.rate)+'원으로 바꿀 수 있어요.':'');
+    btn.disabled=!presetToo; btn.textContent=presetToo?'프리셋 단가만 바꾸기':'바꾸기';
+    return;
+  }
+  var olds=Object.keys(c.olds).map(function(x){ return won(+x)+'원'; }).join(' · ');
+  var sign=c.delta>=0?'+':'−';
+  el.innerHTML=per+' 중 <b>'+c.days+'일</b>의 '+esc(c.p.name)+' 단가를 바꿔요.<br>'+
+    olds+' → <b>'+won(c.rate)+'원</b> · 총수입 <b class="'+(c.delta>=0?'up':'dn')+'">'+sign+won(Math.abs(c.delta))+'원</b>'+
+    (presetToo?'<br>앞으로 넣을 날도 '+won(c.rate)+'원으로 계산해요.':'');
+  btn.disabled=false; btn.textContent=c.days+'일 단가 바꾸기';
+}
+function bulkRenderAll(){
+  try{ renderPresetList(); renderPanel(); renderHero(); renderCalendar(); renderMoreRows(); if(TAB==='stats') renderStats(); }catch(e){}
+}
+function bulkApply(){
+  var c=bulkCalc(); if(!c) return;
+  var fut=!!($('#bulkFut')||{}).checked;
+  var undo={list:c.list.slice(),preset:null};
+  c.list.forEach(function(r){
+    var d=state.days[r[0]]; if(!d) return;
+    d.items.forEach(function(it){ if(it.id===r[1]) it.rate=c.rate; });
+  });
+  if(fut&&c.p.rate!==c.rate){ undo.preset=[c.p.id,c.p.rate]; c.p.rate=c.rate; }
+  if(!undo.list.length&&!undo.preset){ toast('바꿀 단가가 없어요'); return; }
+  var ok=save();
+  BULK_UNDO=undo;
+  bulkRenderAll();
+  var tx=undo.list.length?(c.days+'일 '+esc(c.p.name)+' 단가를 '+won(c.rate)+'원으로 바꿨어요'):('프리셋 단가를 '+won(c.rate)+'원으로 바꿨어요');
+  bulkPreview('✅ '+tx+' <button type="button" class="bk2-undo" id="bulkUndo">되돌리기</button>');
+  toast(ok?tx.replace(/<[^>]+>/g,''):'기기에 저장할 수 없어요',3000);
+}
+function bulkUndo(){
+  var u=BULK_UNDO; if(!u) return;
+  u.list.forEach(function(r){
+    var d=state.days[r[0]]; if(!d) return;
+    d.items.forEach(function(it){ if(it.id===r[1]) it.rate=r[2]; });
+  });
+  if(u.preset) state.presets.forEach(function(p){ if(p.id===u.preset[0]) p.rate=u.preset[1]; });
+  save(); BULK_UNDO=null; bulkRenderAll();
+  var s=$('#bulkPreset');
+  if(s){ var keep=s.value; s.innerHTML=state.presets.map(function(p){ return '<option value="'+escAttr(p.id)+'">'+esc(p.name)+' · 지금 '+won(p.rate)+'원</option>'; }).join(''); s.value=keep; }
+  bulkPreview('↩️ 바꾸기 전 단가로 되돌렸어요.');
+  toast('바꾸기 전 단가로 되돌렸어요');
+}
+function bulkBind(){
+  var ob=$('#bulkOpen'); if(ob) ob.addEventListener('click',bulkOpen);
+  var w=$('#mBulkWrap'); if(!w) return;
+  ['input','change'].forEach(function(ev){
+    w.addEventListener(ev,function(e){
+      var t=e.target; if(!t||!t.id) return;
+      if(t.id==='bulkRate'){ var v=t.value.replace(/[^\d]/g,'').slice(0,7); if(v!==t.value) t.value=v; }
+      if(/^bulk(Preset|Rate|From|To|Fut)$/.test(t.id)){ BULK_UNDO=null; bulkPreview(); }
+    });
+  });
+  w.addEventListener('click',function(e){
+    var q=e.target.closest?e.target.closest('[data-bq]'):null;
+    if(q){ bulkSetRange(bulkRangeOf(q.getAttribute('data-bq'))); BULK_UNDO=null; bulkPreview(); return; }
+    if(e.target.id==='bulkUndo'){ bulkUndo(); return; }
+    if(e.target.id==='bulkApply'){ bulkApply(); }
+  });
+}
+
+/* ---- ④ 걸음수 ---- */
+var STP_KEY='quickflex.steps.v1';
+var stpData={};
+function stpLoad(){
+  try{ var o=JSON.parse(localStorage.getItem(STP_KEY)||'{}'); stpData=(o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ stpData={}; }
+}
+function stpPersist(touch){
+  try{ localStorage.setItem(STP_KEY,JSON.stringify(stpData)); }catch(e){}
+  if(touch&&typeof qfCloudTouch==='function') qfCloudTouch();
+}
+function stpGet(k){ var v=Math.floor(Number(stpData[k])||0); return v>0?v:0; }
+function stpSet(k,v){
+  v=Math.floor(Number(v)||0);
+  if(!(v>0)) delete stpData[k]; else stpData[k]=Math.min(200000,v);
+  stpPersist(true);
+}
+/* 다른 기기·백업에서 온 걸음수: 같은 날은 더 큰 값(하루 중 더 늦게 잰 값)을 쓴다 */
+function stpMerge(src){
+  var n=0;
+  if(!src||typeof src!=='object') return 0;
+  Object.keys(src).forEach(function(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+    var v=Math.min(200000,Math.floor(Number(src[k])||0));
+    if(v>stpGet(k)){ stpData[k]=v; n++; }
+  });
+  if(n) stpPersist(false);
+  return n;
+}
+function stpParse(t){
+  var m=String(t==null?'':t).replace(/,/g,'').match(/\d+(\.\d+)?/);
+  return m?Math.round(parseFloat(m[0])):NaN;
+}
+function stpPaint(){
+  var box=$('#stpBox'); if(!box) return;
+  if(!sel){ box.hidden=true; return; }
+  box.hidden=false;
+  var v=stpGet(sel), inp=$('#stpInp');
+  if(inp&&document.activeElement!==inp) inp.value=v?won(v):'';
+  var hint=$('#stpHint'); if(!hint) return;
+  var c=dCount(sel), h=dHours(sel), t='';
+  if(v&&c>0) t='1건당 '+won(Math.round(v/c))+'보';
+  if(v&&h>0) t+=(t?' · ':'')+'시간당 '+won(Math.round(v/h))+'보';
+  if(!v) t='건강 앱 걸음수를 넣어 두면 활동량이 쌓여요';
+  hint.textContent=t;
+}
+function stpCommitInput(){
+  var inp=$('#stpInp'); if(!inp||!sel) return;
+  var raw=inp.value.replace(/[^\d]/g,'');
+  var n=raw?parseInt(raw,10):0;
+  if(n>200000){ toast('20만 보까지만 넣을 수 있어요'); n=200000; }
+  if(n===stpGet(sel)){ stpPaint(); return; }
+  stpSet(sel,n); stpPaint(); stpStatsPaint();
+}
+function stpPaste(){
+  if(!sel) return;
+  var cb=navigator.clipboard;
+  if(!cb||!cb.readText){ var i=$('#stpInp'); if(i) i.focus(); toast('입력칸을 꾹 눌러 붙여넣기 해 주세요',2800); return; }
+  cb.readText().then(function(t){
+    var n=stpParse(t);
+    if(!(n>=0)||n>200000){ toast('복사된 내용에 걸음수가 없어요. 단축어를 먼저 실행해 주세요',3200); return; }
+    stpSet(sel,n); stpPaint(); stpStatsPaint();
+    toast(dalMD(sel)+' 걸음수 '+won(n)+'보를 넣었어요');
+  },function(){
+    var i=$('#stpInp'); if(i) i.focus();
+    toast('붙여넣기가 막혔어요. 입력칸을 꾹 눌러 붙여넣기 해 주세요',3200);
+  });
+}
+/* 사파리로 쓸 때: 단축어 마지막에 quickflex.html?steps=12345 를 열면 바로 들어가요 */
+function stpFromUrl(){
+  try{
+    var u=new URL(location.href);
+    if(!u.searchParams.has('steps')) return;
+    var n=stpParse(u.searchParams.get('steps'));
+    var d=u.searchParams.get('d')||u.searchParams.get('date')||'';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) d=qfTodayKey();
+    ['steps','d','date'].forEach(function(x){ u.searchParams.delete(x); });
+    try{ history.replaceState(history.state,'',u.pathname+u.search+u.hash); }catch(e){}
+    if(!(n>=0)||n>200000) return;
+    stpSet(d,n);
+    setTimeout(function(){ toast(dalMD(d)+' 걸음수 '+won(n)+'보를 넣었어요',3000); },900);
+  }catch(e){}
+}
+function stpRange(){
+  var y=view.y, m=view.m, n=new Date(), tk=qfTodayKey();
+  if(stPeriod==='all') return {from:'0000-01-01',to:'9999-12-31',lab:'전체'};
+  if(stPeriod==='year') return {from:y+'-01-01',to:y+'-12-31',lab:y+'년'};
+  if(stPeriod==='day') return {from:tk,to:tk,lab:'오늘'};
+  if(stPeriod==='week'){ var w=new Date(n.getFullYear(),n.getMonth(),n.getDate()-6); return {from:dkey(w.getFullYear(),w.getMonth(),w.getDate()),to:tk,lab:'최근 7일'}; }
+  if(SP.mode!=='month'){ var p=spPeriod(y,m); return {from:p.from,to:p.to,lab:p.label}; }
+  return {from:y+'-'+pad(m+1)+'-01',to:y+'-'+pad(m+1)+'-'+pad(spDim(y,m)),lab:(m+1)+'월'};
+}
+function stpStatsPaint(){
+  var card=$('#stpCard'); if(!card) return;
+  var r; try{ r=stpRange(); }catch(e){ card.hidden=true; return; }
+  var tot=0, days=0, del=0, hrs=0, best=0;
+  Object.keys(stpData).forEach(function(k){
+    if(k<r.from||k>r.to) return;
+    var v=stpGet(k); if(!v) return;
+    tot+=v; days++; if(v>best) best=v;
+    del+=dCount(k); hrs+=dHours(k);
+  });
+  if(!days){ card.hidden=true; return; }
+  card.hidden=false;
+  var per=$('#stpPer'); if(per) per.textContent=r.lab+' · '+days+'일';
+  var k3=del>0?['1건당',won(Math.round(tot/del)),'보']:(hrs>0?['시간당',won(Math.round(tot/hrs)),'보']:['최고',won(best),'보']);
+  var box=$('#stpKpis');
+  if(box) box.innerHTML=[['합계',won(tot),'보'],['하루 평균',won(Math.round(tot/days)),'보'],k3].map(function(a){
+    return '<div class="stp-kpi"><k>'+a[0]+'</k><b>'+a[1]+'<small>'+a[2]+'</small></b></div>';
+  }).join('');
+}
+function stpBind(){
+  var inp=$('#stpInp');
+  if(inp){
+    inp.addEventListener('input',function(){ var v=inp.value.replace(/[^\d]/g,'').slice(0,6); if(v!==inp.value) inp.value=v; });
+    inp.addEventListener('focus',function(){ inp.value=inp.value.replace(/[^\d]/g,''); });
+    inp.addEventListener('change',stpCommitInput);
+    inp.addEventListener('blur',stpCommitInput);
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+  }
+  var pb=$('#stpPaste'); if(pb) pb.addEventListener('click',stpPaste);
+  var hb=$('#stpHow'); if(hb) hb.addEventListener('click',function(){ openMS('mStpWrap'); });
+}
+
+/* ---- 연결 ---- */
+MS_IDS.push('mBulkWrap','mStpWrap');
+(function(){
+  var _rp=renderPanel;   renderPanel=function(){ var r=_rp.apply(this,arguments); try{ stpPaint(); }catch(e){} return r; };
+  var _ut=updatePanelTotals; updatePanelTotals=function(){ var r=_ut.apply(this,arguments); try{ stpPaint(); }catch(e){} return r; };
+  var _rs=renderStats;   renderStats=function(){ var r=_rs.apply(this,arguments); try{ stpStatsPaint(); }catch(e){} return r; };
+  var _rh=renderHero;    renderHero=function(){ var r=_rh.apply(this,arguments); try{ wkPaint(); indPaint(); }catch(e){} return r; };
+  var _ip=inspPut;       inspPut=function(){ var r=_ip.apply(this,arguments); try{ renderCalendar(); indPaint(); }catch(e){} return r; };
+  var _pp=inspPrepare;   inspPrepare=function(){ var r=_pp.apply(this,arguments); try{ var tg=$('#inspNdTog'); if(tg) tg.checked=indOn(); }catch(e){} return r; };
+})();
+HG_GO.work=function(){ goTab('home'); setTimeout(function(){ var b=$('#wkBar'); if(b){ try{ b.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} } },120); };
+HG_GO.bulk=function(){ openMS('mPresetWrap'); setTimeout(bulkOpen,60); };
+HG_GO.steps=function(){ openMS('mStpWrap'); };
+(function(){
+  var at=0; HG_TOPICS.forEach(function(t,i){ if(t.id==='memo') at=i+1; });
+  HG_TOPICS.splice(at,0,
+    {id:'work',cat:'daily',ic:'⏱',t:'업무 시작 · 종료 버튼',s:'누르기만 하면 그날 근무시간이 자동으로 들어가요',isNew:1,
+      st:['출근하면 홈 위쪽 <b>▶ 업무 시작</b>','퇴근할 때 <b>■ 업무 종료</b>를 누르면 그날 <b>근무시간</b>에 들어가요','쉬었다 다시 하면 <b>▶ 다시 시작</b> → 시간이 더해져요','자정을 넘기면 <b>어느 날짜에 넣을지</b> 골라요 (새벽 배송)'],
+      tip:'잘못 눌렀으면 <b>잘못 눌렀어요</b>로 취소해요. 넣은 시간은 날짜 창에서 −/+로 고칠 수 있어요.',
+      go:[['홈으로 가기','work']],kw:'출근 퇴근 업무 시작 종료 타이머 근무시간 자동 시급 새벽'},
+    {id:'steps',cat:'daily',ic:'👟',t:'걸음수 넣기 (아이폰 단축어)',s:'건강 앱 걸음수를 붙여넣기 한 번으로',isNew:1,
+      st:['날짜 창 근무시간 아래 <b>👟 걸음수</b>','아이폰은 <b>단축어</b>를 한 번 만들어 두면 실행 → <b>📋 붙여넣기</b>로 끝','숫자를 직접 넣어도 돼요 (갤럭시는 삼성 헬스 숫자 보고 입력)','통계 탭에 기간 <b>합계 · 하루 평균 · 1건당 걸음</b>이 나와요'],
+      go:[['단축어 만드는 법','steps']],kw:'걸음 걸음수 만보기 건강 헬스 단축어 활동량 운동'},
+    {id:'bulk',cat:'daily',ic:'📅',t:'지난 날짜 단가 한꺼번에 고치기',s:'단가가 바뀐 날부터 옛 단가로 넣은 기록을 한 번에',isNew:1,
+      st:['더보기 → 정산 설정 → 단가 프리셋 관리 → <b>📅 기간 단가 한꺼번에 바꾸기</b>','항목, 새 단가, 기간을 고르면 <b>바뀌는 날짜 수와 금액 차이</b>가 먼저 보여요','<b>바꾸기</b>를 누른 뒤에도 <b>되돌리기</b>로 원래대로'],
+      go:[['단가 바꾸러 가기','bulk']],kw:'단가 일괄 수정 변경 인상 소급 지난 날짜 한꺼번에'}
+  );
+})();
+wkLoad(); stpLoad();
+function qfDalBoot(){
+  wkBind(); indBind(); bulkBind(); stpBind();
+  stpFromUrl();
+  wkPaint(); indPaint();
+  try{ renderCalendar(); if(sel) stpPaint(); }catch(e){}
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ try{ wkPaint(); indPaint(); }catch(e){} } });
+}
+
 /* ---------------- boot ---------------- */
 function boot(){
   initTheme();
@@ -23645,6 +24266,7 @@ function boot(){
     },350);
   }
   qfPracticalBoot();
+  try{ qfDalBoot(); }catch(e){}
 }
 boot();
 qfVerInit();
