@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-14">
+<meta name="qf-ver" content="2026.12.11-15">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1087,6 +1087,7 @@ html.theme-light .pay-sub .pay-pay{color:#b45309}
 .tax-rows>div.wide{grid-column:1/-1}
 .st-seg{align-self:center;flex:none}
 .phead .st-seg{margin-left:0}
+.phead .st-seg button{padding:0 7px}
 .phead .phead-r{margin-left:auto}
 .tax-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tax-facts .tf{flex:1 1 74px;min-width:0;padding:7px 9px;border-radius:10px;
@@ -5300,8 +5301,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       <span id="stMonth">—</span>
       <div class="phead-r">
         <div class="seg st-seg" id="stSeg" role="group" aria-label="통계 기간">
-          <button data-st="month" class="on">이번 달</button>
-          <button data-st="year">1년</button>
+          <button data-st="day" aria-pressed="false">1일</button>
+          <button data-st="week" aria-pressed="false">7일</button>
+          <button data-st="month" class="on" aria-pressed="true">30일</button>
+          <button data-st="year" aria-pressed="false">1년</button>
         </div>
       </div>
     </div>
@@ -5309,7 +5312,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
       <div class="card scard" id="trCard" hidden>
         <div class="sc-head">
-          <span class="sc-t">월별 수입 추이</span>
+          <span class="sc-t" id="trTitle">월별 수입 추이</span>
           <div class="seg" id="trSeg" style="margin-left:auto">
             <button data-tr="gross" class="on">수입</button>
             <button data-tr="count">건수</button>
@@ -5347,14 +5350,14 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
       <div class="card scard">
         <div class="sc-head">
-          <span class="sc-t">요일별 수입</span>
+          <span class="sc-t" id="wkTitle">요일별 수입</span>
           <div class="seg" id="wkSeg" style="margin-left:auto">
             <button data-wk="gross" class="on">수입</button>
             <button data-wk="count">건수</button>
           </div>
         </div>
         <div class="wkchart" id="wkChart"></div>
-        <p class="sc-note" id="wkNote">이번 달 요일별 합계예요.</p>
+        <p class="sc-note" id="wkNote">이번 달 요일별 하루 평균이에요.</p>
       </div>
 
       <div class="card scard">
@@ -6949,7 +6952,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-14';
+const QF_VER = '2026.12.11-15';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -10109,7 +10112,7 @@ function loadPrefs(){
     if(p&&p.taxCustom===true){ taxCustom=true; taxRate=taxCustomRate; }
     else if(p&&(p.taxRate===10||p.taxRate===3.3)) taxRate=p.taxRate;
     if(p&&p.wkMode==='count') wkMode='count';
-    if(p&&p.stPeriod==='year') stPeriod='year';
+    if(p&&(p.stPeriod==='year'||p.stPeriod==='month'||p.stPeriod==='week'||p.stPeriod==='day')) stPeriod=p.stPeriod;
     if(p&&p.sp) SP=normSP(p.sp);
     if(p&&(p.calMode==='period'||p.calMode==='month')) calMode=p.calMode;
     if(p&&typeof p.memoPrev==='boolean') memoPrev=p.memoPrev;
@@ -10150,14 +10153,17 @@ function goTab(t){
 /* ---------------- stats ---------------- */
 function weekdayAgg(y,m,range){
   var pre=(m==null)?(y+'-'):(y+'-'+pad(m+1)+'-');
-  var g=[0,0,0,0,0,0,0], c=[0,0,0,0,0,0,0];
+  var g=[0,0,0,0,0,0,0], c=[0,0,0,0,0,0,0], n=[0,0,0,0,0,0,0];
   for(var k in state.days){
     if(range?!(k>=range.from&&k<=range.to):k.indexOf(pre)!==0) continue;
     var wd=new Date(k+'T00:00:00').getDay();
     if(isNaN(wd)) continue;
-    g[wd]+=dGross(k); c[wd]+=dCount(k);
+    var dc=dCount(k), dg=dGross(k);
+    g[wd]+=dg; c[wd]+=dc;
+    /* 그 요일에 실제로 일한 날 수 — 일평균의 분모 */
+    if(dc>0||dg>0) n[wd]++;
   }
-  return {g:g,c:c};
+  return {g:g,c:c,days:n};
 }
 function rateMix(y,m,range){
   var pre=(m==null)?(y+'-'):(y+'-'+pad(m+1)+'-'), map={}, order=[], total=0, names={};
@@ -10177,14 +10183,29 @@ function rateMix(y,m,range){
 }
 function renderStats(){
   if(!state||!view) return;
-  var y=view.y, m=view.m, isYear=(stPeriod==='year');
-  var spNow=(!isYear&&SP.mode!=='month')?spPeriod(y,m):null;
-  var rng=spNow?{from:spNow.from,to:spNow.to}:null;
-  var a=isYear?yearAgg(y):periodAgg(y,m);
-  var perTxt=isYear?(y+'년'):((m+1)+'월');
+  var y=view.y, m=view.m;
+  var isYear=(stPeriod==='year'), isDay=(stPeriod==='day'), isWeek=(stPeriod==='week');
+  var nowD=new Date();
+  var dayKey=dkey(nowD.getFullYear(),nowD.getMonth(),nowD.getDate());
+  var wkStart=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()-6);
+  var weekKey=dkey(wkStart.getFullYear(),wkStart.getMonth(),wkStart.getDate());
+  var spNow=(!isYear&&!isDay&&!isWeek&&SP.mode!=='month')?spPeriod(y,m):null;
+  var rng=isDay?{from:dayKey,to:dayKey}
+        :(isWeek?{from:weekKey,to:dayKey}
+        :(spNow?{from:spNow.from,to:spNow.to}:null));
+  var a=isYear?yearAgg(y):(rng?rangeAgg(rng.from,rng.to):periodAgg(y,m));
+  var mmdd=function(k){ return (+k.slice(5,7))+'.'+k.slice(8,10); };
+  var perTxt=isYear?(y+'년'):(isDay?'오늘':(isWeek?'최근 7일':((m+1)+'월')));
   var perLong=isYear?(y+'년 전체'):(y+'년 '+(m+1)+'월');
+  var perLab=isYear?(y+'년'):(isDay?mmdd(dayKey)
+        :(isWeek?(mmdd(weekKey)+' ~ '+mmdd(dayKey))
+        :(spNow?spNow.label:perTxt)));
   var stMonth=$('#stMonth');
-  if(stMonth) stMonth.textContent=perLong+(spNow?(' · '+spNow.label):'');
+  if(stMonth) stMonth.textContent=isDay
+    ? (mmdd(dayKey)+' ('+['일','월','화','수','목','금','토'][nowD.getDay()]+') · 오늘 1일')
+    : (isWeek
+      ? (mmdd(weekKey)+' ~ '+mmdd(dayKey)+' · 최근 7일')
+      : (perLong+(spNow?(' · '+spNow.label):'')));
   var stSeg=$('#stSeg');
   if(stSeg) Array.prototype.forEach.call(stSeg.children,function(b){
     var on=b.getAttribute('data-st')===stPeriod;
@@ -10257,26 +10278,35 @@ function renderStats(){
   if(trCard) trCard.hidden=!isYear;
   if(isYear) renderTrend(a);
 
-  /* 요일별 */
-  var wa=weekdayAgg(y,isYear?null:m,rng);
+  /* 요일별 (하루 평균) */
+  var wa=weekdayAgg(y,(isYear||rng)?null:m,rng);
   var ord=[1,2,3,4,5,6,0], labs=['월','화','수','목','금','토','일'];
-  var vals=ord.map(function(wd){ return wkMode==='count'?wa.c[wd]:wa.g[wd]; });
+  var isCntWk=(wkMode==='count');
+  var tot=ord.map(function(wd){ return isCntWk?wa.c[wd]:wa.g[wd]; });        /* 기간 합계 */
+  var wdDays=ord.map(function(wd){ return (wa.days&&wa.days[wd])||0; });     /* 요일별 근무일수 */
+  var vals=ord.map(function(wd,i){ return wdDays[i]>0?Math.round(tot[i]/wdDays[i]):0; }); /* 하루 평균 */
   var mx=Math.max.apply(null,vals.concat([0]));
+  var anyRec=wdDays.some(function(x){ return x>0; });
   var todayWd=new Date().getDay();
   var isCur=(y===new Date().getFullYear()&&(isYear||m===new Date().getMonth()));
   $('#wkChart').innerHTML=ord.map(function(wd,i){
     var v=vals[i];
     var pct=mx>0?(v>0?Math.max(6,Math.round(v/mx*100)):0):0;
-    var lab=v?(wkMode==='count'?won(v)+'건':compact(v)):'–';
-    return '<div class="wk'+(isCur&&wd===todayWd?' today':'')+(v?'':' zero')+'">'+
+    var lab=v?(isCntWk?won(v)+'건':compact(v)):'–';
+    var tip=wdDays[i]>0
+      ? (labs[i]+'요일 하루 평균 '+(isCntWk?won(v)+'건':wonW(v))+' · '+perLab+' 총 '+(isCntWk?won(tot[i])+'건':wonW(tot[i]))+' / '+wdDays[i]+'일 근무')
+      : (labs[i]+'요일 기록 없음');
+    return '<div class="wk'+(isCur&&wd===todayWd?' today':'')+(v?'':' zero')+'" title="'+esc(tip)+'">'+
       '<div class="bwrap"><i style="height:'+pct+'%"></i></div>'+
       '<b>'+lab+'</b><span>'+labs[i]+'</span></div>';
   }).join('');
+  var wkTitle=$('#wkTitle');
+  if(wkTitle) wkTitle.textContent=isCntWk?'요일별 건수':'요일별 수입';
   Array.prototype.forEach.call($('#wkSeg').children,function(b){
     b.classList.toggle('on',b.getAttribute('data-wk')===wkMode);
   });
-  $('#wkNote').textContent=(mx>0)
-    ? ((spNow?spNow.label:perTxt)+' 요일별 '+(wkMode==='count'?'건수':'수입')+' 합계예요.')
+  $('#wkNote').textContent=anyRec
+    ? (perLab+' 요일별 하루 평균 '+(isCntWk?'건수예요.':'수입이에요.'))
     : (perLong+' 기록이 없어요.');
 
   /* 단가별 비중 */
@@ -10314,6 +10344,8 @@ function renderTrend(a){
       '<div class="tr-barc"><i style="height:'+pct+'%"></i></div></div>'+
       '<span class="tr-l">'+(i+1)+'</span></div>';
   }).join('');
+  var tt=$('#trTitle');
+  if(tt) tt.textContent=isCount?'월별 건수 추이':'월별 수입 추이';
   var ts=$('#trSeg');
   if(ts) Array.prototype.forEach.call(ts.children,function(b){
     b.classList.toggle('on',b.getAttribute('data-tr')===wkMode);
@@ -10490,7 +10522,7 @@ function bindStats(){
   if(stSeg) stSeg.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     var v=b.getAttribute('data-st');
-    if(v!=='month'&&v!=='year') return;
+    if(['day','week','month','year'].indexOf(v)<0) return;
     if(v===stPeriod) return;
     stPeriod=v; savePrefs(); renderStats();
   });
