@@ -12404,9 +12404,13 @@ function ltNormGame(g){
 function ltSavedNorm(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.games)||!o.games.length) return null;
   var games=[], paid=[], i, g;
+  var oldMode=String(o.mode||'');
   for(i=0;i<o.games.length&&games.length<LT_MAX_TICKETS;i++){
     g=ltNormGame(o.games[i]);
-    if(g) games.push(g);
+    if(!g) continue;
+    /* 예전 저장분(번호 배열만 있던 티켓)은 회차 모드로 타입을 짐작한다 */
+    if(!g.type&&(oldMode==='rand'||oldMode==='fortune')) g.type=(oldMode==='rand')?'auto':'fortune';
+    games.push(g);
   }
   if(!games.length) return null;
   if(Array.isArray(o.paid)) paid=o.paid.slice(0,games.length);
@@ -12797,7 +12801,7 @@ mgDefine({
     }
     mgSettle(-cost);
     sv=sv||{round:nx.round,date:nx.date,at:Date.now(),games:[],paid:[],mode:st.mode};
-    sv.round=nx.round; sv.date=nx.date; sv.at=Date.now(); sv.mode=st.mode;
+    sv.round=nx.round; sv.date=nx.date; sv.at=Date.now();
     for(i=0;i<games.length;i++){ sv.games.push({nums:games[i],type:type}); sv.paid.push(0); }
     ltSavedSet(sv);
     try{ qfCloudTouch(); }catch(e){}
