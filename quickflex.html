@@ -12260,6 +12260,7 @@ function ltSavedGrade(pay){
     rows.push({game:g,rank:rank,hits:res?res.hits:0,bonusHit:res?res.bonus:false,exp:exp,paid:!!sv.paid[i]});
   }
   if(changed) ltSavedSet(sv);
+  if(paidNow){ try{ rankPublish(); }catch(e){} }   /* 수익왕(게임 손익)에 바로 반영 */
   return {saved:sv,draw:draw,rows:rows,paidNow:paidNow};
 }
 /* ---- 번호 뽑기 ---- */
@@ -12551,6 +12552,7 @@ mgDefine({
     for(i=0;i<games.length;i++){ sv.games.push(games[i]); sv.paid.push(0); }
     ltSavedSet(sv);
     try{ qfCloudTouch(); }catch(e){}
+    try{ rankPublish(); }catch(e){}
     st.out=null;
     this.paint(root);
     toast('🎫 제 '+nx.round+'회 '+games.length+'게임 응모 완료 · -'+won(cost)+' EXP (지금 '+sv.games.length+'/'+LT_MAX_TICKETS+'게임)');
