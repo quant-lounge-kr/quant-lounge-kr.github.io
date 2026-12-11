@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-26">
+<meta name="qf-ver" content="2026.12.11-27">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -4922,65 +4922,104 @@ html.qf-fs-xlarge .btx-pos-acts button{font-size:calc(7.6px * var(--fs-scale))}
 .gd-x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
   font-size:calc(19px * var(--fs-scale));color:var(--tx);background:rgba(var(--fg-rgb),.08);border:1px solid var(--line)}
 .gd-x:active{transform:scale(.94)}
-.gd-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px 26px;overscroll-behavior:contain}
-.gd-lead{margin:2px 0 2px;text-align:center;font-size:calc(15px * var(--fs-scale));line-height:1.6;color:var(--tx-2);letter-spacing:-.01em;word-break:keep-all}
-.gd-lead b{color:#ff5a3c;font-weight:900}
-.gd-card{margin-top:14px;padding:15px 13px 15px;border-radius:20px;background:rgba(var(--fg-rgb),.045);border:1px solid var(--line)}
-.gd-card h3{margin:0;display:flex;align-items:center;gap:9px;font-size:calc(20px * var(--fs-scale));font-weight:800;letter-spacing:-.03em;
-  color:var(--tx);line-height:1.3;word-break:keep-all}
-.gd-n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:calc(17px * var(--fs-scale));font-weight:900;
-  color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));letter-spacing:0}
-.gd-art{margin:11px 0 10px;border-radius:16px;background:var(--gda-bg);border:1px solid var(--line);overflow:hidden}
-.gd-art svg{display:block;width:100%;height:auto}
-.gd-line{margin:0;font-size:calc(17px * var(--fs-scale));line-height:1.6;font-weight:700;color:var(--tx);letter-spacing:-.02em;word-break:keep-all}
-.gd-line em{font-style:normal;color:#ff5a3c;font-weight:900}
-/* 목차 칩 */
-.gd-idx{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px;padding:9px;border-radius:14px;
-  background:rgba(var(--mint-rgb),.07);border:1px solid rgba(var(--mint-rgb),.2)}
-.gd-idx button{flex:0 0 auto;padding:8px 11px;border-radius:999px;font-size:calc(12px * var(--fs-scale));font-weight:750;letter-spacing:-.01em;
-  color:var(--mint-tx);background:rgba(var(--mint-rgb),.13);border:1px solid rgba(var(--mint-rgb),.28);transition:.14s}
-.gd-idx button:active{transform:scale(.95);background:rgba(var(--mint-rgb),.24)}
-/* 단계별 큰 글씨 */
-.gd-steps{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-.gd-steps li{position:relative;padding-left:35px;font-size:calc(15.5px * var(--fs-scale));font-weight:750;line-height:1.45;
-  letter-spacing:-.02em;color:var(--tx);word-break:keep-all}
-.gd-steps li i{position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:8px;display:grid;place-items:center;
-  font-style:normal;font-size:calc(12.5px * var(--fs-scale));font-weight:900;color:var(--on-accent);
-  background:linear-gradient(135deg,var(--mint-hi),var(--mint))}
-.gd-steps li em{font-style:normal;color:#ff5a3c;font-weight:900}
-.gd-tip{margin:11px 0 0;padding:10px 12px;border-radius:12px;font-size:calc(14px * var(--fs-scale));font-weight:700;line-height:1.5;
-  letter-spacing:-.02em;color:var(--amber-tx-d);background:rgba(var(--amber-rgb),.12);border:1px solid rgba(var(--amber-rgb),.3);word-break:keep-all}
-.gd-tip em{font-style:normal;font-weight:900}
-/* 그림 부품 (미니 화면) — 테마별 고정 색으로 또렷하게 */
-.gdart .afr{fill:var(--gda-1);stroke:var(--gda-3);stroke-width:1.8}
-.gdart .abtn{fill:var(--gda-2);stroke:var(--gda-3);stroke-width:1.6}
-.gdart .abox{fill:var(--gda-2);stroke:var(--gda-3);stroke-width:1.6}
-.gdart .ascr{fill:var(--gda-2);stroke:none}
-.gdart .aui{fill:var(--gda-4)}
-.gdart .aui2{fill:var(--gda-5)}
-.gdart .aln{stroke:var(--gda-3);stroke-width:1.4;fill:none;stroke-linecap:round}
-.gdart .aln2{stroke:var(--gda-6);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.gdart .amint{fill:var(--gda-mint)}
-.gdart .achip{fill:var(--gda-chip);stroke:var(--gda-chip-ln);stroke-width:1.6}
-.gdart .asel{fill:var(--gda-sel);stroke:var(--gda-sel-ln);stroke-width:1.8}
-.gdart .aemg{fill:var(--gda-emg);stroke:var(--gda-emg-ln);stroke-width:1.6}
-.gdart .agold{fill:#2e250f;stroke:#e8b93c;stroke-width:1.8}
-.gdart .agtx{fill:#ffe6a1;font-weight:900}
-html.theme-light .gdart .agold{fill:#fff8e2;stroke:#d9a520}
-html.theme-light .gdart .agtx{fill:#7a4600}
-.gdart .at{fill:var(--gda-tx);font-weight:800}
-.gdart .at2{fill:var(--gda-tx2);font-weight:700}
-.gdart .at3{fill:var(--gda-tx3);font-weight:600}
-.gdart .atm{fill:var(--gda-txm);font-weight:800}
-.gdart .aring{fill:none;stroke:#ff4b28;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.gdart .aarw{fill:none;stroke:#ff4b28;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.gdart .adot{fill:#ff4b28}
-.gd-foot{margin-top:20px;display:flex;flex-direction:column;gap:10px}
-.gd-close{width:100%;height:58px;border-radius:16px;font-size:calc(18px * var(--fs-scale));font-weight:800;letter-spacing:-.02em;
-  color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint) 60%,var(--cyan));
-  box-shadow:0 14px 26px -16px rgba(var(--mint-rgb),.9)}
-.gd-close:active{transform:scale(.99)}
-.gd-sign{margin:0;text-align:center;font-size:calc(13px * var(--fs-scale));line-height:1.6;color:var(--tx-3);word-break:keep-all}
+/* ---------- 📖 어플 사용방법 v2 (검색 · 바로가기 · 접고 펴기) ---------- */
+.hg-modal{max-width:560px;max-height:94vh;max-height:94dvh}
+.hg-top{flex:none;padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.hg-row{display:flex;align-items:center;gap:10px}
+.hg-ttl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hg-ttl b{font-size:calc(19px * var(--fs-scale));font-weight:850;letter-spacing:-.03em;color:var(--tx)}
+.hg-ttl span{font-size:calc(12px * var(--fs-scale));font-weight:600;color:var(--tx-3);letter-spacing:-.01em}
+.hg-x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  font-size:calc(17px * var(--fs-scale));color:var(--tx-2);background:rgba(var(--fg-rgb),.07);border:1px solid var(--line);transition:transform .12s}
+.hg-x:active{transform:scale(.92)}
+.hg-sf{position:relative;margin-top:12px}
+.hg-sf input{width:100%;height:46px;border-radius:14px;padding:0 42px 0 40px;font:inherit;
+  font-size:calc(15px * var(--fs-scale));font-weight:650;letter-spacing:-.01em;color:var(--tx);
+  background:rgba(var(--fg-rgb),.06);border:1px solid var(--line);outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color .15s,background .15s}
+.hg-sf input::placeholder{color:var(--tx-3);font-weight:600}
+.hg-sf input:focus{border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.07)}
+.hg-sf input::-webkit-search-cancel-button{display:none}
+.hg-sf-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--tx-3);pointer-events:none}
+.hg-sf-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;color:var(--tx-2);font-size:calc(15px * var(--fs-scale))}
+.hg-sf-x[hidden]{display:none}
+.hg-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px 22px}
+/* 처음 3단계 */
+.hg-hero{position:relative;overflow:hidden;padding:15px 14px 14px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(var(--mint-rgb),.16),rgba(var(--cyan-rgb),.09) 60%,rgba(var(--violet-rgb),.08));
+  border:1px solid rgba(var(--mint-rgb),.28)}
+.hg-hero h3{margin:0;font-size:calc(16px * var(--fs-scale));font-weight:850;letter-spacing:-.03em;color:var(--tx)}
+.hg-hero p{margin:3px 0 0;font-size:calc(12.5px * var(--fs-scale));font-weight:600;color:var(--tx-2);letter-spacing:-.01em;word-break:keep-all}
+.hg-qs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.hg-qs button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:11px 10px 10px;border-radius:15px;text-align:left;
+  background:rgba(var(--bg-rgb),.38);border:1px solid rgba(var(--fg-rgb),.09);transition:transform .14s,background .14s}
+.hg-qs button:active{transform:scale(.96)}
+.hg-qs i{font-style:normal;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  font-size:calc(12px * var(--fs-scale));font-weight:900;color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint))}
+.hg-qs b{font-size:calc(13px * var(--fs-scale));font-weight:800;line-height:1.3;letter-spacing:-.025em;color:var(--tx);word-break:keep-all}
+/* 새로 생긴 기능 */
+.hg-lbl{display:flex;align-items:center;gap:6px;margin:18px 2px 8px;font-size:calc(12px * var(--fs-scale));font-weight:800;
+  letter-spacing:.02em;color:var(--tx-3)}
+.hg-new{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
+.hg-new::-webkit-scrollbar{display:none}
+.hg-new button{flex:none;display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:999px;
+  font-size:calc(13px * var(--fs-scale));font-weight:750;letter-spacing:-.02em;color:var(--tx);
+  background:rgba(var(--amber-rgb),.1);border:1px solid rgba(var(--amber-rgb),.3);transition:transform .14s}
+.hg-new button:active{transform:scale(.95)}
+/* 분류 칩 */
+.hg-cats{position:sticky;top:-12px;z-index:2;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  margin:16px -14px 4px;padding:10px 14px 8px;background:linear-gradient(180deg,var(--panel-a) 78%,rgba(var(--panel-b-rgb),0))}
+.hg-cats::-webkit-scrollbar{display:none}
+.hg-cats button{flex:none;padding:8px 13px;border-radius:999px;font-size:calc(13px * var(--fs-scale));font-weight:750;letter-spacing:-.02em;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
+.hg-cats button.on{color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));border-color:transparent}
+/* 주제 목록 */
+.hg-grp{margin:14px 2px 7px;font-size:calc(12px * var(--fs-scale));font-weight:800;letter-spacing:.02em;color:var(--tx-3)}
+.hg-list{display:flex;flex-direction:column;gap:7px}
+.hg-it{border-radius:17px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);overflow:hidden;transition:border-color .2s,background .2s}
+.hg-it.open{background:rgba(var(--mint-rgb),.055);border-color:rgba(var(--mint-rgb),.32)}
+.hg-it.flash{animation:hgFlash 1.1s ease}
+@keyframes hgFlash{0%,100%{box-shadow:0 0 0 0 rgba(var(--mint-rgb),0)}30%{box-shadow:0 0 0 3px rgba(var(--mint-rgb),.45)}}
+.hg-hd{display:flex;align-items:center;gap:11px;width:100%;padding:12px 12px 12px 11px;text-align:left;-webkit-tap-highlight-color:transparent}
+.hg-hd:active{background:rgba(var(--fg-rgb),.04)}
+.hg-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:calc(20px * var(--fs-scale));
+  background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.hg-it.open .hg-ic{background:rgba(var(--mint-rgb),.16);border-color:rgba(var(--mint-rgb),.3)}
+.hg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hg-tx b{display:flex;align-items:center;gap:6px;font-size:calc(15.5px * var(--fs-scale));font-weight:800;letter-spacing:-.03em;color:var(--tx);line-height:1.3;word-break:keep-all}
+.hg-tx span{font-size:calc(12.5px * var(--fs-scale));font-weight:600;color:var(--tx-2);letter-spacing:-.015em;line-height:1.4;word-break:keep-all}
+.hg-nb{flex:none;padding:2px 6px;border-radius:6px;font-size:calc(10px * var(--fs-scale));font-weight:900;letter-spacing:.04em;
+  color:#3a2500;background:linear-gradient(135deg,#ffd76a,#ffb23f)}
+.hg-ch{flex:none;width:20px;height:20px;color:var(--tx-3);transition:transform .28s cubic-bezier(.22,1,.36,1),color .2s}
+.hg-it.open .hg-ch{transform:rotate(180deg);color:var(--mint-tx)}
+.hg-pn{overflow:hidden}
+.hg-pn[hidden]{display:none}
+.hg-pn-in{padding:0 13px 14px 62px}
+.hg-st{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:hg}
+.hg-st li{position:relative;padding-left:27px;font-size:calc(14.5px * var(--fs-scale));font-weight:650;line-height:1.5;letter-spacing:-.02em;
+  color:var(--tx);word-break:keep-all;counter-increment:hg}
+.hg-st li::before{content:counter(hg);position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;
+  font-size:calc(11px * var(--fs-scale));font-weight:900;color:var(--mint-tx);background:rgba(var(--mint-rgb),.15);border:1px solid rgba(var(--mint-rgb),.3)}
+.hg-st li b{font-weight:850;color:var(--mint-tx)}
+.hg-tip{margin:11px 0 0;padding:9px 11px;border-radius:12px;font-size:calc(13px * var(--fs-scale));font-weight:650;line-height:1.5;letter-spacing:-.02em;
+  color:var(--tx-2);background:rgba(var(--amber-rgb),.09);border:1px solid rgba(var(--amber-rgb),.24);word-break:keep-all}
+.hg-tip b{color:var(--tx);font-weight:850}
+.hg-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.hg-go{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:12px;
+  font-size:calc(13.5px * var(--fs-scale));font-weight:800;letter-spacing:-.02em;color:var(--on-accent);
+  background:linear-gradient(135deg,var(--mint-hi),var(--mint));box-shadow:0 10px 20px -14px rgba(var(--mint-rgb),.9);transition:transform .13s}
+.hg-go.sub{color:var(--mint-tx);background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.3);box-shadow:none}
+.hg-go:active{transform:scale(.96)}
+.hg-go svg{width:14px;height:14px}
+.hg-empty{margin:26px 0 8px;text-align:center;font-size:calc(14px * var(--fs-scale));font-weight:650;line-height:1.6;color:var(--tx-2);word-break:keep-all}
+.hg-empty b{display:block;font-size:calc(28px * var(--fs-scale));margin-bottom:4px}
+.hg-foot{margin-top:22px;padding:14px;border-radius:16px;text-align:center;background:rgba(var(--fg-rgb),.035);border:1px dashed var(--line)}
+.hg-foot p{margin:0;font-size:calc(13px * var(--fs-scale));font-weight:650;line-height:1.55;color:var(--tx-2);word-break:keep-all}
+.hg-foot small{display:block;margin-top:6px;font-size:calc(11.5px * var(--fs-scale));font-weight:600;color:var(--tx-3)}
+.hg-foot .hg-go{margin-top:10px}
+.hg-hide{display:none!important}
+@media (prefers-reduced-motion:reduce){.hg-it.flash{animation:none}.hg-ch{transition:none}}
 /* ===== v2026.12.11-8 · 🎪 독립 풀스크린 다크 엔터 라운지 ===== */
 .ent{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
   background:radial-gradient(130% 105% at 50% -20%,#1b2842 0%,#101a2c 44%,#0a0f1e 100%),#0c1222;
@@ -5867,7 +5906,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <span class="gd-entry-ic" aria-hidden="true">📖</span>
         <span class="gd-entry-tx">
           <b>어플 사용방법</b>
-          <span>배송 입력부터 예상 급여·휴무·게임까지, 큰 글씨 그림 설명서</span>
+          <span>검색 한 번으로 찾는 기능 안내 · 새 기능 포함</span>
         </span>
         <span class="gd-entry-rd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
       </button>
@@ -6743,456 +6782,20 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
 <div class="modal-wrap" id="mGuideWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
-  <div class="modal gd-modal" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
-    <div class="gd-head">
-      <span class="gd-hic" aria-hidden="true">📖</span>
-      <b id="gdTitle">어플 사용방법</b>
-      <button class="gd-x" type="button" data-close="1" aria-label="설명서 닫기">✕</button>
+  <div class="modal gd-modal hg-modal" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+    <div class="hg-top">
+      <div class="hg-row">
+        <span class="hg-ttl"><b id="gdTitle">어플 사용방법</b><span>궁금한 기능을 검색하거나 눌러서 펼쳐 보세요</span></span>
+        <button class="hg-x" type="button" data-close="1" aria-label="설명서 닫기">✕</button>
+      </div>
+      <div class="hg-sf">
+        <svg class="hg-sf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="hgQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="예: 휴무, 세금, 백업, 주유" aria-label="설명서 검색">
+        <button class="hg-sf-x" id="hgQx" type="button" aria-label="검색어 지우기" hidden>✕</button>
+      </div>
     </div>
-    <div class="gd-body" id="gdBody">
-      <p class="gd-lead">그림에서 <b>빨간 동그라미</b> 친 곳만 누르면 돼요!</p>
-
-      <div class="gd-idx" aria-label="설명서 목차">
-        <button type="button" data-gd="gd2">📦 배송 입력</button>
-        <button type="button" data-gd="gd3">🏠 가구수·메모</button>
-        <button type="button" data-gd="gd4">🎯 목표</button>
-        <button type="button" data-gd="gd5">💰 예상 급여</button>
-        <button type="button" data-gd="gd6">🌙 휴무</button>
-        <button type="button" data-gd="gd7">📅 정산 기간</button>
-        <button type="button" data-gd="gd8">🔮 운세</button>
-        <button type="button" data-gd="gd9">🎵 노래</button>
-        <button type="button" data-gd="gd10">🎮 미니게임</button>
-        <button type="button" data-gd="gd11">🧾 영수증·백업</button>
-        <button type="button" data-gd="gd12">🔍 글자 크기</button>
-        <button type="button" data-gd="gd13">📊 통계</button>
-        <button type="button" data-gd="gd14">🚑 급할 때</button>
-      </div>
-
-      <section class="gd-card" id="gd1">
-        <h3><span class="gd-n">1</span>바탕화면에 앱처럼 꺼내기</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 190" role="img" aria-label="아이폰은 아래 공유 버튼, 갤럭시는 오른쪽 위 점 세 개를 누르고 홈 화면에 추가를 누릅니다">
-            <rect class="afr" x="12" y="6" width="58" height="76" rx="11"/>
-            <rect class="ascr" x="16" y="10" width="50" height="68" rx="7"/>
-            <rect class="aui2" x="35" y="11.6" width="12" height="2.4" rx="1.2"/>
-            <rect class="aui" x="22" y="23" width="38" height="4" rx="2"/>
-            <rect class="aui" x="22" y="31" width="28" height="4" rx="2"/>
-            <rect class="aui" x="22" y="39" width="34" height="4" rx="2"/>
-            <path class="aln" d="M16 55.5h50"/>
-            <rect class="aln2" x="36.6" y="63.4" width="7.8" height="7.8" rx="1.7"/>
-            <path class="aln2" d="M40.5 70.6V62.2"/>
-            <path class="aln2" d="M37.7 65.1 40.5 62.3 43.3 65.1"/>
-            <circle class="aring" cx="40.5" cy="66" r="13"/>
-            <text class="at2" x="76" y="23" font-size="9.5">아이폰</text>
-            <path class="aarw" d="M57 66h41"/>
-            <path class="aarw" d="M99 61 105 66l-6 5"/>
-            <rect class="achip" x="110" y="46.5" width="198" height="39" rx="13"/>
-            <path class="amint" d="M124.5 71.5V61l7.5-6 7.5 6v10.5h-5.4v-5.6h-4.2v5.6z"/>
-            <text class="at" x="146" y="71" font-size="13.5">홈 화면에 추가</text>
-
-            <rect class="afr" x="12" y="100" width="58" height="76" rx="11"/>
-            <rect class="ascr" x="16" y="104" width="50" height="68" rx="7"/>
-            <rect class="aui" x="22" y="120" width="30" height="4" rx="2"/>
-            <rect class="aui" x="22" y="128" width="38" height="4" rx="2"/>
-            <rect class="aui" x="22" y="136" width="24" height="4" rx="2"/>
-            <circle class="aui2" cx="53" cy="112" r="2"/>
-            <circle class="aui2" cx="58.4" cy="112" r="2"/>
-            <circle class="aui2" cx="63.8" cy="112" r="2"/>
-            <circle class="aring" cx="58.4" cy="112" r="13.5"/>
-            <text class="at2" x="76" y="101" font-size="9.5">갤럭시</text>
-            <path class="aarw" d="M75 112h25"/>
-            <path class="aarw" d="M99 107 105 112l-6 5"/>
-            <rect class="achip" x="110" y="92.5" width="198" height="39" rx="13"/>
-            <path class="amint" d="M124.5 117.5V107l7.5-6 7.5 6v10.5h-5.4v-5.6h-4.2v5.6z"/>
-            <text class="at" x="146" y="117" font-size="13.5">홈 화면에 추가</text>
-          </svg>
-        </div>
-        <p class="gd-line">아이폰은 아래 <em>공유</em>, 갤럭시는 위 <em>⋮</em>를 누르고 <em>'홈 화면에 추가'</em>를 누르면 끝!</p>
-      </section>
-
-      <section class="gd-card" id="gd2">
-        <h3><span class="gd-n">2</span>오늘 배송 입력하기 (제일 중요!)</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 168" role="img" aria-label="달력에서 10일을 누르고, 일반 배송 건수 버튼 +50을 누르면 자동으로 계산됩니다">
-            <rect class="abox" x="8" y="8" width="140" height="74" rx="15"/>
-            <text class="at3" x="20" y="24" font-size="9">12월 달력</text>
-            <text class="at" x="20" y="54" font-size="16">10일 (목)</text>
-            <text class="atm" x="20" y="72" font-size="9">371건 · 32.9만원</text>
-            <rect class="aring" x="14" y="30" width="102" height="46" rx="13"/>
-            <path class="aarw" d="M154 44h22"/>
-            <path class="aarw" d="M170 38l7 6-7 6"/>
-            <rect class="abox" x="184" y="8" width="128" height="74" rx="15"/>
-            <text class="at" x="196" y="27" font-size="10">일반 배송</text>
-            <text class="atm" x="196" y="56" font-size="19">391건</text>
-            <text class="at3" x="196" y="72" font-size="8">누를 때마다 10건씩</text>
-
-            <text class="at3" x="8" y="104" font-size="9">건수 버튼</text>
-            <rect class="abtn" x="8" y="112" width="92" height="40" rx="12"/>
-            <text class="at" x="54" y="138" font-size="15" text-anchor="middle">+10</text>
-            <rect class="achip" x="112" y="112" width="92" height="40" rx="12"/>
-            <text class="at" x="158" y="138" font-size="15" text-anchor="middle">+50</text>
-            <rect class="abtn" x="216" y="112" width="92" height="40" rx="12"/>
-            <text class="at" x="262" y="138" font-size="14" text-anchor="middle">+100</text>
-            <rect class="aring" x="104" y="104" width="108" height="56" rx="18"/>
-          </svg>
-        </div>
-        <p class="gd-line">달력에서 <em>날짜를 톡</em> 누르고 <em>+10 · +50</em> 버튼만 누르면 돈이 저절로 계산돼요!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>달력에서 <em>오늘 날짜</em>를 톡 누르기</li>
-          <li><i>2</i>일반 배송 칸에 <em>+10 · +50 · +100</em> 눌러 건수 맞추기</li>
-          <li><i>3</i>프레시백·반품은 <em>＋ 다른 단가로 추가</em>를 눌러 입력</li>
-        </ol>
-        <p class="gd-tip">💡 잘못 눌렀으면 <em>−5 · −10</em>을 눌러 빼면 돼요. 다 입력했으면 <em>✕</em>로 창을 닫으면 저장 끝!</p>
-      </section>
-
-      <section class="gd-card" id="gd3">
-        <h3><span class="gd-n">3</span>🏠 가구수 &amp; 📝 날짜 메모</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 180" role="img" aria-label="날짜 창에서 가구수와 날짜 메모를 함께 적을 수 있습니다">
-            <rect class="abox" x="8" y="8" width="150" height="76" rx="15"/>
-            <text class="at" x="20" y="29" font-size="10">🏠 가구수</text>
-            <text class="atm" x="20" y="58" font-size="21">240가구</text>
-            <text class="at3" x="20" y="74" font-size="8">일반 배송 옆에 있어요</text>
-            <rect class="aring" x="2" y="2" width="162" height="88" rx="18"/>
-            <text class="at3" x="8" y="108" font-size="9">📝 날짜 메모</text>
-            <rect class="achip" x="8" y="116" width="58" height="26" rx="8"/>
-            <text class="at2" x="37" y="134" font-size="9" text-anchor="middle">휴무</text>
-            <rect class="achip" x="72" y="116" width="58" height="26" rx="8"/>
-            <text class="at2" x="101" y="134" font-size="9" text-anchor="middle">대타</text>
-            <rect class="achip" x="136" y="116" width="76" height="26" rx="8"/>
-            <text class="at2" x="174" y="134" font-size="9" text-anchor="middle">차량점검</text>
-            <rect class="abtn" x="8" y="148" width="304" height="26" rx="9"/>
-            <text class="at3" x="20" y="165" font-size="9">예: 오후 3시 조기퇴근, 차량 점검</text>
-          </svg>
-        </div>
-        <p class="gd-line">가구수는 <em>기록만</em> 해 두는 숫자예요. 돈 계산에는 안 들어가요!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>날짜 창에서 일반 배송 옆 <em>🏠 가구수</em>에 오늘 가구수 입력</li>
-          <li><i>2</i>아래 <em>📝 날짜 메모</em>에서 태그(휴무·대타·차량점검)를 톡</li>
-          <li><i>3</i>건수가 0건인 날도 메모만 따로 저장돼요</li>
-        </ol>
-      </section>
-
-      <section class="gd-card" id="gd4">
-        <h3><span class="gd-n">4</span>🎯 목표 게이지 &amp; 남은 근무일</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 176" role="img" aria-label="목표 금액 게이지와 남은 근무일 조절 버튼, 하루에 필요한 배송 개수를 보여줍니다">
-            <text class="at3" x="8" y="20" font-size="9">목표</text>
-            <text class="at" x="40" y="20" font-size="11">8,000,000원</text>
-            <text class="atm" x="312" y="21" font-size="14" text-anchor="end">51%</text>
-            <rect class="abtn" x="8" y="28" width="304" height="14" rx="7"/>
-            <rect class="asel" x="8" y="28" width="156" height="14" rx="7"/>
-
-            <text class="at3" x="8" y="68" font-size="9">남은 근무일</text>
-            <rect class="abtn" x="8" y="76" width="28" height="28" rx="9"/>
-            <text class="at2" x="22" y="96" font-size="13" text-anchor="middle">−</text>
-            <text class="atm" x="66" y="98" font-size="19" text-anchor="middle">10일</text>
-            <rect class="abtn" x="98" y="76" width="28" height="28" rx="9"/>
-            <text class="at2" x="112" y="96" font-size="13" text-anchor="middle">+</text>
-            <rect class="aring" x="2" y="73" width="132" height="35" rx="13"/>
-
-            <text class="at3" x="152" y="80" font-size="9">하루에 필요한 배송</text>
-            <text class="atm" x="152" y="110" font-size="22">457개</text>
-            <rect class="aring" x="145" y="85" width="96" height="33" rx="12"/>
-            <text class="at3" x="8" y="136" font-size="9">목표까지 394.5만원 남았어요</text>
-            <text class="at3" x="8" y="156" font-size="9">남은 날을 바꾸면 하루 필요 개수가 바로 바뀝니다</text>
-          </svg>
-        </div>
-        <p class="gd-line">목표까지 <em>하루 몇 개</em> 타야 하는지, 앱이 대신 세어 줘요.</p>
-        <ol class="gd-steps">
-          <li><i>1</i>홈 위쪽 <em>목표</em> 막대에서 지금까지 얼마 벌었는지 확인</li>
-          <li><i>2</i><em>남은 − 10일 +</em>로 남은 근무일을 내 일정대로 맞추기</li>
-          <li><i>3</i>바꾸면 <em>하루 약 457개</em>가 자동으로 다시 계산돼요</li>
-        </ol>
-        <p class="gd-tip">💡 <em>자동</em> 버튼을 누르면 앱이 계산한 원래 날짜로 돌아가요.</p>
-      </section>
-
-      <section class="gd-card" id="gd5">
-        <h3><span class="gd-n">5</span>💰 예상 급여</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 176" role="img" aria-label="예상 급여 버튼을 누르면 이번 정산 기간 예상 총수입이 금빛 카드로 나타납니다">
-            <rect class="asel" x="8" y="10" width="126" height="32" rx="16"/>
-            <text class="at" x="71" y="31" font-size="11" text-anchor="middle">💰 예상 급여</text>
-            <rect class="aring" x="2" y="4" width="138" height="44" rx="22"/>
-            <path class="aarw" d="M58 50v16"/>
-            <path class="aarw" d="M52 60l6 7 6-7"/>
-            <rect class="agold" x="8" y="78" width="304" height="70" rx="17"/>
-            <text class="agtx" x="22" y="114" font-size="21">7,432,801원</text>
-            <text class="agtx" x="298" y="102" font-size="15" text-anchor="end">👏</text>
-            <text class="at3" x="22" y="134" font-size="8.5">일평균 337,855원 · 남은 10일 반영</text>
-            <text class="at3" x="8" y="166" font-size="9">누르면 금액이 0부터 올라가며 쾅! 하고 착지해요</text>
-          </svg>
-        </div>
-        <p class="gd-line">홈에서 <em>💰 예상 급여</em>를 누르면 이번 정산 기간 <em>예상 총수입</em>이 떠요!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>홈에서 <em>💰 예상 급여</em> 버튼을 톡</li>
-          <li><i>2</i>금액이 올라가다가 최종 금액에서 멈추면 <em>이번 달도 고생 많이 하셨습니다 👏</em> 문구가 반짝 터져요</li>
-          <li><i>3</i>한 번 더 누르면 접히고, 남은 근무일을 바꾸면 금액도 바로 바뀌어요</li>
-        </ol>
-        <p class="gd-tip">💡 계산은 <em>지금까지 번 돈 + (일평균 × 남은 근무일)</em>이에요. 공제 전 <em>총수입</em> 기준!</p>
-      </section>
-
-      <section class="gd-card" id="gd6">
-        <h3><span class="gd-n">6</span>🌙 휴무 표시하기</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 176" role="img" aria-label="달력 위 휴무 버튼을 누르고 날짜를 톡톡 눌러 쉬는 날을 표시합니다">
-            <text class="at3" x="8" y="20" font-size="9">달력 위 버튼</text>
-            <rect class="achip" x="8" y="26" width="102" height="32" rx="11"/>
-            <text class="at" x="59" y="47" font-size="11" text-anchor="middle">🌙 휴무</text>
-            <rect class="aring" x="2" y="23" width="114" height="42" rx="15"/>
-            <path class="aarw" d="M120 42h16"/>
-            <path class="aarw" d="M131 36l7 6-7 6"/>
-            <rect class="abtn" x="144" y="26" width="34" height="32" rx="9"/>
-            <text class="at3" x="161" y="47" font-size="9" text-anchor="middle">7</text>
-            <rect class="asel" x="184" y="26" width="34" height="32" rx="9"/>
-            <text class="at" x="201" y="47" font-size="9" text-anchor="middle">휴</text>
-            <rect class="asel" x="224" y="26" width="34" height="32" rx="9"/>
-            <text class="at" x="241" y="47" font-size="9" text-anchor="middle">휴</text>
-            <rect class="abtn" x="264" y="26" width="34" height="32" rx="9"/>
-            <text class="at3" x="281" y="47" font-size="9" text-anchor="middle">10</text>
-
-            <text class="at3" x="8" y="86" font-size="9">매주 쉬는 날 (고정휴무)</text>
-            <rect class="abox" x="8" y="94" width="304" height="36" rx="11"/>
-            <text class="at" x="22" y="117" font-size="11">일요일 · 토요일</text>
-            <text class="atm" x="298" y="117" font-size="10" text-anchor="end">쉼</text>
-            <text class="at3" x="8" y="150" font-size="9">쉬는 날은 '남은 근무일'에서 빠져요</text>
-            <text class="at3" x="8" y="166" font-size="9">더보기 → 정산 설정 → 고정휴무 요일</text>
-          </svg>
-        </div>
-        <p class="gd-line">쉬는 날을 표시해 두면 <em>남은 근무일</em>과 예상 급여가 정확해져요!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>달력 오른쪽 위 <em>🌙 휴무</em>를 누르고, 쉬는 날짜를 <em>톡톡</em> (끄려면 한 번 더)</li>
-          <li><i>2</i>날짜 창 안 <em>🌙 휴무로 지정</em> 버튼으로도 켜고 끌 수 있어요</li>
-          <li><i>3</i>매주 쉬는 날은 더보기 → 정산 설정 → <em>고정휴무 요일</em>에 저장</li>
-        </ol>
-        <p class="gd-tip">💡 기록이 있는 날은 실수로 지우지 않게 그대로 둬요.</p>
-      </section>
-
-      <section class="gd-card" id="gd7">
-        <h3><span class="gd-n">7</span>📅 정산 기간 (26일~25일) 맞추기</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 168" role="img" aria-label="달력 오른쪽 위 버튼으로 정산 기간 달력과 1일부터 말일 달력을 바꿉니다">
-            <rect class="abox" x="8" y="10" width="304" height="42" rx="13"/>
-            <text class="at3" x="20" y="27" font-size="8">정산 기간</text>
-            <text class="at" x="20" y="44" font-size="11">11.26 ~ 12.25</text>
-            <rect class="achip" x="216" y="17" width="88" height="28" rx="9"/>
-            <text class="at" x="260" y="36" font-size="9" text-anchor="middle">정산 기간</text>
-            <rect class="aring" x="210" y="11" width="100" height="40" rx="13"/>
-            <text class="at3" x="8" y="74" font-size="9">더보기 → 정산 설정 → 정산 기간 설정</text>
-            <rect class="abtn" x="8" y="82" width="148" height="40" rx="12"/>
-            <text class="at" x="82" y="107" font-size="11" text-anchor="middle">1일 ~ 말일</text>
-            <rect class="asel" x="164" y="82" width="148" height="40" rx="12"/>
-            <text class="at" x="238" y="107" font-size="11" text-anchor="middle">26일 ~ 25일</text>
-            <rect class="aring" x="158" y="76" width="160" height="52" rx="16"/>
-            <text class="at3" x="8" y="148" font-size="9">급여 입금일도 함께 정해 두면 보기 편해요</text>
-          </svg>
-        </div>
-        <p class="gd-line">회사가 <em>26일~25일</em>로 정산하면 여기서 <em>한 번만</em> 바꿔 두세요.</p>
-        <ol class="gd-steps">
-          <li><i>1</i>달력 오른쪽 위 버튼으로 <em>정산 기간 ↔ 1일~말일</em> 달력을 바꿔요</li>
-          <li><i>2</i>더보기 → 정산 설정 → <em>정산 기간 설정</em>에서 시작일·마감일 선택</li>
-          <li><i>3</i>급여 입금일을 넣으면 예상 급여에 <em>익월 25일 입금</em>처럼 표시돼요</li>
-        </ol>
-      </section>
-
-      <section class="gd-card" id="gd8">
-        <h3><span class="gd-n">8</span>🔮 오늘의 운세 (진짜 사주)</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 176" role="img" aria-label="운세에서 생년월일을 넣으면 사주와 띠, 별자리로 오늘 운을 봅니다">
-            <text class="at" x="160" y="52" font-size="36" text-anchor="middle">🔮</text>
-            <text class="atm" x="160" y="76" font-size="12" text-anchor="middle">오늘의 퀵플렉서 운세</text>
-            <rect class="abtn" x="34" y="88" width="252" height="42" rx="12"/>
-            <text class="at3" x="48" y="114" font-size="9">생년월일</text>
-            <text class="at" x="124" y="114" font-size="13">1962-03-15</text>
-            <rect class="aring" x="26" y="82" width="268" height="54" rx="16"/>
-            <rect class="achip" x="34" y="140" width="68" height="26" rx="9"/>
-            <text class="at" x="68" y="158" font-size="10" text-anchor="middle">양력</text>
-            <rect class="abtn" x="110" y="140" width="68" height="26" rx="9"/>
-            <text class="at3" x="144" y="158" font-size="10" text-anchor="middle">음력</text>
-            <text class="at3" x="188" y="158" font-size="9">태어난 시간은 선택</text>
-          </svg>
-        </div>
-        <p class="gd-line">생년월일만 넣으면 <em>진짜 사주</em>로 오늘 운을 봐 줘요. 아래 <em>더보기</em> 탭에서 열 수 있어요.</p>
-        <ol class="gd-steps">
-          <li><i>1</i>아래 <em>더보기</em> 탭 → 기타 펼치기 → <em>🔮 오늘의 퀵플렉서 운세</em> 톡</li>
-          <li><i>2</i>생년월일 넣고 <em>양력·음력</em> 고르기 (태어난 시간은 몰라도 OK)</li>
-          <li><i>3</i>띠 · 별자리 · 오늘의 행운 색과 숫자를 확인</li>
-        </ol>
-        <p class="gd-tip">💡 생일은 <em>내 폰과 내 계정</em>에만 저장돼요. 하루 한 번, '일주일 동안 안 보기'도 있어요.</p>
-      </section>
-
-      <section class="gd-card" id="gd9">
-        <h3><span class="gd-n">9</span>🎵 노래 틀고 끄기</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 160" role="img" aria-label="위쪽 음표 버튼을 누르면 노래가 나오고 미니 플레이어가 열립니다">
-            <rect class="asel" x="8" y="10" width="96" height="34" rx="12"/>
-            <text class="at" x="56" y="32" font-size="11" text-anchor="middle">♪ 노래</text>
-            <rect class="aring" x="2" y="4" width="108" height="46" rx="16"/>
-            <path class="aarw" d="M114 27h16"/>
-            <path class="aarw" d="M125 21l7 6-7 6"/>
-            <rect class="abtn" x="138" y="10" width="174" height="34" rx="12"/>
-            <text class="at" x="225" y="32" font-size="10" text-anchor="middle">한 번 더 누르면 정지</text>
-            <rect class="abox" x="8" y="58" width="304" height="86" rx="14"/>
-            <text class="at3" x="22" y="78" font-size="8.5">지금 나오는 노래</text>
-            <text class="at" x="22" y="98" font-size="12">택배기사 대박났다</text>
-            <text class="at2" x="22" y="124" font-size="13">◀   ▶   ▶▶</text>
-            <text class="at3" x="200" y="124" font-size="8.5">11곡 셔플</text>
-          </svg>
-        </div>
-        <p class="gd-line">위 <em>🎵</em>를 누르면 노래가 나와요. 끄려면 <em>한 번 더</em>!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>화면 맨 위 <em>🎵</em> 버튼 톡</li>
-          <li><i>2</i>미니 플레이어에서 <em>이전 · 재생 · 다음</em> 곡 바꾸기</li>
-          <li><i>3</i>끄고 나면 다음부터는 저절로 나오지 않아요</li>
-        </ol>
-      </section>
-
-      <section class="gd-card" id="gd10">
-        <h3><span class="gd-n">10</span>🎮 미니게임 &amp; 동료 수다방</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 176" role="img" aria-label="아래 실시간 채팅 탭에서 수다방을 쓰고, 홈 위 미니게임 버튼으로 게임 로비를 열어 로또추첨을 합니다">
-            <rect class="abox" x="8" y="12" width="96" height="92" rx="16"/>
-            <text class="at" x="56" y="58" font-size="26" text-anchor="middle">💬</text>
-            <text class="at" x="56" y="84" font-size="11" text-anchor="middle">실시간 채팅</text>
-            <rect class="asel" x="112" y="12" width="96" height="92" rx="16"/>
-            <text class="at" x="160" y="58" font-size="26" text-anchor="middle">🎮</text>
-            <text class="at" x="160" y="84" font-size="11" text-anchor="middle">미니게임</text>
-            <rect class="aring" x="106" y="6" width="108" height="104" rx="20"/>
-            <rect class="abox" x="216" y="12" width="96" height="92" rx="16"/>
-            <text class="at" x="264" y="58" font-size="26" text-anchor="middle">🏆</text>
-            <text class="at" x="264" y="84" font-size="11" text-anchor="middle">랭킹</text>
-            <text class="at3" x="8" y="128" font-size="9">하단 '실시간 채팅' 탭 = 채팅 · 게시판 · 공지</text>
-            <text class="at3" x="8" y="146" font-size="9">홈 위 '🎮 미니게임' 버튼 텍하면 바로 게임 로비</text>
-            <text class="at3" x="8" y="164" font-size="9">로그인 없이 닉네임만 정하면 바로 써요</text>
-          </svg>
-        </div>
-        <p class="gd-line">동료들과 수다 떨고, <em>🎮 미니게임</em>도 해요. <em>🎱 로또추첨</em>으로 이번 주 번호도 뽑아 봐요!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>아래 <em>실시간 채팅</em> 탭 → 채팅 · 게시판 · 공지</li>
-          <li><i>2</i>홈 맨 위 <em>🎮 미니게임</em> 버튼을 누르면 <em>🎪 엔터테인먼트 라운지</em>가 전체 화면으로 열려요</li>
-          <li><i>3</i><em>🎱 로또추첨</em>은 <em>🎲 로또 자동</em> · <em>🎯 로또 수동·반자동</em> · <em>🔮 오늘 운세 행운수</em> 세 가지 방식으로 뽑아요</li>
-          <li><i>4</i><em>🎯 로또 수동·반자동</em> — 번호판에서 <em>고정수를 1~5개</em> 찍으면 <em>반자동</em>(나머지 6−N개는 제외수 빼고 자동 채움), <em>고정수 6개</em>를 직접 다 찍으면 <em>완전 수동</em>이에요. 번호 추천(100 EXP)을 안 눌러도 <em>🎫 이번 주 응모</em>만 누르면 바로 응모돼요</li>
-          <li><i>5</i><em>이번 주 응모(1게임 5,000 EXP)</em>를 누르면 토요일 추첨 뒤 자동 채점되고, 내 번호마다 <em>자동 · 반자동 · 수동 · 행운</em> 딱지가 붙어요 (한 회차 30게임까지)</li>
-          <li><i>6</i><em>🏁 퇴근인증</em>은 건수·시간만 보여요 (금액은 안 보여요)</li>
-          <li><i>7</i><em>📈 모의투자</em>는 <em>1 EXP = 10 USDT</em>로 바꿔 가상 USDT로만 거래해요. 상단 <em>💱 환전</em>을 누르면 바로 채울 수 있어요</li>
-        </ol>
-        <p class="gd-tip">💡 욕설·광고는 원탭 <em>신고</em>, 불편한 사람은 <em>차단</em>할 수 있어요.</p>
-      </section>
-
-      <section class="gd-card" id="gd11">
-        <h3><span class="gd-n">11</span>🧾 정산 영수증 &amp; ☁️ 백업</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 176" role="img" aria-label="정산 영수증은 그림으로 저장하고, 백업 코드로 다른 폰에서도 불러옵니다">
-            <rect class="abox" x="8" y="10" width="148" height="112" rx="14"/>
-            <text class="at" x="20" y="32" font-size="10">🧾 정산 영수증</text>
-            <rect class="abtn" x="20" y="42" width="124" height="64" rx="9"/>
-            <text class="at3" x="82" y="64" font-size="8.5" text-anchor="middle">12월 정산</text>
-            <text class="atm" x="82" y="86" font-size="13" text-anchor="middle">4,054,255원</text>
-            <text class="at3" x="82" y="100" font-size="7.5" text-anchor="middle">건수 · 가구 · 시급</text>
-            <rect class="aring" x="14" y="38" width="136" height="72" rx="13"/>
-
-            <rect class="abox" x="164" y="10" width="148" height="112" rx="14"/>
-            <text class="at" x="176" y="32" font-size="10">☁️ 백업 코드</text>
-            <text class="at" x="176" y="58" font-size="13">QF-4821-77</text>
-            <text class="at3" x="176" y="78" font-size="8">폰 바꾸기 전에 저장!</text>
-            <text class="at3" x="176" y="94" font-size="8">로그인하면 자동 저장</text>
-            <rect class="aring" x="170" y="40" width="136" height="62" rx="12"/>
-            <text class="at3" x="8" y="146" font-size="9">아이폰은 영수증을 길게 눌러 사진에 저장해요</text>
-            <text class="at3" x="8" y="164" font-size="9">더보기 → 데이터 관리 → JSON 백업 · 복원</text>
-          </svg>
-        </div>
-        <p class="gd-line">월말엔 <em>🧾 정산 영수증</em>을 저장하고, 폰을 바꾸기 전엔 <em>백업</em>!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>달력 아래 <em>🧾 정산 영수증</em>을 눌러 그림으로 저장</li>
-          <li><i>2</i>더보기 → 데이터 관리 → <em>JSON 백업 · 복원</em></li>
-          <li><i>3</i><em>☁️ 클라우드 백업 코드</em>를 적어 두면 다른 폰에서도 불러와요</li>
-        </ol>
-        <p class="gd-tip">💡 기록은 원래 <em>이 폰에만</em> 저장돼요. 로그인하면 계정에도 함께 저장돼요.</p>
-      </section>
-
-      <section class="gd-card" id="gd12">
-        <h3><span class="gd-n">12</span>🔍 글자 크기 키우기</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 132" role="img" aria-label="더보기 맨 위 글자 크기에서 아주 크게를 고르면 글씨가 커집니다">
-            <rect class="abtn" x="8" y="16" width="92" height="58" rx="14"/>
-            <text class="at" x="54" y="52" font-size="12" text-anchor="middle">보통</text>
-            <rect class="abtn" x="112" y="16" width="92" height="58" rx="14"/>
-            <text class="at" x="158" y="52" font-size="15" text-anchor="middle">크게</text>
-            <rect class="asel" x="216" y="16" width="92" height="58" rx="14"/>
-            <text class="at" x="262" y="53" font-size="18" text-anchor="middle">아주 크게</text>
-            <rect class="aring" x="210" y="10" width="104" height="70" rx="18"/>
-            <text class="at3" x="8" y="100" font-size="9">더보기 맨 위 🔍 글자 크기</text>
-            <text class="at3" x="8" y="118" font-size="9">눌렀는데 안 커지면 앱을 한 번 새로 고쳐 보세요</text>
-          </svg>
-        </div>
-        <p class="gd-line">글씨가 작아 안 보이면 <em>'아주 크게'</em>를 누르세요!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>아래 <em>더보기</em> 탭으로 가기</li>
-          <li><i>2</i>맨 위 <em>🔍 글자 크기</em>에서 <em>아주 크게</em> 톡</li>
-          <li><i>3</i>앱 전체 글씨가 한 번에 커져요</li>
-        </ol>
-      </section>
-
-      <section class="gd-card" id="gd13">
-        <h3><span class="gd-n">13</span>📊 실수령액은 통계에서</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 168" role="img" aria-label="통계 탭에서 공제율을 고르면 실수령액과 요일별, 월별 수입을 보여줍니다">
-            <text class="at3" x="8" y="22" font-size="9">공제 (세금·4대보험)</text>
-            <rect class="achip" x="8" y="30" width="92" height="34" rx="10"/>
-            <text class="at" x="54" y="52" font-size="11" text-anchor="middle">3.3%</text>
-            <rect class="abtn" x="112" y="30" width="92" height="34" rx="10"/>
-            <text class="at" x="158" y="52" font-size="11" text-anchor="middle">10%</text>
-            <rect class="abtn" x="216" y="30" width="92" height="34" rx="10"/>
-            <text class="at3" x="262" y="52" font-size="10" text-anchor="middle">직접 입력</text>
-            <rect class="amint" x="24" y="112" width="26" height="36" rx="4"/>
-            <rect class="amint" x="66" y="98" width="26" height="50" rx="4"/>
-            <rect class="amint" x="108" y="120" width="26" height="28" rx="4"/>
-            <rect class="amint" x="150" y="90" width="26" height="58" rx="4"/>
-            <rect class="amint" x="192" y="108" width="26" height="40" rx="4"/>
-            <text class="at3" x="8" y="88" font-size="9">요일별 · 월별 수입</text>
-            <text class="at3" x="240" y="128" font-size="9">1달 · 1년</text>
-            <text class="at3" x="240" y="146" font-size="9">바꿔 보기</text>
-          </svg>
-        </div>
-        <p class="gd-line">세금 뗀 <em>실수령액</em>이 궁금하면 <em>통계</em> 탭에서 공제율을 고르세요.</p>
-        <ol class="gd-steps">
-          <li><i>1</i>아래 <em>통계</em> 탭으로 가기</li>
-          <li><i>2</i><em>3.3% · 10% · 직접 입력</em> 중에 고르기</li>
-          <li><i>3</i>요일별 · 월별(1달/1년)로 얼마 벌었는지 확인</li>
-        </ol>
-      </section>
-
-      <section class="gd-card" id="gd14">
-        <h3><span class="gd-n">14</span>🚑 길에서 급할 때 전화</h3>
-        <div class="gd-art">
-          <svg class="gdart" viewBox="0 0 320 172" role="img" aria-label="더보기에서 보험사, 119, 112로 바로 전화할 수 있습니다">
-            <text class="at3" x="12" y="20" font-size="9">더보기 → 내 보험사 · 긴급 연락처</text>
-            <rect class="achip" x="12" y="30" width="296" height="40" rx="12"/>
-            <text class="at" x="28" y="56" font-size="11">내 보험사</text>
-            <text class="atm" x="292" y="56" font-size="10" text-anchor="end">한 번에 전화</text>
-
-            <text class="at3" x="12" y="92" font-size="9">급하면 이 버튼!</text>
-            <rect class="aemg" x="12" y="98" width="140" height="46" rx="14"/>
-            <text class="at" x="82" y="127" font-size="17" text-anchor="middle">119</text>
-            <rect class="abtn" x="168" y="98" width="140" height="46" rx="14"/>
-            <text class="at" x="238" y="127" font-size="17" text-anchor="middle">112</text>
-            <rect class="aring" x="6" y="93" width="152" height="56" rx="17"/>
-            <text class="at3" x="12" y="165" font-size="8.5">도로공사 1588-2504 · 손해보험사 12곳도 원터치</text>
-          </svg>
-        </div>
-        <p class="gd-line">길에서 급하면 <em>119</em>·보험사 버튼 <em>한 번</em>이면 전화가 걸려요!</p>
-        <ol class="gd-steps">
-          <li><i>1</i>더보기 → <em>긴급출동 보험 연락처</em></li>
-          <li><i>2</i>내 보험사를 한 번 정해 두면 맨 위에 떠요</li>
-          <li><i>3</i>사고 났을 땐 <em>119</em> 먼저, 그다음 보험사!</li>
-        </ol>
-      </section>
-
-      <div class="gd-foot">
-        <button class="gd-close" type="button" data-close="1">닫기</button>
-        <p class="gd-sign">궁금할 때마다 더보기 → 📖 어플 사용방법을 다시 열어 보세요.</p>
-      </div>
-    </div>    </div>
+    <div class="hg-body" id="gdBody"></div>
+  </div>
   </div>
 </div>
 
@@ -7201,7 +6804,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-26';
+const QF_VER = '2026.12.11-27';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9511,7 +9114,7 @@ function openMS(id){
   }
   w.hidden=false;
   document.body.classList.add('locked');
-  if(id==='mGuideWrap'){ var gb=$('#gdBody'); if(gb) gb.scrollTop=0; }
+  if(id==='mGuideWrap'){ try{ hgOnOpen(); }catch(e){} var gb=$('#gdBody'); if(gb) gb.scrollTop=0; }
 }
 function closeMS(id){
   var w=$('#'+id); if(!w) return;
@@ -9822,18 +9425,6 @@ function bindMore(){
   var b6=$('#mCmp'); if(b6) b6.addEventListener('click',function(){ openMS('mCmpWrap'); });
   var bi=$('#mInspRow'); if(bi) bi.addEventListener('click',function(){ openMS('mInspWrap'); });
   var gb1=$('#mGuide'); if(gb1) gb1.addEventListener('click',function(){ openMS('mGuideWrap'); });
-  /* 설명서 목차 칩 → 해당 카드로 부드럽게 이동 */
-  var gdBody=$('#gdBody');
-  if(gdBody) gdBody.addEventListener('click',function(e){
-    var el=e.target;
-    while(el&&el!==gdBody&&!(el.getAttribute&&el.getAttribute('data-gd'))) el=el.parentNode;
-    if(!el||el===gdBody||!el.getAttribute) return;
-    var t=document.getElementById(el.getAttribute('data-gd'));
-    if(!t) return;
-    var top=gdBody.scrollTop+(t.getBoundingClientRect().top-gdBody.getBoundingClientRect().top)-6;
-    try{ gdBody.scrollTo({top:Math.max(0,top),behavior:'smooth'}); }
-    catch(err){ gdBody.scrollTop=Math.max(0,top); }
-  });
 
   Array.prototype.forEach.call(document.querySelectorAll('#moreList .ml-head'),function(h){
     h.addEventListener('click',function(){ moreGroupToggle(h); });
@@ -23176,6 +22767,293 @@ function qfPracticalBoot(){
   qfCarNetPaint();
   qfSwRegister();
   setTimeout(function(){ qfSyncAuto(true); },1500);
+}
+
+/* ---------------- 📖 어플 사용방법 v2 ---------------- */
+var HG_CATS=[
+  ['all','전체'],['start','시작하기'],['daily','매일 입력'],['money','돈 · 세금'],
+  ['car','차량'],['safe','기록 지키기'],['fun','즐길거리'],['help','설정 · 도움']
+];
+/* b: 강조, steps는 짧게 한 줄씩. go: [버튼 글자, 동작 키] */
+var HG_TOPICS=[
+  {id:'home',cat:'start',ic:'📲',t:'홈 화면에 앱처럼 꺼내기',s:'한 번만 해 두면 아이콘 하나로 바로 열려요',
+    st:['아이폰: 사파리 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>','갤럭시: 크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>','홈 화면 아이콘으로 열면 화면이 꽉 차고, 인터넷이 없어도 열려요'],
+    kw:'설치 바탕화면 아이콘 앱 추가 사파리 크롬'},
+  {id:'setup',cat:'start',ic:'⚙️',t:'내 단가 · 정산 기간 맞추기',s:'처음 한 번, 단가와 회사 정산일만 맞추면 돼요',
+    st:['더보기 → 정산 설정 → <b>단가 프리셋 관리</b>에서 일반·프레시백·반품 단가 입력','<b>정산 기간 설정</b>에서 시작일·마감일(예: 26일~25일)과 입금일 선택','<b>월 목표 금액</b>과 <b>기본 근무시간</b>도 같은 곳에서 정해요'],
+    tip:'달력 위 <b>정산 기간 ↔ 1일~말일</b> 버튼으로 달력 보는 방식을 바꿀 수 있어요.',
+    go:[['단가 설정 열기','preset'],['정산 기간','period']],kw:'단가 프리셋 정산일 26일 25일 입금일 목표 근무시간 설정'},
+  {id:'login',cat:'start',ic:'🔐',t:'로그인하고 여러 기기에서 쓰기',s:'폰을 바꾸거나 두 대로 써도 기록이 자동으로 합쳐져요',isNew:1,
+    st:['더보기 맨 위 프로필에서 <b>🔐 로그인 / 회원가입</b>','로그인하면 이 기기 기록과 계정 기록이 <b>날짜별로 합쳐져요</b> (지워지는 기록 없음)','같은 날을 두 기기에서 고치면 <b>더 나중에 고친 쪽</b>이 남아요','앱을 다시 열거나 인터넷이 다시 연결되면 자동으로 맞춰요'],
+    tip:'로그인한 상태에서 <b>정산 기록 전체 삭제</b>를 하면 다른 기기 기록도 함께 지워져요.',
+    go:[['로그인하기','login']],kw:'동기화 계정 회원가입 폰 바꿈 두 대 기기 합치기 클라우드'},
+
+  {id:'input',cat:'daily',ic:'📦',t:'오늘 배송 입력',s:'폰으로 열면 오늘 입력 칸이 바로 열려요',
+    st:['다른 날은 달력에서 <b>날짜를 톡</b> 누르면 같은 칸이 열려요','일반 배송 칸의 <b>빠른 버튼</b>(+10, +50 등)으로 건수 맞추기','프레시백·반품은 <b>＋ 다른 단가로 추가</b>','<b>⚡ 어제 기록 가져오기</b>로 어제와 같은 구성을 한 번에','다 입력하고 <b>✕</b>로 닫으면 저장 끝'],
+    tip:'빠른 버튼 숫자는 <b>빠른 버튼 값 바꾸기</b>에서 내 습관대로 바꿀 수 있어요.',
+    go:[['오늘 입력 열기','today']],kw:'건수 배송 입력 기록 프레시백 반품 어제 빠른 버튼 저장'},
+  {id:'memo',cat:'daily',ic:'📝',t:'근무시간 · 메모 · 그날 지출',s:'같은 날짜 창 안에서 한 번에 적어요',
+    st:['근무시간은 <b>6·8·10시간</b> 버튼이나 <b>−/+</b>로 30분씩','<b>🏠 가구수</b>는 기록용이라 돈 계산에는 안 들어가요','<b>📝 메모</b> 태그(대타·조기퇴근·차량점검 등)를 톡','<b>＋ 지출 추가</b>로 식비·톨비 같은 그날 지출 입력'],
+    go:[['오늘 입력 열기','today']],kw:'근무시간 시간 가구수 메모 태그 지출 식비 톨비 대타 조기퇴근'},
+  {id:'rest',cat:'daily',ic:'🌙',t:'휴무 표시',s:'쉬는 날을 표시하면 남은 근무일과 예상 급여가 정확해져요',
+    st:['달력 위 <b>🌙 휴무</b>를 켜고 쉬는 날짜를 톡톡 (한 번 더 누르면 해제)','날짜 창 안 <b>🌙 휴무로 지정</b>으로도 켜고 꺼요','매주 쉬는 요일은 더보기 → 정산 설정 → <b>고정휴무 요일</b>'],
+    tip:'기록이 있는 날은 실수로 지워지지 않게 그대로 둬요.',
+    go:[['휴무 편집하기','rest']],kw:'휴무 쉬는날 고정휴무 요일 휴일'},
+  {id:'calc',cat:'daily',ic:'🧮',t:'현장 간이 손익 계산기',s:'숫자만 바꿔 보며 얼마 남는지 계산해요',
+    st:['달력 위쪽 <b>🧮</b> 버튼','건수·단가·비용을 바꾸면 남는 돈이 바로 계산돼요','계산기 숫자는 <b>달력에 저장되지 않아요</b>'],
+    go:[['계산기 열기','calc']],kw:'계산기 손익 계산'},
+
+  {id:'pay',cat:'money',ic:'💰',t:'목표 & 예상 급여',s:'목표까지 하루 몇 개, 이번 달 예상 수입을 알려 줘요',
+    st:['홈 위 <b>목표</b> 막대에서 지금까지 번 돈 확인','<b>남은 근무일</b>을 −/+로 내 일정에 맞추면 하루 목표 건수가 다시 계산돼요 (<b>자동</b>을 누르면 원래대로)','<b>💰 예상 급여</b>를 누르면 이번 정산 기간 예상 총수입이 떠요'],
+    tip:'예상 급여 = 지금까지 번 돈 + 일평균 × 남은 근무일 (세금 떼기 전 총수입)',
+    go:[['목표 금액 바꾸기','goal']],kw:'목표 예상 급여 월급 남은 근무일 하루 몇개 페이스'},
+  {id:'stats',cat:'money',ic:'📊',t:'통계와 실수령액',s:'요일별 · 월별 수입과 세금 뗀 금액을 봐요',
+    st:['아래 <b>통계</b> 탭','기간은 <b>1일 · 7일 · 30일 · 1년 · 전체</b>','공제율 <b>3.3% · 10% · 직접입력</b>을 고르면 실수령액이 보여요','<b>총수입 ↔ 순수익</b>으로 지출을 뺀 금액도 봐요'],
+    go:[['통계 열기','stats']],kw:'통계 실수령 세금 공제 3.3 순수익 요일 월별 차트'},
+  {id:'tax',cat:'money',ic:'📑',t:'1년 세금 정리 (종합소득세)',s:'5월 신고 준비, 1년 수입과 지출을 한 화면에',isNew:1,
+    st:['더보기 → 데이터 관리 → <b>1년 세금 정리</b>','연도를 고르면 월별 <b>총수입 · 원천징수 추정 · 지출</b>이 표로 나와요 (주유·정비비 포함)','<b>파일 저장</b>으로 표를 받아 두면 홈택스 신고나 세무사 상담 때 편해요'],
+    tip:'1~6월에 열면 기록이 있는 <b>지난해</b>가 먼저 보여요.',
+    go:[['1년 세금 정리 열기','tax']],kw:'종합소득세 세금 신고 5월 홈택스 세무사 원천징수 연말 1년 연간 csv 엑셀'},
+  {id:'receipt',cat:'money',ic:'🧾',t:'정산 영수증 & 정산서 비교',s:'월말 영수증 그림 저장, 쿠팡 정산서와 맞춰 보기',
+    st:['달력 아래 <b>🧾 정산 영수증</b> → 그림으로 저장하거나 공유','더보기 → 기타 → <b>AI 정산서 비교</b>에서 쿠팡 정산서 숫자와 내 기록을 맞대어 빠진 건·금액 확인'],
+    go:[['영수증 만들기','receipt'],['정산서 비교','cmp']],kw:'영수증 정산서 쿠팡 비교 누락 빠진 공유 이미지'},
+
+  {id:'fuel',cat:'car',ic:'⛽',t:'주유 · 정비 기록',s:'적어 두면 그날 지출과 월 합계에 자동으로 들어가요',isNew:1,
+    st:['아래 <b>차량관리</b> 탭 → 주유 · 정비 기록에서 날짜·종류·금액 입력 후 <b>추가</b>','그날 날짜 창에 <b>🚗 차량관리 주유·정비 ○원 포함</b>으로 보여요','따로 보고 싶으면 더보기 → 정산 설정 → <b>주유·정비비를 지출에 넣기</b>를 <b>빼기</b>로'],
+    tip:'같은 주유비를 날짜 창 지출에도 적었다면 한쪽만 남겨야 두 번 빠지지 않아요.',
+    go:[['차량관리 열기','car'],['지출 포함 설정','carnet']],kw:'주유 기름 정비 수리 차량 지출 기름값 엔진오일'},
+  {id:'carcare',cat:'car',ic:'🔧',t:'주행거리 · 소모품 교체 주기',s:'교체할 때가 되면 차량관리 탭에 점이 떠요',
+    st:['차량관리 탭 <b>총 주행거리</b>에 계기판 km 입력 (+50km, +100km 버튼도 있어요)','<b>소모품 교체 주기</b>에서 엔진오일·타이어 등 항목별 기준 km를 정해요','항목은 <b>＋ 항목 추가</b>로 늘릴 수 있어요'],
+    go:[['차량관리 열기','car']],kw:'주행거리 km 소모품 엔진오일 타이어 교체 주기 계기판'},
+  {id:'safety',cat:'car',ic:'🚑',t:'일상점검 · 긴급출동 · 단축 전화',s:'출발 전 점검하고, 급할 땐 전화 한 번',
+    st:['더보기 → 기타 → <b>운수종사자 일상점검</b>','<b>긴급출동 · 보험 연락처</b>에서 내 보험사를 정해 두면 맨 위에 떠요','<b>📞 내 캠프 · 소장님 단축 전화</b>를 등록해 두면 바로 걸려요','사고가 나면 <b>119</b> 먼저, 그다음 보험사'],
+    go:[['보험 연락처','ins'],['일상점검','insp']],kw:'사고 보험 긴급출동 119 견인 점검 캠프 소장님 전화'},
+
+  {id:'backup',cat:'safe',ic:'💾',t:'백업 파일 저장 · 복원',s:'기록 전체를 파일 하나로, 복원은 빠진 것만 채워요',isNew:1,
+    st:['더보기 → 데이터 관리 → <b>백업 파일 저장 · 복원</b> (홈 달력 아래 <b>백업 파일</b>도 같은 곳)','<b>백업 파일 저장</b> → 아이폰은 <b>파일에 저장</b>을 골라 보관','복원은 <b>파일 열기</b>나 붙여넣기, 이미 있는 기록은 그대로 두고 빠진 날만 채워요'],
+    tip:'로그인해 두면 계정에도 자동 저장되지만, 한 달에 한 번쯤 파일로도 받아 두면 든든해요.',
+    go:[['백업 열기','backup']],kw:'백업 복원 파일 json 저장 옮기기 폰 바꿈'},
+  {id:'cloud',cat:'safe',ic:'☁️',t:'클라우드 백업 코드',s:'로그인 없이 코드 하나로 다른 폰에 옮겨요',
+    st:['더보기 → 데이터 관리 → <b>☁️ 클라우드 백업 코드</b>','<b>백업 코드 만들기</b>를 누르고 나온 코드와 PIN을 <b>따로</b> 적어 두기','새 폰에서 같은 곳에 코드와 PIN을 넣으면 불러와요'],
+    go:[['백업 코드 열기','cloud']],kw:'클라우드 코드 pin 옮기기 새폰'},
+  {id:'offline',cat:'safe',ic:'📶',t:'인터넷 없이도 열려요',s:'한 번 열어 둔 화면을 기억해 둬요',isNew:1,
+    st:['한 번 연 뒤로는 지하주차장·터널에서도 앱이 열려요','입력한 기록은 이 폰에 바로 저장돼요','로그인했다면 인터넷이 다시 연결될 때 계정과 자동으로 맞춰요'],
+    kw:'오프라인 인터넷 안됨 데이터 와이파이 지하 터널'},
+  {id:'reset',cat:'safe',ic:'🗑️',t:'기록 전체 삭제',s:'정말 처음부터 다시 할 때만 써요',
+    st:['더보기 → 데이터 관리 → <b>정산 기록 전체 삭제</b>','로그인 상태면 <b>다른 기기 기록도 함께</b> 지워져요','지우기 전에 <b>백업 파일</b>부터 받아 두세요'],
+    go:[['백업 먼저 하기','backup']],kw:'삭제 초기화 지우기 리셋'},
+
+  {id:'game',cat:'fun',ic:'🎮',t:'미니게임 & 로또',s:'EXP를 모으고 게임별 순위로 겨뤄요',
+    st:['홈 맨 위 <b>🎮 미니게임</b> → 엔터테인먼트 라운지','<b>🎱 로또추첨</b>은 자동 · 수동·반자동 · 운세 행운수로 뽑아요','<b>이번 주 응모</b>(1게임 5,000 EXP)는 토요일 추첨 뒤 자동 채점돼요','<b>📈 모의투자</b>는 1 EXP = 10 USDT 가상 거래예요','순위는 로또 · 모의투자 · 새벽 질주 · 성실왕 게임별로 봐요'],
+    go:[['미니게임 열기','game']],kw:'게임 로또 exp 경험치 모의투자 usdt 순위 랭킹 새벽질주 성실왕 레벨 선물'},
+  {id:'chat',cat:'fun',ic:'💬',t:'실시간 채팅 (수다방)',s:'동료들과 수다, 게시판, 공지',
+    st:['아래 <b>실시간 채팅</b> 탭 → 채팅 · 게시판 · 공지','<b>🏁 퇴근인증</b>은 건수·시간만 보이고 금액은 안 보여요','욕설·광고는 <b>신고</b>, 불편한 사람은 <b>차단</b>'],
+    go:[['채팅 열기','lounge']],kw:'채팅 수다방 게시판 공지 퇴근인증 신고 차단'},
+  {id:'fortune',cat:'fun',ic:'🔮',t:'오늘의 운세 & 노래',s:'생년월일로 보는 오늘 운, 🎵 한 번이면 노래',
+    st:['더보기 → 기타 → <b>오늘의 퀵플렉서 운세</b> (미니게임 라운지에서도 볼 수 있어요)','생년월일과 양력·음력만 넣으면 돼요 (태어난 시간은 몰라도 OK)','화면 맨 위 <b>🎵</b>를 누르면 노래가 나오고, 한 번 더 누르면 꺼져요'],
+    go:[['운세 보기','fortune'],['노래 켜기','music']],kw:'운세 사주 띠 별자리 노래 음악 bgm'},
+
+  {id:'font',cat:'help',ic:'🔍',t:'글자 크게 보기',s:'글씨가 작으면 앱 전체를 한 번에 키워요',
+    st:['더보기 맨 위 <b>글자 크기</b>','<b>크게</b> 또는 <b>아주 크게</b>를 톡'],
+    go:[['글자 크기로 가기','font']],kw:'글자 글씨 크기 확대 크게 노안'},
+  {id:'update',cat:'help',ic:'✨',t:'새 버전 받기',s:'새 버전이 나오면 앱이 먼저 알려 줘요',
+    st:['화면 위에 <b>새 버전이 나왔어요</b>가 뜨면 <b>지금 업데이트</b>','업데이트해도 기록은 그대로예요'],
+    kw:'업데이트 새버전 버전 새로고침'}
+];
+var hgCat='all', hgOpen={}, hgBound=false;
+var HG_CHEV='<svg class="hg-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+var HG_ARW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function hgTopic(id){ for(var i=0;i<HG_TOPICS.length;i++) if(HG_TOPICS[i].id===id) return HG_TOPICS[i]; return null; }
+function hgPlain(h){ return String(h||'').replace(/<[^>]+>/g,''); }
+function hgNorm(s){ return String(s||'').toLowerCase().replace(/[\s·・,.()~\-→]/g,''); }
+function hgItemHtml(t){
+  var h='<div class="hg-it" id="hg-'+t.id+'" data-hg-id="'+t.id+'" data-hg-cat="'+t.cat+'">';
+  h+='<button class="hg-hd" type="button" aria-expanded="false" aria-controls="hgp-'+t.id+'">';
+  h+='<span class="hg-ic" aria-hidden="true">'+t.ic+'</span><span class="hg-tx"><b>'+esc(t.t)+(t.isNew?'<i class="hg-nb">NEW</i>':'')+'</b><span>'+esc(t.s)+'</span></span>'+HG_CHEV+'</button>';
+  h+='<div class="hg-pn" id="hgp-'+t.id+'" hidden><div class="hg-pn-in"><ol class="hg-st">';
+  t.st.forEach(function(s){ h+='<li>'+s+'</li>'; });
+  h+='</ol>';
+  if(t.tip) h+='<p class="hg-tip">💡 '+t.tip+'</p>';
+  if(t.go&&t.go.length){
+    h+='<div class="hg-acts">';
+    t.go.forEach(function(g,i){ h+='<button class="hg-go'+(i?' sub':'')+'" type="button" data-hg-go="'+g[1]+'">'+esc(g[0])+(i?'':HG_ARW)+'</button>'; });
+    h+='</div>';
+  }
+  h+='</div></div></div>';
+  return h;
+}
+function hgRender(){
+  var body=$('#gdBody'); if(!body) return;
+  var h='<section class="hg-hero" id="hgHero"><h3>처음이라면 이 3가지만</h3><p>3분이면 매일 쓰는 준비가 끝나요.</p><div class="hg-qs">'+
+    '<button type="button" data-hg-open="home"><i>1</i><b>홈 화면에 추가</b></button>'+
+    '<button type="button" data-hg-open="setup"><i>2</i><b>단가 · 정산 기간 맞추기</b></button>'+
+    '<button type="button" data-hg-open="input"><i>3</i><b>오늘 건수 입력</b></button></div></section>';
+  h+='<div id="hgNewWrap"><p class="hg-lbl">✨ 새로 생겼어요</p><div class="hg-new">';
+  HG_TOPICS.forEach(function(t){ if(t.isNew) h+='<button type="button" data-hg-open="'+t.id+'">'+t.ic+' '+esc(t.t.replace(/\s*\(.*\)$/,''))+'</button>'; });
+  h+='</div></div>';
+  h+='<div class="hg-cats" id="hgCats" role="tablist" aria-label="분류">';
+  HG_CATS.forEach(function(c){ h+='<button type="button" role="tab" data-hg-cat="'+c[0]+'" aria-selected="'+(c[0]===hgCat)+'"'+(c[0]===hgCat?' class="on"':'')+'>'+c[1]+'</button>'; });
+  h+='</div><div id="hgGroups">';
+  HG_CATS.forEach(function(c){
+    if(c[0]==='all') return;
+    h+='<div class="hg-g" data-hg-g="'+c[0]+'"><p class="hg-grp">'+c[1]+'</p><div class="hg-list">';
+    HG_TOPICS.forEach(function(t){ if(t.cat===c[0]) h+=hgItemHtml(t); });
+    h+='</div></div>';
+  });
+  h+='</div><div class="hg-empty" id="hgEmpty" hidden><b>🤔</b>찾는 내용이 없어요.<br>다른 말로 검색하거나 아래 채팅에서 동료에게 물어보세요.</div>';
+  h+='<div class="hg-foot"><p>찾는 게 없으면 <b>실시간 채팅</b>에서 동료들에게 물어보세요.</p>'+
+    '<button class="hg-go sub" type="button" data-hg-go="lounge">채팅 열기</button>'+
+    '<small>퀵플렉스 '+esc(typeof QF_VER!=='undefined'?QF_VER:'')+'</small></div>';
+  body.innerHTML=h;
+  hgOpen={};
+  hgApply();
+}
+function hgQuery(){ var i=$('#hgQ'); return i?i.value:''; }
+function hgApply(){
+  var q=hgNorm(hgQuery()), searching=!!q, shown=0;
+  var hero=$('#hgHero'), nw=$('#hgNewWrap'), cats=$('#hgCats');
+  if(hero) hero.classList.toggle('hg-hide',searching);
+  if(nw) nw.classList.toggle('hg-hide',searching);
+  if(cats) cats.classList.toggle('hg-hide',searching);
+  Array.prototype.forEach.call(document.querySelectorAll('#gdBody .hg-g'),function(g){
+    var cat=g.getAttribute('data-hg-g'), gShown=0;
+    Array.prototype.forEach.call(g.querySelectorAll('.hg-it'),function(it){
+      var t=hgTopic(it.getAttribute('data-hg-id')), ok;
+      if(searching){ ok=hgNorm(t.t+' '+t.s+' '+hgPlain(t.st.join(' '))+' '+hgPlain(t.tip)+' '+(t.kw||'')).indexOf(q)>=0; }
+      else ok=(hgCat==='all'||hgCat===cat);
+      it.classList.toggle('hg-hide',!ok);
+      if(ok) gShown++;
+    });
+    g.classList.toggle('hg-hide',!gShown);
+    var lbl=g.querySelector('.hg-grp'); if(lbl) lbl.classList.toggle('hg-hide',!searching&&hgCat!=='all');
+    shown+=gShown;
+  });
+  var em=$('#hgEmpty'); if(em) em.hidden=shown>0;
+  var x=$('#hgQx'); if(x) x.hidden=!hgQuery();
+}
+function hgMotion(){ return (typeof MG_DS_LIB!=='undefined'&&MG_DS_LIB.motion&&!mgDsReduced())?MG_DS_LIB.motion:null; }
+function hgAnimHeight(pn,open,done){
+  var fin=false; function end(){ if(fin) return; fin=true; pn.style.height=''; pn.style.opacity=''; if(done) done(); }
+  var reduced=false; try{ reduced=mgDsReduced(); }catch(e){}
+  if(reduced){ end(); return; }
+  var h=pn.scrollHeight, from=open?0:h, to=open?h:0;
+  var M=hgMotion(), ctl=null;
+  try{
+    if(M) ctl=M.animate(pn,{height:[from+'px',to+'px'],opacity:open?[0,1]:[1,0]},{duration:open?.34:.24,ease:[.22,1,.36,1]});
+    else if(pn.animate) ctl=pn.animate([{height:from+'px',opacity:open?0:1},{height:to+'px',opacity:open?1:0}],{duration:open?340:240,easing:'cubic-bezier(.22,1,.36,1)'});
+  }catch(e){ ctl=null; }
+  if(!ctl){ end(); return; }
+  if(!M) pn.style.height=to+'px';
+  var p=ctl.finished||(typeof ctl.then==='function'?ctl:null);
+  if(p) Promise.resolve(p).then(end,end);
+  setTimeout(end,open?600:450);
+}
+function hgSteps(pn){
+  var M=hgMotion(); if(!M) return;
+  try{
+    var lis=pn.querySelectorAll('.hg-st li,.hg-tip,.hg-acts');
+    M.animate(lis,{opacity:[0,1],y:[6,0]},{duration:.26,delay:M.stagger?M.stagger(.035,{startDelay:.06}):.06,ease:'easeOut'});
+  }catch(e){}
+}
+function hgToggle(id,force){
+  var it=document.getElementById('hg-'+id); if(!it) return;
+  var pn=it.querySelector('.hg-pn'), hd=it.querySelector('.hg-hd');
+  var open=(force===undefined)?!hgOpen[id]:!!force;
+  if(open===!!hgOpen[id]) return;
+  hgOpen[id]=open;
+  it.classList.toggle('open',open);
+  if(hd) hd.setAttribute('aria-expanded',open?'true':'false');
+  if(open){ pn.hidden=false; hgAnimHeight(pn,true); hgSteps(pn); }
+  else hgAnimHeight(pn,false,function(){ if(!hgOpen[id]) pn.hidden=true; });
+}
+function hgScrollTo(el){
+  var body=$('#gdBody'); if(!body||!el) return;
+  var cats=$('#hgCats'), off=(cats&&!cats.classList.contains('hg-hide'))?cats.offsetHeight+4:8;
+  var top=body.scrollTop+(el.getBoundingClientRect().top-body.getBoundingClientRect().top)-off;
+  try{ body.scrollTo({top:Math.max(0,top),behavior:mgDsReduced()?'auto':'smooth'}); }catch(e){ body.scrollTop=Math.max(0,top); }
+}
+function hgReveal(id){
+  var t=hgTopic(id); if(!t) return;
+  var q=$('#hgQ'); if(q&&q.value){ q.value=''; }
+  hgSetCat('all',true);
+  var it=document.getElementById('hg-'+id); if(!it) return;
+  hgToggle(id,true);
+  setTimeout(function(){ hgScrollTo(it); it.classList.remove('flash'); void it.offsetWidth; it.classList.add('flash'); },60);
+}
+function hgSetCat(c,quiet){
+  hgCat=c;
+  Array.prototype.forEach.call(document.querySelectorAll('#hgCats button'),function(b){
+    var on=b.getAttribute('data-hg-cat')===c; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
+    if(on&&!quiet){ try{ b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'}); }catch(e){} }
+  });
+  hgApply();
+  if(!quiet){
+    var M=hgMotion(), gs=$('#hgGroups');
+    if(M&&gs){ try{ M.animate(gs.querySelectorAll('.hg-it:not(.hg-hide)'),{opacity:[0,1],y:[8,0]},{duration:.24,delay:M.stagger?M.stagger(.025):0,ease:'easeOut'}); }catch(e){} }
+    var cats=$('#hgCats'), body=$('#gdBody');
+    if(cats&&body&&body.scrollTop>cats.offsetTop) hgScrollTo($('#hgGroups'));
+  }
+}
+function hgTodayKey(){ var n=new Date(); return dkey(n.getFullYear(),n.getMonth(),n.getDate()); }
+function hgClick(sel){ var b=document.querySelector(sel); if(b) b.click(); }
+var HG_GO={
+  today:function(){ goTab('home'); setTimeout(function(){ try{ selectDay(hgTodayKey(),true); }catch(e){} },80); },
+  preset:function(){ openMS('mPresetWrap'); },
+  period:function(){ openMS('mPeriodWrap'); },
+  goal:function(){ openMS('mGoalWrap'); },
+  rest:function(){ goTab('home'); var b=$('#calRestBtn'); if(b&&b.getAttribute('aria-pressed')!=='true') b.click(); },
+  login:function(){ if(typeof authLoggedIn==='function'&&authLoggedIn()){ goTab('more'); return; } openMS('mAuthWrap'); },
+  stats:function(){ goTab('stats'); },
+  car:function(){ goTab('car'); },
+  carnet:function(){ goTab('more'); try{ moreGroupSet('mlSettle',true); }catch(e){} setTimeout(function(){ var r=$('#mCarNet'); if(r){ try{ r.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} } },220); },
+  lounge:function(){ goTab('lounge'); },
+  tax:function(){ tyOpen(); },
+  backup:function(){ openMS('mJsonWrap'); },
+  cloud:function(){ openMS('mBackupWrap'); },
+  receipt:function(){ goTab('home'); hgClick('#receiptBtn'); },
+  cmp:function(){ openMS('mCmpWrap'); },
+  calc:function(){ openMS('mCalcWrap'); },
+  ins:function(){ openMS('mInsWrap'); },
+  insp:function(){ openMS('mInspWrap'); },
+  game:function(){ goTab('home'); hgClick('#homeMgChip'); },
+  fortune:function(){ openMS('mFortuneWrap'); },
+  music:function(){ var b=$('#bgmBtn'); if(b&&b.getAttribute('aria-pressed')!=='true') b.click(); },
+  font:function(){ goTab('more'); setTimeout(function(){ var c=$('#fsCard'); if(c){ try{ c.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} } },120); }
+};
+function hgGo(k){
+  var f=HG_GO[k]; if(!f) return;
+  closeMS('mGuideWrap');
+  setTimeout(function(){ try{ f(); }catch(e){} },70);
+}
+function hgBind(){
+  if(hgBound) return; hgBound=true;
+  var body=$('#gdBody');
+  if(body) body.addEventListener('click',function(e){
+    var el=e.target.closest?e.target.closest('[data-hg-go],[data-hg-open],[data-hg-cat],.hg-hd'):null;
+    if(!el||!body.contains(el)) return;
+    if(el.hasAttribute('data-hg-go')){ hgGo(el.getAttribute('data-hg-go')); return; }
+    if(el.hasAttribute('data-hg-open')){ hgReveal(el.getAttribute('data-hg-open')); return; }
+    if(el.hasAttribute('data-hg-cat')){ hgSetCat(el.getAttribute('data-hg-cat')); return; }
+    var it=el.closest('.hg-it'); if(it) hgToggle(it.getAttribute('data-hg-id'));
+  });
+  var q=$('#hgQ');
+  if(q){
+    q.addEventListener('input',function(){
+      hgApply();
+      /* 검색 결과가 하나면 바로 펼쳐 보여 줘요 */
+      var vis=document.querySelectorAll('#gdBody .hg-it:not(.hg-hide)');
+      if(hgNorm(q.value)&&vis.length===1) hgToggle(vis[0].getAttribute('data-hg-id'),true);
+    });
+    q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); q.blur(); } });
+  }
+  var x=$('#hgQx'); if(x) x.addEventListener('click',function(){ if(q){ q.value=''; hgApply(); q.focus(); } });
+}
+function hgOnOpen(){
+  try{ mgDsLibs(); }catch(e){}
+  hgBind();
+  var q=$('#hgQ'); if(q) q.value='';
+  hgCat='all';
+  hgRender();
 }
 
 /* ---------------- boot ---------------- */
