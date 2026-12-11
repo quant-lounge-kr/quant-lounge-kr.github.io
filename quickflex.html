@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-38">
+<meta name="qf-ver" content="2026.12.11-39">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5364,6 +5364,54 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .stp-tip{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:calc(10.5px * var(--fs-scale));line-height:1.65;color:var(--tx-3);
   background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
 .stp-tip b{color:var(--tx-2)}
+.sg{padding-bottom:22px}
+.sg-sum{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.sg-sum>div{flex:1;padding:10px 12px;border-radius:14px;background:rgba(var(--mint-rgb),.08);border:1px solid rgba(var(--mint-rgb),.22)}
+.sg-sum b{display:block;font-size:calc(12.5px * var(--fs-scale));color:var(--tx);font-weight:750}
+.sg-sum span{display:block;margin-top:2px;font-size:calc(10.5px * var(--fs-scale));color:var(--mint-tx)}
+.sg-sum>i{font-style:normal;color:var(--tx-3)}
+.sg-easy{margin:0 0 12px;font-size:calc(11px * var(--fs-scale));line-height:1.6;color:var(--tx-3)}
+.sg-easy b{color:var(--tx-2)}
+.sg-tabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:14px;background:linear-gradient(var(--sunken),var(--sunken)),var(--panel-a);border:1px solid var(--line);position:sticky;top:0;z-index:2;box-shadow:0 8px 14px -10px rgba(0,0,0,.55)}
+.sg-tabs button{flex:1;height:36px;border-radius:10px;font-size:calc(12px * var(--fs-scale));font-weight:700;color:var(--tx-3)}
+.sg-tabs button.on{color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint))}
+.sg-lead{margin:0 0 10px;font-size:calc(11.5px * var(--fs-scale));line-height:1.6;color:var(--tx-2)}
+.sg-steps{list-style:none;margin:0;padding:0;counter-reset:sg}
+.sg-steps>li{counter-increment:sg;position:relative;margin:0 0 8px;padding:11px 12px 11px 46px;border-radius:14px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);
+  font-size:calc(13px * var(--fs-scale));line-height:1.6;color:var(--tx)}
+.sg-steps>li::before{content:counter(sg);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font-size:calc(12px * var(--fs-scale));font-weight:800;color:var(--on-accent);background:var(--mint)}
+.sg-steps b{font-weight:800;color:var(--mint-tx)}
+.sg-steps small{display:block;margin-top:4px;font-size:calc(11px * var(--fs-scale));line-height:1.6;color:var(--tx-3)}
+.sg-steps small b{color:var(--tx-2)}
+.sg-steps kbd{font-family:inherit;font-size:.92em;padding:1px 7px;border-radius:7px;background:var(--sunken);border:1px solid var(--line);color:var(--tx)}
+.sg-blue{color:#3b82f6;font-weight:700}
+.sg-mock{margin:12px 0 6px;padding:12px;border-radius:16px;background:rgba(var(--fg-rgb),.05);border:1px dashed rgba(var(--fg-rgb),.18)}
+.sg-mock-cap{margin:0 0 8px;font-size:calc(11px * var(--fs-scale));font-weight:700;color:var(--tx-2)}
+.sg-act{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;margin:0 0 6px;border-radius:12px;background:var(--sunken);border:1px solid var(--line);
+  font-size:calc(11.5px * var(--fs-scale));line-height:1.55;color:var(--tx-2)}
+.sg-act:last-child{margin-bottom:0}
+.sg-act b{color:var(--tx);font-weight:750}
+.sg-act em{font-style:normal;color:#3b82f6;font-weight:700}
+.sg-ic{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}
+.sg-ic.hl{background:#ff375f}.sg-ic.st{background:#8e8e93}.sg-ic.cb{background:#0a84ff}
+.sg-note{margin:6px 0 12px;font-size:calc(10.5px * var(--fs-scale));color:var(--tx-3)}
+.sg-next{width:100%;height:46px;border-radius:14px;font-size:calc(13px * var(--fs-scale));font-weight:750;color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.32)}
+.sg-flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.sg-flow span{padding:6px 10px;border-radius:999px;font-size:calc(11px * var(--fs-scale));font-weight:700;color:var(--tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.26)}
+.sg-flow i{font-style:normal;color:var(--tx-3)}
+.sg-tip{margin:0;padding:10px 12px;border-radius:12px;font-size:calc(11px * var(--fs-scale));line-height:1.65;color:var(--tx-3);background:rgba(var(--amber-rgb),.08);border:1px solid rgba(var(--amber-rgb),.22)}
+.sg-tip b{color:var(--tx-2)}
+.sg-faq{margin:14px 0 0;border-radius:14px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.03)}
+.sg-faq summary{padding:12px 14px;font-size:calc(12.5px * var(--fs-scale));font-weight:750;color:var(--tx);cursor:pointer;list-style:none}
+.sg-faq summary::-webkit-details-marker{display:none}
+.sg-faq summary::after{content:'＋';float:right;color:var(--tx-3)}
+.sg-faq[open] summary::after{content:'－'}
+.sg-faq ul{margin:0;padding:0 14px 12px 30px;font-size:calc(11px * var(--fs-scale));line-height:1.65;color:var(--tx-3)}
+.sg-faq li{margin-bottom:7px}
+.sg-faq b{color:var(--tx-2)}
+.sg-faq code{font-size:calc(10px * var(--fs-scale));word-break:break-all;color:var(--mint-tx)}
+
 .stp-tip code{font-size:calc(10px * var(--fs-scale));word-break:break-all;color:var(--mint-tx)}
 .stp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stp-kpi{padding:10px 10px 11px;border-radius:11px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line);min-width:0}
@@ -5672,7 +5720,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           </div>
           <div class="stp-acts">
             <button type="button" id="stpPaste">📋 붙여넣기</button>
-            <button type="button" id="stpHow">아이폰 단축어 만드는 법</button>
+            <button type="button" id="stpHow">📖 아이폰 사용설명서</button>
           </div>
         </div>
         <div class="memo" id="memoBox">
@@ -6438,22 +6486,79 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
 <div class="modal-wrap" id="mStpWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
-  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="걸음수 단축어 만드는 법">
-    <div class="m-head"><b>👟 걸음수 단축어 만드는 법</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
-    <div class="m-body">
-      <p class="sheet-desc">아이폰 건강 앱의 오늘 걸음수를 복사해 주는 단축어를 한 번만 만들어 두면, 퇴근할 때 실행하고 퀵플렉스에서 붙여넣기만 하면 돼요.</p>
-      <ol class="stp-ol">
-        <li>아이폰 <b>단축어</b> 앱을 열고 오른쪽 위 <b>＋</b></li>
-        <li><b>동작 추가</b> → 검색에 <b>건강</b> → <b>건강 샘플 찾기</b>를 골라요</li>
-        <li>조건을 <b>유형: 걸음</b>, <b>시작 날짜: 오늘</b>로 맞춰요</li>
-        <li>검색에 <b>통계</b> → <b>통계 계산</b>을 넣고 <b>합계</b>로 바꿔요</li>
-        <li>검색에 <b>클립보드</b> → <b>클립보드에 복사</b>를 넣어요</li>
-        <li>이름을 <b>퀵플렉스 걸음수</b>로 저장해요 (처음 실행 때 건강 데이터 접근을 허용해요)</li>
-        <li>퇴근할 때 단축어를 실행하고, 퀵플렉스 날짜 창 <b>👟 걸음수</b>에서 <b>📋 붙여넣기</b></li>
-      </ol>
-      <p class="stp-tip"><b>더 편하게:</b> 단축어 앱 <b>자동화</b>에서 매일 퇴근 시간에 이 단축어가 저절로 돌게 해 둘 수 있어요.<br>
-      <b>사파리로 쓰는 분:</b> 마지막에 <b>URL 열기</b>를 더하고 <code>https://quant-lounge-kr.github.io/quickflex.html?steps=</code> 뒤에 통계 결과를 붙이면 열자마자 들어가요. (홈 화면 앱은 붙여넣기를 써 주세요)<br>
-      <b>갤럭시:</b> 삼성 헬스에서 숫자를 보고 직접 넣어 주세요.</p>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="걸음수 사용설명서">
+    <div class="m-head"><b>👟 걸음수 사용설명서</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body sg">
+      <div class="sg-sum">
+        <div><b>처음 한 번</b><span>단축어 만들기 · 5분</span></div>
+        <i aria-hidden="true">→</i>
+        <div><b>그다음 매일</b><span>누르고 붙여넣기 · 10초</span></div>
+      </div>
+      <p class="sg-easy">어렵다면 단축어 없이 <b>건강 앱</b>에서 오늘 걸음 숫자를 보고 날짜 창 숫자칸에 그대로 써도 똑같이 돼요.</p>
+
+      <div class="sg-tabs" role="tablist">
+        <button type="button" role="tab" class="on" data-sg="make" aria-selected="true">① 만들기</button>
+        <button type="button" role="tab" data-sg="daily" aria-selected="false">② 매일 쓰기</button>
+        <button type="button" role="tab" data-sg="auto" aria-selected="false">③ 자동으로</button>
+      </div>
+
+      <section class="sg-pane" data-sgp="make">
+        <p class="sg-lead">아이폰에서 한 번만 하면 돼요. 이 화면은 그대로 두고 단축어 앱과 왔다 갔다 하면서 따라 하세요.</p>
+        <ol class="sg-steps">
+          <li><b>단축어</b> 앱을 열어요.<small>파랑·분홍 네모가 겹친 아이콘이에요. 안 보이면 App Store에서 ‘단축어’를 받아요 (Apple 무료 앱).</small></li>
+          <li>맨 아래 <b>단축어</b> 탭을 누르고, 오른쪽 위 <b>＋</b>를 눌러요.<small>빈 새 단축어 화면이 열려요.</small></li>
+          <li>아래 검색칸(<b>앱 및 동작 검색</b>)에 <kbd>건강 샘플</kbd>을 쓰고 <b>건강 샘플 찾기</b>를 눌러요.</li>
+          <li>방금 생긴 칸의 <span class="sg-blue">파란 글자</span>를 눌러 이렇게 맞춰요.
+            <small>· <b>유형</b> → <b>걸음</b><br>· <b>시작 날짜</b> → <b>오늘임</b> (없으면 <b>필터 추가</b>를 눌러 만들어요)<br>· <b>그룹화 기준</b> → <b>일</b> (▸를 누르면 보여요)</small></li>
+          <li>검색칸에 <kbd>통계</kbd>를 쓰고 <b>통계 계산</b>을 눌러요. 파란 글자를 눌러 <b>합계</b>로 바꿔요.</li>
+          <li>검색칸에 <kbd>클립보드</kbd>를 쓰고 <b>클립보드에 복사</b>를 눌러요.</li>
+          <li>맨 위 이름을 눌러 <b>퀵플렉스 걸음수</b>로 바꾸고 <b>완료</b>를 눌러요.</li>
+          <li>새로 생긴 <b>퀵플렉스 걸음수</b>를 한 번 눌러 실행해요. 건강 데이터를 써도 되는지 물으면 <b>허용</b>을 눌러요.<small>처음 한 번만 물어봐요.</small></li>
+        </ol>
+        <div class="sg-mock" aria-label="완성된 단축어 모양">
+          <p class="sg-mock-cap">다 만들면 이렇게 3칸이 보여요</p>
+          <div class="sg-act"><i class="sg-ic hl" aria-hidden="true">♥</i><span>유형이 <em>걸음</em>이고 시작 날짜가 <em>오늘</em>인 <b>건강 샘플 찾기</b> · 그룹화 <em>일</em></span></div>
+          <div class="sg-act"><i class="sg-ic st" aria-hidden="true">Σ</i><span><em>건강 샘플</em>의 <em>합계</em> <b>통계 계산</b></span></div>
+          <div class="sg-act"><i class="sg-ic cb" aria-hidden="true">⧉</i><span><em>통계</em> <b>클립보드에 복사</b></span></div>
+        </div>
+        <p class="sg-note">아이폰 버전에 따라 글자가 조금 다를 수 있어요. 비슷한 이름을 고르면 돼요.</p>
+        <button type="button" class="sg-next" data-sg="daily">다 만들었어요 · 매일 쓰는 법 보기 →</button>
+      </section>
+
+      <section class="sg-pane" data-sgp="daily" hidden>
+        <p class="sg-lead">퇴근하고 하루 한 번, 10초면 끝나요.</p>
+        <ol class="sg-steps">
+          <li>단축어 앱에서 <b>퀵플렉스 걸음수</b>를 한 번 눌러요.<small>화면에 아무것도 안 떠도 괜찮아요. 오늘 걸음수가 몰래 복사된 거예요.</small></li>
+          <li>퀵플렉스를 열고 달력에서 <b>오늘</b>을 눌러요.</li>
+          <li>날짜 창 <b>👟 걸음수</b>에서 <b>📋 붙여넣기</b>를 눌러요.</li>
+          <li>아이폰이 작은 <b>붙여넣기</b> 말풍선을 띄우면 그걸 한 번 더 눌러요.<small>숫자가 들어가면 끝이에요. 통계 화면에 한 달 합계와 하루 평균이 모여요.</small></li>
+        </ol>
+        <div class="sg-flow" aria-hidden="true"><span>⚡ 단축어 누르기</span><i>→</i><span>📅 오늘 누르기</span><i>→</i><span>📋 붙여넣기</span></div>
+        <p class="sg-tip"><b>더 빠르게:</b> 단축어 앱에서 <b>퀵플렉스 걸음수</b>를 꾹 누르고 <b>공유</b> → <b>홈 화면에 추가</b>를 하면, 홈 화면 아이콘 하나만 누르면 돼요.</p>
+      </section>
+
+      <section class="sg-pane" data-sgp="auto" hidden>
+        <p class="sg-lead">원하면 하세요. 매일 정한 시간에 단축어가 저절로 돌아서, 퀵플렉스에서 붙여넣기만 누르면 돼요.</p>
+        <ol class="sg-steps">
+          <li>단축어 앱 맨 아래 <b>자동화</b> 탭 → 오른쪽 위 <b>＋</b> (처음이면 <b>새로운 자동화</b>)</li>
+          <li><b>특정 시간</b>을 골라요. 보통 퇴근하는 시간으로 맞추고 <b>매일</b>을 골라요.</li>
+          <li>아래에서 <b>즉시 실행</b>을 골라요.<small>‘실행 전에 확인’으로 두면 알림을 한 번 눌러야 돌아가요.</small></li>
+          <li><b>다음</b>을 누르고 <b>퀵플렉스 걸음수</b>를 골라요.</li>
+        </ol>
+        <p class="sg-tip"><b>알아 두세요:</b> 그 시간 뒤에 다른 걸 복사하면 걸음수가 지워져요. 그럴 땐 단축어를 한 번 더 누르면 돼요. 정한 시간 뒤에 걸은 걸음은 들어가지 않아요.</p>
+      </section>
+
+      <details class="sg-faq">
+        <summary>안 될 때</summary>
+        <ul>
+          <li><b>“복사된 내용에 걸음수가 없어요”가 떠요</b> → 퀵플렉스에 오기 전에 단축어를 먼저 눌러 주세요.</li>
+          <li><b>붙여넣기 버튼이 안 먹어요</b> → 숫자칸을 꾹 누르고 <b>붙여넣기</b>를 골라도 돼요.</li>
+          <li><b>숫자가 0이거나 너무 적어요</b> → 건강 데이터 허용을 안 눌렀을 수 있어요. 아이폰 <b>설정</b> → <b>건강</b> → <b>데이터 접근 및 기기</b> → <b>단축어</b>에서 <b>걸음</b>을 켜 주세요.</li>
+          <li><b>건강 앱 숫자와 달라요</b> → 4번에서 <b>그룹화 기준 · 일</b>을 빠뜨렸는지 봐 주세요. 시계와 폰 걸음이 두 번 더해질 수 있어요.</li>
+          <li><b>갤럭시예요</b> → 삼성 헬스에서 숫자를 보고 숫자칸에 직접 써 주세요.</li>
+          <li><b>사파리로 써요</b> → 단축어 끝에 <b>URL 열기</b>를 더하고 <code>https://quant-lounge-kr.github.io/quickflex.html?steps=</code> 뒤에 통계를 붙이면 붙여넣기 없이 들어가요. 홈 화면에 깐 앱은 이 방법이 안 되니 붙여넣기를 써 주세요.</li>
+        </ul>
+      </details>
     </div>
   </div>
 </div>
@@ -7086,7 +7191,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-38';
+const QF_VER = '2026.12.11-39';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -24098,8 +24203,14 @@ function stpMerge(src){
   return n;
 }
 function stpParse(t){
-  var m=String(t==null?'':t).replace(/,/g,'').match(/\d+(\.\d+)?/);
-  return m?Math.round(parseFloat(m[0])):NaN;
+  var x=String(t==null?'':t).replace(/,/g,'').trim();
+  if(/^\d+(\.\d+)?$/.test(x)) return Math.round(parseFloat(x));
+  var m=x.match(/(\d+(?:\.\d+)?)\s*(걸음|보|steps?|count)/i);
+  if(m) return Math.round(parseFloat(m[1]));
+  var all=x.match(/\d+(?:\.\d+)?/g);
+  if(!all) return NaN;
+  var best=NaN; all.forEach(function(v){ var n=parseFloat(v); if(!(best>=n)) best=n; });
+  return Math.round(best);
 }
 function stpPaint(){
   var box=$('#stpBox'); if(!box) return;
@@ -24137,6 +24248,17 @@ function stpPaste(){
   });
 }
 /* 사파리로 쓸 때: 단축어 마지막에 quickflex.html?steps=12345 를 열면 바로 들어가요 */
+/* 사용설명서 탭 (① 만들기 ② 매일 쓰기 ③ 자동으로) — 움직임은 Motion, 못 불러오면 그냥 바뀜 */
+function sgShow(id,quiet){
+  var w=$('#mStpWrap'); if(!w) return;
+  var pane=null;
+  w.querySelectorAll('.sg-tabs [data-sg]').forEach(function(b){ var on=b.getAttribute('data-sg')===id; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  w.querySelectorAll('.sg-pane').forEach(function(p){ var on=p.getAttribute('data-sgp')===id; p.hidden=!on; if(on) pane=p; });
+  if(quiet||!pane) return;
+  try{
+    if(typeof mgDsLibs==='function') mgDsLibs().then(function(){ mgDsMotion(pane,{opacity:[0,1],transform:['translateY(8px)','translateY(0)']},{duration:.26,ease:[.2,.8,.2,1]}); });
+  }catch(e){}
+}
 function stpFromUrl(){
   try{
     var u=new URL(location.href);
@@ -24189,7 +24311,13 @@ function stpBind(){
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
   }
   var pb=$('#stpPaste'); if(pb) pb.addEventListener('click',stpPaste);
-  var hb=$('#stpHow'); if(hb) hb.addEventListener('click',function(){ openMS('mStpWrap'); });
+  var hb=$('#stpHow'); if(hb) hb.addEventListener('click',function(){ sgShow('make',true); openMS('mStpWrap'); });
+  var sw=$('#mStpWrap');
+  if(sw) sw.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-sg]'):null; if(!b) return;
+    sgShow(b.getAttribute('data-sg'));
+    var body=sw.querySelector('.m-body'); if(body&&b.classList.contains('sg-next')) body.scrollTop=0;
+  });
 }
 
 /* ---- 연결 ---- */
@@ -24213,8 +24341,8 @@ HG_GO.steps=function(){ openMS('mStpWrap'); };
       tip:'잘못 눌렀으면 <b>잘못 눌렀어요</b>로 취소해요. 넣은 시간은 날짜 창에서 −/+로 고칠 수 있어요.',
       go:[['홈으로 가기','work']],kw:'출근 퇴근 업무 시작 종료 타이머 근무시간 자동 시급 새벽'},
     {id:'steps',cat:'daily',ic:'👟',t:'걸음수 넣기 (아이폰 단축어)',s:'건강 앱 걸음수를 붙여넣기 한 번으로',isNew:1,
-      st:['날짜 창 근무시간 아래 <b>👟 걸음수</b>','아이폰은 <b>단축어</b>를 한 번 만들어 두면 실행 → <b>📋 붙여넣기</b>로 끝','숫자를 직접 넣어도 돼요 (갤럭시는 삼성 헬스 숫자 보고 입력)','통계 탭에 기간 <b>합계 · 하루 평균 · 1건당 걸음</b>이 나와요'],
-      go:[['단축어 만드는 법','steps']],kw:'걸음 걸음수 만보기 건강 헬스 단축어 활동량 운동'},
+      st:['날짜 창 근무시간 아래 <b>👟 걸음수</b>','아이폰은 <b>단축어</b>를 한 번 만들어 두면 누르기 → <b>📋 붙여넣기</b>로 끝 (날짜 창 <b>📖 아이폰 사용설명서</b>에 순서대로 있어요)','숫자를 직접 넣어도 돼요 (갤럭시는 삼성 헬스 숫자 보고 입력)','통계 탭에 기간 <b>합계 · 하루 평균 · 1건당 걸음</b>이 나와요'],
+      go:[['사용설명서 보기','steps']],kw:'걸음 걸음수 만보기 건강 헬스 단축어 활동량 운동'},
     {id:'bulk',cat:'daily',ic:'📅',t:'지난 날짜 단가 한꺼번에 고치기',s:'단가가 바뀐 날부터 옛 단가로 넣은 기록을 한 번에',isNew:1,
       st:['더보기 → 정산 설정 → 단가 프리셋 관리 → <b>📅 기간 단가 한꺼번에 바꾸기</b>','항목, 새 단가, 기간을 고르면 <b>바뀌는 날짜 수와 금액 차이</b>가 먼저 보여요','<b>바꾸기</b>를 누른 뒤에도 <b>되돌리기</b>로 원래대로'],
       go:[['단가 바꾸러 가기','bulk']],kw:'단가 일괄 수정 변경 인상 소급 지난 날짜 한꺼번에'}
