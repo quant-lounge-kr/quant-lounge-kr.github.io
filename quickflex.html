@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-36">
+<meta name="qf-ver" content="2026.12.11-37">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -2045,6 +2045,12 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 /* 더보기 · 나열식 아코디언 리스트 */
 .more-list{margin:0 0 4px}
 .ml-group+.ml-group{margin-top:1px}
+/* 단독 메뉴 · 개인정보 처리방침 · 서비스 이용약관 (v-37) */
+.ml-solo{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.ml-go{display:flex;align-items:center;gap:13px;width:100%;padding:11px 6px;text-align:left;
+  border-radius:14px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .14s}
+.ml-go:active{background:rgba(var(--fg-rgb),.045)}
+.ml-go:hover{text-decoration:none}
 .ml-head{display:flex;align-items:center;gap:13px;width:100%;padding:11px 6px;text-align:left;
   border-radius:14px;-webkit-tap-highlight-color:transparent;transition:background .14s}
 .ml-head:active{background:rgba(var(--fg-rgb),.045)}
@@ -6138,19 +6144,23 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
                 <span class="ml-rv" id="mCmpV">누락 확인</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
-              <button class="ml-row" id="mPriv">
-                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.4h7.2L19 8.2v11a1.7 1.7 0 0 1-1.7 1.7H7A1.7 1.7 0 0 1 5.3 19V5.1A1.7 1.7 0 0 1 7 3.4Z"/><path d="M14 3.7v4.7h4.6"/><path d="M8.6 12.4h6.8M8.6 15.6h6.8M8.6 18.8h3.6"/></svg></span>
-                <span class="ml-rn">개인정보 처리방침</span>
-                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
-              </button>
-              <a class="ml-row" id="mTerms" href="quickflex-terms.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
-                <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.4h11a1.7 1.7 0 0 1 1.7 1.7v14.2a1.7 1.7 0 0 1-1.7 1.7h-11a1.7 1.7 0 0 1-1.7-1.7V5.1a1.7 1.7 0 0 1 1.7-1.7Z"/><path d="M8.6 8h6.8M8.6 11.4h6.8M8.6 14.8h4"/><path d="m13.6 18.2 1.3 1.2 2.4-2.6"/></svg></span>
-                <span class="ml-rn">서비스 이용약관</span>
-                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
-              </a>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- 개인정보 처리방침 · 서비스 이용약관 (단독 메뉴, v-37) -->
+      <div class="ml-solo" id="mlLegal">
+        <button class="ml-go" type="button" id="mPriv">
+          <span class="ml-ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5 6v5.4c0 4.4 3 8 7 9.4 4-1.4 7-5 7-9.4V6Z"/><path d="m9 12 2.1 2.1L15.2 10"/></svg></span>
+          <span class="ml-tx"><span class="ml-t">개인정보 처리방침</span><span class="ml-s">어떤 정보를 어디에 저장하는지</span></span>
+          <span class="ml-ar ml-go-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+        </button>
+        <a class="ml-go" id="mTerms" href="quickflex-terms.html" target="_blank" rel="noopener">
+          <span class="ml-ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.4h11a1.7 1.7 0 0 1 1.7 1.7v14.2a1.7 1.7 0 0 1-1.7 1.7h-11a1.7 1.7 0 0 1-1.7-1.7V5.1a1.7 1.7 0 0 1 1.7-1.7Z"/><path d="M8.6 8h6.8M8.6 11.4h6.8M8.6 14.8h4"/></svg></span>
+          <span class="ml-tx"><span class="ml-t">서비스 이용약관</span><span class="ml-s">이용 규칙과 운영 기준</span></span>
+          <span class="ml-ar ml-go-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+        </a>
       </div>
     </div>
 
@@ -6902,7 +6912,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-36';
+const QF_VER = '2026.12.11-37';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
