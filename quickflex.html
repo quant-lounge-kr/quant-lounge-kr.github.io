@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-23">
+<meta name="qf-ver" content="2026.12.11-24">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6004,9 +6004,9 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <div class="ent-rk-bar">
             <span class="ent-rk-t">🏆 순위표</span>
             <div class="ent-rk-pills" id="entRkPills" role="tablist" aria-label="순위 종류">
-              <button class="ent-rk-p on" type="button" data-rk-tab="dash" role="tab" aria-selected="true">🌅 새벽 질주</button>
+              <button class="ent-rk-p on" type="button" data-rk-tab="lotto" role="tab" aria-selected="true">🎱 로또</button>
               <button class="ent-rk-p" type="button" data-rk-tab="btc" role="tab" aria-selected="false">📈 모의투자</button>
-              <button class="ent-rk-p" type="button" data-rk-tab="lotto" role="tab" aria-selected="false">🎱 로또</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="dash" role="tab" aria-selected="false">🌅 새벽 질주</button>
               <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
             </div>
             <span class="ent-rk-note" id="entRkNote">불러오는 중…</span>
@@ -7104,7 +7104,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-23';
+const QF_VER = '2026.12.11-24';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -16374,16 +16374,16 @@ mgDefine({
 var MG_GIFT_LEDGER='qf_gift_ledger_v1', MG_GIFT_SENT='qf_gift_sent_v1';
 var MG_GIFT_DAY_LIMIT=50000;
 var QR_PATH='/posts/_leaderboard', QG_PATH='/posts/_gifts';
-var QFR={tab:'dash',map:{},at:0,busy:false,err:'',pub:0};
+var QFR={tab:'lotto',map:{},at:0,busy:false,err:'',pub:0};
 /* v2026.12.11-23 · 게임별 순위 탭 (예전 💰 수익왕 = 전체 게임 손익 합계는 게임별로 나눔) */
 var QFR_TABS=[
-  {id:'dash', ic:'🌅', nm:'새벽 질주', full:'새벽 질주 배송 · 최고 점수', unit:'점'},
-  {id:'btc',  ic:'📈', nm:'모의투자',  full:'모의투자 · 누적 손익', unit:'USDT', sign:true},
   {id:'lotto',ic:'🎱', nm:'로또',      full:'로또추첨 · 당첨 손익', unit:'EXP', sign:true},
+  {id:'btc',  ic:'📈', nm:'모의투자',  full:'모의투자 · 누적 손익', unit:'USDT', sign:true},
+  {id:'dash', ic:'🌅', nm:'새벽 질주', full:'새벽 질주 배송 · 최고 점수', unit:'점'},
   {id:'exp',  ic:'👑', nm:'성실왕',    full:'성실왕 · 총 EXP', unit:'EXP'}
 ];
 function rankTabOf(t){ for(var i=0;i<QFR_TABS.length;i++) if(QFR_TABS[i].id===t) return QFR_TABS[i]; return QFR_TABS[0]; }
-function rankTabId(t){ if(t==='game') return 'dash'; return rankTabOf(t).id; }
+function rankTabId(t){ if(t==='game') return 'lotto'; return rankTabOf(t).id; }
 function rankMyGames(){
   var g={}, by=mgByGame();
   try{ var b=mgDsBest(); if(b.s>0) g.dash=Math.round(b.s); }catch(e){}
