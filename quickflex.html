@@ -10439,7 +10439,7 @@ function paintTrend(){
   [1,.5,0].forEach(function(f){
     var gy=padT+plotH*(1-f);
     grid+='<line x1="'+padL+'" y1="'+tdR(gy)+'" x2="'+tdR(W-padR)+'" y2="'+tdR(gy)+'" stroke="rgba(var(--fg-rgb),.075)" stroke-width="1"'+(f===0?'':' stroke-dasharray="2 4"')+'/>';
-    if(f>0) gridLab+='<text x="'+(padL+1)+'" y="'+tdR(gy-4)+'" font-size="7.5" font-weight="600" fill="var(--tx-3)" stroke="var(--card-a)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">'+esc(tdShort(scale*f,isCount))+'</text>';
+    if(f>0) gridLab+='<text x="'+(padL+1)+'" y="'+tdR(gy-4)+'" font-size="7.5" font-weight="600" fill="var(--tx-2)" stroke="var(--card-a)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">'+esc(tdShort(scale*f,isCount))+'</text>';
   });
 
   var avg=0;
