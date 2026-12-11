@@ -13221,9 +13221,13 @@ function btxPaintOrderPanel(){
       note.innerHTML='<b>'+mgBtcModeName(st.pos.mode)+' '+lev+'x</b> · 같은 방향이면 평균가로 합쳐져요';
     }else if(ref>0){
       var lq=st.mode==='iso'?ref-ref/lev:0;
-      note.innerHTML=(st.mode==='cross'
-        ? '교차 · 지갑 전체 담보 · 최대 '+btxFmtQty((st.margin||0)*lev/ref)+' BTC'
-        : '예상 청산 <b>'+btxFmtPx(lq)+'</b> · 최대 '+btxFmtQty((st.margin||0)*lev/ref)+' BTC');
+      if(st.ordType==='limit'&&st.limitPx>0){
+        note.innerHTML='지정가 <b>'+btxFmtPx(st.limitPx)+'</b> · 현재가 대비 '+((st.limitPx-BTX.price)/BTX.price*100).toFixed(2)+'%';
+      }else{
+        note.innerHTML=(st.mode==='cross'
+          ? '교차 · 지갑 전체 담보 · 최대 '+btxFmtQty((st.margin||0)*lev/ref)+' BTC'
+          : '예상 청산 <b>'+btxFmtPx(lq)+'</b> · 최대 '+btxFmtQty((st.margin||0)*lev/ref)+' BTC');
+      }
     }else note.textContent='시세를 불러오는 중이에요';
   }
   var go=btxQ('#btxGo2');
