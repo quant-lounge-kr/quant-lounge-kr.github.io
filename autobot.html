@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.12-1">
+<meta name="autobot-ver" content="2026.12.12-2">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -352,6 +352,18 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .evrep{margin-top:2px;font-size:8.5px;color:var(--warn);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .evrep b{font-weight:700}
 #ovBot .modal{max-width:520px}
+/* ✂️ 50명 정리 */
+#ovTrim .modal{max-width:560px}
+.trim-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.trim-sum div{background:#0b1017;border:1px solid var(--line);border-radius:11px;padding:8px 10px}
+.trim-sum .k{font-size:10px;color:var(--tx3)} .trim-sum .v{font-family:var(--mono);font-size:17px;font-weight:800}
+.trim-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center;background:#0d141b;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:5px;cursor:pointer}
+.trim-row input{width:18px;height:18px;margin:0}
+.trim-row .nm{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trim-row .sub{grid-column:2/4;font-size:10px;color:var(--tx3)}
+.trim-row .v{font-family:var(--mono);font-size:12.5px;font-weight:800}
+.trim-row .v.up{color:var(--up)} .trim-row .v.dn{color:var(--dn)}
+.trim-note{font-size:11px;color:var(--tx3);line-height:1.6;margin:6px 0 10px}
 /* ---------- v7 랭킹 상세 모달 (모바일 카드형) ---------- */
 #ovRank{z-index:130}
 #ovRank .modal{max-width:600px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh}
@@ -894,6 +906,7 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
         <button class="btn" id="btnSeedHighLev" title="110명 리그를 일반 정예 25 + 고배 승률 특화 75 = 100명으로 재편합니다">⚡ 25/75 재편 (100명)</button>
         <button class="btn" id="btnAllOn">전체 ON</button>
         <button class="btn" id="btnAllOff">전체 OFF</button>
+        <button class="btn" id="btnTrim50" title="성적이 낮은 고배 봇부터 골라 리그를 50명으로 줄입니다. 먼저 목록만 보여 줍니다">✂️ 50명 정리</button>
         <button class="btn dan" id="btnClearLeague">리그 정리</button>
       </div>
       <div class="rlist" id="rankList"></div>
@@ -992,6 +1005,16 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
 </div>
 
 <!-- 모달: 봇 상세 (성패 분석) -->
+<div class="ov" id="ovTrim">
+  <div class="modal">
+    <div style="font-weight:800;font-size:16px">✂️ 리그 50명 정리</div>
+    <div id="ovTrimBody"></div>
+    <div class="acts">
+      <button class="btn" id="ovTrimClose">닫기</button>
+      <button class="btn dan" id="ovTrimApply" disabled>선택한 봇 지우기</button>
+    </div>
+  </div>
+</div>
 <div class="ov" id="ovBot">
   <div class="modal">
     <div id="ovBotBody"></div>
@@ -1064,7 +1087,7 @@ const RO = (()=>{
   }catch(e){ return false; }
 })();
 /* RO에서 숨길 조작/변경 UI — 탭·설정 패널·리그 일괄 조작 버튼·복사/적용 버튼 */
-const RO_HIDE = ['#tabSetup','#viewSetup','#btnEvolve','#btnSeed100','#btnSeedHighLev','#btnAllOn','#btnAllOff','#btnClearLeague','#ovRankApply','#ovBotApply'];
+const RO_HIDE = ['#tabSetup','#viewSetup','#btnEvolve','#btnSeed100','#btnSeedHighLev','#btnAllOn','#btnAllOff','#btnTrim50','#btnClearLeague','#ovRankApply','#ovBotApply'];
 function applyReadOnly(){
   if(!RO) return;
   document.body.classList.add('ro');
@@ -2979,6 +3002,58 @@ $('#btnClearLeague').onclick = async ()=>{
   if(!confirm(`자동 생성된 리그 봇 ${n}개를 삭제합니다. 내가 만든 봇은 그대로 남습니다. 계속할까요?`)) return;
   const res = await api('/league/clear-league',{method:'POST',body:{}});
   if(res.ok){ toast(`리그 봇 ${res.deleted}개 정리 · ${res.remain}개 남음`); refresh(true); } else toast(res.error||'실패');
+};
+
+/* =================== ✂️ 리그 50명 정리 (미리보기 → 확인 → 적용) =================== */
+let trimData = null;
+function trimSel(){ return Array.from(document.querySelectorAll('#ovTrimBody input[data-id]:checked')).map(x=>x.dataset.id); }
+function trimSync(){
+  const n = trimSel().length, b = $('#ovTrimApply');
+  b.disabled = !n; b.textContent = n ? `선택한 ${n}명 지우기` : '선택한 봇 지우기';
+}
+function renderTrim(r){
+  const body = $('#ovTrimBody');
+  if(!r || !r.ok){ body.innerHTML = `<div class="trim-note">${esc((r&&r.error)||'불러오지 못했습니다')}</div>`; $('#ovTrimApply').disabled = true; return; }
+  const sug = r.suggest || [];
+  const after = r.before - sug.length;
+  let h = `<div class="trim-sum"><div><div class="k">지금</div><div class="v">${r.before}명</div></div><div><div class="k">목표</div><div class="v">${r.target}명</div></div><div><div class="k">정리 후</div><div class="v">${after}명</div></div></div>`;
+  if(!sug.length) h += `<div class="trim-note">${r.before<=r.target?'이미 목표 이하라 지울 봇이 없습니다.':'지울 후보가 없습니다. 후보는 고배 봇만 고릅니다.'}</div>`;
+  else {
+    h += `<div class="trim-note">아래 봇이 정리 후보예요. 체크를 풀면 그 봇은 남깁니다. 지운 봇은 되살릴 수 없고, 들고 있던 포지션은 지금 가격으로 청산돼요.${r.shortfall>0?` <b>후보가 ${r.shortfall}명 모자라서 이번에는 ${after}명까지만 줄어요</b>(후보는 고배 봇만 고릅니다).`:''}</div>`;
+    h += sug.map(x=>{
+      const up = Number(x.retPct)>=0;
+      return `<label class="trim-row"><input type="checkbox" data-id="${esc(x.id)}" checked><span class="nm">${esc(x.name||x.id)}</span><span class="v ${up?'up':'dn'}">${up?'+':''}${Number(x.retPct||0).toFixed(2)}%</span><span class="sub">${esc(x.group||'')} · ${esc(x.why||'')} · 거래 ${Number(x.trades)||0}건${x.pf!=null?` · PF ${esc(x.pf)}`:''}${x.pos?' · 포지션 보유 중':''}</span></label>`;
+    }).join('');
+  }
+  body.innerHTML = h;
+  body.querySelectorAll('input[data-id]').forEach(i=>i.onchange = trimSync);
+  trimSync();
+}
+$('#btnTrim50').onclick = async ()=>{
+  const btn = $('#btnTrim50'); btn.disabled = true; btn.textContent = '불러오는 중…';
+  try{
+    const r = await api('/league/trim',{method:'POST',body:{}});   // 드라이런: 아무것도 지우지 않음
+    trimData = r;
+    if(r && r.needAdmin){ toast(r.error||'관리자 비밀번호가 필요합니다'); }
+    else { renderTrim(r); $('#ovTrim').classList.add('open'); }
+  }catch(e){ toast('네트워크 오류'); }
+  btn.disabled = false; btn.textContent = '✂️ 50명 정리';
+};
+$('#ovTrimClose').onclick = ()=>{ $('#ovTrim').classList.remove('open'); trimData = null; };
+$('#ovTrimApply').onclick = async ()=>{
+  const ids = trimSel();
+  if(!ids.length || !trimData) return;
+  const names = (trimData.suggest||[]).filter(x=>ids.includes(String(x.id))).map(x=>x.name||x.id);
+  if(!confirm(`봇 ${ids.length}명을 지웁니다. 되살릴 수 없고, 들고 있던 포지션은 지금 가격으로 청산됩니다.\n\n${names.slice(0,12).join(', ')}${names.length>12?` 외 ${names.length-12}명`:''}\n\n지울까요?`)) return;
+  const btn = $('#ovTrimApply'); btn.disabled = true; btn.textContent = '지우는 중…';
+  try{
+    const r = await api('/league/trim',{method:'POST',body:{apply:true, ids}});
+    if(r.ok){
+      toast(`✂️ ${r.removed.length}명 정리 · 지금 ${r.after}명`);
+      $('#ovTrim').classList.remove('open'); trimData = null;
+      await refresh(true);
+    } else { toast(r.error||'정리 실패'); trimSync(); }
+  }catch(e){ toast('네트워크 오류'); trimSync(); }
 };
 
 /* =================== 📊 성패 분석 (클라이언트 계산) =================== */
