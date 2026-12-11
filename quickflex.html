@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-11">
+<meta name="qf-ver" content="2026.12.11-12">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3985,7 +3985,7 @@ html.theme-light .mg-action{background:linear-gradient(180deg,rgba(247,250,253,0
   line-height:1.25;opacity:.92;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .mg-game[data-game="btc"] .mg-log-row .l{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
-/* 🎱 로또추첨 (v2026.12.11-10 · 실제 당첨번호 연동 · 번호 추천 · 이번 주 번호 채점) */
+/* 🎱 로또추첨 (v2026.12.11-12 · 실제 당첨번호 · EXP 티켓 응모 · 등수별 보상) */
 .lt-win-hd{display:flex;align-items:baseline;gap:6px;margin:0 1px 8px}
 .lt-win-hd b{font-size:calc(12px * var(--fs-scale));font-weight:900;color:var(--tx);letter-spacing:-.02em}
 .lt-win-hd span{margin-left:auto;font-size:calc(9px * var(--fs-scale));font-weight:800;color:var(--tx-3);letter-spacing:-.01em;white-space:nowrap}
@@ -4087,6 +4087,39 @@ html.qf-fs-xlarge .lt-hist-balls .lt-ball{width:20px;height:20px;font-size:calc(
 html.qf-fs-large .lt-balls{gap:4px}
 html.qf-fs-xlarge .lt-balls{gap:3px}
 html.qf-fs-xlarge .lt-ball{width:30px;height:30px;font-size:calc(12px * var(--fs-scale))}
+/* 🎫 EXP 티켓 · 등수별 보상 (v2026.12.11-12) */
+.lt-tk-bar{display:flex;align-items:center;gap:5px;padding:7px 10px;margin:0 0 9px;border-radius:11px;
+  border:1px solid rgba(var(--amber-rgb),.3);background:linear-gradient(135deg,rgba(var(--amber-rgb),.15),rgba(var(--violet-rgb),.09));
+  font-size:calc(10px * var(--fs-scale));font-weight:800;color:var(--tx-2);letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
+.lt-tk-bar b{font-weight:900;color:var(--amber-tx);font-variant-numeric:tabular-nums}
+.lt-tk-bar i{margin-left:auto;font-style:normal;font-weight:800;color:var(--tx-3);font-size:calc(9px * var(--fs-scale))}
+.lt-tk-cnt{flex:none;margin-left:auto;padding:2px 7px;border-radius:999px;font-style:normal;
+  font-size:calc(8.5px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+  color:var(--amber-tx);background:rgba(var(--amber-rgb),.16);border:1px solid rgba(var(--amber-rgb),.34);
+  font-variant-numeric:tabular-nums}
+.lt-tk-cnt.full{color:var(--rose-tx);background:rgba(var(--rose-rgb),.16);border-color:rgba(var(--rose-rgb),.42)}
+.lt-save-hd .lt-tk-cnt + span{margin-left:0}
+.lt-prz{display:flex;flex-direction:column}
+.lt-prz-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-top:1px dashed rgba(var(--fg-rgb),.09)}
+.lt-prz-row:first-of-type{border-top:0;padding-top:1px}
+.lt-prz-rk{flex:none;width:34px;padding:3px 0;border-radius:8px;text-align:center;
+  font-size:calc(8.5px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+  color:var(--tx-3);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.lt-prz-row.r1 .lt-prz-rk,.lt-prz-row.r2 .lt-prz-rk,.lt-prz-row.r3 .lt-prz-rk{
+  color:#1b1300;background:linear-gradient(160deg,#ffe08a,#f5b400);border-color:rgba(var(--amber-rgb),.9)}
+.lt-prz-row.r4 .lt-prz-rk{color:var(--amber-tx);background:rgba(var(--amber-rgb),.16);border-color:rgba(var(--amber-rgb),.4)}
+.lt-prz-c{flex:1;min-width:0;font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);
+  letter-spacing:-.01em;line-height:1.4;word-break:keep-all}
+.lt-prz-v{flex:none;text-align:right;font-size:calc(11px * var(--fs-scale));font-weight:900;color:var(--tx);
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lt-prz-v i{display:block;font-style:normal;font-size:calc(8px * var(--fs-scale));font-weight:800;color:var(--amber-tx);letter-spacing:-.01em}
+.lt-sv-exp{flex:none;margin-left:auto;font-style:normal;font-size:calc(9px * var(--fs-scale));font-weight:900;
+  color:var(--amber-tx);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.mg-action.static > .mg-go + .mg-go{margin-top:7px}
+.mg-go.lt-go{font-size:calc(13px * var(--fs-scale))}
+.mg-go.lt-tk{font-size:calc(13px * var(--fs-scale));border-color:rgba(var(--amber-rgb),.55);
+  background:linear-gradient(135deg,rgba(var(--amber-rgb),.52),rgba(var(--rose-rgb),.34));
+  box-shadow:0 16px 30px -20px rgba(var(--amber-rgb),1)}
 /* 📈 비트코인 라이브 차트 (1분봉 · 진입/청산선) */
 .mg-box.mg-bc{padding:10px 11px 9px}
 .mg-bc-hd{display:flex;align-items:center;gap:6px;margin:0 1px 7px}
@@ -6637,7 +6670,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <ol class="gd-steps">
           <li><i>1</i>아래 <em>실시간 채팅</em> 탭 → 채팅 · 게시판 · 공지</li>
           <li><i>2</i>홈 맨 위 <em>🎮 미니게임</em> 버튼을 누르면 <em>🎪 엔터테인먼트 라운지</em>가 전체 화면으로 열려요</li>
-          <li><i>3</i><em>🎱 로또추첨</em>에서 실제 당첨번호 확인 · 1게임/5게임 번호 뽑기 · <em>이번 주 번호 저장</em>(토요일 추첨 뒤 자동 채점)</li>
+          <li><i>3</i><em>🎱 로또추첨</em>은 <em>번호만 추천(100 EXP)</em>으로 뽑고, <em>이번 주 응모(1게임 5,000 EXP)</em>를 누르면 토요일 추첨 뒤 자동 채점돼요 (한 회차 30게임까지)</li>
           <li><i>4</i><em>🏁 퇴근인증</em>은 건수·시간만 보여요 (금액은 안 보여요)</li>
         </ol>
         <p class="gd-tip">💡 욕설·광고는 원탭 <em>신고</em>, 불편한 사람은 <em>차단</em>할 수 있어요.</p>
@@ -6765,7 +6798,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-11';
+const QF_VER = '2026.12.11-12';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -11879,7 +11912,7 @@ function mgAdminRefresh(){
 }
 
 /* ---- 프레임워크: 로비 · 스테이지 · 게임 열기 ---- */
-var MG_CARD={ lotto:{tone:'gold',desc:'매주 토요일 실제 당첨번호 확인 · 번호 추천.'},
+var MG_CARD={ lotto:{tone:'gold',desc:'번호 추천 100 EXP · 응모 1게임 5,000 EXP.'},
   btc:{tone:'blue',desc:'캔들차트·10호가·지정가. 롱·숏 5x~200x, TP/SL·부분청산.'},
   racing:{tone:'mint',desc:'4대 트럭 중 1등을 골라요. 맞히면 3.8배.'} };
 function mgBuildLobby(){
@@ -12058,7 +12091,7 @@ function bindMini(){
   mgPaint();
 }
 
-/* ---- 🎱 로또추첨 (v2026.12.11-10 · 실제 당첨번호 연동 · 번호 추천 · 이번 주 번호 채점) ---- */
+/* ---- 🎱 로또추첨 (v2026.12.11-12 · 실제 당첨번호 연동 · EXP 티켓 응모 · 번호 추천) ---- */
 var MG_LT_JSON='lotto.json', MG_LT_CACHE='qf_lotto_cache', MG_LT_SAVED='qf_lotto_saved', MG_LT_SND='qf_lt_snd';
 var LT={data:null,loading:false,src:''};
 /* 동행복권 API가 막혔을 때도 화면이 비지 않도록 마지막으로 확인한 회차를 내장 */
@@ -12074,7 +12107,22 @@ var MG_LT_FALLBACK={latest:1253,rounds:[
   {round:1245,date:'2026-10-10',numbers:[4,5,25,28,32,42],bonus:12},
   {round:1244,date:'2026-10-03',numbers:[1,13,18,26,34,38],bonus:25}
 ]};
-var LT_EXP={5:5000,4:20000,3:50000,2:50000,1:50000};
+/* v2026.12.11-12 · EXP 티켓: 번호 추천 100 EXP / 응모 1게임 5,000 EXP (한 회차 30게임까지) */
+var LT_REC=100, LT_TICKET=5000, LT_MAX_TICKETS=30;
+var LT_EXP={5:50000,4:300000,3:5000000,2:30000000,1:100000000};
+var LT_PZ=[{r:1,cond:'6개 일치',e:LT_EXP[1]},{r:2,cond:'5개 + 보너스',e:LT_EXP[2]},
+  {r:3,cond:'5개 일치',e:LT_EXP[3]},{r:4,cond:'4개 일치',e:LT_EXP[4]},{r:5,cond:'3개 일치',e:LT_EXP[5]}];
+function ltMulti(e){ return won(Math.round((Number(e)||0)/LT_TICKET))+'배'; }
+function ltPrizeRowsHTML(){
+  var h='', i, p;
+  for(i=0;i<LT_PZ.length;i++){
+    p=LT_PZ[i];
+    h+='<div class="lt-prz-row r'+p.r+'"><span class="lt-prz-rk">'+p.r+'등</span>'+
+      '<span class="lt-prz-c">'+p.cond+'</span>'+
+      '<span class="lt-prz-v">+'+won(p.e)+'<i>'+ltMulti(p.e)+'</i></span></div>';
+  }
+  return h;
+}
 function ltBallCls(n){ n=Number(n)||0; return n<=10?'y':(n<=20?'b':(n<=30?'r':(n<=40?'k':'g'))); }
 function ltBall(n,extra){ return '<span class="lt-ball '+ltBallCls(n)+(extra?(' '+extra):'')+'">'+(Number(n)||'')+'</span>'; }
 function ltBallsHTML(nums,bonus,cls){
@@ -12176,7 +12224,12 @@ function ltRoundOf(round,data){
 function ltSavedGet(){
   try{
     var o=JSON.parse(localStorage.getItem(MG_LT_SAVED)||'null');
-    if(o&&Array.isArray(o.games)&&o.games.length) return o;
+    if(o&&Array.isArray(o.games)&&o.games.length){
+      o.games=o.games.filter(function(g){ return Array.isArray(g)&&g.length===6; }).slice(0,LT_MAX_TICKETS);
+      if(!o.games.length) return null;
+      o.paid=Array.isArray(o.paid)?o.paid:[];
+      return o;
+    }
   }catch(e){}
   return null;
 }
@@ -12196,6 +12249,7 @@ function ltSavedGrade(pay){
   var draw=ltRoundOf(sv.round);
   var rows=[],paidNow=0,changed=false,i;
   sv.paid=Array.isArray(sv.paid)?sv.paid:[];
+  while(sv.paid.length<sv.games.length) sv.paid.push(0);
   for(i=0;i<sv.games.length;i++){
     var g=sv.games[i], res=draw?ltGrade(g,draw.numbers,draw.bonus):null;
     var rank=res?res.rank:0, exp=(draw&&rank>0&&rank<=5)?(LT_EXP[rank]||0):0;
@@ -12309,7 +12363,7 @@ function ltFanfare(win){
   for(i=0;i<seq.length;i++) ltBeep(c,seq[i],0.2,'triangle',0.07,t+i*0.085);
 }
 mgDefine({
-  id:'lotto', name:'로또추첨', icon:'🎱', tag:'실제 당첨번호 · 번호 추천',
+  id:'lotto', name:'로또추첨', icon:'🎱', tag:'EXP 티켓 · 실제 당첨번호',
   state:{mode:'rand',games:1,fix:[],exc:[],out:null,drawing:false,msg:'',fr:null,lastPaid:0},
   mount:function(){
     var grid='', i;
@@ -12324,6 +12378,7 @@ mgDefine({
         '<p class="lt-win-note" id="ltWinNote"></p>'+
       '</div>'+
       '<div class="mg-box">'+
+        '<div class="lt-tk-bar">🎫 보유 <b id="ltTkExp">0</b> EXP<i>추천 '+won(LT_REC)+' · 응모 '+won(LT_TICKET)+'/게임</i></div>'+
         '<div class="mg-lab">추천 방식 <span id="ltModeHint">번호 6개를 새로 뽑아요</span></div>'+
         '<div class="lt-modes" id="ltModes" role="group" aria-label="번호 추천 방식">'+
           '<button type="button" data-ltm="rand" class="on"><b>🎲</b>완전 랜덤</button>'+
@@ -12337,7 +12392,7 @@ mgDefine({
             '<span class="ex">제외 <b id="ltExcN">0</b></span>'+
             '<button type="button" id="ltPickClear">선택 초기화</button></div>'+
         '</div>'+
-        '<div class="mg-lab" style="margin-top:11px">게임 수 <b id="ltGameN">1게임</b></div>'+
+        '<div class="mg-lab" style="margin-top:11px">게임 수 <b id="ltGameN">1게임</b> <span>추천 1회 '+won(LT_REC)+' EXP</span></div>'+
         '<div class="mg-chips" id="ltGameChips" role="group" aria-label="게임 수">'+
           '<button type="button" data-ltng="1" class="on">1게임</button>'+
           '<button type="button" data-ltng="5">5게임</button>'+
@@ -12345,22 +12400,26 @@ mgDefine({
       '</div>'+
       '<div class="mg-box">'+
         '<div class="mg-lab">뽑은 번호 <span id="ltOutHint"></span></div>'+
-        '<div class="lt-out" id="ltOut"><div class="lt-out-empty">아래 🎰 번호 뽑기를 누르면 공이 하나씩 튀어나와요</div></div>'+
+        '<div class="lt-out" id="ltOut"><div class="lt-out-empty">🎲 번호만 추천을 누르면 공이 하나씩 튀어나와요 ('+won(LT_REC)+' EXP)</div></div>'+
       '</div>'+
-      '<div class="mg-action"><button class="mg-go" id="ltGo" type="button">🎰 번호 뽑기</button></div>'+
+      '<div class="mg-action static">'+
+        '<button class="mg-go lt-go" id="ltGo" type="button">🎲 번호만 추천 · '+won(LT_REC)+' EXP</button>'+
+        '<button class="mg-go lt-tk" id="ltTicket" type="button">🎫 이번 주 응모 · 1게임 '+won(LT_TICKET)+' EXP</button>'+
+      '</div>'+
       '<div class="mg-box">'+
-        '<div class="lt-save-hd"><b>📌 이번 주 내 번호</b><span id="ltSvRound"></span></div>'+
+        '<div class="lt-save-hd"><b>📌 이번 주 내 번호</b><i class="lt-tk-cnt" id="ltTkCnt">0 / '+LT_MAX_TICKETS+'게임</i><span id="ltSvRound"></span></div>'+
         '<div id="ltSaved"></div>'+
-        '<div class="lt-save-btns">'+
-          '<button type="button" id="ltSaveBtn">📌 이번 주 번호로 저장</button>'+
-          '<button type="button" class="gh" id="ltSaveDel">지우기</button>'+
-        '</div>'+
+        '<p class="lt-sv-ft" id="ltTkNote">응모한 티켓은 추첨 전까지 지우거나 환불할 수 없어요. 한 회차에 최대 '+LT_MAX_TICKETS+'게임까지 응모됩니다.</p>'+
+      '</div>'+
+      '<div class="mg-box">'+
+        '<div class="lt-save-hd"><b>🏅 등수별 보상</b><span>응모 1게임 '+won(LT_TICKET)+' EXP 기준</span></div>'+
+        '<div class="lt-prz" id="ltPrz">'+ltPrizeRowsHTML()+'</div>'+
       '</div>'+
       '<div class="mg-box">'+
         '<div class="lt-save-hd"><b>🗂️ 지난 회차 당첨번호</b><span>최근 5회</span></div>'+
         '<div id="ltHist"></div>'+
       '</div>'+
-      '<p class="mg-note" id="ltNote">추천 번호는 참고용이에요. 실제 구매·당첨 확인은 동행복권에서 하세요.</p>';
+      '<p class="mg-note" id="ltNote">EXP 티켓은 앱 안에서만 쓰는 포인트예요. 실제 로또 구매·당첨 확인은 동행복권에서 하세요.</p>';
   },
   bind:function(root){
     var self=this; this.root=root;
@@ -12384,8 +12443,7 @@ mgDefine({
         self.state.fix=[]; self.state.exc=[]; self.paint(root); return;
       }
       if(b.id==='ltGo'){ self.spin(root); return; }
-      if(b.id==='ltSaveBtn'){ self.saveWeek(root); return; }
-      if(b.id==='ltSaveDel'){ self.clearWeek(root); return; }
+      if(b.id==='ltTicket'){ self.submitWeek(root); return; }
     });
   },
   enter:function(root){
@@ -12412,6 +12470,12 @@ mgDefine({
     var self=this, st=this.state;
     root=root||this.root; if(!root||st.drawing) return;
     if(st.mode==='pick'&&st.exc.length>39){ toast('제외수가 너무 많아요'); return; }
+    var out=root.querySelector('#ltOut'); if(!out) return;
+    /* 번호 추천은 1회 LT_REC EXP */
+    if(mgUsableExp()<LT_REC){
+      toast('🎲 번호 추천은 1회 '+won(LT_REC)+' EXP가 필요해요 (보유 '+won(mgUsableExp())+' EXP)');
+      return;
+    }
     var games=[], i, j, seeds=[], label='';
     if(st.mode==='fortune'){
       st.fr=ltFortuneSeed();
@@ -12422,6 +12486,7 @@ mgDefine({
     for(i=0;i<n;i++) games.push(ltPick6(st.mode==='pick'?st.fix:[],st.mode==='pick'?st.exc:[],seeds));
     st.out={games:games,at:Date.now(),mode:st.mode,seeds:seeds,label:label};
     st.drawing=true;
+    mgSettle(-LT_REC);
     this.paint(root);
     var out=root.querySelector('#ltOut'); if(!out){ st.drawing=false; return; }
     var html='';
@@ -12455,25 +12520,40 @@ mgDefine({
       self.paint(root);
     },160+seq.length*delay+160);
   },
-  saveWeek:function(root){
+  /* 🎫 이번 주 응모: 뽑아 둔 번호를 1게임 LT_TICKET EXP로 이번 회차 티켓으로 산다 (회차당 최대 30게임) */
+  submitWeek:function(root){
     var st=this.state;
-    if(!st.out||!st.out.games||!st.out.games.length){ toast('먼저 🎰 번호 뽑기로 번호를 만들어 주세요'); return; }
+    if(st.drawing) return;
+    if(!st.out||!st.out.games||!st.out.games.length){ toast('먼저 🎲 번호만 추천으로 번호를 만들어 주세요'); return; }
     var nx=ltNextRound(ltDataLocal());
     if(!nx){ toast('추첨 회차 정보를 불러오는 중이에요'); return; }
-    var sv={round:nx.round,date:nx.date,at:Date.now(),
-      games:st.out.games.map(function(g){ return g.slice(0,6); }),
-      paid:[],mode:st.out.mode||'rand'};
+    var games=st.out.games.map(function(g){ return g.slice(0,6); });
+    var sv=ltSavedGet();
+    if(sv&&Number(sv.round)!==Number(nx.round)) sv=null;   /* 새 회차는 새 티켓으로 시작 (지난 회차 티켓은 마감) */
+    var used=sv?sv.games.length:0;
+    if(used+games.length>LT_MAX_TICKETS){
+      toast('이번 회차는 최대 '+LT_MAX_TICKETS+'게임까지예요 — 지금 '+used+'/'+LT_MAX_TICKETS+'게임');
+      return;
+    }
+    var dup=false, i, j;
+    if(sv) for(i=0;i<games.length&&!dup;i++) for(j=0;j<sv.games.length;j++){
+      if(games[i].join(',')===sv.games[j].join(',')){ dup=true; break; }
+    }
+    if(dup){ toast('이미 이번 회차에 응모한 번호예요 — 다른 번호로 뽑아 주세요'); return; }
+    var cost=LT_TICKET*games.length;
+    if(mgUsableExp()<cost){
+      toast('EXP가 부족해요 — '+games.length+'게임 응모에 '+won(cost)+' EXP 필요 (보유 '+won(mgUsableExp())+' EXP)');
+      return;
+    }
+    mgSettle(-cost);
+    sv=sv||{round:nx.round,date:nx.date,at:Date.now(),games:[],paid:[],mode:st.out.mode||'rand'};
+    sv.round=nx.round; sv.date=nx.date; sv.at=Date.now();
+    for(i=0;i<games.length;i++){ sv.games.push(games[i]); sv.paid.push(0); }
     ltSavedSet(sv);
     try{ qfCloudTouch(); }catch(e){}
+    st.out=null;
     this.paint(root);
-    toast('📌 제 '+nx.round+'회('+ltFmtDate(nx.date)+') 번호로 저장했어요');
-  },
-  clearWeek:function(root){
-    if(!ltSavedGet()){ toast('저장된 이번 주 번호가 없어요'); return; }
-    ltSavedSet(null);
-    try{ qfCloudTouch(); }catch(e){}
-    this.paint(root);
-    toast('이번 주 번호를 지웠어요');
+    toast('🎫 제 '+nx.round+'회 '+games.length+'게임 응모 완료 · -'+won(cost)+' EXP (지금 '+sv.games.length+'/'+LT_MAX_TICKETS+'게임)');
   },
   paint:function(root){
     root=root||this.root; if(!root) return;
@@ -12492,6 +12572,11 @@ mgDefine({
     /* 사운드 버튼 */
     var sb=root.querySelector('#ltSnd');
     if(sb){ var son=ltSoundOn(); sb.textContent=son?'🔊':'🔇'; sb.setAttribute('aria-pressed',son?'true':'false'); sb.classList.toggle('off',!son); }
+    /* 보유 EXP · 응모 게임 수 */
+    var te=root.querySelector('#ltTkExp'); if(te) te.textContent=won(mgUsableExp());
+    var svNow=ltSavedGet(), cntNow=svNow?svNow.games.length:0;
+    var tc=root.querySelector('#ltTkCnt');
+    if(tc){ tc.textContent=cntNow+' / '+LT_MAX_TICKETS+'게임'; tc.classList.toggle('full',cntNow>=LT_MAX_TICKETS); }
     /* 추천 방식 */
     Array.prototype.forEach.call(root.querySelectorAll('[data-ltm]'),function(b){
       var on=b.getAttribute('data-ltm')===st.mode;
@@ -12546,7 +12631,7 @@ mgDefine({
         }
         out.innerHTML=oh;
       }else{
-        out.innerHTML='<div class="lt-out-empty">아래 🎰 번호 뽑기를 누르면 공이 하나씩 튀어나와요</div>';
+        out.innerHTML='<div class="lt-out-empty">🎲 번호만 추천을 누르면 공이 하나씩 튀어나와요 ('+won(LT_REC)+' EXP)</div>';
       }
     }
     var oh2=root.querySelector('#ltOutHint');
@@ -12554,38 +12639,51 @@ mgDefine({
     var go=root.querySelector('#ltGo');
     if(go){
       go.disabled=!!st.drawing;
-      go.textContent=st.drawing?'🎰 공이 나오는 중…':((st.games===5?'5게임 ':'1게임 ')+'번호 뽑기');
+      go.textContent=st.drawing?'🎰 공이 나오는 중…':('🎲 '+(st.games===5?'5게임 ':'')+'번호만 추천 · '+won(LT_REC)+' EXP');
+    }
+    var tkb=root.querySelector('#ltTicket');
+    if(tkb){
+      var nOut=(st.out&&st.out.games)?st.out.games.length:0;
+      tkb.textContent=nOut
+        ? ('🎫 이번 주 응모 · '+nOut+'게임 ('+won(LT_TICKET*nOut)+' EXP)')
+        : ('🎫 이번 주 응모 · 1게임 '+won(LT_TICKET)+' EXP');
+      tkb.disabled=!!st.drawing||!nOut;
     }
     /* 이번 주 내 번호 */
     var svBox=root.querySelector('#ltSaved'), svR=root.querySelector('#ltSvRound');
     var g=ltSavedGrade(true);
-    if(svR) svR.textContent=g?('제 '+g.saved.round+'회 · '+ltFmtDate(g.saved.date)):(nx?('이번 주 제 '+nx.round+'회 기준'):'');
+    var nxTxt=nx?('이번 주 제 '+nx.round+'회 기준'):'';
+    if(svR) svR.textContent=g?('제 '+g.saved.round+'회 · '+ltFmtDate(g.saved.date)):(nxTxt);
     if(svBox){
       if(!g){
-        svR&&(svR.textContent=nx?('이번 주 제 '+nx.round+'회 기준'):'');
-        svBox.innerHTML='<div class="lt-out-empty">뽑은 번호를 저장해 두면 토요일 추첨 뒤에 앱이 자동으로 채점해요.</div>';
+        svR&&(svR.textContent=nxTxt);
+        svBox.innerHTML='<div class="lt-out-empty">아직 응모한 티켓이 없어요.<br>번호를 뽑고 🎫 이번 주 응모를 누르면 1게임 '+won(LT_TICKET)+' EXP로 이번 회차 티켓이 돼요.</div>';
       }else{
         var sh='';
+        var paidSum=0;
         for(i=0;i<g.rows.length;i++){
           var row=g.rows[i], rk=row.rank;
           var cls=(rk>0&&rk<=3)?'top':(rk>0?'w':'');
           var label=g.draw?(rk?(rk+'등'):'낙첨'):'추첨 전';
+          if(row.paid) paidSum+=Number(row.exp)||0;
           sh+='<div class="lt-sv-row"><span class="lt-rk '+cls+'">'+(g.rows.length>1?('G'+(i+1)+' '):'')+label+'</span>'+
-            '<span class="lt-out-balls">'+ltBallRowHTML(row.game,g.draw)+'</span></div>';
+            '<span class="lt-out-balls">'+ltBallRowHTML(row.game,g.draw)+'</span>'+
+            (row.paid?('<i class="lt-sv-exp">+'+won(row.exp)+'</i>'):'')+'</div>';
         }
         if(g.draw){
           var best=0;
           for(i=0;i<g.rows.length;i++) if(g.rows[i].rank&&(best===0||g.rows[i].rank<best)) best=g.rows[i].rank;
           sh+='<div class="lt-sv-ft">'+(best?('🎉 '+ltRankName(best)+' 적중!'):'이번 회차는 아쉽게 낙첨이에요')+
-            (best>=5?(' · 5등 이상 EXP 보너스는 회차·게임당 1번 지급돼요'):'')+'</div>';
+            (paidSum?(' · 이번 회차 보상 +'+won(paidSum)+' EXP'):'')+'</div>'+
+            '<div class="lt-sv-ft">당첨금은 회차·게임당 1번만 지급되고, 수익왕(게임 손익)에 함께 잡혀요.</div>';
         }else{
-          sh+='<div class="lt-sv-ft">토요일 밤 추첨 뒤에 실제 당첨번호가 올라오면 자동으로 채점돼요.</div>';
+          sh+='<div class="lt-sv-ft">토요일 밤 추첨 뒤에 실제 당첨번호가 올라오면 자동으로 채점돼요. 응모 '+g.rows.length+'/'+LT_MAX_TICKETS+'게임 · 투자 '+won(LT_TICKET*g.rows.length)+' EXP</div>';
         }
         svBox.innerHTML=sh;
       }
     }
     if(g&&g.paidNow){
-      toast('🎉 로또 5등 이상 EXP 보너스 +'+won(g.paidNow)+' 지급!');
+      toast('🎉 🎱 로또 당첨 보상 +'+won(g.paidNow)+' EXP 지급!');
     }
     /* 지난 회차 */
     var hist=root.querySelector('#ltHist');
