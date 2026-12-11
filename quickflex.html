@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-25">
+<meta name="qf-ver" content="2026.12.11-26">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3389,6 +3389,49 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 @media (prefers-reduced-motion: reduce){
   .lv-mg{animation:none}
   .lv-mg::after,.lv-mg::before,.lv-mg b::after{animation:none;opacity:0} }
+/* ✨ 홈 미니게임 버튼 더 화려하게 (v2026.12.11-26): 무지개빛 테두리 회전 · 반짝이 별 · 아이콘 춤 · 주기적 별 폭죽 */
+@property --mgA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.lv-mg.mgx{border:1.6px solid transparent;isolation:isolate;
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.55) 7%,rgba(255,255,255,0) 27%) padding-box,
+    linear-gradient(158deg,#fff8dd 0%,#ffe7a0 16%,#f8c94a 40%,#dea11b 58%,#f7d267 76%,#eab223 92%,#d99a16 100%) padding-box,
+    conic-gradient(from var(--mgA),#fffbe6,#ffd25a,#ff9fd6,#c3adff,#7fe8ff,#9dffb8,#ffe27a,#fffbe6) border-box;
+  animation:lvMgGlow 2.6s ease-in-out infinite,mgxSpin 2.8s linear infinite}
+@keyframes mgxSpin{to{--mgA:360deg}}
+.lv-mg.mgx::after{animation-duration:2.4s}
+.lv-mg.mgx em{display:inline-block;transform-origin:50% 80%;animation:mgxBob 3.6s ease-in-out infinite}
+@keyframes mgxBob{
+  0%,62%,100%{transform:translateY(0) rotate(0) scale(1)}
+  70%{transform:translateY(-3px) rotate(-12deg) scale(1.12)}
+  78%{transform:translateY(0) rotate(10deg) scale(1.05)}
+  86%{transform:translateY(-1.5px) rotate(-5deg) scale(1.08)}
+  93%{transform:translateY(0) rotate(0) scale(1)}}
+.lv-mg.mgx b{background:linear-gradient(100deg,#3d2700 0%,#3d2700 38%,#8a5a00 47%,#fff4c2 50%,#8a5a00 53%,#3d2700 62%,#3d2700 100%);
+  background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;animation:mgxTxt 3.2s ease-in-out infinite}
+@keyframes mgxTxt{0%,40%{background-position:100% 0}75%,100%{background-position:0 0}}
+.lv-mg.mgx b::after{-webkit-text-fill-color:#fffbe8}
+.mgx-fx{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;border-radius:inherit}
+.mgx-fx i{position:absolute;left:var(--x);top:var(--y);width:0;height:0;font-style:normal}
+.mgx-fx i::before{content:'✦';position:absolute;left:0;top:0;font-size:var(--s);line-height:1;transform:translate(-50%,-50%);
+  color:#fff;text-shadow:0 0 3px #fff,0 0 7px rgba(255,220,120,.95)}
+.mgx-fx i{opacity:0;animation:mgxTw 2.3s ease-in-out var(--d) infinite}
+@keyframes mgxTw{
+  0%,100%{opacity:0;transform:scale(.2) rotate(0)}
+  30%{opacity:1;transform:scale(1.2) rotate(45deg)}
+  55%{opacity:.55;transform:scale(.7) rotate(70deg)}
+  75%{opacity:0;transform:scale(.3) rotate(90deg)}}
+.mgx-fx u{position:absolute;left:var(--x);bottom:-3px;width:2.5px;height:2.5px;border-radius:50%;background:#fffdf0;
+  box-shadow:0 0 4px 1px rgba(255,226,140,.9);opacity:0;animation:mgxRise 2.8s ease-out var(--d) infinite}
+@keyframes mgxRise{0%{opacity:0;transform:translateY(0)}18%{opacity:1}100%{opacity:0;transform:translateY(-34px) translateX(var(--w))}}
+.mgx-burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9}
+.mgx-burst i{position:absolute;left:0;top:0;font-style:normal;font-size:var(--s,10px);line-height:1;margin:-.5em 0 0 -.5em;
+  color:var(--c);text-shadow:0 0 6px var(--c),0 0 2px #fff;will-change:transform,opacity;opacity:0}
+.lv-mg.mgx.mgx-pop{animation:lvMgGlow 2.6s ease-in-out infinite,mgxSpin 2.8s linear infinite,mgxPopCss .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mgxPopCss{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  .lv-mg.mgx,.lv-mg.mgx em,.lv-mg.mgx b{animation:none}
+  .mgx-fx,.mgx-burst{display:none} }
 /* ---- 🔮 실제 만세력 · 띠 · 별자리 운세 ---- */
 .ft-modal{max-width:400px}
 .ft-prof{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);margin-bottom:9px}
@@ -7158,7 +7201,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-25';
+const QF_VER = '2026.12.11-26';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -12843,9 +12886,104 @@ function mgWantFlush(){
   MG_WANT=false;
   try{ mgShow(true); }catch(e){}
 }
+/* ✨ 홈 미니게임 버튼 반짝이 (v2026.12.11-26): 별 폭죽은 Anime.js, 누름·튕김은 Motion (CDN 지연 로드 · 실패하면 CSS만) */
+var MGX={t:0,on:false};
+function mgxReady(){ return !mgDsReduced() && !!(MG_DS_LIB.anime||MG_DS_LIB.motion) && mgxVisible(); }
+function mgxVisible(){
+  var b=document.getElementById('homeMgChip');
+  if(!b||document.hidden||!b.offsetParent) return false;
+  var r=b.getBoundingClientRect();
+  if(r.width<2||r.bottom<0||r.top>(window.innerHeight||0)) return false;
+  try{
+    var t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    if(t&&t!==b&&!b.contains(t)) return false;
+  }catch(e){}
+  return true;
+}
+function homeMgFx(){
+  var b=document.getElementById('homeMgChip'); if(!b||b.__mgx) return; b.__mgx=1;
+  b.classList.add('mgx');
+  var fx=document.createElement('span'); fx.className='mgx-fx'; fx.setAttribute('aria-hidden','true');
+  var st=[[14,24,7,0],[50,14,6,.75],[28,74,5,1.35],[80,66,8,.4],[64,32,5,1.9],[90,22,6,1.15]];
+  var du=[[22,.3,4],[52,1.4,-5],[78,2.2,3]];
+  fx.innerHTML=st.map(function(p){ return '<i style="--x:'+p[0]+'%;--y:'+p[1]+'%;--s:'+p[2]+'px;--d:'+p[3]+'s"></i>'; }).join('')+
+    du.map(function(p){ return '<u style="--x:'+p[0]+'%;--d:'+p[1]+'s;--w:'+p[2]+'px"></u>'; }).join('');
+  b.appendChild(fx);
+  if(mgDsReduced()) return;
+  /* 누를 때 쏙 들어갔다 튕겨 나오기 (Motion) */
+  var down=function(){ if(mgDsMotion(b,{scale:.9},{type:'spring',stiffness:600,damping:22})) b.__mgxM=1; };
+  var up=function(){ if(b.__mgxM) mgDsMotion(b,{scale:[.9,1.06,1]},{duration:.42,ease:[.34,1.56,.64,1]}); };
+  b.addEventListener('pointerdown',down,{passive:true});
+  b.addEventListener('pointerup',up,{passive:true});
+  b.addEventListener('pointercancel',up,{passive:true});
+  var go=function(){ try{ mgDsLibs().then(function(){ mgxLoop(1800); }); }catch(e){} };
+  if(window.requestIdleCallback) requestIdleCallback(go,{timeout:2500}); else setTimeout(go,1500);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) mgxLoop(1600); });
+}
+function mgxLoop(ms){
+  clearTimeout(MGX.t);
+  MGX.t=setTimeout(function(){
+    if(mgxVisible()) mgxBurst(false);
+    if(!document.hidden) mgxLoop(5600+Math.random()*2600);
+  },ms);
+}
+function mgxBurst(big){
+  if(mgDsReduced()||!mgxVisible()) return false;
+  var b=document.getElementById('homeMgChip');
+  var r=b.getBoundingClientRect();
+  var lay=document.createElement('div'); lay.className='mgx-burst'; lay.setAttribute('aria-hidden','true');
+  lay.style.left=Math.round(r.left+r.width/2)+'px'; lay.style.top=Math.round(r.top+r.height/2)+'px';
+  var C=['#fff6c8','#ffd25a','#ff9fd6','#c3adff','#7fe8ff','#9dffb8','#ffe27a'];
+  var n=big?18:10, els=[], tg=[], i;
+  for(i=0;i<n;i++){
+    var s=document.createElement('i');
+    var a=(i/n)*Math.PI*2+Math.random()*.5, d=(big?38:26)+Math.random()*(big?30:18);
+    s.textContent=(i%3===2)?'●':'✦';
+    s.style.setProperty('--c',C[i%C.length]);
+    s.style.setProperty('--s',((i%3===2)?(big?5:4):(big?11:8))+Math.round(Math.random()*4)+'px');
+    lay.appendChild(s); els.push(s);
+    tg.push({x:Math.cos(a)*d*(r.width>r.height?1.15:1),y:Math.sin(a)*d*.85,rot:(Math.random()<.5?-1:1)*(90+Math.random()*140)});
+  }
+  document.body.appendChild(lay);
+  var dur=big?950:820, gone=false;
+  var done=function(){ if(gone) return; gone=true; try{ lay.remove(); }catch(e){} };
+  setTimeout(done,dur+600);
+  var A=MG_DS_LIB.anime, ok=false;
+  if(A&&typeof A.animate==='function'){
+    try{
+      A.animate(els,{
+        translateX:function(el,k){ return [0,tg[k].x]; },
+        translateY:function(el,k){ return [0,tg[k].y]; },
+        rotate:function(el,k){ return [0,tg[k].rot]; },
+        scale:[{to:1.25,duration:dur*.35},{to:0,duration:dur*.65}],
+        opacity:[{to:1,duration:dur*.1},{to:1,duration:dur*.45},{to:0,duration:dur*.45}],
+        duration:dur, ease:'outExpo',
+        delay:(typeof A.stagger==='function')?A.stagger(14):0,
+        onComplete:done
+      });
+      ok=true;
+    }catch(e){ ok=false; }
+  }
+  if(!ok){
+    els.forEach(function(el,k){
+      if(!el.animate) return;
+      try{ el.animate([
+        {transform:'translate(0,0) rotate(0) scale(.3)',opacity:1},
+        {transform:'translate('+tg[k].x*.7+'px,'+tg[k].y*.7+'px) rotate('+tg[k].rot*.6+'deg) scale(1.2)',opacity:1,offset:.4},
+        {transform:'translate('+tg[k].x+'px,'+tg[k].y+'px) rotate('+tg[k].rot+'deg) scale(0)',opacity:0}
+      ],{duration:dur,delay:k*14,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}); }catch(e){}
+    });
+  }
+  if(!mgDsMotion(b,{scale:[1,big?1.1:1.07,1]},{duration:.5,ease:[.34,1.56,.64,1]})) mgDsCss(b,'mgx-pop');
+  return true;
+}
 function bindMini(){
   var hm=$('#homeMgChip');
-  if(hm) hm.addEventListener('click',function(){ openMgLobby(); });
+  if(hm) hm.addEventListener('click',function(){
+    if(mgxReady()){ mgxBurst(true); setTimeout(function(){ openMgLobby(); },230); }
+    else openMgLobby();
+  });
+  homeMgFx();
   var hb=$('#mgHubBack'); if(hb) hb.addEventListener('click',function(){ entClose(); try{ goTab('home'); }catch(e){} });
   var pv=$('#mgPlayBack'); if(pv) pv.addEventListener('click',function(){ mgPlayMode(false); });
   var mf=$('#mgFortune'); if(mf) mf.addEventListener('click',function(){ ftOpen(); });
