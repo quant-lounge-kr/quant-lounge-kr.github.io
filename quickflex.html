@@ -8,13 +8,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
-<meta name="theme-color" content="#080a0e">
-<meta name="qf-ver" content="2026.12.11-31">
+<meta name="theme-color" content="#0c1220">
+<meta name="qf-ver" content="2026.12.11-32">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
   var d=document.documentElement; if(d.classList) d.classList.add('theme-light');
-  var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content','#f6f7f9');
+  var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content','#f8fafc');
   var s=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if(s) s.setAttribute('content','default');
 }catch(e){}})();
 </script>
@@ -34,7 +34,7 @@
   var q='?v=2';
   var page=location.href.split('#')[0].split('?')[0];
   var dir=page.replace(/[^/]*$/,'');
-  var man={name:'퀵플렉스 정산',short_name:'퀵플렉스',description:'퀵플렉스 배송 정산 · 캘린더 · 수다방',lang:'ko',start_url:page,scope:dir,display:'standalone',background_color:'#080a0e',theme_color:'#080a0e',icons:[{src:dir+'quickflex-icon.png'+q,sizes:'180x180',type:'image/png',purpose:'any'},{src:dir+'quickflex-icon-512.png'+q,sizes:'512x512',type:'image/png',purpose:'any'}]};
+  var man={name:'퀵플렉스 정산',short_name:'퀵플렉스',description:'퀵플렉스 배송 정산 · 캘린더 · 수다방',lang:'ko',start_url:page,scope:dir,display:'standalone',background_color:'#0c1220',theme_color:'#0c1220',icons:[{src:dir+'quickflex-icon.png'+q,sizes:'180x180',type:'image/png',purpose:'any'},{src:dir+'quickflex-icon-512.png'+q,sizes:'512x512',type:'image/png',purpose:'any'}]};
   var url=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
   var l=document.createElement('link'); l.rel='manifest'; l.href=url; l.id='qfManifest';
   document.head.appendChild(l);
@@ -5283,20 +5283,17 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
    토큰만 바꾸고 주요 표면(카드·히어로·탭바·시트)을 다듬는다.
    ================================================================ */
 :root{
-  --bg:#080a0e;--bg-rgb:8,10,14;
-  --deep-rgb:5,7,10;--deep2-rgb:7,9,13;--deep3-rgb:6,8,11;
-  --card-a:#13171f;--card-b:#0c0f15;
-  --panel-a:#141820;--panel-b:#0b0e13;--panel-b-rgb:11,14,19;
-  --raise-rgb:17,21,29;--raise2-rgb:24,29,39;
-  --field:#10141b;--field-focus:#151a23;
-  --bubble-a:#1a1f29;--bubble-b:#141821;
-  --line:rgba(255,255,255,.062);--line-2:rgba(255,255,255,.105);
-  --tx:#f3f5f9;--tx-2:#a7afbd;--tx-3:#737b8b;
-  --tx-rgb:237,240,245;--tx3-rgb:107,115,131;--gray-rgb:120,128,143;
-  --gray-tab:#6e7585;
-  --mint:#45cfb1;--mint-rgb:69,207,177;--mint2-rgb:120,226,203;
-  --mint-hi:#8be4cf;--mint-tx:#98e7d5;--mint-tx-rgb:152,231,213;
-  --cyan:#7cb3e4;--cyan-rgb:124,179,228;
+  --bg:#0c1220;--bg-rgb:12,18,32;
+  --deep-rgb:9,13,24;--deep2-rgb:11,16,28;--deep3-rgb:10,15,26;
+  --card-a:#1a2335;--card-b:#131b2b;
+  --panel-a:#1b2437;--panel-b:#111827;--panel-b-rgb:17,24,39;
+  --raise-rgb:22,30,46;--raise2-rgb:30,40,58;
+  --field:#151d2d;--field-focus:#1a2334;
+  --bubble-a:#1f2a3d;--bubble-b:#182234;
+  --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.13);
+  --tx:#eef3fb;--tx-2:#a6b3c7;--tx-3:#74839b;
+  --tx-rgb:238,243,251;--tx3-rgb:116,131,155;
+  --gray-tab:#7886a0;
   --gold:#e8c57e;--gold-hi:#fbe9bd;--gold-lo:#cfa457;--gold-rgb:232,197,126;
   --gold-ink:#1d1607;
   --mint-deep:#1e9c85;
@@ -5304,8 +5301,8 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   --r-lg:22px;
 }
 html.theme-light{
-  --bg:#f6f7f9;--bg-rgb:246,247,249;
-  --deep-rgb:240,242,245;--deep2-rgb:242,244,247;--deep3-rgb:242,244,247;
+  --bg:#f8fafc;--bg-rgb:248,250,252;
+  --deep-rgb:243,246,250;--deep2-rgb:244,247,250;--deep3-rgb:244,247,250;
   --card-a:#ffffff;--card-b:#ffffff;
   --panel-a:#ffffff;--panel-b:#fbfcfd;--panel-b-rgb:251,252,253;
   --field:#ffffff;--field-focus:#fbfcfd;
@@ -5322,12 +5319,14 @@ html{background:var(--bg)}
 /* 배경: 은은한 오로라 + 고운 결(그레인) */
 body::before{
   background:
-    radial-gradient(720px 420px at 12% -10%, rgba(var(--mint-rgb),.07), transparent 62%),
-    radial-gradient(640px 420px at 96% -4%, rgba(var(--gold-rgb),.06), transparent 60%);
+    radial-gradient(780px 460px at 10% -10%, rgba(var(--mint-rgb),.17), transparent 62%),
+    radial-gradient(680px 440px at 96% -6%, rgba(var(--gold-rgb),.13), transparent 60%),
+    radial-gradient(700px 520px at 50% 112%, rgba(var(--cyan-rgb),.08), transparent 66%);
 }
 html.theme-light body::before{
   background:
-    radial-gradient(720px 420px at 12% -10%, rgba(var(--mint-rgb),.05), transparent 62%);
+    radial-gradient(780px 460px at 10% -10%, rgba(var(--mint-rgb),.08), transparent 62%),
+    radial-gradient(680px 440px at 96% -6%, rgba(var(--gold-rgb),.09), transparent 60%);
 }
 
 /* 헤더: 금속 엠블럼 · 자간 넓힌 영문 */
@@ -5343,9 +5342,9 @@ html.theme-light .today-btn{color:var(--gold-lo);border-color:rgba(var(--gold-rg
 
 /* 카드: 윗선 하이라이트 + 깊고 부드러운 그림자 */
 .card{
-  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 38%),linear-gradient(180deg,var(--card-a),var(--card-b));
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 42%),linear-gradient(180deg,var(--card-a),var(--card-b));
   border:1px solid var(--line);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 0 rgba(0,0,0,.35),0 34px 60px -40px rgba(0,0,0,.95);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 30px 56px -38px rgba(0,0,0,.85);
 }
 html.theme-light .card,html.theme-light .menu-card,html.theme-light .daypanel{
   box-shadow:0 1px 2px rgba(16,24,40,.04),0 18px 40px -28px rgba(16,24,40,.22);
@@ -7028,7 +7027,7 @@ html.theme-light .bar i{background:linear-gradient(90deg,var(--gold),var(--gold-
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-31';
+const QF_VER = '2026.12.11-32';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -18423,7 +18422,7 @@ function applyTheme(light,persist){
   if(d.classList) d.classList.toggle('theme-light',!!light);
   if(b&&b.classList) b.classList.toggle('theme-light',!!light);
   var meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content',light?'#f6f7f9':'#080a0e');
+  if(meta) meta.setAttribute('content',light?'#f8fafc':'#0c1220');
   var sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
   if(sb) sb.setAttribute('content',light?'default':'black-translucent');
   var btn=$('#btnTheme');
