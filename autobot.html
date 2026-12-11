@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.12-3">
+<meta name="autobot-ver" content="2026.12.12-4">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -197,15 +197,20 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .mkline b{font-family:var(--mono);color:var(--tx);font-weight:700}
 .posrow{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.04)}
 .posrow:last-child{border-bottom:0}
-.pside{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;flex:0 0 auto}
-.pside.long{background:rgba(75,189,147,.15);color:var(--up)}
-.pside.short{background:rgba(217,122,128,.15);color:var(--dn)}
+/* v2026.12.12-4 — 롱/숏 방향+배율 배지를 크고 선명하게 */
+.pside{font-size:11.5px;font-weight:900;letter-spacing:-.2px;padding:3px 8px;border-radius:7px;flex:0 0 auto;border:1px solid transparent;font-family:var(--mono);line-height:1.25}
+.pside.long{background:rgba(75,189,147,.22);color:#7bf0c4;border-color:rgba(75,189,147,.62)}
+.pside.short{background:rgba(217,122,128,.22);color:#ffa8ad;border-color:rgba(217,122,128,.62)}
 .pnm{min-width:0;flex:1}
 .pnm b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pnmn{display:flex;align-items:center;gap:4px;min-width:0}
 .pnmn b{flex:1 1 auto;min-width:0}
 .pnmn .mposbtn{flex:0 0 auto}
 .pnm small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v2026.12.12-4 — 봇 이름 아래 전용 평단가 줄 (잘리지 않게) */
+.pentry{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 5px;margin-top:2px;min-width:0;font-family:var(--mono);white-space:nowrap}
+.pentry .pe-k{font-size:9px;font-weight:800;color:var(--tx3);letter-spacing:.02em;font-family:-apple-system,sans-serif}
+.pentry .pe-v{font-size:11.5px;font-weight:800;color:var(--tx);letter-spacing:-.35px}
 /* v7.7 — 탄생 시각·포지션 보유시간 배지 */
 .bmeta{display:flex;flex-wrap:nowrap;gap:3px;align-items:center;margin-top:2px;min-width:0}
 .bmeta span{display:inline-block;max-width:100%;font-size:8px;font-weight:800;font-family:var(--mono);letter-spacing:-.3px;padding:0 4px;border-radius:5px;border:1px solid var(--line2);color:var(--tx2);background:rgba(255,255,255,.03);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -264,7 +269,10 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .brief .bsub.sqw.warn{color:var(--dn)}
 .brief .bsub.sqw.ok{color:var(--up)}
 .brief .bsub.sqw.mid{color:#e0b25a}
-.pwrap{border-bottom:1px solid rgba(255,255,255,.04)}
+/* v2026.12.12-4 — 포지션 카드 왼쪽 방향 포인트 라인 */
+.pwrap{border-bottom:1px solid rgba(255,255,255,.04);border-left:3px solid transparent;padding-left:6px}
+.pwrap.pos-long{border-left-color:var(--up)}
+.pwrap.pos-short{border-left-color:var(--dn)}
 .pwrap:last-child{border-bottom:0}
 .pwrap .posrow{border-bottom:0;cursor:pointer}
 .pwrap .posrow .arw2{flex:0 0 auto;font-size:9px;color:var(--tx3);transition:.2s}
@@ -497,14 +505,17 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 /* 390px — 이름에 이미 들어있는 보조 태그(고배·세대·기본)는 숨겨 메타(레버·전략·PF)가 보이게 */
 @media(max-width:430px){.rnm .gtag.hl{display:none}.rnm .gtag.el25{display:none}.rnm .gtag.g1{display:none}.rnm .gtag.g2{display:none}.rnm .gtag.base{display:none}}
 .rrt .mkpill{margin:2px 0 0;font-size:8.5px;padding:1px 5px}
-.rnm .rent{display:inline-block;max-width:100%;margin:3px 0 0;font-family:var(--mono);font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap;vertical-align:top}
-.rnm .rent.long{color:var(--up);border-color:rgba(45,212,160,.42);background:rgba(45,212,160,.08)}
-.rnm .rent.short{color:var(--dn);border-color:rgba(255,107,107,.42);background:rgba(255,107,107,.08)}
+/* v2026.12.12-4 — 랭킹 롱/숏·배율·평단 배지를 10.5px 고대비로 */
+.rnm .rent{display:inline-block;max-width:100%;margin:3px 0 0;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:-.35px;padding:1px 7px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap;vertical-align:top;line-height:1.45}
+.rnm .rent.long{color:#7bf0c4;border-color:rgba(45,212,160,.58);background:rgba(45,212,160,.15)}
+.rnm .rent.short{color:#ffa8ad;border-color:rgba(255,107,107,.58);background:rgba(255,107,107,.15)}
 .rrb{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
 .badge{font-size:9px;font-weight:800;border-radius:5px;padding:1px 5px;white-space:nowrap}
 .badge.on{background:rgba(75,189,147,.14);color:var(--up)}
 .badge.off{background:#1b2431;color:var(--tx3)}
 .badge.pos{background:rgba(120,169,221,.18);color:#8fb8ff}
+.badge.pos-long{background:rgba(45,212,160,.2);color:#7bf0c4;border:1px solid rgba(45,212,160,.5)}
+.badge.pos-short{background:rgba(255,107,107,.2);color:#ffb0b0;border:1px solid rgba(255,107,107,.5)}
 .badge.lg{background:rgba(147,169,212,.14);color:#b9c8e6}
 .gchip{font-size:8.5px;font-weight:800;border-radius:4px;padding:0 4px;margin-right:4px;border:1px solid transparent;letter-spacing:.2px}
 .g-trend{color:#8fc0ee;border-color:rgba(120,169,221,.4);background:rgba(120,169,221,.12)}
@@ -593,6 +604,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .allrow .anm{flex:1;min-width:0}
 .allrow .anm b{display:block;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .allrow .anm small{display:block;font-size:9px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v2026.12.12-4 — 전 봇 실시간 평가 롱/숏·평단 pill */
+.apill{display:inline-block;max-width:100%;margin-top:3px;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:-.3px;padding:1px 7px;border-radius:99px;border:1px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;vertical-align:top}
+.apill.long{color:#7bf0c4;background:rgba(75,189,147,.17);border-color:rgba(45,212,160,.55)}
+.apill.short{color:#ffa8ad;background:rgba(217,122,128,.17);border-color:rgba(255,107,107,.55)}
+.apill.flat{color:var(--tx2);background:rgba(255,255,255,.045);border-color:var(--line2)}
 .allrow .art{text-align:right;flex:none}
 .allrow .art b{display:block;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .allrow .art small{display:block;font-size:9.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
@@ -2214,10 +2230,10 @@ function renderLive(){
     const long = b.posSide==='long';
     const tp1 = b.posTp1Px, tp2 = b.posTp2Px, sl = b.posSlPx;
     const liq = (Number(b.posLev)||0) >= 20 && b.posEntry ? (long ? b.posEntry*(1-1/b.posLev) : b.posEntry*(1+1/b.posLev)) : null;
-    return `<div class="pwrap ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
+    return `<div class="pwrap ${long?'pos-long':'pos-short'} ${posOpen.has(b.id)?'open':''}" data-pos="${esc(b.id)}">
       <div class="posrow">
-        <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'}</span>
-        <div class="pnm"><div class="pnmn"><b>${esc(b.name)}</b><span class="mposbtn">🧭 근거</span></div><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''} · 평단 $${num(b.posEntry,1)} · ${b.posLev}x</small>${isBeastBot(b) ? `<span class="bstage">🦁 <b>🔥 ${Number(b.pyrStage)||0}/${Number(b.pyrMax)||0}단 불타기</b> · ${b.trailOn ? `트레일 <b>ON</b> 고점 +${Number(b.posPeakPct||0).toFixed(2)}% → 되돌림 ${Number(b.trailDrop||0).toFixed(2)}%/${Number(b.trailPct)||0}%` : `트레일 대기 (첫 진입 +${Number(b.trailAct)||0}% 활성)`}</span>` : ''}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
+        <span class="pside ${b.posSide}">${long?'▲ 롱':'▼ 숏'} ${b.posLev}x</span>
+        <div class="pnm"><div class="pnmn"><b>${esc(b.name)}</b><span class="mposbtn">🧭 근거</span></div><small>${recordLine(b)}${allocIdxOf(b) >= 0 ? ' · ' + ALLOC_ICON[allocIdxOf(b)] + ' ' + ALLOC_LABEL[allocIdxOf(b)] : ''}</small><div class="pentry"><span class="pe-k">평단</span><span class="pe-v">$${num(b.posEntry,1)}</span></div>${isBeastBot(b) ? `<span class="bstage">🦁 <b>🔥 ${Number(b.pyrStage)||0}/${Number(b.pyrMax)||0}단 불타기</b> · ${b.trailOn ? `트레일 <b>ON</b> 고점 +${Number(b.posPeakPct||0).toFixed(2)}% → 되돌림 ${Number(b.trailDrop||0).toFixed(2)}%/${Number(b.trailPct)||0}%` : `트레일 대기 (첫 진입 +${Number(b.trailAct)||0}% 활성)`}</span>` : ''}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span><span class="hld">${heldTxt(b) || '보유 0분'}</span></div></div>
         <div class="prt"><b class="${cls(b._ret)}">${pct(b._ret)}</b><small class="pup">${b._upnl>=0?'+':''}${num(b._upnl)}원</small><small class="peq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(b._eq)}</b></small></div>
         <span class="arw2">▾</span>
       </div>
@@ -2245,7 +2261,7 @@ function renderLive(){
   const aTop = aBox.scrollTop;
   aBox.innerHTML = allRows.map(b=>`
     <div class="allrow" data-id="${esc(b.id)}">
-      <div class="anm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.bankrupt?'<span class="gtag dead">💀</span>':''}${esc(b.name)}</b><small>${b.strategy?(STRAT_LABEL[b.strategy]||esc(b.strategy)):(GROUP_LABEL[b.group]||'')} · ${b.bankrupt?'파산 퇴출':b.enabled?'가동':'정지'}${b.hasPos?` · ${b.posSide==='long'?'롱':'숏'} ${b.posLev}x`:''}</small></div>
+      <div class="anm"><b>${/G\d+$/.test(b.name)?'':genBadge(b)}${b.bankrupt?'<span class="gtag dead">💀</span>':''}${esc(b.name)}</b><small>${b.strategy?(STRAT_LABEL[b.strategy]||esc(b.strategy)):(GROUP_LABEL[b.group]||'')} · ${b.bankrupt?'파산 퇴출':b.enabled?'가동':'정지'}</small>${b.hasPos?`<span class="apill ${b.posSide==='short'?'short':'long'}">${b.posSide==='short'?'▼ 숏':'▲ 롱'} ${Number(b.posLev)||0}x · 평단 $${num(b.posEntry,1)}</span>`:`<span class="apill flat">${b.bankrupt?'파산':'대기'}</span>`}</div>
       <div class="art"><b class="${cls(b._a.retPct)}">${pct(b._a.retPct)}</b><small>${wonAmt(b._a.equity)}</small></div>
     </div>`).join('');
   aBox.scrollTop = aTop;
@@ -2441,8 +2457,8 @@ function renderRank(){
       const la = liveAccount(b);
       const retPct = la.retPct;
       const liveBadge = lv ? `<span class="mkpill ${lv.posRetPct>=0?'up':'dn'}" style="margin-left:0">보유 ${pct(lv.posRetPct)}</span>` : '';
-      const sideTxt = b.posSide==='short'?'▼숏':'▲롱';
-      const entryBadge = (b.hasPos && Number(b.posEntry)>0) ? `<span class="rent ${b.posSide==='short'?'short':'long'}" title="진입 평단 $${num(b.posEntry,1)}">${sideTxt} $${num(b.posEntry,0)}</span>` : '';
+      const sideTxt = b.posSide==='short'?'▼ 숏':'▲ 롱';
+      const entryBadge = (b.hasPos && Number(b.posEntry)>0) ? `<span class="rent ${b.posSide==='short'?'short':'long'}" title="진입 평단 $${num(b.posEntry,1)} · ${Number(b.posLev)||0}x">${sideTxt} ${Number(b.posLev)||0}x · 평단 $${num(b.posEntry,1)}</span>` : '';
       const recBadge = (()=>{ const s2=b.stats||{}, t2=Number(s2.trades)||0;
         const w2 = s2.wins!=null ? Number(s2.wins) : Math.round(t2*(Number(s2.winRate)||0)/100);
         const l2 = Math.max(0, t2-w2);
@@ -2453,7 +2469,7 @@ function renderRank(){
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
         <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${isBeastBot(b)?'<span class="gtag beast">🦁야수 '+b.cfg.lev+'x</span>'+(Number(b.pyrStage)>0?'<span class="gtag bst">🔥'+Number(b.pyrStage)+'단</span>':'')+(b.trailOn?'<span class="gtag bst">트레일ON</span>':''):b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
         <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
-        <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?'<span class="badge pos">보유</span>':''}</div>
+        <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?(b.posSide==='short'?'<span class="badge pos-short">▼ 숏</span>':'<span class="badge pos-long">▲ 롱</span>'):''}</div>
       </div>`;
     }).join('');
     box.querySelectorAll('.rr').forEach(r=>{
