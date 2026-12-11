@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-33">
+<meta name="qf-ver" content="2026.12.11-34">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6892,7 +6892,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-33';
+const QF_VER = '2026.12.11-34';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -10501,7 +10501,12 @@ function renderStats(){
   if(isYear||isAll) renderMonthBars();
 
   /* 요일별 (하루 평균 + 기간 최고) */
-  var wa=weekdayAgg(y,(isYear||isAll)?null:m,rng);
+  /* 1일·7일에선 하루치로는 요일 비교가 안 되니 이번 달(정산 기간) 기준으로 보여 준다 */
+  var wkDW=(isDay||isWeek);
+  var wkSp=(wkDW&&SP.mode!=='month')?spPeriod(y,m):null;
+  var wkRng=wkDW?(wkSp?{from:wkSp.from,to:wkSp.to}:null):rng;
+  var wkLab=wkDW?(wkSp?wkSp.label:((m+1)+'월')):perLab;
+  var wa=weekdayAgg(y,(isYear||isAll)?null:m,wkRng);
   var ord=[1,2,3,4,5,6,0], labs=['월','화','수','목','금','토','일'];
   var isCntWk=(wkMode==='count');
   var tot=ord.map(function(wd){ return isCntWk?wa.c[wd]:wa.g[wd]; });
@@ -10510,7 +10515,7 @@ function renderStats(){
   var mxv=ord.map(function(wd){ return isCntWk?((wa.mxc&&wa.mxc[wd])||0):((wa.mxg&&wa.mxg[wd])||0); });
   var mxk=ord.map(function(wd){ return isCntWk?((wa.mxck&&wa.mxck[wd])||''):((wa.mxgk&&wa.mxgk[wd])||''); });
   var mx=Math.max.apply(null,vals.concat([0]));
-  var showMax=(stPeriod!=='day'&&stPeriod!=='week');
+  var showMax=true;
   /* 막대는 하루 평균 기준으로 읽히게 두고, 최고 기록은 1.6배까지만 그린다(넘으면 위쪽 캡) */
   var mxAll=Math.max.apply(null,[0].concat(showMax?mxv:[]));
   var scale=mx>0?Math.max(mx,Math.min(mxAll,mx*1.6)):mxAll;
@@ -10525,7 +10530,7 @@ function renderStats(){
     var lab=v?(isCntWk?won(v)+'건':compact(v)):'–';
     var hasMax=(showMax&&mv>0);
     var tip=wdDays[i]>0
-      ? (labs[i]+'요일 하루 평균 '+(isCntWk?won(v)+'건':wonW(v))+' · '+perLab+' 총 '+(isCntWk?won(tot[i])+'건':wonW(tot[i]))+' / '+wdDays[i]+'일 근무'
+      ? (labs[i]+'요일 하루 평균 '+(isCntWk?won(v)+'건':wonW(v))+' · '+wkLab+' 총 '+(isCntWk?won(tot[i])+'건':wonW(tot[i]))+' / '+wdDays[i]+'일 근무'
         +((showMax&&mv>0)?(' · 최고 '+(isCntWk?won(mv)+'건':wonW(mv))+(mxk[i]?(' ('+mmdd(mxk[i])+')'):'')):''))
       : (labs[i]+'요일 기록 없음');
     return '<div class="wk'+(isCur&&wd===todayWd?' today':'')+(v?'':' zero')+'" title="'+escAttr(tip)+'">'
@@ -10541,15 +10546,15 @@ function renderStats(){
     b.classList.toggle('on',b.getAttribute('data-wk')===wkMode);
   });
   $('#wkNote').textContent=anyRec
-    ? (perLab+' 요일별 하루 평균 '+(isCntWk?'건수예요.':'수입이에요.')+(showMax?' 점선은 기간 최고 기록.':''))
-    : (perLab+' 기록이 없어요.');
+    ? (wkLab+' 요일별 하루 평균 '+(isCntWk?'건수예요.':'수입이에요.')+(showMax?' 점선은 기간 최고 기록.':''))
+    : (wkLab+' 기록이 없어요.');
 
   /* 단가별 비중 */
   var mix=rateMix(y,(isYear||isAll)?null:m,rng);
   $('#mixTotal').textContent=mix.total?wonW(mix.total):'—';
   if(!mix.total){
     $('#mixBar').innerHTML='';
-    $('#mixList').innerHTML='<p class="sc-note" style="margin:0">'+esc(perLong)+' 기록이 없어요.</p>';
+    $('#mixList').innerHTML='<p class="sc-note" style="margin:0">'+esc((isDay||isWeek)?perLab:perLong)+' 기록이 없어요.</p>';
   }else{
     $('#mixBar').innerHTML=mix.rows.map(function(r,i){
       var w=Math.max(3,Math.round(r.amt/mix.total*1000)/10);
