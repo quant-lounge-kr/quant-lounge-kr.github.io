@@ -10307,7 +10307,7 @@ function renderStats(){
   });
   $('#wkNote').textContent=anyRec
     ? (perLab+' 요일별 하루 평균 '+(isCntWk?'건수예요.':'수입이에요.'))
-    : (perLong+' 기록이 없어요.');
+    : (perLab+' 기록이 없어요.');
 
   /* 단가별 비중 */
   var mix=rateMix(y,isYear?null:m,rng);
