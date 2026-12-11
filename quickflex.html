@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-28">
+<meta name="qf-ver" content="2026.12.11-29">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5211,6 +5211,73 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .ty-btns .sheet-btn{width:100%}
 .bkf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bkf-row .sheet-btn{width:100%}
+/* v2026.12.11-29 · 5월 환급 예상 · 영수증 사진 */
+.txe{margin:10px 0 4px;padding:13px 12px 12px;border-radius:15px;border:1px solid rgba(var(--mint-rgb),.26);background:linear-gradient(160deg,rgba(var(--mint-rgb),.09),rgba(var(--fg-rgb),.02) 70%)}
+.txe-hd{display:flex;align-items:center;gap:8px}
+.txe-hd b{font-size:calc(13.5px * var(--fs-scale));font-weight:750;letter-spacing:-.02em;color:var(--tx)}
+.txe-tag{margin-left:auto;flex:none;font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--amber);background:rgba(var(--amber-rgb),.1);border:1px solid rgba(var(--amber-rgb),.32);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.txe-sub{margin:4px 1px 10px;font-size:calc(10px * var(--fs-scale));color:var(--tx-3);line-height:1.45}
+.txe-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.txe-c{position:relative;min-width:0;padding:10px 10px 9px;border-radius:12px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.035)}
+.txe-c.best{border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.08);box-shadow:0 0 0 1px rgba(var(--mint-rgb),.18) inset}
+.txe-ct{display:flex;align-items:center;gap:5px;font-size:calc(10.5px * var(--fs-scale));font-weight:700;color:var(--tx-2);white-space:nowrap}
+.txe-ct span{overflow:hidden;text-overflow:ellipsis}
+.txe-ct i{font-style:normal;flex:none;font-size:calc(9px * var(--fs-scale));font-weight:750;color:var(--bg,#0b0f17);background:var(--mint);padding:1px 6px;border-radius:999px}
+.txe-amt{margin-top:6px;font-size:calc(17px * var(--fs-scale));font-weight:780;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txe-amt.up{color:var(--mint)}
+.txe-amt.down{color:var(--rose)}
+.txe-lb{font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);margin-top:1px}
+.txe-dl{margin:8px 0 0;padding-top:7px;border-top:1px dashed var(--line);display:grid;gap:3px}
+.txe-dl div{display:flex;justify-content:space-between;gap:6px;font-size:calc(9.5px * var(--fs-scale));font-variant-numeric:tabular-nums}
+.txe-dl dt{color:var(--tx-3)}
+.txe-dl dd{margin:0;color:var(--tx-2);font-weight:620}
+.txe-vd{margin:10px 2px 0;font-size:calc(11px * var(--fs-scale));color:var(--tx-2);line-height:1.55}
+.txe-vd b{color:var(--tx);font-weight:720}
+.txe-w{margin:8px 0 0;padding:0 0 0 16px;font-size:calc(9.5px * var(--fs-scale));color:var(--amber);line-height:1.55}
+.txe-w li{margin:2px 0}
+.txe-empty{margin:4px 2px 2px;font-size:calc(11px * var(--fs-scale));color:var(--tx-3)}
+.txe-tg{display:flex;align-items:center;gap:7px;width:100%;margin-top:11px;height:38px;padding:0 11px;border-radius:11px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.04);color:var(--tx);font-size:calc(11.5px * var(--fs-scale));font-weight:680;text-align:left}
+.txe-tg em{font-style:normal;font-weight:500;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.txe-tg svg{margin-left:auto;flex:none;width:13px;height:13px;color:var(--tx-3);transition:transform .2s}
+.txe-tg[aria-expanded="true"] svg{transform:rotate(90deg)}
+.txe-in{display:grid;gap:8px;margin-top:9px}
+.txe-in[hidden]{display:none}
+.txe-f{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.txe-fl{display:flex;flex-direction:column;min-width:0;font-size:calc(11px * var(--fs-scale));font-weight:620;color:var(--tx-2)}
+.txe-fl em{font-style:normal;font-weight:500;font-size:calc(9px * var(--fs-scale));color:var(--tx-3);margin-top:1px}
+.txe-iw{display:flex;align-items:center;gap:3px;flex:none;height:34px;padding:0 9px 0 4px;border-radius:9px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.05)}
+.txe-iw input{width:104px;height:32px;text-align:right;font-size:calc(12px * var(--fs-scale));font-weight:650;color:var(--tx);background:none;border:0;outline:0;font-variant-numeric:tabular-nums}
+.txe-iw i{font-style:normal;font-size:calc(10px * var(--fs-scale));color:var(--tx-3)}
+.txe-f.sm .txe-iw input{width:50px}
+.txe-sel{flex:none;max-width:62%;height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.05);color:var(--tx);font-size:calc(11px * var(--fs-scale));font-weight:620}
+.txe-cu{display:grid;gap:6px;padding:8px 9px;border-radius:10px;background:rgba(var(--fg-rgb),.03)}
+.txe-cu[hidden]{display:none}
+.txe-st{display:flex;align-items:center;gap:4px;flex:none}
+.txe-st button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.05);color:var(--tx);font-size:calc(15px * var(--fs-scale));font-weight:600}
+.txe-st b{min-width:38px;text-align:center;font-size:calc(12px * var(--fs-scale));font-weight:700}
+.txe-rc{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.03);font-size:calc(10.5px * var(--fs-scale));color:var(--tx-2)}
+.txe-rc[hidden]{display:none}
+.txe-rc span{display:flex;flex-direction:column;min-width:0}
+.txe-rc b{color:var(--tx)}
+.txe-rc em{font-style:normal;font-size:calc(9px * var(--fs-scale));color:var(--tx-3)}
+.txe-rc button{margin-left:auto;flex:none;height:30px;padding:0 11px;border-radius:9px;background:rgba(var(--mint-rgb),.14);border:1px solid rgba(var(--mint-rgb),.4);color:var(--tx);font-size:calc(10.5px * var(--fs-scale));font-weight:700}
+.evd-n{margin-left:auto;font-size:calc(10px * var(--fs-scale));font-weight:650;color:var(--tx-2);padding:1px 7px;border-radius:999px;background:rgba(var(--fg-rgb),.06)}
+.evd-n:not([hidden])+b{margin-left:6px}
+.evd{margin-top:8px}
+.evd[hidden]{display:none}
+.evd-row{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.evd-row::-webkit-scrollbar{display:none}
+.evd-list{display:flex;gap:6px;flex:none}
+.evd-th{width:48px;height:48px;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:rgba(var(--fg-rgb),.05);padding:0}
+.evd-th img{width:100%;height:100%;object-fit:cover;display:block}
+.evd-add{flex:none;height:48px;padding:0 12px;border-radius:10px;border:1px dashed rgba(var(--mint-rgb),.45);background:rgba(var(--mint-rgb),.06);color:var(--tx-2);font-size:calc(10.5px * var(--fs-scale));font-weight:650;white-space:nowrap}
+.evd-add.busy{opacity:.55;pointer-events:none}
+.evd-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.evd-note{margin:5px 2px 0;font-size:calc(9px * var(--fs-scale));color:var(--tx-3)}
+.evd-view{border-radius:12px;overflow:hidden;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);display:grid;place-items:center;max-height:60vh}
+.evd-view img{max-width:100%;max-height:60vh;display:block;object-fit:contain}
+#evdDel.arm{color:var(--rose);border-color:rgba(var(--rose-rgb),.5);background:rgba(var(--rose-rgb),.08)}
+@media (max-width:359px){.txe-grid{grid-template-columns:1fr}.txe-iw input{width:88px}}
 </style>
 
 </head>
@@ -5505,12 +5572,18 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <button class="exp-head" id="expHead" aria-expanded="false">
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
             <span>지출</span>
+            <span class="evd-n" id="evdHeadN" hidden></span>
             <b id="expSum">0원</b>
           </button>
           <p class="exp-car" id="expCar" hidden></p>
           <div class="exp-body" id="expBody" hidden>
             <div id="expList"></div>
             <button class="add-item sm" id="addExp">＋ 지출 추가</button>
+            <div class="evd" id="evdBox">
+              <div class="evd-row"><div class="evd-list" id="evdList"></div><button type="button" class="evd-add" id="evdAdd">📎 영수증 사진</button></div>
+              <input type="file" id="evdFile" class="evd-file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+              <p class="evd-note">사진은 이 폰에만 저장돼요 · 동기화·백업 파일에는 안 들어가요</p>
+            </div>
           </div>
         </div>
       </div>
@@ -6539,7 +6612,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   <div class="modal msheet" role="dialog" aria-modal="true" aria-label="1년 세금 정리">
     <div class="m-head"><b>📑 1년 세금 정리</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
     <div class="m-body">
-      <p class="sheet-desc">5월 종합소득세 신고 때 볼 1년 합계예요.<br>파일로 저장해 세무사나 홈택스 신고에 참고하세요.</p>
+      <p class="sheet-desc">5월 종합소득세 신고 때 볼 예상 환급과 1년 합계예요.<br>파일로 저장해 세무사나 홈택스 신고에 참고하세요.</p>
       <div class="ty-years" id="tyYears" role="group" aria-label="연도 선택"></div>
       <div id="tyBody"></div>
       <div class="ty-btns">
@@ -6547,6 +6620,21 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <button class="sheet-btn gh" id="tyCopy">📋 복사</button>
       </div>
       <p class="sc-note">원천징수는 통계 화면의 공제율로 계산한 추정이에요. 실제 금액은 홈택스 지급명세서에서 확인하세요.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="mEvdWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="영수증 사진">
+    <div class="m-head"><b id="evdTitle">영수증 사진</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <div class="evd-view"><img id="evdImg" alt="영수증 사진"></div>
+      <div class="ty-btns">
+        <button class="sheet-btn" id="evdShare">📤 저장 · 보내기</button>
+        <button class="sheet-btn gh" id="evdDel">🗑 지우기</button>
+      </div>
+      <p class="sc-note">이 사진은 이 폰에만 있어요. 로그인 동기화나 백업 파일에는 들어가지 않아요.</p>
     </div>
   </div>
 </div>
@@ -6804,7 +6892,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-28';
+const QF_VER = '2026.12.11-29';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8346,6 +8434,7 @@ function renderPanel(){
     renderCopyChip();
     memoRender();
     renderDpRest();
+    try{ evdPaint(); }catch(e){}
     return;
   }
   var y=+sel.slice(0,4), m=+sel.slice(5,7), d=+sel.slice(8,10);
@@ -8394,6 +8483,7 @@ function renderPanel(){
   updateHoursUI();
   renderCopyChip();
   memoRender();
+  try{ evdPaint(); }catch(e){}
 }
 function updateHoursUI(){
   var inp=$('[data-hours]'); if(!inp) return;
@@ -9092,7 +9182,7 @@ function bindWage(){
 }
 
 /* ---------------- 더보기 메뉴 · 시트 ---------------- */
-var MS_IDS=['mTaxYearWrap','mPresetWrap','mGoalWrap','mRestWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mGuideWrap','mRankWrap','mGiftWrap'];
+var MS_IDS=['mTaxYearWrap','mPresetWrap','mGoalWrap','mRestWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mGuideWrap','mRankWrap','mGiftWrap','mEvdWrap'];
 function openMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mPresetWrap') renderPresetList();
@@ -22672,7 +22762,7 @@ function tyRender(){
   }).join('');
   var r=tyCompute(tyYear), t=r.t;
   var rateTx=(Math.round(r.rate*10)/10)+'%';
-  var html='<div class="tax-rows ty-rows">'+
+  var html=txeHTML(tyYear)+'<div class="ty-sec">'+tyYear+'년 합계</div><div class="tax-rows ty-rows">'+
     '<div class="wide"><k>'+tyYear+'년 총수입 (세전)</k><b>'+wonW(t.gross)+'</b></div>'+
     '<div><k>원천징수 추정 <i>'+rateTx+'</i></k><b class="minus">−'+wonW(t.wh)+'</b></div>'+
     '<div><k>받은 돈 추정 (세후)</k><b>'+wonW(t.gross-t.wh)+'</b></div>'+
@@ -22692,6 +22782,8 @@ function tyRender(){
   }
   if(!t.gross&&!t.exp) html+='<p class="sc-note">'+tyYear+'년 기록이 아직 없어요.</p>';
   box.innerHTML=html;
+  try{ evdTaxPaint(tyYear); }catch(e){}
+  try{ txeCount(); }catch(e){}
 }
 function csvCell(v){
   var s=String(v==null?'':v);
@@ -22719,11 +22811,423 @@ function tyCSV(){
   rows.push(['지출 항목','금액']);
   r.by.forEach(function(p){ rows.push([p[0],p[1]]); });
   rows.push([]);
+  var ex=txeCSVRows(r.y); ex.forEach(function(x){ rows.push(x); }); if(ex.length) rows.push([]);
   rows.push(['※ 앱 기록으로 계산한 추정치예요. 실제 원천징수액은 홈택스 지급명세서에서 확인하세요.']);
   rows.push(['※ 경비로 인정되는 범위는 신고 방식(단순·기준경비율, 장부 작성)에 따라 달라요.']);
   return '﻿'+rows.map(function(row){ return row.map(csvCell).join(','); }).join('\n');
 }
 function tyOpen(){ tyYear=0; tyRender(); openMS('mTaxYearWrap'); }
+
+/* ---- ⑥ 5월 환급 예상 (종합소득세 · 참고용 추정치) ----
+   세율·경비율은 아래 QF_TAX_RULES 표만 고치면 돼요. 새 해가 고시되면 연도 키를 하나 더 넣으면 됩니다.
+   출처: 국세청 종합소득세 세율표(2023년 귀속부터), 국세청 고시 제2026-14호(2025년 귀속 경비율, 2026.3.30)
+   율은 모두 % 숫자. br = [과세표준 상한, 세율%, 누진공제] */
+var QF_TAX_RULES={
+  2025:{
+    src:'국세청 고시 제2026-14호 (2025년 귀속 경비율)',
+    br:[[14000000,6,0],[50000000,15,1260000],[88000000,24,5760000],[150000000,35,15440000],[300000000,38,19940000],[500000000,40,25940000],[1000000000,42,35940000],[Infinity,45,65940000]],
+    basic:1500000,      /* 기본공제 1인당 */
+    stdCredit:70000,    /* 표준세액공제 */
+    local:10,           /* 지방소득세 = 소득세의 10% */
+    whInc:3, whLoc:0.3, /* 3.3% 원천징수 = 소득세 3% + 지방세 0.3% */
+    simplePrev:36000000,/* 직전연도 수입이 이 금액 미만이면 단순경비율 (인적용역) */
+    simpleNow:75000000, /* 올해 수입이 이 금액 이상이면 단순경비율 못 씀 */
+    excessFrom:40000000,/* 단순경비율: 4천만원 넘는 수입에는 초과율 */
+    noBookPrev:48000000,/* 직전연도 수입 이상이면 장부 없이 신고할 때 무기장 가산세 */
+    stdCap:2.8,         /* 기준경비율 소득금액 상한 = 단순경비율 소득금액 × 2.8 (간편장부대상자) */
+    codes:[
+      {c:'940919',n:'기타물품운반원 (택배 등)',s:74.2,x:63.9,b:27.6},
+      {c:'940918',n:'퀵서비스배달원',s:79.4,x:71.2,b:19.8}
+    ]
+  }
+};
+var TXE_KEY='quickflex-local.taxest.v1', txeS=null, txeInOpen=false, txeAnim=false;
+function txeRules(y){
+  var ks=Object.keys(QF_TAX_RULES).map(Number).sort(function(a,b){ return a-b; }), ry=ks[0];
+  ks.forEach(function(k){ if(k<=y) ry=k; });
+  return {r:QF_TAX_RULES[ry],y:ry,exact:ry===y};
+}
+function txeLoad(){
+  if(txeS) return txeS;
+  var o={}; try{ o=JSON.parse(localStorage.getItem(TXE_KEY)||'{}')||{}; }catch(e){ o={}; }
+  var cu=o.cu||{};
+  txeS={code:String(o.code||'940919'),cu:{s:+cu.s||74.2,x:+cu.x||63.9,b:+cu.b||27.6},ppl:Math.max(1,Math.min(10,Math.round(+o.ppl||1))),y:(o.y&&typeof o.y==='object')?o.y:{}};
+  return txeS;
+}
+function txeSave(){ try{ localStorage.setItem(TXE_KEY,JSON.stringify(txeS)); }catch(e){} }
+function txeYS(y){ var s=txeLoad(); if(!s.y[y]||typeof s.y[y]!=='object') s.y[y]={}; return s.y[y]; }
+function txeCode(r){
+  var s=txeLoad(), i;
+  if(s.code==='custom') return {c:'custom',n:'직접 입력',s:s.cu.s,x:s.cu.x,b:s.cu.b};
+  for(i=0;i<r.codes.length;i++) if(r.codes[i].c===s.code) return r.codes[i];
+  return r.codes[0];
+}
+function txeTax(base,br){
+  base=Math.max(0,Math.floor(base));
+  for(var i=0;i<br.length;i++) if(base<=br[i][0]) return Math.max(0,Math.floor(base*br[i][1]/100-br[i][2]));
+  return 0;
+}
+function txeYearCar(y){
+  var t=0;
+  ((car&&car.logs)||[]).forEach(function(l){ if(l.date&&l.date.indexOf(y+'-')===0&&l.amount>0) t+=l.amount; });
+  return t;
+}
+function txeCalc(y){
+  var R=txeRules(y), r=R.r, s=txeLoad(), ys=txeYS(y), code=txeCode(r);
+  var cur=tyCompute(y), G=cur.t.gross;
+  var carAll=txeYearCar(y), ext=Math.max(0,+ys.ext||0);
+  var exp=cur.t.own+carAll+ext;
+  var prevAuto=tyCompute(y-1).t.gross, prevSet=(ys.prev!=null&&ys.prev!=='');
+  var prev=prevSet?Math.max(0,+ys.prev||0):prevAuto;
+  var oth=Math.max(0,+ys.oth||0), othPaid=Math.max(0,+ys.othPaid||0), ded=Math.max(0,+ys.ded||0);
+  var simpleOk=prev<r.simplePrev&&G<r.simpleNow;
+  var lo=Math.min(G,r.excessFrom), hi=Math.max(0,G-r.excessFrom);
+  var simpleExp=Math.min(G,Math.floor(lo*code.s/100+hi*code.x/100));
+  var simpleInc=G-simpleExp;
+  var A;
+  if(simpleOk) A={kind:'simple',t:'단순경비율',inc:simpleInc,pen:false};
+  else{
+    var stdInc=Math.max(0,Math.min(G-Math.floor(G*code.b/100),Math.floor(simpleInc*r.stdCap)));
+    A={kind:'std',t:'기준경비율',inc:stdInc,pen:prev>=r.noBookPrev};
+  }
+  A.expUsed=G-A.inc;
+  var B={kind:'book',t:'장부 (내 지출)',inc:Math.max(0,G-exp),pen:false};
+  B.expUsed=Math.min(G,exp);
+  var paidInc=Math.floor(G*r.whInc/100)+othPaid;
+  var paidLoc=Math.floor(G*r.whLoc/100)+Math.floor(othPaid*r.local/100);
+  function fin(o){
+    o.base=Math.max(0,o.inc+oth-r.basic*s.ppl-ded);
+    o.calc=txeTax(o.base,r.br);
+    o.penAmt=o.pen?Math.floor(o.calc*0.2):0;
+    o.taxInc=Math.floor((Math.max(0,o.calc-r.stdCredit)+o.penAmt)/10)*10;
+    o.taxLoc=Math.floor(o.taxInc*r.local/100/10)*10;
+    o.tax=o.taxInc+o.taxLoc;
+    o.paid=paidInc+paidLoc;
+    o.diff=o.paid-o.tax;
+    return o;
+  }
+  fin(A); fin(B);
+  return {y:y,R:R,r:r,code:code,G:G,own:cur.t.own,car:carAll,ext:ext,exp:exp,prev:prev,prevAuto:prevAuto,prevSet:prevSet,
+    simpleOk:simpleOk,A:A,B:B,ppl:s.ppl,oth:oth,othPaid:othPaid,ded:ded,best:(A.tax===B.tax?'':(A.tax<B.tax?'A':'B'))};
+}
+function txeMoney(d){ return (d>=0?'+':'−')+won(Math.abs(d))+'원'; }
+function txeCard(o,best){
+  var up=o.diff>=0;
+  return '<div class="txe-c'+(best?' best':'')+'">'+
+    '<div class="txe-ct"><span>'+o.t+'</span>'+(best?'<i>유리</i>':'')+'</div>'+
+    '<div class="txe-amt '+(up?'up':'down')+'" data-txe-n="'+o.diff+'">'+txeMoney(o.diff)+'</div>'+
+    '<div class="txe-lb">'+(up?'돌려받을 돈':'더 낼 돈')+'</div>'+
+    '<dl class="txe-dl">'+
+      '<div><dt>경비 인정</dt><dd>'+won(o.expUsed)+'</dd></div>'+
+      '<div><dt>낼 세금</dt><dd>'+won(o.tax)+'</dd></div>'+
+      '<div><dt>이미 뗀 세금</dt><dd>'+won(o.paid)+'</dd></div>'+
+    '</dl></div>';
+}
+function txeResHTML(c){
+  if(!(c.G>0)) return '<p class="txe-empty">'+c.y+'년 수입 기록이 아직 없어서 계산할 게 없어요.</p>';
+  var h='<div class="txe-grid">'+txeCard(c.A,c.best==='A')+txeCard(c.B,c.best==='B')+'</div>';
+  var gap=Math.abs(c.A.tax-c.B.tax);
+  if(!c.best) h+='<p class="txe-vd">두 방법 결과가 같아요.</p>';
+  else if(c.best==='B') h+='<p class="txe-vd">지출을 장부로 정리해 신고하면 약 <b>'+won(gap)+'원</b> 더 유리해요.</p>';
+  else h+='<p class="txe-vd">지금 기록으로는 <b>'+c.A.t+'</b>이 약 <b>'+won(gap)+'원</b> 더 유리해요.</p>';
+  var w=[];
+  if(!c.simpleOk){
+    w.push(c.prev>=c.r.simplePrev?('작년 수입이 '+won(c.r.simplePrev/10000)+'만원 이상이라 단순경비율 대신 기준경비율로 계산했어요. 이때는 장부를 쓰는 편이 보통 유리해요.')
+      :('올해 수입이 '+won(c.r.simpleNow/10000)+'만원 이상이라 단순경비율 대신 기준경비율로 계산했어요.'));
+    if(c.A.pen) w.push('장부 없이 신고하면 무기장 가산세(산출세액의 20%)가 붙는 것으로 넣었어요.');
+  }
+  if(c.prev>=c.r.simpleNow) w.push('작년 수입이 '+won(c.r.simpleNow/10000)+'만원 이상이면 복식부기 장부 대상이라 세무사 상담을 권해요.');
+  if(c.best==='B'||c.B.expUsed>c.A.expUsed) w.push('장부 신고는 지출 증빙(영수증·카드 내역)이 있어야 인정돼요. 날짜 창 지출에 영수증 사진을 붙여 두세요.');
+  if(w.length) h+='<ul class="txe-w">'+w.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>';
+  return h;
+}
+function txeSubTx(c){
+  return c.y+'년 수입 → '+(c.y+1)+'년 5월 신고 · '+esc(c.code.c==='custom'?'직접 입력한 경비율':(c.code.c+' '+c.code.n));
+}
+function txeInput(key,label,hint,val,ph){
+  return '<label class="txe-f"><span class="txe-fl">'+label+(hint?'<em>'+hint+'</em>':'')+'</span>'+
+    '<span class="txe-iw"><input data-txe="'+key+'" inputmode="numeric" autocomplete="off" value="'+(val>0?won(val):'')+'" placeholder="'+(ph||'0')+'"><i>원</i></span></label>';
+}
+function txeRateIn(key,label,val){
+  return '<label class="txe-f sm"><span class="txe-fl">'+label+'</span><span class="txe-iw"><input data-txe="'+key+'" inputmode="decimal" autocomplete="off" value="'+val+'"><i>%</i></span></label>';
+}
+function txeHTML(y){
+  var c=txeCalc(y), s=txeLoad(), ys=txeYS(y), r=c.r;
+  var h='<section class="txe" id="txeBox">'+
+    '<div class="txe-hd"><b>💸 5월 환급 예상</b><span class="txe-tag">참고용 추정치</span></div>'+
+    '<p class="txe-sub" id="txeSub">'+txeSubTx(c)+'</p>'+
+    '<div id="txeRes">'+txeResHTML(c)+'</div>';
+  h+='<button type="button" class="txe-tg" id="txeTg" aria-expanded="'+txeInOpen+'" aria-controls="txeIn">'+
+    '<span>내 상황 넣기</span><em>업종코드 · 가족 수 · 다른 소득</em>'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>';
+  h+='<div class="txe-in" id="txeIn"'+(txeInOpen?'':' hidden')+'>';
+  h+='<label class="txe-f"><span class="txe-fl">업종코드<em>홈택스 지급명세서에 적힌 코드</em></span><select class="txe-sel" data-txe="code">'+
+    r.codes.map(function(o){ return '<option value="'+o.c+'"'+(s.code===o.c?' selected':'')+'>'+o.c+' '+esc(o.n)+' ('+o.s+'%)</option>'; }).join('')+
+    '<option value="custom"'+(s.code==='custom'?' selected':'')+'>직접 입력</option></select></label>';
+  h+='<div class="txe-cu"'+(s.code==='custom'?'':' hidden')+'>'+txeRateIn('cu.s','단순경비율',s.cu.s)+txeRateIn('cu.x','4천만원 초과분',s.cu.x)+txeRateIn('cu.b','기준경비율',s.cu.b)+'</div>';
+  h+='<div class="txe-f"><span class="txe-fl">기본공제 인원<em>본인 포함, 1명당 150만원</em></span>'+
+    '<span class="txe-st"><button type="button" data-txe-ppl="-1" aria-label="한 명 빼기">−</button><b id="txePpl">'+s.ppl+'명</b><button type="button" data-txe-ppl="1" aria-label="한 명 더하기">＋</button></span></div>';
+  h+=txeInput('prev',(y-1)+'년 수입','비우면 앱 기록 '+won(c.prevAuto)+'원',ys.prev!=null&&ys.prev!==''?+ys.prev:0,won(c.prevAuto));
+  h+=txeInput('oth','다른 소득금액','근로소득 등, 있으면',+ys.oth||0);
+  h+=txeInput('othPaid','그 소득에서 낸 소득세','근로소득 결정세액 등',+ys.othPaid||0);
+  h+=txeInput('ded','그 밖의 소득공제','국민연금·노란우산 등',+ys.ded||0);
+  h+=txeInput('ext','앱에 안 적은 경비','장부 계산에만 더해요',+ys.ext||0);
+  h+='</div>';
+  h+='<p class="sc-note">'+(c.R.exact?'':(y+'년 경비율은 아직 발표 전이라 '+c.R.y+'년 기준으로 계산했어요. '))+
+    '기준: '+esc(r.src)+', 종합소득세 세율표. 원천징수는 수입의 3.3%로 잡았고, 세액공제·감면은 표준세액공제 7만원만 넣었어요. '+
+    '실제 신고는 홈택스 지급명세서와 모두채움 안내문으로 확인하세요. 입력한 값은 이 폰에만 저장돼요.</p>';
+  h+='<div class="txe-rc" id="txeRc" hidden></div>';
+  h+='</section>';
+  return h;
+}
+function txeRefresh(){
+  var y=tyYear||tyDefaultYear(), c=txeCalc(y);
+  var rs=$('#txeRes'); if(rs) rs.innerHTML=txeResHTML(c);
+  var sb=$('#txeSub'); if(sb) sb.innerHTML=txeSubTx(c);
+  var pp=$('#txePpl'); if(pp) pp.textContent=c.ppl+'명';
+}
+function txeCount(){
+  var els=document.querySelectorAll('#txeRes [data-txe-n]');
+  if(!els.length) return;
+  var reduced=false; try{ reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(reduced||typeof requestAnimationFrame!=='function') return;
+  var t0=0, dur=700;
+  function step(ts){
+    if(!t0) t0=ts;
+    var p=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-p,3);
+    Array.prototype.forEach.call(els,function(el){
+      if(!el.isConnected) return;
+      var v=+el.getAttribute('data-txe-n')||0;
+      el.textContent=txeMoney(p>=1?v:Math.round(v*e/10)*10);
+    });
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function txeNum(v){ return +String(v||'').replace(/[^0-9]/g,'')||0; }
+function txeBind(){
+  var box=$('#tyBody'); if(!box||box._txe) return; box._txe=1;
+  box.addEventListener('click',function(e){
+    var tg=e.target.closest('#txeTg');
+    if(tg){
+      txeInOpen=!txeInOpen;
+      tg.setAttribute('aria-expanded',txeInOpen?'true':'false');
+      var inn=$('#txeIn'); if(inn) inn.hidden=!txeInOpen;
+      return;
+    }
+    var pb=e.target.closest('[data-txe-ppl]');
+    if(pb){
+      var s=txeLoad(); s.ppl=Math.max(1,Math.min(10,s.ppl+(+pb.getAttribute('data-txe-ppl')||0)));
+      txeSave(); txeRefresh(); return;
+    }
+    var sh=e.target.closest('[data-evd-year]');
+    if(sh){ evdShareYear(+sh.getAttribute('data-evd-year')); }
+  });
+  function onEdit(e){
+    var el=e.target; if(!el||!el.hasAttribute||!el.hasAttribute('data-txe')) return;
+    var k=el.getAttribute('data-txe'), s=txeLoad(), y=tyYear||tyDefaultYear(), ys=txeYS(y);
+    if(k==='code'){
+      s.code=el.value;
+      var cu=$('#txeBox .txe-cu'); if(cu) cu.hidden=(s.code!=='custom');
+    }else if(k.indexOf('cu.')===0){
+      var v=parseFloat(String(el.value).replace(/[^0-9.]/g,''));
+      if(v>=0&&v<=100) s.cu[k.slice(3)]=v;
+    }else if(k==='prev'){
+      ys.prev=String(el.value).trim()===''?null:txeNum(el.value);
+    }else{
+      ys[k]=txeNum(el.value);
+    }
+    txeSave(); txeRefresh();
+  }
+  box.addEventListener('input',onEdit);
+  box.addEventListener('change',onEdit);
+  box.addEventListener('focusout',function(e){
+    var el=e.target; if(!el||!el.hasAttribute||!el.hasAttribute('data-txe')) return;
+    var k=el.getAttribute('data-txe');
+    if(el.tagName==='INPUT'&&k.indexOf('cu.')!==0&&String(el.value).trim()!==''){ var n=txeNum(el.value); el.value=n>0?won(n):''; }
+  });
+}
+function txeCSVRows(y){
+  var c=txeCalc(y), rows=[];
+  if(!(c.G>0)) return rows;
+  rows.push([]);
+  rows.push(['5월 환급 예상 (참고용 추정치) · '+(c.code.c==='custom'?'직접 입력 경비율':c.code.c+' '+c.code.n)+' · 기본공제 '+c.ppl+'명']);
+  rows.push(['방식','경비 인정','소득금액','과세표준','낼 세금(지방세 포함)','이미 뗀 세금','환급(+) / 추가납부(−)']);
+  [c.A,c.B].forEach(function(o){ rows.push([o.t,o.expUsed,o.inc,o.base,o.tax,o.paid,o.diff]); });
+  rows.push(['※ '+c.r.src+' 기준 추정치예요. 실제 신고 결과와 다를 수 있어요.']);
+  return rows;
+}
+
+/* ---- ⑦ 날짜별 영수증 사진 (이 폰에만 저장 · 동기화·백업 파일에 안 들어감) ---- */
+var EVD_DB='quickflex-receipts', evdDbP=null, evdUrls=[], evdCur=null, evdCurUrl='', evdArm=0, evdBusy=false;
+function evdOk(){ try{ return !!window.indexedDB; }catch(e){ return false; } }
+function evdDb(){
+  if(evdDbP) return evdDbP;
+  evdDbP=new Promise(function(res,rej){
+    if(!evdOk()){ rej(new Error('no-idb')); return; }
+    var rq;
+    try{ rq=indexedDB.open(EVD_DB,1); }catch(e){ rej(e); return; }
+    rq.onupgradeneeded=function(){
+      var db=rq.result;
+      if(!db.objectStoreNames.contains('r')){ var st=db.createObjectStore('r',{keyPath:'id'}); st.createIndex('date','date'); }
+    };
+    rq.onsuccess=function(){ res(rq.result); };
+    rq.onerror=function(){ rej(rq.error); };
+  });
+  evdDbP.catch(function(){ evdDbP=null; });
+  return evdDbP;
+}
+function evdReq(mode,fn){
+  return evdDb().then(function(db){
+    return new Promise(function(res,rej){
+      var tx=db.transaction('r',mode), q=fn(tx.objectStore('r'));
+      tx.oncomplete=function(){ res(q?q.result:undefined); };
+      tx.onerror=function(){ rej(tx.error); };
+      tx.onabort=function(){ rej(tx.error); };
+    });
+  });
+}
+function evdSort(a){ return (a||[]).sort(function(x,y){ return x.date<y.date?-1:x.date>y.date?1:(x.t-y.t); }); }
+function evdList(date){ return evdReq('readonly',function(st){ return st.index('date').getAll(IDBKeyRange.only(date)); }).then(evdSort); }
+function evdListYear(y){ return evdReq('readonly',function(st){ return st.index('date').getAll(IDBKeyRange.bound(y+'-01-01',y+'-12-31')); }).then(evdSort); }
+function evdCountYear(y){ return evdReq('readonly',function(st){ return st.index('date').count(IDBKeyRange.bound(y+'-01-01',y+'-12-31')); }); }
+function evdGet(id){ return evdReq('readonly',function(st){ return st.get(id); }); }
+function evdDel(id){ return evdReq('readwrite',function(st){ return st.delete(id); }); }
+function evdBlob(r){ return new Blob([r.buf],{type:r.type||'image/jpeg'}); }
+function evdBuf(blob){
+  if(blob.arrayBuffer) return blob.arrayBuffer();
+  return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=function(){ rej(fr.error); }; fr.readAsArrayBuffer(blob); });
+}
+function evdShrink(file){
+  return new Promise(function(res){
+    var url='', im=new Image(), done=false;
+    function keep(){ if(done) return; done=true; try{ if(url) URL.revokeObjectURL(url); }catch(e){} res(file); }
+    setTimeout(keep,8000);
+    try{ url=URL.createObjectURL(file); }catch(e){ res(file); return; }
+    im.onload=function(){
+      try{
+        var w=im.naturalWidth||im.width, h=im.naturalHeight||im.height;
+        if(!(w>0&&h>0)){ keep(); return; }
+        var s=Math.min(1,1600/Math.max(w,h)), c=document.createElement('canvas');
+        c.width=Math.round(w*s); c.height=Math.round(h*s);
+        var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+        c.toBlob(function(b){ if(done) return; done=true; try{ URL.revokeObjectURL(url); }catch(e){} res(b&&b.size?b:file); },'image/jpeg',0.75);
+      }catch(e){ keep(); }
+    };
+    im.onerror=keep;
+    im.src=url;
+  });
+}
+function evdAddFiles(date,files){
+  var list=Array.prototype.slice.call(files||[]).filter(function(f){ return f&&(/^image\//.test(f.type||'')||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||'')); }).slice(0,12);
+  if(!list.length) return Promise.resolve(0);
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
+  var n=0, base=Date.now();
+  return list.reduce(function(p,f,i){
+    return p.then(function(){ return evdShrink(f); }).then(function(b){
+      return evdBuf(b).then(function(buf){
+        var rec={id:'r'+base.toString(36)+i+uid(),date:date,t:base+i,type:b.type||'image/jpeg',size:buf.byteLength,buf:buf};
+        return evdReq('readwrite',function(st){ return st.put(rec); }).then(function(){ n++; });
+      });
+    });
+  },Promise.resolve()).then(function(){ return n; });
+}
+function evdName(r,i){ return '영수증-'+r.date+(i?'-'+i:'')+'.jpg'; }
+function evdPaint(){
+  var hd=$('#evdHeadN'), box=$('#evdList'), wrap=$('#evdBox');
+  if(wrap) wrap.hidden=!evdOk();
+  if(!sel||!evdOk()){ if(hd) hd.hidden=true; return; }
+  var d=sel;
+  evdList(d).then(function(a){
+    if(d!==sel) return;
+    if(hd){ hd.hidden=!a.length; hd.textContent='📎 '+a.length; }
+    if(!box) return;
+    evdUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} }); evdUrls=[];
+    if(!expOpen){ box.innerHTML=''; return; }
+    box.innerHTML=a.map(function(r){
+      var u=''; try{ u=URL.createObjectURL(evdBlob(r)); evdUrls.push(u); }catch(e){}
+      return '<button type="button" class="evd-th" data-evd="'+r.id+'" aria-label="영수증 사진 보기"><img src="'+u+'" alt=""></button>';
+    }).join('');
+  }).catch(function(){ if(hd) hd.hidden=true; });
+}
+function evdOpen(id){
+  evdGet(id).then(function(r){
+    if(!r) return;
+    evdCur=r; evdArm=0;
+    try{ if(evdCurUrl) URL.revokeObjectURL(evdCurUrl); }catch(e){}
+    evdCurUrl=URL.createObjectURL(evdBlob(r));
+    var im=$('#evdImg'); if(im) im.src=evdCurUrl;
+    var tt=$('#evdTitle'); if(tt) tt.textContent=(+r.date.slice(5,7))+'월 '+(+r.date.slice(8,10))+'일 영수증';
+    var db=$('#evdDel'); if(db){ db.textContent='🗑 지우기'; db.classList.remove('arm'); }
+    openMS('mEvdWrap');
+  }).catch(function(){ toast('사진을 열 수 없어요'); });
+}
+function evdShareFiles(files,okMsg){
+  try{
+    if(navigator.canShare&&navigator.share&&navigator.canShare({files:files})){
+      return navigator.share({files:files,title:'영수증 사진'}).then(function(){ toast(okMsg); },function(err){
+        if(err&&err.name==='AbortError') return;
+        qfDownload(files[0],files[0].name,okMsg);
+      });
+    }
+  }catch(e){}
+  if(files.length===1){ qfDownload(files[0],files[0].name,okMsg); return; }
+  toast('이 기기에서는 한 번에 보낼 수 없어요 · 사진을 눌러 한 장씩 저장하세요',3400);
+}
+function evdShareYear(y){
+  evdListYear(y).then(function(a){
+    if(!a.length){ toast(y+'년 영수증 사진이 없어요'); return; }
+    var c={}, files=a.map(function(r){ c[r.date]=(c[r.date]||0)+1; return new File([evdBlob(r)],evdName(r,c[r.date]>1?c[r.date]:0),{type:r.type||'image/jpeg'}); });
+    evdShareFiles(files,'영수증 사진 '+files.length+'장을 보냈어요');
+  }).catch(function(){ toast('사진을 읽을 수 없어요'); });
+}
+function evdTaxPaint(y){
+  var el=$('#txeRc'); if(!el||!evdOk()) return;
+  evdCountYear(y).then(function(n){
+    if((tyYear||tyDefaultYear())!==y) return;
+    el.hidden=false;
+    el.innerHTML='<span>📎 '+y+'년 영수증 사진 <b>'+won(n||0)+'장</b><em>이 폰에만 저장돼요</em></span>'+
+      (n>0?'<button type="button" data-evd-year="'+y+'">모아 보내기</button>':'');
+  }).catch(function(){});
+}
+function evdBind(){
+  var add=$('#evdAdd'), inp=$('#evdFile'), list=$('#evdList');
+  if(add&&inp){
+    add.addEventListener('click',function(){
+      if(!sel){ toast('먼저 날짜를 골라 주세요'); return; }
+      if(!evdOk()){ toast('이 기기에서는 사진을 저장할 수 없어요'); return; }
+      inp.value=''; inp.click();
+    });
+    inp.addEventListener('change',function(){
+      var d=sel, fs=inp.files; if(!d||!fs||!fs.length||evdBusy) return;
+      evdBusy=true; add.classList.add('busy');
+      evdAddFiles(d,fs).then(function(n){
+        evdBusy=false; add.classList.remove('busy');
+        if(!n){ toast('사진 파일만 붙일 수 있어요'); return; }
+        toast(n+'장 붙였어요 · 이 폰에만 저장돼요',2600);
+        expOpen=true; renderPanel();
+      }).catch(function(){
+        evdBusy=false; add.classList.remove('busy');
+        toast('사진을 저장하지 못했어요 · 폰 저장 공간을 확인해 주세요',3200);
+      });
+    });
+  }
+  if(list) list.addEventListener('click',function(e){
+    var b=e.target.closest('[data-evd]'); if(b) evdOpen(b.getAttribute('data-evd'));
+  });
+  var sh=$('#evdShare'); if(sh) sh.addEventListener('click',function(){
+    if(!evdCur) return;
+    evdShareFiles([new File([evdBlob(evdCur)],evdName(evdCur,0),{type:evdCur.type||'image/jpeg'})],'영수증 사진을 저장했어요');
+  });
+  var dl=$('#evdDel'); if(dl) dl.addEventListener('click',function(){
+    if(!evdCur) return;
+    if(!evdArm||Date.now()-evdArm>4000){ evdArm=Date.now(); dl.textContent='한 번 더 누르면 지워져요'; dl.classList.add('arm'); return; }
+    var id=evdCur.id;
+    evdDel(id).then(function(){
+      evdCur=null; evdArm=0; closeMS('mEvdWrap'); toast('영수증 사진을 지웠어요'); renderPanel();
+    }).catch(function(){ toast('지우지 못했어요'); });
+  });
+}
 
 /* ---- ③ 오프라인 캐시 ---- */
 function qfSwRegister(){
@@ -22738,6 +23242,7 @@ function qfSwRegister(){
 function qfPracticalBind(){
   var ct=$('#mCarNet'); if(ct) ct.addEventListener('click',qfCarNetToggle);
   var tb=$('#mTaxYear'); if(tb) tb.addEventListener('click',tyOpen);
+  txeBind(); evdBind();
   var ty=$('#tyYears'); if(ty) ty.addEventListener('click',function(e){
     var b=e.target.closest('[data-ty]'); if(!b) return;
     tyYear=+b.getAttribute('data-ty'); tyRender();
@@ -22810,10 +23315,18 @@ var HG_TOPICS=[
   {id:'stats',cat:'money',ic:'📊',t:'통계와 실수령액',s:'요일별 · 월별 수입과 세금 뗀 금액을 봐요',
     st:['아래 <b>통계</b> 탭','기간은 <b>1일 · 7일 · 30일 · 1년 · 전체</b>','공제율 <b>3.3% · 10% · 직접입력</b>을 고르면 실수령액이 보여요','<b>총수입 ↔ 순수익</b>으로 지출을 뺀 금액도 봐요','엑셀로 정리하려면 홈 달력 아래 <b>CSV 복사</b> (더보기 → 데이터 관리에도 있어요)'],
     go:[['통계 열기','stats']],kw:'통계 실수령 세금 공제 3.3 순수익 요일 월별 차트'},
-  {id:'tax',cat:'money',ic:'📑',t:'1년 세금 정리 (종합소득세)',s:'5월 신고 준비, 1년 수입과 지출을 한 화면에',isNew:1,
-    st:['더보기 → 데이터 관리 → <b>1년 세금 정리</b>','연도를 고르면 월별 <b>총수입 · 원천징수 추정 · 지출</b>이 표로 나와요 (주유·정비비 포함)','<b>파일 저장</b>으로 표를 받아 두면 홈택스 신고나 세무사 상담 때 편해요'],
+  {id:'refund',cat:'money',ic:'💸',t:'5월 환급 예상 (종합소득세)',s:'떼인 3.3%와 실제 세금을 비교해 돌려받을 돈을 미리 봐요',isNew:1,
+    st:['더보기 → 데이터 관리 → <b>1년 세금 정리</b> 맨 위','<b>단순경비율</b>과 <b>장부(내 지출)</b> 두 방법으로 나란히 계산하고, 더 나은 쪽에 <b>유리</b> 표시가 붙어요','<b>내 상황 넣기</b>에서 업종코드, 기본공제 인원(본인 포함), 다른 소득, 국민연금 같은 공제를 넣으면 더 정확해져요','장부 방식은 앱에 적은 지출 + 주유·정비비 + <b>앱에 안 적은 경비</b>로 계산해요'],
+    tip:'참고용 추정치예요. 업종코드는 홈택스 지급명세서에서 확인하고, 실제 신고는 홈택스 안내문으로 하세요. 경비율은 국세청 고시 기준이에요.',
+    go:[['환급 예상 보기','tax']],kw:'환급 환급금 돌려받 종합소득세 5월 단순경비율 기준경비율 장부 간편장부 업종코드 940919 3.3 인적공제 부양가족 기본공제'},
+  {id:'tax',cat:'money',ic:'📑',t:'1년 세금 정리 (종합소득세)',s:'5월 신고 준비, 1년 수입과 지출을 한 화면에',
+    st:['더보기 → 데이터 관리 → <b>1년 세금 정리</b>','맨 위 <b>💸 5월 환급 예상</b> 아래로 월별 <b>총수입 · 원천징수 추정 · 지출</b>이 표로 나와요 (주유·정비비 포함)','<b>파일 저장</b>으로 표를 받아 두면 홈택스 신고나 세무사 상담 때 편해요 (환급 예상도 같이 들어가요)'],
     tip:'1~6월에 열면 기록이 있는 <b>지난해</b>가 먼저 보여요.',
     go:[['1년 세금 정리 열기','tax']],kw:'종합소득세 세금 신고 5월 홈택스 세무사 원천징수 연말 1년 연간 csv 엑셀'},
+  {id:'evd',cat:'money',ic:'📎',t:'날짜별 영수증 사진',s:'지출 증빙을 그날 날짜에 사진으로 붙여 둬요',isNew:1,
+    st:['달력에서 날짜를 누르고 <b>지출</b>을 펼쳐요','<b>📎 영수증 사진</b>을 눌러 찍거나 앨범에서 골라요 (여러 장 가능)','붙인 사진을 누르면 크게 보고 <b>저장 · 보내기</b>나 <b>지우기</b>를 할 수 있어요','1년 세금 정리에서 그해 사진을 <b>모아 보내기</b>로 한 번에 받을 수 있어요'],
+    tip:'사진은 <b>이 폰에만</b> 저장돼요. 로그인 동기화나 백업 파일에는 들어가지 않으니, 폰을 바꾸기 전에 모아 보내기로 따로 저장해 두세요.',
+    go:[['오늘 지출 열기','evd']],kw:'영수증 사진 증빙 카메라 앨범 지출 첨부 붙이기 경비 장부 보관'},
   {id:'receipt',cat:'money',ic:'🧾',t:'정산 영수증 & 정산서 비교',s:'월말 영수증 그림 저장, 쿠팡 정산서와 맞춰 보기',
     st:['달력 아래 <b>🧾 정산 영수증</b> → 그림으로 저장하거나 공유','더보기 → 기타 → <b>AI 정산서 비교</b>에서 쿠팡 정산서 숫자와 내 기록을 맞대어 빠진 건·금액 확인'],
     go:[['영수증 만들기','receipt'],['정산서 비교','cmp']],kw:'영수증 정산서 쿠팡 비교 누락 빠진 공유 이미지'},
@@ -23019,6 +23532,7 @@ var HG_GO={
   carnet:function(){ goTab('more'); try{ moreGroupSet('mlSettle',true); }catch(e){} setTimeout(function(){ var r=$('#mCarNet'); if(r){ try{ r.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} } },220); },
   lounge:function(){ goTab('lounge'); },
   tax:function(){ tyOpen(); },
+  evd:function(){ goTab('home'); setTimeout(function(){ try{ selectDay(hgTodayKey(),true); expOpen=true; renderPanel(); var b=$('#evdAdd'); if(b){ try{ b.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} } }catch(e){} },90); },
   backup:function(){ openMS('mJsonWrap'); },
   cloud:function(){ openMS('mBackupWrap'); },
   receipt:function(){ goTab('home'); hgClick('#receiptBtn'); },
