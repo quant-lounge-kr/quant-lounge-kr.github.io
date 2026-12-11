@@ -12544,6 +12544,7 @@ mgDefine({
         var m=b.getAttribute('data-ltm');
         if(self.state.drawing) return;
         self.state.mode=(m==='fortune'||m==='pick')?m:'rand';
+        self.state.out=null;   /* 추천 방식을 바꾸면 지난 추천 결과는 비운다 */
         self.paint(root); return;
       }
       if(b.hasAttribute('data-ltng')){
@@ -12559,7 +12560,7 @@ mgDefine({
       }
       if(b.hasAttribute('data-ltnum')){ self.tapNum(root,Number(b.getAttribute('data-ltnum'))); return; }
       if(b.id==='ltPickClear'){
-        self.state.fix=[]; self.state.exc=[]; self.paint(root); return;
+        self.state.fix=[]; self.state.exc=[]; self.state.out=null; self.paint(root); return;
       }
       if(b.id==='ltGo'){ self.spin(root); return; }
       if(b.id==='ltTicket'){ self.submitWeek(root); return; }
@@ -12593,6 +12594,7 @@ mgDefine({
     }
     st.fix.sort(function(a,b){ return a-b; });
     st.exc.sort(function(a,b){ return a-b; });
+    st.out=null;   /* 번호를 고치면 지난 추천 결과는 버리고, 고정수 그대로 다시 보여 준다 */
     ltTick(760);
     this.paint(root);
   },
