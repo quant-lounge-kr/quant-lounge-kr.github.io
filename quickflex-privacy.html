@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>개인정보 처리방침 · 퀵플렉스 정산</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="description" content="퀵플렉스 정산이 어떤 정보를 어디에 저장하고 어떻게 지키는지 안내합니다.">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" type="image/png" sizes="180x180" href="quickflex-icon.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="quickflex-icon.png?v=2">
+<script>
+(function(){try{
+  if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
+  document.documentElement.classList.add('light');
+  var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content','#f3f6fa');
+}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#0b0f17;--card-a:#121a28;--card-b:#0f1622;
+  --line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.12);
+  --tx:#e9eff8;--tx-2:#9aa8bd;--tx-3:#66748a;
+  --mint:#2dd4bf;--mint-hi:#5eead4;--mint-tx:#5eead4;--mint-rgb:45,212,191;
+  --cyan-tx:#7dd3fc;--amber-tx:#fcd34d;
+  --chip:rgba(255,255,255,.035);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+html.light{
+  --bg:#f3f6fa;--card-a:#ffffff;--card-b:#fbfcfe;
+  --line:rgba(15,23,42,.08);--line-2:rgba(15,23,42,.14);
+  --tx:#0f172a;--tx-2:#475569;--tx-3:#94a3b8;
+  --mint:#0d9488;--mint-hi:#14b8a6;--mint-tx:#0f766e;--mint-rgb:13,148,136;
+  --cyan-tx:#1d4ed8;--amber-tx:#b45309;
+  --chip:rgba(15,23,42,.03);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  font-size:15px;line-height:1.7;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(600px 320px at 85% -60px,rgba(var(--mint-rgb),.12),transparent 70%),
+             radial-gradient(500px 300px at -10% 10%,rgba(56,189,248,.07),transparent 70%)}
+a{color:var(--mint-tx);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:calc(var(--safe-t) + 10px) 16px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top img{width:30px;height:30px;border-radius:9px}
+.top b{font-size:15px;font-weight:750;letter-spacing:-.02em}
+.top .back{margin-left:auto;height:32px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;
+  font-size:13px;font-weight:700;color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.24)}
+.top .back:hover{text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:20px 16px calc(var(--safe-b) + 40px)}
+.hero{padding:22px 20px;border-radius:20px;border:1px solid var(--line-2);
+  background:linear-gradient(160deg,var(--card-a),var(--card-b));margin-bottom:14px}
+.hero h1{margin:0 0 8px;font-size:24px;line-height:1.3;letter-spacing:-.03em}
+.hero p{margin:0;color:var(--tx-2);font-size:14px}
+.hero .meta{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:650;
+  color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.22)}
+.key{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.key li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--chip);font-size:14px}
+.key li span{flex:none;font-size:18px;line-height:1.4}
+.toc{padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card-a),var(--card-b));margin-bottom:14px}
+.toc b{display:block;font-size:13px;color:var(--tx-2);font-weight:700;margin-bottom:6px}
+.toc ol{margin:0;padding-left:20px;columns:2;column-gap:20px;font-size:14px}
+.toc li{break-inside:avoid;padding:2px 0}
+@media (max-width:520px){.toc ol{columns:1}}
+section{padding:18px 18px 16px;border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(160deg,var(--card-a),var(--card-b));margin-bottom:12px}
+section h2{margin:0 0 10px;font-size:17px;line-height:1.4;letter-spacing:-.02em}
+section h2 em{font-style:normal;color:var(--mint-tx);margin-right:6px}
+section h3{margin:14px 0 6px;font-size:14.5px;color:var(--tx)}
+section p{margin:0 0 8px;color:var(--tx-2)}
+section ul,section ol{margin:0 0 8px;padding-left:20px;color:var(--tx-2)}
+section li{margin:3px 0}
+section strong{color:var(--tx);font-weight:700}
+code{padding:1px 5px;border-radius:5px;font-size:12.5px;background:rgba(var(--mint-rgb),.12);color:var(--mint-tx)}
+.tbl{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 10px;border-radius:12px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+th,td{padding:9px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;font-weight:700;color:var(--tx-2);background:var(--chip);white-space:nowrap}
+td{color:var(--tx-2)}
+td:first-child{color:var(--tx);font-weight:650;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.note{padding:10px 12px;border-radius:12px;background:rgba(var(--mint-rgb),.08);border:1px solid rgba(var(--mint-rgb),.2);color:var(--tx-2);font-size:13.5px;margin:8px 0}
+.todo{color:var(--amber-tx);font-weight:700}
+footer{margin-top:18px;text-align:center;font-size:12.5px;color:var(--tx-3)}
+footer a{color:var(--tx-2)}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="quickflex-icon.png?v=2" alt="">
+  <b>퀵플렉스 정산</b>
+  <a class="back" href="quickflex.html">앱으로 돌아가기</a>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>개인정보 처리방침</h1>
+    <p>퀵플렉스 정산(이하 “퀵플렉스”)은 배송 기사님의 정산 기록을 돕는 웹앱입니다. 어떤 정보를 어디에 두고, 얼마나 보관하고, 어떻게 지우는지 알기 쉽게 정리했습니다.</p>
+    <div class="meta"><span class="pill">시행일 2026년 12월 12일</span><span class="pill">「개인정보 보호법」 기준</span></div>
+  </div>
+
+  <ul class="key" aria-label="핵심 요약">
+    <li><span>📱</span><div><strong>정산·매출 기록은 내 기기에만 저장돼요.</strong> 로그인해서 동기화를 켜거나 백업 코드를 만들 때만 서버에 올라가요.</div></li>
+    <li><span>🛡️</span><div><strong>원본 IP는 저장하지 않아요.</strong> 수다방에 동의한 경우에만 앞 2자리와 되돌릴 수 없는 암호화 값만 남겨요.</div></li>
+    <li><span>🚫</span><div><strong>광고·분석 도구가 없어요.</strong> 주민등록번호, 전화번호, 계좌번호도 받지 않아요.</div></li>
+  </ul>
+
+  <nav class="toc" aria-label="목차">
+    <b>목차</b>
+    <ol>
+      <li><a href="#s1">총칙</a></li>
+      <li><a href="#s2">처리하는 개인정보와 수집 방법</a></li>
+      <li><a href="#s3">이용 목적</a></li>
+      <li><a href="#s4">보유 및 이용 기간</a></li>
+      <li><a href="#s5">제3자 제공</a></li>
+      <li><a href="#s6">처리 위탁과 국외 이전</a></li>
+      <li><a href="#s7">파기 절차와 방법</a></li>
+      <li><a href="#s8">이용자의 권리와 행사 방법</a></li>
+      <li><a href="#s9">기기 저장소 사용</a></li>
+      <li><a href="#s10">안전성 확보 조치</a></li>
+      <li><a href="#s11">외부 링크</a></li>
+      <li><a href="#s12">보호책임자와 문의처</a></li>
+      <li><a href="#s13">처리방침의 변경</a></li>
+    </ol>
+  </nav>
+
+  <section id="s1">
+    <h2><em>1</em>총칙</h2>
+    <p>이 처리방침은 퀵플렉스 웹앱과 그 안의 수다방, 게시판, 엔터테인먼트 라운지, 랭킹, 회원 계정, 동기화, 백업 기능에 적용됩니다.</p>
+    <p>퀵플렉스는 「개인정보 보호법」 등 관련 법령을 지키며, 서비스에 꼭 필요한 최소한의 정보만 이용자의 동의나 법령이 허용하는 범위에서 처리합니다.</p>
+    <p>회원가입 없이도 모든 정산 기능을 쓸 수 있고, 이때 입력한 기록은 이용자 기기의 브라우저 저장소에만 보관됩니다.</p>
+  </section>
+
+  <section id="s2">
+    <h2><em>2</em>처리하는 개인정보와 수집 방법</h2>
+    <p>기능별로 처리하는 정보와 저장 위치는 아래와 같습니다. 이용자가 쓰지 않는 기능의 정보는 처리하지 않습니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>기능</th><th>처리하는 정보</th><th>저장 위치</th></tr></thead>
+      <tbody>
+        <tr><td>정산 기록 (기본)</td><td>배송 건수·단가·수입·지출, 차량·주유·정비 기록, 일상점검, 세금 계산 설정, 화면 설정</td><td>내 기기만</td></tr>
+        <tr><td>영수증 사진</td><td>이용자가 직접 첨부한 영수증 이미지</td><td>내 기기만</td></tr>
+        <tr><td>날씨 (선택)</td><td>‘내 위치’를 고르면 기기 위치(소수점 넷째 자리까지 반올림한 좌표)</td><td>내 기기 · 날씨 조회에만 전달</td></tr>
+        <tr><td>접속 통계</td><td>무작위로 만든 기기 식별값, 기기 종류(iOS·Android·PC), 보고 있는 화면, 접속 시각</td><td>퀵플렉스 서버</td></tr>
+        <tr><td>수다방·게시판·라운지 (동의 후)</td><td>닉네임, 작성한 글·댓글·반응·투표, 레벨, 기기 식별값, 접속 IP 앞 2자리(예: <code>121.135.*.*</code>), IP를 되돌릴 수 없게 암호화한 값(SHA-256), 대략적인 지역(시·도)</td><td>퀵플렉스 서버</td></tr>
+        <tr><td>회원가입·로그인 (선택)</td><td>이메일, 비밀번호, 계정 식별자(UID)</td><td>Google Firebase 인증</td></tr>
+        <tr><td>기기 간 동기화 (선택)</td><td>정산·차량·일상점검·시급 기록</td><td>퀵플렉스 서버 (내 계정 영역)</td></tr>
+        <tr><td>랭킹·EXP 선물</td><td>닉네임, 레벨, EXP, 미니게임 기록, 계정 식별자 또는 기기 식별값, 선물 주고받은 내역</td><td>퀵플렉스 서버</td></tr>
+        <tr><td>백업 코드 (선택)</td><td>이용자가 정한 4자리 PIN으로 기기에서 암호화한 기록 묶음</td><td>퀵플렉스 서버 (암호화된 상태)</td></tr>
+        <tr><td>문의·신고</td><td>닉네임, 문의·신고 내용, 기기 식별값, 신고 대상 글의 일부와 대상의 마스킹 IP·지역</td><td>퀵플렉스 서버</td></tr>
+      </tbody>
+    </table></div>
+    <h3>수집 방법</h3>
+    <ul>
+      <li>이용자가 앱 화면에 직접 입력하거나 버튼을 눌러 선택할 때 수집합니다.</li>
+      <li>접속 통계는 앱을 여는 동안 자동으로 기록됩니다. IP 관련 정보는 수다방 이용에 동의한 기기에서만 조회합니다.</li>
+      <li>위치는 이용자가 날씨에서 ‘내 위치’를 고르고 기기의 위치 권한을 허용했을 때만 읽습니다.</li>
+    </ul>
+    <h3>처리하지 않는 정보</h3>
+    <p>주민등록번호, 휴대전화번호, 계좌·카드번호, 원본 IP, 광고 식별자, 연락처, 사진첩(이용자가 고른 영수증 제외), 건강 정보는 수집하지 않습니다. 비밀번호는 Google Firebase 인증이 처리하며 운영자는 볼 수 없습니다.</p>
+  </section>
+
+  <section id="s3">
+    <h2><em>3</em>이용 목적</h2>
+    <ul>
+      <li><strong>정산 기능 제공:</strong> 수입·지출 계산, 통계, 세금 예상, 영수증 보관</li>
+      <li><strong>회원 관리와 동기화:</strong> 로그인, 여러 기기 사이 기록 맞추기, 백업과 복원</li>
+      <li><strong>커뮤니티 운영:</strong> 수다방·게시판 글 표시, 닉네임·레벨 표시, 랭킹과 선물 기능</li>
+      <li><strong>불량 이용 방지:</strong> 도배·사기·욕설 등 운영 정책 위반 이용자 차단, 신고 처리</li>
+      <li><strong>서비스 개선:</strong> 실시간 접속 수와 기기 종류·지역 분포 같은 통계 확인, 문의 답변</li>
+      <li><strong>날씨 안내:</strong> 선택한 지역이나 내 위치의 오늘 날씨 표시</li>
+    </ul>
+    <p>퀵플렉스는 수집한 정보를 광고나 마케팅에 사용하지 않습니다.</p>
+  </section>
+
+  <section id="s4">
+    <h2><em>4</em>보유 및 이용 기간</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>정보</th><th>보유 기간</th></tr></thead>
+      <tbody>
+        <tr><td>내 기기에 저장된 기록</td><td>이용자가 앱에서 지우거나 브라우저 데이터를 삭제할 때까지 (운영자는 접근할 수 없음)</td></tr>
+        <tr><td>수다방 채팅</td><td>작성 후 60일이 지나면 자동 정리</td></tr>
+        <tr><td>접속 기록 (마스킹 IP·암호화 값·지역)</td><td>수집일로부터 90일 이내 삭제</td></tr>
+        <tr><td>게시판 글·댓글</td><td>작성자나 운영자가 삭제할 때까지</td></tr>
+        <tr><td>회원 계정·동기화 기록</td><td>회원 탈퇴나 삭제를 요청할 때까지</td></tr>
+        <tr><td>백업 코드 기록</td><td>삭제를 요청할 때까지</td></tr>
+        <tr><td>랭킹·선물 내역</td><td>서비스 이용 기간 동안, 삭제 요청 시 삭제</td></tr>
+        <tr><td>문의·신고</td><td>처리가 끝난 뒤 삭제, 요청하면 바로 삭제</td></tr>
+      </tbody>
+    </table></div>
+    <p>다른 법령이 일정 기간 보관을 요구하는 경우에는 그 기간 동안 따로 분리해 보관합니다.</p>
+  </section>
+
+  <section id="s5">
+    <h2><em>5</em>제3자 제공</h2>
+    <p>퀵플렉스는 이용자의 개인정보를 다른 회사나 사람에게 제공하지 않습니다. 다만 다음의 경우는 예외로 합니다.</p>
+    <ul>
+      <li>이용자가 미리 동의한 경우</li>
+      <li>법률에 특별한 규정이 있거나, 수사기관 등이 법령이 정한 절차에 따라 요청한 경우</li>
+      <li>이용자나 다른 사람의 생명·신체·재산에 급박한 위험이 있어 꼭 필요한 경우</li>
+    </ul>
+    <p>수다방·게시판에 쓴 닉네임과 글, 랭킹의 닉네임·레벨·기록은 서비스 특성상 다른 이용자에게 보입니다.</p>
+  </section>
+
+  <section id="s6">
+    <h2><em>6</em>처리 위탁과 국외 이전</h2>
+    <p>퀵플렉스는 서비스를 운영하기 위해 아래 외부 서비스를 이용합니다. 이 중 일부는 해외에 서버가 있어, 앱을 이용할 때 정보가 네트워크를 통해 해당 국가로 전송됩니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>업체(서비스)</th><th>하는 일</th><th>전달되는 정보</th><th>국가</th></tr></thead>
+      <tbody>
+        <tr><td>Google (Firebase)</td><td>회원 인증, 수다방·랭킹·동기화·백업 데이터 저장</td><td>2장의 ‘퀵플렉스 서버’·‘Firebase 인증’ 항목</td><td>싱가포르(데이터베이스), 미국 등(인증)</td></tr>
+        <tr><td>GitHub (GitHub Pages)</td><td>웹앱 파일 제공(호스팅)</td><td>접속 시 IP 등 접속 기록 (GitHub 정책에 따름)</td><td>미국</td></tr>
+        <tr><td>ipapi.co / ipify</td><td>수다방 동의 기기의 IP 확인 (원본은 기기 안에서 바로 폐기)</td><td>접속 IP</td><td>미국 등</td></tr>
+        <tr><td>Open-Meteo</td><td>날씨 정보 조회</td><td>선택한 지역 또는 반올림한 위치 좌표</td><td>유럽연합</td></tr>
+        <tr><td>jsDelivr</td><td>화면 효과 라이브러리 제공</td><td>접속 IP 등 일반 접속 정보</td><td>전 세계 CDN</td></tr>
+        <tr><td>Coinbase · Bitget · Gate.io</td><td>모의투자 시세 조회</td><td>개인정보는 보내지 않음 (일반 접속 정보만)</td><td>미국 등</td></tr>
+      </tbody>
+    </table></div>
+    <p>전송 시점은 해당 기능을 쓰는 순간이며, 모든 전송은 암호화된 연결(HTTPS)로 이뤄집니다. 보관 기간은 4장을 따르고, 외부 업체가 자체적으로 남기는 접속 기록은 각 업체의 정책을 따릅니다.</p>
+    <p>국외 이전을 원하지 않으면 회원가입·동기화·수다방·날씨의 ‘내 위치’ 기능을 쓰지 않을 수 있습니다. 이 경우에도 기기 안 정산 기능은 그대로 쓸 수 있습니다.</p>
+  </section>
+
+  <section id="s7">
+    <h2><em>7</em>파기 절차와 방법</h2>
+    <ul>
+      <li>보유 기간이 끝났거나 목적을 다한 정보는 지체 없이 파기합니다.</li>
+      <li>서버의 전자 기록은 되살릴 수 없는 방법으로 삭제합니다.</li>
+      <li>내 기기에 저장된 기록은 앱의 ‘전체 삭제’ 기능이나 브라우저(사파리 등)의 웹사이트 데이터 삭제로 이용자가 직접 지울 수 있습니다.</li>
+      <li>퀵플렉스는 종이 문서로 개인정보를 보관하지 않습니다.</li>
+    </ul>
+  </section>
+
+  <section id="s8">
+    <h2><em>8</em>이용자의 권리와 행사 방법</h2>
+    <p>이용자는 언제든지 자신의 개인정보를 열람, 정정, 삭제하거나 처리 정지를 요구할 수 있고, 동의를 철회할 수 있습니다.</p>
+    <ul>
+      <li><strong>직접 하기:</strong> 기기 안 기록은 앱에서 바로 고치거나 지울 수 있고, 내가 쓴 수다방 글과 게시판 글도 직접 삭제할 수 있습니다.</li>
+      <li><strong>요청하기:</strong> 회원 계정·동기화 기록·백업·랭킹 정보의 열람이나 삭제는 앱의 수다방 → 공지·문의 → ‘관리자에게 문의’로 요청해 주세요. 확인 후 지체 없이 처리합니다.</li>
+      <li><strong>동의 철회:</strong> 수다방 이용 동의는 ‘관리자에게 문의’로 철회를 요청하거나, 브라우저의 웹사이트 데이터를 지우면 철회됩니다. 철회 후에는 IP 관련 정보를 조회하지 않으며, 수다방 이용만 제한됩니다.</li>
+    </ul>
+    <p>만 14세 미만 아동의 경우 법정대리인이 위 권리를 대신 행사할 수 있습니다. 대리인을 통한 요청은 정당한 대리인인지 확인할 수 있습니다.</p>
+  </section>
+
+  <section id="s9">
+    <h2><em>9</em>기기 저장소 사용</h2>
+    <p>퀵플렉스는 쿠키 대신 브라우저의 기기 저장소(localStorage, IndexedDB)를 사용해 정산 기록, 화면 설정, 닉네임, 로그인 상태, 수다방 동의 여부 등을 이용자 기기에 보관합니다.</p>
+    <p>광고·추적용 쿠키나 분석 도구는 사용하지 않습니다. 저장된 내용은 브라우저 설정에서 웹사이트 데이터를 삭제하면 모두 지워지며, 이때 기기에만 있던 정산 기록도 함께 사라지니 먼저 백업해 두시길 권합니다.</p>
+  </section>
+
+  <section id="s10">
+    <h2><em>10</em>안전성 확보 조치</h2>
+    <ul>
+      <li>모든 통신은 암호화된 연결(HTTPS)로만 주고받습니다.</li>
+      <li>원본 IP는 기기 안에서 마스킹·암호화한 뒤 바로 버리고, 서버에는 저장하지 않습니다.</li>
+      <li>백업 코드 기록은 이용자의 PIN으로 기기에서 암호화(AES-GCM)한 뒤 올리므로, PIN 없이는 운영자도 내용을 볼 수 없습니다.</li>
+      <li>비밀번호는 Google Firebase 인증이 관리하며 퀵플렉스 서버에 저장하지 않습니다.</li>
+    </ul>
+    <p>이용자가 비밀번호, 백업 코드, PIN을 다른 사람에게 알려 생긴 피해에 대해서는 책임을 지기 어렵습니다. 공용 기기에서는 사용 후 로그아웃해 주세요.</p>
+  </section>
+
+  <section id="s11">
+    <h2><em>11</em>외부 링크</h2>
+    <p>앱 안에서 다른 웹사이트나 전화·앱으로 연결되는 경우가 있습니다. 연결된 서비스에서 이뤄지는 개인정보 처리는 이 처리방침이 아니라 해당 서비스의 정책을 따릅니다.</p>
+  </section>
+
+  <section id="s12">
+    <h2><em>12</em>보호책임자와 문의처</h2>
+    <p>퀵플렉스는 개인 운영 서비스입니다. 개인정보와 관련한 문의, 불만, 피해 구제는 아래로 연락해 주세요.</p>
+    <ul>
+      <li><strong>개인정보 보호책임자:</strong> 퀵플렉스 운영자 <span class="todo">(이름 기재 예정)</span></li>
+      <li><strong>연락 방법:</strong> 앱의 수다방 → 공지·문의 → ‘관리자에게 문의’</li>
+      <li><strong>이메일:</strong> <span class="todo">(기재 예정)</span></li>
+    </ul>
+    <p>개인정보 침해에 대한 신고나 상담은 아래 기관에도 할 수 있습니다.</p>
+    <ul>
+      <li>개인정보침해신고센터 (국번 없이 118)</li>
+      <li>개인정보분쟁조정위원회 (1833-6972)</li>
+      <li>대검찰청 사이버수사과 (국번 없이 1301)</li>
+      <li>경찰청 사이버수사국 (국번 없이 182)</li>
+    </ul>
+  </section>
+
+  <section id="s13">
+    <h2><em>13</em>처리방침의 변경</h2>
+    <p>이 처리방침의 내용이 바뀌면 시행 7일 전부터 앱 공지로 알려 드립니다. 수집 항목이나 이용 목적처럼 이용자 권리에 중요한 변경은 30일 전에 알립니다.</p>
+    <div class="note">공고일 2026년 12월 12일 · 시행일 2026년 12월 12일<br>이전 처리방침(2026년 11월 28일 시행)은 앱 안의 요약본으로 제공되었습니다.</div>
+  </section>
+
+  <footer>© 퀵플렉스 정산 · <a href="quickflex.html">앱으로 돌아가기</a></footer>
+</main>
+</body>
+</html>
