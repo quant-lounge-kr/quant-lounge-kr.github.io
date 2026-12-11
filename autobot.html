@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.12-2">
+<meta name="autobot-ver" content="2026.12.12-3">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -363,6 +363,7 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .trim-row .sub{grid-column:2/4;font-size:10px;color:var(--tx3)}
 .trim-row .v{font-family:var(--mono);font-size:12.5px;font-weight:800}
 .trim-row .v.up{color:var(--up)} .trim-row .v.dn{color:var(--dn)}
+.trim-mode{display:flex;gap:6px;margin:8px 0 2px}.trim-mode .btn{flex:1}.trim-mode .btn.act{border-color:var(--up);color:var(--up)}
 .trim-note{font-size:11px;color:var(--tx3);line-height:1.6;margin:6px 0 10px}
 /* ---------- v7 랭킹 상세 모달 (모바일 카드형) ---------- */
 #ovRank{z-index:130}
@@ -3005,35 +3006,50 @@ $('#btnClearLeague').onclick = async ()=>{
 };
 
 /* =================== ✂️ 리그 50명 정리 (미리보기 → 확인 → 적용) =================== */
-let trimData = null;
+let trimData = null, trimMode = 'keep30', trimList = [];
 function trimSel(){ return Array.from(document.querySelectorAll('#ovTrimBody input[data-id]:checked')).map(x=>x.dataset.id); }
 function trimSync(){
   const n = trimSel().length, b = $('#ovTrimApply');
   b.disabled = !n; b.textContent = n ? `선택한 ${n}명 지우기` : '선택한 봇 지우기';
+  const a = $('#trimAfter'); if(a && trimData) a.textContent = (trimData.before - n) + '명';
+}
+function trimRow(x){
+  const up = Number(x.retPct)>=0;
+  return `<label class="trim-row"><input type="checkbox" data-id="${esc(x.id)}" checked><span class="nm">${esc(x.name||x.id)}</span><span class="v ${up?'up':'dn'}">${up?'+':''}${Number(x.retPct||0).toFixed(2)}%</span><span class="sub">${esc(x.group||'')}${x.why?' · '+esc(x.why):''} · 거래 ${Number(x.trades)||0}건${x.pf!=null?` · PF ${esc(x.pf)}`:''}${x.pos?' · 포지션 보유 중':''}</span></label>`;
 }
 function renderTrim(r){
   const body = $('#ovTrimBody');
   if(!r || !r.ok){ body.innerHTML = `<div class="trim-note">${esc((r&&r.error)||'불러오지 못했습니다')}</div>`; $('#ovTrimApply').disabled = true; return; }
-  const sug = r.suggest || [];
-  const after = r.before - sug.length;
-  let h = `<div class="trim-sum"><div><div class="k">지금</div><div class="v">${r.before}명</div></div><div><div class="k">목표</div><div class="v">${r.target}명</div></div><div><div class="k">정리 후</div><div class="v">${after}명</div></div></div>`;
-  if(!sug.length) h += `<div class="trim-note">${r.before<=r.target?'이미 목표 이하라 지울 봇이 없습니다.':'지울 후보가 없습니다. 후보는 고배 봇만 고릅니다.'}</div>`;
-  else {
-    h += `<div class="trim-note">아래 봇이 정리 후보예요. 체크를 풀면 그 봇은 남깁니다. 지운 봇은 되살릴 수 없고, 들고 있던 포지션은 지금 가격으로 청산돼요.${r.shortfall>0?` <b>후보가 ${r.shortfall}명 모자라서 이번에는 ${after}명까지만 줄어요</b>(후보는 고배 봇만 고릅니다).`:''}</div>`;
-    h += sug.map(x=>{
-      const up = Number(x.retPct)>=0;
-      return `<label class="trim-row"><input type="checkbox" data-id="${esc(x.id)}" checked><span class="nm">${esc(x.name||x.id)}</span><span class="v ${up?'up':'dn'}">${up?'+':''}${Number(x.retPct||0).toFixed(2)}%</span><span class="sub">${esc(x.group||'')} · ${esc(x.why||'')} · 거래 ${Number(x.trades)||0}건${x.pf!=null?` · PF ${esc(x.pf)}`:''}${x.pos?' · 포지션 보유 중':''}</span></label>`;
-    }).join('');
+  let h = `<div class="trim-mode"><button class="btn sm ${trimMode==='keep30'?'act':''}" data-m="keep30">상위 15·하위 15만 남기기</button><button class="btn sm ${trimMode==='suggest'?'act':''}" data-m="suggest">50명 추천 정리</button></div>`;
+  let note = '';
+  if(trimMode === 'keep30'){
+    /* 수익률 순위 상위 15명 + 하위 15명만 남기고 나머지는 지움 */
+    const all = (r.bots||[]).slice().sort((a,b)=>Number(b.retPct)-Number(a.retPct));
+    const keepTop = all.slice(0,15), keepBot = all.length>15 ? all.slice(Math.max(15, all.length-15)) : [];
+    const keep = new Set([...keepTop, ...keepBot].map(x=>String(x.id)));
+    trimList = all.filter(x=>!keep.has(String(x.id)));
+    note = trimList.length
+      ? `수익률 순위로 <b>상위 15명</b>(${esc(keepTop[0]?keepTop[0].name:'')} 등)과 <b>하위 15명</b>(${esc(keepBot.length?keepBot[keepBot.length-1].name:'')} 등)만 남기고, 아래 ${trimList.length}명을 지워요.`
+      : '이미 30명 이하라 지울 봇이 없습니다.';
+  } else {
+    trimList = r.suggest || [];
+    note = trimList.length
+      ? `성적이 낮은 고배 봇부터 골랐어요.${r.shortfall>0?` 후보가 ${r.shortfall}명 모자라서 50명까지는 다 줄지 않아요.`:''}`
+      : (r.before<=r.target?'이미 50명 이하라 지울 봇이 없습니다.':'지울 후보가 없습니다. 후보는 고배 봇만 고릅니다.');
   }
+  h += `<div class="trim-sum"><div><div class="k">지금</div><div class="v">${r.before}명</div></div><div><div class="k">지울 봇</div><div class="v">${trimList.length}명</div></div><div><div class="k">정리 후</div><div class="v" id="trimAfter">${r.before-trimList.length}명</div></div></div>`;
+  h += `<div class="trim-note">${note} 체크를 풀면 그 봇은 남깁니다. 지운 봇은 되살릴 수 없고, 들고 있던 포지션은 지금 가격으로 청산돼요.</div>`;
+  h += trimList.map(trimRow).join('');
   body.innerHTML = h;
   body.querySelectorAll('input[data-id]').forEach(i=>i.onchange = trimSync);
+  body.querySelectorAll('.trim-mode .btn').forEach(b=>b.onclick = ()=>{ trimMode = b.dataset.m; renderTrim(trimData); });
   trimSync();
 }
 $('#btnTrim50').onclick = async ()=>{
   const btn = $('#btnTrim50'); btn.disabled = true; btn.textContent = '불러오는 중…';
   try{
     const r = await api('/league/trim',{method:'POST',body:{}});   // 드라이런: 아무것도 지우지 않음
-    trimData = r;
+    trimData = r; trimMode = 'keep30';
     if(r && r.needAdmin){ toast(r.error||'관리자 비밀번호가 필요합니다'); }
     else { renderTrim(r); $('#ovTrim').classList.add('open'); }
   }catch(e){ toast('네트워크 오류'); }
@@ -3043,7 +3059,7 @@ $('#ovTrimClose').onclick = ()=>{ $('#ovTrim').classList.remove('open'); trimDat
 $('#ovTrimApply').onclick = async ()=>{
   const ids = trimSel();
   if(!ids.length || !trimData) return;
-  const names = (trimData.suggest||[]).filter(x=>ids.includes(String(x.id))).map(x=>x.name||x.id);
+  const names = trimList.filter(x=>ids.includes(String(x.id))).map(x=>x.name||x.id);
   if(!confirm(`봇 ${ids.length}명을 지웁니다. 되살릴 수 없고, 들고 있던 포지션은 지금 가격으로 청산됩니다.\n\n${names.slice(0,12).join(', ')}${names.length>12?` 외 ${names.length-12}명`:''}\n\n지울까요?`)) return;
   const btn = $('#ovTrimApply'); btn.disabled = true; btn.textContent = '지우는 중…';
   try{
