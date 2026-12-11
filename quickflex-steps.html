@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>퀵플렉스 걸음수 · 아이폰 그림 설명서</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b1220;color:#e6edf6;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+h1{margin:0 0 6px;font-size:21px;letter-spacing:-.4px}
+.sub{margin:0 0 14px;font-size:13px;line-height:1.6;color:#9fb0c7}
+.sum{display:flex;gap:8px;margin:0 0 16px}
+.sum div{flex:1;padding:10px 12px;border-radius:14px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25)}
+.sum b{display:block;font-size:13px}.sum span{font-size:11.5px;color:#5eead4}
+.tabs{display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:14px;background:#111a2b;border:1px solid #1f2a3d;position:sticky;top:6px;z-index:8}
+.tabs button{flex:1;height:40px;border:0;border-radius:10px;background:none;color:#7d8aa0;font-size:13.5px;font-weight:700}
+.tabs button.on{background:linear-gradient(135deg,#5eead4,#2dd4bf);color:#04201c}
+section[hidden]{display:none}
+.note{margin:14px 0 0;padding:11px 13px;border-radius:12px;font-size:12px;line-height:1.65;color:#9fb0c7;background:rgba(255,159,10,.07);border:1px solid rgba(255,159,10,.22)}
+.note b{color:#e6edf6}
+ol.txt{margin:0;padding-left:20px;font-size:13.5px;line-height:1.8}
+ol.txt b{color:#5eead4}
+.easy{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:#9fb0c7}
+.open{display:block;margin:18px 0 0;height:48px;line-height:48px;text-align:center;border-radius:14px;font-weight:800;font-size:14px;text-decoration:none;color:#04201c;background:linear-gradient(135deg,#5eead4,#2dd4bf)}
+.pg{--pg-ac:#2dd4bf;--pg-ring:#ff9f0a}
+.pg-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.pg-rail::-webkit-scrollbar{display:none}
+.pg-card{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center}
+.pg-phone{position:relative;width:232px;height:472px;border-radius:38px;padding:9px;background:#1c1c1e;box-shadow:0 0 0 2px #3a3a3c,0 18px 40px -18px rgba(0,0,0,.7)}
+.pg-scr{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#f2f2f7;color:#111;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:11px;line-height:1.35;text-align:left}
+.pg-scr.dk{background:#0b1220;color:#e6edf6}
+.pg-island{position:absolute;top:7px;left:50%;width:70px;height:20px;margin-left:-35px;border-radius:12px;background:#000;z-index:3}
+.pg-sb{display:flex;justify-content:space-between;align-items:center;height:34px;padding:4px 20px 0;font-size:11px;font-weight:700}
+.pg-sb i{font-style:normal;letter-spacing:1px;font-size:9px}
+.pg-cap{margin:12px 6px 0;text-align:center;min-height:44px}
+.pg-cap b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:6px;border-radius:50%;background:var(--pg-ac);color:#04201c;font-size:12px;font-weight:800;vertical-align:middle}
+.pg-cap span{font-size:14px;font-weight:700;line-height:1.5;vertical-align:middle}
+.pg-cap small{display:block;margin-top:4px;font-size:11.5px;line-height:1.5;opacity:.7}
+.pg-cap em{font-style:normal;color:var(--pg-ac)}
+.pg-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 0}
+.pg-nav button{height:40px;min-width:84px;padding:0 14px;border-radius:12px;font-size:13px;font-weight:700;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.1);color:inherit}
+.pg-nav button.go{background:linear-gradient(135deg,#5eead4,#2dd4bf);color:#04201c;border-color:transparent}
+.pg-nav button:disabled{opacity:.35}
+.pg-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.pg-dots i{width:7px;height:7px;border-radius:50%;background:rgba(127,127,127,.35);transition:.2s}
+.pg-dots i.on{width:18px;border-radius:4px;background:var(--pg-ac)}
+/* 누를 곳 표시 */
+.tg{position:relative}
+.pg-ring{background:none;color:inherit;padding:0;margin:0;position:absolute;inset:-5px;border:2.5px solid var(--pg-ring);border-radius:12px;pointer-events:none;z-index:4;box-shadow:0 0 0 4px rgba(255,159,10,.25);animation:pgPulse 1.6s ease-in-out infinite}
+.pg-ring.rd{border-radius:999px}
+.pg-ring>b{position:absolute;top:-11px;right:-11px;width:20px;height:20px;border-radius:50%;background:var(--pg-ring);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pg-ring.l>b{right:auto;left:-11px}
+@keyframes pgPulse{50%{box-shadow:0 0 0 8px rgba(255,159,10,.08)}}
+@media (prefers-reduced-motion:reduce){.pg-ring{animation:none}}
+.pg-hand{position:absolute;font-size:22px;z-index:5;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+/* 홈 화면 */
+.pg-home{position:absolute;inset:0;background:linear-gradient(160deg,#5b7cfa,#8b5cf6 55%,#ec4899);color:#fff}
+.pg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding:14px 14px 0}
+.pg-app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.pg-app>i{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:19px;background:rgba(255,255,255,.85);color:#555;text-shadow:none}
+.pg-app.sc>i{background:linear-gradient(135deg,#3b82f6 0 48%,#ec4899 52%);color:#fff;font-size:17px}
+.pg-app.he>i{background:#fff;color:#ff2d55}
+.pg-app.qf>i{background:linear-gradient(135deg,#5eead4,#0d9488);color:#04201c;font-size:15px;font-weight:900}
+.pg-dock{position:absolute;left:10px;right:10px;bottom:10px;height:62px;border-radius:24px;background:rgba(255,255,255,.28);display:flex;justify-content:space-around;align-items:center}
+.pg-dock i{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.85)}
+/* 단축어 앱 */
+.pg-top{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 2px}
+.pg-top .lnk{color:#0a84ff;font-size:12px;font-weight:600}
+.pg-plus{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#0a84ff;font-size:22px;font-weight:400;line-height:1}
+.pg-h1{padding:2px 14px 8px;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.pg-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
+.pg-tile{height:76px;border-radius:14px;padding:9px;color:#fff;font-size:11px;font-weight:700;display:flex;flex-direction:column;justify-content:space-between}
+.pg-tile i{font-style:normal;font-size:16px}
+.pg-tile.a{background:#5e5ce6}.pg-tile.b{background:#ff9f0a}.pg-tile.c{background:#30d158}.pg-tile.d{background:#ff375f}
+.pg-tabbar{position:absolute;left:0;right:0;bottom:0;height:58px;padding-bottom:12px;background:rgba(249,249,249,.96);border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center}
+.pg-tabbar span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#8e8e93;padding:2px 6px}
+.pg-tabbar span i{font-style:normal;font-size:16px}
+.pg-tabbar span.on{color:#0a84ff}
+.pg-ed-title{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px}
+.pg-ed-title b{font-size:13px}
+.pg-ed-title .lnk{color:#0a84ff;font-weight:700;font-size:12px}
+.pg-ed-body{padding:4px 12px}
+.pg-hint{margin:30px 12px;text-align:center;color:#8e8e93;font-size:11px}
+.pg-act{background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:11px;line-height:1.75}
+.pg-act .hd{display:flex;align-items:center;gap:6px;font-weight:700}
+.pg-ico{width:20px;height:20px;border-radius:6px;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-style:normal;flex:none}
+.pg-ico.hl{background:#ff2d55}.pg-ico.st{background:#8e8e93}.pg-ico.cb{background:#0a84ff}
+.pg-v{color:#0a84ff;font-weight:700;padding:0 2px;border-radius:5px}
+.pg-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-top:1px solid #f0f0f0}
+.pg-row:first-of-type{border-top:0}
+.pg-row .k{color:#666}
+.pg-sheet{position:absolute;left:0;right:0;bottom:0;top:46%;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.12);padding:8px 10px}
+.pg-grab{width:34px;height:4px;border-radius:2px;background:#d1d1d6;margin:0 auto 8px}
+.pg-search{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:10px;background:#eeeef0;color:#111;font-size:12px}
+.pg-search .ph{color:#8e8e93}
+.pg-search .cur{display:inline-block;width:1.5px;height:14px;background:#0a84ff;margin-left:1px;animation:pgBlink 1s steps(1) infinite}
+@keyframes pgBlink{50%{opacity:0}}
+.pg-res{margin-top:8px}
+.pg-res div{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:10px;font-size:12px;font-weight:600}
+.pg-res div+div{border-top:1px solid #f0f0f0}
+.pg-menu{position:absolute;right:16px;width:110px;background:rgba(250,250,250,.98);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:11.5px;overflow:hidden;z-index:2}
+.pg-menu div{padding:7px 10px;border-top:1px solid #eee;display:flex;justify-content:space-between}
+.pg-menu div:first-child{border-top:0}
+.pg-menu .ck{color:#0a84ff;font-weight:700}
+.pg-alert{position:absolute;left:24px;right:24px;top:36%;background:rgba(248,248,248,.98);border-radius:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;z-index:2}
+.pg-alert p{margin:0;padding:14px 12px 10px;font-size:11.5px;line-height:1.5}
+.pg-alert p b{display:block;font-size:12.5px;margin-bottom:3px}
+.pg-alert .bt{display:flex;border-top:1px solid #ddd}
+.pg-alert .bt span{flex:1;padding:9px 0;color:#0a84ff;font-size:12.5px}
+.pg-alert .bt span+span{border-left:1px solid #ddd;font-weight:700}
+.pg-dim{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:1}
+/* 퀵플렉스 화면 */
+.pg-qhd{display:flex;align-items:center;gap:6px;padding:4px 12px 8px;font-size:12px;font-weight:800}
+.pg-qhd i{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#5eead4,#0d9488);font-style:normal}
+.pg-cal{margin:0 10px;padding:8px;border-radius:14px;background:#111a2b;border:1px solid #1f2a3d}
+.pg-cal .mh{font-size:11px;font-weight:700;margin:0 0 6px 2px}
+.pg-cal .wk,.pg-cal .ds{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.pg-cal .wk span{font-size:8.5px;color:#7d8aa0}
+.pg-cal .ds span{height:30px;border-radius:7px;background:#16223a;font-size:9.5px;padding-top:3px;color:#c7d2e3}
+.pg-cal .ds span.mt{background:transparent}
+.pg-cal .ds span.td{background:rgba(45,212,191,.18);color:#5eead4;font-weight:800}
+.pg-day{position:absolute;left:0;right:0;bottom:0;top:30%;background:#121c2e;border-radius:16px 16px 0 0;padding:10px 12px;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.pg-day .dh{font-size:14px;font-weight:800;margin-bottom:8px}
+.pg-box{border-radius:12px;padding:9px 10px;margin-bottom:8px;background:#172338;border:1px solid #22314b;font-size:11px}
+.pg-box .r{display:flex;justify-content:space-between;align-items:center}
+.pg-num{min-width:70px;height:28px;border-radius:8px;background:#0b1424;border:1px solid #22314b;display:grid;place-items:center;font-weight:800;font-size:13px}
+.pg-num.ph{color:#5b6a82;font-weight:600;font-size:11px}
+.pg-btns{display:flex;gap:6px;margin-top:8px}
+.pg-btns span{flex:1;height:28px;border-radius:8px;display:grid;place-items:center;background:#1d2a42;border:1px solid #2a3a57;font-size:10px;font-weight:700}
+.pg-bubble{position:absolute;padding:6px 12px;border-radius:9px;background:#2c2c2e;color:#fff;font-size:11.5px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.4);z-index:3}
+.pg-bubble::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#2c2c2e}
+.pg-ok{position:absolute;left:12px;right:12px;bottom:68px;padding:8px 10px;border-radius:12px;background:rgba(48,209,88,.95);color:#fff;font-size:11px;font-weight:700;z-index:3}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>👟 걸음수 아이폰 그림 설명서</h1>
+  <p class="sub">아이폰 건강 앱의 오늘 걸음수를 퀵플렉스에 넣는 방법이에요. 주황 동그라미가 누를 곳이에요. 옆으로 넘기거나 <b>다음</b>을 누르세요.</p>
+  <div class="sum"><div><b>처음 한 번</b><span>단축어 만들기 · 10장</span></div><div><b>그다음 매일</b><span>누르고 붙여넣기 · 10초</span></div></div>
+  <div class="tabs" role="tablist"><button type="button" class="on" data-t="setup">① 만들기</button><button type="button" data-t="daily">② 매일 쓰기</button><button type="button" data-t="auto">③ 자동으로</button></div>
+  <section data-s="setup"><div id="pgSetup"></div></section>
+  <section data-s="daily" hidden><div id="pgDaily"></div></section>
+  <section data-s="auto" hidden>
+    <p class="sub">원할 때만 하세요. 매일 정한 시간에 단축어가 저절로 돌아서, 퀵플렉스에서 붙여넣기만 누르면 돼요.</p>
+    <ol class="txt">
+      <li>단축어 앱 맨 아래 <b>자동화</b> → 오른쪽 위 <b>＋</b></li>
+      <li><b>특정 시간</b> → 퇴근 시간 → <b>매일</b></li>
+      <li><b>즉시 실행</b>을 고르고 <b>다음</b></li>
+      <li><b>퀵플렉스 걸음수</b>를 골라요</li>
+    </ol>
+    <p class="note">그 시간 뒤에 다른 걸 복사하면 걸음수가 지워져요. 그럴 땐 단축어를 한 번 더 누르면 돼요.</p>
+  </section>
+  <p class="note"><b>그림이에요, 실제 캡처가 아니에요.</b> 아이폰 버전에 따라 글자나 모양이 조금 다를 수 있어요. 비슷한 이름을 고르면 돼요.</p>
+  <p class="easy">단축어가 어렵다면 건강 앱에서 오늘 걸음 숫자를 보고 퀵플렉스 날짜 창 숫자칸에 직접 써도 똑같이 돼요.</p>
+  <a class="open" href="quickflex.html">퀵플렉스 열기</a>
+</main>
+<script>
+/* 👟 걸음수 그림 설명서 — 아이폰 화면을 그림으로 그려 누를 곳을 동그라미로 보여줘요 (실제 캡처 아님) */
+(function(){
+  'use strict';
+  function R(n,c){ return '<mark class="pg-ring'+(c?' '+c:'')+'"><b>'+n+'</b></mark>'; }
+  var SB='<div class="pg-island"></div><div class="pg-sb"><span>9:41</span><i>▂▄▆ ◔ ▮</i></div>';
+  function home(target){
+    var apps=[['📷','카메라'],['🖼','사진'],['⏰','시계'],['☁️','날씨'],['🗒','메모'],['📅','캘린더'],['♥','건강','he'],['⚙︎','설정'],['◆','단축어','sc'],['Q','퀵플렉스','qf'],['🗺','지도'],['🎵','음악']];
+    return '<div class="pg-home">'+SB+'<div class="pg-grid">'+apps.map(function(a){
+      var t=(target===a[1]);
+      return '<div class="pg-app '+(a[2]||'')+'"><i class="'+(t?'tg':'')+'">'+a[0]+(t?R(1):'')+'</i>'+a[1]+'</div>';
+    }).join('')+'</div><div class="pg-dock"><i></i><i></i><i></i><i></i></div></div>';
+  }
+  function tabbar(on,ring){
+    var t=[['◆','단축어'],['⏱','자동화'],['▦','갤러리']];
+    return '<div class="pg-tabbar">'+t.map(function(x){
+      var r=(ring&&ring[0]===x[1]);
+      return '<span class="'+(x[1]===on?'on':'')+(r?' tg':'')+'"><i>'+x[0]+'</i>'+x[1]+(r?R(ring[1]):'')+'</span>';
+    }).join('')+'</div>';
+  }
+  function tiles(extra){
+    return '<div class="pg-tiles">'+(extra||'')+
+      '<div class="pg-tile a"><i>⏰</i>타이머</div><div class="pg-tile b"><i>🎧</i>음악 틀기</div>'+
+      (extra?'':'<div class="pg-tile c"><i>💬</i>메시지</div>')+'</div>';
+  }
+  var MYTILE=function(ring){ return '<div class="pg-tile d'+(ring?' tg':'')+'"><i>👟</i>퀵플렉스 걸음수'+(ring?R(ring):'')+'</div>'; };
+  function editor(title,body,sheet,doneRing,titleRing){
+    return SB+'<div class="pg-ed-title"><span class="lnk">‹</span><b class="'+(titleRing?'tg':'')+'">'+title+(titleRing?R(titleRing):'')+'</b>'+
+      '<span class="lnk'+(doneRing?' tg':'')+'">완료'+(doneRing?R(doneRing):'')+'</span></div><div class="pg-ed-body">'+body+'</div>'+(sheet||'');
+  }
+  function search(typed,rows){
+    return '<div class="pg-sheet"><div class="pg-grab"></div><div class="pg-search">🔍 '+(typed?typed+'<span class="cur"></span>':'<span class="ph">앱 및 동작 검색</span>')+'</div>'+
+      '<div class="pg-res">'+rows.map(function(r){ return '<div class="'+(r[2]?'tg':'')+'"><i class="pg-ico '+r[0]+'">'+({hl:'♥',st:'Σ',cb:'⧉'}[r[0]])+'</i>'+r[1]+(r[2]?R(r[2]):'')+'</div>'; }).join('')+'</div></div>';
+  }
+  var A1=function(r){ r=r||{}; return '<div class="pg-act"><div class="hd"><i class="pg-ico hl">♥</i>건강 샘플 찾기</div>'+
+      '<div class="pg-row"><span class="k">유형</span><span class="pg-v'+(r.a?' tg':'')+'">걸음'+(r.a?R(r.a):'')+'</span></div>'+
+      '<div class="pg-row"><span class="k">시작 날짜</span><span class="pg-v'+(r.b?' tg':'')+'">오늘임'+(r.b?R(r.b):'')+'</span></div>'+
+      (r.full?'<div class="pg-row"><span class="k">정렬 기준</span><span class="pg-v">없음</span></div>':'')+
+      '<div class="pg-row"><span class="k">그룹화 기준</span><span class="pg-v'+(r.c?' tg':'')+'">일'+(r.c?R(r.c):'')+'</span></div></div>'; };
+  var A1s='<div class="pg-act"><div class="hd"><i class="pg-ico hl">♥</i>건강 샘플 찾기</div><div style="padding-left:26px"><span class="pg-v">걸음</span> · <span class="pg-v">오늘</span> · <span class="pg-v">일</span></div></div>';
+  var A2=function(r){ return '<div class="pg-act"><div class="hd"><i class="pg-ico st">Σ</i><span><span class="pg-v">건강 샘플</span>의 <span class="pg-v'+(r?' tg':'')+'">합계'+(r?R(r):'')+'</span> 통계 계산</span></div></div>'; };
+  var A2s='<div class="pg-act"><div class="hd"><i class="pg-ico st">Σ</i><span><span class="pg-v">건강 샘플</span>의 <span class="pg-v">합계</span> 통계 계산</span></div></div>';
+  var A3='<div class="pg-act"><div class="hd"><i class="pg-ico cb">⧉</i><span><span class="pg-v">통계</span> 클립보드에 복사</span></div></div>';
+  function qcal(ring){
+    var h=SB+'<div class="pg-qhd"><i></i>퀵플렉스 정산</div><div class="pg-cal"><div class="mh">12월</div><div class="wk"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="ds">';
+    var d=['','',1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
+    d.forEach(function(x){ if(x==='') h+='<span class="mt"></span>'; else if(x===11) h+='<span class="td'+(ring?' tg':'')+'">11'+(ring?R(ring):'')+'</span>'; else h+='<span>'+x+'</span>'; });
+    return h+'</div></div>';
+  }
+  function qday(num,ring,bubble){
+    return qcal()+'<div class="pg-day"><div class="dh">12월 11일</div>'+
+      '<div class="pg-box"><div class="r"><span>근무 시간</span><b>9.5h</b></div></div>'+
+      '<div class="pg-box" style="position:relative"><div class="r"><span>👟 걸음수</span><span class="pg-num'+(num?'':' ph')+'">'+(num||'0')+'</span></div>'+
+      '<div class="pg-btns"><span class="'+(ring?'tg':'')+'">📋 붙여넣기'+(ring?R(ring):'')+'</span><span>📖 사용설명서</span></div>'+
+      (bubble?'<div class="pg-bubble tg" style="left:18px;bottom:44px">붙여넣기'+R(bubble)+'</div>':'')+'</div></div>';
+  }
+
+  var SETUP=[
+    {s:home('단축어'),t:'<em>단축어</em> 앱을 열어요',m:'파랑·분홍 아이콘이에요. 없으면 App Store에서 ‘단축어’ 받기 (무료)'},
+    {s:SB+'<div class="pg-top"><span class="lnk">편집</span><span class="pg-plus tg">＋'+R(2,'rd')+'</span></div><div class="pg-h1">모든 단축어</div>'+tiles()+tabbar('단축어',['단축어',1]),t:'아래 <em>단축어</em> → 위 <em>＋</em>',m:'새 단축어 만들기 화면이 열려요'},
+    {s:editor('새로운 단축어','<div class="pg-hint">동작을 추가해 단축어를 만드세요</div>',search('건강 샘플',[['hl','건강 샘플 찾기',1],['hl','건강 샘플 기록'],['hl','건강 샘플 세부사항 가져오기']])),t:'검색칸에 ‘건강 샘플’ → <em>건강 샘플 찾기</em>',m:'아래 검색칸을 눌러 글자를 써요'},
+    {s:editor('새로운 단축어',A1({a:1,b:2,c:3,full:1})+'<div class="pg-hint" style="margin:10px 0">파란 글자를 누르면 바꿀 수 있어요</div>'),t:'파란 글자 3곳을 맞춰요',m:'① 유형 <em>걸음</em> · ② 시작 날짜 <em>오늘임</em> · ③ 그룹화 기준 <em>일</em><br>(시작 날짜가 없으면 ‘필터 추가’, 그룹화는 ▸를 누르면 보여요)'},
+    {s:editor('새로운 단축어',A1s,search('통계',[['st','통계 계산',1]])),t:'검색칸에 ‘통계’ → <em>통계 계산</em>',m:'방금 만든 칸 아래에 붙어요'},
+    {s:editor('새로운 단축어',A1s+A2(1)+'<div class="pg-menu" style="top:172px"><div>평균</div><div>최소</div><div>최대</div><div class="ck">합계 ✓</div><div>중앙값</div></div>'),t:'파란 글자를 눌러 <em>합계</em>로',m:'처음엔 ‘평균’으로 되어 있을 수 있어요'},
+    {s:editor('새로운 단축어',A1s+A2s,search('클립보드',[['cb','클립보드에 복사',1],['cb','클립보드 가져오기']])),t:'검색칸에 ‘클립보드’ → <em>클립보드에 복사</em>',m:'이제 3칸이 다 모였어요'},
+    {s:editor('퀵플렉스 걸음수',A1s+A2s+A3,'',2,1),t:'이름을 <em>퀵플렉스 걸음수</em>로 → <em>완료</em>',m:'맨 위 이름을 눌러 바꿔요'},
+    {s:SB+'<div class="pg-top"><span class="lnk">편집</span><span class="pg-plus">＋</span></div><div class="pg-h1">모든 단축어</div>'+tiles(MYTILE(1))+tabbar('단축어'),t:'새로 생긴 <em>퀵플렉스 걸음수</em>를 한 번 눌러요',m:'처음 한 번은 건강 데이터를 써도 되는지 물어봐요'},
+    {s:SB+'<div class="pg-top"><span class="lnk">편집</span><span class="pg-plus">＋</span></div><div class="pg-h1">모든 단축어</div>'+tiles(MYTILE())+tabbar('단축어')+'<div class="pg-dim"></div><div class="pg-alert"><p><b>‘퀵플렉스 걸음수’가 건강 데이터에 접근하려고 해요</b>걸음 데이터를 읽어요</p><div class="bt"><span>허용 안 함</span><span class="tg">허용'+R(1)+'</span></div></div>',t:'<em>허용</em>을 누르면 준비 끝!',m:'화면 글자는 조금 다를 수 있어요. 걸음을 켜고 허용하면 돼요'}
+  ];
+  var DAILY=[
+    {s:SB+'<div class="pg-top"><span class="lnk">편집</span><span class="pg-plus">＋</span></div><div class="pg-h1">모든 단축어</div>'+tiles(MYTILE(1))+tabbar('단축어')+'<div class="pg-ok">✓ 완료 · 오늘 걸음수가 복사됐어요</div>',t:'퇴근하면 <em>퀵플렉스 걸음수</em> 한 번',m:'아무것도 안 떠도 괜찮아요. 걸음수가 복사된 거예요'},
+    {s:'<div class="pg-scr-in">'+qcal(1)+'</div>',dk:1,t:'퀵플렉스를 열고 달력에서 <em>오늘</em>',m:'날짜 창이 열려요'},
+    {s:qday('',1),dk:1,t:'👟 걸음수에서 <em>📋 붙여넣기</em>',m:''},
+    {s:qday('',0,1),dk:1,t:'작은 <em>붙여넣기</em> 말풍선을 한 번 더',m:'아이폰이 붙여넣어도 되는지 묻는 거예요'},
+    {s:qday('8,421'),dk:1,t:'숫자가 들어가면 끝!',m:'통계 화면에 한 달 합계와 하루 평균이 모여요'}
+  ];
+  function build(list){
+    return '<div class="pg-rail">'+list.map(function(x,i){
+      return '<div class="pg-card"><div class="pg-phone"><div class="pg-scr'+(x.dk?' dk':'')+'">'+x.s+'</div></div>'+
+        '<div class="pg-cap"><b>'+(i+1)+'</b><span>'+x.t+'</span>'+(x.m?'<small>'+x.m+'</small>':'')+'</div></div>';
+    }).join('')+'</div><div class="pg-nav"><button type="button" data-pg="-1">‹ 이전</button><div class="pg-dots">'+list.map(function(_,i){ return '<i'+(i?'':' class="on"')+'></i>'; }).join('')+'</div><button type="button" class="go" data-pg="1">다음 ›</button></div>';
+  }
+  function mount(el,which,motion){
+    if(!el||el.getAttribute('data-pg-ok')) return;
+    var list=which==='daily'?DAILY:SETUP;
+    el.classList.add('pg'); el.innerHTML=build(list); el.setAttribute('data-pg-ok','1');
+    var rail=el.querySelector('.pg-rail'), dots=el.querySelectorAll('.pg-dots i'), prev=el.querySelector('[data-pg="-1"]'), next=el.querySelector('[data-pg="1"]'), cur=0;
+    function stp(){ var c=rail.children; return c.length>1?(c[1].offsetLeft-c[0].offsetLeft):Math.max(1,rail.clientWidth); }
+    function idx(){ return Math.round(rail.scrollLeft/Math.max(1,stp())); }
+    function paint(){
+      var i=idx(); if(i===cur&&el.getAttribute('data-pg-p')) return; cur=i; el.setAttribute('data-pg-p','1');
+      dots.forEach(function(d,k){ d.classList.toggle('on',k===i); });
+      prev.disabled=(i<=0); next.textContent=(i>=list.length-1)?'처음으로 ↺':'다음 ›';
+      if(motion){ var card=rail.children[i]; if(card) card.querySelectorAll('.pg-ring').forEach(function(r){ motion(r); }); }
+    }
+    var tmr=null;
+    rail.addEventListener('scroll',function(){ clearTimeout(tmr); tmr=setTimeout(paint,60); },{passive:true});
+    function go(i){ i=Math.max(0,Math.min(list.length-1,i)); rail.scrollTo({left:i*stp(),behavior:'smooth'}); }
+    prev.addEventListener('click',function(){ go(idx()-1); });
+    next.addEventListener('click',function(){ var i=idx(); go(i>=list.length-1?0:i+1); });
+    el.qfPgGo=function(i){ rail.scrollLeft=i*stp(); cur=-1; paint(); };
+    paint();
+  }
+  window.qfPgMount=mount;
+})();
+
+(function(){
+  var lib=null;
+  try{ (new Function('u','return import(u)'))('https://cdn.jsdelivr.net/npm/motion@12/+esm').then(function(m){ if(m&&m.animate) lib=m; },function(){}); }catch(e){}
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pop(el){ if(!lib||reduce) return; try{ lib.animate(el,{scale:[0.6,1.12,1],opacity:[0,1]},{duration:.45,ease:[.2,.8,.2,1]}); }catch(e){} }
+  qfPgMount(document.getElementById('pgSetup'),'setup',pop);
+  qfPgMount(document.getElementById('pgDaily'),'daily',pop);
+  var tabs=document.querySelectorAll('.tabs button');
+  tabs.forEach(function(b){ b.addEventListener('click',function(){
+    var t=b.getAttribute('data-t');
+    tabs.forEach(function(x){ x.classList.toggle('on',x===b); });
+    document.querySelectorAll('section[data-s]').forEach(function(s){ s.hidden=s.getAttribute('data-s')!==t; });
+    var host=t==='setup'?document.getElementById('pgSetup'):t==='daily'?document.getElementById('pgDaily'):null;
+    if(host&&host.qfPgGo) host.qfPgGo(0);
+    var sec=document.querySelector('section[data-s="'+t+'"]'); if(sec&&lib&&!reduce){ try{ lib.animate(sec,{opacity:[0,1],transform:['translateY(8px)','translateY(0)']},{duration:.26}); }catch(e){} }
+  }); });
+  if(/daily/.test(location.hash)) tabs[1].click();
+})();
+</script>
+</body>
+</html>
