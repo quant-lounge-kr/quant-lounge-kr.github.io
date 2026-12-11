@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-24">
+<meta name="qf-ver" content="2026.12.11-25">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5111,6 +5111,24 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   .ent-gift{padding:8px 11px;font-size:calc(10.5px * var(--fs-scale))}
   .ent-back{padding:8px 12px 8px 9px}
 }
+
+/* v2026.12.11-25 · 실사용 보강 */
+.exp-car{margin:6px 2px 0;font-size:calc(10px * var(--fs-scale));color:var(--tx-3);line-height:1.5}
+.ty-years{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.ty-y{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.03);color:var(--tx-2);font-size:calc(11.5px * var(--fs-scale));font-weight:650}
+.ty-y.on{background:rgba(var(--mint-rgb),.16);border-color:rgba(var(--mint-rgb),.5);color:var(--tx-1)}
+.ty-rows{margin-top:10px}
+.ty-sec{margin:14px 2px 6px;font-size:calc(10.5px * var(--fs-scale));font-weight:700;color:var(--tx-2)}
+.ty-tbl{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.ty-tr{display:grid;grid-template-columns:.7fr 1.3fr 1.2fr .8fr;gap:6px;padding:7px 11px;font-size:calc(11px * var(--fs-scale));border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ty-tr:first-child{border-top:0}
+.ty-tr span:not(:first-child){text-align:right}
+.ty-th{color:var(--tx-3);font-weight:650;background:rgba(var(--fg-rgb),.03)}
+.ty-tr.ty-2{grid-template-columns:1fr auto}
+.ty-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.ty-btns .sheet-btn{width:100%}
+.bkf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bkf-row .sheet-btn{width:100%}
 </style>
 
 </head>
@@ -5331,7 +5349,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       <div class="tools">
         <button id="csvBtn">CSV 복사</button>
         <span class="sep">·</span>
-        <button id="jsonBtn">JSON 백업</button>
+        <button id="jsonBtn">백업 파일</button>
         <button class="rc-btn" id="receiptBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6L8.4 20.5 6 18.9V3.5Z"/><path d="M9.2 8.3h5.6M9.2 11.7h3.4"/></svg>
           정산 영수증
@@ -5407,6 +5425,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
             <span>지출</span>
             <b id="expSum">0원</b>
           </button>
+          <p class="exp-car" id="expCar" hidden></p>
           <div class="exp-body" id="expBody" hidden>
             <div id="expList"></div>
             <button class="add-item sm" id="addExp">＋ 지출 추가</button>
@@ -5604,6 +5623,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           </div>
         </div>
         <div class="car-logs" id="carLogList"></div>
+        <p class="sc-note" id="carNetNote"></p>
       </div>
 
     </div>
@@ -5857,6 +5877,11 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
                 <span class="ml-rv" id="mPeriodV">—</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
+              <button class="ml-row" id="mCarNet">
+                <span class="ml-ric">🚗</span>
+                <span class="ml-rn">주유·정비비를 지출에 넣기</span>
+                <span class="ml-rv" id="mCarNetV">포함</span>
+              </button>
               <button class="ml-row" id="mRest">
                 <span class="ml-ric">🌙</span>
                 <span class="ml-rn">고정휴무 요일</span>
@@ -5873,7 +5898,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <span class="ml-ic b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.4" rx="7.4" ry="2.9"/><path d="M4.6 6.4v5.2c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9V6.4"/><path d="M4.6 11.6v5.2c0 1.6 3.3 2.9 7.4 2.9s7.4-1.3 7.4-2.9v-5.2"/></svg></span>
           <span class="ml-tx">
             <span class="ml-t">데이터 관리</span>
-            <span class="ml-s">CSV · JSON · 클라우드 백업 · 초기화</span>
+            <span class="ml-s">CSV · 1년 세금 정리 · 백업 파일 · 클라우드 백업 · 초기화</span>
           </span>
           <span class="ml-ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15.5 18 9.5"/></svg></span>
         </button>
@@ -5885,9 +5910,14 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
                 <span class="ml-rn">CSV 내보내기 (복사)</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
+              <button class="ml-row" id="mTaxYear">
+                <span class="ml-ric">📑</span>
+                <span class="ml-rn">1년 세금 정리 (종합소득세)</span>
+                <span class="ml-rv">파일 저장</span>
+              </button>
               <button class="ml-row" id="mJson">
                 <span class="ml-ric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8.4V6.6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v10.8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.8"/><path d="M17.6 8.4H14a3.6 3.6 0 0 0 0 7.2h3.6"/></svg></span>
-                <span class="ml-rn">JSON 백업 · 복원</span>
+                <span class="ml-rn">백업 파일 저장 · 복원</span>
                 <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
               </button>
               <button class="ml-row" id="mBackup">
@@ -6245,11 +6275,17 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   <div class="modal msheet" role="dialog" aria-modal="true" aria-label="JSON 백업과 복원">
     <div class="m-head"><b>JSON 백업 · 복원</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
     <div class="m-body">
-      <p class="sheet-desc">모든 기록은 이 브라우저에만 저장돼요. 가끔 백업해 두면 안전해요.</p>
-      <button class="sheet-btn" id="mExport">📋 백업 JSON 복사</button>
+      <p class="sheet-desc">정산·차량·근무시간·일상점검·연락처까지 <b>전부</b> 파일 하나에 담아요.<br>아이폰은 공유 창에서 <b>파일에 저장</b>을 고르면 돼요.</p>
+      <div class="bkf-row">
+        <button class="sheet-btn" id="mBackupFile">📁 백업 파일 저장</button>
+        <button class="sheet-btn gh" id="mRestoreFile">📂 파일에서 복원</button>
+      </div>
+      <input type="file" id="mRestoreInp" accept="application/json,.json,.txt,text/plain" hidden>
+      <p class="sc-note">복원은 이 기기에 없는 기록만 채워요. 이미 있는 기록은 지우거나 바꾸지 않아요.</p>
       <div class="sheet-sep"></div>
-      <div class="bd-lab">백업에서 복원<span>붙여넣고 불러오기</span></div>
-      <textarea id="jsonBox" class="bd-ta" placeholder="여기에 백업 JSON을 붙여넣으세요"></textarea>
+      <div class="bd-lab">텍스트로 옮기기<span>복사 · 붙여넣기</span></div>
+      <button class="sheet-btn gh" id="mExport">📋 전체 백업 복사</button>
+      <textarea id="jsonBox" class="bd-ta" style="margin-top:8px" placeholder="복사해 둔 백업을 여기에 붙여넣으세요"></textarea>
       <button class="sheet-btn gh" id="mLoad" style="margin-top:8px">불러오기</button>
     </div>
   </div>
@@ -6416,12 +6452,30 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   </div>
 </div>
 
+<div class="modal-wrap" id="mTaxYearWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="1년 세금 정리">
+    <div class="m-head"><b>📑 1년 세금 정리</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <p class="sheet-desc">5월 종합소득세 신고 때 볼 1년 합계예요.<br>파일로 저장해 세무사나 홈택스 신고에 참고하세요.</p>
+      <div class="ty-years" id="tyYears" role="group" aria-label="연도 선택"></div>
+      <div id="tyBody"></div>
+      <div class="ty-btns">
+        <button class="sheet-btn" id="tySave">📁 CSV 파일 저장</button>
+        <button class="sheet-btn gh" id="tyCopy">📋 복사</button>
+      </div>
+      <p class="sc-note">원천징수는 통계 화면의 공제율로 계산한 추정이에요. 실제 금액은 홈택스 지급명세서에서 확인하세요.</p>
+    </div>
+  </div>
+</div>
+
 <div class="modal-wrap" id="mDelWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal msheet" role="dialog" aria-modal="true" aria-label="정산 기록 전체 삭제">
     <div class="m-head"><b>정산 기록 전체 삭제</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
     <div class="m-body">
       <p class="sheet-desc">모든 정산 기록을 지워요. <b>되돌릴 수 없어요.</b><br>차량관리 기록은 그대로 남아요.</p>
+      <p class="sheet-desc" id="mDelSync" hidden><b>로그인 중이라 계정과 같은 계정으로 쓰는 다른 기기의 정산 기록도 함께 지워져요.</b></p>
     </div>
     <div class="mdel-foot">
       <button class="mbtn gh" data-close="1">취소</button>
@@ -7104,7 +7158,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-24';
+const QF_VER = '2026.12.11-25';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -7326,8 +7380,18 @@ function normalize(d){
       if(items.length||exps.length||hours>0||households>0||memo.trim()) days[k]={items:items,expenses:exps,hours:hours,hoursCustom:!!custom,households:households,memo:memo};
     });
   }
+  /* v-25 동기화: 날짜별 수정 시각(dayAt) · 지운 시각(dayDel, 400일 보관) · 설정 수정 시각(cfgAt) */
+  var dayAt={}, dayDel={}, _now=Date.now();
+  if(d.dayAt&&typeof d.dayAt==='object') Object.keys(d.dayAt).forEach(function(k){
+    if(!days[k]) return; var t=Number(d.dayAt[k]); if(t>0) dayAt[k]=t;
+  });
+  if(d.dayDel&&typeof d.dayDel==='object') Object.keys(d.dayDel).forEach(function(k){
+    if(days[k]||!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; var t=Number(d.dayDel[k]);
+    if(t>0&&_now-t<400*86400000) dayDel[k]=t;
+  });
   return {presets:presets,goal:Math.max(0,num(d.goal)||3000000),days:days,mode:d.mode==='net'?'net':'gross',
-          paceDays:normPaceDays(d.paceDays),restDays:normRestDays(d.restDays),restOverrides:normRestOv(d.restOverrides)};
+          paceDays:normPaceDays(d.paceDays),restDays:normRestDays(d.restDays),restOverrides:normRestOv(d.restOverrides),
+          dayAt:dayAt,dayDel:dayDel,cfgAt:Math.max(0,Number(d.cfgAt)||0),carNet:d.carNet!==false};
 }
 /* 🌙 고정휴무 요일 (0=일 … 6=토, 중복·범위 밖 제거) */
 function normRestDays(raw){
@@ -7418,6 +7482,7 @@ function save(){
   var ok=true;
   try{
     restCleanStale();
+    if(typeof settleStamp==='function') settleStamp();
     localStorage.setItem(KEY,JSON.stringify(state));
   }catch(e){ ok=false; }
   if(typeof lvRefresh==='function') lvRefresh();
@@ -7437,7 +7502,7 @@ function normalizeWage(w){
   var target=(w&&w.target!==undefined)?Math.min(1000000,Math.max(0,num(w.target))):WAGE_DEF.target;
   var basis=(w.basis==='gross'||w.basis==='net')?w.basis:'auto';
   var defHours=dataNum(w.defHours,0);
-  return {target:target,presets:presets,basis:basis,defHours:defHours};
+  return {target:target,presets:presets,basis:basis,defHours:defHours,at:Math.max(0,Number(w.at)||0)};
 }
 function dataNum(v,fallback){
   var n=hround(Math.max(0,Math.min(24,fnum(v))));
@@ -7452,7 +7517,18 @@ function loadWage(){
   return normalizeWage(WAGE_DEF);
 }
 function saveWage(){
-  try{ localStorage.setItem(WAGE_KEY,JSON.stringify(wage)); }catch(e){}
+  try{
+    var base=_wSnap;
+    if(base==null){
+      var raw=localStorage.getItem(WAGE_KEY);
+      base=wageCanon(raw?normalizeWage(JSON.parse(raw)):normalizeWage(WAGE_DEF));
+    }
+    var c=wageCanon(wage);
+    if(c!==base) wage.at=Date.now();
+    _wSnap=c;
+    localStorage.setItem(WAGE_KEY,JSON.stringify(wage));
+  }catch(e){}
+  if(typeof qfCloudTouch==='function') qfCloudTouch();
 }
 /* 기준별 시급 모수 */
 function rateBase(g,e){
@@ -7491,7 +7567,9 @@ function dayObj(key,create){
 }
 function dGross(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].rate||0)*(d.items[i].count||0);return s;}
 function dCount(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].count||0);return s;}
-function dExp(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.expenses.length;i++)s+=(d.expenses[i].amount||0);return s;}
+function dExpOwn(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.expenses.length;i++)s+=(d.expenses[i].amount||0);return s;}
+/* v-25: 차량관리 주유·정비비도 그날 지출로 (정산 설정에서 끌 수 있음) */
+function dExp(k){return dExpOwn(k)+dExpCar(k);}
 function dHoursAuto(k){
   var d=state.days[k];
   if(!d||d.hoursCustom) return false;
@@ -7515,7 +7593,7 @@ function dHoursShow(k){
 function monthAgg(y,m){
   var pre=y+'-'+pad(m+1)+'-',g=0,e=0,c=0,dd=0,h=0;
   var hhD=0,hhT=0,hhG=0,hhA=0;
-  for(var k in state.days){
+  for(var k in dayKeysMap()){
     if(k.indexOf(pre)!==0) continue;
     var cc=dCount(k), hh=dHours(k);
     if(cc>0||hh>0) dd++;
@@ -7576,7 +7654,7 @@ function monthStreak(y,m){
 }
 function monthBest(y,m){
   var pre=y+'-'+pad(m+1)+'-', key=null, val=0;
-  for(var k in state.days){
+  for(var k in dayKeysMap()){
     if(k.indexOf(pre)!==0) continue;
     var g=dGross(k), v=mode==='net'?(g-dExp(k)):g;
     if(v>val){ val=v; key=k; }
@@ -8652,9 +8730,12 @@ function renderPanel(){
   $('#expHead').setAttribute('aria-expanded',expOpen?'true':'false');
   $('#expBody').hidden=!expOpen;
   var es=day.expenses.reduce(function(a,e){return a+(e.amount||0);},0);
+  var ce=sel?dExpCar(sel):0;
   var esEl=$('#expSum');
-  esEl.textContent=wonW(es);
-  esEl.classList.toggle('has',es>0);
+  esEl.textContent=wonW(es+ce);
+  esEl.classList.toggle('has',(es+ce)>0);
+  var ecEl=$('#expCar');
+  if(ecEl){ ecEl.hidden=!(ce>0); if(ce>0) ecEl.textContent='🚗 차량관리 주유·정비 '+wonW(ce)+' 포함 (차량관리 탭에서 고쳐요)'; }
   if(expOpen){
     $('#expList').innerHTML=day.expenses.map(function(e){
       return '<div class="exp-row" data-eid="'+e.id+'">'+
@@ -8962,7 +9043,7 @@ function bind(){
         var cv=t.value.replace(/[^\d]/g,'').slice(0,9);
         if(cv!==t.value) t.value=cv;
         ex2.amount=cv?parseInt(cv,10):0;
-        var es=day2.expenses.reduce(function(a,x){return a+(x.amount||0);},0);
+        var es=day2.expenses.reduce(function(a,x){return a+(x.amount||0);},0)+dExpCar(sel);
         $('#expSum').textContent=wonW(es);
         $('#expSum').classList.toggle('has',es>0);
         save(); updatePanelTotals(); renderHero(); renderCalendar();
@@ -9133,7 +9214,7 @@ function bind(){
 
   // tools
   $('#csvBtn').addEventListener('click',function(){ copyCSV(); });
-  $('#jsonBtn').addEventListener('click',function(){ copyJSON(); });
+  $('#jsonBtn').addEventListener('click',function(){ openMS('mJsonWrap'); });
 
   // receipt
   $('#receiptBtn').addEventListener('click',openReceipt);
@@ -9181,21 +9262,23 @@ function bind(){
     if(v!==e.target.value) e.target.value=v;
     state.goal=v?parseInt(v,10):0; save(); renderHero();
   });
-  $('#mExport').addEventListener('click',copyJSON);
+  $('#mExport').addEventListener('click',qfBackupCopy);
   $('#mLoad').addEventListener('click',function(){
     try{
       var d=JSON.parse($('#jsonBox').value);
-      if(!d||typeof d!=='object'||!d.days) throw new Error('bad');
-      state=normalize(d); save();
+      var r=qfRestoreAny(d);
       view={y:view.y,m:view.m}; sel=null;
       renderHero(); renderCalendar(); renderPanel(); renderPresetList();
       renderMoreRows();
       $('#jsonBox').value='';
       closeMS('mJsonWrap');
-      toast('백업을 불러왔어요');
+      toast(qfRestoreMsg(r),3600);
     }catch(err){ toast('JSON을 읽을 수 없어요'); }
   });
-  $('#mClear').addEventListener('click',function(){ openMS('mDelWrap'); });
+  $('#mClear').addEventListener('click',function(){
+    var ds=$('#mDelSync'); if(ds) ds.hidden=!(typeof authLoggedIn==='function'&&authLoggedIn());
+    openMS('mDelWrap');
+  });
   var clearGo=$('#mClearGo');
   if(clearGo) clearGo.addEventListener('click',function(){
     state.days={}; state.paceDays={}; state.restOverrides={}; save();
@@ -9363,7 +9446,7 @@ function bindWage(){
 }
 
 /* ---------------- 더보기 메뉴 · 시트 ---------------- */
-var MS_IDS=['mPresetWrap','mGoalWrap','mRestWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mGuideWrap','mRankWrap','mGiftWrap'];
+var MS_IDS=['mTaxYearWrap','mPresetWrap','mGoalWrap','mRestWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mGuideWrap','mRankWrap','mGiftWrap'];
 function openMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mPresetWrap') renderPresetList();
@@ -9419,6 +9502,7 @@ function renderMoreRows(){
   }
   var fv=$('#mFortuneV');
   if(fv) fv.textContent=(ftSkipUntil()>Date.now())?'일주일 쉬는 중':'보기';
+  if(typeof qfCarNetPaint==='function') qfCarNetPaint();
   if(typeof bkRemindPaint==='function') bkRemindPaint();
   if(typeof renderQuickCalls==='function') renderQuickCalls();
 }
@@ -9870,7 +9954,7 @@ function rcBarcode(ctx,x,y,maxW,h,seed){
 function monthData(y,m){
   var pre=y+'-'+pad(m+1)+'-';
   var g=0,e=0,c=0,days=0,h=0,best=null,bestV=0;
-  Object.keys(state.days).filter(function(k){return k.indexOf(pre)===0;}).forEach(function(k){
+  Object.keys(dayKeysMap()).filter(function(k){return k.indexOf(pre)===0;}).forEach(function(k){
     var cc=dCount(k), hh=dHours(k), gg=dGross(k), ee=dExp(k);
     if(!cc&&!hh&&!gg&&!ee) return;
     g+=gg; e+=ee; c+=cc; h+=hh;
@@ -10360,7 +10444,7 @@ function trLab(v){
 /* 모든 연도의 기록 합산 (전체 모드) */
 function allAgg(){
   var g=0,e=0,c=0,dd=0,h=0,map={},keys=[],k;
-  for(k in state.days){
+  for(k in dayKeysMap()){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
     var mk=k.slice(0,7);
     if(!Object.prototype.hasOwnProperty.call(map,mk)){
@@ -10851,7 +10935,12 @@ function normalizeCar(d){
     return {id:l.id||uid(),date:/^\d{4}-\d{2}-\d{2}$/.test(l.date)?l.date:'',
       type:String(l.type||'기타'),amount:Math.max(0,num(l.amount)),memo:String(l.memo||'')};
   }):[];
-  return {odo:Math.max(0,num(d.odo)),q1:clampStep(d.q1,50),q2:clampStep(d.q2,100),items:items,logs:logs};
+  var logDel={}, _n=Date.now();
+  if(d.logDel&&typeof d.logDel==='object') Object.keys(d.logDel).forEach(function(id){
+    var t=Number(d.logDel[id]); if(t>0&&_n-t<400*86400000) logDel[id]=t;
+  });
+  return {odo:Math.max(0,num(d.odo)),q1:clampStep(d.q1,50),q2:clampStep(d.q2,100),items:items,logs:logs,
+    cfgAt:Math.max(0,Number(d.cfgAt)||0),logDel:logDel};
 }
 function loadCar(){
   try{
@@ -10861,7 +10950,9 @@ function loadCar(){
   return normalizeCar({});
 }
 function saveCar(){
-  try{ localStorage.setItem(CAR_KEY,JSON.stringify(car)); }catch(e){}
+  try{ if(typeof carStamp==='function') carStamp(); localStorage.setItem(CAR_KEY,JSON.stringify(car)); }catch(e){}
+  _carExpCache=null;
+  if(typeof qfCloudTouch==='function') qfCloudTouch();
 }
 function setOdo(v,quiet){
   v=Math.max(0,Math.min(9999999,Math.round(num(v))));
@@ -11173,6 +11264,7 @@ function bindCar(){
     $('#cAmt').value=''; $('#cMemo').value='';
     renderCar();
     toast('기록을 추가했어요');
+    try{ qfCarDupWarn(d); renderHero(); renderCalendar(); if(TAB==='stats') renderStats(); }catch(e){}
   }
   $('#cAdd').addEventListener('click',addLog);
   $('#cMemo').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addLog(); } });
@@ -11182,6 +11274,7 @@ function bindCar(){
     var id=row.getAttribute('data-lid');
     car.logs=car.logs.filter(function(l){return l.id!==id;});
     saveCar(); renderCar(); toast('기록을 지웠어요');
+    try{ renderHero(); renderCalendar(); if(TAB==='stats') renderStats(); }catch(e){}
   });
 }
 
@@ -11190,7 +11283,7 @@ function monthCSV(){
   var pre=view.y+'-'+pad(view.m+1)+'-';
   var rows=[['날짜','요일','건수','가구수','근무시간','총수입','지출','순수익']];
   var tG=0,tE=0,tC=0,tH=0,tHh=0;
-  Object.keys(state.days).filter(function(k){return k.indexOf(pre)===0;}).sort().forEach(function(k){
+  Object.keys(dayKeysMap()).filter(function(k){return k.indexOf(pre)===0;}).sort().forEach(function(k){
     var c=dCount(k),g=dGross(k),e=dExp(k),h=dHours(k),hh=dayHouse(k);
     if(!c&&!g&&!e&&!h&&!hh) return;
     var dt=new Date(k+'T00:00:00');
@@ -19560,6 +19653,7 @@ function bkApply(model){
     try{ localStorage.setItem(k,model.keys[k]); n++; }catch(e){}
   });
   state=load(); car=loadCar(); loadPrefs(); wage=loadWage();
+  _sSnap=null; _cSnap=null; _wSnap=null; _carExpCache=null;
   mode=state.mode||'gross';
   var now=new Date();
   view=viewOfKey(dkey(now.getFullYear(),now.getMonth(),now.getDate()));
@@ -19752,6 +19846,8 @@ function cmpBucket(from,to){
         out[b]+=c;
         rates[b].push(it.rate||0);
       });
+    }else{
+      out.exp+=dExpCar(k);
     }
     d.setDate(d.getDate()+1);
   }
@@ -20023,7 +20119,7 @@ function clSaveToday(btn){
   var exp=clNum('#clExp'), hrs=clFnum('#clHours');
   if(!gen&&!fresh&&!exp&&!(hrs>0)){ toast('먼저 숫자를 넣어 주세요'); return; }
   var k=qfTodayKey();
-  var has=!!(state.days[k]&&(dCount(k)>0||dExp(k)>0));
+  var has=!!(state.days[k]&&(dCount(k)>0||dExpOwn(k)>0));
   if(has&&!(Date.now()<_clArmUntil)){
     _clArmUntil=Date.now()+3500;
     if(btn){
@@ -20227,7 +20323,7 @@ function dpCopyApply(){
   var src=dpSrcDay(sel);
   if(!src) return;
   var btn=$('#dpCopyBtn');
-  var has=!!(state.days[sel]&&(dCount(sel)>0||dExp(sel)>0));
+  var has=!!(state.days[sel]&&(dCount(sel)>0||dExpOwn(sel)>0));
   if(has&&!(Date.now()<_copyArmUntil)){
     _copyArmUntil=Date.now()+3500;
     if(btn){ btn.classList.add('arm'); btn.textContent='한 번 더 누르면 덮어써요'; }
@@ -22083,11 +22179,21 @@ function qfSyncPutRaw(b){
 function qfSyncPut(){
   if(!AUTH.uid) return Promise.reject(new Error('NO_AUTH'));
   qfSyncUI('busy');
-  var b=qfBundle();
-  return qfSyncPutRaw(b).then(function(){
-    AUTH.syncAt=Date.now(); authSave(); qfSyncUI('ok'); authPaint();
-    return b;
+  var info={hadCloud:false,changed:0};
+  /* v-25: 먼저 계정 기록을 받아 날짜별로 합친 뒤 올린다. 받기에 실패하면 올리지 않는다 (덮어쓰기 방지). */
+  return qfSyncGet().then(function(cb){
+    if(cb&&typeof cb==='object'){
+      var dd=cb.data||{};
+      info.hadCloud=!!(dd.settle&&dd.settle.days&&Object.keys(dd.settle.days).length);
+      try{ info.changed=qfApplyBundle(cb)||0; }catch(e){}
+    }
+    var b=qfBundle();
+    return qfSyncPutRaw(b);
+  }).then(function(){
+    AUTH.syncAt=Date.now(); authSave(); qfSyncPending=false; qfSyncUI('ok'); authPaint();
+    return info;
   },function(e){
+    qfSyncPending=true;
     qfSyncUI('err');
     if(!e.code){ e.code='SYNC_'+((e&&e.message)||'ERR'); }
     throw e;
@@ -22150,7 +22256,7 @@ function mgApplyCloud(b){
   }catch(e){}
   return ch;
 }
-function qfApplyBundle(b){
+function qfApplyBundleInner(b){
   if(!b||typeof b!=='object') return 0;
   var n=0;
   /* 번들 닉네임: 비어 있으면 로컬 닉네임을 지우지 않고, 로컬이 비었을 때만 서버 값을 채운다 */
@@ -22167,23 +22273,33 @@ function qfApplyBundle(b){
       }
     }catch(e){}
   }
-  if(d.settle&&typeof d.settle==='object'&&d.settle.days){
+  var vis=0;
+  if(d.settle&&typeof d.settle==='object'){
     try{
-      var local=(state&&state.days)?JSON.parse(JSON.stringify(state)):normalize({});
-      var cloud=normalize(d.settle);
-      Object.keys(cloud.days||{}).forEach(function(k){ if(!local.days[k]) local.days[k]=cloud.days[k]; });
-      if(!local.paceDays||typeof local.paceDays!=='object') local.paceDays={};
-      Object.keys(cloud.paceDays||{}).forEach(function(k){ if(local.paceDays[k]===undefined) local.paceDays[k]=cloud.paceDays[k]; });
-      if(!(local.restDays&&local.restDays.length)&&cloud.restDays&&cloud.restDays.length) local.restDays=cloud.restDays;
-      if(!local.restOverrides||typeof local.restOverrides!=='object') local.restOverrides={};
-      Object.keys(cloud.restOverrides||{}).forEach(function(k){ if(local.restOverrides[k]===undefined) local.restOverrides[k]=cloud.restOverrides[k]; });
-      if((!local.presets||!local.presets.length)&&Array.isArray(cloud.presets)&&cloud.presets.length) local.presets=cloud.presets;
-      if(!(local.goal>0)&&cloud.goal>0) local.goal=cloud.goal;
-      state=normalize(local); save(); n++;
+      /* 이 기기의 아직 표시 안 된 수정부터 시각을 찍고, 날짜별로 합친다 */
+      settleStamp(); settlePersistQuiet();
+      var md=state.mode, before=JSON.stringify(settleSnapOf(state));
+      var rs=mergeSettle(state,d.settle);
+      state=rs.state; state.mode=md;
+      settlePersistQuiet();
+      if(JSON.stringify(settleSnapOf(state))!==before){ n++; vis++; }
     }catch(e){}
   }
-  if(d.car&&typeof d.car==='object'){ try{ car=normalizeCar(d.car); saveCar(); n++; }catch(e){} }
-  if(d.wage&&typeof d.wage==='object'){ try{ wage=normalizeWage(d.wage); saveWage(); n++; }catch(e){} }
+  if(d.car&&typeof d.car==='object'){
+    try{
+      carStamp(); carPersistQuiet();
+      var cb0=carCfgCanon(car)+'|'+car.logs.length+'|'+car.logs.map(function(l){return l.id;}).join(',');
+      var rc=mergeCar(car,d.car);
+      car=rc.car; carPersistQuiet();
+      if(carCfgCanon(car)+'|'+car.logs.length+'|'+car.logs.map(function(l){return l.id;}).join(',')!==cb0){ n++; vis++; }
+    }catch(e){}
+  }
+  if(d.wage&&typeof d.wage==='object'){
+    try{
+      var w2=normalizeWage(d.wage);
+      if((w2.at||0)>(wage.at||0)){ wage=w2; wagePersistQuiet(); n++; vis++; }
+    }catch(e){}
+  }
   if(d.fortune&&d.fortune.birthDate){
     try{
       var lp=ftProfileRaw();
@@ -22207,12 +22323,14 @@ function qfApplyBundle(b){
       inspLoad(); inspRefreshRow(); n++;
     }catch(e){}
   }
-  try{ renderHero(); renderCalendar(); renderPanel(); renderStats(); renderCar(); renderWageUI(); renderMoreRows(); }catch(e){}
+  if(vis){ try{ renderHero(); renderCalendar(); renderPanel(); renderStats(); renderCar(); renderWageUI(); renderMoreRows(); }catch(e){} }
   lvRefresh();
   return n;
 }
 function qfCloudTouch(){
   if(!AUTH.uid) return;
+  if(qfApplying) return;
+  if(navigator.onLine===false){ qfSyncPending=true; return; }
   clearTimeout(qfSyncTimer);
   qfSyncTimer=setTimeout(function(){
     qfSyncTimer=null;
@@ -22318,26 +22436,14 @@ function authSubmit(){
     if(isUp&&nick){ LGS.nick=nick; lgSavePrefs(); nickMirror(nick); lgRenderNick(); }
     else { qfNickMerge(AUTH.nick); }
     authSave(); authPaint();
-    return qfSyncGet().then(function(b){
-      if(b&&typeof b.nick==='string'&&qfNickMerge(b.nick)){ authSave(); authPaint(); }
-      mgApplyCloud(b);
-      var d=(b&&b.data)||{};
-      var has=!!(d.settle&&d.settle.days&&Object.keys(d.settle.days).length)||!!(d.insp&&d.insp.data&&Object.keys(d.insp.data).length);
-      if(has){
-        AUTH_ST.pending=b; AUTH_ST.busy=false;
-        AUTH_ST.msg='로그인했어요. 계정에 저장된 기록이 있어요 — 어떻게 할지 골라 주세요.';
-        authRender(); return;
-      }
-      return qfSyncPut().then(function(){
-        AUTH_ST.busy=false; AUTH_ST.msg='로그인했어요 · 이 기기 기록을 계정에 동기화했어요.';
-        authRender(); toast('로그인했어요 · 데이터를 동기화했어요');
-        setTimeout(function(){ closeMS('mAuthWrap'); },1100);
-      },function(){
-        AUTH_ST.busy=false; AUTH_ST.msg='로그인했어요. 동기화는 지금 동기화 버튼으로 다시 시도할 수 있어요.';
-        authRender();
-      });
+    /* v-25: 계정 기록과 이 기기 기록을 날짜별로 합친다 (어느 쪽도 지우지 않음) */
+    return qfSyncPut().then(function(info){
+      AUTH_ST.busy=false;
+      AUTH_ST.msg=(info&&info.hadCloud)?'로그인했어요 · 계정 기록과 이 기기 기록을 합쳤어요 (지운 기록 없음)':'로그인했어요 · 이 기기 기록을 계정에 동기화했어요.';
+      authRender(); toast((info&&info.hadCloud)?'계정 기록과 합쳤어요':'로그인했어요 · 데이터를 동기화했어요');
+      setTimeout(function(){ closeMS('mAuthWrap'); },1300);
     },function(){
-      AUTH_ST.busy=false; AUTH_ST.msg='로그인했어요. 계정 기록 확인이 안 돼 동기화는 나중에 다시 시도할게요.';
+      AUTH_ST.busy=false; AUTH_ST.msg='로그인했어요. 계정 기록을 확인하지 못해 동기화는 인터넷이 연결되면 다시 할게요.';
       authRender();
     });
   }).catch(function(e){
@@ -22348,7 +22454,6 @@ function authRestoreChoose(mode){
   var b=AUTH_ST.pending; if(!b||AUTH_ST.busy) return;
   AUTH_ST.busy=true; AUTH_ST.msg=''; AUTH_ST.err=''; authRender();
   var n=0;
-  if(mode==='merge'){ n=qfApplyBundle(b); }
   AUTH_ST.pending=null;
   qfSyncPut().then(function(){
     AUTH_ST.busy=false;
@@ -22435,6 +22540,506 @@ function lvRestoreSignupBonus(){
   }catch(e){}
 }
 
+/* ================= v2026.12.11-25 · 실사용 보강 =================
+   ① 두 기기 동기화: 날짜별로 최신 기록을 합치기 (덮어쓰기 없음, 지운 날은 지운 시각으로 전달)
+   ② 차량관리 주유·정비비를 그날 지출로 순수익·세금 계산에 반영
+   ③ 오프라인 캐시(서비스 워커) — 인터넷이 없어도 앱이 열림
+   ④ 1년 세금 정리 (종합소득세용 CSV 파일)
+   ⑤ 전체 백업 파일 저장 · 복원 (복원은 있는 기록을 지우지 않고 빠진 것만 채움)
+   ⑥ 폰에서 열면 오늘 입력 바로 열기, 운세 자동 팝업 없음 */
+
+/* ---- ② 차량 지출 ---- */
+var _carExpCache=null;
+function carExpMap(){
+  if(_carExpCache) return _carExpCache;
+  var m={};
+  if(!car) return m;
+  try{ ((car&&car.logs)||[]).forEach(function(l){ if(l&&l.date&&l.amount>0) m[l.date]=(m[l.date]||0)+l.amount; }); }catch(e){}
+  _carExpCache=m;
+  return m;
+}
+function carInNet(){ return !!(state&&state.carNet!==false); }
+function dExpCar(k){ if(!carInNet()) return 0; return carExpMap()[k]||0; }
+function dayKeysMap(){
+  var o={}, k;
+  for(k in state.days) o[k]=1;
+  if(carInNet()){ var m=carExpMap(); for(k in m) o[k]=1; }
+  return o;
+}
+function qfCarNetPaint(){
+  var v=$('#mCarNetV'); if(v) v.textContent=carInNet()?'포함':'빼기';
+  var n=$('#carNetNote');
+  if(n) n.textContent=carInNet()
+    ?'주유·정비 기록은 그날 지출로 순수익·세금 계산에 들어가요. 정산 화면 지출에 같은 금액을 또 넣지 마세요. (더보기 → 정산 설정에서 뺄 수 있어요)'
+    :'주유·정비 기록을 순수익 계산에서 빼 둔 상태예요. (더보기 → 정산 설정에서 바꿀 수 있어요)';
+}
+function qfCarNetToggle(){
+  state.carNet=!carInNet();
+  save();
+  _carExpCache=null;
+  qfCarNetPaint();
+  try{ renderHero(); renderCalendar(); renderPanel(); if(TAB==='stats') renderStats(); }catch(e){}
+  toast(carInNet()?'주유·정비비를 지출에 넣어 계산해요':'주유·정비비를 지출 계산에서 뺐어요');
+}
+function qfCarDupWarn(date){
+  if(!carInNet()) return;
+  var d=state.days[date]; if(!d) return;
+  var dup=(d.expenses||[]).some(function(e){ return e.amount>0&&/유류|주유|기름|연료|정비|수리|세차/.test(e.name||''); });
+  if(dup) toast('그날 정산 지출에 기름값·정비비가 이미 있어요. 같은 돈이면 한쪽을 지워 주세요',4200);
+}
+
+/* ---- ① 동기화: 날짜별 수정 시각 ---- */
+function dayCanon(day){
+  if(!day) return '';
+  return JSON.stringify([
+    (day.items||[]).map(function(i){ return [i.id,i.presetId||null,String(i.name||''),+i.rate||0,+i.count||0]; }),
+    (day.expenses||[]).map(function(e){ return [e.id,String(e.name||''),+e.amount||0]; }),
+    +day.hours||0, !!day.hoursCustom, +day.households||0, String(day.memo||'')
+  ]);
+}
+function cfgCanon(s){
+  return JSON.stringify([
+    (s.presets||[]).map(function(p){ return [p.id,String(p.name||''),+p.rate||0]; }),
+    +s.goal||0, s.restDays||[], s.restOverrides||{}, s.paceDays||{}, s.carNet!==false
+  ]);
+}
+var _sSnap=null;
+function settleSnapOf(s){
+  var d={}, k;
+  for(k in (s.days||{})) d[k]=dayCanon(s.days[k]);
+  return {days:d,cfg:cfgCanon(s)};
+}
+function settleSnapBase(){
+  if(_sSnap) return _sSnap;
+  var st=null;
+  try{ var raw=localStorage.getItem(KEY); if(raw) st=normalize(JSON.parse(raw)); }catch(e){}
+  _sSnap=settleSnapOf(st||normalize({}));
+  return _sSnap;
+}
+/* save() 때마다 바뀐 날짜에 수정 시각, 사라진 날짜에 지운 시각을 남긴다 */
+function settleStamp(){
+  if(!state) return;
+  var base=settleSnapBase(), now=Date.now(), cur={}, k;
+  if(!state.dayAt||typeof state.dayAt!=='object') state.dayAt={};
+  if(!state.dayDel||typeof state.dayDel!=='object') state.dayDel={};
+  for(k in state.days){
+    var c=dayCanon(state.days[k]); cur[k]=c;
+    if(base.days[k]!==c){ state.dayAt[k]=now; delete state.dayDel[k]; }
+  }
+  for(k in base.days){
+    if(!Object.prototype.hasOwnProperty.call(cur,k)){ state.dayDel[k]=now; delete state.dayAt[k]; }
+  }
+  var cf=cfgCanon(state);
+  if(cf!==base.cfg) state.cfgAt=now;
+  _sSnap={days:cur,cfg:cf};
+}
+function settlePersistQuiet(){
+  try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){}
+  _sSnap=settleSnapOf(state);
+}
+function presetsLookDefault(ps){
+  var a=JSON.stringify((ps||[]).map(function(p){ return [String(p.name||''),+p.rate||0]; }));
+  var b=JSON.stringify(defaultPresets().map(function(p){ return [String(p.name||''),+p.rate||0]; }));
+  return a===b;
+}
+/* a=이 기기, b=계정. 날짜마다 더 늦게 바뀐 쪽을 쓴다. 한쪽에만 있는 날짜는 그대로 살린다. */
+function mergeSettle(a,b){
+  a=normalize(JSON.parse(JSON.stringify(a||{})));
+  b=normalize(JSON.parse(JSON.stringify(b||{})));
+  var out=a, keys={}, k, ch=0;
+  [a.days,b.days,a.dayDel,b.dayDel].forEach(function(o){ for(var x in o) keys[x]=1; });
+  for(k in keys){
+    var sa=a.days[k]?{ex:1,t:a.dayAt[k]||0}:(a.dayDel[k]?{ex:0,t:a.dayDel[k]}:null);
+    var sb=b.days[k]?{ex:1,t:b.dayAt[k]||0}:(b.dayDel[k]?{ex:0,t:b.dayDel[k]}:null);
+    var useB=false;
+    if(!sb) useB=false;
+    else if(!sa) useB=true;
+    else if(sb.t>sa.t) useB=true;
+    else if(sb.t===sa.t&&!sa.ex&&sb.ex) useB=true;
+    if(!useB) continue;
+    if(sb.ex){
+      if(dayCanon(out.days[k])!==dayCanon(b.days[k])) ch++;
+      out.days[k]=b.days[k];
+      if(sb.t) out.dayAt[k]=sb.t; else delete out.dayAt[k];
+      delete out.dayDel[k];
+    }else{
+      if(out.days[k]) ch++;
+      delete out.days[k]; delete out.dayAt[k];
+      out.dayDel[k]=sb.t;
+    }
+  }
+  var ta=a.cfgAt||0, tb=b.cfgAt||0, cfgB=false;
+  if(tb>ta) cfgB=true;
+  else if(tb===ta&&!Object.keys(a.days).length&&Object.keys(b.days).length) cfgB=true;   /* 새 기기 */
+  if(cfgB){
+    if(cfgCanon(a)!==cfgCanon(b)) ch++;
+    out.presets=b.presets; out.goal=b.goal; out.restDays=b.restDays; out.carNet=b.carNet; out.cfgAt=tb;
+    out.restOverrides=b.restOverrides; out.paceDays=b.paceDays;
+  }else if(!ta&&!tb){
+    /* 둘 다 예전 기록(시각 없음): 이 기기 값이 기본값이면 계정 값으로 채우고, 날짜별 값은 합친다 */
+    if(presetsLookDefault(a.presets)&&!presetsLookDefault(b.presets)){ out.presets=b.presets; ch++; }
+    if(a.goal===3000000&&b.goal&&b.goal!==3000000){ out.goal=b.goal; ch++; }
+    if(!a.restDays.length&&b.restDays.length){ out.restDays=b.restDays; ch++; }
+    ['restOverrides','paceDays'].forEach(function(f){
+      for(var x in (b[f]||{})) if(out[f][x]===undefined){ out[f][x]=b[f][x]; ch++; }
+    });
+  }
+  return {state:out,changed:ch};
+}
+
+/* ---- ① 차량 기록 동기화 ---- */
+function carCfgCanon(c){
+  return JSON.stringify([+c.odo||0,c.q1,c.q2,(c.items||[]).map(function(i){ return [i.id,i.name,i.cycle,i.last]; })]);
+}
+function carSnapOf(c){
+  var ids={};
+  ((c&&c.logs)||[]).forEach(function(l){ ids[l.id]=1; });
+  return {cfg:carCfgCanon(c||{}),ids:ids};
+}
+var _cSnap=null;
+function carSnapBase(){
+  if(_cSnap) return _cSnap;
+  var c=null;
+  try{ var raw=localStorage.getItem(CAR_KEY); if(raw) c=normalizeCar(JSON.parse(raw)); }catch(e){}
+  _cSnap=carSnapOf(c||normalizeCar({}));
+  return _cSnap;
+}
+function carStamp(){
+  if(!car) return;
+  var base=carSnapBase(), now=Date.now(), cur=carSnapOf(car), id;
+  if(!car.logDel||typeof car.logDel!=='object') car.logDel={};
+  for(id in base.ids){ if(!cur.ids[id]) car.logDel[id]=now; }
+  if(cur.cfg!==base.cfg) car.cfgAt=now;
+  _cSnap=cur;
+}
+function carPersistQuiet(){
+  try{ localStorage.setItem(CAR_KEY,JSON.stringify(car)); }catch(e){}
+  _cSnap=carSnapOf(car); _carExpCache=null;
+}
+function mergeCar(a,b){
+  a=normalizeCar(JSON.parse(JSON.stringify(a||{})));
+  b=normalizeCar(JSON.parse(JSON.stringify(b||{})));
+  var del={}, id, ch=0, seen={}, logs=[];
+  [a.logDel,b.logDel].forEach(function(o){ for(id in o) del[id]=Math.max(del[id]||0,o[id]); });
+  a.logs.forEach(function(l){ if(del[l.id]){ ch++; return; } seen[l.id]=1; logs.push(l); });
+  b.logs.forEach(function(l){ if(del[l.id]||seen[l.id]) return; seen[l.id]=1; logs.push(l); ch++; });
+  var out=a, ta=a.cfgAt||0, tb=b.cfgAt||0;
+  if(tb>ta||(tb===ta&&!(a.odo>0)&&b.odo>0)){
+    if(carCfgCanon(a)!==carCfgCanon(b)) ch++;
+    out.odo=b.odo; out.q1=b.q1; out.q2=b.q2; out.items=b.items; out.cfgAt=tb;
+  }
+  out.logs=logs; out.logDel=del;
+  return {car:out,changed:ch};
+}
+var _wSnap=null;
+function wageCanon(w){ return JSON.stringify([w.target,w.presets,w.basis,w.defHours]); }
+function wagePersistQuiet(){
+  try{ localStorage.setItem(WAGE_KEY,JSON.stringify(wage)); }catch(e){}
+  _wSnap=wageCanon(wage);
+}
+
+/* 계정 기록을 합치는 동안 생기는 저장은 다시 동기화를 부르지 않는다 (무한 반복 방지) */
+var qfApplying=false;
+function qfApplyBundle(b){
+  qfApplying=true;
+  try{ return qfApplyBundleInner(b); }finally{ qfApplying=false; }
+}
+
+/* ---- ① 자동 동기화 시점: 앱을 열 때 · 다시 볼 때 · 인터넷이 돌아올 때 ---- */
+var qfSyncPending=false, qfSyncLastTry=0;
+function qfSyncAuto(force){
+  try{
+    if(!authLoggedIn()) return;
+    if(!force&&Date.now()-qfSyncLastTry<60000) return;
+    if(navigator.onLine===false){ qfSyncPending=true; return; }
+    qfSyncLastTry=Date.now();
+    qfCloudTouch();
+  }catch(e){}
+}
+
+/* ---- 파일 저장 (아이폰은 공유 시트 → 파일에 저장) ---- */
+function qfDownload(blob,name,okMsg){
+  try{
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; a.rel='noopener'; a.style.display='none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); a.parentNode.removeChild(a); }catch(e){} },4000);
+    toast(okMsg||'파일을 저장했어요');
+  }catch(e){ toast('파일로 저장하지 못했어요'); }
+}
+function qfSaveFile(name,text,mime,okMsg){
+  var blob;
+  try{ blob=new Blob([text],{type:mime}); }catch(e){ copyText(text,'파일 대신 복사했어요'); return; }
+  try{
+    var file=new File([blob],name,{type:mime});
+    if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:name}).then(function(){ toast(okMsg||'저장했어요'); },function(err){
+        if(err&&err.name==='AbortError') return;
+        qfDownload(blob,name,okMsg);
+      });
+      return;
+    }
+  }catch(e){}
+  qfDownload(blob,name,okMsg);
+}
+function qfFileStamp(){
+  var n=new Date();
+  return n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate());
+}
+
+/* ---- ⑤ 전체 백업 파일 ---- */
+function qfFullBackup(){
+  var m=bkCollect();
+  try{ if(typeof QC_KEY!=='undefined'){ var q=localStorage.getItem(QC_KEY); if(q) m.keys[QC_KEY]=q; } }catch(e){}
+  m.app='quickflex'; m.kind='full';
+  return m;
+}
+function qfBackupSave(){
+  var txt=JSON.stringify(qfFullBackup());
+  qfSaveFile('퀵플렉스-백업-'+qfFileStamp()+'.json',txt,'application/json','백업 파일을 저장했어요');
+}
+function qfBackupCopy(){
+  copyText(JSON.stringify(qfFullBackup()),'전체 백업을 복사했어요');
+}
+/* 복원: 이 기기에 없는 날짜만 채운다. 이미 있는 기록은 건드리지 않는다. */
+function restoreFillSettle(src){
+  var b=normalize(src), n=0, k;
+  var fresh=!Object.keys(state.days).length;
+  for(k in b.days){ if(!state.days[k]){ state.days[k]=b.days[k]; n++; } }
+  if(fresh){ state.presets=b.presets; state.goal=b.goal; state.restDays=b.restDays; state.carNet=b.carNet; }
+  ['restOverrides','paceDays'].forEach(function(f){
+    if(!state[f]||typeof state[f]!=='object') state[f]={};
+    for(k in (b[f]||{})) if(state[f][k]===undefined) state[f][k]=b[f][k];
+  });
+  save();
+  return n;
+}
+function restoreFillCar(src){
+  var b=normalizeCar(src), have={}, n=0;
+  car.logs.forEach(function(l){ have[l.id]=1; });
+  if(!car.logDel) car.logDel={};
+  b.logs.forEach(function(l){ if(have[l.id]) return; car.logs.push(l); delete car.logDel[l.id]; n++; });
+  if(!(car.odo>0)&&b.odo>0){ car.odo=b.odo; car.q1=b.q1; car.q2=b.q2; car.items=b.items; }
+  saveCar();
+  return n;
+}
+function qfRestoreAny(obj){
+  if(!obj||typeof obj!=='object') throw new Error('bad');
+  var res={days:0,car:0};
+  if(obj.keys&&typeof obj.keys==='object'){
+    var K=obj.keys;
+    if(typeof K[KEY]==='string') res.days=restoreFillSettle(JSON.parse(K[KEY]));
+    if(typeof K[CAR_KEY]==='string') res.car=restoreFillCar(JSON.parse(K[CAR_KEY]));
+    if(typeof K[WAGE_KEY]==='string'){
+      var w=normalizeWage(JSON.parse(K[WAGE_KEY]));
+      if(!(wage&&wage.at>0)&&wageCanon(w)!==wageCanon(wage)){ wage=w; saveWage(); }
+    }
+    if(typeof K[INSP_KEY]==='string'){
+      try{
+        var src=JSON.parse(K[INSP_KEY])||{}, cur={};
+        try{ cur=JSON.parse(localStorage.getItem(INSP_KEY)||'{}')||{}; }catch(e2){}
+        Object.keys(src).forEach(function(k){ if(!cur[k]) cur[k]=src[k]; });
+        localStorage.setItem(INSP_KEY,JSON.stringify(cur));
+        inspLoad(); inspRefreshRow();
+      }catch(e){}
+    }
+    var extra=[PREF_KEY,INS_KEY,INSP_META_KEY,FT_PROFILE_KEY];
+    if(typeof QC_KEY!=='undefined') extra.push(QC_KEY);
+    extra.forEach(function(k){
+      try{ if(typeof K[k]==='string'&&!localStorage.getItem(k)) localStorage.setItem(k,K[k]); }catch(e){}
+    });
+    try{ loadPrefs(); }catch(e){}
+    try{ if(typeof QC_KEY!=='undefined'&&typeof loadQuickCalls==='function') loadQuickCalls(); }catch(e){}
+  }else if(obj.days&&typeof obj.days==='object'){
+    res.days=restoreFillSettle(obj);
+  }else throw new Error('bad');
+  try{ renderHero(); renderCalendar(); renderPanel(); renderPresetList(); renderStats(); renderCar(); renderWageUI(); renderMoreRows(); }catch(e){}
+  return res;
+}
+function qfRestoreMsg(r){
+  if(!r.days&&!r.car) return '새로 더할 기록이 없었어요 · 이미 다 들어 있어요';
+  var p=[];
+  if(r.days) p.push('정산 '+r.days+'일');
+  if(r.car) p.push('차량 기록 '+r.car+'건');
+  return p.join(' · ')+'을 되살렸어요 · 있던 기록은 그대로예요';
+}
+function qfRestoreFile(file){
+  if(!file) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var r=qfRestoreAny(JSON.parse(String(rd.result||'')));
+      closeMS('mJsonWrap');
+      toast(qfRestoreMsg(r),3600);
+    }catch(e){ toast('백업 파일을 읽을 수 없어요'); }
+  };
+  rd.onerror=function(){ toast('백업 파일을 읽을 수 없어요'); };
+  rd.readAsText(file);
+}
+
+/* ---- ④ 1년 세금 정리 ---- */
+var tyYear=0;
+function tyYears(){
+  var ys={}, k, now=new Date().getFullYear();
+  for(k in state.days) ys[+k.slice(0,4)]=1;
+  ((car&&car.logs)||[]).forEach(function(l){ if(l.date) ys[+l.date.slice(0,4)]=1; });
+  ys[now]=1;
+  return Object.keys(ys).map(Number).filter(function(y){ return y>2000&&y<=now; }).sort(function(a,b){ return b-a; }).slice(0,6);
+}
+function tyDefaultYear(){
+  var n=new Date(), y=n.getFullYear();
+  if(n.getMonth()<=5){
+    var py=y-1, has=Object.keys(state.days).some(function(k){ return k.indexOf(py+'-')===0; });
+    if(has) return py;
+  }
+  return y;
+}
+function tyCompute(y){
+  var pre=y+'-', months=[], i, k, keys=dayKeysMap();
+  for(i=0;i<12;i++) months.push({m:i+1,gross:0,own:0,car:0,count:0,days:0});
+  var expBy={}, carBy={};
+  for(k in keys){
+    if(k.indexOf(pre)!==0) continue;
+    var mi=+k.slice(5,7)-1; if(!(mi>=0&&mi<12)) continue;
+    var M=months[mi], cc=dCount(k), hh=dHours(k);
+    M.gross+=dGross(k); M.count+=cc;
+    if(cc>0||hh>0) M.days++;
+    var d=state.days[k];
+    if(d) (d.expenses||[]).forEach(function(e){
+      if(!(e.amount>0)) return;
+      M.own+=e.amount;
+      var nm=String(e.name||'').trim()||'기타 지출';
+      expBy[nm]=(expBy[nm]||0)+e.amount;
+    });
+  }
+  var withCar=carInNet();
+  if(withCar) ((car&&car.logs)||[]).forEach(function(l){
+    if(!l.date||l.date.indexOf(pre)!==0||!(l.amount>0)) return;
+    var mi2=+l.date.slice(5,7)-1; if(!(mi2>=0&&mi2<12)) return;
+    months[mi2].car+=l.amount;
+    var nm2='차량 '+(l.type||'기타');
+    carBy[nm2]=(carBy[nm2]||0)+l.amount;
+  });
+  var t={gross:0,own:0,car:0,count:0,days:0};
+  months.forEach(function(M){
+    t.gross+=M.gross; t.own+=M.own; t.car+=M.car; t.count+=M.count; t.days+=M.days;
+    M.wh=Math.floor(M.gross*taxRate/100);
+  });
+  t.wh=Math.floor(t.gross*taxRate/100);
+  t.exp=t.own+t.car;
+  var by=[];
+  Object.keys(expBy).forEach(function(n){ by.push([n,expBy[n]]); });
+  Object.keys(carBy).forEach(function(n){ by.push([n,carBy[n]]); });
+  by.sort(function(a,b){ return b[1]-a[1]; });
+  return {y:y,months:months,t:t,by:by,withCar:withCar,rate:taxRate};
+}
+function tyRender(){
+  var box=$('#tyBody'), yb=$('#tyYears'); if(!box||!yb) return;
+  var ys=tyYears();
+  if(!tyYear||ys.indexOf(tyYear)<0) tyYear=tyDefaultYear();
+  if(ys.indexOf(tyYear)<0) ys.unshift(tyYear);
+  yb.innerHTML=ys.map(function(y){
+    return '<button type="button" class="ty-y'+(y===tyYear?' on':'')+'" data-ty="'+y+'" aria-pressed="'+(y===tyYear)+'">'+y+'년</button>';
+  }).join('');
+  var r=tyCompute(tyYear), t=r.t;
+  var rateTx=(Math.round(r.rate*10)/10)+'%';
+  var html='<div class="tax-rows ty-rows">'+
+    '<div class="wide"><k>'+tyYear+'년 총수입 (세전)</k><b>'+wonW(t.gross)+'</b></div>'+
+    '<div><k>원천징수 추정 <i>'+rateTx+'</i></k><b class="minus">−'+wonW(t.wh)+'</b></div>'+
+    '<div><k>받은 돈 추정 (세후)</k><b>'+wonW(t.gross-t.wh)+'</b></div>'+
+    '<div><k>지출 합계'+(r.withCar?' <i>차량 포함</i>':'')+'</k><b class="minus">−'+wonW(t.exp)+'</b></div>'+
+    '<div><k>근무일 · 배송</k><b>'+won(t.days)+'일 · '+won(t.count)+'건</b></div>'+
+    '</div>';
+  html+='<div class="ty-sec">월별</div><div class="ty-tbl"><div class="ty-tr ty-th"><span>월</span><span>총수입</span><span>지출</span><span>건수</span></div>';
+  r.months.forEach(function(M){
+    if(!M.gross&&!M.own&&!M.car&&!M.count) return;
+    html+='<div class="ty-tr"><span>'+M.m+'월</span><span>'+won(M.gross)+'</span><span>'+won(M.own+M.car)+'</span><span>'+won(M.count)+'</span></div>';
+  });
+  html+='</div>';
+  if(r.by.length){
+    html+='<div class="ty-sec">지출 항목별</div><div class="ty-tbl">';
+    r.by.slice(0,10).forEach(function(p){ html+='<div class="ty-tr ty-2"><span>'+esc(p[0])+'</span><span>'+won(p[1])+'원</span></div>'; });
+    html+='</div>';
+  }
+  if(!t.gross&&!t.exp) html+='<p class="sc-note">'+tyYear+'년 기록이 아직 없어요.</p>';
+  box.innerHTML=html;
+}
+function csvCell(v){
+  var s=String(v==null?'':v);
+  return /[",\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s;
+}
+function tyCSV(){
+  var r=tyCompute(tyYear||tyDefaultYear()), t=r.t, rows=[], rateTx=(Math.round(r.rate*10)/10)+'%';
+  rows.push(['퀵플렉스 정산 · '+r.y+'년 세금 정리 (종합소득세 참고용)']);
+  rows.push([]);
+  rows.push(['항목','금액']);
+  rows.push(['총수입(세전)',t.gross]);
+  rows.push(['원천징수 추정('+rateTx+')',t.wh]);
+  rows.push(['받은 돈 추정(세후)',t.gross-t.wh]);
+  rows.push(['정산 지출',t.own]);
+  rows.push(['차량 주유·정비'+(r.withCar?'':' (계산에서 빼 둠)'),t.car]);
+  rows.push(['지출 합계',t.exp]);
+  rows.push(['근무일',t.days]);
+  rows.push(['총 배송 건수',t.count]);
+  rows.push([]);
+  rows.push(['월','총수입','원천징수 추정','정산 지출','차량 지출','순수익','배송 건수','근무일']);
+  r.months.forEach(function(M){
+    rows.push([M.m+'월',M.gross,M.wh,M.own,M.car,M.gross-M.own-M.car,M.count,M.days]);
+  });
+  rows.push([]);
+  rows.push(['지출 항목','금액']);
+  r.by.forEach(function(p){ rows.push([p[0],p[1]]); });
+  rows.push([]);
+  rows.push(['※ 앱 기록으로 계산한 추정치예요. 실제 원천징수액은 홈택스 지급명세서에서 확인하세요.']);
+  rows.push(['※ 경비로 인정되는 범위는 신고 방식(단순·기준경비율, 장부 작성)에 따라 달라요.']);
+  return '﻿'+rows.map(function(row){ return row.map(csvCell).join(','); }).join('\n');
+}
+function tyOpen(){ tyYear=0; tyRender(); openMS('mTaxYearWrap'); }
+
+/* ---- ③ 오프라인 캐시 ---- */
+function qfSwRegister(){
+  try{
+    if(!('serviceWorker' in navigator)) return;
+    if(location.protocol!=='https:') return;
+    navigator.serviceWorker.register('quickflex-sw.js',{scope:'./quickflex'}).catch(function(){});
+  }catch(e){}
+}
+
+/* ---- 연결 · 화면 ---- */
+function qfPracticalBind(){
+  var ct=$('#mCarNet'); if(ct) ct.addEventListener('click',qfCarNetToggle);
+  var tb=$('#mTaxYear'); if(tb) tb.addEventListener('click',tyOpen);
+  var ty=$('#tyYears'); if(ty) ty.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ty]'); if(!b) return;
+    tyYear=+b.getAttribute('data-ty'); tyRender();
+  });
+  var ts=$('#tySave'); if(ts) ts.addEventListener('click',function(){
+    qfSaveFile('퀵플렉스-'+(tyYear||tyDefaultYear())+'년-세금정리.csv',tyCSV(),'text/csv','세금 정리 파일을 저장했어요');
+  });
+  var tc=$('#tyCopy'); if(tc) tc.addEventListener('click',function(){ copyText(tyCSV(),'세금 정리를 복사했어요'); });
+  var bs=$('#mBackupFile'); if(bs) bs.addEventListener('click',qfBackupSave);
+  var bp=$('#mRestoreFile'), bi=$('#mRestoreInp');
+  if(bp&&bi){
+    bp.addEventListener('click',function(){ bi.value=''; bi.click(); });
+    bi.addEventListener('change',function(){ qfRestoreFile(bi.files&&bi.files[0]); });
+  }
+  window.addEventListener('online',function(){
+    toast('인터넷이 다시 연결됐어요');
+    if(qfSyncPending) qfSyncAuto(true);
+  });
+  window.addEventListener('offline',function(){
+    toast('인터넷이 끊겼어요 · 기록은 이 기기에 그대로 저장돼요',3200);
+  });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') qfSyncAuto(false); });
+  window.addEventListener('pageshow',function(){ qfSyncAuto(false); });
+}
+function qfPracticalBoot(){
+  qfPracticalBind();
+  qfCarNetPaint();
+  qfSwRegister();
+  setTimeout(function(){ qfSyncAuto(true); },1500);
+}
+
 /* ---------------- boot ---------------- */
 function boot(){
   initTheme();
@@ -22460,12 +23065,18 @@ function boot(){
   setTimeout(function(){ try{ giftClaim(); rankPublish(); }catch(e){} },2600);
   ftBind();
   goTab('home');
-  setTimeout(ftAutoShow,1200);
+  /* v-25: 운세는 자동으로 띄우지 않음 (더보기 · 라운지에서 볼 수 있어요) */
+  var tk=dkey(n.getFullYear(),n.getMonth(),n.getDate());
   if(window.matchMedia('(min-width:900px)').matches){
     // 데스크톱에서는 오늘 선택 상태로 시작
-    var tk=dkey(n.getFullYear(),n.getMonth(),n.getDate());
     sel=tk; renderCalendar(); renderPanel();
+  }else if(!isRestDay(tk)){
+    /* 폰: 열면 오늘 입력창을 바로 연다 */
+    setTimeout(function(){
+      try{ if(TAB==='home'&&!sel&&!document.querySelector('.modal-wrap:not([hidden])')) selectDay(tk,true); }catch(e){}
+    },350);
   }
+  qfPracticalBoot();
 }
 boot();
 qfVerInit();
