@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-39">
+<meta name="qf-ver" content="2026.12.12-40">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7593,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-39';
+const QF_VER = '2026.12.12-40';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15154,7 +15154,7 @@ mgDefine({
         /* v-38 · 방금 추첨한 최신 회차도 맨 위에 보여 준다 (예전엔 최신 회차를 빼고 그 전 회차부터 보여 줘서 멈춘 것처럼 보였음) */
         for(i=0;i<data.rounds.length&&i<5;i++){
           var r2=data.rounds[i];
-          hh+='<div class="lt-hist-row"><span class="lt-hist-n">'+r2.round+'회'+(i===0?' <b style="color:var(--amber-tx,#f5c451);font-size:.85em">최신</b>':'')+'<i>'+(r2.date||'').slice(5).replace('-','/')+'</i></span>'+
+          hh+='<div class="lt-hist-row"><span class="lt-hist-n">'+r2.round+'회'+(i===0?'<b style="display:block;white-space:nowrap;color:var(--amber-tx,#f5c451);font-size:.9em;line-height:1.3">최신</b>':'')+'<i>'+(r2.date||'').slice(5).replace('-','/')+'</i></span>'+
             '<span class="lt-hist-balls">'+ltBallsHTML(r2.numbers,r2.bonus)+'</span></div>';
         }
       }
