@@ -1,6 +1,6 @@
 // MONO 가계부 서비스 워커: 앱 파일만 캐시해서 인터넷 없이 열리게 해요. 기록은 다루지 않아요.
-const CACHE = "mono-202612120208";
-const FILES = ["./","./app.css","./app.js","./c-D4SFVASX.js","./c-NCF2OEHO.js","./icon-180.png","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./manifest.json","./theme.js","./tw.css"];
+const CACHE = "mono-202612120209";
+const FILES = ["./","./app.js?v=202612120209","./app.css?v=202612120209","./tw.css?v=202612120209","./app.css","./app.js","./c-D4SFVASX.js","./c-NCF2OEHO.js","./icon-180.png","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./manifest.json","./theme.js","./tw.css"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
@@ -14,5 +14,5 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fetch(e.request).then((r) => { const cp = r.clone(); caches.open(CACHE).then((c) => c.put("./", cp)); return r; }).catch(() => caches.match("./", { ignoreSearch: true })));
     return;
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true }))));
 });
