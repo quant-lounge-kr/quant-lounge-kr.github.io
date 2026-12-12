@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-10">
+<meta name="qf-ver" content="2026.12.12-11">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1865,11 +1865,58 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .bd-blocked>span{font-size:calc(13px * var(--fs-scale));flex:none;line-height:1}
 .bd-blocked-t{font-size:calc(10px * var(--fs-scale));font-weight:650;color:var(--rose-tx-b);line-height:1.4;letter-spacing:-.01em;min-width:0}
 .bd-blocked-t b{display:block;font-size:calc(9px * var(--fs-scale));font-weight:500;color:rgba(var(--rose-tx-rgb),.62);margin-top:1px}
-/* 🚚 용차문의 (v2026.12.12-10) */
+/* 📣 용차문의 광고 배너 (v2026.12.12-11) */
+.yc-ads{flex:none;position:relative;padding:8px 10px 4px}
+.yc-ad-track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
+.yc-ad-track::-webkit-scrollbar{display:none}
+.yc-ad{position:relative;flex:0 0 100%;scroll-snap-align:center;height:66px;border-radius:14px;overflow:hidden;
+  display:flex;align-items:center;gap:11px;padding:0 14px;text-decoration:none;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.yc-ad.img{padding:0;background:#111 center/cover no-repeat}
+.yc-ad-e{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;line-height:1;
+  background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.yc-ad-t{min-width:0;flex:1}
+.yc-ad-t b{display:block;font-size:calc(13px * var(--fs-scale));font-weight:850;letter-spacing:-.02em;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.yc-ad-t span{display:block;margin-top:2px;font-size:calc(10px * var(--fs-scale));font-weight:600;opacity:.9;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yc-ad-go{flex:none;font-size:calc(10px * var(--fs-scale));font-weight:800;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.22)}
+.yc-ad-tag{position:absolute;top:6px;right:8px;font-size:8px;font-weight:800;letter-spacing:.02em;padding:1px 5px;border-radius:4px;
+  color:rgba(255,255,255,.95);background:rgba(0,0,0,.28)}
+.yc-ad.ask{color:var(--tx-2);background:repeating-linear-gradient(135deg,rgba(var(--fg-rgb),.035) 0 10px,rgba(var(--fg-rgb),.06) 10px 20px);
+  border:1.5px dashed rgba(255,138,92,.55);box-shadow:none}
+.yc-ad.ask .yc-ad-e{background:rgba(255,138,92,.16);box-shadow:none}
+.yc-ad.ask .yc-ad-t b{text-shadow:none;color:var(--txt-b)}
+.yc-ad.ask .yc-ad-go{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a)}
+.yc-ad-dots{display:flex;justify-content:center;gap:4px;margin-top:5px;height:5px}
+.yc-ad-dots i{width:5px;height:5px;border-radius:99px;background:rgba(var(--fg-rgb),.2);transition:width .25s,background .25s}
+.yc-ad-dots i.on{width:14px;background:#ff7a59}
+.ad-row{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:10px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
+.ad-row.off{opacity:.55}
+.ad-row .ad-sw{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;
+  background:linear-gradient(135deg,var(--a1),var(--a2))}
+.ad-row .ad-tx{flex:1;min-width:0;font-size:calc(10.5px * var(--fs-scale));color:var(--tx-2)}
+.ad-row .ad-tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-row .ad-tx span{display:block;font-size:calc(9px * var(--fs-scale));color:var(--tx-3)}
+.ad-row button{flex:none;height:24px;min-width:24px;padding:0 7px;border-radius:7px;font-size:calc(9.5px * var(--fs-scale));font-weight:700;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.ad-row button.on{color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));border-color:transparent}
+.ad-row button.dg.on{color:#fff;background:linear-gradient(135deg,var(--rose-tx),var(--rose))}
+.ad-form{display:flex;flex-direction:column;gap:7px;margin-top:8px;padding:10px;border-radius:12px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.ad-form label{display:flex;flex-direction:column;gap:3px;font-size:calc(9.5px * var(--fs-scale));font-weight:650;color:var(--tx-3)}
+.ad-form input{height:36px;padding:0 10px;border-radius:9px;background:var(--field);border:1px solid var(--line-2);color:var(--tx);font-size:calc(12px * var(--fs-scale))}
+.ad-form .ad-2{display:grid;grid-template-columns:70px minmax(0,1fr);gap:7px}
+.ad-form .ad-2b{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ad-cols{display:flex;gap:6px}
+.ad-cols button{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:2px solid transparent}
+.ad-cols button.on{border-color:var(--tx);box-shadow:0 0 0 2px rgba(var(--bg-rgb),1) inset}
+.ad-prev .yc-ad{cursor:default}
+/* 🚚 용차문의 (v2026.12.12-11) */
 .lg-seg{flex-wrap:wrap}
-.lg-seg-b.lg-seg-yc{flex:1 1 100%;height:34px;gap:6px;color:var(--tx-2);
+.lg-seg-b.lg-seg-yc{flex:1 1 100%;height:51px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
   background:linear-gradient(135deg,rgba(255,138,92,.12),rgba(var(--rose-rgb),.08));border-color:rgba(255,138,92,.32)}
-.lg-seg-b.lg-seg-yc i{font-style:normal;font-weight:600;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3)}
+.lg-seg-b.lg-seg-yc i{font-style:normal;font-weight:600;font-size:calc(11px * var(--fs-scale));color:var(--tx-3)}
 .lg-seg-b.lg-seg-yc.on{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a);border-color:transparent;
   box-shadow:0 8px 18px -14px rgba(242,85,122,.95)}
 .lg-seg-b.lg-seg-yc.on i{color:rgba(255,255,255,.85)}
@@ -3472,7 +3519,7 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 /* ---- 🔮 오늘의 운세 ---- */
 .lv-row{display:flex;align-items:stretch;gap:6px;margin:0 0 7px}
 .lv-row .lv-chip{width:auto;flex:1 1 auto;min-width:0;margin:0}
-/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-10): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
+/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-11): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
 .lv-gift{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   min-width:56px;padding:2px 6px 0;border:0;border-radius:12px;background:transparent;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .lv-gift::before{content:'';position:absolute;left:50%;top:58%;width:46px;height:30px;border-radius:50%;transform:translate(-50%,-50%);
@@ -5994,6 +6041,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       </div>
 
       <div class="bd-pane yc-pane" id="ycPane" hidden>
+        <div class="yc-ads" id="ycAds" aria-label="광고" hidden>
+          <div class="yc-ad-track" id="ycAdTrack"></div>
+          <div class="yc-ad-dots" id="ycAdDots" aria-hidden="true"></div>
+        </div>
         <div class="bd-top">
           <div class="bd-filters" id="ycFilters" role="group" aria-label="용차 글 종류">
             <button class="bd-f on" data-f="all">전체</button>
@@ -7238,7 +7289,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-10';
+const QF_VER = '2026.12.12-11';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9375,7 +9426,7 @@ function bind(){
     toast('기록을 모두 지웠어요');
   });
 
-  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindYongcha(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
+  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindYongcha(); bindAds(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
 
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
@@ -12732,7 +12783,7 @@ function lgLeave(){
   clearInterval(bdPollTimer); bdPollTimer=null;
   clearTimeout(lgRetryTimer);
   bdCloseWrite(); bdClose();
-  clearInterval(ycPollTimer); ycPollTimer=null; ycCloseWrite(); ycClose();
+  clearInterval(ycPollTimer); ycPollTimer=null; ycCloseWrite(); ycClose(); adStop();
 }
 function bindLounge(){
   var chip=$('#lgChip'); if(!chip) return;
@@ -13502,7 +13553,7 @@ function mgxVisible(){
   }catch(e){}
   return true;
 }
-/* 🎁 선물상자 (v2026.12.12-10): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
+/* 🎁 선물상자 (v2026.12.12-11): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
 var GF={t:0,busy:false};
 function homeMgFx(){
   var b=document.getElementById('homeMgChip'); if(!b||b.__gf) return; b.__gf=1;
@@ -13659,7 +13710,7 @@ var MG_LT_FALLBACK={latest:1253,rounds:[
   {round:1245,date:'2026-10-10',numbers:[4,5,25,28,32,42],bonus:12},
   {round:1244,date:'2026-10-03',numbers:[1,13,18,26,34,38],bonus:25}
 ]};
-/* v2026.12.12-10 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
+/* v2026.12.12-11 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
    - 1게임 1,000 EXP · 번호 뽑기(자동·수동·반자동·행운수)는 무료
    - 판매액의 50%가 당첨금 · 4등 50,000 / 5등 5,000 고정
    - 남은 당첨금을 1등 75% · 2등 12.5% · 3등 12.5%로 나눔
@@ -14106,7 +14157,7 @@ mgDefine({
     root=root||this.root; if(!root||st.drawing) return;
     if(st.mode==='pick'&&st.exc.length>39){ toast('제외수가 너무 많아요'); return; }
     var out=root.querySelector('#ltOut'); if(!out) return;
-    /* v2026.12.12-10 · 번호 뽑기는 무료 */
+    /* v2026.12.12-11 · 번호 뽑기는 무료 */
     var games=[], i, j, seeds=[], label='';
     if(st.mode==='fortune'){
       st.fr=ltFortuneSeed();
@@ -14445,7 +14496,7 @@ function btxWallet(){
   if(w.conv&&typeof w.conv==='object') o.conv={exp:Math.max(0,Math.round(Number(w.conv.exp)||0)),usdt:Math.max(0,btxR2(w.conv.usdt)),at:Number(w.conv.at)||0};
   return o;
 }
-/* v2026.12.12-10 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
+/* v2026.12.12-11 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
    USDT 기록은 잔액 0 + conv(돌려준 양·시각)로 남긴다. EXP(게임 손익)와 USDT 기록에 같은 시각을 찍어
    다른 기기와는 '더 최신 값' 규칙으로 맞춰지므로 두 번 들어가지 않는다.
    로그인했으면 계정 기록을 먼저 받아 합친 뒤에 돌려준다 (qfApplyBundleInner). */
@@ -16963,7 +17014,7 @@ function bindBoard(){
   }
 }
 
-/* ---------------- 🚚 용차문의 (수다방 · 4번째 세그먼트 · v2026.12.12-10) ----------------
+/* ---------------- 🚚 용차문의 (수다방 · 4번째 세그먼트 · v2026.12.12-11) ----------------
    /posts/_yongcha/{id}: {type:'need'|'can', date:'YYYY-MM-DD', area, body, contact, nick, clientId, ts, day, isAdmin, lv, uid?, done?}
    게시판과 같은 규칙: 로그인 없이 닉네임으로 쓰기 · 본인/관리자 삭제 · 관리자 기기 차단 · 글쓰기 제한(LGS.blocked) */
 var YC_PATH='/posts/_yongcha';
@@ -17077,7 +17128,7 @@ function ycFetch(silent){
   }).then(function(){ YC.loading=false; });
 }
 function ycEnter(){
-  ycSyncFilter(); ycPaint(); lgFetchMeta(); ycFetch(false);
+  ycSyncFilter(); ycPaint(); lgFetchMeta(); ycFetch(false); adEnter();
   clearInterval(ycPollTimer);
   ycPollTimer=setInterval(function(){
     if(document.hidden||TAB!=='lounge'||BD.sec!=='yc'||YC.open) return;
@@ -17266,6 +17317,246 @@ function bindYongcha(){
     if(e.target.closest('#ycDel')){ ycArm('del',e.target.closest('#ycDel')); return; }
     if(e.target.closest('#ycBan')){ ycArm('ban',e.target.closest('#ycBan')); return; }
   });
+}
+
+/* ---------------- 📣 용차문의 광고 배너 (v2026.12.12-11) ----------------
+   /posts/_ads/items/{id}: {on, order, emoji, title, sub, color, img?, link, start?, end?, ts} — 관리자만 쓰기
+   /posts/_ads/clicks/{id}: 누른 횟수 (누구나 +1, 관리자만 읽기). 한 기기에서 광고마다 하루 한 번만 센다 */
+var AD_PATH='/posts/_ads';
+var AD_MAX=5;
+var AD_CACHE='quickflex.ads.v1', AD_TAP='quickflex.adTap.v1';
+var AD_COLORS={sunset:['#ff8a5c','#f2557a'],ocean:['#2563eb','#06b6d4'],mint:['#059669','#14b8a6'],
+  violet:['#7c3aed','#db2777'],night:['#1e293b','#475569'],gold:['#f59e0b','#ea580c']};
+var AD={items:{},clicks:{},loaded:false,idx:0,timer:null,edit:null,arm:'',armUntil:0};
+function adClean(id,a){
+  if(!a||typeof a!=='object'||Array.isArray(a)) return null;
+  var cl=function(v,n){ return String(v==null?'':v).replace(/[<>"]/g,'').slice(0,n).trim(); };
+  var link=cl(a.link,300), img=cl(a.img,300);
+  return {id:String(id),on:a.on!==false,order:Number(a.order)||0,emoji:cl(a.emoji,4)||'📦',title:cl(a.title,24),sub:cl(a.sub,40),
+    color:AD_COLORS[a.color]?a.color:'sunset',img:/^https:\/\//.test(img)?img:'',link:link,
+    start:ycCleanDate(a.start),end:ycCleanDate(a.end),ts:Number(a.ts)||0};
+}
+function adHref(link){
+  link=String(link||'').trim();
+  if(/^https:\/\/[^\s]+$/.test(link)) return link;
+  var d=link.replace(/[^\d]/g,'');
+  if(/^0\d{8,10}$/.test(d)&&/^[\d\s\-().]+$/.test(link)) return 'tel:'+d;
+  return '';
+}
+function adLive(a){
+  var t=lgToday();
+  return a.on&&!!a.title&&(!a.start||a.start<=t)&&(!a.end||a.end>=t);
+}
+function adList(all){
+  var arr=[],k,a;
+  for(k in AD.items){ a=AD.items[k]; if(a&&(all||adLive(a))) arr.push(a); }
+  arr.sort(function(x,y){ return (x.order-y.order)||(x.ts-y.ts); });
+  return all?arr:arr.slice(0,AD_MAX);
+}
+function adSlideHTML(a,prev){
+  var c=AD_COLORS[a.color]||AD_COLORS.sunset, href=adHref(a.link);
+  var st='--a1:'+c[0]+';--a2:'+c[1]+(a.img?';background-image:url(&quot;'+esc(a.img)+'&quot;)':'');
+  var tag=(prev||!href)?'div':'a';
+  var at=(tag==='a')?(' href="'+esc(href)+'"'+(href.indexOf('https:')===0?' target="_blank" rel="noopener noreferrer sponsored"':'')):'';
+  return '<'+tag+' class="yc-ad'+(a.img?' img':'')+'" data-ad="'+esc(a.id)+'" style="'+st+'"'+at+' aria-label="광고: '+esc(a.title)+'">'+
+    (a.img?'':'<span class="yc-ad-e" aria-hidden="true">'+esc(a.emoji)+'</span><span class="yc-ad-t"><b>'+esc(a.title||'광고 제목')+'</b>'+
+      (a.sub?'<span>'+esc(a.sub)+'</span>':'')+'</span>'+(href?'<span class="yc-ad-go">'+(href.indexOf('tel:')===0?'전화':'보기')+'</span>':''))+
+    '<span class="yc-ad-tag">광고</span></'+tag+'>';
+}
+function adAskHTML(){
+  return '<div class="yc-ad ask" data-adask="1" role="button" tabindex="0"><span class="yc-ad-e" aria-hidden="true">📣</span>'+
+    '<span class="yc-ad-t"><b>이 자리 광고 문의</b><span>퀵플렉서들에게 우리 가게·서비스를 알려 보세요</span></span><span class="yc-ad-go">문의</span></div>';
+}
+function adPaint(){
+  var box=$('#ycAds'), tr=$('#ycAdTrack'), dots=$('#ycAdDots'); if(!box||!tr) return;
+  var arr=adList(false), h=arr.map(function(a){ return adSlideHTML(a,false); }).join('');
+  if(arr.length<AD_MAX) h+=adAskHTML();
+  var n=arr.length+(arr.length<AD_MAX?1:0);
+  tr.innerHTML=h; box.hidden=false;
+  if(dots) dots.innerHTML=n>1?new Array(n+1).join('<i></i>'):'';
+  AD.idx=Math.min(AD.idx,n-1); adDots();
+  tr.scrollLeft=AD.idx*(tr.clientWidth+8);
+}
+function adDots(){
+  var d=$('#ycAdDots'); if(!d) return;
+  Array.prototype.forEach.call(d.children,function(x,i){ x.classList.toggle('on',i===AD.idx); });
+}
+function adStop(){ clearInterval(AD.timer); AD.timer=null; }
+function adAuto(){
+  adStop();
+  if(mgDsReduced()) return;
+  AD.timer=setInterval(function(){
+    var tr=$('#ycAdTrack');
+    if(!tr||document.hidden||TAB!=='lounge'||BD.sec!=='yc'||YC.open) return;
+    var n=tr.children.length; if(n<2) return;
+    if(Date.now()-(AD.touch||0)<5000) return;
+    AD.idx=(AD.idx+1)%n;
+    try{ tr.scrollTo({left:AD.idx*(tr.clientWidth+8),behavior:'smooth'}); }catch(e){ tr.scrollLeft=AD.idx*(tr.clientWidth+8); }
+    adDots();
+  },4000);
+}
+function adLoad(force){
+  return lgApi(AD_PATH+'/items.json').then(function(d){
+    var next={},k,a;
+    if(d&&typeof d==='object'&&!Array.isArray(d)){ for(k in d){ a=adClean(k,d[k]); if(a) next[k]=a; } }
+    AD.items=next; AD.loaded=true;
+    try{ localStorage.setItem(AD_CACHE,JSON.stringify(d||{})); }catch(e){}
+    if(BD.sec==='yc') adPaint();
+  },function(){});
+}
+function adEnter(){
+  if(!AD.loaded){
+    try{ var c=JSON.parse(localStorage.getItem(AD_CACHE)||'null'),k,a; if(c&&typeof c==='object') for(k in c){ a=adClean(k,c[k]); if(a) AD.items[k]=a; } }catch(e){}
+  }
+  adPaint(); adAuto(); adLoad();
+}
+function adTapCount(id){
+  var t=lgToday(), m={};
+  try{ m=JSON.parse(localStorage.getItem(AD_TAP)||'{}')||{}; }catch(e){ m={}; }
+  if(m[id]===t) return;
+  m[id]=t;
+  try{ localStorage.setItem(AD_TAP,JSON.stringify(m)); }catch(e){}
+  var path=AD_PATH+'/clicks/'+encodeURIComponent(id)+'.json';
+  lgApi(path).then(function(v){
+    var n=Math.max(0,parseInt(v,10)||0);
+    return lgApi(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:String(n+1)});
+  }).then(null,function(){});
+}
+function adAskGo(){
+  lgSetSec('notice');
+  setTimeout(function(){
+    var cat=document.querySelector('#ntCats [data-cat="etc"]'); if(cat) cat.click();
+    var ta=$('#ntBody');
+    if(ta){ if(!ta.value) ta.value='[용차문의 광고 문의] '; try{ ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); }catch(e){} }
+  },120);
+}
+function bindAds(){
+  var tr=$('#ycAdTrack'); if(!tr) return;
+  var st=0;
+  tr.addEventListener('scroll',function(){
+    clearTimeout(st);
+    st=setTimeout(function(){ var w=tr.clientWidth+8; if(w>8){ AD.idx=Math.round(tr.scrollLeft/w); adDots(); } },80);
+  },{passive:true});
+  tr.addEventListener('pointerdown',function(e){
+    AD.touch=Date.now();
+    var el=e.target.closest('.yc-ad'); if(el) mgDsMotion(el,{scale:.97},{type:'spring',stiffness:600,damping:26});
+  },{passive:true});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    tr.addEventListener(ev,function(e){ var el=e.target.closest&&e.target.closest('.yc-ad'); if(el) mgDsMotion(el,{scale:1},{type:'spring',stiffness:500,damping:18}); },{passive:true});
+  });
+  tr.addEventListener('click',function(e){
+    if(e.target.closest('[data-adask]')){ adAskGo(); return; }
+    var a=e.target.closest('[data-ad]'); if(a) adTapCount(a.getAttribute('data-ad'));
+  });
+  tr.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-adask]')){ e.preventDefault(); adAskGo(); } });
+}
+/* ---- 관리자 화면 ---- */
+function adAdminLoad(){
+  if(!LGS.admin) return;
+  Promise.all([adLoad(),lgApi(AD_PATH+'/clicks.json').then(function(c){ AD.clicks=(c&&typeof c==='object')?c:{}; },function(){})]).then(adAdminPaint);
+}
+function adAdminPaint(){ var el=$('#admAds'); if(el) el.innerHTML=adAdminHTML(); }
+function adFieldsHTML(f){
+  var cols=Object.keys(AD_COLORS).map(function(k){
+    var c=AD_COLORS[k]; return '<button type="button" data-adcol="'+k+'" class="'+(f.color===k?'on':'')+'" style="--a1:'+c[0]+';--a2:'+c[1]+'" aria-label="'+k+'"></button>';
+  }).join('');
+  var v=function(k){ return esc(f[k]||''); };
+  return '<div class="ad-form" id="adForm">'+
+    '<div class="ad-prev" id="adPrev">'+adSlideHTML(f,true)+'</div>'+
+    '<div class="ad-2"><label>이모지<input id="adEmoji" maxlength="4" value="'+v('emoji')+'"></label>'+
+    '<label>제목 (24자)<input id="adTitle" maxlength="24" value="'+v('title')+'" placeholder="예: 잠실 탑차 렌트 1일 6만원"></label></div>'+
+    '<label>설명 (40자)<input id="adSub" maxlength="40" value="'+v('sub')+'" placeholder="예: 보험 포함 · 당일 출고"></label>'+
+    '<label>색<div class="ad-cols">'+cols+'</div></label>'+
+    '<label>누르면 열 곳 (오픈채팅·웹 주소 https://… 또는 전화번호)<input id="adLink" maxlength="300" value="'+v('link')+'" inputmode="url"></label>'+
+    '<label>그림 주소 (선택 · https://… · 넣으면 그림만 보여요)<input id="adImg" maxlength="300" value="'+v('img')+'" inputmode="url"></label>'+
+    '<div class="ad-2b"><label>시작일 (선택)<input id="adStart" type="date" value="'+v('start')+'"></label>'+
+    '<label>종료일 (선택)<input id="adEnd" type="date" value="'+v('end')+'"></label></div>'+
+    '<div class="adm-acts"><button class="adm-btn" id="adSave">저장</button><button class="adm-btn gh" id="adCancel">취소</button></div></div>';
+}
+function adAdminHTML(){
+  var all=adList(true), live=all.filter(adLive).length;
+  var h='<h4>📣 용차문의 광고<span>보이는 광고 '+Math.min(live,AD_MAX)+'/'+AD_MAX+'</span></h4>';
+  if(!AD.loaded) return h+'<p class="adm-desc" style="margin:0">불러오는 중…</p>';
+  if(all.length){
+    h+='<div class="adm-list" style="max-height:none">'+all.map(function(a,i){
+      var c=AD_COLORS[a.color], n=Math.max(0,parseInt(AD.clicks[a.id],10)||0);
+      var per=(a.start||a.end)?(' · '+(a.start?a.start.slice(5):'')+'~'+(a.end?a.end.slice(5):'')):'';
+      var del=(AD.arm===a.id&&Date.now()<AD.armUntil);
+      return '<div class="ad-row'+(adLive(a)?'':' off')+'"><span class="ad-sw" style="--a1:'+c[0]+';--a2:'+c[1]+'">'+esc(a.emoji)+'</span>'+
+        '<span class="ad-tx"><b>'+esc(a.title||'(제목 없음)')+'</b><span>👆 '+n+'회'+per+(adLive(a)?'':(a.on?' · 기간 밖':' · 꺼짐'))+'</span></span>'+
+        '<button data-adup="'+esc(a.id)+'" aria-label="위로"'+(i?'':' disabled')+'>▲</button>'+
+        '<button data-adon="'+esc(a.id)+'" class="'+(a.on?'on':'')+'">'+(a.on?'켜짐':'꺼짐')+'</button>'+
+        '<button data-aded="'+esc(a.id)+'">수정</button>'+
+        '<button data-addel="'+esc(a.id)+'" class="dg'+(del?' on':'')+'">'+(del?'삭제?':'삭제')+'</button></div>';
+    }).join('')+'</div>';
+    if(live>AD_MAX) h+='<p class="adm-desc" style="margin:6px 0 0">켜진 광고가 '+AD_MAX+'개보다 많아요. 위에서부터 '+AD_MAX+'개만 보여요.</p>';
+  }else h+='<p class="adm-desc" style="margin:0">아직 광고가 없어요. 비어 있는 자리에는 "이 자리 광고 문의"가 보여요.</p>';
+  if(AD.edit) h+=adFieldsHTML(AD.edit);
+  else h+='<div class="adm-acts"><button class="adm-btn" id="adNew">+ 광고 추가</button></div>';
+  return h;
+}
+function adFormRead(){
+  var f=AD.edit; if(!f) return;
+  var g=function(id){ var e=$('#'+id); return e?String(e.value||''):''; };
+  f.emoji=g('adEmoji').trim().slice(0,4); f.title=g('adTitle').replace(/[<>"]/g,'').trim().slice(0,24);
+  f.sub=g('adSub').replace(/[<>"]/g,'').trim().slice(0,40); f.link=g('adLink').trim().slice(0,300);
+  var im=g('adImg').trim().slice(0,300); f.img=/^https:\/\//.test(im)?im:'';
+  f.start=ycCleanDate(g('adStart')); f.end=ycCleanDate(g('adEnd'));
+}
+function adAdminInput(e){
+  if(!AD.edit||!e.target||!e.target.closest||!e.target.closest('#adForm')) return;
+  adFormRead();
+  var pv=$('#adPrev'); if(pv) pv.innerHTML=adSlideHTML(AD.edit,true);
+}
+function adSave(){
+  adFormRead(); var f=AD.edit; if(!f) return;
+  if(!f.title){ toast('광고 제목을 적어 주세요'); return; }
+  if(f.link&&!adHref(f.link)){ toast('누르면 열 곳은 https:// 주소나 전화번호로 적어 주세요'); return; }
+  if(f.start&&f.end&&f.end<f.start){ toast('종료일이 시작일보다 빨라요'); return; }
+  var id=f.id||('ad'+Date.now().toString(36));
+  var all=adList(true), maxO=all.reduce(function(m,a){ return Math.max(m,a.order); },0);
+  var o={on:f.id?f.on:true,order:f.id?f.order:maxO+1,emoji:f.emoji||'📦',title:f.title,sub:f.sub,color:f.color,
+    img:f.img,link:f.link,start:f.start,end:f.end,ts:f.ts||Date.now()};
+  lgApi(AD_PATH+'/items/'+encodeURIComponent(id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+  .then(function(){ AD.items[id]=adClean(id,o); AD.edit=null; adAdminPaint(); if(BD.sec==='yc') adPaint(); toast('광고를 저장했어요'); },
+    function(){ toast('저장하지 못했어요. 관리자 계정 권한을 확인해 주세요'); });
+}
+function adPatch(id,o,msg){
+  return lgApi(AD_PATH+'/items/'+encodeURIComponent(id)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+  .then(function(){ var k; for(k in o) AD.items[id][k]=o[k]; adAdminPaint(); if(BD.sec==='yc') adPaint(); if(msg) toast(msg); },
+    function(){ toast('바꾸지 못했어요'); });
+}
+function adAdminClick(e){
+  var t=e.target, b;
+  if(!t.closest('#admAds')) return false;
+  if(t.closest('#adNew')){ AD.edit={id:'',emoji:'🚚',title:'',sub:'',color:'sunset',link:'',img:'',start:'',end:''}; adAdminPaint(); var ti=$('#adTitle'); if(ti) ti.focus(); return true; }
+  if(t.closest('#adCancel')){ AD.edit=null; adAdminPaint(); return true; }
+  if(t.closest('#adSave')){ adSave(); return true; }
+  if((b=t.closest('[data-adcol]'))){ adFormRead(); AD.edit.color=b.getAttribute('data-adcol'); adAdminPaint(); return true; }
+  if((b=t.closest('[data-aded]'))){ var a=AD.items[b.getAttribute('data-aded')]; if(a){ AD.edit=JSON.parse(JSON.stringify(a)); adAdminPaint(); } return true; }
+  if((b=t.closest('[data-adon]'))){ var id=b.getAttribute('data-adon'); adPatch(id,{on:!AD.items[id].on},AD.items[id].on?'광고를 껐어요':'광고를 켰어요'); return true; }
+  if((b=t.closest('[data-adup]'))){
+    var all=adList(true), i=all.findIndex(function(x){ return x.id===b.getAttribute('data-adup'); });
+    if(i>0){
+      var A1=all[i], B1=all[i-1], oa=A1.order, ob=B1.order; if(oa===ob) oa=ob+1;
+      var body={}; body[A1.id+'/order']=ob; body[B1.id+'/order']=oa;
+      lgApi(AD_PATH+'/items.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(){ A1.order=ob; B1.order=oa; adAdminPaint(); if(BD.sec==='yc') adPaint(); },function(){ toast('순서를 바꾸지 못했어요'); });
+    }
+    return true;
+  }
+  if((b=t.closest('[data-addel]'))){
+    var d=b.getAttribute('data-addel');
+    if(AD.arm===d&&Date.now()<AD.armUntil){
+      AD.arm='';
+      lgApi(AD_PATH+'/items/'+encodeURIComponent(d)+'.json',{method:'DELETE'}).then(function(){
+        delete AD.items[d]; lgApi(AD_PATH+'/clicks/'+encodeURIComponent(d)+'.json',{method:'DELETE'}).then(null,function(){});
+        adAdminPaint(); if(BD.sec==='yc') adPaint(); toast('광고를 지웠어요');
+      },function(){ toast('지우지 못했어요'); });
+    }else{ AD.arm=d; AD.armUntil=Date.now()+3200; adAdminPaint(); setTimeout(function(){ if(AD.arm===d){ AD.arm=''; adAdminPaint(); } },3200); }
+    return true;
+  }
+  return false;
 }
 
 /* ---------------- 접속·방문 현황 (모든 기기 핑 · 관리자 전용 화면) ---------------- */
@@ -17845,12 +18136,14 @@ function lgRenderAdminBody(){
   var bannedIp=Object.keys(LGS.meta.bannedIp||{});
   if(title) title.innerHTML='관리자 모드 <span class="adm-badge">ON</span>';
   setTimeout(lgAdmAcctCheck,0);
+  setTimeout(adAdminLoad,0);
   body.innerHTML='<p class="adm-desc">공지·차단·삭제는 모든 퀵플렉서 화면에 바로 반영돼요.</p>'+
     '<div class="adm-sec" id="admAcct">'+lgAdmAcctHtml()+'</div>'+
     '<div class="adm-sec"><h4>📢 공지<span>'+(LGS.meta.notice?'등록됨':'없음')+'</span></h4>'+
       '<textarea class="adm-ta" id="admNotice" maxlength="200" placeholder="예: 오늘 22시에 수다방 점검이 있어요">'+esc(LGS.meta.notice?LGS.meta.notice.text:'')+'</textarea>'+
       '<div class="adm-acts"><button class="adm-btn" id="admNoticeSave">공지 등록</button>'+
       (LGS.meta.notice?'<button class="adm-btn dg" id="admNoticeClear">공지 내리기</button>':'')+'</div></div>'+
+    '<div class="adm-sec" id="admAds">'+adAdminHTML()+'</div>'+
     '<div class="adm-sec"><h4>🚫 차단된 기기<span>'+banned.length+'개</span></h4>'+
       (banned.length?
         '<div class="adm-list">'+banned.map(function(c){
@@ -17980,6 +18273,7 @@ function bindAdminUI(){
     w.addEventListener('click',function(e){
       if(e.target.closest('[data-close]')||e.target.classList.contains('modal-bg')){ lgCloseAdmin(); return; }
       if(e.target.closest('#admGo')){ lgAdminTry(); return; }
+      if(adAdminClick(e)) return;
       if(e.target.closest('#admNoticeSave')){ lgSaveNotice(); return; }
       if(e.target.closest('#admNoticeClear')){ lgClearNotice(); return; }
       if(e.target.closest('#admOff')){
@@ -17998,6 +18292,7 @@ function bindAdminUI(){
     w.addEventListener('keydown',function(e){
       if(e.target&&e.target.id==='admCode'&&e.key==='Enter'){ e.preventDefault(); lgAdminTry(); }
     });
+    w.addEventListener('input',adAdminInput);
   }
   var nb=$('#chNoticeBtn');
   if(nb) nb.addEventListener('click',function(){
@@ -21606,7 +21901,7 @@ function ftBind(){
   if(mr) mr.addEventListener('click',function(){ ftOpen(); });
 }
 
-/* ---------- 📜 사주풀이 (v2026.12.12-10) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
+/* ---------- 📜 사주풀이 (v2026.12.12-11) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
 var SJ_BACK=false;
 var SJ_STEM_TXT=[
   {nat:'곧게 뻗는 큰 나무처럼 한번 정한 방향은 끝까지 밀고 가는 사람이에요. 앞장서서 길을 여는 걸 좋아하고, 남이 안 하는 일을 먼저 시작합니다.',
