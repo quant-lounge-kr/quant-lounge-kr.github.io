@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-15">
+<meta name="qf-ver" content="2026.12.12-16">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7428,7 +7428,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-15';
+const QF_VER = '2026.12.12-16';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -25140,6 +25140,45 @@ function qfDalBoot(){
   try{ renderCalendar(); if(sel) stpPaint(); }catch(e){}
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ try{ wkPaint(); indPaint(); }catch(e){} } });
 }
+
+/* ---------------- 🤖 도우미 캐릭터 (v2026.12.12-16) ----------------
+   캐릭터·채팅 화면은 quickflex-helper.js / .css 에 있고, 첫 화면이 다 뜬 뒤 한가할 때 불러와요.
+   여기서는 도우미가 쓸 앱 기능 몇 가지만 열어 줘요 (기록을 바꾸는 기능은 없음). */
+window.qfHelperApi={
+  ver:QF_VER,
+  tab:function(){ return TAB; },
+  info:function(){
+    var n=new Date(), y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);
+    var tk=dkey(n.getFullYear(),n.getMonth(),n.getDate()), yk=dkey(y.getFullYear(),y.getMonth(),y.getDate());
+    var last='', days=0;
+    try{ for(var k in state.days){ if(k<=tk&&dCount(k)>0){ days++; if(k>last) last=k; } } }catch(e){}
+    var r={today:tk,yest:yk,last:last,days:days,todayCount:0,yestCount:0,restToday:false,restYest:false,login:false};
+    try{ r.todayCount=dCount(tk); r.yestCount=dCount(yk); r.restToday=!!isRestDay(tk); r.restYest=!!isRestDay(yk); r.login=authLoggedIn(); }catch(e){}
+    return r;
+  },
+  go:function(k){
+    if(k==='home'||k==='more'||k==='stats'||k==='car'){ goTab(k); return true; }
+    var f=HG_GO[k]; if(!f) return false;
+    try{ f(); }catch(e){ return false; }
+    return true;
+  },
+  openDay:function(k){ goTab('home'); setTimeout(function(){ try{ selectDay(k,true); }catch(e){} },80); },
+  guide:function(id){ openMS('mGuideWrap'); if(id) setTimeout(function(){ try{ hgReveal(id); }catch(e){} },120); },
+  topics:function(){ return HG_TOPICS; },
+  libs:function(){ return mgDsLibs(); },
+  reduced:function(){ return mgDsReduced(); }
+};
+window.addEventListener('load',function(){
+  setTimeout(function(){
+    var go=function(){
+      if(document.getElementById('qfHelperJs')) return;
+      var s=document.createElement('script'); s.id='qfHelperJs'; s.async=true;
+      s.src='quickflex-helper.js?v='+encodeURIComponent(QF_VER);
+      document.body.appendChild(s);
+    };
+    if(window.requestIdleCallback) requestIdleCallback(go,{timeout:3000}); else go();
+  },1200);
+});
 
 /* ---------------- boot ---------------- */
 function boot(){

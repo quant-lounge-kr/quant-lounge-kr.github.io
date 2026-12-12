@@ -1,8 +1,8 @@
-/* 퀵플렉스 정산 · 빠른 열기 + 오프라인 캐시 (v2026.12.12-4)
+/* 퀵플렉스 정산 · 빠른 열기 + 오프라인 캐시 (v2026.12.12-4 · 도우미 파일 v2026.12.12-16)
    두 번째부터는 이 폰에 저장해 둔 화면으로 바로 열어요 (인터넷을 기다리지 않음).
    그동안 뒤에서 최신 화면을 받아 저장해 두고, 새 버전이면 앱 안의 '업데이트' 알림이 떠요.
    알림의 업데이트 버튼(?v=…)으로 열 때는 인터넷에서 최신 화면을 먼저 받아 와요.
-   퀵플렉스 페이지와 아이콘만 다루고, 다른 페이지·서버 요청은 건드리지 않아요. */
+   퀵플렉스 페이지와 아이콘, 도우미 캐릭터 파일(quickflex-helper.js/.css)만 다루고, 다른 페이지·서버 요청은 건드리지 않아요. */
 var CACHE='qf-offline-v1';
 var PAGE='quickflex.html';
 var ICONS=['quickflex-icon.png?v=2','quickflex-icon-512.png?v=2'];
@@ -74,8 +74,9 @@ self.addEventListener('fetch',function(e){
     else e.respondWith(pageFromCache(e));
     return;
   }
-  /* 🚚 택배기사 키우기 (v2026.12.12-15): 라운지에서 처음 열 때 받아 두고, 그다음부터는 인터넷 없이도 열려요 (버전마다 1번씩 새로 받음) */
-  if(/\/quickflex-courier-game\.js$/.test(url.pathname)){
+  /* 🚚 택배기사 키우기 (v2026.12.12-15): 라운지에서 처음 열 때 받아 두고, 그다음부터는 인터넷 없이도 열려요 (버전마다 1번씩 새로 받음)
+     📦 도우미 캐릭터 (v2026.12.12-16): quickflex-helper.js/.css도 같은 방식 (버전 주소 그대로 저장, 새 버전 받으면 옛 것 지움) */
+  if(/\/quickflex-(courier-game\.js|helper\.(js|css))$/.test(url.pathname)){
     e.respondWith(caches.open(CACHE).then(function(c){
       return c.match(req).then(function(hit){
         if(hit) return hit;
@@ -83,7 +84,7 @@ self.addEventListener('fetch',function(e){
           if(res&&res.ok&&res.type==='basic'){
             var cp=res.clone();
             e.waitUntil(c.keys().then(function(ks){
-              return Promise.all(ks.filter(function(k){ return /\/quickflex-courier-game\.js/.test(k.url)&&k.url!==req.url; }).map(function(k){ return c.delete(k); }));
+              return Promise.all(ks.filter(function(k){ try{ var u=new URL(k.url); return u.pathname===url.pathname&&k.url!==req.url; }catch(x){ return false; } }).map(function(k){ return c.delete(k); }));
             }).then(function(){ return c.put(req,cp); }).catch(function(){}));
           }
           return res;
