@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-14">
+<meta name="qf-ver" content="2026.12.12-15">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7428,7 +7428,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-14';
+const QF_VER = '2026.12.12-15';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -13579,6 +13579,7 @@ function mgAdminRefresh(){
 
 /* ---- 프레임워크: 로비 · 스테이지 · 게임 열기 ---- */
 var MG_CARD={ lotto:{tone:'gold',desc:'번호 뽑기 무료 · 응모 1게임 1,000 EXP.'},
+  courier:{tone:'blue',desc:'톡톡 배송하고 직원·차량을 키워요. 꺼 둬도 계속 벌어요.'},
   dash:{tone:'mint',desc:'새벽 골목을 달리며 택배 배송. 잘 달리면 최대 2배.'} };
 function mgBuildLobby(){
   var box=$('#mgLobby'); if(!box) return;
@@ -13594,7 +13595,8 @@ function mgBuildLobby(){
       '<span class="ent-card-go">플레이 →</span></button>';
   });
   /* v2026.12.12-4 · 모의투자를 뺀 2번째 자리는 새 게임이 들어올 빈칸으로 남겨 둔다 */
-  cards.splice(Math.min(1,cards.length),0,
+  /* v2026.12.12-15 · 2번째 자리는 🚚 택배기사 키우기가 채운다 (게임이 3개 미만일 때만 빈칸) */
+  if(MINIGAMES.length<3) cards.splice(Math.min(1,cards.length),0,
     '<div class="ent-card slot" aria-label="빈 자리, 새 게임 준비 중">'+
       '<span class="ent-card-ic" aria-hidden="true">＋</span>'+
       '<span class="ent-card-bd"><b class="ent-card-t">빈 자리</b>'+
@@ -15126,6 +15128,95 @@ function mgDsRankLoad(force){
     return arr;
   },function(){ MG_DS_RK.err='랭킹을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'; MG_DS_RK.busy=false; MG_DS_RK.at=Date.now(); return MG_DS_RK.rows; });
 }
+/* 🚚 택배기사 키우기 (방치형 성장 · v2026.12.12-15) — 게임 본체는 quickflex-courier-game.js, 라운지에서 열 때만 불러온다.
+   저장: localStorage 'qf_courier_v1'. 계정 동기화 묶음 data.courier에 실어 같은 /users/{uid}/sync 경로로 보낸다 (새 DB 경로 없음).
+   두 기기 합치기: 새 출발 횟수가 같으면 장비·직원·차량·통계는 큰 값, 돈·별점은 나중에 저장한 쪽. 횟수가 다르면 더 진행한 판을 쓰고 상점·업적·누적 통계는 큰 값. */
+var CG_KEY='qf_courier_v1', CG_LOAD=null;
+function cgMod(){ try{ return window.QFCourier||null; }catch(e){ return null; } }
+function cgFlush(){ var m=cgMod(); if(m&&m.flush){ try{ m.flush(); }catch(e){} } }
+function cgGet(){ try{ var o=JSON.parse(localStorage.getItem(CG_KEY)||'null'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:null; }catch(e){ return null; } }
+function cgN(v){ v=Number(v); return (isFinite(v)&&v>0)?v:0; }
+function cgMx(a,b){ a=cgN(a); b=cgN(b); return a>b?a:b; }
+function cgArrMx(a,b){ var r=[], i, n=Math.max(Array.isArray(a)?a.length:0,Array.isArray(b)?b.length:0); for(i=0;i<n;i++) r.push(cgMx(a&&a[i],b&&b[i])); return r; }
+function cgObjMx(a,b){ var r={}, k; a=(a&&typeof a==='object')?a:{}; b=(b&&typeof b==='object')?b:{}; for(k in a) if(Object.prototype.hasOwnProperty.call(a,k)) r[k]=cgN(a[k]); for(k in b) if(Object.prototype.hasOwnProperty.call(b,k)) r[k]=cgMx(r[k],b[k]); return r; }
+function cgMerge(L,R){
+  if(!R||typeof R!=='object') return L;
+  if(!L||typeof L!=='object') return R;
+  var lr=cgN(L.rb), rr=cgN(R.rb), newer=cgN(R.at)>cgN(L.at)?R:L, base=(lr!==rr)?(rr>lr?R:L):newer, o, k, i;
+  o=JSON.parse(JSON.stringify(base));
+  if(lr===rr){ o.eq=cgArrMx(L.eq,R.eq); o.hp=cgArrMx(L.hp,R.hp); o.veh=cgMx(L.veh,R.veh); o.fame=cgMx(L.fame,R.fame); }
+  o.perk=cgObjMx(L.perk,R.perk);
+  var ach={}, la=(L.ach&&typeof L.ach==='object')?L.ach:{}, ra=(R.ach&&typeof R.ach==='object')?R.ach:{};
+  for(k in la) if(cgN(la[k])) ach[k]=cgN(la[k]);
+  for(k in ra) if(cgN(ra[k])) ach[k]=ach[k]?Math.min(ach[k],cgN(ra[k])):cgN(ra[k]);
+  o.ach=ach;
+  var st=cgObjMx(L.st,R.st);
+  if(lr!==rr) st.earnRun=cgN(base.st&&base.st.earnRun);
+  o.st=st;
+  var ld=(L.day&&typeof L.day==='object')?L.day:null, rd=(R.day&&typeof R.day==='object')?R.day:null;
+  if(ld&&rd&&ld.d===rd.d){
+    var lm=Array.isArray(ld.ms)?ld.ms:[], rm=Array.isArray(rd.ms)?rd.ms:[], ms=[];
+    for(i=0;i<Math.max(lm.length,rm.length);i++){
+      var a=lm[i], b=rm[i];
+      if(a&&b&&a.k===b.k) ms.push({k:a.k,goal:cgN(a.goal)||cgN(b.goal)||1,p:cgMx(a.p,b.p),c:(a.c||b.c)?1:0});
+      else ms.push(a||b);
+    }
+    o.day={d:ld.d,streak:cgMx(ld.streak,rd.streak)||1,att:(ld.att||rd.att)?1:0,bonus:(ld.bonus||rd.bonus)?1:0,ms:ms};
+  }else if(ld||rd){
+    o.day=JSON.parse(JSON.stringify((!rd||(ld&&String(ld.d)>String(rd.d)))?ld:rd));
+  }
+  o.intro=(L.intro||R.intro)?1:0;
+  o.at=cgMx(L.at,R.at); o.seen=cgMx(L.seen,R.seen);
+  return o;
+}
+function cgCanon(v){
+  if(v===null||typeof v!=='object') return JSON.stringify(v===undefined?null:v);
+  if(Array.isArray(v)) return '['+v.map(cgCanon).join(',')+']';
+  return '{'+Object.keys(v).sort().map(function(k){ return JSON.stringify(k)+':'+cgCanon(v[k]); }).join(',')+'}';
+}
+function cgApplyCloud(r){
+  if(!r||typeof r!=='object'||Array.isArray(r)) return false;
+  cgFlush();
+  var L=cgGet(), M=cgMerge(L,r);
+  if(!M||cgCanon(L)===cgCanon(M)) return false;
+  try{ localStorage.setItem(CG_KEY,JSON.stringify(M)); }catch(e){ return false; }
+  var m=cgMod(); if(m&&m.reload){ try{ m.reload(); }catch(e){} }
+  return true;
+}
+function cgLoad(){
+  if(cgMod()) return Promise.resolve(cgMod());
+  if(CG_LOAD) return CG_LOAD;
+  CG_LOAD=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='quickflex-courier-game.js?v='+encodeURIComponent(QF_VER); s.async=true;
+    s.onload=function(){ if(cgMod()) res(cgMod()); else { CG_LOAD=null; rej(new Error('CG_LOAD')); } };
+    s.onerror=function(){ CG_LOAD=null; if(s.parentNode) s.parentNode.removeChild(s); rej(new Error('CG_NET')); };
+    document.head.appendChild(s);
+  });
+  return CG_LOAD;
+}
+mgDefine({
+  id:'courier', name:'택배기사 키우기', icon:'🚚', tag:'방치형 성장 · 껐다 켜도 이어서',
+  root:null, ready:false, want:false,
+  mount:function(){ return '<div class="mg-box" data-cgload="1" style="padding:36px 12px;text-align:center;font-weight:700;opacity:.75">🚚 출근 준비 중…</div>'; },
+  bind:function(sec){ this.root=sec; },
+  enter:function(sec){
+    var g=this; g.root=sec||g.root; g.want=true;
+    cgLoad().then(function(m){
+      if(!g.ready){
+        m.mount(g.root,{libs:mgDsLibs,reduced:mgDsReduced,
+          touch:function(){ try{ qfCloudTouch(); }catch(e){} },
+          toast:function(t){ try{ toast(t); }catch(e){} }});
+        g.ready=true;
+      }
+      if(g.want) m.enter();
+    },function(){
+      var b=g.root&&g.root.querySelector('[data-cgload]');
+      if(b) b.innerHTML='게임을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.';
+    });
+  },
+  leave:function(){ this.want=false; var m=cgMod(); if(m&&this.ready){ try{ m.leave(); }catch(e){} } }
+});
 /* 💫 움직임: 화려한 연출은 Anime.js, 화면 요소는 Motion (CDN 지연 로드 · 실패하면 CSS 그대로) */
 var MG_DS_LIB={p:null,anime:null,motion:null};
 function mgDsReduced(){ try{ return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
@@ -22898,6 +22989,7 @@ function qfBundle(){
   try{ var ltsv=ltSavedGet(); if(ltsv) b.data.lotto=ltsv; }catch(e){}
   try{ b.data.gift={m:mgGiftLedger()}; }catch(e){}
   try{ var fp=ftProfileRaw(); if(fp) b.data.fortune=fp; }catch(e){}
+  try{ cgFlush(); var cgs=cgGet(); if(cgs) b.data.courier=cgs; }catch(e){}
   return b;
 }
 function qfSyncLabel(){
@@ -23010,6 +23102,8 @@ function mgApplyCloud(b){
     var gf=b&&b.data&&b.data.gift;
     if(gf&&gf.m&&mgGiftMerge(gf.m)){ mgPaintWallet(); try{ lvRefresh(); }catch(e){} ch=true; }
   }catch(e){}
+  /* 🚚 택배기사 키우기 — 항목별로 합친다 (cgMerge) */
+  try{ if(cgApplyCloud(b&&b.data&&b.data.courier)) ch=true; }catch(e){}
   /* 💵 가상 USDT 지갑 (v2026.12.11-13) — 계정 쪽이 더 최신이면 가져온다 */
   try{
     var uw=b&&b.data&&b.data.usdt;

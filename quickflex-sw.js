@@ -74,6 +74,24 @@ self.addEventListener('fetch',function(e){
     else e.respondWith(pageFromCache(e));
     return;
   }
+  /* 🚚 택배기사 키우기 (v2026.12.12-15): 라운지에서 처음 열 때 받아 두고, 그다음부터는 인터넷 없이도 열려요 (버전마다 1번씩 새로 받음) */
+  if(/\/quickflex-courier-game\.js$/.test(url.pathname)){
+    e.respondWith(caches.open(CACHE).then(function(c){
+      return c.match(req).then(function(hit){
+        if(hit) return hit;
+        return fetch(req).then(function(res){
+          if(res&&res.ok&&res.type==='basic'){
+            var cp=res.clone();
+            e.waitUntil(c.keys().then(function(ks){
+              return Promise.all(ks.filter(function(k){ return /\/quickflex-courier-game\.js/.test(k.url)&&k.url!==req.url; }).map(function(k){ return c.delete(k); }));
+            }).then(function(){ return c.put(req,cp); }).catch(function(){}));
+          }
+          return res;
+        });
+      });
+    }));
+    return;
+  }
   if(/\/quickflex-icon(-512)?\.png$/.test(url.pathname)){
     e.respondWith(caches.open(CACHE).then(function(c){
       return c.match(req,{ignoreSearch:true}).then(function(r){ return r||fetch(req); });
