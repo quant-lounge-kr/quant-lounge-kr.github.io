@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-21">
+<meta name="qf-ver" content="2026.12.12-22">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6630,8 +6630,8 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
             <div class="ent-rk-pills" id="entRkPills" role="tablist" aria-label="순위 종류">
               <button class="ent-rk-p on" type="button" data-rk-tab="lotto" role="tab" aria-selected="true">🎱 로또</button>
               <button class="ent-rk-p" type="button" data-rk-tab="dash" role="tab" aria-selected="false">🌅 새벽 질주</button>
-              <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
               <button class="ent-rk-p" type="button" data-rk-tab="cg" role="tab" aria-selected="false">🚚 택배기사</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
             </div>
             <span class="ent-rk-note" id="entRkNote">불러오는 중…</span>
           </div>
@@ -7593,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-21';
+const QF_VER = '2026.12.12-22';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15603,7 +15603,7 @@ function cgMerge(L,R){
     var lla=String((lat&&lat.last)||''), rla=String((rat&&rat.last)||'');
     o.att={n:cgN(wa.n),mo:cgN(wa.mo),last:(lla>rla?lla:rla)};
   }
-  o.at=cgMx(L.at,R.at); o.seen=cgMx(L.seen,R.seen);
+  o.at=cgMx(L.at,R.at); o.seen=cgMx(L.seen,R.seen); o.mile=cgMx(L.mile,R.mile);
   return o;
 }
 function cgCanon(v){
@@ -16492,8 +16492,8 @@ var QFR={tab:'lotto',map:{},at:0,busy:false,err:'',pub:0};
 var QFR_TABS=[
   {id:'lotto',ic:'🎱', nm:'로또',      full:'로또추첨 · 당첨 손익', unit:'EXP', sign:true},
   {id:'dash', ic:'🌅', nm:'새벽 질주', full:'새벽 질주 배송 · 최고 점수', unit:'점'},
-  {id:'exp',  ic:'👑', nm:'성실왕',    full:'성실왕 · 총 EXP', unit:'EXP'},
-  {id:'cg',   ic:'🚚', nm:'택배기사',  full:'택배기사 키우기 · 총 자산 (게임 속 돈)', unit:'원'}
+  {id:'cg',   ic:'🚚', nm:'택배기사',  full:'택배기사 키우기 · 총 자산 (게임 속 돈)', unit:'원'},
+  {id:'exp',  ic:'👑', nm:'성실왕',    full:'성실왕 · 총 EXP', unit:'EXP'}
 ];
 function rankTabOf(t){ for(var i=0;i<QFR_TABS.length;i++) if(QFR_TABS[i].id===t) return QFR_TABS[i]; return QFR_TABS[0]; }
 function rankTabId(t){ if(t==='game') return 'lotto'; return rankTabOf(t).id; }
