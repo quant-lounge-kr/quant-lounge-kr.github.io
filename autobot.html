@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.12-7">
+<meta name="autobot-ver" content="2026.12.13-1">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -713,12 +713,24 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
 .evx-row.thin{opacity:.55}
 .evx-more{margin-top:8px;width:100%}
 .evx-note{font-size:10px;color:var(--tx3);line-height:1.6;margin-top:9px}
+.sim-badge{font-size:11px;font-weight:800;color:#ffe6ab;background:#3a2c12;border:1px solid #9b7940;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.league-admin{margin:8px 0 12px;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.league-admin summary{color:var(--tx2);font-weight:700;cursor:pointer;padding:3px 0}
+#presetConfirm{color:var(--tx);background:var(--card);border:1px solid var(--line2);border-radius:14px;width:min(440px,calc(100vw - 30px));padding:18px}
+#presetConfirm::backdrop{background:#0009}
+#presetConfirm h2{font-size:16px;margin:0 0 10px}
+#presetDiff{margin:10px 0 14px;max-height:42vh;overflow:auto;color:var(--tx2)}
+#presetDiff dl{margin:0} #presetDiff dl div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+#presetDiff dd{margin:0;text-align:right;color:var(--tx)} #presetConfirm .acts{display:flex;justify-content:flex-end;gap:8px}
+#presetSaveMsg{min-height:1.4em;margin:5px 0 9px;color:var(--tx2)}
+.rrt .rrmetric{font-size:9px;color:var(--tx2);white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
   <div class="hd">
     <div class="brand"><span class="dot"></span><span>APEX&nbsp;LAB<small>24H TRADING SURVIVAL LEAGUE</small></span></div>
+    <span class="sim-badge">모의매매 · 실주문 없음</span>
     <div class="hd-right">
       <span class="ro-badge" id="roBadge" title="공유용 읽기 전용 링크입니다">🔒 읽기 전용</span>
       <div class="srv" id="srvBadge"><span class="led"></span><span id="srvTxt">서버 확인중…</span></div>
@@ -754,7 +766,7 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>작동 방식</h2><span class="tag">누르면 바로 적용</span></div>
+      <div class="card-h"><h2>작동 방식</h2><span class="tag">변경 확인 후 저장</span></div>
       <div class="presets" id="presets"></div>
       <div class="note" id="presetNote">봇이 어떻게 진입하고 익절·손절할지 고르는 곳입니다. 세부 수치는 아래 <b>세부 설정</b>에서 바꿀 수 있습니다.</div>
     </div>
@@ -895,7 +907,8 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
       <div class="toolbar">
         <div class="srch">🔎<input id="rankSearch" placeholder="봇 이름 · 작성자 · 번호 검색"></div>
         <div class="sorts" id="rankSort">
-          <button data-sort="ret" class="act">수익률순</button>
+          <button data-sort="ret" class="act">평가수익률순</button>
+          <button data-sort="pnl">실현손익순</button>
           <button data-sort="win">승률순</button>
           <button data-sort="pf">PF순</button>
           <button data-sort="trades">거래수순</button>
@@ -933,14 +946,19 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
         </span>
       </div>
       <div id="evolveCard"></div>
-      <div class="league-tools">
+      <details class="league-admin" id="leagueAdmin">
+        <summary>리그 일괄 관리 · 관리자용</summary>
+        <p class="note">아래 작업은 여러 모의 봇에 동시에 적용됩니다.</p>
+        <div class="league-tools">
         <button class="btn pri grow" id="btnSeed100">🚀 100명 봇 일괄 가동</button>
         <button class="btn" id="btnSeedHighLev" title="110명 리그를 일반 정예 25 + 고배 승률 특화 75 = 100명으로 재편합니다">⚡ 25/75 재편 (100명)</button>
         <button class="btn" id="btnAllOn">전체 ON</button>
         <button class="btn" id="btnAllOff">전체 OFF</button>
         <button class="btn" id="btnTrim50" title="성적이 낮은 고배 봇부터 골라 리그를 50명으로 줄입니다. 먼저 목록만 보여 줍니다">✂️ 50명 정리</button>
         <button class="btn dan" id="btnClearLeague">리그 정리</button>
-      </div>
+        </div>
+      </details>
+      <p class="note">봇별 개별 누적 기준 · 평가수익률은 열린 포지션 포함 · 실현손익은 청산 기록 기준</p>
       <div class="rlist" id="rankList"></div>
     </div>
     <div id="rankDetail"></div>
@@ -1104,6 +1122,14 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
   </div>
 </div>
 
+<dialog id="presetConfirm" aria-labelledby="presetConfirmTitle">
+  <form method="dialog">
+    <h2 id="presetConfirmTitle">프리셋 변경 확인</h2>
+    <div id="presetDiff"></div>
+    <div id="presetSaveMsg" role="status"></div>
+    <div class="acts"><button class="btn" value="cancel" autofocus>취소</button><button class="btn pri" id="presetApply" value="apply">변경 저장</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1119,7 +1145,7 @@ const RO = (()=>{
   }catch(e){ return false; }
 })();
 /* RO에서 숨길 조작/변경 UI — 탭·설정 패널·리그 일괄 조작 버튼·복사/적용 버튼 */
-const RO_HIDE = ['#tabSetup','#viewSetup','#btnEvolve','#btnSeed100','#btnSeedHighLev','#btnAllOn','#btnAllOff','#btnTrim50','#btnClearLeague','#ovRankApply','#ovBotApply'];
+const RO_HIDE = ['#tabSetup','#viewSetup','#leagueAdmin','#btnEvolve','#btnSeed100','#btnSeedHighLev','#btnAllOn','#btnAllOff','#btnTrim50','#btnClearLeague','#ovRankApply','#ovBotApply'];
 function applyReadOnly(){
   if(!RO) return;
   document.body.classList.add('ro');
@@ -1275,9 +1301,11 @@ function patchLive(){
     if(rl) rl.querySelectorAll('.rr').forEach(r=>{
       const b = byId[r.dataset.id]; if(!b) return;
       const la = liveAccount(b);
-      const t1 = r.querySelector('.rrt b'), t2 = r.querySelector('.rrt .rreq');   // v8.5 — 실현손익(.rrpl)과 구분
+      const t1 = r.querySelector('[data-eval-ret]'), t2 = r.querySelector('.rrt .rreq'), t3 = r.querySelector('[data-unreal]');
+      const openPnl = la.pos ? la.pos.upnl : Number(b.upnl)||0;
       if(t1){ t1.textContent = pct(la.retPct); t1.className = cls(la.retPct); }
-      if(t2) t2.textContent = wonAmt(la.equity);
+      if(t2) t2.textContent = '평가금액 ' + wonAmt(la.equity);
+      if(t3 && b.hasPos){ t3.textContent = '미실현 ' + wonShort(openPnl); t3.className = 'rrpl '+cls(openPnl); }
     });
   }
   if(tab === 'an'){
@@ -1483,23 +1511,49 @@ function renderPresets(){
     };
   });
   $('#presetNote').innerHTML = active==='custom'
-    ? '지금은 <b>직접 설정</b> 상태입니다. 카드를 누르면 검증된 조합으로 한 번에 바뀝니다.'
+    ? '지금은 <b>직접 설정</b> 상태입니다. 프리셋을 누르면 바뀌는 값을 먼저 확인합니다.'
     : (PRESETS[active] ? PRESETS[active].note : '봇이 어떻게 진입하고 익절·손절할지 고르는 곳입니다.');
 }
 
+const PRESET_FIELDS = {lev:'레버리지', marginPct:'투입 비중 (%)', tp1:'1차 익절 (%)', tp2:'2차 익절 (%)', sl:'손절 (%)', volMin:'거래량 배수', strategyMode:'장세 모드', emaFast:'빠른 EMA', emaSlow:'느린 EMA', rsiLongMin:'롱 RSI 하한', rsiLongMax:'롱 RSI 상한', rsiShortMin:'숏 RSI 하한', rsiShortMax:'숏 RSI 상한'};
+function presetValue(key, value){
+  if(value == null) return '미설정';
+  if(key === 'strategyMode') return ({trend:'추세장',range:'횡보장',auto:'자동 전환'})[value] || String(value);
+  return String(value) + (key === 'lev' ? '배' : '');
+}
+let presetBusy = false;
 async function applyPreset(key){
-  const b = detail && detail.bot;
-  if(!b) return;
-  if(!b.enabled){ /* OFF여도 설정은 바꿀 수 있음 */ }
-  const c = PRESETS[key].cfg;
-  const body = {botId:myBotId, ...c};
-  const run = async (pin)=>{
-    const res = await api('/config',{method:'POST',body,pin});
-    if(res.needPin){ askPin('내 봇 설정을 바꾸려면 PIN이 필요합니다.', (p)=>{ my[myBotId]={...(my[myBotId]||{}),pin:p}; store.set(my); run(p); }); return; }
-    if(res.ok){ detail=res; renderSetup(); toast(`작동 방식: ${PRESETS[key].t} · ${PRESETS[key].s}`); }
-    else toast(res.error||'적용 실패');
-  };
-  run();
+  const b = detail && detail.bot, p = PRESETS[key];
+  const d = $('#presetConfirm');
+  if(RO || !b || !p || presetBusy || d.open || b.id !== myBotId) return;
+  const id = b.id, before = b.cfg || {};
+  const changed = Object.entries(p.cfg).filter(([k,v])=>String(before[k]) !== String(v));
+  if(!changed.length){ toast('이미 같은 설정입니다'); return; }
+  $('#presetConfirmTitle').textContent = b.name + ' · ' + p.t + ' 변경 확인';
+  $('#presetSaveMsg').textContent = '저장 전까지 현재 설정은 바뀌지 않습니다.';
+  $('#presetDiff').innerHTML = '<dl>' + changed.map(([k,v])=>'<div><dt>'+esc(PRESET_FIELDS[k]||k)+'</dt><dd>'+esc(presetValue(k,before[k]))+' → '+esc(presetValue(k,v))+'</dd></div>').join('') + '</dl>';
+  d.returnValue = '';
+  d.addEventListener('close',()=>{
+    if(d.returnValue === 'apply' && id === myBotId) void submitPreset(id,p);
+  },{once:true});
+  d.showModal();
+}
+async function submitPreset(id,p,pin){
+  if(presetBusy || id !== myBotId) return;
+  presetBusy = true;
+  toast('서버에 저장 중…');
+  try{
+    const res = await api('/config',{method:'POST',body:{botId:id,...p.cfg},pin});
+    if(res.needPin){
+      if(id === myBotId) askPin('PIN을 입력하면 확인한 변경을 저장합니다.', (next)=>{ void submitPreset(id,p,next); });
+      return;
+    }
+    if(!res.ok || !res.bot){ toast(res.error||'변경 적용을 확인할 수 없습니다'); return; }
+    if(pin){ my[id]={...(my[id]||{}),pin}; store.set(my); }
+    if(id === myBotId){ detail=res; renderSetup(); }
+    toast('서버 저장 확인 · ' + p.t);
+  }catch(e){ toast('서버 응답을 확인하지 못했습니다. 새로고침 후 현재 설정을 확인하세요.'); }
+  finally{ presetBusy=false; }
 }
 
 /* =================== 렌더: 헤더 =================== */
@@ -1897,9 +1951,9 @@ function asFundHtml(s){
   const real = Number(f.realized) || 0;
   return `<div class="chkfund asfund" id="asFundCard">
     <div class="fh">
-      <div><div class="fl">🎭 장세 3대장 스위칭 펀드 · 1억 원 출발</div>
+      <div><div class="fl">🎭 장세 3대장 모의 펀드 · 1억 원 출발</div>
         <div class="fv ${cls(eq-seed)}" id="asFundEq">${wonAmt(eq)}</div></div>
-      <div class="fr">수익률<b class="${cls(ret)}" id="asFundRet">${pct(ret)}</b><span id="asFundAt">${f.atKst?f.atKst.slice(5,16)+' 기준':''}</span></div>
+      <div class="fr">수익률<b class="${cls(ret)}" id="asFundRet">${pct(ret)}</b><span id="asFundAt">집계: 펀드 시작 이후 · 서버 갱신 ${f.atKst?esc(f.atKst.slice(5,16)):'미기록'}</span></div>
     </div>
     <div class="asmeta">
       <span class="mkpill ${f.activeRegime==='bull'?'up':f.activeRegime==='bear'?'dn':''}">${rg}</span>
@@ -1958,9 +2012,9 @@ function renderCheck(){
   box.innerHTML = `
     <div class="chkfund">
       <div class="fh">
-        <div><div class="fl">🏆 TOP5 합작 펀드 · 1억 원 출발</div>
+        <div><div class="fl">🏆 TOP5 모의 펀드 · 1억 원 기준</div>
           <div class="fv ${cls(eq-seed)}" id="fundEq">${wonAmt(eq)}</div></div>
-        <div class="fr">수익률<b class="${cls(ret)}" id="fundRet">${pct(ret)}</b>${f&&f.atKst?f.atKst.slice(5,16)+' 기준':''}</div>
+        <div class="fr">수익률<b class="${cls(ret)}" id="fundRet">${pct(ret)}</b><span>집계: 편입 봇 누적 · 구성 갱신 ${f&&f.atKst?esc(f.atKst.slice(5,16)):'미기록'}</span></div>
       </div>
       ${sparkSvg(f&&f.hist, seed)}
       <div class="chktop">${topHtml}</div>
@@ -2355,34 +2409,40 @@ function groupTag(b){
 /* ===== v6 3분야 챔피언 단상 (📈 상승장 / 📉 하락장 / ⚖️ 횡보장) ===== */
 const REG_META = { bull:{ t:'📈 상승장 1등', cls:'gold' }, bear:{ t:'📉 하락장 1등', cls:'' }, range:{ t:'⚖️ 횡보장 1등', cls:'' } };
 function regimeStatOf(b, k){ const r = (b && b.regimeStats) || {}; return r[k] || { trades:0, winRate:0, pf:0, pnl:0 }; }
-function championFromBots(k){
+const CHAMP_MIN_TRADES = 15;
+function championFromBots(k, minTrades){
   const bots = (overview && overview.bots) || [];
   let best = null;
   for(const b of bots){
     if(b.bankrupt) continue;
-    const rs = regimeStatOf(b, k);
-    if(!rs.trades) continue;
-    if(!best || rs.winRate > best.rs.winRate || (rs.winRate === best.rs.winRate && rs.pf > best.rs.pf) || (rs.winRate === best.rs.winRate && rs.pf === best.rs.pf && rs.trades > best.rs.trades)) best = { b, rs };
+    const rs = regimeStatOf(b,k);
+    if(Number(rs.trades) < minTrades) continue;
+    if(!best || rs.winRate > best.rs.winRate || (rs.winRate === best.rs.winRate && rs.pf > best.rs.pf) || (rs.winRate === best.rs.winRate && rs.pf === best.rs.pf && rs.trades > best.rs.trades)) best = {b,rs};
   }
   return best;
 }
+function champRow(k){
+  const summary = overview && overview.server && overview.server.champions;
+  const s = summary && summary[k];
+  const mk = (c)=>({id:c.b.id,name:c.b.name,...c.rs});
+  const cb = championFromBots(k,CHAMP_MIN_TRADES);
+  if(s && s.id && Number(s.trades) >= CHAMP_MIN_TRADES) return {c:s,qualified:true};
+  if(cb) return {c:mk(cb),qualified:true};
+  const candidate = championFromBots(k,1);
+  return {c:s && s.id && Number(s.trades)>0 ? s : (candidate ? mk(candidate) : null),qualified:false};
+}
 function renderChampions(){
   const box = $('#champBar'); if(!box) return;
-  const sv = (overview && overview.server) || {};
-  const sc = sv.champions || null;
   box.innerHTML = Object.keys(REG_META).map(k=>{
-    const meta = REG_META[k];
-    let c = null;
-    const s = sc && sc[k];
-    if(s && s.id && s.trades) c = { id:s.id, name:s.name, trades:s.trades, winRate:s.winRate, pf:s.pf };
-    if(!c){ const cb = championFromBots(k); if(cb) c = { id:cb.b.id, name:cb.b.name, trades:cb.rs.trades, winRate:cb.rs.winRate, pf:cb.rs.pf }; }
-    if(!c) return `<div class="champcard ${meta.cls}" data-champ="${k}">
-      <div class="ch-t">${meta.t}</div><div class="ch-n" style="color:var(--tx3)">표본 축적 중</div><div class="ch-s">거래 0건</div></div>`;
-    return `<div class="champcard ${meta.cls}" data-champ="${k}" data-id="${esc(c.id)}">
-      <div class="ch-t">${meta.t}</div>
-      <div class="ch-n">${esc(c.name)}</div>
-      <div class="ch-s">${c.trades}건 · PF ${Number(c.pf)>=99?'∞':Number(c.pf||0).toFixed(2)}</div>
-      <div class="ch-w ${cls(Number(c.winRate)-50)}">승률 ${Number(c.winRate||0).toFixed(1)}%</div>
+    const meta = REG_META[k], {c,qualified} = champRow(k);
+    const title = qualified ? meta.t : meta.t.replace(' 1등','');
+    const clsName = qualified ? meta.cls : '';
+    const name = c ? esc(c.name) : '아직 후보 없음';
+    const sample = qualified ? c.trades+'건 · PF '+(Number(c.pf)>=99?'∞':Number(c.pf||0).toFixed(2)) : '표본 부족 · '+(c?c.trades:0)+'/'+CHAMP_MIN_TRADES+'건';
+    return `<div class="champcard ${clsName}" data-champ="${k}" ${c?`data-id="${esc(c.id)}"`:''}>
+      <div class="ch-t">${title}</div><div class="ch-n">${qualified?'':c?'후보 · ':''}${name}</div>
+      <div class="ch-s">${sample}</div>
+      ${qualified?`<div class="ch-w ${cls(Number(c.winRate)-50)}">승률 ${Number(c.winRate||0).toFixed(1)}%</div>`:''}
     </div>`;
   }).join('');
   box.querySelectorAll('.champcard[data-id]').forEach(el=>{
@@ -2430,7 +2490,8 @@ function rankBots(){
   let list = bots.slice();
   const key = rankSort;
   list.sort((a,b)=>{
-    if(key==='ret') return b.account.retPct - a.account.retPct;
+    if(key==='ret') return liveAccount(b).retPct - liveAccount(a).retPct;
+    if(key==='pnl') return Number(b.stats.pnl||0) - Number(a.stats.pnl||0);
     if(key==='win') return (b.stats.trades?b.stats.winRate:-1) - (a.stats.trades?a.stats.winRate:-1);
     if(key==='pf') return (b.stats.trades?b.stats.pf:-1) - (a.stats.trades?a.stats.pf:-1);
     return b.stats.trades - a.stats.trades;
@@ -2492,7 +2553,7 @@ function renderRank(){
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
         <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${isBeastBot(b)?'<span class="gtag beast">🦁야수 '+b.cfg.lev+'x</span>'+(b.beastAB?'<span class="gtag ab" title="A/B 대조군 — P1 1R 익절·P2 진입 게이트 제외(v8.4 규칙)">🧪A/B</span>':'')+(Number(b.pyrStage)>0?'<span class="gtag bst">🔥'+Number(b.pyrStage)+'단</span>':'')+(b.trailOn?'<span class="gtag bst">트레일ON</span>':''):b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
-        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small class="rrpl ${st.pnl>=0?'up':'dn'}" title="실현손익(청산으로 확정된 손익) — 표시 수익률은 평가금액 기준">실현 ${wonShort(st.pnl)}</small>${recBadge}<small class="rreq">${wonAmt(la.equity)}</small>${liveBadge}</div>
+        <div class="rrt"><span class="rrmetric">평가수익률</span><b data-eval-ret class="${cls(retPct)}">${pct(retPct)}</b><small class="rrpl ${cls(st.pnl)}">실현 ${wonShort(st.pnl)}</small>${b.hasPos?`<small data-unreal class="rrpl ${cls(lv?lv.upnl:b.upnl||0)}">미실현 ${wonShort(lv?lv.upnl:b.upnl||0)}</small>`:'' }${recBadge}<small class="rreq">평가금액 ${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?(b.posSide==='short'?'<span class="badge pos-short">▼ 숏</span>':'<span class="badge pos-long">▲ 롱</span>'):''}</div>
       </div>`;
     }).join('');
@@ -3772,6 +3833,82 @@ async function checkVersion(){
 }
 setInterval(checkVersion, 30000);
 setTimeout(checkVersion, 3500);
+
+
+/* Dot 연구 후보: 명시적으로 누를 때만 신규 OFF 모의 봇을 생성한다. */
+(() => {
+  if (RO) return;
+  const plans = [{"name": "Dot 1 거래량 추세", "cfg": {"lev": 3, "marginPct": 8, "tp1": 1.15, "tp2": 2.3, "sl": 0.8, "dayStopPct": 2, "cooldownMin": 15, "emaFast": 20, "emaSlow": 60, "volMin": 1.5, "rsiLongMin": 38, "rsiLongMax": 51, "rsiShortMin": 49, "rsiShortMax": 62, "strategyMode": "trend", "autoEvolve": false, "seed": 100000000}, "nov": {"trades": 72, "wins": 34, "losses": 38, "winRate": 47.2, "pf": 0.99, "cumRet": -0.08, "pnl": -76753, "mddPct": 2.52, "avgWin": 248662, "avgLoss": 224507, "avgBars": 78.4, "fees": 2402429}, "dec": {"trades": 43, "wins": 19, "losses": 24, "winRate": 44.2, "pf": 0.72, "cumRet": -1.49, "pnl": -1486827, "mddPct": 2.46, "avgWin": 205741, "avgLoss": 224829, "avgBars": 25.4, "fees": 1437153}}, {"name": "Dot 2 완만한 추세", "cfg": {"lev": 3, "marginPct": 8, "tp1": 0.8, "tp2": 1.6, "sl": 0.55, "dayStopPct": 2, "cooldownMin": 15, "emaFast": 30, "emaSlow": 90, "volMin": 1.35, "rsiLongMin": 35, "rsiLongMax": 49, "rsiShortMin": 51, "rsiShortMax": 65, "strategyMode": "trend", "autoEvolve": false, "seed": 100000000}, "nov": {"trades": 103, "wins": 48, "losses": 55, "winRate": 46.6, "pf": 0.88, "cumRet": -1.13, "pnl": -1129754, "mddPct": 2.12, "avgWin": 165641, "avgLoss": 165101, "avgBars": 47, "fees": 3446984}, "dec": {"trades": 69, "wins": 26, "losses": 43, "winRate": 37.7, "pf": 0.53, "cumRet": -3.34, "pnl": -3338457, "mddPct": 3.66, "avgWin": 142291, "avgLoss": 163675, "avgBars": 11.2, "fees": 2292229}}, {"name": "Dot 3 빠른 되돌림", "cfg": {"lev": 3, "marginPct": 8, "tp1": 1.15, "tp2": 2.3, "sl": 0.8, "dayStopPct": 2, "cooldownMin": 15, "emaFast": 12, "emaSlow": 34, "volMin": 1.5, "rsiLongMin": 37, "rsiLongMax": 51, "rsiShortMin": 49, "rsiShortMax": 63, "strategyMode": "trend", "autoEvolve": false, "seed": 100000000}, "nov": {"trades": 74, "wins": 35, "losses": 39, "winRate": 47.3, "pf": 0.88, "cumRet": -1.02, "pnl": -1019215, "mddPct": 2.98, "avgWin": 221118, "avgLoss": 224573, "avgBars": 76.4, "fees": 2470765}, "dec": {"trades": 42, "wins": 21, "losses": 21, "winRate": 50, "pf": 0.99, "cumRet": -0.06, "pnl": -61455, "mddPct": 1.8, "avgWin": 223679, "avgLoss": 226606, "avgBars": 24.6, "fees": 1414493}}, {"name": "Dot 4 횡보 반전", "cfg": {"lev": 3, "marginPct": 8, "tp1": 1.15, "tp2": 2.3, "sl": 0.8, "dayStopPct": 2, "cooldownMin": 15, "emaFast": 20, "emaSlow": 60, "volMin": 0.8, "rsiLongMin": 35, "rsiLongMax": 48, "rsiShortMin": 52, "rsiShortMax": 65, "strategyMode": "range", "autoEvolve": false, "seed": 100000000}, "nov": {"trades": 99, "wins": 39, "losses": 60, "winRate": 39.4, "pf": 0.69, "cumRet": -4.16, "pnl": -4159417, "mddPct": 5.43, "avgWin": 232489, "avgLoss": 220441, "avgBars": 63.7, "fees": 3244626}, "dec": {"trades": 78, "wins": 30, "losses": 48, "winRate": 38.5, "pf": 0.73, "cumRet": -2.84, "pnl": -2840562, "mddPct": 2.89, "avgWin": 256508, "avgLoss": 219496, "avgBars": 18.9, "fees": 2579206}}, {"name": "Dot 5 장세 전환", "cfg": {"lev": 3, "marginPct": 8, "tp1": 0.95, "tp2": 1.9, "sl": 0.65, "dayStopPct": 2, "cooldownMin": 15, "emaFast": 20, "emaSlow": 60, "volMin": 0.9, "rsiLongMin": 38, "rsiLongMax": 51, "rsiShortMin": 49, "rsiShortMax": 62, "strategyMode": "auto", "autoEvolve": false, "seed": 100000000}, "nov": {"trades": 95, "wins": 45, "losses": 50, "winRate": 47.4, "pf": 0.98, "cumRet": -0.18, "pnl": -182131, "mddPct": 1.72, "avgWin": 207822, "avgLoss": 190682, "avgBars": 59.9, "fees": 3204897}, "dec": {"trades": 80, "wins": 32, "losses": 48, "winRate": 40, "pf": 0.64, "cumRet": -3.13, "pnl": -3125106, "mddPct": 3.42, "avgWin": 176725, "avgLoss": 182923, "avgBars": 13.7, "fees": 2641435}}];
+  const author = 'Dot Lab';
+  const trigger = document.createElement('button');
+  trigger.className = 'btn sm ghost';
+  trigger.type = 'button';
+  trigger.textContent = '🧪 Dot 실험 후보 5개';
+  trigger.style.margin = '7px 0 0 5px';
+  $('#btnNewBot').after(trigger);
+  const dialog = document.createElement('dialog');
+  dialog.style.cssText = 'max-width:520px;width:calc(100% - 24px);max-height:90dvh;padding:16px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--tx);overflow:auto';
+  dialog.setAttribute('aria-label','Dot 모의매매 후보');
+  dialog.innerHTML = '<h3>Dot 실험 후보 5개 · 모의매매</h3>'
+    + '<p>9–10월 탐색, 11월 및 12월 1–11일 별도 검증(UTC). BTCUSDT 5분봉, 왕복 비용 약 0.14%. 5개 모두 검증 구간에서 손실이었습니다. 실제 성과를 보장하지 않으며 OFF(정지) 상태로만 등록합니다.</p>'
+    + '<ul>' + plans.map(p => '<li>'+esc(p.name)+' · 11월 '+p.nov.trades+'건 / 승률 '+p.nov.winRate+'% / 수익률 '+p.nov.cumRet+'% · 12월 '+p.dec.cumRet+'%</li>').join('') + '</ul>'
+    + '<form><label>관리용 새 4자리 PIN <input type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" minlength="4" maxlength="4" required></label>'
+    + '<p class="note">PIN은 이 브라우저의 기존 APEX LAB 저장 방식으로 보관됩니다. 봇 이름은 공개 랭킹에 표시될 수 있어요.</p>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" class="btn pri">후보 5개를 OFF로 등록</button><button type="button" class="btn ghost" data-close>닫기</button></div></form>'
+    + '<p data-progress role="status" aria-live="polite"></p>';
+  document.body.appendChild(dialog);
+  const form = dialog.querySelector('form');
+  const pinInput = form.querySelector('input');
+  const submit = form.querySelector('[type=submit]');
+  const status = dialog.querySelector('[data-progress]');
+  let busy = false;
+  trigger.onclick = () => { if (!dialog.open) dialog.showModal(); };
+  dialog.querySelector('[data-close]').onclick = () => { if (!busy) dialog.close(); };
+  dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+  dialog.addEventListener('close', () => { pinInput.value = ''; });
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const pin = pinInput.value;
+    if (busy || !/^[0-9]{4}$/.test(pin)) return;
+    busy = true; submit.disabled = true; pinInput.disabled = true;
+    let made = 0, skipped = 0, safe = true;
+    try {
+      status.textContent = '기존 후보를 확인하는 중…';
+      const current = await api('/bots', {pin:''});
+      if (!current.ok || !Array.isArray(current.bots)) throw Error('기존 후보를 읽지 못해 등록하지 않았습니다.');
+      const already = (p) => current.bots.some(b => b.name===p.name && b.author===author);
+      for (const p of plans) {
+        if (already(p)) { skipped++; continue; }
+        status.textContent = p.name + ' 등록 중…';
+        let result;
+        try {
+          result = await api('/bot/create',{method:'POST',body:{...p.cfg, author, name:p.name, pin, enabled:false},pin:''});
+        } catch (_) {
+          throw Error('응답이 끊겼습니다. 중복 방지를 위해 나머지는 등록하지 않았어요. 랭킹을 확인한 뒤 다시 시도하세요.');
+        }
+        if (!result.ok || !result.botId) throw Error(result.error || '서버가 등록을 확인하지 않았습니다.');
+        made++;
+        my[result.botId] = {pin};
+        store.set(my);
+        if (!result.bot || result.bot.enabled !== false) {
+          // 구버전이 OFF 요청을 무시했을 가능성이 있으므로 새로 만든 봇만 정지하고, 확인 전 중단한다.
+          const off = await api('/config',{method:'POST',body:{botId:result.botId,enabled:false},pin});
+          const verified = off.ok && await api('/status?botId='+encodeURIComponent(result.botId),{pin});
+          if (!verified || verified.bot?.enabled !== false) {
+            safe = false;
+            throw Error(p.name + '의 OFF를 확인하지 못했습니다. 이 봇 상태를 먼저 확인하세요.');
+          }
+        }
+      }
+      status.textContent = 'OFF 등록 ' + made + '개 · 이미 있던 후보 ' + skipped + '개';
+    } catch (err) {
+      status.textContent = '이번 등록 '+made+'개 · '+(err.message || '중단')+(safe?'':' · 추가 등록 중단');
+    } finally {
+      if (made) { lastSelSig = ''; await refresh(true); }
+      pinInput.value = ''; pinInput.disabled = false; submit.disabled = false; busy = false;
+    }
+  };
+})();
 
 /* =================== 시작 =================== */
 setTab(RO ? 'live' : 'setup');
