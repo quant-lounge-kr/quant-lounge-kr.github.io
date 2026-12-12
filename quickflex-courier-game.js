@@ -543,6 +543,285 @@ function playRebirthFx(g){
   sWin();
 }
 /* ---------------- 인트로 ---------------- */
+/* ---------- 그림: 손그림 느낌의 굵은 외곽선 + 단색 면 (SVG). 모두 이 게임만의 그림이에요 ---------- */
+var AO='#2b1d16';
+function svA(w,h,body,cls){ return '<svg class="ar'+(cls?' '+cls:'')+'" viewBox="0 0 '+w+' '+h+'" width="'+(w/h).toFixed(3)+'em" height="1em" aria-hidden="true" focusable="false"><g stroke="'+AO+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+body+'</g></svg>'; }
+function arPick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function arWheel(x,y,r){ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#2f3340"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.42).toFixed(1)+'" fill="#c9d1dc" stroke-width="1.6"/>'; }
+/* 택배 상자 */
+var AR_BOX={c:['#f0bf76','#cf9150','#b47a3c','#f6e3bd'],g:['#ffe07a','#f2b430','#d39417','#fff4c2'],v:['#b9a3ff','#8c6cf0','#6d4fd6','#efe8ff'],f:['#f4f8fc','#cfdbe8','#b3c4d6','#5fb2ff']};
+function arBox(kind){
+  var c=AR_BOX[kind]||AR_BOX.c;
+  var b='<polygon points="8,22 32,12 56,22 32,32" fill="'+c[0]+'"/>'+
+    '<polygon points="8,22 32,32 32,58 8,48" fill="'+c[1]+'"/>'+
+    '<polygon points="32,32 56,22 56,48 32,58" fill="'+c[2]+'"/>'+
+    '<polygon points="19,17.4 24,15.4 47,25.4 42,27.4" fill="'+c[3]+'" stroke-width="1.6"/>'+
+    '<polygon points="42,27.4 47,25.4 47,50.4 42,52.4" fill="'+c[3]+'" stroke-width="1.6"/>'+
+    '<polygon points="12.5,32 25,37.2 25,45 12.5,39.8" fill="#fffaf0" stroke-width="1.6"/>'+
+    '<path d="M15 36.4 L22.5 39.5 M15 39.4 L20 41.5" stroke-width="1.3"/>';
+  if(kind==='g') b+='<path d="M50 8 L51.6 12 L56 13.4 L51.6 15 L50 19 L48.4 15 L44 13.4 L48.4 12Z" fill="#fff" stroke-width="1.6"/>';
+  return svA(64,64,b);
+}
+function arParcel(p){
+  var k=p.box?'g':(p.star?'v':(p.fresh?'f':'c'));
+  return arBox(k)+(p.ic&&p.ic!=='📦'?'<span class="pc-ic">'+p.ic+'</span>':'');
+}
+/* 하늘 */
+function arSun(){
+  var r='', i; for(i=0;i<8;i++){ var a=i*Math.PI/4, x1=32+Math.cos(a)*20, y1=32+Math.sin(a)*20, x2=32+Math.cos(a)*27, y2=32+Math.sin(a)*27; r+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' L'+x2.toFixed(1)+' '+y2.toFixed(1)+'" stroke="#ffb52e" stroke-width="4"/>'; }
+  return svA(64,64,r+'<circle cx="32" cy="32" r="15" fill="#ffd84a"/><circle cx="27" cy="30" r="1.6" fill="'+AO+'" stroke="none"/><circle cx="37" cy="30" r="1.6" fill="'+AO+'" stroke="none"/><path d="M27.5 36 Q32 39.5 36.5 36" fill="none" stroke-width="2"/><circle cx="24" cy="35" r="2.2" fill="#ff9a7a" stroke="none" opacity=".7"/><circle cx="40" cy="35" r="2.2" fill="#ff9a7a" stroke="none" opacity=".7"/>');
+}
+function arMoon(){ return svA(64,64,'<path d="M40 10 A22 22 0 1 0 54 44 A18 18 0 1 1 40 10Z" fill="#ffeaa0"/><circle cx="28" cy="40" r="3" fill="#f0d27a" stroke-width="1.4"/><circle cx="22" cy="28" r="2" fill="#f0d27a" stroke-width="1.4"/>'); }
+function arPlanet(){ return svA(64,64,'<ellipse cx="32" cy="34" rx="28" ry="8" fill="none" stroke="#e8b86a" stroke-width="4" transform="rotate(-18 32 34)"/><circle cx="32" cy="32" r="15" fill="#f08a5d"/><path d="M19 28 Q32 24 45 28" fill="none" stroke-width="2"/><path d="M4 42 Q32 52 60 26" fill="none" stroke="#e8b86a" stroke-width="4" transform="rotate(0)"/>'); }
+function arCloud(){ return svA(80,44,'<path d="M14 38 Q4 38 6 29 Q8 21 18 23 Q20 10 34 12 Q44 3 55 13 Q67 11 68 24 Q78 25 75 33 Q73 38 64 38 Z" fill="#fff"/><path d="M14 38 L64 38" stroke="#dfe7f1" stroke-width="3"/>'); }
+/* 건물 · 나무 (구역 장식) */
+var AR_DECO={
+  house:function(){ return svA(56,56,'<rect x="11" y="28" width="34" height="25" fill="#f4dcae"/><polygon points="6,30 28,10 50,30" fill="#e0574f"/><rect x="24" y="39" width="9" height="14" fill="#9a643f"/><rect x="14" y="34" width="7" height="7" fill="#9fd6ff"/><rect x="36" y="34" width="6" height="7" fill="#9fd6ff"/>'); },
+  house2:function(){ return svA(56,56,'<rect x="36" y="10" width="6" height="12" fill="#b9775a"/><rect x="10" y="26" width="36" height="27" fill="#fff0d2"/><polygon points="5,28 28,9 51,28" fill="#4f84d9"/><rect x="15" y="34" width="9" height="9" fill="#9fd6ff"/><rect x="31" y="38" width="9" height="15" fill="#7a5235"/>'); },
+  tree:function(){ return svA(56,56,'<rect x="25" y="36" width="7" height="18" fill="#8e5d3b"/><path d="M28 7 C40 7 46 17 44 25 C52 29 48 41 38 39 L18 39 C8 41 4 29 12 25 C10 15 16 7 28 7Z" fill="#5fbf5a"/><path d="M18 24 Q22 20 26 22" fill="none" stroke="#3f9a3d" stroke-width="2"/>'); },
+  shop:function(){ return svA(56,56,'<rect x="7" y="24" width="42" height="29" fill="#fff4e0"/><path d="M5 24 L51 24 L48 15 L8 15Z" fill="#ff7a6b"/><path d="M15 15 L13 24 M23 15 L22 24 M33 15 L34 24 M41 15 L43 24" stroke-width="2"/><rect x="12" y="31" width="14" height="12" fill="#9fd6ff"/><rect x="31" y="31" width="11" height="22" fill="#6db36d"/>'); },
+  apt:function(){ var w=''; for(var r=0;r<5;r++) for(var c=0;c<3;c++) w+='<rect x="'+(16+c*9)+'" y="'+(10+r*8)+'" width="5" height="5" fill="#8fc4f0" stroke-width="1.4"/>'; return svA(56,56,'<rect x="11" y="4" width="34" height="50" fill="#dfe6f0"/>'+w); },
+  apt2:function(){ var w=''; for(var r=0;r<4;r++) for(var c=0;c<2;c++) w+='<rect x="'+(18+c*12)+'" y="'+(16+r*9)+'" width="7" height="5" fill="#ffe08a" stroke-width="1.4"/>'; return svA(56,56,'<rect x="12" y="10" width="32" height="44" fill="#f0c9a8"/><rect x="10" y="7" width="36" height="5" fill="#c98e6a"/>'+w); },
+  hosp:function(){ return svA(56,56,'<rect x="9" y="16" width="38" height="38" fill="#f2f6fa"/><rect x="22" y="4" width="12" height="12" fill="#ff6b6b"/><path d="M28 6.5 V13.5 M24.5 10 H31.5" stroke="#fff" stroke-width="2.6"/><rect x="14" y="24" width="8" height="7" fill="#9fd6ff"/><rect x="34" y="24" width="8" height="7" fill="#9fd6ff"/><rect x="23" y="40" width="10" height="14" fill="#9fd6ff"/>'); },
+  tower:function(){ return svA(56,56,'<path d="M28 0 V8" stroke-width="2"/><polygon points="16,10 40,10 42,54 14,54" fill="#79a9df"/><path d="M22 12 L21 54 M28 10 L28 54 M34 12 L35 54" stroke="#4f7cb3" stroke-width="2"/><path d="M15.5 24 H40.5 M15 38 H41" stroke="#4f7cb3" stroke-width="2"/>'); },
+  tower2:function(){ return svA(56,56,'<rect x="14" y="6" width="28" height="48" fill="#8f9cb5"/><rect x="18" y="2" width="20" height="5" fill="#6d7a94"/><path d="M19 12 V50 M25 12 V50 M31 12 V50 M37 12 V50" stroke="#ffe08a" stroke-width="2.4" stroke-dasharray="3 4"/>'); },
+  bank:function(){ return svA(56,56,'<polygon points="5,20 28,6 51,20" fill="#f3ead6"/><rect x="7" y="20" width="42" height="5" fill="#e2d6bb"/><rect x="11" y="25" width="5" height="22" fill="#fff"/><rect x="20" y="25" width="5" height="22" fill="#fff"/><rect x="31" y="25" width="5" height="22" fill="#fff"/><rect x="40" y="25" width="5" height="22" fill="#fff"/><rect x="5" y="47" width="46" height="7" fill="#e2d6bb"/><circle cx="28" cy="14" r="3" fill="#ffd84a" stroke-width="1.6"/>'); },
+  hotel:function(){ return svA(56,56,'<rect x="12" y="8" width="32" height="46" fill="#e8b4c8"/><rect x="21" y="2" width="14" height="9" fill="#fff"/><path d="M25 4 V9 M31 4 V9 M25 6.5 H31" stroke-width="1.8"/><path d="M17 18 H39 M17 27 H39 M17 36 H39" stroke="#fff" stroke-width="3"/><rect x="23" y="44" width="10" height="10" fill="#9fd6ff"/>'); },
+  factory:function(){ return svA(56,56,'<rect x="38" y="6" width="7" height="22" fill="#b06a52"/><circle cx="44" cy="4" r="3.5" fill="#e6ebf2" stroke-width="1.6"/><path d="M5 54 V26 L17 18 V26 L29 18 V26 L41 18 V26 L51 22 V54Z" fill="#c9cfd8"/><rect x="11" y="36" width="9" height="7" fill="#ffe08a"/><rect x="25" y="36" width="9" height="7" fill="#ffe08a"/><rect x="38" y="40" width="9" height="14" fill="#7d8796"/>'); },
+  crane:function(){ return svA(56,56,'<path d="M16 54 V8 H50" fill="none" stroke="#f2b430" stroke-width="5"/><path d="M16 54 V8 H50" fill="none" stroke-width="1.6"/><path d="M44 8 V26" stroke-width="1.6"/><rect x="39" y="26" width="10" height="9" fill="#cf9150"/><rect x="9" y="48" width="14" height="6" fill="#7d8796"/>'); },
+  boxes:function(){ return svA(56,56,'<rect x="6" y="32" width="22" height="22" fill="#cf9150"/><rect x="28" y="32" width="22" height="22" fill="#b47a3c"/><rect x="17" y="10" width="22" height="22" fill="#f0bf76"/><path d="M28 10 V32 M17 32 V54 M39 32 V54" stroke="#f6e3bd" stroke-width="3"/>'); },
+  wh:function(){ return svA(56,56,'<polygon points="3,22 28,10 53,22" fill="#7d93b8"/><rect x="5" y="22" width="46" height="32" fill="#a9b8d0"/><rect x="15" y="30" width="26" height="24" fill="#e8edf4"/><path d="M15 36 H41 M15 42 H41 M15 48 H41" stroke-width="1.6"/>'); },
+  planet:function(){ return arPlanet(); },
+  sat:function(){ return svA(56,56,'<rect x="4" y="20" width="14" height="14" fill="#5f8fe0"/><rect x="38" y="20" width="14" height="14" fill="#5f8fe0"/><path d="M18 27 H38" stroke-width="2"/><rect x="21" y="19" width="14" height="16" rx="3" fill="#d9dee7"/><path d="M28 19 V11" stroke-width="2"/><circle cx="28" cy="9" r="3" fill="#ff6b6b" stroke-width="1.6"/>'); },
+  star:function(){ return svA(56,56,'<path d="M28 6 L33 22 L50 22 L36 32 L41 49 L28 39 L15 49 L20 32 L6 22 L23 22Z" fill="#ffe07a"/>'); },
+  earth:function(){ return svA(56,56,'<circle cx="28" cy="28" r="22" fill="#5aa9e6"/><path d="M14 18 Q22 14 26 22 Q22 30 14 28Z M32 30 Q42 26 44 36 Q36 44 30 38Z" fill="#6cc46a" stroke-width="1.8"/>'); },
+  rocket:function(){ return svA(56,56,'<path d="M28 4 Q40 16 38 38 H18 Q16 16 28 4Z" fill="#f2f6fa"/><circle cx="28" cy="20" r="5" fill="#8fc4f0" stroke-width="1.8"/><path d="M18 30 L10 42 L18 40Z M38 30 L46 42 L38 40Z" fill="#ff6b6b"/><path d="M22 38 L28 52 L34 38Z" fill="#ffb52e"/>'); }
+};
+var AR_ZONE=[
+  ['house','tree','house2','shop','tree','house','house2','tree','shop'],
+  ['apt','tree','apt2','shop','apt','hosp','tree','apt2','apt'],
+  ['tower','bank','tower2','hotel','tower','bank','tower2','shop','hotel'],
+  ['factory','crane','boxes','wh','factory','crane','wh','boxes','factory'],
+  ['planet','sat','star','rocket','earth','sat','star','planet','star']
+];
+function arDeco(k){ var f=AR_DECO[k]; return f?f():''; }
+/* 탈것 (왼쪽을 바라봐요) */
+function arCar(col,kind){
+  col=col||'#ff6b6b';
+  if(kind==='bus') return svA(96,48,'<rect x="6" y="8" width="84" height="30" rx="7" fill="'+col+'"/><path d="M14 14 H82 V24 H14Z" fill="#cfe9ff" stroke-width="2"/><path d="M32 14 V24 M50 14 V24 M68 14 V24" stroke-width="2"/>'+arWheel(24,38,7)+arWheel(72,38,7));
+  if(kind==='truck') return svA(96,52,'<rect x="34" y="6" width="58" height="34" rx="3" fill="'+col+'"/><path d="M6 40 V24 Q8 16 16 16 H34 V40Z" fill="#f2f6fa"/><path d="M10 25 Q12 20 18 20 H28 V27 H10Z" fill="#cfe9ff" stroke-width="2"/><rect x="48" y="14" width="30" height="12" rx="2" fill="#fff" stroke-width="1.8"/>'+arWheel(20,42,7)+arWheel(56,42,7)+arWheel(78,42,7));
+  if(kind==='taxi') return svA(72,44,'<rect x="28" y="4" width="16" height="7" rx="2" fill="#fff" stroke-width="1.8"/><path d="M6 32 V24 Q8 18 16 17 L22 10 H50 L58 17 Q66 18 66 26 V32Z" fill="#ffd23f"/><path d="M24 14 H35 V19 H20Z M39 14 H48 L53 19 H39Z" fill="#cfe9ff" stroke-width="1.8"/>'+arWheel(18,34,6.5)+arWheel(54,34,6.5));
+  if(kind==='scooter') return svA(56,48,'<path d="M10 22 L16 8 H20" fill="none" stroke-width="3"/><path d="M14 30 H44 Q48 24 42 20 H26 L22 30" fill="'+col+'"/><circle cx="34" cy="10" r="6" fill="#f4c8a0"/><path d="M28 10 Q34 2 40 8" fill="'+col+'" stroke-width="2"/><path d="M30 16 L34 22" stroke-width="3"/>'+arWheel(12,36,6.5)+arWheel(44,36,6.5));
+  if(kind==='bike') return svA(56,48,'<path d="M12 34 L24 20 L38 34 M24 20 H36 L38 34 M24 20 L20 14 H16" fill="none" stroke-width="2.6"/>'+arWheel(12,34,8)+arWheel(42,34,8));
+  if(kind==='ufo') return svA(72,44,'<ellipse cx="36" cy="18" rx="13" ry="11" fill="#9fe8d8"/><ellipse cx="36" cy="26" rx="32" ry="9" fill="#b7bfcc"/><circle cx="18" cy="27" r="2.5" fill="#ffe07a" stroke-width="1.4"/><circle cx="36" cy="30" r="2.5" fill="#ffe07a" stroke-width="1.4"/><circle cx="54" cy="27" r="2.5" fill="#ffe07a" stroke-width="1.4"/>');
+  if(kind==='rocketL') return svA(80,40,'<path d="M8 20 Q22 6 56 10 V30 Q22 34 8 20Z" fill="#f2f6fa"/><circle cx="30" cy="20" r="5" fill="#8fc4f0" stroke-width="1.8"/><path d="M48 10 L60 2 L58 12Z M48 30 L60 38 L58 28Z" fill="#ff6b6b"/><path d="M56 13 L74 20 L56 27Z" fill="#ffb52e"/>');
+  if(kind==='van') return svA(80,46,'<path d="M6 34 V20 Q8 10 20 9 H74 V34Z" fill="'+col+'"/><path d="M12 20 Q14 14 22 14 H30 V21 H12Z" fill="#cfe9ff" stroke-width="1.8"/><path d="M36 9 V34" stroke-width="1.8"/>'+arWheel(20,36,6.5)+arWheel(62,36,6.5));
+  return svA(72,44,'<path d="M6 32 V24 Q8 18 16 17 L22 9 H48 L57 17 Q66 18 66 26 V32Z" fill="'+col+'"/><path d="M24 13 H35 V18 H20Z M39 13 H47 L52 18 H39Z" fill="#cfe9ff" stroke-width="1.8"/><path d="M60 22 H65" stroke="#ffe07a" stroke-width="3"/>'+arWheel(18,34,6.5)+arWheel(54,34,6.5));
+}
+var AR_TRAFFIC=[
+  [['car','#ff6b6b'],['car','#5fa8ff'],['scooter','#5fbf5a'],['bike'],['van','#ffffff'],['car','#ffd23f']],
+  [['car','#ff8a5c'],['car','#8f7bff'],['bus','#5fbf5a'],['taxi'],['scooter','#ff6b6b'],['van','#9fe0ff']],
+  [['taxi'],['car','#2f3340'],['bus','#4f84d9'],['car','#ff6b6b'],['van','#f2f6fa'],['taxi']],
+  [['truck','#4f84d9'],['truck','#ffd23f'],['van','#f2f6fa'],['truck','#ff8a5c'],['van','#5fbf5a']],
+  [['ufo'],['rocketL'],['ufo'],['rocketL']]
+];
+function arTraffic(z){ var t=arPick(AR_TRAFFIC[Math.min(4,z)]); return arCar(t[1],t[0]); }
+/* 사람 (행인 · 직원) */
+function arPerson(o){
+  o=o||{};
+  var sk=o.skin||arPick(['#f4c8a0','#e9b48a','#d79b6f']), sh=o.shirt||arPick(['#ff8a5c','#5fa8ff','#5fbf5a','#b98cff','#ffd23f','#ff6b9a']), pa=o.pants||'#3a4158', hr=o.hair||arPick(['#3a2a20','#5a3a24','#1f1a17','#8a5a3b']);
+  var b='<rect x="17" y="40" width="5" height="14" rx="2" fill="'+pa+'"/><rect x="25" y="40" width="5" height="14" rx="2" fill="'+pa+'"/>'+
+    '<path d="M13 42 Q13 26 24 26 Q35 26 35 42Z" fill="'+sh+'"/>'+
+    '<circle cx="24" cy="17" r="10" fill="'+sk+'"/>'+
+    (o.cap?'<path d="M14 15 Q15 6 24 6 Q33 6 34 15Z" fill="'+o.cap+'"/><path d="M14 15 H6" stroke="'+AO+'" stroke-width="3"/>':'<path d="M14 15 Q15 6 24 6 Q34 6 34 14 Q28 10 20 12 Q16 13 14 15Z" fill="'+hr+'"/>')+
+    '<circle cx="20" cy="18" r="1.4" fill="'+AO+'" stroke="none"/><circle cx="27" cy="18" r="1.4" fill="'+AO+'" stroke="none"/>';
+  if(o.box) b+='<rect x="4" y="27" width="14" height="12" fill="#cf9150"/><path d="M11 27 V39" stroke="#f6e3bd" stroke-width="2.4"/>';
+  if(o.tie) b+='<path d="M24 28 L22 34 L24 40 L26 34Z" fill="'+o.tie+'" stroke-width="1.4"/>';
+  return svA(48,56,b);
+}
+function arDog(){ return svA(56,40,'<rect x="14" y="26" width="5" height="11" rx="2" fill="#c98a45"/><rect x="36" y="26" width="5" height="11" rx="2" fill="#c98a45"/><ellipse cx="28" cy="24" rx="17" ry="8" fill="#e9b46a"/><circle cx="10" cy="16" r="8" fill="#e9b46a"/><path d="M6 10 L4 4 L11 9Z" fill="#c98a45"/><circle cx="8" cy="15" r="1.4" fill="'+AO+'" stroke="none"/><path d="M44 20 Q52 12 50 8" fill="none" stroke-width="2.6"/>'); }
+function arAstro(){ return svA(48,56,'<rect x="16" y="40" width="7" height="14" rx="3" fill="#e8edf4"/><rect x="25" y="40" width="7" height="14" rx="3" fill="#e8edf4"/><rect x="12" y="26" width="24" height="17" rx="6" fill="#f2f6fa"/><circle cx="24" cy="17" r="12" fill="#f2f6fa"/><rect x="16" y="12" width="16" height="10" rx="5" fill="#5fa8ff"/><path d="M19 15 L22 15" stroke="#fff" stroke-width="2"/>'); }
+function arWalker(z){
+  if(z===4) return Math.random()<0.6?arAstro():arPerson({shirt:'#9fe8d8',skin:'#9fe08a',hair:'#5fbf5a'});
+  if(Math.random()<0.15) return arDog();
+  if(z===3) return arPerson({cap:'#ffd23f',shirt:'#ff8a5c'});
+  if(z===2&&Math.random()<0.5) return arPerson({shirt:'#2f3340',pants:'#2f3340',tie:'#ff6b6b'});
+  return arPerson({});
+}
+function arBird(z){ if(z===4) return AR_DECO.star(); return svA(40,28,'<path d="M4 14 Q12 4 20 14 Q28 4 36 14" fill="none" stroke-width="3"/>'); }
+/* 직원 (모자 색으로 구분) */
+var AR_CREW=['#5fbf5a','#5fa8ff','#ff8a5c','#b98cff','#ffd23f','#ff6b9a','#9fe8d8','#f2f6fa'];
+function arCrew(i){ return arPerson({cap:AR_CREW[i%AR_CREW.length],shirt:AR_CREW[(i+3)%AR_CREW.length],box:true,skin:'#f4c8a0'}); }
+/* 내 탈것 */
+function arVeh(i){
+  switch(i){
+    case 0: return svA(64,48,'<path d="M8 10 L14 10 L22 38" fill="none" stroke-width="3"/><rect x="22" y="14" width="22" height="14" fill="#cf9150"/><rect x="24" y="2" width="18" height="12" fill="#f0bf76"/><path d="M18 30 H50" stroke-width="3"/>'+arWheel(24,38,6)+arWheel(46,38,6));
+    case 1: return svA(64,48,'<rect x="4" y="10" width="16" height="12" fill="#cf9150"/><path d="M12 22 V30 M16 36 L28 20 L44 36 M28 20 H42 L44 36 M42 20 L46 12 H52" fill="none" stroke-width="2.8"/>'+arWheel(14,36,9)+arWheel(48,36,9));
+    case 2: return svA(64,48,'<rect x="4" y="12" width="18" height="15" rx="2" fill="#ff6b6b"/><path d="M8 18 H18" stroke="#fff" stroke-width="2"/><path d="M50 26 L54 8 H58" fill="none" stroke-width="3"/><path d="M8 32 H48 Q54 26 46 22 H26 L20 32" fill="#5fbf5a"/>'+arWheel(14,38,7)+arWheel(50,38,7));
+    case 3: return svA(72,44,'<path d="M6 32 V22 Q8 12 22 11 H52 Q64 12 66 24 V32Z" fill="#ffd23f"/><path d="M42 15 H51 Q58 15 60 22 H42Z" fill="#cfe9ff" stroke-width="1.8"/><path d="M26 15 H38 V22 H24Z" fill="#cfe9ff" stroke-width="1.8"/>'+arWheel(20,34,7)+arWheel(54,34,7));
+    case 4: return svA(96,52,'<rect x="4" y="6" width="58" height="34" rx="3" fill="#f2f6fa"/><path d="M14 18 H50" stroke="#5fa8ff" stroke-width="5"/><path d="M62 40 V16 H80 Q90 18 90 30 V40Z" fill="#5fa8ff"/><path d="M68 20 H78 Q84 21 85 28 H68Z" fill="#cfe9ff" stroke-width="2"/>'+arWheel(18,42,7)+arWheel(42,42,7)+arWheel(76,42,7));
+    case 5: return svA(112,52,'<rect x="4" y="4" width="76" height="36" rx="3" fill="#4f84d9"/><path d="M4 22 H80" stroke-width="1.8"/><rect x="18" y="10" width="44" height="8" rx="2" fill="#ffd23f" stroke-width="1.6"/><path d="M80 40 V14 H96 Q106 16 106 30 V40Z" fill="#f2f6fa"/><path d="M86 18 H95 Q101 19 102 27 H86Z" fill="#cfe9ff" stroke-width="2"/>'+arWheel(16,42,7)+arWheel(32,42,7)+arWheel(64,42,7)+arWheel(92,42,7));
+    case 6: return svA(96,56,'<polygon points="4,22 40,6 76,22" fill="#7d93b8"/><rect x="6" y="22" width="68" height="32" fill="#a9b8d0"/><rect x="18" y="30" width="28" height="24" fill="#e8edf4"/><path d="M18 36 H46 M18 42 H46 M18 48 H46" stroke-width="1.6"/><rect x="52" y="30" width="16" height="10" fill="#ffe08a" stroke-width="1.8"/><path d="M76 54 V36 H86 Q92 38 92 46 V54Z" fill="#ff6b6b"/>');
+    case 7: return svA(100,56,'<path d="M4 54 V24 L20 14 V24 L36 14 V24 L52 14 V24 L68 18 V54Z" fill="#c9cfd8"/><rect x="58" y="4" width="8" height="18" fill="#b06a52"/><rect x="10" y="32" width="12" height="8" fill="#9fe8d8"/><rect x="28" y="32" width="12" height="8" fill="#9fe8d8"/><rect x="68" y="40" width="28" height="6" fill="#7d8796"/><rect x="72" y="32" width="9" height="8" fill="#cf9150" stroke-width="1.6"/><rect x="84" y="32" width="9" height="8" fill="#f0bf76" stroke-width="1.6"/>');
+    case 8: return AR_DECO.sat();
+    default: return AR_DECO.planet();
+  }
+}
+/* 사건 물건 */
+var AR_EV={
+  tip:function(){ return svA(56,40,'<rect x="4" y="6" width="48" height="30" rx="3" fill="#ffb3c7"/><path d="M4 8 L28 24 L52 8" fill="none"/><path d="M28 14 C24 8 18 12 22 17 L28 22 L34 17 C38 12 32 8 28 14Z" fill="#ff5d7a" stroke-width="1.8"/>'); },
+  coin:function(){ return svA(40,40,'<circle cx="20" cy="20" r="16" fill="#ffd23f"/><circle cx="20" cy="20" r="11" fill="none" stroke="#e0a91f" stroke-width="2"/><path d="M14 15 L17 26 L20 17 L23 26 L26 15 M13 20 H27" fill="none" stroke-width="2"/>'); },
+  cat:function(){ return svA(64,44,'<path d="M48 26 Q60 20 58 8" fill="none" stroke="#ff9a4d" stroke-width="5"/><path d="M48 26 Q60 20 58 8" fill="none" stroke-width="1.4"/><ellipse cx="32" cy="28" rx="18" ry="10" fill="#ff9a4d"/><rect x="18" y="32" width="5" height="10" rx="2" fill="#ff9a4d"/><rect x="38" y="32" width="5" height="10" rx="2" fill="#ff9a4d"/><circle cx="14" cy="18" r="9" fill="#ff9a4d"/><path d="M7 12 L7 3 L13 10Z M15 10 L21 3 L21 12Z" fill="#ff9a4d"/><circle cx="11" cy="17" r="1.4" fill="'+AO+'" stroke="none"/><circle cx="17" cy="17" r="1.4" fill="'+AO+'" stroke="none"/><path d="M26 22 L30 34 M34 21 L36 33" stroke="#e07a2e" stroke-width="2"/>'); },
+  balloon:function(){ return svA(40,64,'<path d="M20 40 Q14 50 22 56 Q28 60 22 64" fill="none" stroke-width="1.6"/><path d="M20 4 C34 4 36 22 28 32 Q24 38 20 39 Q16 38 12 32 C4 22 6 4 20 4Z" fill="#ff5d6c"/><path d="M17 39 L23 39 L20 43Z" fill="#ff5d6c" stroke-width="1.6"/><path d="M13 14 Q15 9 19 9" fill="none" stroke="#fff" stroke-width="2.6"/>'); },
+  vip:function(){ return arPerson({shirt:'#22252c',pants:'#22252c',tie:'#e5b53a',hair:'#1f1a17'}); },
+  gold:function(){ return svA(96,52,'<rect x="4" y="6" width="58" height="34" rx="3" fill="#ffd23f"/><path d="M14 18 H50" stroke="#fff4c2" stroke-width="5"/><path d="M62 40 V16 H80 Q90 18 90 30 V40Z" fill="#f2b430"/><path d="M68 20 H78 Q84 21 85 28 H68Z" fill="#cfe9ff" stroke-width="2"/>'+arWheel(18,42,7)+arWheel(42,42,7)+arWheel(76,42,7)); }
+};
+/* 기사 소품 */
+var AR_ACC={
+  '⭐':function(){ return svA(24,24,'<path d="M12 2 L14.6 9 L22 9 L16 13.5 L18.4 21 L12 16.5 L5.6 21 L8 13.5 L2 9 L9.4 9Z" fill="#ffd23f" stroke-width="1.6"/>'); },
+  '🎧':function(){ return svA(40,32,'<path d="M6 22 Q6 4 20 4 Q34 4 34 22" fill="none" stroke-width="3.4"/><rect x="2" y="16" width="9" height="13" rx="4" fill="#2f3340"/><rect x="29" y="16" width="9" height="13" rx="4" fill="#2f3340"/><path d="M33 28 Q30 32 24 31" fill="none" stroke-width="1.8"/>'); },
+  '🕶️':function(){ return svA(40,16,'<path d="M2 4 H38" stroke-width="2.4"/><path d="M4 4 H17 Q17 13 10 13 Q4 13 4 4Z M23 4 H36 Q36 13 30 13 Q23 13 23 4Z" fill="#1f2230"/><path d="M7 6 L10 6" stroke="#8aa0c8" stroke-width="1.6"/>'); },
+  '👑':function(){ return svA(40,26,'<path d="M4 22 L6 6 L14 14 L20 3 L26 14 L34 6 L36 22Z" fill="#ffd23f"/><circle cx="20" cy="15" r="2.6" fill="#ff5d6c" stroke-width="1.4"/><path d="M4 22 H36" stroke-width="2.4"/>'); }
+};
+function arAcc(a){ var f=AR_ACC[a]; return f?f():(a||''); }
+var AR_CSS=[
+'svg.ar{display:inline-block;vertical-align:bottom;overflow:visible}',
+'.cg-box-in{position:relative;line-height:0}',
+'.cg-box-in .pc-ic{position:absolute;right:-.08em;bottom:.02em;width:.42em;height:.42em;border-radius:50%;background:#fff;border:2px solid '+AO+';font-size:.42em;line-height:1;display:flex;align-items:center;justify-content:center;font-size:.24em;width:1.75em;height:1.75em;box-shadow:0 2px 0 rgba(0,0,0,.25)}',
+'.cg-box{font-size:84px}',
+'.cg.imm .cg-box{font-size:92px}',
+'.cg-veh-in{line-height:0}.cg-veh-in svg.ar{transform:scaleX(-1)}',
+'.cg-veh{font-size:52px}',
+'.cg-deco i{line-height:0;display:flex;align-items:flex-end;justify-content:center;height:46px;font-size:44px}',
+'.cg-deco{height:50px}',
+'.cg-sky .sk-sun{line-height:0;font-size:60px}',
+'.cg-sky .sk-cl{line-height:0;font-size:34px}',
+'.lv-car{line-height:0;font-size:32px}.lv-car.far{font-size:22px}',
+'.lv-walk{line-height:0;font-size:30px}',
+'.lv-bird{line-height:0;font-size:12px}',
+'.dk-w b{line-height:0;font-size:30px}.dk-w i{display:none}',
+'.lv-tip svg.ar,.lv-coin svg.ar,.lv-cat svg.ar,.lv-bal svg.ar,.lv-vip svg.ar,.lv-gold svg.ar{display:block;margin:0 auto}',
+'.lv-tip svg.ar{font-size:34px}.lv-coin svg.ar{font-size:30px}.lv-cat svg.ar{font-size:34px}.lv-bal svg.ar{font-size:52px}.lv-vip svg.ar{font-size:44px}.lv-gold svg.ar{font-size:40px}',
+'.cg-man .mn-b{filter:drop-shadow(1.4px 0 0 '+AO+') drop-shadow(-1.4px 0 0 '+AO+') drop-shadow(0 1.4px 0 '+AO+') drop-shadow(0 -1.4px 0 '+AO+')}',
+'.cg-man .mn-ac{line-height:0}.cg-man .mn-ac svg.ar{font-size:1em}',
+'.cg-man .mn-ac[data-a="eye"]{top:9px;left:1px;font-size:10px}',
+'.cg-man .mn-ac[data-a="head"]{top:-6px;left:-1px;font-size:24px}',
+'.cg-man .mn-ac[data-a="top"]{top:-14px;left:3px;font-size:17px}',
+'.cg-man .mn-ac[data-a="chest"]{top:30px;left:4px;font-size:11px}'
+].join('\n');
+/* 메뉴 그림 (아래 탭) */
+var AR_TAB={
+  ms:function(){ return svA(48,48,'<rect x="10" y="8" width="28" height="36" rx="3" fill="#f6efe0"/><rect x="17" y="4" width="14" height="8" rx="2" fill="#ffd23f"/><path d="M15 20 L18 23 L23 17 M27 20 H34 M15 30 L18 33 L23 27 M27 30 H34" fill="none" stroke-width="2.2"/>'); },
+  eq:function(){ return svA(48,48,'<path d="M14 44 V26 Q10 22 10 16 Q10 12 13 12 Q16 12 16 18 V10 Q16 6 19.5 6 Q23 6 23 10 V8 Q23 4 26.5 4 Q30 4 30 8 V10 Q30 6 33.5 6 Q37 6 37 10 V30 Q37 38 32 44Z" fill="#f2e6c9"/><path d="M14 36 H34" stroke="#e0574f" stroke-width="3"/><path d="M23 10 V22 M30 10 V22" stroke-width="1.6"/>'); },
+  hp:function(){ return svA(48,48,'<path d="M8 44 Q8 30 18 30 Q28 30 28 44Z" fill="#5fa8ff"/><circle cx="18" cy="20" r="8" fill="#f4c8a0"/><path d="M10 18 Q11 10 18 10 Q26 10 26 18Z" fill="#5fbf5a"/><path d="M22 44 Q22 32 32 32 Q42 32 42 44Z" fill="#ff8a5c"/><circle cx="32" cy="23" r="7" fill="#e9b48a"/><path d="M25 22 Q26 15 32 15 Q39 15 39 21 Q34 18 29 19Z" fill="#3a2a20"/>'); },
+  veh:function(){ return svA(48,48,'<rect x="4" y="12" width="26" height="20" rx="2" fill="#f2f6fa"/><path d="M8 20 H26" stroke="#5fa8ff" stroke-width="4"/><path d="M30 32 V18 H38 Q44 19 44 26 V32Z" fill="#5fa8ff"/><path d="M33 21 H38 Q41 22 41 26 H33Z" fill="#cfe9ff" stroke-width="1.6"/>'+arWheel(12,34,5)+arWheel(36,34,5)); },
+  asset:function(){ return svA(48,48,'<rect x="10" y="22" width="28" height="22" fill="#f4dcae"/><polygon points="5,24 24,7 43,24" fill="#e0574f"/><rect x="21" y="31" width="7" height="13" fill="#9a643f"/><rect x="13" y="27" width="6" height="6" fill="#9fd6ff"/><rect x="31" y="27" width="5" height="6" fill="#9fd6ff"/><rect x="32" y="9" width="5" height="9" fill="#b9775a"/>'); },
+  card:function(){ return svA(48,48,'<rect x="6" y="10" width="22" height="30" rx="3" fill="#b9a3ff" transform="rotate(-12 17 25)"/><rect x="20" y="8" width="22" height="30" rx="3" fill="#fff4c2" transform="rotate(10 31 23)"/><path d="M31 17 L33 22 L38 22 L34 25 L35.5 30 L31 27 L26.5 30 L28 25 L24 22 L29 22Z" fill="#ffd23f" stroke-width="1.6" transform="rotate(10 31 23)"/>'); },
+  shop:function(){ return svA(48,48,'<path d="M24 4 L29.6 17 L44 18 L33 27.4 L36.6 42 L24 34 L11.4 42 L15 27.4 L4 18 L18.4 17Z" fill="#ffd23f"/><circle cx="20" cy="22" r="1.6" fill="'+AO+'" stroke="none"/><circle cx="28" cy="22" r="1.6" fill="'+AO+'" stroke="none"/><path d="M20.5 27 Q24 30 27.5 27" fill="none" stroke-width="1.8"/>'); },
+  rec:function(){ return svA(48,48,'<path d="M14 6 H34 V18 Q34 30 24 30 Q14 30 14 18Z" fill="#ffd23f"/><path d="M14 10 H7 Q7 22 16 22 M34 10 H41 Q41 22 32 22" fill="none" stroke-width="2.6"/><rect x="21" y="30" width="6" height="7" fill="#e0a91f"/><rect x="13" y="37" width="22" height="7" rx="2" fill="#9a643f"/>'); },
+  lock:function(){ return svA(48,48,'<path d="M15 22 V15 Q15 6 24 6 Q33 6 33 15 V22" fill="none" stroke-width="4"/><rect x="10" y="21" width="28" height="22" rx="4" fill="#ffd23f"/><circle cx="24" cy="30" r="3" fill="'+AO+'" stroke="none"/><path d="M24 31 V37" stroke-width="3"/>'); },
+  q:function(){ return svA(48,48,'<rect x="7" y="7" width="34" height="34" rx="9" fill="#4a5578"/><path d="M18 19 Q18 12 24 12 Q31 12 31 18 Q31 23 25 25 V29" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="25" cy="35.5" r="2.4" fill="#fff" stroke="none"/>'); }
+};
+/* 장비 그림 */
+var AR_EQ=[
+  AR_TAB.eq,
+  function(){ return svA(48,48,'<path d="M5 34 Q6 24 14 24 L20 14 L28 16 Q30 26 40 28 Q45 30 44 36 H6Z" fill="#5fa8ff"/><path d="M5 36 H44 V40 H5Z" fill="#fff"/><path d="M19 20 L24 22 M17 24 L22 26" stroke="#fff" stroke-width="2"/>'); },
+  function(){ return svA(48,48,'<path d="M8 8 H14 L18 38 H40" fill="none" stroke-width="3.2"/><rect x="18" y="16" width="16" height="12" fill="#cf9150"/><rect x="21" y="6" width="12" height="10" fill="#f0bf76"/>'+arWheel(20,40,4.5)+arWheel(36,40,4.5)); },
+  function(){ return svA(48,48,'<rect x="12" y="4" width="22" height="40" rx="5" fill="#2f3340"/><rect x="15" y="8" width="16" height="22" rx="2" fill="#9fe8d8"/><path d="M18 14 V24 M21 14 V24 M24 14 V24 M28 14 V24" stroke="#2f3340" stroke-width="1.6"/><path d="M8 19 H38" stroke="#ff4d4d" stroke-width="2.4"/><circle cx="23" cy="37" r="3" fill="#ffd23f" stroke-width="1.6"/>'); },
+  function(){ return svA(48,48,'<rect x="12" y="4" width="24" height="40" rx="5" fill="#f2f6fa"/><rect x="15" y="8" width="18" height="30" rx="2" fill="#bfe6b0"/><path d="M18 34 Q20 22 26 24 Q32 26 30 13" fill="none" stroke="#ff6b6b" stroke-width="2.6" stroke-dasharray="3 3"/><path d="M30 8 C34 8 34 13 30 17 C26 13 26 8 30 8Z" fill="#ff4d4d" stroke-width="1.6"/>'); },
+  function(){ return svA(48,48,'<path d="M10 30 Q8 18 18 16 L22 8 Q28 6 30 12 L34 16 Q42 18 40 30Z" fill="#f4c8a0"/><rect x="9" y="28" width="32" height="12" rx="4" fill="#ff8a5c"/><path d="M14 34 H36" stroke="#fff" stroke-width="2.4" stroke-dasharray="4 3"/>'); },
+  function(){ return svA(48,48,'<path d="M12 12 Q24 4 36 12 L40 40 H8Z" fill="#ff9a2e"/><path d="M10 26 H38 M9 34 H39" stroke="#fff4c2" stroke-width="3.4"/><path d="M20 10 V40 M28 10 V40" stroke-width="1.6"/><circle cx="24" cy="20" r="3" fill="#5fe8ff" stroke-width="1.6"/>'); },
+  function(){ return svA(48,48,'<path d="M4 18 H44" stroke-width="2.6"/><path d="M6 18 H22 Q22 32 13 32 Q6 32 6 18Z M26 18 H42 Q42 32 35 32 Q26 32 26 18Z" fill="#5fe8ff"/><path d="M10 22 L14 22 M30 22 L34 22" stroke="#fff" stroke-width="2"/><path d="M12 10 L16 14 M24 8 V13 M36 10 L32 14" stroke="#ffd23f" stroke-width="2"/>'); }
+];
+/* 직원 그림: 직원마다 생김새가 달라요 */
+function arStaff(i){
+  switch(i){
+    case 0: return arPerson({skin:'#f4c8a0',shirt:'#ffd23f',pants:'#5fa8ff',cap:'#ff6b6b'});
+    case 1: return svA(48,56,'<rect x="17" y="40" width="5" height="14" rx="2" fill="#26304a"/><rect x="25" y="40" width="5" height="14" rx="2" fill="#26304a"/><path d="M12 42 Q12 26 24 26 Q36 26 36 42Z" fill="#3b4f86"/><circle cx="24" cy="18" r="10" fill="#e9b48a"/><path d="M13 13 L24 5 L35 13 L33 15 H15Z" fill="#26304a"/><circle cx="24" cy="10" r="2" fill="#ffd23f" stroke-width="1.2"/><circle cx="20" cy="19" r="1.4" fill="'+AO+'" stroke="none"/><circle cx="27" cy="19" r="1.4" fill="'+AO+'" stroke="none"/><path d="M19 23 Q24 21 29 23" fill="none" stroke-width="2.4"/><rect x="28" y="31" width="5" height="3" fill="#ffd23f" stroke-width="1"/>');
+    case 2: return arPerson({skin:'#f4c8a0',shirt:'#5fbf5a',pants:'#3a4158',cap:'#3f9a3d',box:true});
+    case 3: return svA(48,56,'<rect x="17" y="40" width="5" height="14" rx="2" fill="#4a3a2c"/><rect x="25" y="40" width="5" height="14" rx="2" fill="#4a3a2c"/><path d="M12 42 Q12 26 24 26 Q36 26 36 42Z" fill="#b06a3a"/><circle cx="24" cy="17" r="10" fill="#d79b6f"/><path d="M15 20 Q16 30 24 30 Q32 30 33 20 Q28 24 24 22 Q20 24 15 20Z" fill="#3a2a20"/><path d="M14 15 Q15 6 24 6 Q33 6 34 15Z" fill="#7a5235"/><path d="M14 15 H6" stroke="'+AO+'" stroke-width="3"/><circle cx="20" cy="17" r="1.4" fill="'+AO+'" stroke="none"/><circle cx="28" cy="17" r="1.4" fill="'+AO+'" stroke="none"/><rect x="4" y="27" width="14" height="12" fill="#cf9150"/>');
+    case 4: return svA(48,56,'<rect x="16" y="44" width="6" height="10" fill="#7d8796"/><rect x="26" y="44" width="6" height="10" fill="#7d8796"/><rect x="11" y="24" width="26" height="21" rx="4" fill="#c9d1dc"/><circle cx="24" cy="34" r="4" fill="#5fe8ff" stroke-width="1.6"/><rect x="12" y="6" width="24" height="16" rx="5" fill="#e8edf4"/><rect x="16" y="10" width="16" height="8" rx="3" fill="#2f3340"/><circle cx="20" cy="14" r="1.8" fill="#5fe8ff" stroke="none"/><circle cx="28" cy="14" r="1.8" fill="#5fe8ff" stroke="none"/><path d="M24 6 V1" stroke-width="2"/><circle cx="24" cy="1" r="1.6" fill="#ff6b6b" stroke-width="1"/><path d="M11 30 H4 M37 30 H44" stroke-width="3"/>');
+    case 5: return arPerson({skin:'#e9b48a',shirt:'#1f3d7a',pants:'#22252c',hair:'#1f1a17',tie:'#ffd23f'}).replace('</g></svg>','<path d="M16 17 H32" stroke-width="2"/><rect x="16" y="15" width="7" height="5" rx="2" fill="#1f2230" stroke-width="1.4"/><rect x="25" y="15" width="7" height="5" rx="2" fill="#1f2230" stroke-width="1.4"/></g></svg>');
+    case 6: return arPerson({skin:'#f4c8a0',shirt:'#5b6472',pants:'#3a3f4a',hair:'#8f8f8f',tie:'#ff6b6b'});
+    case 7: return arCar('#f2f6fa','van').replace('</g></svg>','<circle cx="48" cy="5" r="4" fill="#5fe8ff" stroke-width="1.6"/></g></svg>');
+    case 8: return svA(56,40,'<path d="M10 8 H22 M34 8 H46" stroke-width="3"/><path d="M16 8 V14 M40 8 V14" stroke-width="2"/><rect x="14" y="14" width="28" height="12" rx="5" fill="#ff8a5c"/><circle cx="28" cy="20" r="3" fill="#5fe8ff" stroke-width="1.4"/><path d="M22 26 V30 M34 26 V30" stroke-width="2"/><rect x="21" y="30" width="14" height="9" fill="#cf9150"/>');
+    case 9: return AR_DECO.rocket();
+    default: return svA(56,56,'<circle cx="28" cy="28" r="24" fill="#6d4fd6"/><circle cx="28" cy="28" r="17" fill="#8c6cf0"/><path d="M28 28 m-10 0 a10 10 0 1 1 10 10 a6 6 0 1 1 -6 -6" fill="none" stroke="#efe8ff" stroke-width="3"/>');
+  }
+}
+/* 목록 줄 그림: 장비·직원·차량은 손그림으로 */
+function rowArt(o){
+  if(o.lock) return o.ic==='🔒'?AR_TAB.lock():AR_TAB.q();
+  var k=String(o.k||''), n=parseInt(k.slice(1),10);
+  if(isNaN(n)) return o.ic;
+  if(k[0]==='e'&&AR_EQ[n]) return AR_EQ[n]();
+  if(k[0]==='h'&&n<11) return arStaff(n);
+  if(k[0]==='v'&&n<10) return arVeh(n);
+  return o.ic;
+}
+function rowHTML(o){
+  return '<div class="cg-row'+(o.can?' can':'')+(o.lock?' lock':'')+'" data-k="'+o.k+'">'+
+    '<span class="ic">'+rowArt(o)+'</span>'+
+    '<span class="bd"><b>'+esc(o.n)+(o.lv!=null?' <em>'+o.lv+'</em>':'')+'</b><i>'+o.d+'</i></span>'+
+    (o.btn===false?'':'<button type="button" class="cg-buy'+(o.can?' on':'')+'" data-cg="'+o.act+'" data-i="'+o.i+'"'+(o.can?'':' aria-disabled="true"')+'>'+o.btn+'</button>')+
+    '</div>';
+}
+/* 화면 정리: 윗줄은 돈 한 줄, 직급·목표·바로가기는 배송 화면 위에, 메뉴는 그림 버튼 */
+var AR_CSS2=[
+'.cg.imm>.cg-bar{padding:4px 6px;gap:6px;min-height:40px;box-sizing:border-box;border-radius:14px;background:rgba(8,11,22,.74)}',
+'.cg-bar .cg-money{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:0;margin:0;background:none;border:0;border-radius:0;text-align:left}',
+'.cg-bar .cg-money .mv{font-size:22px;margin:0;line-height:1.05;white-space:nowrap;transform-origin:0 50%;flex:none}',
+'.cg-bar .cg-rates{flex-direction:column;align-items:flex-start;gap:0;flex-wrap:nowrap;min-width:0;overflow:hidden}',
+'.cg-bar .cg-rates span{padding:0;background:none;font-size:10px;line-height:1.3;white-space:nowrap}',
+'.cg-bar .cg-pills{display:flex;flex-direction:column;gap:0;margin:0;align-items:flex-start;flex:none}',
+'.cg-bar .cg-pills span{padding:0;background:none;border:0;font-size:9.5px;line-height:1.22;white-space:nowrap;font-weight:850}',
+'.cg-bar .cg-pills b{margin-left:2px}',
+'.cg-hud{display:flex;flex-direction:column;gap:4px}',
+'.cg.imm>.cg-hud{order:-1;position:relative;z-index:5}',
+'.cg-hud .hd-rk{display:flex;align-items:center;gap:8px;padding:4px 9px 5px;border-radius:13px;background:#fff6e0;border:2px solid '+AO+';box-shadow:0 3px 0 rgba(0,0,0,.28);color:'+AO+'}',
+'.cg-hud .vic{font-size:20px;line-height:1;flex:none}.cg-hud .vic[hidden]{display:none}',
+'.cg-hud .rk{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+'.cg-hud .rk b{font-size:13px;font-weight:950;letter-spacing:-.03em;color:#8a4b12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.cg-hud .rk i{font-style:normal;font-size:9.5px;font-weight:750;color:#6b5646;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.cg-hud .rk u{display:block;height:4px;border-radius:9px;background:rgba(43,29,22,.15);overflow:hidden}',
+'.cg-hud .rk s{display:block;height:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#ff9d2e,#ffd23f);transition:transform .3s}',
+'.cg-hud .cg-zone{position:static;flex:none;max-width:42%;padding:3px 7px;font-size:9.5px;background:#5fbf5a;color:#fff;border:2px solid '+AO+';text-shadow:0 1px 0 rgba(0,0,0,.3)}',
+'.cg-hud .cg-goal{height:24px;border-radius:11px;border:2px solid '+AO+';background:#fff6e0;color:'+AO+';box-shadow:0 3px 0 rgba(0,0,0,.28)}',
+'.cg-hud .cg-goal i{background:linear-gradient(90deg,#9fe08a,#ffe07a)}',
+'.cg-hud .cg-goal span{line-height:20px;font-size:10.5px;font-weight:900;padding:0 9px}',
+'.cg-hud .cg-goal.ready{border-color:#2f8a3a;background:#e7ffd8}',
+'.cg-hud .cg-buffs{justify-content:flex-start;flex-wrap:nowrap;overflow:hidden;gap:4px;pointer-events:none}',
+'.cg-hud .cg-buffs .b{padding:2px 7px;font-size:10px;background:rgba(8,11,22,.72);white-space:nowrap}',
+'@media (max-height:700px){.cg-hud .cg-buffs{display:none}}',
+'.cg.imm .dk-sk{top:calc(var(--ht,40px) + 10px)}',
+'.dk-sk button span{line-height:0;font-size:26px;top:5px}.dk-sk button{background:#4a5aa8;border:2px solid '+AO+';box-shadow:0 4px 0 rgba(0,0,0,.4)}.dk-sk button b{color:#fff;text-shadow:0 1px 0 '+AO+'}',
+'.cg.imm .cg-sky .sk-sun{right:auto;left:26%;top:calc(var(--ht,40px) + 14px)}',
+'.cg.imm>.cg-quick{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);left:auto;top:calc(var(--ht) + 10px);width:auto;max-width:38%;margin:0;flex-direction:column;align-items:flex-end;gap:7px;overflow:visible;z-index:6;padding:0}',
+'.cg.imm>.cg-quick .cg-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:5px 10px;font-size:11px;font-weight:900;border:2px solid '+AO+';background:#fff6e0;color:'+AO+';box-shadow:0 3px 0 rgba(0,0,0,.3)}',
+'.cg.imm>.cg-quick .cg-chip.hot{background:#ffe07a;color:'+AO+';animation:arHot 1.4s ease-in-out infinite}',
+'.cg.imm>.cg-quick .cg-chip.up.no{opacity:.82;background:#e9e2d2}',
+'.cg.imm>.cg-quick .cg-chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3)}',
+'@keyframes arHot{50%{transform:scale(1.05)}}',
+'.cg.imm>.cg-tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:3px;overflow:visible}',
+'.cg.imm>.cg-tabs .cg-tab{min-width:0;padding:3px 0 2px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:11px;font-size:10px;line-height:1.1}',
+'.cg-tab .tg{line-height:0;font-size:25px;display:block;transition:transform .15s}',
+'.cg-tab .tl{font-size:10px;font-weight:850;letter-spacing:-.05em;white-space:nowrap}',
+'.cg-tab.on{background:rgba(255,224,122,.2)}.cg-tab.on .tg{transform:translateY(-2px) scale(1.14)}.cg-tab.on .tl{color:#ffe07a}',
+'.cg-tab.lk .tg{filter:grayscale(1);opacity:.7}',
+'.cg.imm>.cg-tabs .cg-tab em{top:0;right:2px}',
+'.cg-row .ic svg.ar,.cg-vcur .ic svg.ar{width:36px;height:34px}',
+'.cg.imm .cg-row .ic{background:#fff6e0;border:2px solid '+AO+';box-shadow:0 2px 0 rgba(0,0,0,.3)}',
+'.cg.imm .cg-row.can .ic{background:#e7ffd8}',
+'.cg.imm .cg-row.lock .ic{background:#d9d4c8}',
+'.cg-vcur .ic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;background:#fff6e0;border:2px solid '+AO+';flex:none}',
+'@media (prefers-reduced-motion:reduce){.cg.imm>.cg-quick .cg-chip.hot{animation:none}}'
+].join('\n');
+/* 기술 버튼 그림 */
+var AR_SK={
+  rush:function(){ return svA(48,48,'<path d="M28 3 L10 27 H22 L18 45 L38 19 H26Z" fill="#ffd23f"/><path d="M6 14 H12 M4 22 H9 M38 30 H44 M36 38 H42" stroke="#fff" stroke-width="2.6"/>'); },
+  gold:function(){ return svA(48,48,'<path d="M14 44 V26 Q10 22 10 16 Q10 12 13 12 Q16 12 16 18 V10 Q16 6 19.5 6 Q23 6 23 10 V8 Q23 4 26.5 4 Q30 4 30 8 V10 Q30 6 33.5 6 Q37 6 37 10 V30 Q37 38 32 44Z" fill="#ffd23f"/><path d="M23 10 V22 M30 10 V22" stroke-width="1.6"/><path d="M40 4 L41.4 8 L45 9 L41.4 10.4 L40 14 L38.6 10.4 L35 9 L38.6 8Z" fill="#fff" stroke-width="1.4"/>'); }
+};
+
 
 /* ---------------- 2판: 몰입 · 콤보 · 택배 종류 · 이야기 ---------------- */
 var RUSH_CD=300000, LOGOS=['🚚','🦊','⚡','🐉','🌟','🦅','🐻','🚀','🍊','💎'];
@@ -640,7 +919,7 @@ function paintParcel(anim){
   var pc=T.pc; if(!pc) return;
   T.pcPaint=Date.now();
   var bx=$('#cgBox'), inn=bx?bx.querySelector('.cg-box-in'):null;
-  if(inn&&inn.textContent!==pc.p.ic) inn.textContent=pc.p.ic;
+  if(inn&&inn.getAttribute('data-k')!==pc.p.ic){ inn.innerHTML=arParcel(pc.p); inn.setAttribute('data-k',pc.p.ic); }
   if(bx) bx.className='cg-box'+(pc.p.box?' gold':(pc.p.star?' vip':''));
   var tg=$('#cgPcTag');
   if(tg){
@@ -1204,9 +1483,9 @@ function paintQuick(force){
   var el=$('#cgQuick'); if(!el) return;
   var now=Date.now(); if(!force&&now-T.qAt<450) return; T.qAt=now;
   var h=quickChip();
-  if(has('rush')){ var l=rushLeft(); h+='<button type="button" class="cg-chip'+(l?'':' hot')+'" data-cg="rush">🎯 '+(l?'분류 러시 '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2):'분류 러시 준비 완료!')+'</button>'; }
-  if(S.box>0) h+='<button type="button" class="cg-chip hot" data-cg="gobox">🎁 선물상자 '+S.box+'</button>';
-  if(has('bldg')&&S.rentAcc>=1){ var full=S.rentAcc>=rentCap()*0.999; h+='<button type="button" class="cg-chip'+(full?' hot':'')+'" data-cg="rent">🏢 월세 '+fmt(S.rentAcc)+(full?' · 가득!':'')+'</button>'; }
+  if(has('rush')){ var l=rushLeft(); h+='<button type="button" class="cg-chip'+(l?'':' hot')+'" data-cg="rush">🎯 '+(l?'러시 '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2):'러시 준비!')+'</button>'; }
+  if(S.box>0) h+='<button type="button" class="cg-chip hot" data-cg="gobox">🎁 상자 '+S.box+'</button>';
+  if(has('bldg')&&S.rentAcc>=1){ var full=S.rentAcc>=rentCap()*0.999; h+='<button type="button" class="cg-chip'+(full?' hot':'')+'" data-cg="rent">🏢 '+fmt(S.rentAcc)+(full?' 가득!':'')+'</button>'; }
   if(has('inv')){ var tv=0,tc=0; FUNDS.forEach(function(f){ tv+=(S.inv.x[f.id]||0)*(S.inv.p[f.id]||100); tc+=S.inv.c[f.id]||0; }); if(tc>0){ var pl=(tv/tc-1)*100; h+='<button type="button" class="cg-chip" data-cg="goinv">📈 '+(pl>=0?'+':'')+pl.toFixed(1)+'%</button>'; } }
   if(h!==T.qH){ T.qH=h; el.innerHTML=h; el.hidden=!h; }
 }
@@ -1233,12 +1512,12 @@ function renderTabs(){
   var el=$('#cgTabs'); if(!el||!S) return;
   var h='', mc=0;
   if(S.day&&Array.isArray(S.day.ms)) S.day.ms.forEach(function(m){ if(m&&!m.c&&m.p>=m.goal) mc++; });
-  h+='<button type="button" class="cg-tab msb'+(T.sheet==='ms'?' on':'')+'" data-cg="sheet" data-k="ms">📋 미션'+(mc?'<em>'+mc+'</em>':'')+'</button>';
+  h+='<button type="button" class="cg-tab msb'+(T.sheet==='ms'?' on':'')+'" data-cg="sheet" data-k="ms"><span class="tg">'+AR_TAB.ms()+'</span><span class="tl">미션</span>'+(mc?'<em>'+mc+'</em>':'')+'</button>';
   TABS.forEach(function(t){
     var lk=t[3]&&!has(t[3]), on=T.tab===t[0]&&T.sheet==='tab';
-    h+='<button type="button" class="cg-tab'+(on?' on':'')+(lk?' lk':'')+'" data-tab="'+t[0]+'" role="tab" aria-selected="'+(on?'true':'false')+'">'+(lk?'🔒':t[1])+' '+t[2]+(t[0]==='card'&&S.box>0?'<em>'+S.box+'</em>':'')+'</button>';
+    h+='<button type="button" class="cg-tab'+(on?' on':'')+(lk?' lk':'')+'" data-tab="'+t[0]+'" role="tab" aria-selected="'+(on?'true':'false')+'"><span class="tg">'+(lk?AR_TAB.lock():AR_TAB[t[0]]())+'</span><span class="tl">'+t[2]+'</span>'+(t[0]==='card'&&S.box>0?'<em>'+S.box+'</em>':'')+'</button>';
   });
-  if(el.innerHTML!==h) el.innerHTML=h;
+  if(T.tabH!==h||!el.firstChild){ T.tabH=h; el.innerHTML=h; }
 }
 function updateModal(){
   queueModal('<div class="cg-mo-rank"><div class="cg-mo-badge" id="cgUpB">🎁</div><small>대규모 업데이트</small><h3>택배기사 키우기 2판</h3>'+
@@ -1299,7 +1578,7 @@ function sheetClose(){
 function layoutImm(){
   if(!T.imm||!ROOT) return;
   var r=ROOT.getBoundingClientRect(), top=$('#cgBuffs'), mn=$('.cg-money'), ru=$('#cgRushWrap');
-  var tb=mn, ht=tb?Math.round(tb.getBoundingClientRect().bottom-r.top):160, hb=ru?Math.round(r.bottom-ru.getBoundingClientRect().top+6):200;
+  var hud=$('#cgHud'), tb=(hud&&hud.offsetParent)?hud:mn, ht=tb?Math.round(tb.getBoundingClientRect().bottom-r.top):160, hb=ru?Math.round(r.bottom-ru.getBoundingClientRect().top+6):200;
   if(T.layHt!==ht){ T.layHt=ht; ROOT.style.setProperty('--ht',ht+'px'); }
   if(T.layHb!==hb){ T.layHb=hb; ROOT.style.setProperty('--hb',hb+'px'); }
   var tbs=$('#cgTabs'), tbh=tbs?Math.round(r.bottom-tbs.getBoundingClientRect().top):0;
@@ -1418,7 +1697,7 @@ function manDress(force){
   var o=OUTFIT[Math.min(OUTFIT.length-1,rk)];
   m.style.setProperty('--u',o.u); m.style.setProperty('--h',o.h||'transparent'); m.style.setProperty('--t',o.tie||'transparent');
   m.classList.toggle('cap',!!o.h); m.classList.toggle('tie',!!o.tie); m.classList.toggle('sp',!!o.sp);
-  var ac=m.querySelector('.mn-ac'); if(ac){ ac.textContent=o.a; ac.setAttribute('data-a',o.a==='👑'?'top':(o.a==='🕶️'?'eye':(o.a==='⭐'?'chest':'head'))); }
+  var ac=m.querySelector('.mn-ac'); if(ac){ ac.innerHTML=o.a?arAcc(o.a):''; ac.setAttribute('data-a',o.a==='👑'?'top':(o.a==='🕶️'?'eye':(o.a==='⭐'?'chest':'head'))); }
   if(up){ if(!an(m,{scale:[1,1.5,1],rotate:[0,360],duration:900,ease:'outBack'})) cssPop(m,'mn-spin'); manSay('새 옷 어때요?',1); }
 }
 function manPos(){
@@ -1556,7 +1835,7 @@ var LV_IDLE_SAY={
 var TOD_NM={day:'낮',dusk:'노을',night:'밤',dawn:'새벽'};
 var WX_NM={clear:'',rain:'🌧️ 비 · 우천 할증 터치 ×1.3',snow:'❄️ 눈 · 폭설 할증 터치 ×1.5'};
 
-function lvSky(){ return '<div class="cg-sky" id="cgSky" aria-hidden="true"><i class="sk-sun" id="cgSun">☀️</i><i class="sk-cl c1">☁️</i><i class="sk-cl c2">☁️</i><i class="sk-cl c3">☁️</i></div><div class="cg-tod" aria-hidden="true"></div>'; }
+function lvSky(){ return '<div class="cg-sky" id="cgSky" aria-hidden="true"><i class="sk-sun" id="cgSun">'+arSun()+'</i><i class="sk-cl c1">'+arCloud()+'</i><i class="sk-cl c2">'+arCloud()+'</i><i class="sk-cl c3">'+arCloud()+'</i></div><div class="cg-tod" aria-hidden="true"></div>'; }
 function lvLayers(){ return '<div class="cg-life" id="cgLife" aria-hidden="true"></div>'; }
 function lvTop(){ return '<div class="cg-wx" id="cgWx" aria-hidden="true"></div><div class="cg-lev" id="cgLev"></div><div class="cg-urg" id="cgUrg" hidden></div>'; }
 
@@ -1578,27 +1857,27 @@ function cpsNow(){ return C().cps*buffX('cps')*(peakOn()?2:1)*todCps(); }
 
 function lvEl(cls,txt,parent){
   var p=parent||$('#cgLife'); if(!p) return null;
-  var e=document.createElement('i'); e.className=cls; e.textContent=txt; p.appendChild(e); return e;
+  var e=document.createElement('i'); e.className=cls; if(txt&&txt.charAt(0)==='<') e.innerHTML=txt; else e.textContent=txt; p.appendChild(e); return e;
 }
 function lvRm(e,ms){ setTimeout(function(){ if(e&&e.parentNode) e.parentNode.removeChild(e); },ms); }
 function lvW(){ var sc=$('#cgScene'); return sc?sc.getBoundingClientRect().width:360; }
 
 /* 지나가는 차 · 행인 · 새 */
 function lvCar(){
-  var z=lvZone(), e=lvEl('lv-car'+(Math.random()<0.5?' rt':''),lvPick(LV_CAR[z])); if(!e) return;
+  var z=lvZone(), e=lvEl('lv-car'+(Math.random()<0.5?' rt':''),arTraffic(z)); if(!e) return;
   var d=(z===4?5:3.2)+Math.random()*2.6; e.style.setProperty('--w',(lvW()+90)+'px'); e.style.animationDuration=d+'s';
   if(Math.random()<0.35) e.classList.add('far');
   lvRm(e,d*1000+200);
 }
 function lvWalk(){
-  var z=lvZone(), e=lvEl('lv-walk'+(Math.random()<0.5?' rt':''),lvPick(LV_WALK[z])); if(!e) return;
+  var z=lvZone(), e=lvEl('lv-walk'+(Math.random()<0.5?' rt':''),arWalker(z)); if(!e) return;
   var d=9+Math.random()*6; e.style.setProperty('--w',(lvW()+60)+'px'); e.style.animationDuration=d+'s';
   lvRm(e,d*1000+200);
 }
 function lvBird(){
   var z=lvZone(), n=z===4?1:1+Math.floor(Math.random()*3), i;
   for(i=0;i<n;i++){
-    var e=lvEl('lv-bird',lvPick(LV_BIRD[z])); if(!e) return;
+    var e=lvEl('lv-bird',arBird(z)); if(!e) return;
     var d=7+Math.random()*4; e.style.setProperty('--w',(lvW()+60)+'px'); e.style.animationDuration=d+'s';
     e.style.top=(18+Math.random()*16+i*5)+'%'; e.style.animationDelay=(i*0.35)+'s';
     lvRm(e,d*1000+800);
@@ -1627,7 +1906,7 @@ function lvPaintTod(now){
   var tod=lvTod(now); if(tod===T.tod) return;
   var old=T.tod; T.tod=tod;
   var sc=$('#cgScene'); if(sc) sc.setAttribute('data-tod',tod);
-  var sun=$('#cgSun'); if(sun) sun.textContent=(tod==='night')?(lvSpace()?'🪐':'🌙'):'☀️';
+  var sun=$('#cgSun'); if(sun) sun.innerHTML=(tod==='night')?(lvSpace()?arPlanet():arMoon()):arSun();
   if(old&&tod==='night'&&!lvSpace()){ banner('<b>🌙 밤이 됐어요 · 야간 할증</b><i>밤 동안 자동 수익 ×1.2</i>','veh',2000); }
   if(old&&tod==='day'&&!lvSpace()) manSay('좋은 아침! ☀️');
 }
@@ -1688,39 +1967,39 @@ function lvGain(b,v,label){
 function lvBounds(){ var sc=$('#cgScene'); if(!sc) return null; var r=sc.getBoundingClientRect(), cs=getComputedStyle(ROOT); var ht=parseFloat(cs.getPropertyValue('--ht'))||150, hb=parseFloat(cs.getPropertyValue('--hb'))||190; if(!T.imm){ ht=40; hb=0; } return {w:r.width,h:r.height,top:ht,bot:r.height-hb,road:r.height-hb-58}; }
 var LV_EVS={
   tip:function(B){
-    var b=lvBtn('lv-tip','💌<b>팁 봉투</b>',B.w*(0.15+Math.random()*0.6),B.top+30+Math.random()*Math.max(20,(B.road-B.top)*0.35)); if(!b) return;
+    var b=lvBtn('lv-tip',AR_EV.tip()+'<b>팁 봉투</b>',B.w*(0.15+Math.random()*0.6),B.top+30+Math.random()*Math.max(20,(B.road-B.top)*0.35)); if(!b) return;
     lvOnce(b,function(){ lvGain(b,lvRw(35)); manSay('팁 감사합니다! 🙇',1); lvFace('happy',1200); });
     lvRm(b,8500); manSay('어? 팁 봉투다!');
   },
   coins:function(B){
     banner('<b>🪙 동전 비!</b><i>떨어지는 동전을 눌러 주워요</i>','call',1600);
     var i; for(i=0;i<12;i++) (function(i){ setTimeout(function(){
-      var b=lvBtn('lv-coin','🪙',B.w*(0.08+Math.random()*0.84),B.top); if(!b) return;
+      var b=lvBtn('lv-coin',AR_EV.coin(),B.w*(0.08+Math.random()*0.84),B.top); if(!b) return;
       b.style.setProperty('--fy',Math.max(60,B.road-B.top+20)+'px'); b.style.animationDuration=(2+Math.random()*0.8)+'s';
       lvOnce(b,function(){ lvGain(b,lvRw(4)); }); lvRm(b,3000);
     },i*330); })(i);
     lvFace('wow',1500);
   },
   cat:function(B){
-    var b=lvBtn('lv-cat','🐈<i>📦</i>',0,B.road+6); if(!b) return;
+    var b=lvBtn('lv-cat',AR_EV.cat(),0,B.road+6); if(!b) return;
     b.style.setProperty('--w',(B.w+80)+'px');
     manSay('앗! 고양이가 상자를 물고 가요! 😱',1); lvFace('wow',1600);
     lvOnce(b,function(){ var v=lvRw(45); lvGain(b,v,'상자 되찾음! +'+won(v)); if(Math.random()<0.25){ S.star+=1; floatText(B.w/2,B.top+40,'⭐ 별점 +1','tip'); } manSay('고마워 냥이야! 😸',1); });
     lvRm(b,7600);
   },
   balloon:function(B){
-    var b=lvBtn('lv-bal','🎈<i>📦</i>',B.w*(0.1+Math.random()*0.7),B.road-20); if(!b) return;
+    var b=lvBtn('lv-bal',AR_EV.balloon()+'<i>'+arBox('c')+'</i>',B.w*(0.1+Math.random()*0.7),B.road-20); if(!b) return;
     b.style.setProperty('--fy',(-(B.road-B.top+40))+'px');
     lvOnce(b,function(){ if(Math.random()<0.35){ S.box+=1; lvGain(b,lvRw(10),'🎁 선물상자 +1'); renderTabs(); } else lvGain(b,lvRw(40)); });
     lvRm(b,9200); manSay('풍선 택배가 날아가요! 🎈');
   },
   vip:function(B){
-    var right=Math.random()<0.5, b=lvBtn('lv-vip','🤵<b>VIP</b>',right?B.w*0.78:B.w*0.1,B.road-34); if(!b) return;
+    var right=Math.random()<0.5, b=lvBtn('lv-vip',AR_EV.vip()+'<b>VIP</b>',right?B.w*0.78:B.w*0.1,B.road-34); if(!b) return;
     lvOnce(b,function(){ S.star+=2; lvGain(b,lvRw(30),'VIP 팁 · ⭐+2'); manSay('VIP 손님 감사합니다! 🙇',1); });
     lvRm(b,7200); manSay('VIP 손님이 기다려요!');
   },
   gold:function(B){
-    var b=lvBtn('lv-gold','🚚<i>✨</i>',0,B.road-6); if(!b) return;
+    var b=lvBtn('lv-gold',AR_EV.gold(),0,B.road-6); if(!b) return;
     b.style.setProperty('--w',(B.w+100)+'px');
     lvOnce(b,function(){ var cur=T.buffs.tap; if(!(cur&&cur.x>3&&Date.now()<cur.until)) T.buffs.tap={x:3,until:Date.now()+12000}; banner('<b>✨ 황금 트럭 · 12초</b><i>터치 수익 ×3</i>','call',1800); lvGain(b,lvRw(15)); });
     lvRm(b,5200); manSay('황금 트럭이다! 잡아요!',1); lvFace('wow',1400);
@@ -1772,7 +2051,7 @@ function quickPick(){
 function quickChip(){
   if(!S||!((S.tut||0)>=4||S.st.dels>40)) return '';
   var q=quickPick(); if(!q) return '';
-  return '<button type="button" class="cg-chip up'+(q.can?' hot':' no')+'" data-cg="qbuy">⚡ '+q.ic+' '+esc(q.n)+' · '+won(Math.ceil(q.c))+'</button>';
+  return '<button type="button" class="cg-chip up'+(q.can?' hot':' no')+'" data-cg="qbuy" aria-label="'+esc(q.n)+' 사기">⚡ '+q.ic+' '+won(Math.ceil(q.c))+'</button>';
 }
 function quickBuy(){
   var q=quickPick(); if(!q||!q.can) return false;
@@ -1884,7 +2163,7 @@ var DK_SK=[
 ];
 function dkSkHTML(){
   return '<div class="dk-sk" id="dkSk">'+DK_SK.map(function(s){
-    return '<button type="button" data-cg="sk" data-i="'+s.k+'" aria-label="'+s.n+'" hidden><span>'+s.ic+'</span><b>'+s.n+'</b><i></i><u></u></button>';
+    return '<button type="button" data-cg="sk" data-i="'+s.k+'" aria-label="'+s.n+'" hidden><span>'+(AR_SK[s.k]?AR_SK[s.k]():s.ic)+'</span><b>'+s.n+'</b><i></i><u></u></button>';
   }).join('')+'</div><div class="dk-crew" id="dkCrew" aria-hidden="true"></div>';
 }
 function dkSkOn(){ return !!(S&&(S.tut>=4||S.st.dels>40)); }
@@ -1955,13 +2234,13 @@ function dkCrewTick(now){
   var el=$('#dkCrew'); if(!el||!S) return;
   if(now-(T.crewAt||0)<1500) return; T.crewAt=now;
   var ics=[], i;
-  for(i=HELP.length-1;i>=0&&ics.length<4;i--) if((S.hp[i]||0)>0) ics.push(HELP[i].ic);
-  var key=ics.join(''); if(reduced()) key='';
+  for(i=HELP.length-1;i>=0&&ics.length<4;i--) if((S.hp[i]||0)>0) ics.push(i);
+  var key=ics.join(','); if(reduced()) key='';
   if(el.getAttribute('data-k')===key) return;
   el.setAttribute('data-k',key);
   el.innerHTML=(reduced()?[]:ics).map(function(ic,j){
     var d=(9+j*2.3).toFixed(1), dl=(-j*3.1).toFixed(1);
-    return '<span class="dk-w'+(j%2?' rv':'')+'" style="animation-duration:'+d+'s;animation-delay:'+dl+'s"><b>'+ic+'</b><i>📦</i></span>';
+    return '<span class="dk-w'+(j%2?' rv':'')+'" style="animation-duration:'+d+'s;animation-delay:'+dl+'s"><b>'+arStaff(ic)+'</b></span>';
   }).join('');
 }
 /* 바닥 구매판: 몰입 모드에선 시트를 화면 아래에 늘 붙여 둬요 */
@@ -2363,12 +2642,12 @@ function afterIntro(){
 
 function paintVeh(anim){
   var v=VEH[S.veh], ic=$('#cgVeh'), sc=$('#cgScene'), top=$('#cgVehTop');
-  if(ic){ var inn=ic.querySelector('.cg-veh-in'); if(inn) inn.textContent=v.ic; }
-  if(top) top.textContent=S.logo&&S.co?S.logo:v.ic;
+  if(ic){ var inn=ic.querySelector('.cg-veh-in'); if(inn&&inn.getAttribute('data-v')!==String(S.veh)){ inn.innerHTML=arVeh(S.veh); inn.setAttribute('data-v',String(S.veh)); } }
+  if(top){ var lg=S.logo&&S.co?S.logo:''; if(top.textContent!==lg) top.textContent=lg; top.hidden=!lg; }
   var old=sc?sc.getAttribute('data-sc'):null;
   if(sc) sc.setAttribute('data-sc',String(v.sc));
   var dc=$('#cgDeco');
-  if(dc){ var z=ZONES[v.sc], row=z.deco.concat(z.deco).map(function(e){ return '<i>'+e+'</i>'; }).join(''); if(dc.getAttribute('data-z')!==String(v.sc)){ dc.innerHTML='<div>'+row+'</div>'; dc.setAttribute('data-z',String(v.sc)); } }
+  if(dc){ var zk=AR_ZONE[v.sc]||AR_ZONE[0], row=zk.concat(zk).map(function(e){ return '<i>'+arDeco(e)+'</i>'; }).join(''); if(dc.getAttribute('data-z')!==String(v.sc)){ dc.innerHTML='<div>'+row+'</div>'; dc.setAttribute('data-z',String(v.sc)); } }
   var zp=$('#cgZone'); if(zp) zp.textContent='📍 '+ZONES[v.sc].n;
   AU.zone=v.sc;
   if(anim&&ic){ if(!an(ic,{translateX:['-160%','0%'],scale:[0.6,1.25,1],duration:1000,ease:'outExpo'})) cssPop(ic,'drive'); }
@@ -2429,7 +2708,7 @@ function renderList(force){
     if(!has('veh')) h+=rowHTML({k:'vl',ic:'🔒',n:'차량',d:esc(lockTxt('veh')),lock:true,btn:false});
     else{
       var cur=VEH[S.veh];
-      h+='<div class="cg-vcur"><span class="ic">'+cur.ic+'</span><span><small>지금 차량 · 📍 '+esc(ZONES[cur.sc].n)+'</small><b>'+esc(cur.n)+'</b><i>차량 보너스 모든 수익 ×'+fmt(vehMult())+'</i></span></div>';
+      h+='<div class="cg-vcur"><span class="ic">'+arVeh(S.veh)+'</span><span><small>지금 차량 · 📍 '+esc(ZONES[cur.sc].n)+'</small><b>'+esc(cur.n)+'</b><i>차량 보너스 모든 수익 ×'+fmt(vehMult())+'</i></span></div>';
       for(i=S.veh+1;i<VEH.length&&i<=S.veh+3;i++){
         var v=VEH[i], nxt=i===S.veh+1;
         h+=rowHTML({k:'v'+i,ic:nxt?v.ic:'❔',n:nxt?v.n:'다음 차량',d:nxt?('모든 수익 ×'+v.x+(v.sc!==cur.sc?' · 새 구역 '+esc(ZONES[v.sc].n):' · 더 빨라져요')):'앞 차량을 사면 공개돼요',can:nxt&&S.m>=v.c,act:'veh',i:i,btn:nxt?won(v.c):false,lock:!nxt});
@@ -2581,13 +2860,6 @@ function paintMs(){
   if(all&&!S.day.bonus) h+='<button type="button" class="cg-btn go cg-ms-bonus" data-cg="msb">🎁 미션 전부 완료 보너스 ⭐ +3</button>';
   box.innerHTML=h;
   T.msDirty=false;
-}
-function rowHTML(o){
-  return '<div class="cg-row'+(o.can?' can':'')+(o.lock?' lock':'')+'" data-k="'+o.k+'">'+
-    '<span class="ic">'+o.ic+'</span>'+
-    '<span class="bd"><b>'+esc(o.n)+(o.lv!=null?' <em>'+o.lv+'</em>':'')+'</b><i>'+o.d+'</i></span>'+
-    (o.btn===false?'':'<button type="button" class="cg-buy'+(o.can?' on':'')+'" data-cg="'+o.act+'" data-i="'+o.i+'"'+(o.can?'':' aria-disabled="true"')+'>'+o.btn+'</button>')+
-    '</div>';
 }
 function qtyLabel(n){ return n==='max'?'MAX':('×'+n); }
 function recCount(){
@@ -3047,16 +3319,18 @@ var CSS2=[
 function html(){
   return '<div class="cg" id="cgRoot">'+
     '<div class="cg-bar"><button type="button" class="cg-ibtn" data-cg="exit" aria-label="게임 나가기">✕</button>'+
-      '<span class="vic" id="cgVehTop">🚶</span><span class="rk"><b id="cgRank">수습 기사</b><i id="cgRankSub"></i><u><s id="cgCarBar"></s></u></span>'+
+      '<div class="cg-money"><b class="mv" id="cgMoney">0원</b>'+
+      '<div class="cg-rates"><span>초당 <b id="cgCps">0원</b></span><span>터치 <b id="cgTapV">1원</b></span></div></div>'+
+      '<div class="cg-pills"><span title="별점">⭐<b id="cgStar">0</b></span><span title="명성">🏅<b id="cgFame">0</b></span><span title="선물상자">🎁<b id="cgBoxN">0</b></span></div>'+
       '<button type="button" class="cg-ibtn cg-attb" data-cg="attopen" aria-label="출석체크">📅<i id="cgAttDot" hidden></i></button>'+
       '<button type="button" class="cg-ibtn" data-cg="set" aria-label="소리 설정">'+((SND.sfx||SND.bgm)?'⚙️':'🔇')+'</button></div>'+
-    '<div class="cg-money"><small>내 정산금</small><b class="mv" id="cgMoney">0원</b>'+
-      '<div class="cg-rates"><span>초당 <b id="cgCps">0원</b></span><span>터치당 <b id="cgTapV">1원</b></span></div>'+
-      '<div class="cg-pills"><span title="별점">⭐ <b id="cgStar">0</b></span><span title="명성">🏅 <b id="cgFame">0</b></span><span title="선물상자">🎁 <b id="cgBoxN">0</b></span></div></div>'+
+    '<div class="cg-hud" id="cgHud"><div class="hd-rk"><span class="vic" id="cgVehTop" hidden></span><span class="rk"><b id="cgRank">수습 기사</b><i id="cgRankSub"></i><u><s id="cgCarBar"></s></u></span><span class="cg-zone" id="cgZone"></span></div>'+
+      '<button type="button" class="cg-goal" id="cgGoal" data-cg="goal" hidden><i></i><span></span></button>'+
+      '<div class="cg-buffs" id="cgBuffs"></div></div>'+
     '<div class="cg-scene" id="cgScene" data-sc="0" role="button" tabindex="0" aria-label="택배 상자를 눌러 배송하기">'+
       lvSky()+'<div class="cg-stars"></div><div class="cg-city"></div><div class="cg-deco" id="cgDeco"></div><div class="cg-road"><i></i></div>'+lvLayers()+
       '<div class="cg-veh" id="cgVeh"><span class="cg-veh-in">🚶</span></div>'+manHTML()+'<div class="cg-fever">FEVER</div>'+
-      lvTop()+'<div class="cg-zone" id="cgZone"></div>'+
+      lvTop()+
       '<div class="cg-combo" id="cgCombo" hidden></div>'+
       '<div class="cg-pctag" id="cgPcTag"></div>'+
       '<div class="cg-box" id="cgBox"><span class="cg-box-in">📦</span></div>'+
@@ -3068,9 +3342,7 @@ function html(){
       '<div class="cg-ban" id="cgBan" hidden></div>'+dkSkHTML()+
     '</div>'+
     '<div class="cg-rush" id="cgRushWrap"><i id="cgRushBar"></i><span id="cgRushTx">피크 게이지 0%</span></div>'+
-    '<div class="cg-buffs" id="cgBuffs"></div>'+
     '<div class="cg-quick" id="cgQuick" hidden></div>'+
-    '<button type="button" class="cg-goal" id="cgGoal" data-cg="goal" hidden><i></i><span></span></button>'+
     '<div class="cg-tabs" id="cgTabs" role="tablist" aria-label="성장 메뉴"></div>'+
     '<div class="cg-shbg" id="cgShBg" data-cg="shclose" hidden></div>'+
     '<div class="cg-sheet" id="cgSheet" hidden><div class="cg-sh-hd"><i class="hd"></i><b id="cgShT"></b><button type="button" class="cg-ibtn" data-cg="shclose" aria-label="닫기">✕</button></div><div class="cg-sh-bd" id="cgShBd">'+
@@ -3165,7 +3437,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
