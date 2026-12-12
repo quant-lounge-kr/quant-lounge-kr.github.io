@@ -32,6 +32,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.serif{font-family:"Nanum Myeongjo",serif;font-weight:700;margin:0;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.lat,.rank,.entry .no,.steps3 b,.rstep::before{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .lat{font-family:"Cormorant Garamond",serif;letter-spacing:.02em}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -63,8 +64,8 @@ a{color:inherit}
 .view.on{display:block}
 
 /* 홈 */
-.hero{position:relative;padding:44px 0 34px;text-align:center;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-30% -40% auto;height:520px;background:radial-gradient(closest-side,var(--blush),rgba(247,239,233,0) 70%);z-index:-1}
+.hero{position:relative;z-index:0;padding:44px 0 34px;text-align:center}
+.hero::before{content:"";position:absolute;left:50%;top:-140px;width:760px;margin-left:-380px;height:560px;pointer-events:none;background:radial-gradient(closest-side,var(--blush),rgba(247,239,233,0) 70%);z-index:-1}
 .eyebrow{font-size:12px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase}
 .hero h1{font-size:clamp(30px,8.4vw,40px);margin:18px 0 16px}
 .hero h1 em{font-style:normal;color:var(--gold)}
@@ -764,7 +765,7 @@ function shopRows(key, label, kw) {
   const list = CONFIG.products[key] || [];
   if (list.length) return list.slice(0, 2).map(x => `<div class="row"><span><b>${esc(x.name)}</b><small>${esc(x.brand || '')}</small></span>
       <a class="shop" href="${esc(x.url)}" target="_blank" rel="sponsored noopener">${esc(x.tag || '보러 가기')} →</a></div>`).join('');
-  return `<div class="row"><span><b>${esc(label)}</b><small>이런 제품을 찾아보세요</small></span>
+  return `<div class="row"><span><small>쿠팡에서 ‘${esc(kw)}’ 검색 결과로 이동해요</small></span>
       <a class="shop" href="${esc(CONFIG.searchBase + encodeURIComponent(kw))}" target="_blank" rel="${CONFIG.coupangPartners ? 'sponsored ' : ''}noopener">찾아보기 →</a></div>`;
 }
 function step(stepName, title, desc, key, label, kw) {
