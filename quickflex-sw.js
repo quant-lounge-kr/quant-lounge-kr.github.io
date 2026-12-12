@@ -1,6 +1,7 @@
-/* 퀵플렉스 정산 · 오프라인 캐시
-   인터넷이 없어도 홈 화면 앱이 열리도록 마지막으로 받은 화면을 보관해요.
-   인터넷이 되면 항상 최신 화면을 먼저 받아 와요 (업데이트가 늦어지지 않게).
+/* 퀵플렉스 정산 · 빠른 열기 + 오프라인 캐시 (v2026.12.12-4)
+   두 번째부터는 이 폰에 저장해 둔 화면으로 바로 열어요 (인터넷을 기다리지 않음).
+   그동안 뒤에서 최신 화면을 받아 저장해 두고, 새 버전이면 앱 안의 '업데이트' 알림이 떠요.
+   알림의 업데이트 버튼(?v=…)으로 열 때는 인터넷에서 최신 화면을 먼저 받아 와요.
    퀵플렉스 페이지와 아이콘만 다루고, 다른 페이지·서버 요청은 건드리지 않아요. */
 var CACHE='qf-offline-v1';
 var PAGE='quickflex.html';
@@ -25,25 +26,40 @@ self.addEventListener('activate',function(e){
 function cachedPage(){
   return caches.open(CACHE).then(function(c){ return c.match(PAGE); });
 }
-function pageFirstNetwork(req){
-  var net=fetch(req).then(function(res){
+function offlinePage(){
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:-apple-system,sans-serif;background:#0b0f17;color:#e6edf3;padding:40px 24px;line-height:1.6"><h2>인터넷이 연결되지 않았어요</h2><p>연결된 뒤 다시 열어 주세요. 한 번 열린 뒤부터는 인터넷이 없어도 열려요.</p></body>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
+}
+/* 인터넷에서 받은 화면을 저장 (정상 응답만) */
+function fetchAndStore(req){
+  return fetch(req).then(function(res){
     if(res&&res.ok&&res.type==='basic'){
       var copy=res.clone();
-      caches.open(CACHE).then(function(c){ return c.put(PAGE,copy); }).catch(function(){});
+      return caches.open(CACHE).then(function(c){ return c.put(PAGE,copy); }).catch(function(){}).then(function(){ return res; });
     }
     return res;
   });
+}
+/* 업데이트 버튼으로 열 때: 인터넷 먼저, 느리면 저장본 */
+function pageFirstNetwork(req){
+  var net=fetchAndStore(req);
   return new Promise(function(resolve){
     var settled=false;
     function give(r){ if(!settled&&r){ settled=true; resolve(r); return true; } return false; }
-    /* 인터넷이 느리면 잠깐 기다렸다가 보관해 둔 화면으로 */
     var t=setTimeout(function(){ cachedPage().then(function(r){ give(r); }); },WAIT_MS);
     net.then(function(r){ clearTimeout(t); give(r); },function(){
       clearTimeout(t);
-      cachedPage().then(function(r){
-        if(!give(r)) give(new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:-apple-system,sans-serif;background:#0b0f17;color:#e6edf3;padding:40px 24px;line-height:1.6"><h2>인터넷이 연결되지 않았어요</h2><p>연결된 뒤 다시 열어 주세요. 한 번 열린 뒤부터는 인터넷이 없어도 열려요.</p></body>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}}));
-      });
+      cachedPage().then(function(r){ if(!give(r)) give(offlinePage()); });
     });
+  });
+}
+/* 평소: 저장본으로 바로 열고, 뒤에서 최신 화면을 받아 저장 */
+function pageFromCache(e){
+  var req=e.request;
+  var fresh=fetchAndStore(new Request(req.url,{cache:'no-cache',credentials:'same-origin'}));
+  e.waitUntil(fresh.catch(function(){}));
+  return cachedPage().then(function(r){
+    if(r) return r;
+    return fresh.catch(function(){ return offlinePage(); });
   });
 }
 
@@ -54,7 +70,8 @@ self.addEventListener('fetch',function(e){
   try{ url=new URL(req.url); }catch(err){ return; }
   if(url.origin!==self.location.origin) return;
   if(req.mode==='navigate'&&/\/quickflex\.html$/.test(url.pathname)){
-    e.respondWith(pageFirstNetwork(req));
+    if(url.searchParams.has('v')) e.respondWith(pageFirstNetwork(req));
+    else e.respondWith(pageFromCache(e));
     return;
   }
   if(/\/quickflex-icon(-512)?\.png$/.test(url.pathname)){
