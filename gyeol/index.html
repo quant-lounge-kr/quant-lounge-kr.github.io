@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>결 GYEOL · 내 피부에 맞는 시술과 홈케어 찾기</title>
+<meta name="description" content="3분 질문으로 내 피부 고민에 맞는 피부 시술 정보와 홈케어 성분·루틴을 알려 드려요. 가입 없이, 답변은 내 기기 안에서만 처리돼요.">
+<meta name="theme-color" content="#fbfaf8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="결 GYEOL · 내 피부에 맞는 시술과 홈케어">
+<meta property="og:description" content="3분 질문으로 나에게 맞는 시술 정보와 홈케어 루틴을 찾아보세요.">
+<meta property="og:image" content="https://quant-lounge-kr.github.io/gyeol/og.png">
+<meta property="og:url" content="https://quant-lounge-kr.github.io/gyeol/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="결 GYEOL">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+/* 결 GYEOL — 하이엔드 스킨 라운지. 아이보리 종이, 아주 가는 선, 샴페인 골드 한 점.
+   제목 나눔명조 · 라틴/숫자 Cormorant · 본문 Pretendard. 한 열, 여백 넉넉히. */
+:root{color-scheme:light;
+  --bg:#fbfaf8;--paper:#ffffff;--ink:#1b1917;--ink2:#4a4540;--mute:#8d867e;--line:#ece6df;--line2:#e2dad1;
+  --gold:#a3855d;--gold2:#c4a882;--goldsoft:#f4eee6;--blush:#f7efe9;--ok:#5f7a63;--warn:#a2604f;
+  --r:22px;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:"Nanum Myeongjo",serif;font-weight:700;margin:0;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.lat{font-family:"Cormorant Garamond",serif;letter-spacing:.02em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 22px}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:12px}
+.hair{height:1px;background:var(--line);border:0;margin:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:50;background:rgba(251,250,248,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.top.lined{border-bottom-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;padding-top:env(safe-area-inset-top)}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;background:none;border:0;padding:0}
+.brand b{font-family:"Nanum Myeongjo",serif;font-size:22px;font-weight:800}
+.brand span{font-size:13px;letter-spacing:.32em;color:var(--gold)}
+.navlink{background:none;border:0;font-size:14px;color:var(--ink2);padding:10px 4px}
+
+/* 공통 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em;text-decoration:none;transition:transform .2s var(--ease),background .2s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.block{width:100%}
+.btn .arr{font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1}
+.link{background:none;border:0;padding:6px 0;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line2)}
+
+/* 화면 */
+.view{display:none;padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+.view.on{display:block}
+
+/* 홈 */
+.hero{position:relative;padding:44px 0 34px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% -40% auto;height:520px;background:radial-gradient(closest-side,var(--blush),rgba(247,239,233,0) 70%);z-index:-1}
+.eyebrow{font-size:12px;letter-spacing:.34em;color:var(--gold);text-transform:uppercase}
+.hero h1{font-size:clamp(30px,8.4vw,40px);margin:18px 0 16px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lead{color:var(--ink2);margin:0 auto 28px;max-width:22em}
+.ring{display:block;margin:0 auto 6px;width:84px;height:84px}
+.facts{display:flex;justify-content:center;gap:22px;margin-top:22px;font-size:13px;color:var(--mute)}
+.facts i{font-style:normal;color:var(--gold);margin-right:4px}
+
+.section{padding:34px 0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.sec-h h2{font-size:22px}
+.cards{display:grid;gap:14px}
+.entry{position:relative;text-align:left;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px 22px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;transition:border-color .25s,box-shadow .25s,transform .25s var(--ease)}
+.entry:hover{border-color:var(--line2);box-shadow:0 14px 40px -24px rgba(60,40,20,.25)}
+.entry .no{font-family:"Cormorant Garamond",serif;font-size:15px;color:var(--gold);letter-spacing:.12em}
+.entry h3{font-size:20px;grid-column:1}
+.entry p{grid-column:1;margin:4px 0 0;font-size:14px;color:var(--mute)}
+.entry .go{grid-row:1/4;grid-column:2;align-self:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--ink2)}
+
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.steps3 div{padding:18px 6px;border-top:1px solid var(--line)}
+.steps3 b{display:block;font-family:"Cormorant Garamond",serif;font-weight:400;font-size:30px;color:var(--gold);line-height:1}
+.steps3 span{display:block;font-size:13px;color:var(--ink2);margin-top:8px}
+
+.note{background:var(--goldsoft);border-radius:16px;padding:16px 18px;font-size:13px;color:var(--ink2);line-height:1.7}
+.note b{color:var(--ink)}
+
+/* 퀴즈 */
+.qhead{padding:18px 0 6px}
+.prog{height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s var(--ease)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
+.qmeta .lat{font-size:16px;color:var(--ink2)}
+.back{background:none;border:0;padding:8px 0;color:var(--mute);font-size:14px}
+.back[disabled]{visibility:hidden}
+.qbody{padding:22px 0 10px;min-height:60vh}
+.qbody h2{font-size:24px;margin-bottom:8px}
+.qbody .sub{color:var(--mute);font-size:14px;margin:0 0 22px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-height:64px;transition:border-color .2s,background .2s}
+.opt .ck{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;transition:all .2s}
+.opt .ck::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .2s var(--ease)}
+.opt.multi .ck{border-radius:7px}
+.opt b{display:block;font-weight:600;font-size:16px}
+.opt small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.opt.sel{border-color:var(--gold);background:#fffdfa}
+.opt.sel .ck{background:var(--gold);border-color:var(--gold)}
+.opt.sel .ck::after{transform:scale(1)}
+.opts.two .opt{flex-direction:column;align-items:flex-start;gap:10px;min-height:96px}
+.qfoot{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(251,250,248,0),var(--bg) 30%)}
+.count{font-size:13px;color:var(--mute);text-align:center;margin-bottom:10px}
+
+/* 결과 */
+.rhead{padding:30px 0 10px;text-align:center}
+.rhead h1{font-size:28px;margin:14px 0 10px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink2);background:var(--paper)}
+.chip.g{border-color:var(--gold2);color:var(--gold)}
+.tabs{position:sticky;top:56px;z-index:20;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;margin:22px 0 6px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;padding:14px 0;font-size:15px;color:var(--mute);position:relative}
+.tab.on{color:var(--ink);font-weight:600}
+.tab.on::after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
+.pane{display:none;padding-top:18px}.pane.on{display:block}
+
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.pcard summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;padding:20px;cursor:pointer;align-items:center}
+.pcard summary::-webkit-details-marker{display:none}
+.pcard .rank{grid-row:1/3;font-family:"Cormorant Garamond",serif;font-size:34px;line-height:1;color:var(--gold);width:28px;text-align:center}
+.pcard .pn{font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:18px}
+.pcard .pe{grid-column:2;font-size:12px;color:var(--mute);letter-spacing:.08em}
+.pcard .tg{grid-row:1/3;grid-column:3;font-size:20px;color:var(--mute);transition:transform .3s var(--ease)}
+.pcard[open] .tg{transform:rotate(45deg)}
+.pcard .why{grid-column:1/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pcard .why span{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--goldsoft);color:var(--gold)}
+.pcard .why span.w{background:#f7ece8;color:var(--warn)}
+.pbody{padding:0 20px 22px;border-top:1px solid var(--line)}
+.pbody p{margin:16px 0 0;color:var(--ink2);font-size:15px}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+.meter{border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+.meter small{display:block;color:var(--mute);font-size:12px}
+.meter b{display:block;font-size:14px;font-weight:600;margin-top:4px}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}
+.dots i.f{background:var(--gold)}
+.plist{margin:14px 0 0;padding:0;list-style:none}
+.plist li{position:relative;padding-left:16px;font-size:14px;color:var(--ink2);margin-top:6px}
+.plist li::before{content:"";position:absolute;left:2px;top:.75em;width:5px;height:1px;background:var(--gold)}
+.plabel{display:block;margin-top:18px;font-size:12px;letter-spacing:.14em;color:var(--gold)}
+.more-h{margin:26px 0 12px;font-size:15px;color:var(--mute);font-family:Pretendard,sans-serif;font-weight:600}
+.pcard.lite summary{padding:16px 20px}
+.pcard.lite .pn{font-size:16px}
+
+/* 루틴 */
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:999px;padding:4px;margin:0 auto 18px;background:var(--paper)}
+.segwrap{text-align:center}
+.seg button{border:0;background:none;padding:8px 22px;border-radius:999px;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#fff}
+.routine{list-style:none;margin:0;padding:0;counter-reset:s}
+.rstep{position:relative;padding:0 0 22px 46px}
+.rstep::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:0;top:-2px;font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--gold)}
+.rstep::after{content:"";position:absolute;left:12px;top:30px;bottom:6px;width:1px;background:var(--line)}
+.rstep:last-child::after{display:none}
+.rstep .st{font-size:12px;letter-spacing:.12em;color:var(--mute)}
+.rstep h3{font-size:18px;margin:2px 0 6px}
+.rstep p{margin:0;font-size:14px;color:var(--ink2)}
+.pick{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.pick .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pick .row+.row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pick b{font-size:14px;font-weight:600}
+.pick small{display:block;font-size:12px;color:var(--mute)}
+.shop{flex:none;font-size:13px;border:1px solid var(--line2);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.week div{text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 2px;font-size:11px;color:var(--mute);background:var(--paper)}
+.week div b{display:block;font-size:13px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.week div.r{border-color:var(--gold2);color:var(--gold)}
+.week div.a{border-color:#cfd8cf;color:var(--ok)}
+
+.ad-slot{margin:26px 0;min-height:0}
+.ad-slot:empty{display:none}
+.ad-slot .lbl{font-size:11px;color:var(--mute);text-align:center;margin-bottom:6px}
+
+.actions{display:grid;gap:10px;margin-top:30px}
+.disc{font-size:12px;color:var(--mute);line-height:1.75;margin-top:14px}
+
+/* 사전 */
+.lib-h{padding:30px 0 6px}
+.lib-h h1{font-size:28px;margin:10px 0 8px}
+.filter{display:flex;gap:8px;overflow-x:auto;padding:12px 0 16px;scrollbar-width:none}
+.filter::-webkit-scrollbar{display:none}
+.filter button{flex:none;border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink2)}
+.filter button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+footer{border-top:1px solid var(--line);padding:30px 0 calc(40px + env(safe-area-inset-bottom));font-size:12px;color:var(--mute);line-height:1.8}
+footer .brand{margin-bottom:12px}
+footer p{margin:0 0 10px}
+
+/* 인트로 */
+#intro{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;transition:opacity .6s var(--ease)}
+#intro.hide{opacity:0;pointer-events:none}
+#intro svg{width:150px;height:150px;overflow:visible}
+#intro .word{margin-top:22px;text-align:center}
+#intro .word .k{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:34px;display:block}
+#intro .word .l{display:flex;justify-content:center;gap:.36em;font-family:"Cormorant Garamond",serif;font-size:15px;color:var(--gold);margin-top:6px}
+#intro .word .l span{display:inline-block}
+#intro .skip{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));background:none;border:0;color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:14px;padding:12px 20px;border-radius:999px;opacity:0;transition:all .35s var(--ease);z-index:200;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (min-width:700px){.hero{padding-top:70px}.entry{padding:28px 26px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <div>
+    <svg viewBox="0 0 120 120" fill="none" stroke="#a3855d" stroke-width="1" stroke-linecap="round">
+      <circle class="il" cx="60" cy="60" r="56"/>
+      <path class="il" d="M22 52c12-8 24-8 38 0s26 8 38 0"/>
+      <path class="il" d="M18 64c14-8 28-8 42 0s28 8 42 0"/>
+      <path class="il" d="M24 76c12-8 24-8 36 0s24 8 36 0"/>
+    </svg>
+    <div class="word"><span class="k">결</span><span class="l"><span>G</span><span>Y</span><span>E</span><span>O</span><span>L</span></span></div>
+  </div>
+  <button class="skip" id="skipIntro">건너뛰기</button>
+</div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <button class="brand" data-go="home" aria-label="결 처음으로"><b>결</b><span class="lat">GYEOL</span></button>
+    <button class="navlink" data-go="library">시술 사전</button>
+  </div>
+</header>
+
+<main>
+<!-- 홈 -->
+<section class="view on" id="v-home">
+  <div class="wrap">
+    <div class="hero">
+      <svg class="ring" viewBox="0 0 120 120" fill="none" stroke="#a3855d" stroke-width="1" stroke-linecap="round" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" opacity=".55"/><path d="M22 52c12-8 24-8 38 0s26 8 38 0"/><path d="M18 64c14-8 28-8 42 0s28 8 42 0"/><path d="M24 76c12-8 24-8 36 0s24 8 36 0" opacity=".6"/>
+      </svg>
+      <div class="eyebrow lat">Personal Skin Curation</div>
+      <h1>내 피부의 <em>결</em>에 맞는<br>시술과 홈케어</h1>
+      <p class="lead">몇 가지 질문에 답하면, 고민에 맞는 시술 정보와 매일 쓸 홈케어 루틴을 정리해 드려요.</p>
+      <button class="btn block" data-start="both">3분 진단 시작하기 <span class="arr">→</span></button>
+      <div class="facts"><span><i>✓</i>가입 없음</span><span><i>✓</i>무료</span><span><i>✓</i>기기 안에서만 처리</span></div>
+    </div>
+
+    <div class="section" style="padding-top:10px">
+      <div class="cards">
+        <button class="entry" data-start="proc">
+          <span class="no">01</span><h3>나에게 맞는 시술 찾기</h3>
+          <p>고민, 회복기간, 예산에 맞춰 알아볼 만한 시술을 골라 드려요.</p>
+          <span class="go">→</span>
+        </button>
+        <button class="entry" data-start="home">
+          <span class="no">02</span><h3>맞춤 홈케어 루틴</h3>
+          <p>피부 타입과 고민에 맞는 성분, 아침·저녁 순서를 알려 드려요.</p>
+          <span class="go">→</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-h"><h2>이렇게 진행돼요</h2></div>
+      <div class="steps3">
+        <div><b class="lat">I</b><span>7가지 질문에<br>탭으로 답하기</span></div>
+        <div><b class="lat">II</b><span>고민에 맞는<br>시술 정리</span></div>
+        <div><b class="lat">III</b><span>매일 쓸<br>홈케어 루틴</span></div>
+      </div>
+    </div>
+
+    <div class="ad-slot" data-ad="home"></div>
+
+    <div class="section" style="padding-top:6px">
+      <div class="note"><b>꼭 알아 두세요.</b> 결은 일반적인 정보를 정리해 드리는 곳이에요. 진단이나 치료를 대신하지 않으니, 시술은 피부과 전문의와 상담한 뒤 결정하세요.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 퀴즈 -->
+<section class="view" id="v-quiz">
+  <div class="wrap">
+    <div class="qhead">
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="qmeta"><button class="back" id="qBack">← 이전</button><span class="lat" id="qCount">1 / 7</span></div>
+    </div>
+    <div class="qbody" id="qBody"></div>
+    <div class="qfoot" id="qFoot"></div>
+  </div>
+</section>
+
+<!-- 결과 -->
+<section class="view" id="v-result">
+  <div class="wrap">
+    <div class="rhead">
+      <div class="eyebrow lat">Your Skin Profile</div>
+      <h1 id="rTitle">나의 피부 프로필</h1>
+      <p class="mute small" id="rSub"></p>
+      <div class="chips" id="rChips"></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="proc" role="tab">어울리는 시술</button>
+      <button class="tab" data-tab="home" role="tab">홈케어 루틴</button>
+    </div>
+    <div class="pane on" id="p-proc"></div>
+    <div class="pane" id="p-home"></div>
+    <div class="ad-slot" data-ad="result"></div>
+    <div class="actions">
+      <button class="btn block" id="shareBtn">결과 공유하기</button>
+      <button class="btn ghost block" data-start="both">처음부터 다시 하기</button>
+    </div>
+    <p class="disc">이 결과는 답변을 바탕으로 한 일반적인 정보예요. 피부 상태는 직접 보고 판단해야 정확하니, 시술 전에는 꼭 피부과 전문의와 상담하세요.</p>
+  </div>
+</section>
+
+<!-- 시술 사전 -->
+<section class="view" id="v-library">
+  <div class="wrap">
+    <div class="lib-h">
+      <div class="eyebrow lat">Treatment Guide</div>
+      <h1>시술 사전</h1>
+      <p class="mute small" style="margin:0">많이 알려진 피부 시술을 고민별로 정리했어요.</p>
+    </div>
+    <div class="filter" id="libFilter"></div>
+    <div id="libList"></div>
+    <div class="note" style="margin-top:20px">회복기간, 통증, 비용은 일반적인 경향이에요. 병원, 기기, 피부 상태에 따라 크게 달라요.</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><b style="font-size:18px">결</b><span class="lat">GYEOL</span></div>
+    <p>결은 피부 시술과 홈케어에 대한 일반적인 정보를 제공해요. 의학적 진단, 치료, 처방을 대신하지 않으며 특정 병원이나 의료인을 소개하지 않아요.</p>
+    <p id="discAff"></p>
+    <p id="discPriv"></p>
+    <p>© <span id="yr"></span> GYEOL</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ───────── 결 GYEOL · 콘텐츠 데이터 ─────────
+   시술·성분 정보는 일반적인 안내용이에요. 의료 정보이므로 과장 없이,
+   병원·의사·가격 이름은 넣지 않아요. 고칠 때도 이 원칙을 지켜 주세요. */
+
+const CONCERNS = [
+  { k:'pigment',  t:'기미·잡티',        d:'얼룩, 주근깨, 색소' },
+  { k:'redness',  t:'홍조·붉은기',      d:'쉽게 붉어지는 피부' },
+  { k:'acne',     t:'여드름·트러블',    d:'자주 올라오는 뾰루지' },
+  { k:'pores',    t:'모공·거친 결',     d:'넓은 모공, 울퉁불퉁한 결' },
+  { k:'scars',    t:'흉터·자국',        d:'여드름 흉터, 패인 자국' },
+  { k:'wrinkles', t:'잔주름',           d:'눈가, 이마, 표정 주름' },
+  { k:'sagging',  t:'탄력·처짐',        d:'턱선, 볼 처짐' },
+  { k:'dryness',  t:'건조·당김',        d:'푸석하고 각질이 일어요' },
+  { k:'dull',     t:'칙칙함',           d:'광채가 없고 피곤해 보여요' }
+];
+
+/* dt: 회복기간 0 거의 없음 · 1 2~3일 · 2 일주일 안팎
+   cost: 0 부담 적은 편 · 1 중간 · 2 높은 편 (병원·지역마다 크게 달라요)
+   pain: 0 낮음 · 1 중간 · 2 높은 편
+   irr: 민감한 피부일 때 조심할 정도 0~2
+   w: 고민별 관련도 0~3 */
+const PROCEDURES = [
+  { id:'toning', name:'레이저 토닝', en:'Laser Toning',
+    sum:'약한 에너지의 레이저를 여러 번 나눠 쏘아 색소를 조금씩 옅게 하는 시술이에요.',
+    w:{ pigment:3, dull:2, pores:1 }, dt:0, cost:1, pain:0, irr:1,
+    cycle:'보통 2~4주 간격으로 여러 회차를 받아요.',
+    good:['기미처럼 넓게 퍼진 색소','피부 톤이 고르지 않을 때'],
+    care:['기미는 재발이 잦아 시술보다 자외선 차단이 먼저예요.','너무 잦은 시술은 오히려 얼룩(저색소)을 남길 수 있어요.'],
+    ask:['제 색소가 기미인지 잡티인지 먼저 봐 주실 수 있나요?','몇 회 정도를 생각해야 하나요?'] },
+
+  { id:'pico', name:'피코 레이저 (잡티·점)', en:'Pico Laser',
+    sum:'아주 짧은 순간 강한 빛으로 진한 점, 주근깨, 잡티를 깨뜨리는 시술이에요.',
+    w:{ pigment:3, dull:1 }, dt:2, cost:1, pain:1, irr:1,
+    cycle:'잡티 크기에 따라 1~3회 정도예요.',
+    good:['또렷하게 경계가 보이는 잡티','주근깨, 작은 점'],
+    care:['딱지가 생겨 일주일 정도 지나 떨어져요.','시술 후 일시적으로 색이 더 짙어지는 경우(색소침착)가 있어 자외선 차단이 꼭 필요해요.'],
+    ask:['딱지가 생기는 기간 동안 화장은 언제부터 되나요?','기미가 섞여 있어도 받아도 되나요?'] },
+
+  { id:'ipl', name:'IPL 광치료', en:'IPL',
+    sum:'여러 파장의 빛으로 잡티와 붉은기를 함께 정리하는 시술이에요.',
+    w:{ pigment:2, redness:2, dull:2 }, dt:1, cost:1, pain:1, irr:1,
+    cycle:'3~4주 간격으로 3~5회 정도 받는 경우가 많아요.',
+    good:['잡티와 홍조가 같이 있을 때','전체적인 톤 정리'],
+    care:['잡티가 며칠간 진해졌다가 떨어져요.','최근 햇볕에 많이 탔거나 기미가 심하면 피하는 편이 좋아요.'],
+    ask:['제 피부 톤에서 화상 위험은 없을까요?','기미가 있는데 IPL이 괜찮을까요?'] },
+
+  { id:'vascular', name:'혈관 레이저', en:'Vascular Laser',
+    sum:'붉은 혈관과 붉은 자국에 반응하는 레이저로 홍조를 옅게 하는 시술이에요.',
+    w:{ redness:3, scars:1, acne:1 }, dt:1, cost:2, pain:1, irr:0,
+    cycle:'약 4주 간격으로 여러 회차를 받아요.',
+    good:['얼굴이 늘 붉은 편일 때','여드름이 남긴 붉은 자국'],
+    care:['며칠 붉음이나 부기가 있고, 드물게 멍이 들 수 있어요.','열, 술, 사우나처럼 홍조를 키우는 습관도 함께 줄이는 게 좋아요.'],
+    ask:['제 붉은기가 혈관 때문인지, 피부 장벽 문제인지 구분해 주실 수 있나요?'] },
+
+  { id:'fractional', name:'프랙셔널 레이저', en:'Fractional Laser',
+    sum:'피부에 미세한 구멍을 내어 새살이 차오르게 하는 방식으로 흉터와 결을 다듬어요.',
+    w:{ scars:3, pores:3, wrinkles:2 }, dt:2, cost:2, pain:2, irr:2,
+    cycle:'4~6주 간격으로 3~5회 정도예요.',
+    good:['패인 여드름 흉터','넓은 모공과 거친 결'],
+    care:['붉음과 딱지로 3~7일 정도 회복 기간이 있어요.','민감하거나 여드름이 한창일 때는 강도를 조절해야 해요.'],
+    ask:['박피형과 비박피형 중 제게 맞는 건 무엇인가요?','회복기간 동안 일상생활은 어느 정도 가능한가요?'] },
+
+  { id:'rfneedle', name:'고주파 니들 (마이크로니들 RF)', en:'Microneedle RF',
+    sum:'가는 바늘로 피부 속에 고주파 열을 전달해 모공, 흉터, 탄력을 함께 개선해요.',
+    w:{ pores:3, scars:2, sagging:2, acne:1, wrinkles:1 }, dt:1, cost:2, pain:2, irr:1,
+    cycle:'4주 안팎 간격으로 3회 정도부터 시작해요.',
+    good:['모공과 탄력을 같이 잡고 싶을 때','지성 피부의 모공, 피지'],
+    care:['2~5일 정도 붉음과 작은 자국이 남을 수 있어요.','통증이 있어 마취 크림을 쓰는 경우가 많아요.'],
+    ask:['바늘 깊이와 회차는 어떻게 정하나요?'] },
+
+  { id:'hifu', name:'초음파 리프팅', en:'HIFU',
+    sum:'고강도 초음파로 피부 깊은 층에 열을 전달해 처진 윤곽을 당겨 주는 시술이에요.',
+    w:{ sagging:3, wrinkles:1 }, dt:0, cost:1, pain:2, irr:0, ageMin:3,
+    cycle:'효과가 몇 달 이어져 보통 6개월~1년에 한 번 받아요.',
+    good:['턱선과 볼이 처지기 시작할 때','큰 회복기간 없이 윤곽 관리'],
+    care:['뼈에 가까운 부위는 시큰한 통증이 있어요.','얼굴에 지방이 적은 편이면 볼이 꺼져 보일 수 있어 의료진과 상담이 필요해요.'],
+    ask:['제 얼굴 지방량에서 초음파가 맞을까요, 고주파가 맞을까요?'] },
+
+  { id:'rflift', name:'고주파 리프팅', en:'RF Lifting',
+    sum:'고주파 열로 피부 속 콜라겐이 다시 만들어지도록 도와 전체 탄력을 높이는 시술이에요.',
+    w:{ sagging:3, wrinkles:2, pores:1 }, dt:0, cost:2, pain:1, irr:0, ageMin:3,
+    cycle:'보통 1년에 한 번 정도 받아요.',
+    good:['피부가 얇아지고 탄력이 떨어질 때','잔주름과 결을 함께 관리'],
+    care:['효과가 서서히 나타나 몇 주에서 몇 달에 걸쳐 차올라요.','비용 차이가 커서 사용하는 기기와 샷 수를 꼭 확인하세요.'],
+    ask:['샷 수와 부위는 어떻게 나뉘나요?'] },
+
+  { id:'booster', name:'스킨부스터', en:'Skin Booster',
+    sum:'히알루론산, PN 같은 성분을 피부에 직접 채워 넣어 속건조와 결을 개선해요.',
+    w:{ dryness:3, wrinkles:2, dull:2, scars:1, pores:1 }, dt:1, cost:2, pain:1, irr:0,
+    cycle:'2~4주 간격으로 3회 정도 받은 뒤 유지해요.',
+    good:['속건조, 푸석한 결','잔주름과 광채'],
+    care:['작은 볼록함(엠보)이 하루 이틀 남고, 멍이 들 수 있어요.','성분마다 목적이 달라 무엇을 쓰는지 확인하는 게 좋아요.'],
+    ask:['제 고민에는 어떤 성분의 부스터가 맞나요?'] },
+
+  { id:'botox', name:'보톡스 (보툴리눔 톡신)', en:'Botulinum Toxin',
+    sum:'근육의 움직임을 줄여 표정 주름을 펴거나, 사각턱처럼 큰 근육을 줄이는 시술이에요.',
+    w:{ wrinkles:3, sagging:1 }, dt:0, cost:0, pain:0, irr:0, ageMin:2,
+    cycle:'효과는 보통 3~6개월 정도 이어져요.',
+    good:['미간, 이마, 눈가 표정 주름','사각턱 윤곽'],
+    care:['전문의약품이라 의사의 진료가 꼭 필요해요.','시술 당일은 엎드리거나 문지르는 걸 피하는 게 좋아요.'],
+    ask:['원하는 부위에 적당한 용량과 주기가 어느 정도인가요?'] },
+
+  { id:'filler', name:'필러', en:'Filler',
+    sum:'꺼진 부위에 볼륨을 채워 깊은 주름이나 윤곽을 보완하는 시술이에요.',
+    w:{ sagging:2, wrinkles:2 }, dt:1, cost:2, pain:1, irr:0, ageMin:3,
+    cycle:'제품에 따라 수개월에서 1년 이상 유지돼요.',
+    good:['팔자 주름처럼 깊게 꺼진 주름','볼륨이 줄어든 부위'],
+    care:['며칠 부기와 멍이 있을 수 있어요.','드물지만 혈관 관련 부작용이 심각할 수 있어 경험 많은 의료진에게 받는 게 중요해요.'],
+    ask:['어떤 제품을 쓰고, 부작용이 생기면 어떻게 대처하나요?'] },
+
+  { id:'peel', name:'화학 박피 (필링)', en:'Chemical Peel',
+    sum:'산 성분으로 묵은 각질을 벗겨 내 결, 트러블, 칙칙함을 정리하는 관리예요.',
+    w:{ acne:2, dull:2, pores:2, pigment:1 }, dt:1, cost:0, pain:0, irr:2,
+    cycle:'가벼운 필링은 2~4주 간격으로 받아요.',
+    good:['각질과 피지로 결이 거칠 때','가벼운 트러블과 칙칙함'],
+    care:['며칠 각질이 일어날 수 있어 보습이 중요해요.','민감한 피부는 약한 필링부터 시작하는 게 좋아요.'],
+    ask:['어떤 산 성분을 쓰고 농도는 어느 정도인가요?'] },
+
+  { id:'acnecare', name:'여드름 치료·관리', en:'Acne Treatment',
+    sum:'압출, 광역동 치료 같은 관리와 함께 필요하면 먹는 약, 바르는 약 처방을 받는 방법이에요.',
+    w:{ acne:3, scars:1, redness:1 }, dt:1, cost:0, pain:1, irr:1,
+    cycle:'상태에 따라 1~4주 간격으로 꾸준히 관리해요.',
+    good:['계속 올라오는 염증성 여드름','흉터가 남기 전 관리'],
+    care:['여드름이 심하면 시술보다 약물 치료가 먼저일 수 있어요.','손으로 짜면 흉터가 남기 쉬워요.'],
+    ask:['약 처방과 시술 중 무엇부터 하는 게 좋을까요?'] },
+
+  { id:'aqua', name:'아쿠아필·진정 관리', en:'Aqua Peel',
+    sum:'물리적 자극을 줄인 각질·피지 관리와 진정 관리로 피부를 정돈하는 가벼운 케어예요.',
+    w:{ pores:1, dull:2, dryness:1, redness:1, acne:1 }, dt:0, cost:0, pain:0, irr:0,
+    cycle:'2~4주에 한 번 정도 가볍게 받아요.',
+    good:['처음 피부과 관리를 시작할 때','시술 사이 피부 컨디션 관리'],
+    care:['큰 변화보다는 컨디션을 정돈하는 목적이에요.'],
+    ask:['제 피부에 지금 필요한 건 관리일까요, 시술일까요?'] }
+];
+
+/* 성분 사전 · kw는 '찾아보기' 검색어 */
+const INGREDIENTS = {
+  vitc:       { name:'비타민C', soft:'비타민C 유도체', kw:'비타민C 세럼', time:'am',
+                what:'칙칙한 톤을 밝히고 색소가 생기는 걸 줄이는 항산화 성분이에요.',
+                tip:'민감하다면 순수 비타민C보다 자극이 적은 유도체부터 시작하세요.' },
+  niacinamide:{ name:'나이아신아마이드', kw:'나이아신아마이드 세럼', time:'both',
+                what:'톤, 피지, 모공, 피부 장벽까지 두루 돌보는 무난한 성분이에요.',
+                tip:'대부분의 성분과 함께 써도 괜찮아요.' },
+  tranexamic: { name:'트라넥삼산', kw:'트라넥삼산 세럼', time:'both',
+                what:'기미처럼 넓게 퍼진 색소를 옅게 하는 데 자주 쓰이는 성분이에요.',
+                tip:'꾸준히 써야 차이가 보여요. 자외선 차단과 꼭 함께 하세요.' },
+  retinoid:   { name:'레티놀·레티날', soft:'저자극 레티날 또는 바쿠치올', kw:'레티놀 세럼', time:'pm',
+                what:'피부 재생을 도와 잔주름, 결, 모공을 개선하는 대표 성분이에요.',
+                tip:'저녁에만, 낮은 농도로 주 2~3회부터 시작하세요. 임신 중이거나 계획 중이면 피하세요.' },
+  bha:        { name:'살리실산 (BHA)', soft:'저농도 BHA', kw:'BHA 토너', time:'pm',
+                what:'모공 속 피지를 녹여 블랙헤드와 트러블을 줄여요.',
+                tip:'건조해질 수 있어 주 2~3회, 보습과 함께 쓰세요.' },
+  aha:        { name:'AHA', soft:'PHA (순한 각질 케어)', kw:'AHA 각질 토너', time:'pm',
+                what:'묵은 각질을 정리해 결을 매끈하게, 톤을 맑게 해요.',
+                tip:'레티놀과 같은 날 밤에는 겹치지 않게 번갈아 쓰세요.' },
+  azelaic:    { name:'아젤라산', kw:'아젤라산 크림', time:'both',
+                what:'붉은기, 트러블, 색소를 함께 다루는 순한 편의 성분이에요.',
+                tip:'처음 쓰면 살짝 따끔할 수 있어 얇게 바르세요.' },
+  cica:       { name:'병풀 (시카)·판테놀', kw:'시카 진정 크림', time:'both',
+                what:'붉고 예민해진 피부를 진정시키는 데 도움이 돼요.',
+                tip:'시술 직후나 컨디션이 나쁠 때 특히 좋아요.' },
+  ceramide:   { name:'세라마이드', kw:'세라마이드 크림', time:'both',
+                what:'피부 장벽을 채워 수분이 날아가지 않게 지켜 줘요.',
+                tip:'건조하고 예민한 피부의 기본 보습 성분으로 좋아요.' },
+  ha:         { name:'히알루론산', kw:'히알루론산 앰플', time:'both',
+                what:'피부 속에 수분을 끌어당겨 촉촉함을 채워 줘요.',
+                tip:'젖은 피부에 바르고 크림으로 덮어 주면 더 좋아요.' },
+  peptide:    { name:'펩타이드', kw:'펩타이드 크림', time:'both',
+                what:'탄력과 잔주름 관리에 쓰이는 순한 성분이에요.',
+                tip:'레티놀이 부담스러울 때 대안으로 좋아요.' }
+};
+
+/* 고민 → 성분 우선순위 */
+const CONCERN_ING = {
+  pigment:['tranexamic','vitc','niacinamide'],
+  redness:['cica','azelaic','ceramide'],
+  acne:['bha','azelaic','niacinamide'],
+  pores:['bha','niacinamide','retinoid'],
+  scars:['retinoid','niacinamide','vitc'],
+  wrinkles:['retinoid','peptide','vitc'],
+  sagging:['peptide','retinoid'],
+  dryness:['ceramide','ha','cica'],
+  dull:['vitc','aha','niacinamide']
+};
+
+/* 피부 타입별 기본 제품 */
+const BASICS = {
+  cleanserAm:{ dry:'물 세안 또는 크림 클렌저', oily:'약산성 젤 클렌저', combo:'약산성 젤 클렌저', normal:'약산성 클렌저' },
+  cleanserPm:{ dry:'클렌징 밤 → 크림 클렌저', oily:'클렌징 오일 → 젤 클렌저', combo:'클렌징 오일 → 약산성 클렌저', normal:'클렌징 밤 → 약산성 클렌저' },
+  toner:{ dry:'보습 토너', oily:'산뜻한 수분 토너', combo:'수분 토너', normal:'수분 토너' },
+  cream:{ dry:'세라마이드 리치 크림', oily:'가벼운 젤 크림', combo:'로션 또는 젤 크림', normal:'수분 크림' },
+  sun:{ dry:'촉촉한 선크림', oily:'산뜻한 선 젤', combo:'산뜻한 선크림', normal:'데일리 선크림' },
+  kw:{ cleanserAm:'약산성 클렌저', cleanserPm:'클렌징 밤', toner:'수분 토너', cream:'수분 크림', sun:'선크림' }
+};
+
+</script>
+<script>
+/* ═════════════ 수익 설정 (운영자가 채우는 곳) ═════════════
+   ▸ 제휴 링크: products 안의 성분별 배열에 제품을 넣으면 '찾아보기' 대신 제품 카드가 보여요.
+     예) vitc:[{ brand:'브랜드', name:'제품명', url:'https://link.coupang.com/a/....', tag:'쿠팡' }]
+   ▸ 쿠팡 파트너스 링크를 하나라도 넣으면 coupangPartners를 true로 바꿔 주세요.
+     (공정위 지침상 정해진 문구가 자동으로 표시돼요.)
+   ▸ 구글 애드센스 승인 후 adsense.client(ca-pub-…)와 slot 번호를 넣으면 광고 자리가 켜져요.
+   ▸ 비어 있으면 광고 자리는 보이지 않고, 제품은 일반 검색 링크로 연결돼요(수수료 없음). */
+const CONFIG = {
+  coupangPartners: false,
+  searchBase: 'https://www.coupang.com/np/search?q=',   // ← 제휴 검색 링크로 바꿔도 돼요 [PLACEHOLDER]
+  adsense: { client: '', slots: { home: '', result: '' } }, // ← [PLACEHOLDER]
+  products: {
+    // [PLACEHOLDER] 성분 키: vitc, niacinamide, tranexamic, retinoid, bha, aha, azelaic, cica, ceramide, ha, peptide
+    // 기본 키: cleanserAm, cleanserPm, toner, cream, sun
+  }
+};
+/* ═══════════════════════════════════════════════════════ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+/* ───── 모션: Motion(UI) · Anime.js(인트로). 불러오지 못하면 기본 애니메이션으로 ───── */
+let M = null;
+const motionReady = import('https://cdn.jsdelivr.net/npm/motion@12/+esm').then(m => (M = m)).catch(() => null);
+const EASE = [0.2, 0.7, 0.2, 1];
+function enter(els, { y = 14, delay = 0, step = 0.05 } = {}) {
+  const list = (els instanceof Element ? [els] : [...els]).filter(Boolean);
+  if (!list.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (M && M.animate) {
+    list.forEach(el => { el.style.opacity = 0; });
+    M.animate(list, { opacity: [0, 1], y: [y, 0] }, { duration: 0.55, ease: EASE, delay: M.stagger ? M.stagger(step, { startDelay: delay }) : delay });
+  } else {
+    list.forEach((el, i) => el.animate?.([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 550, delay: (delay + i * step) * 1000, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+  }
+}
+function press(el) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (M && M.animate) M.animate(el, { scale: [1, 0.97, 1] }, { duration: 0.28, ease: EASE });
+}
+
+async function playIntro() {
+  const intro = $('#intro');
+  const done = () => { intro.classList.add('hide'); setTimeout(() => intro.remove(), 700); };
+  if (sessionStorage.getItem('gyeol.intro') || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash.length > 2) { intro.remove(); return; }
+  sessionStorage.setItem('gyeol.intro', '1');
+  $('#skipIntro').onclick = done;
+  const lines = $$('.il', intro);
+  lines.forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+  const letters = $$('.word .l span', intro), k = $('.word .k', intro);
+  [k, ...letters].forEach(e => { e.style.opacity = 0; });
+  const safety = setTimeout(done, 3200);
+  try {
+    const A = await Promise.race([import('https://cdn.jsdelivr.net/npm/animejs@4/+esm'), new Promise((_, r) => setTimeout(() => r('slow'), 1200))]);
+    const tl = A.createTimeline({ defaults: { ease: 'inOutQuad' }, onComplete: () => { clearTimeout(safety); setTimeout(done, 380); } });
+    tl.add(lines[0], { strokeDashoffset: [lines[0].getTotalLength(), 0], duration: 900 });
+    lines.slice(1).forEach((el, i) => tl.add(el, { strokeDashoffset: [el.getTotalLength(), 0], duration: 700 }, i === 0 ? '-=500' : '-=580'));
+    tl.add(k, { opacity: [0, 1], translateY: [8, 0], duration: 600, ease: 'outExpo' }, '-=450');
+    letters.forEach((el, i) => tl.add(el, { opacity: [0, 1], translateY: [6, 0], duration: 460, ease: 'outExpo' }, i === 0 ? '-=420' : '-=400'));
+  } catch (e) {
+    lines.forEach((p, i) => { p.style.transition = `stroke-dashoffset .9s ${i * 0.12}s ease`; p.style.strokeDashoffset = 0; });
+    [k, ...letters].forEach((e, i) => { e.style.transition = `opacity .6s ${0.5 + i * 0.06}s`; e.style.opacity = 1; });
+    clearTimeout(safety); setTimeout(done, 1700);
+  }
+}
+
+/* ───── 질문 ───── */
+const Q = [
+  { id:'c', multi:3, title:'가장 신경 쓰이는 고민을 골라 주세요', sub:'최대 3개까지, 먼저 고른 것을 가장 중요하게 볼게요.',
+    opts: CONCERNS.map(c => ({ v:c.k, t:c.t, d:c.d })) },
+  { id:'t', title:'세안하고 30분 뒤, 피부는 어떤가요?', sub:'피부 타입을 알아보는 질문이에요.',
+    opts:[ { v:'dry', t:'당기고 건조해요', d:'건성' }, { v:'oily', t:'전체적으로 번들거려요', d:'지성' },
+           { v:'combo', t:'T존만 번들거려요', d:'복합성' }, { v:'normal', t:'편안해요', d:'중성' } ] },
+  { id:'s', title:'새 화장품이나 날씨에 쉽게 붉어지거나 따가운 편인가요?', sub:'민감도에 따라 자극이 적은 쪽을 골라 드려요.',
+    opts:[ { v:'2', t:'자주 그래요' }, { v:'1', t:'가끔 그래요' }, { v:'0', t:'거의 없어요' } ] },
+  { id:'a', title:'나이대를 알려 주세요', sub:'나이에 따라 고려할 시술이 조금 달라져요.',
+    opts:[ { v:'1', t:'20대 초반' }, { v:'2', t:'20대 후반' }, { v:'3', t:'30대' }, { v:'4', t:'40대' }, { v:'5', t:'50대 이상' } ] },
+  { id:'dt', title:'시술 후 회복기간은 어느 정도 괜찮나요?', sub:'붉음, 딱지, 부기가 남는 기간이에요.',
+    opts:[ { v:'0', t:'다음 날 바로 사람을 만나야 해요', d:'회복기간 거의 없음' }, { v:'1', t:'2~3일은 괜찮아요' }, { v:'2', t:'일주일 정도도 괜찮아요' } ] },
+  { id:'b', title:'시술 비용은 어느 정도 생각하세요?', sub:'정확한 금액이 아니라 대략적인 마음이면 돼요.',
+    opts:[ { v:'0', t:'가볍게 시작하고 싶어요' }, { v:'1', t:'효과가 좋다면 적당히' }, { v:'2', t:'제대로 투자할 생각이에요' } ] },
+  { id:'r', title:'홈케어는 어떻게 하고 싶으세요?', sub:'마지막 질문이에요.',
+    opts:[ { v:'s', t:'간단하게', d:'3~4단계로 꼭 필요한 것만' }, { v:'f', t:'꼼꼼하게', d:'단계가 늘어도 제대로' } ], two:true }
+];
+
+const state = { step: 0, ans: {}, mode: 'both' };
+
+function show(name) {
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+  window.scrollTo(0, 0);
+}
+
+function startQuiz(mode) {
+  state.mode = mode || 'both'; state.step = 0; state.ans = {};
+  if (location.hash === '#/quiz') route(); else location.hash = '#/quiz';
+}
+
+function renderQ() {
+  const q = Q[state.step], cur = state.ans[q.id];
+  $('#progBar').style.width = ((state.step) / Q.length * 100 + 4) + '%';
+  $('#qCount').textContent = `${state.step + 1} / ${Q.length}`;
+  $('#qBack').disabled = state.step === 0;
+  const sel = v => q.multi ? (cur || []).includes(v) : cur === v;
+  $('#qBody').innerHTML = `<h2>${esc(q.title)}</h2><p class="sub">${esc(q.sub)}</p>
+    <div class="opts${q.two ? ' two' : ''}">${q.opts.map(o => `
+      <button class="opt${q.multi ? ' multi' : ''}${sel(o.v) ? ' sel' : ''}" data-v="${o.v}" aria-pressed="${sel(o.v)}">
+        <span class="ck"></span><span><b>${esc(o.t)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}</span>
+      </button>`).join('')}</div>`;
+  renderFoot();
+  enter($$('#qBody h2, #qBody .sub, #qBody .opt'), { y: 10, step: 0.035 });
+}
+function renderFoot() {
+  const q = Q[state.step];
+  if (!q.multi) { $('#qFoot').innerHTML = ''; return; }
+  const n = (state.ans[q.id] || []).length;
+  $('#qFoot').innerHTML = `<div class="count">${n ? `${n}개 골랐어요` : '하나 이상 골라 주세요'}</div>
+    <button class="btn block" id="qNext" ${n ? '' : 'disabled style="opacity:.35"'}>다음 <span class="arr">→</span></button>`;
+  $('#qNext').onclick = e => { press(e.currentTarget); next(); };
+}
+function pick(v, btn) {
+  const q = Q[state.step];
+  press(btn);
+  if (q.multi) {
+    const arr = state.ans[q.id] = state.ans[q.id] || [];
+    const i = arr.indexOf(v);
+    if (i >= 0) arr.splice(i, 1);
+    else { if (arr.length >= q.multi) { toast(`최대 ${q.multi}개까지 고를 수 있어요`); return; } arr.push(v); }
+    $$('#qBody .opt').forEach(b => { const on = arr.includes(b.dataset.v); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+    renderFoot();
+  } else {
+    state.ans[q.id] = v;
+    $$('#qBody .opt').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+    setTimeout(next, 260);
+  }
+}
+function next() {
+  if (state.step < Q.length - 1) { state.step++; renderQ(); window.scrollTo(0, 0); return; }
+  const a = state.ans, p = new URLSearchParams({ c: a.c.join('.'), t: a.t, s: a.s, a: a.a, dt: a.dt, b: a.b, r: a.r });
+  if (state.mode === 'home') p.set('tab', 'home');
+  location.hash = '#/result?' + p.toString();
+}
+
+/* ───── 시술 점수 ───── */
+const COST_T = ['부담 적은 편', '중간', '높은 편'], DT_T = ['거의 없음', '2~3일', '일주일 안팎'], PAIN_T = ['낮음', '중간', '높은 편'];
+const cname = k => (CONCERNS.find(c => c.k === k) || {}).t || k;
+
+function scoreProcedures(a) {
+  return PROCEDURES.map(p => {
+    let s = 0; const hit = [];
+    a.c.forEach((k, i) => { const w = p.w[k] || 0; if (w) { s += w * (i === 0 ? 1.35 : i === 1 ? 1.1 : 1); hit.push(k); } });
+    if (!s) return null;
+    const flags = [];
+    if (p.dt > a.dt) { s -= 2.4 * (p.dt - a.dt); flags.push('회복기간이 원하신 것보다 길어요'); }
+    if (p.cost > a.b) { s -= 1.1 * (p.cost - a.b); flags.push('생각한 예산보다 높을 수 있어요'); }
+    if (a.s === 2 && p.irr) { s -= p.irr * 0.9; if (p.irr === 2) flags.push('민감한 피부는 약하게 시작해야 해요'); }
+    if (p.ageMin && a.a < p.ageMin) { s -= 1.6 * (p.ageMin - a.a); flags.push('보통 조금 더 나이가 들어 고려하는 편이에요'); }
+    if ((p.id === 'hifu' || p.id === 'rflift') && a.a >= 4) s += 0.8;
+    return { p, s, hit, flags };
+  }).filter(Boolean).sort((x, y) => y.s - x.s);
+}
+
+function dots(n) { return `<span class="dots">${[0, 1, 2].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`; }
+
+function procCard(r, rank, open) {
+  const p = r.p;
+  return `<details class="pcard${rank ? '' : ' lite'}"${open ? ' open' : ''}>
+    <summary>
+      ${rank ? `<span class="rank">${rank}</span>` : '<span class="rank" style="font-size:20px;color:var(--line2)">·</span>'}
+      <span class="pn">${esc(p.name)}</span><span class="tg">+</span>
+      <span class="pe lat">${esc(p.en)}</span>
+      ${r.hit ? `<span class="why">${r.hit.map(k => `<span>${esc(cname(k))}</span>`).join('')}${(r.flags || []).map(f => `<span class="w">${esc(f)}</span>`).join('')}</span>` : ''}
+    </summary>
+    <div class="pbody">
+      <p>${esc(p.sum)}</p>
+      <div class="meters">
+        <div class="meter"><small>회복기간</small><b>${DT_T[p.dt]}</b>${dots(p.dt)}</div>
+        <div class="meter"><small>통증</small><b>${PAIN_T[p.pain]}</b>${dots(p.pain)}</div>
+        <div class="meter"><small>비용대</small><b>${COST_T[p.cost]}</b>${dots(p.cost)}</div>
+      </div>
+      <span class="plabel">이럴 때 많이 알아봐요</span><ul class="plist">${p.good.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <span class="plabel">받는 주기</span><ul class="plist"><li>${esc(p.cycle)}</li></ul>
+      <span class="plabel">알아 둘 점</span><ul class="plist">${p.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <span class="plabel">상담할 때 물어보세요</span><ul class="plist">${p.ask.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    </div>
+  </details>`;
+}
+
+function renderProc(a) {
+  const list = scoreProcedures(a);
+  const top = list.filter(r => r.s > 0.8).slice(0, 3);
+  const rest = list.filter(r => !top.includes(r)).slice(0, 4);
+  const lead = top.length
+    ? `<p class="mute small" style="margin:0 0 16px">고르신 고민과 회복기간, 예산을 함께 따져 먼저 알아볼 만한 순서로 정리했어요.</p>`
+    : `<p class="mute small" style="margin:0 0 16px">조건에 꼭 맞는 시술이 많지 않아요. 아래 시술을 참고해 피부과에서 상담해 보세요.</p>`;
+  $('#p-proc').innerHTML = lead + top.map((r, i) => procCard(r, i + 1, i === 0)).join('')
+    + (rest.length ? `<h3 class="more-h">함께 알아 두면 좋은 시술</h3>` + rest.map(r => procCard(r, 0, false)).join('') : '')
+    + `<div class="note" style="margin-top:18px"><b>상담 전에 준비하면 좋아요.</b> 지금 쓰는 화장품과 약, 최근 받은 시술, 피부가 예민해지는 상황을 메모해 가면 상담이 훨씬 정확해져요.</div>`;
+}
+
+/* ───── 홈케어 루틴 ───── */
+function pickIngredients(a) {
+  const order = [];
+  a.c.forEach(k => (CONCERN_ING[k] || []).forEach((g, i) => order.push({ g, w: (3 - i) * (k === a.c[0] ? 1.4 : 1) })));
+  const score = {};
+  order.forEach(o => { score[o.g] = (score[o.g] || 0) + o.w; });
+  if (a.t === 'dry') score.ceramide = (score.ceramide || 0) + 1.5;
+  if (a.s === 2) { score.cica = (score.cica || 0) + 1.2; if (score.aha) score.aha -= 1; }
+  return Object.keys(score).sort((x, y) => score[y] - score[x]);
+}
+const ingName = (g, a) => (a.s === 2 && INGREDIENTS[g].soft) ? INGREDIENTS[g].soft : INGREDIENTS[g].name;
+
+function shopRows(key, label, kw) {
+  const list = CONFIG.products[key] || [];
+  if (list.length) return list.slice(0, 2).map(x => `<div class="row"><span><b>${esc(x.name)}</b><small>${esc(x.brand || '')}</small></span>
+      <a class="shop" href="${esc(x.url)}" target="_blank" rel="sponsored noopener">${esc(x.tag || '보러 가기')} →</a></div>`).join('');
+  return `<div class="row"><span><b>${esc(label)}</b><small>이런 제품을 찾아보세요</small></span>
+      <a class="shop" href="${esc(CONFIG.searchBase + encodeURIComponent(kw))}" target="_blank" rel="${CONFIG.coupangPartners ? 'sponsored ' : ''}noopener">찾아보기 →</a></div>`;
+}
+function step(stepName, title, desc, key, label, kw) {
+  return `<li class="rstep"><span class="st">${esc(stepName)}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p>
+    <div class="pick">${shopRows(key, label, kw)}</div></li>`;
+}
+
+function buildRoutine(a) {
+  const ings = pickIngredients(a), t = a.t, simple = a.r === 's', sens = a.s === 2;
+  const am = ings.filter(g => INGREDIENTS[g].time !== 'pm');
+  const pmActs = ings.filter(g => INGREDIENTS[g].time === 'pm').slice(0, sens ? 1 : 2);
+  const amMain = am[0] || 'niacinamide', amSub = am.find(g => g !== amMain && g !== 'ha' && g !== 'ceramide');
+  const pmSoothe = ['cica', 'ha', 'peptide', 'niacinamide'].find(g => ings.includes(g) && g !== amMain) || (sens ? 'cica' : 'ha');
+  const sunName = sens ? '무기자차 선크림' : BASICS.sun[t];
+  const AM = [], PM = [];
+
+  AM.push(step('세안', BASICS.cleanserAm[t], '아침에는 자극 없이 가볍게 씻어 내는 정도면 충분해요.', 'cleanserAm', BASICS.cleanserAm[t], BASICS.kw.cleanserAm));
+  if (!simple) AM.push(step('토너', BASICS.toner[t], '손바닥으로 가볍게 눌러 흡수시켜 주세요.', 'toner', BASICS.toner[t], BASICS.kw.toner));
+  AM.push(step('세럼', ingName(amMain, a), INGREDIENTS[amMain].what + ' ' + INGREDIENTS[amMain].tip, amMain, ingName(amMain, a) + ' 세럼', INGREDIENTS[amMain].kw));
+  if (!simple && amSub) AM.push(step('앰플', ingName(amSub, a), INGREDIENTS[amSub].what, amSub, ingName(amSub, a), INGREDIENTS[amSub].kw));
+  AM.push(step('보습', BASICS.cream[t], t === 'oily' ? '지성이어도 가벼운 보습은 꼭 필요해요. 속이 건조하면 피지가 더 나와요.' : '수분이 날아가지 않게 얇게 덮어 주세요.', 'cream', BASICS.cream[t], BASICS.kw.cream));
+  AM.push(step('자외선 차단', sunName, '모든 루틴에서 가장 중요한 단계예요. 손가락 두 마디 정도 양을 바르고, 밖에 있다면 2~3시간마다 덧발라 주세요.', 'sun', sunName, sens ? '무기자차 선크림' : BASICS.kw.sun));
+
+  PM.push(step('이중 세안', BASICS.cleanserPm[t], '선크림과 메이크업을 먼저 녹인 뒤 한 번 더 씻어 주세요.', 'cleanserPm', BASICS.cleanserPm[t], BASICS.kw.cleanserPm));
+  if (!simple) PM.push(step('토너', BASICS.toner[t], '세안 후 바로 수분을 채워 주세요.', 'toner', BASICS.toner[t], BASICS.kw.toner));
+  pmActs.forEach(g => PM.push(step('집중 케어', ingName(g, a), INGREDIENTS[g].what + ' ' + INGREDIENTS[g].tip, g, ingName(g, a), INGREDIENTS[g].kw)));
+  if (!pmActs.length || !simple) PM.push(step(pmActs.length ? '쉬는 날·진정' : '집중 케어', ingName(pmSoothe, a), INGREDIENTS[pmSoothe].what, pmSoothe, ingName(pmSoothe, a), INGREDIENTS[pmSoothe].kw));
+  PM.push(step('보습', a.t === 'oily' ? BASICS.cream[t] : '세라마이드 크림', '밤에는 낮보다 조금 더 넉넉하게 발라 주세요.', a.t === 'oily' ? 'cream' : 'ceramide', a.t === 'oily' ? BASICS.cream[t] : '세라마이드 크림', a.t === 'oily' ? BASICS.kw.cream : INGREDIENTS.ceramide.kw));
+
+  let week = '';
+  if (pmActs.length) {
+    const days = ['월', '화', '수', '목', '금', '토', '일'];
+    let plan;
+    if (pmActs.length === 2) plan = ['r', 'a', 'x', 'r', 'a', 'x', 'r'];
+    else plan = sens ? ['r', 'x', 'x', 'r', 'x', 'x', 'x'] : ['r', 'x', 'r', 'x', 'r', 'x', 'x'];
+    const SHORT = { retinoid: sens ? '레티날' : '레티놀', bha: 'BHA', aha: sens ? 'PHA' : 'AHA' };
+    const lab = { r: SHORT[pmActs[0]], a: pmActs[1] ? SHORT[pmActs[1]] : '', x: '휴식' };
+    week = `<span class="plabel">저녁 집중 케어 일정 예시</span>
+      <div class="week">${days.map((d, i) => `<div class="${plan[i] === 'r' ? 'r' : plan[i] === 'a' ? 'a' : ''}"><b>${d}</b>${esc(lab[plan[i]])}</div>`).join('')}</div>
+      <p class="mute tiny" style="margin:10px 0 0">처음 2주는 이보다 더 띄엄띄엄 시작하고, 따가움이 없으면 늘려 가세요.${pmActs.length === 2 ? ' 두 성분은 같은 날 밤에 겹치지 않게 번갈아 쓰세요.' : ''}</p>`;
+  }
+  return { AM, PM, week, ings };
+}
+
+function renderHome(a) {
+  const R = buildRoutine(a);
+  const keyIngs = R.ings.slice(0, 3).map(g => `<span class="chip g">${esc(ingName(g, a))}</span>`).join('');
+  $('#p-home').innerHTML = `
+    <p class="mute small" style="margin:0 0 8px">지금 고민에 특히 도움이 될 성분이에요.</p>
+    <div class="chips" style="justify-content:flex-start;margin:0 0 22px">${keyIngs}</div>
+    <div class="segwrap"><div class="seg" role="tablist"><button class="on" data-rt="am">아침</button><button data-rt="pm">저녁</button></div></div>
+    <ol class="routine" id="rt-am">${R.AM.join('')}</ol>
+    <ol class="routine" id="rt-pm" hidden>${R.PM.join('')}${R.week ? `<li style="list-style:none">${R.week}</li>` : ''}</ol>
+    <div class="note" style="margin-top:10px"><b>새 제품은 하나씩.</b> 한 번에 여러 개를 바꾸면 무엇이 맞지 않는지 알기 어려워요. 귀 뒤나 턱선에 2~3일 먼저 발라 보고 써 보세요.${a.s === 2 ? ' 민감한 편이라 자극이 적은 쪽으로 골라 드렸어요.' : ''}</div>
+    <p class="disc">제품과 성분 정보는 일반적인 안내예요. 효과는 사람마다 다르고, 피부 질환이 있다면 사용 전에 의사나 약사와 상의하세요.</p>`;
+  $$('#p-home .seg button').forEach(b => b.onclick = () => {
+    press(b);
+    $$('#p-home .seg button').forEach(x => x.classList.toggle('on', x === b));
+    const am = b.dataset.rt === 'am';
+    $('#rt-am').hidden = !am; $('#rt-pm').hidden = am;
+    enter($$(`#rt-${b.dataset.rt} > li`), { y: 10, step: 0.05 });
+  });
+}
+
+/* ───── 결과 ───── */
+function parseResult(q) {
+  const p = new URLSearchParams(q);
+  const c = (p.get('c') || '').split('.').filter(k => CONCERNS.some(x => x.k === k)).slice(0, 3);
+  const t = ['dry', 'oily', 'combo', 'normal'].includes(p.get('t')) ? p.get('t') : 'normal';
+  const n = (k, lo, hi, d) => { const v = parseInt(p.get(k), 10); return Number.isFinite(v) && v >= lo && v <= hi ? v : d; };
+  if (!c.length) return null;
+  return { c, t, s: n('s', 0, 2, 1), a: n('a', 1, 5, 3), dt: n('dt', 0, 2, 1), b: n('b', 0, 2, 1), r: p.get('r') === 'f' ? 'f' : 's', tab: p.get('tab') === 'home' ? 'home' : 'proc' };
+}
+const TYPE_T = { dry: '건성', oily: '지성', combo: '복합성', normal: '중성' };
+const SENS_T = ['민감도 낮음', '가끔 예민', '민감한 편'];
+const TITLES = { pigment: '맑은 톤을 찾는', redness: '차분한 피부를 찾는', acne: '깨끗한 피부를 찾는', pores: '매끈한 결을 찾는', scars: '고른 결을 찾는',
+  wrinkles: '탄탄한 결을 찾는', sagging: '또렷한 윤곽을 찾는', dryness: '촉촉한 결을 찾는', dull: '은은한 광채를 찾는' };
+
+function renderResult(a) {
+  $('#rTitle').textContent = `${TITLES[a.c[0]]} ${TYPE_T[a.t]} 피부`;
+  $('#rSub').textContent = '답변을 바탕으로 정리한 결과예요.';
+  $('#rChips').innerHTML = [TYPE_T[a.t], SENS_T[a.s], ...a.c.map(cname)].map((t, i) => `<span class="chip${i > 1 ? ' g' : ''}">${esc(t)}</span>`).join('');
+  renderProc(a); renderHome(a);
+  setTab(a.tab);
+  enter($$('#v-result .rhead > *'), { y: 12, step: 0.06 });
+}
+function setTab(t) {
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
+  enter($$(`#p-${t} > *`), { y: 12, step: 0.04 });
+}
+
+/* ───── 시술 사전 ───── */
+let libFilter = 'all';
+function renderLibrary() {
+  const f = $('#libFilter');
+  f.innerHTML = [{ k: 'all', t: '전체' }, ...CONCERNS].map(c => `<button data-f="${c.k}" class="${libFilter === c.k ? 'on' : ''}">${esc(c.t)}</button>`).join('');
+  const list = PROCEDURES.filter(p => libFilter === 'all' || (p.w[libFilter] || 0) >= 2)
+    .sort((x, y) => libFilter === 'all' ? 0 : (y.w[libFilter] || 0) - (x.w[libFilter] || 0));
+  $('#libList').innerHTML = list.map(p => procCard({ p, hit: Object.keys(p.w).filter(k => p.w[k] >= 2) }, 0, false)).join('');
+  $$('button', f).forEach(b => b.onclick = () => { libFilter = b.dataset.f; renderLibrary(); enter($$('#libList .pcard'), { y: 8, step: 0.03 }); });
+}
+
+/* ───── 공유·알림 ───── */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+async function share() {
+  const url = location.href, title = '결 GYEOL · 내 피부 맞춤 결과';
+  try {
+    if (navigator.share) { await navigator.share({ title, text: '내 피부에 맞는 시술과 홈케어 루틴이에요.', url }); return; }
+    await navigator.clipboard.writeText(url); toast('링크를 복사했어요');
+  } catch (e) { if (e && e.name !== 'AbortError') toast('링크 복사가 안 됐어요. 주소창 링크를 복사해 주세요'); }
+}
+
+/* ───── 광고·고지 ───── */
+function setupMonetization() {
+  const ad = CONFIG.adsense;
+  if (ad.client) {
+    const s = document.createElement('script');
+    s.async = true; s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ad.client);
+    document.head.appendChild(s);
+    $$('.ad-slot').forEach(el => {
+      const slot = ad.slots[el.dataset.ad]; if (!slot) return;
+      el.innerHTML = `<div class="lbl">광고</div><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ad.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    });
+  }
+  $('#discAff').textContent = CONFIG.coupangPartners
+    ? '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 제품 링크 일부는 제휴 링크이며 구매 가격에는 영향이 없어요.'
+    : '일부 제품 링크는 제휴 링크일 수 있어요. 링크를 통해 구매하면 운영자가 일정 수수료를 받을 수 있지만, 구매 가격에는 영향이 없어요.';
+  $('#discPriv').textContent = '답변은 이 기기 안에서만 처리되고 어디에도 저장하거나 보내지 않아요.'
+    + (ad.client ? ' 광고 제공을 위해 구글이 쿠키를 사용할 수 있어요.' : '');
+  $('#yr').textContent = new Date().getFullYear();
+}
+
+/* ───── 라우팅 ───── */
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  if (path === 'quiz') { show('quiz'); renderQ(); return; }
+  if (path === 'result') { const a = parseResult(qs || ''); if (a) { show('result'); renderResult(a); return; } }
+  if (path === 'library') { show('library'); renderLibrary(); enter($$('#v-library .lib-h > *, #libList .pcard'), { step: 0.03 }); return; }
+  show('home');
+  enter($$('#v-home .hero > *, #v-home .entry'), { y: 16, step: 0.06 });
+}
+
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-start]'); if (s) { press(s); startQuiz(s.dataset.start); return; }
+  const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go === 'home' ? '#/' : '#/' + g.dataset.go; return; }
+  const o = e.target.closest('#qBody .opt'); if (o) { pick(o.dataset.v, o); return; }
+  const t = e.target.closest('.tab'); if (t) { press(t); setTab(t.dataset.tab); return; }
+});
+$('#qBack').onclick = () => { if (state.step > 0) { state.step--; renderQ(); } };
+$('#shareBtn').onclick = e => { press(e.currentTarget); share(); };
+addEventListener('scroll', () => $('#top').classList.toggle('lined', scrollY > 8), { passive: true });
+addEventListener('hashchange', () => {
+  // 퀴즈 도중 새로고침·직접 진입 시 처음부터
+  if (location.hash.startsWith('#/quiz') && !Object.keys(state.ans).length) state.step = 0;
+  route();
+});
+
+setupMonetization();
+playIntro();
+Promise.race([motionReady, new Promise(r => setTimeout(r, 900))]).then(route);
+
+</script>
+</body>
+</html>
