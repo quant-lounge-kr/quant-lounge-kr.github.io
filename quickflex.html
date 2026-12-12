@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-13">
+<meta name="qf-ver" content="2026.12.12-14">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1955,6 +1955,27 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
   box-shadow:0 8px 18px -14px rgba(242,85,122,.95)}
 .lg-seg-b.lg-seg-yc.on i{color:rgba(255,255,255,.85)}
 .yc-pane .bd-f.on{background:linear-gradient(135deg,#ff8a5c,#f2557a);color:#fff}
+/* 📋 택배기사 구인공고 (v2026.12.12-14) */
+.lg-seg-b.lg-seg-jb{flex:1 1 100%;height:51px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
+  background:linear-gradient(135deg,rgba(79,124,255,.13),rgba(124,92,255,.09));border-color:rgba(99,110,255,.34)}
+.lg-seg-b.lg-seg-jb i{font-style:normal;font-weight:600;font-size:calc(11px * var(--fs-scale));color:var(--tx-3)}
+.lg-seg-b.lg-seg-jb.on{color:#fff;background:linear-gradient(135deg,#4f7cff,#7c5cff);border-color:transparent;box-shadow:0 8px 18px -14px rgba(92,100,255,.95)}
+.lg-seg-b.lg-seg-jb.on i{color:rgba(255,255,255,.85)}
+.jb-pane .bd-f.on,.jb-pane .bd-write{background:linear-gradient(135deg,#4f7cff,#7c5cff);color:#fff}
+.jb-pane .bd-write.off{color:var(--tx-3);background:rgba(var(--fg-rgb),.05)}
+.jb-note{margin:0 0 8px;padding:8px 10px;border-radius:10px;font-size:calc(9.5px * var(--fs-scale));line-height:1.5;color:var(--tx-3);
+  background:rgba(99,110,255,.07);border:1px solid rgba(99,110,255,.18);letter-spacing:-.01em}
+.jb-until{flex:none;padding:2px 7px;border-radius:6px;font-size:calc(9px * var(--fs-scale));font-weight:800;color:#fff;background:linear-gradient(135deg,#4f7cff,#7c5cff)}
+.jb-until.soon{background:linear-gradient(135deg,#ff8a5c,#f2557a)}
+.jb-until.off{color:var(--tx-3);background:rgba(var(--fg-rgb),.07)}
+.jb-title{margin:5px 0 0;font-size:calc(12.5px * var(--fs-scale));font-weight:800;color:var(--txt-b);letter-spacing:-.02em;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.jb-chips span{padding:2px 7px;border-radius:6px;font-size:calc(9px * var(--fs-scale));font-weight:650;color:var(--tx-2);background:rgba(var(--fg-rgb),.055);
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jb-vt{margin:8px 0 0;font-size:calc(15px * var(--fs-scale));font-weight:850;color:var(--txt-b);letter-spacing:-.02em;line-height:1.35;word-break:break-word}
+.jb-pane .yc-ct,.jb-ct .yc-ct{background:rgba(99,110,255,.07);border-color:rgba(99,110,255,.28)}
+#jbViewBody .yc-ct-a a.go{background:linear-gradient(135deg,#4f7cff,#7c5cff)}
 .yc-pane .bd-write{background:linear-gradient(135deg,#ff8a5c,#f2557a);color:#fff}
 .yc-pane .bd-write.off{color:var(--tx-3);background:rgba(var(--fg-rgb),.05)}
 .yc-ty{display:inline-flex;align-items:center;gap:3px;flex:none;padding:2px 7px;border-radius:6px;font-size:calc(9px * var(--fs-scale));
@@ -6014,6 +6035,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <button class="lg-seg-b" data-sec="board" role="tab" aria-selected="false">📋 게시판</button>
         <button class="lg-seg-b" data-sec="notice" role="tab" aria-selected="false">📢 공지·문의<span class="seg-dot" id="segDot" hidden aria-hidden="true"></span></button>
         <button class="lg-seg-b lg-seg-yc" data-sec="yc" role="tab" aria-selected="false">🚚 용차문의<i>구해요 · 대신 뛰어요</i></button>
+        <button class="lg-seg-b lg-seg-jb" data-sec="jb" role="tab" aria-selected="false">💼 택배기사 구인공고<i>기사님 모집 · 일자리</i></button>
       </div>
       <div class="ch-head">
         <div class="ch-head-l">
@@ -6092,6 +6114,25 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
             <div class="yc-ad-track" id="ycAdTrack"></div>
           </div>
           <div class="bd-list" id="ycList"></div>
+        </div>
+      </div>
+
+      <div class="bd-pane jb-pane" id="jbPane" hidden>
+        <div class="bd-top">
+          <div class="bd-filters" id="jbFilters" role="group" aria-label="구인공고 보기">
+            <button class="bd-f on" data-f="all">전체</button>
+            <button class="bd-f" data-f="soon">⏰ 마감 임박</button>
+            <button class="bd-f" data-f="mine">내 공고</button>
+          </div>
+          <button class="bd-write" id="jbWrite">+ 공고 올리기</button>
+        </div>
+        <div class="bd-blocked" id="jbBlocked" hidden>
+          <span>🚫</span>
+          <div class="bd-blocked-t">관리자에 의해 글쓰기가 제한되었어요<b>공고는 계속 읽을 수 있어요</b></div>
+        </div>
+        <div class="bd-scroll" id="jbScroll">
+          <p class="jb-note">ℹ️ 구인공고는 이용자가 직접 쓴 글이에요. 퀵플렉스는 업체·급여·조건을 확인하거나 보증하지 않아요. 계약 전에 꼭 직접 확인하세요.</p>
+          <div class="bd-list" id="jbList"></div>
         </div>
       </div>
 
@@ -7237,6 +7278,71 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   </div>
 </div>
 
+<div class="modal-wrap" id="jbWriteWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal bd-wmodal" role="dialog" aria-modal="true" aria-label="구인공고 쓰기">
+    <div class="m-head"><b id="jbwHead">💼 구인공고 올리기</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <div class="bd-field" id="jbwNickField" hidden>
+        <div class="bd-lab">닉네임<span>공고에 표시될 이름</span></div>
+        <input class="bd-inp" id="jbwNick" maxlength="12" autocomplete="off" placeholder="예: 송파캠프 팀장">
+      </div>
+      <div class="bd-field">
+        <div class="bd-lab">제목<span id="jbwTitleN">0/40</span></div>
+        <input class="bd-inp" id="jbwTitle" maxlength="40" autocomplete="off" placeholder="예: 송파캠프 주5일 기사님 구해요">
+      </div>
+      <div class="yc-row2">
+        <div class="bd-field">
+          <div class="bd-lab">지역·캠프<span id="jbwAreaN">0/20</span></div>
+          <input class="bd-inp" id="jbwArea" maxlength="20" autocomplete="off" placeholder="예: 송파 · 잠실캠프">
+        </div>
+        <div class="bd-field">
+          <div class="bd-lab">라우트<span id="jbwRouteN">0/20</span></div>
+          <input class="bd-inp" id="jbwRoute" maxlength="20" autocomplete="off" placeholder="예: 아파트 위주">
+        </div>
+      </div>
+      <div class="bd-field">
+        <div class="bd-lab">근무 요일·시간<span id="jbwWhenN">0/40</span></div>
+        <input class="bd-inp" id="jbwWhen" maxlength="40" autocomplete="off" placeholder="예: 주 5일(월~금) · 오전 7시 출근">
+      </div>
+      <div class="yc-row2">
+        <div class="bd-field">
+          <div class="bd-lab">급여 안내<span>선택</span></div>
+          <input class="bd-inp" id="jbwPay" maxlength="40" autocomplete="off" placeholder="예: 건당 단가 협의">
+        </div>
+        <div class="bd-field">
+          <div class="bd-lab">차량 조건<span>선택</span></div>
+          <input class="bd-inp" id="jbwCar" maxlength="20" autocomplete="off" placeholder="예: 1톤 탑차 보유">
+        </div>
+      </div>
+      <div class="bd-field">
+        <div class="bd-lab">자세한 내용<span id="jbwBodyN">0/500</span></div>
+        <textarea class="bd-ta" id="jbwBody" maxlength="500" rows="4" placeholder="물량, 경력 조건, 교육 여부, 근무 시작일 등을 적어 주세요 (선택)"></textarea>
+      </div>
+      <div class="yc-row2">
+        <div class="bd-field">
+          <div class="bd-lab">모집 마감일</div>
+          <input class="bd-inp" id="jbwUntil" type="date">
+        </div>
+        <div class="bd-field">
+          <div class="bd-lab">연락 방법<span id="jbwContactN">0/60</span></div>
+          <input class="bd-inp" id="jbwContact" maxlength="60" autocomplete="off" placeholder="예: 오픈채팅 링크">
+        </div>
+      </div>
+      <p class="yc-warn">🔓 연락 방법은 누구나 볼 수 있어요. 개인 전화번호보다 오픈채팅을 권해요. 마감일이 지나면 공고는 목록에서 자동으로 내려가요.</p>
+    </div>
+    <div class="bd-foot"><button class="bd-submit" id="jbwSubmit" disabled>등록</button></div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="jbViewWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal bd-modal" role="dialog" aria-modal="true" aria-label="구인공고">
+    <div class="m-head"><b>💼 택배기사 구인공고</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body bd-view-body" id="jbViewBody"></div>
+  </div>
+</div>
+
 <div class="modal-wrap" id="bdViewWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal bd-modal" role="dialog" aria-modal="true" aria-label="게시글">
@@ -7322,7 +7428,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-13';
+const QF_VER = '2026.12.12-14';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9507,7 +9613,7 @@ function bind(){
     toast('기록을 모두 지웠어요');
   });
 
-  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindYongcha(); bindAds(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
+  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindYongcha(); bindJobs(); bindAds(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
 
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
@@ -12865,6 +12971,7 @@ function lgLeave(){
   clearTimeout(lgRetryTimer);
   bdCloseWrite(); bdClose();
   clearInterval(ycPollTimer); ycPollTimer=null; ycCloseWrite(); ycClose(); adStop();
+  clearInterval(jbPollTimer); jbPollTimer=null; jbCloseWrite(); jbClose();
 }
 function bindLounge(){
   var chip=$('#lgChip'); if(!chip) return;
@@ -12945,6 +13052,7 @@ function bindLounge(){
     lgFetch(true);
     if(BD.sec==='board'&&!BD.open) bdFetch(true);
     if(BD.sec==='yc'&&!YC.open) ycFetch(true);
+    if(BD.sec==='jb'&&!JB.open) jbFetch(true);
     if(!lgEs&&LGS.status!=='live') lgConnect();
   });
 }
@@ -12962,7 +13070,7 @@ function bdLoadPrefs(){
   try{
     var d=JSON.parse(localStorage.getItem(BD_KEY)||'null');
     if(d&&typeof d==='object'){
-      BD.sec=(d.sec==='board'||d.sec==='notice'||d.sec==='yc')?d.sec:'chat';
+      BD.sec=(d.sec==='board'||d.sec==='notice'||d.sec==='yc'||d.sec==='jb')?d.sec:'chat';
       BD.liked=(d.liked&&typeof d.liked==='object'&&!Array.isArray(d.liked))?d.liked:{};
     }
   }catch(e){}
@@ -16216,7 +16324,7 @@ function giftClaim(silent){
 /* ---- 세그먼트 전환 ---- */
 function lgSetSec(sec,initial){
   if(MG.on) mgShow(false);
-  BD.sec=(sec==='board'||sec==='notice'||sec==='yc')?sec:'chat';
+  BD.sec=(sec==='board'||sec==='notice'||sec==='yc'||sec==='jb')?sec:'chat';
   bdSavePrefs();
   var seg=$('#lgSeg');
   if(seg) Array.prototype.forEach.call(seg.querySelectorAll('.lg-seg-b'),function(b){
@@ -16224,8 +16332,9 @@ function lgSetSec(sec,initial){
     b.classList.toggle('on',on);
     b.setAttribute('aria-selected',on?'true':'false');
   });
-  var isChat=BD.sec==='chat', isBoard=BD.sec==='board', isNotice=BD.sec==='notice', isYc=BD.sec==='yc';
+  var isChat=BD.sec==='chat', isBoard=BD.sec==='board', isNotice=BD.sec==='notice', isYc=BD.sec==='yc', isJb=BD.sec==='jb';
   var ycP=$('#ycPane'); if(ycP) ycP.hidden=!isYc;
+  var jbP=$('#jbPane'); if(jbP) jbP.hidden=!isJb;
   var chatWrap=$('#chScrollWrap'), comp=$('#chCompose'), pane=$('#bdPane'), ntPane=$('#ntPane');
   var title=$('.ch-title'), st=$('#chStatus'), today=$('#chToday'), notice=$('#chNotice');
   if(chatWrap) chatWrap.hidden=!isChat;
@@ -16233,7 +16342,7 @@ function lgSetSec(sec,initial){
   if(pane) pane.hidden=!isBoard;
   if(ntPane) ntPane.hidden=!isNotice;
   var vbar=$('#voteBar'); if(vbar) vbar.hidden=!isChat;
-  if(title) title.textContent=isBoard?'퀵플렉서 게시판':(isNotice?'공지·문의':(isYc?'용차문의':'퀵플렉서 수다방'));
+  if(title) title.textContent=isBoard?'퀵플렉서 게시판':(isNotice?'공지·문의':(isYc?'용차문의':(isJb?'택배기사 구인공고':'퀵플렉서 수다방')));
   if(st) st.hidden=!isChat;
   if(today) today.hidden=!isChat;
   if(notice&&!isChat) notice.hidden=true;
@@ -16241,6 +16350,8 @@ function lgSetSec(sec,initial){
     bdEnter();
   }else if(isYc){
     ycEnter();
+  }else if(isJb){
+    jbEnter();
   }else if(isNotice){
     ntEnter();
   }else{
@@ -17397,6 +17508,327 @@ function bindYongcha(){
     if(e.target.closest('#ycFin')){ ycFinish(); return; }
     if(e.target.closest('#ycDel')){ ycArm('del',e.target.closest('#ycDel')); return; }
     if(e.target.closest('#ycBan')){ ycArm('ban',e.target.closest('#ycBan')); return; }
+  });
+}
+
+/* ---------------- 📋 택배기사 구인공고 (수다방 · 5번째 세그먼트 · v2026.12.12-14) ----------------
+   /posts/_jobs/{id}: {title, area, route?, when, pay?, car?, body?, contact, until:'YYYY-MM-DD', nick, clientId, ts, day, isAdmin, lv, uid?, done?}
+   용차문의와 같은 규칙: 로그인 없이 닉네임으로 쓰기 · 본인/관리자 삭제 · 관리자 기기 차단 · 글쓰기 제한(LGS.blocked)
+   마감일이 지나거나 마감하면 목록에서 내려가고, 글쓴이에게만 '내 공고'에 남는다. 수정은 로그인해서 쓴 공고만 된다 */
+var JB_PATH='/posts/_jobs';
+var JB_MAXDAYS=60;
+var JB={map:{},list:[],loaded:false,loading:false,err:'',filter:'all',open:'',arm:'',armUntil:0,armBan:'',armBanUntil:0};
+var JBW={busy:false,edit:''};
+var jbPollTimer=null,jbArmTimer=null,jbBanTimer=null,jbSeq=0;
+function jbAddDays(n){ var d=new Date(); d.setDate(d.getDate()+n); return dkey(d.getFullYear(),d.getMonth(),d.getDate()); }
+function jbNorm(id,p){
+  if(!p||typeof p!=='object'||Array.isArray(p)) return null;
+  if(String(id).charAt(0)==='_') return null;
+  var cl=function(v,n){ return String(v==null?'':v).replace(/[<>]/g,'').slice(0,n); };
+  var t=cl(p.title,40).trim(); if(!t) return null;
+  return {
+    id:String(id), title:t,
+    area:cl(p.area,20).trim(), route:cl(p.route,20).trim(), when:cl(p.when,40).trim(),
+    pay:cl(p.pay,40).trim(), car:cl(p.car,20).trim(), body:cl(p.body,500), contact:cl(p.contact,60).trim(),
+    until:ycCleanDate(p.until),
+    nick:lgCleanNick(p.nick)||'퀵플렉서',
+    ts:Math.max(0,Number(p.ts)||0),
+    cid:(typeof p.clientId==='string')?p.clientId.slice(0,40):'',
+    uid:(typeof p.uid==='string')?p.uid.slice(0,128):'',
+    isAdmin:(p.isAdmin===true),
+    lv:Math.min(100,Math.max(1,parseInt(p.lv,10)||1)),
+    done:(p.done===true)
+  };
+}
+function jbIsMine(p){ return !!p&&((!!p.cid&&p.cid===LGS.cid)||(!!p.id&&LGS.mine.indexOf(p.id)>=0)); }
+function jbActive(p){ return !p.done&&!!p.until&&p.until>=lgToday(); }
+function jbSoon(p){ return jbActive(p)&&p.until<=jbAddDays(3); }
+function jbUntilLabel(p){
+  if(p.done) return '마감';
+  if(!p.until||p.until<lgToday()) return '기간 끝';
+  if(p.until===lgToday()) return '오늘 마감';
+  var a=p.until.split('-'), d=Math.round((new Date(+a[0],+a[1]-1,+a[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);
+  return d<=7?('D-'+d):((+a[1])+'/'+(+a[2])+' 마감');
+}
+function jbSorted(){
+  var on=[],mineOff=[],id,p;
+  for(id in JB.map){
+    p=JB.map[id]; if(!p||blkHas(p.cid)) continue;
+    if(jbActive(p)) on.push(p); else if(jbIsMine(p)||LGS.admin) mineOff.push(p);
+  }
+  on.sort(function(a,b){ return b.ts-a.ts; });
+  mineOff.sort(function(a,b){ return b.ts-a.ts; });
+  JB.list=on.concat(mineOff.slice(0,30));
+  return JB.list;
+}
+function jbCardHTML(p){
+  var act=jbActive(p), chips=[];
+  if(p.area) chips.push('📍 '+p.area);
+  if(p.when) chips.push('🗓 '+p.when);
+  if(p.pay) chips.push('💰 '+p.pay);
+  if(p.car) chips.push('🚚 '+p.car);
+  return '<article class="bd-card'+(act?'':' yc-off')+'" data-jb="'+esc(p.id)+'" role="button" tabindex="0">'+
+    '<div class="bd-c-top"><span class="jb-until'+(act?(jbSoon(p)?' soon':''):' off')+'">'+esc(jbUntilLabel(p))+'</span>'+
+    (p.route?'<span class="yc-area">· '+esc(p.route)+'</span>':'')+
+    '<span class="bd-c-time">'+esc(bdTime(p.ts))+'</span></div>'+
+    '<p class="jb-title">'+esc(p.title)+'</p>'+
+    (chips.length?'<div class="jb-chips">'+chips.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join('')+'</div>':'')+
+    '<div class="bd-c-foot"><span class="bd-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span>'+
+    '<span class="bd-c-nick">'+esc(p.nick)+'</span>'+bdBadgesHTML(p)+'</div></article>';
+}
+function jbListHTML(){
+  if(!JB.loaded&&!JB.list.length){
+    if(JB.err) return '<div class="ch-empty"><div class="ch-ei">📡</div><b>'+esc(JB.err)+'</b><p>잠시 뒤 다시 시도해 주세요.</p><button class="ghost-btn" id="jbRetry">다시 시도</button></div>';
+    return '<div class="ch-skel"></div><div class="ch-skel"></div>';
+  }
+  var f=JB.filter;
+  var arr=JB.list.filter(function(p){
+    if(f==='soon') return jbSoon(p);
+    if(f==='mine') return jbIsMine(p);
+    return true;
+  });
+  if(!arr.length){
+    if(f==='mine') return '<div class="ch-empty"><div class="ch-ei">📋</div><b>내가 올린 공고가 없어요</b><p>기사님을 구하고 있다면 공고를 올려 보세요.</p></div>';
+    if(f==='soon') return '<div class="ch-empty"><div class="ch-ei">⏰</div><b>3일 안에 마감되는 공고가 없어요</b></div>';
+    return '<div class="ch-empty"><div class="ch-ei">📋</div><b>아직 구인공고가 없어요</b><p>지역·근무 시간·연락 방법을 적어<br>함께 일할 기사님을 찾아 보세요.</p></div>';
+  }
+  var h='',sep=false,i;
+  for(i=0;i<arr.length;i++){
+    if(!sep&&!jbActive(arr[i])){ sep=true; h+='<div class="yc-sep">'+(LGS.admin?'지난 공고 · 마감 (글쓴이와 관리자만 보여요)':'내 지난 공고 · 마감 (나만 보여요)')+'</div>'; }
+    h+=jbCardHTML(arr[i]);
+  }
+  return h;
+}
+function jbBlockedUI(){
+  var el=$('#jbBlocked'), w=$('#jbWrite');
+  if(el) el.hidden=!LGS.blocked;
+  if(w){ w.classList.toggle('off',!!LGS.blocked); w.setAttribute('aria-disabled',LGS.blocked?'true':'false'); }
+}
+function jbPaint(){
+  var box=$('#jbList'); if(!box) return;
+  var sc=$('#jbScroll'), top=sc?sc.scrollTop:0;
+  jbSorted(); box.innerHTML=jbListHTML();
+  if(sc) sc.scrollTop=top;
+  jbBlockedUI();
+}
+function jbSyncFilter(){
+  var box=$('#jbFilters'); if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll('.bd-f'),function(x){
+    var on=x.getAttribute('data-f')===JB.filter;
+    x.classList.toggle('on',on); x.setAttribute('aria-selected',on?'true':'false');
+  });
+}
+function jbFetch(silent){
+  if(JB.loading) return;
+  JB.loading=true;
+  var seq=++jbSeq;
+  lgApi(JB_PATH+'.json').then(function(d){
+    if(seq!==jbSeq) return;
+    var next={},id,p;
+    if(d&&typeof d==='object'&&!Array.isArray(d)){ for(id in d){ p=jbNorm(id,d[id]); if(p) next[id]=p; } }
+    JB.map=next; JB.loaded=true; JB.err='';
+    jbPaint(); jbViewPaint();
+  },function(){
+    if(seq!==jbSeq) return;
+    if(!JB.loaded){ JB.err=(navigator.onLine===false)?'인터넷이 끊긴 것 같아요':'구인공고를 불러오지 못했어요'; jbPaint(); }
+    else if(!silent) toast('새 공고를 확인하지 못했어요');
+  }).then(function(){ JB.loading=false; });
+}
+function jbEnter(){
+  jbSyncFilter(); jbPaint(); lgFetchMeta(); jbFetch(false);
+  clearInterval(jbPollTimer);
+  jbPollTimer=setInterval(function(){
+    if(document.hidden||TAB!=='lounge'||BD.sec!=='jb'||JB.open) return;
+    jbFetch(true);
+  },20000);
+}
+function jbOpen(id){
+  if(!JB.map[id]) return;
+  JB.open=id; JB.arm=''; JB.armBan='';
+  var w=$('#jbViewWrap'); if(!w) return;
+  w.hidden=false; document.body.classList.add('locked');
+  jbViewPaint();
+  var b=$('#jbViewBody'); if(b) b.scrollTop=0;
+}
+function jbClose(){
+  var w=$('#jbViewWrap'); if(!w) return;
+  w.hidden=true; JB.open='';
+  var ww=$('#jbWriteWrap');
+  if(!ww||ww.hidden) document.body.classList.remove('locked');
+}
+function jbViewPaint(){
+  if(!JB.open) return;
+  var body=$('#jbViewBody'); if(!body) return;
+  var p=JB.map[JB.open];
+  if(!p){ jbClose(); return; }
+  var mine=jbIsMine(p), act=jbActive(p);
+  var delOn=(JB.arm===p.id&&Date.now()<JB.armUntil), banOn=(JB.armBan===p.id&&Date.now()<JB.armBanUntil);
+  var row=function(k,v){ return v?('<dt>'+k+'</dt><dd>'+esc(v)+'</dd>'):''; };
+  var h='<div class="bd-v-top"><span class="jb-until'+(act?(jbSoon(p)?' soon':''):' off')+'">'+esc(jbUntilLabel(p))+'</span>'+
+    '<span class="bd-v-time">'+esc(bdTime(p.ts))+'</span></div>'+
+    '<p class="jb-vt">'+esc(p.title)+'</p>'+
+    '<dl class="yc-facts">'+row('지역·캠프',p.area)+row('라우트',p.route)+row('근무',p.when)+row('급여',p.pay)+row('차량',p.car)+
+      row('모집 마감',p.until?ycDateLabel(p.until):'')+'</dl>'+
+    '<div class="bd-v-meta"><span class="bd-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span><b>'+esc(p.nick)+'</b>'+bdBadgesHTML(p)+'</div>'+
+    (p.body?'<div class="bd-v-body">'+esc(p.body)+'</div>':'')+
+    '<div class="jb-ct">'+ycContactHTML(p.contact).replace('id="ycCopy"','id="jbCopy"')+'</div>'+
+    '<div class="bd-v-acts">'+
+    (mine?'<button class="bd-mini" id="jbEdit">✏️ 수정</button>':'')+
+    (mine?'<button class="bd-mini yc-fin" id="jbFin">'+(p.done?'↩ 다시 열기':'✅ 마감하기')+'</button>':'')+
+    ((mine||LGS.admin)?'<button class="bd-mini'+(delOn?' on':'')+'" id="jbDel">'+(delOn?'삭제?':'삭제')+'</button>':'')+
+    ((LGS.admin&&!mine&&p.cid)?'<button class="bd-mini ban'+(banOn?' on':'')+'" id="jbBan">'+(banOn?'차단?':'차단')+'</button>':'')+
+    '</div><p class="yc-warn">이용자가 직접 쓴 공고예요. 퀵플렉스는 업체·급여·조건을 확인하거나 보증하지 않아요. 계약 전에 꼭 직접 확인하고, 선입금·장비 구매 요구는 조심하세요.</p>';
+  body.innerHTML=h;
+}
+function jbFinish(){
+  var p=JB.map[JB.open]; if(!p||!jbIsMine(p)) return;
+  var v=!p.done;
+  if(!v&&(!p.until||p.until<lgToday())){ toast('마감일이 지났어요. 수정에서 마감일을 바꿔 주세요'); return; }
+  lgApi(JB_PATH+'/'+encodeURIComponent(p.id)+'/done.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:v?'true':'false'})
+  .then(function(){ p.done=v; jbPaint(); jbViewPaint(); toast(v?'공고를 마감했어요':'공고를 다시 열었어요'); },function(){ toast('바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
+}
+function jbDelete(){
+  var p=JB.map[JB.open]; if(!p||!(jbIsMine(p)||LGS.admin)) return;
+  lgApi(JB_PATH+'/'+encodeURIComponent(p.id)+'.json',{method:'DELETE'}).then(function(){
+    delete JB.map[p.id]; jbClose(); jbPaint(); toast('공고를 삭제했어요');
+  },function(){ toast('삭제하지 못했어요'); });
+}
+function jbArm(kind,btn){
+  var id=JB.open, p=JB.map[id]; if(!p||!btn) return;
+  if(kind==='del'){
+    if(JB.arm===id&&Date.now()<JB.armUntil){ clearTimeout(jbArmTimer); jbDelete(); return; }
+    JB.arm=id; JB.armUntil=Date.now()+3200; btn.textContent='삭제?'; btn.classList.add('on');
+    clearTimeout(jbArmTimer); jbArmTimer=setTimeout(function(){ JB.arm=''; jbViewPaint(); },3200);
+  }else{
+    if(JB.armBan===id&&Date.now()<JB.armBanUntil){ clearTimeout(jbBanTimer); lgBanCid(p.cid); jbPaint(); jbViewPaint(); return; }
+    JB.armBan=id; JB.armBanUntil=Date.now()+3200; btn.textContent='차단?'; btn.classList.add('on');
+    clearTimeout(jbBanTimer); jbBanTimer=setTimeout(function(){ JB.armBan=''; jbViewPaint(); },3200);
+  }
+}
+/* ---- 쓰기·수정 ---- */
+var JBW_F=[['#jbwTitle','title',40],['#jbwArea','area',20],['#jbwRoute','route',20],['#jbwWhen','when',40],['#jbwPay','pay',40],['#jbwCar','car',20],['#jbwBody','body',500],['#jbwContact','contact',60]];
+function jbWriteOpen(editId){
+  if(LGS.blocked){ toast('관리자에 의해 글쓰기가 제한되었어요'); return; }
+  var w=$('#jbWriteWrap'); if(!w) return;
+  var p=editId?JB.map[editId]:null;
+  if(editId&&(!p||!jbIsMine(p))) return;
+  JBW.busy=false; JBW.edit=p?p.id:'';
+  JBW_F.forEach(function(f){ var e=$(f[0]); if(e) e.value=p?(p[f[1]]||''):''; });
+  var d=$('#jbwUntil');
+  if(d){ d.min=lgToday(); d.max=jbAddDays(JB_MAXDAYS); d.value=(p&&p.until&&p.until>=lgToday())?p.until:jbAddDays(14); }
+  var nf=$('#jbwNickField'); if(nf) nf.hidden=!!LGS.nick||!!p;
+  var ni=$('#jbwNick'); if(ni) ni.value=LGS.nick||'';
+  var hd=$('#jbwHead'); if(hd) hd.textContent=p?'✏️ 구인공고 수정':'💼 구인공고 올리기';
+  var btn=$('#jbwSubmit'); if(btn) btn.textContent=p?'저장':'등록';
+  jbwCount();
+  w.hidden=false; document.body.classList.add('locked');
+}
+function jbCloseWrite(){
+  var w=$('#jbWriteWrap'); if(!w) return;
+  w.hidden=true; JBW.busy=false; JBW.edit='';
+  var v=$('#jbViewWrap'); if(!v||v.hidden) document.body.classList.remove('locked');
+}
+function jbwVal(k){ var e=$(k); return e?String(e.value||''):''; }
+function jbwCount(){
+  var t=function(k,v){ var e=$(k); if(e) e.textContent=v; };
+  t('#jbwTitleN',jbwVal('#jbwTitle').length+'/40'); t('#jbwAreaN',jbwVal('#jbwArea').length+'/20'); t('#jbwRouteN',jbwVal('#jbwRoute').length+'/20');
+  t('#jbwWhenN',jbwVal('#jbwWhen').length+'/40'); t('#jbwBodyN',jbwVal('#jbwBody').length+'/500'); t('#jbwContactN',jbwVal('#jbwContact').length+'/60');
+  var u=ycCleanDate(jbwVal('#jbwUntil'));
+  var sub=$('#jbwSubmit');
+  if(sub) sub.disabled=!(jbwVal('#jbwTitle').trim()&&jbwVal('#jbwArea').trim()&&jbwVal('#jbwWhen').trim()&&jbwVal('#jbwContact').trim()&&u&&
+    (!!LGS.nick||!!JBW.edit||lgCleanNick(jbwVal('#jbwNick')).length>0));
+}
+function jbwSubmit(){
+  if(JBW.busy) return;
+  if(!lgAgreed()){ lgAgreeOpen(); return; }
+  if(LGS.blocked){ toast('관리자에 의해 글쓰기가 제한되었어요'); return; }
+  var old=JBW.edit?JB.map[JBW.edit]:null;
+  if(JBW.edit&&(!old||!jbIsMine(old))){ jbCloseWrite(); return; }
+  if(!old&&qfCdBlocked()) return;
+  var nick=old?old.nick:LGS.nick;
+  if(!nick){
+    nick=lgCleanNick(jbwVal('#jbwNick'));
+    if(!nick){ toast('닉네임을 1~12자로 입력해 주세요'); return; }
+    if(!LGS.admin&&qfNickBlocked(nick)){ toast('사용할 수 없는 닉네임이에요'); return; }
+    LGS.nick=nick; lgSavePrefs(); nickMirror(nick); lgRenderNick();
+  }
+  var o={};
+  JBW_F.forEach(function(f){
+    var v=jbwVal(f[0]).replace(/[<>]/g,'');
+    v=(f[1]==='body')?v.replace(/^\s+|\s+$/g,''):v.replace(/\s+/g,' ').trim();
+    o[f[1]]=v.slice(0,f[2]);
+  });
+  var until=ycCleanDate(jbwVal('#jbwUntil'));
+  if(!o.title){ toast('제목을 적어 주세요'); return; }
+  if(!o.area){ toast('지역·캠프를 적어 주세요'); return; }
+  if(!o.when){ toast('근무 요일·시간을 적어 주세요'); return; }
+  if(!o.contact){ toast('연락 방법을 적어 주세요'); return; }
+  if(!until||until<lgToday()){ toast('모집 마감일은 오늘 이후로 골라 주세요'); return; }
+  if(until>jbAddDays(JB_MAXDAYS)){ toast('모집 마감일은 '+JB_MAXDAYS+'일 안으로 골라 주세요'); return; }
+  ['route','pay','car','body'].forEach(function(k){ if(!o[k]) delete o[k]; });
+  var payload=Object.assign(o,{until:until,nick:nick,clientId:old?old.cid:LGS.cid,
+    ts:old?old.ts:Date.now(),day:lgToday(),isAdmin:old?old.isAdmin:(LGS.admin===true),lv:old?old.lv:lvSelf()});
+  if(old&&old.done) payload.done=true;
+  if(!old) qipMerge(payload);
+  var btn=$('#jbwSubmit');
+  JBW.busy=true; if(btn){ btn.disabled=true; btn.textContent=old?'저장 중…':'등록 중…'; }
+  var req=old
+    ? lgApi(JB_PATH+'/'+encodeURIComponent(old.id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),addUid:true})
+    : lgApi(JB_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),addUid:true});
+  req.then(function(d){
+    JBW.busy=false;
+    var id=old?old.id:((d&&typeof d==='object'&&d.name)?String(d.name):'');
+    jbCloseWrite();
+    if(id){
+      JB.map[id]=jbNorm(id,payload);
+      if(!old){ qfCdMark(); try{ LGS.mine.push(id); lgSavePrefs(); }catch(e){} }
+    }
+    if(!old&&JB.filter==='soon') JB.filter='all';
+    jbSyncFilter(); jbPaint(); jbViewPaint();
+    if(!old){ var sc=$('#jbScroll'); if(sc) sc.scrollTop=0; }
+    toast(old?'공고를 고쳤어요':'구인공고를 올렸어요');
+    jbFetch(true);
+  },function(){
+    JBW.busy=false; if(btn){ btn.textContent=old?'저장':'등록'; jbwCount(); }
+    toast(old?'고치지 못했어요. 로그인해서 쓴 공고만 고칠 수 있어요':'공고를 올리지 못했어요. 잠시 뒤 다시 시도해 주세요');
+  });
+}
+function bindJobs(){
+  var fl=$('#jbFilters');
+  if(fl) fl.addEventListener('click',function(e){
+    var b=e.target.closest('.bd-f'); if(!b) return;
+    JB.filter=b.getAttribute('data-f')||'all'; jbSyncFilter(); jbPaint();
+  });
+  var list=$('#jbList');
+  if(list){
+    list.addEventListener('click',function(e){
+      if(e.target.closest('#jbRetry')){ JB.err=''; JB.loaded=false; jbPaint(); jbFetch(false); return; }
+      var c=e.target.closest('[data-jb]'); if(c) jbOpen(c.getAttribute('data-jb'));
+    });
+    list.addEventListener('keydown',function(e){
+      if(e.key!=='Enter'&&e.key!==' ') return;
+      var c=e.target.closest('[data-jb]'); if(!c) return; e.preventDefault(); jbOpen(c.getAttribute('data-jb'));
+    });
+  }
+  var wb=$('#jbWrite'); if(wb) wb.addEventListener('click',function(){ jbWriteOpen(''); });
+  var wm=$('#jbWriteWrap');
+  if(wm){
+    wm.addEventListener('click',function(e){
+      if(e.target.closest('[data-close]')||e.target.classList.contains('modal-bg')){ jbCloseWrite(); return; }
+      if(e.target.closest('#jbwSubmit')) jbwSubmit();
+    });
+    ['#jbwNick','#jbwUntil'].concat(JBW_F.map(function(f){ return f[0]; })).forEach(function(k){
+      var el=$(k); if(el){ el.addEventListener('input',jbwCount); el.addEventListener('change',jbwCount); }
+    });
+  }
+  var vm=$('#jbViewWrap');
+  if(vm) vm.addEventListener('click',function(e){
+    if(e.target.closest('[data-close]')||e.target.classList.contains('modal-bg')){ jbClose(); return; }
+    if(e.target.closest('#jbCopy')){ var p=JB.map[JB.open]; if(p) copyText(p.contact,'연락 방법을 복사했어요'); return; }
+    if(e.target.closest('#jbEdit')){ var eid=JB.open; jbClose(); jbWriteOpen(eid); return; }
+    if(e.target.closest('#jbFin')){ jbFinish(); return; }
+    if(e.target.closest('#jbDel')){ jbArm('del',e.target.closest('#jbDel')); return; }
+    if(e.target.closest('#jbBan')){ jbArm('ban',e.target.closest('#jbBan')); return; }
   });
 }
 
