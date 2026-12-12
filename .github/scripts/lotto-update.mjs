@@ -76,7 +76,14 @@ for (let i = 0; i < 8; i++) {
   added.push(`${no}(${src})`);
 }
 
-if (!added.length) { console.log('새 회차 없음 · latest', rounds[0].round); process.exit(0); }
+if (!added.length) {
+  console.log('새 회차 없음 · latest', rounds[0].round);
+  // 점검용: 출처들이 지금 답하는지, 가진 최신 회차와 같은지 기록만 한다 (파일은 안 바꿈)
+  const k = rounds[0];
+  const chk = await fetchRound(k.round, k.date).catch(e => (console.log('  probe error', e.message), null));
+  if (chk) console.log('  probe', chk.src, chk.numbers.join() === k.numbers.join() && chk.bonus === k.bonus ? '일치' : '불일치!');
+  process.exit(0);
+}
 
 const iso = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00';
 const out = { source: '동행복권 로또6/45 (dhlottery.co.kr)', updated: iso, latest: rounds[0].round, rounds: rounds.slice(0, KEEP) };
