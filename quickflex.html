@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-1">
+<meta name="qf-ver" content="2026.12.12-2">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1278,6 +1278,70 @@ html.qf-fs-xlarge .wk .wmx-lab i{display:none}
 .cl-hint{margin:6px 0 0;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);letter-spacing:-.01em}
 .wear-rem.bad{color:var(--amber-tx)}
 .toast.undo{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 15px}
+.cx-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
+.cx-kpis>div{min-width:0;padding:9px 10px 8px;border-radius:11px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.cx-kpis span{display:block;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-kpis b{display:block;margin-top:3px;font-size:calc(17px * var(--fs-scale));font-weight:720;letter-spacing:-.035em;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cx-kpis b em{font-style:normal;font-size:calc(9.5px * var(--fs-scale));font-weight:600;color:var(--tx-3);margin-left:2px;letter-spacing:0}
+.cf-fuel .won-w{flex:none}
+.cf-fuel input#cLit{flex:0 0 96px}
+.fe-bars{display:flex;align-items:flex-end;gap:5px;height:104px;margin-top:10px;padding-top:4px}
+.fe-b{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.fe-b b{font-size:calc(9px * var(--fs-scale));font-weight:650;color:var(--tx-2);letter-spacing:-.02em}
+.fe-b i{display:block;width:min(18px,80%);border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--amber),rgba(var(--amber-rgb),.35));max-height:70px}
+.fe-b span{font-size:calc(8.5px * var(--fs-scale));color:var(--tx-3)}
+.cd-row{display:flex;align-items:center;gap:7px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cd-row:first-child{padding-top:2px}
+.cd-row.editing{background:rgba(var(--cyan-rgb),.06);border-radius:9px;margin:0 -6px;padding-left:6px;padding-right:6px}
+.cd-main{flex:1;min-width:0}
+.cd-n{display:block;font-size:calc(12.5px * var(--fs-scale));font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-d{display:block;margin-top:2px;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-b{flex:none;padding:3px 8px;border-radius:999px;font-size:calc(10px * var(--fs-scale));font-weight:720;letter-spacing:-.01em;color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cd-b.warn{color:var(--amber-tx);background:rgba(var(--amber-rgb),.1);border-color:rgba(var(--amber-rgb),.28)}
+.cd-b.over{color:var(--rose-tx);background:rgba(var(--rose-rgb),.1);border-color:rgba(var(--rose-rgb),.3)}
+.cd-ok{flex:none;height:26px;padding:0 9px;border-radius:8px;font-size:calc(10.5px * var(--fs-scale));font-weight:650;color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.26)}
+.cd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cd-chips[hidden]{display:none}
+.cd-chips button{height:28px;padding:0 10px;border-radius:999px;font-size:calc(10.5px * var(--fs-scale));font-weight:600;color:var(--cyan-tx);background:rgba(var(--cyan-rgb),.07);border:1px solid rgba(var(--cyan-rgb),.2)}
+.we-row select{flex:1;min-width:0;height:30px;padding:0 8px;border-radius:8px;font-size:calc(11.5px * var(--fs-scale));color:var(--tx);background:var(--sunken-30);border:1px solid var(--line)}
+.we-row input[type="date"]{padding:0 6px}
+.wear-hist{display:inline-block;margin-top:7px;padding:0;background:none;border:0;font-size:calc(9.5px * var(--fs-scale));color:rgba(var(--cyan-tx-rgb),.8);letter-spacing:-.01em}
+.wh-list{margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.wh-row{display:flex;gap:8px;padding:5px 0;font-size:calc(10.5px * var(--fs-scale));color:var(--tx-2);border-bottom:1px solid rgba(var(--fg-rgb),.045)}
+.wh-row:last-child{border-bottom:0}
+.wh-row span:first-child{color:var(--tx-3);flex:0 0 74px}
+.wh-row span:nth-child(2){flex:1}
+.wh-row b{font-weight:650;color:var(--tx)}
+.cc-seg{margin-left:auto}
+.cc-seg button{padding:4px 9px;font-size:calc(10px * var(--fs-scale))}
+.cc-plot{position:relative;height:150px;margin:12px 0 2px;padding-left:34px}
+.cc-g{position:absolute;left:34px;right:0;border-top:1px dashed rgba(var(--fg-rgb),.09);height:0}
+.cc-g span{position:absolute;left:-34px;top:-7px;width:30px;text-align:right;font-size:calc(8.5px * var(--fs-scale));color:var(--tx-3);font-variant-numeric:tabular-nums}
+.cc-cols{position:absolute;left:34px;right:0;top:0;bottom:0;display:flex;align-items:stretch;gap:5px;border-bottom:1px solid var(--line)}
+.cc-col{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;background:none;border:0;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.cc-col.sel{background:rgba(var(--fg-rgb),.05)}
+.cc-stack{width:min(24px,72%);height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;transform-origin:bottom;border-radius:6px 6px 2px 2px;overflow:hidden}
+.cc-stack i{display:block;width:100%;flex:none}
+.cc-stack i+i{box-shadow:0 1px 0 rgba(var(--bg-rgb,0,0,0),.25)}
+.cc-x{position:absolute;bottom:-17px;font-size:calc(9px * var(--fs-scale));color:var(--tx-3);white-space:nowrap}
+.cc-col.sel .cc-x{color:var(--tx);font-weight:650}
+.cc-stack i.oil,.cc-leg s.oil{background:var(--amber)}
+.cc-stack i.fix,.cc-leg s.fix{background:var(--cyan)}
+.cc-stack i.wash,.cc-leg s.wash{background:var(--mint)}
+.cc-stack i.etc,.cc-leg s.etc{background:rgba(var(--fg-rgb),.3)}
+.cc-leg{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3)}
+.cc-leg span{display:flex;align-items:center;gap:4px}
+.cc-leg s{display:block;width:8px;height:8px;border-radius:3px}
+@keyframes ccIn{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+.cc-stack.cc-in{animation:ccIn .55s cubic-bezier(.2,.8,.2,1) both}
+.tp-km span.tp-ar{flex:none;color:var(--tx-3);font-size:calc(12px * var(--fs-scale))}
+.tp-lb{flex:none;font-size:calc(11px * var(--fs-scale));color:var(--tx-3);letter-spacing:-.01em}
+.tp-row .cl-amt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+.tp-biz{font-style:normal;font-size:calc(9px * var(--fs-scale));font-weight:600;color:var(--cyan-tx)}
+.tp-sum{margin-top:12px}
+.tp-sum[hidden]{display:none}
+.cl-lit{color:var(--tx-3);font-size:calc(9.5px * var(--fs-scale))}
+@media (prefers-reduced-motion: reduce){.cc-stack.cc-in{animation:none}}
 .toast .t-undo{height:28px;padding:0 11px;border-radius:999px;font-size:calc(11px * var(--fs-scale));font-weight:700;color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));flex:none;white-space:nowrap}
 
 /* ---------- 수다방(실시간 채팅) ---------- */
@@ -6051,6 +6115,23 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <p class="sc-note">주행거리를 넣으면 아래 소모품 잔여 거리가 같이 계산돼요.</p>
       </div>
 
+      <div class="card scard" id="cdCard">
+        <div class="sc-head">
+          <span class="sc-t">📅 챙길 날짜</span>
+          <span class="sc-h" id="cdHead">보험 · 검사 · 자동차세</span>
+        </div>
+        <div id="cdList"></div>
+        <div class="cd-chips" id="cdChips"></div>
+        <div class="wear-edit" id="cdForm" hidden>
+          <div class="we-row"><span>이름</span><input id="cdName" maxlength="24" placeholder="예: 자동차보험 만기" aria-label="챙길 일 이름"></div>
+          <div class="we-row"><span>날짜</span><input type="date" id="cdDate" aria-label="날짜"></div>
+          <div class="we-row"><span>반복</span><select id="cdRep" aria-label="반복"><option value="0">한 번만</option><option value="6">6개월마다</option><option value="12">1년마다</option><option value="24">2년마다</option></select></div>
+          <div class="we-row" style="margin-bottom:0"><span>메모</span><input id="cdMemo" maxlength="40" placeholder="보험사 · 검사소 등 (선택)" aria-label="메모"></div>
+          <div class="we-btns"><button class="we-save" id="cdSave" type="button">저장</button><button class="we-cancel" id="cdCancel" type="button">취소</button></div>
+        </div>
+        <button class="ghost-btn" id="cdAddBtn" style="margin-top:10px;width:100%">＋ 날짜 추가</button>
+      </div>
+
       <div class="card scard">
         <div class="sc-head">
           <span class="sc-t">소모품 교체 주기</span>
@@ -6084,6 +6165,11 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
             <input id="cAmt" inputmode="numeric" placeholder="금액" aria-label="금액">
             <span class="won-w">원</span>
           </div>
+          <div class="cf-row cf-fuel" id="cFuelRow">
+            <input id="cLit" inputmode="decimal" placeholder="리터 (선택)" aria-label="주유량 리터">
+            <span class="won-w">L</span>
+            <input id="cOdo" inputmode="numeric" placeholder="계기판 km (선택)" aria-label="주유할 때 계기판 km">
+          </div>
           <div class="cf-row">
             <input id="cMemo" placeholder="메모 (주유소·정비소 등)" aria-label="메모">
             <button class="cf-cancel" id="cCancel" type="button" hidden>취소</button>
@@ -6093,6 +6179,55 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         </div>
         <div class="car-logs" id="carLogList"></div>
         <p class="sc-note" id="carNetNote"></p>
+      </div>
+
+      <div class="card scard" id="feCard">
+        <div class="sc-head">
+          <span class="sc-t">⛽ 연비</span>
+          <span class="sc-h" id="feHead"></span>
+        </div>
+        <div id="feBody"></div>
+      </div>
+
+      <div class="card scard" id="ccCard">
+        <div class="sc-head">
+          <span class="sc-t">📊 차량비</span>
+          <div class="seg cc-seg" id="ccSeg"><button data-cc="6" class="on" type="button">6개월</button><button data-cc="12" type="button">12개월</button></div>
+        </div>
+        <div id="ccKpis"></div>
+        <div class="cc-chart" id="ccChart"></div>
+        <div class="cc-leg" id="ccLeg"></div>
+        <p class="sc-note" id="ccNote"></p>
+      </div>
+
+      <div class="card scard" id="tpCard">
+        <div class="sc-head">
+          <span class="sc-t">🧾 운행일지</span>
+          <span class="sc-h" id="tpHead">출발 · 도착 km</span>
+        </div>
+        <div class="car-form">
+          <div class="cf-row">
+            <input type="date" id="tDate" aria-label="운행 날짜">
+            <input id="tMemo" maxlength="40" placeholder="목적 · 거래처 (선택)" aria-label="운행 목적">
+          </div>
+          <div class="cf-row tp-km">
+            <input id="tS" inputmode="numeric" placeholder="출발 km" aria-label="출발할 때 계기판 km">
+            <span class="tp-ar" aria-hidden="true">→</span>
+            <input id="tE" inputmode="numeric" placeholder="도착 km" aria-label="도착할 때 계기판 km">
+          </div>
+          <div class="cf-row">
+            <span class="tp-lb">업무용</span>
+            <input id="tBiz" inputmode="numeric" placeholder="전부" aria-label="업무용 km">
+            <span class="won-w">km</span>
+            <button class="cf-cancel" id="tCancel" type="button" hidden>취소</button>
+            <button class="cf-add" id="tAdd" type="button">추가</button>
+          </div>
+          <div class="cf-edit-tx" id="tEditTx" hidden>✎ 운행 기록을 고치는 중이에요 · 바꾼 뒤 <b>수정</b>을 눌러 주세요</div>
+        </div>
+        <div class="tp-sum" id="tpSum" hidden></div>
+        <div class="car-logs" id="tpList"></div>
+        <button class="ghost-btn" id="tpCsv" type="button" style="margin-top:10px;width:100%">올해 운행기록부 파일로 저장 (CSV)</button>
+        <p class="sc-note">업무용 km를 비워 두면 전부 업무로 잡아요. 도착 km가 총 주행거리보다 크면 총 주행거리도 같이 바뀌어요. 세금 신고용으로 쓸 땐 세무사와 확인해 주세요.</p>
       </div>
 
     </div>
@@ -7328,7 +7463,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-1';
+const QF_VER = '2026.12.12-2';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -11090,7 +11225,7 @@ function defaultCar(){
     {id:'ti',name:'타이어 위치교환',cycle:40000,last:0},
     {id:'bp',name:'브레이크 패드',cycle:30000,last:0},
     {id:'af',name:'에어컨 필터',cycle:15000,last:0}
-  ],logs:[]};
+  ],logs:[],dates:[],trips:[]};
 }
 function normalizeCar(d){
   d=d&&typeof d==='object'?d:{};
@@ -11100,15 +11235,26 @@ function normalizeCar(d){
       cycle:Math.max(100,num(i.cycle)||10000),last:Math.max(0,num(i.last))};
   }):def.items;
   var logs=Array.isArray(d.logs)?d.logs.filter(function(l){return l&&typeof l==='object';}).map(function(l){
-    return {id:l.id||uid(),date:/^\d{4}-\d{2}-\d{2}$/.test(l.date)?l.date:'',
+    var o={id:l.id||uid(),date:/^\d{4}-\d{2}-\d{2}$/.test(l.date)?l.date:'',
       type:String(l.type||'기타'),amount:Math.max(0,num(l.amount)),memo:String(l.memo||'')};
+    var lt=Math.round(parseFloat(l.liters)*100)/100; if(lt>0&&lt<1000) o.liters=lt;
+    var lo=num(l.odo); if(lo>0&&lo<=9999999) o.odo=lo;
+    if(l.item) o.item=String(l.item);
+    return o;
+  }):[];
+  var dates=Array.isArray(d.dates)?d.dates.filter(function(x){ return x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date); }).map(function(x){
+    var r=num(x.rep); return {id:x.id||uid(),name:String(x.name||'챙길 일').slice(0,24),date:x.date,rep:[0,6,12,24].indexOf(r)>=0?r:0,memo:String(x.memo||'').slice(0,40)};
+  }):[];
+  var trips=Array.isArray(d.trips)?d.trips.filter(function(t){ return t&&typeof t==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&num(t.e)>num(t.s); }).map(function(t){
+    var s0=Math.max(0,num(t.s)), e0=num(t.e), b0=num(t.biz); if(!(b0>=0)||b0>e0-s0) b0=e0-s0;
+    return {id:t.id||uid(),date:t.date,s:s0,e:e0,biz:b0,memo:String(t.memo||'').slice(0,40)};
   }):[];
   var logDel={}, _n=Date.now();
   if(d.logDel&&typeof d.logDel==='object') Object.keys(d.logDel).forEach(function(id){
     var t=Number(d.logDel[id]); if(t>0&&_n-t<400*86400000) logDel[id]=t;
   });
   return {odo:Math.max(0,num(d.odo)),q1:clampStep(d.q1,50),q2:clampStep(d.q2,100),items:items,logs:logs,
-    cfgAt:Math.max(0,Number(d.cfgAt)||0),logDel:logDel};
+    dates:dates,trips:trips,cfgAt:Math.max(0,Number(d.cfgAt)||0),logDel:logDel};
 }
 function loadCar(){
   try{
@@ -11176,6 +11322,7 @@ function renderCar(){
       else if((it.last||0)>odo){ remTxt='마지막 교체 km가 지금 주행거리보다 커요 · ✎에서 고쳐 주세요'; tc='bad'; pctTxt='—'; }
       var editing=wearEdit===it.id;
       var metaTitle='주기 '+won(it.cycle)+'km · 마지막 교체 '+(it.last?won(it.last)+'km':'미입력');
+      var hist=wearHistOf(it.id), doing=wearDone===it.id, hopen=wearHist===it.id;
       return '<div class="wear" data-id="'+it.id+'">'+
         '<div class="wear-top"><span class="wear-n">'+esc(it.name)+'</span>'+
         '<span class="wear-c" title="'+escAttr(metaTitle)+'">'+won(it.cycle)+'km 주기</span>'+
@@ -11184,7 +11331,17 @@ function renderCar(){
         '<div class="bar wear-bar"><i class="'+st+'" style="width:'+Math.min(100,Math.round(pct))+'%"></i></div>'+
         '<div class="wear-bot"><span class="wear-rem '+tc+'">'+remTxt+'</span>'+
         '<span class="wear-pct '+tc+'">'+pctTxt+'</span>'+
-        '<button class="wear-done" data-wdone>교체 완료</button></div>'+
+        '<button class="wear-done" data-wdone aria-expanded="'+(doing?'true':'false')+'">교체 완료</button></div>'+
+        (doing?'<div class="wear-edit wd-form">'+
+          '<div class="we-row"><span>교체 날짜</span><input type="date" data-wdd value="'+cxToday()+'" aria-label="교체 날짜"></div>'+
+          '<div class="we-row"><span>교체 km</span><input data-wdkm inputmode="numeric" value="'+(car.odo||'')+'" aria-label="교체할 때 계기판 km"><em>km</em></div>'+
+          '<div class="we-row" style="margin-bottom:0"><span>비용</span><input data-wdcost inputmode="numeric" placeholder="선택 · 넣으면 정비 지출로" aria-label="교체 비용"><em>원</em></div>'+
+          '<div class="we-btns"><button class="we-save" data-wdsave>기록</button><button class="we-cancel" data-wdcancel>취소</button></div>'+
+        '</div>':'')+
+        (hist.length?'<button class="wear-hist" data-whist aria-expanded="'+(hopen?'true':'false')+'">🔧 교체 이력 '+hist.length+'번 · 마지막 '+esc(cxFull(hist[0].date))+(hopen?' ▲':' ▼')+'</button>'+
+          (hopen?'<div class="wh-list">'+hist.map(function(h){
+            return '<div class="wh-row"><span>'+esc(cxFull(h.date))+'</span><span>'+(h.odo?cxKm(h.odo):'')+'</span><b>'+(h.amount>0?wonW(h.amount):'비용 없음')+'</b></div>';
+          }).join('')+(function(){ var t=0; hist.forEach(function(h){t+=h.amount;}); return hist.length>1&&t?'<div class="wh-row"><span>합계</span><span></span><b>'+wonW(t)+'</b></div>':''; })()+'</div>':''):'')+
         (editing?'<div class="wear-edit">'+
           '<div class="we-row"><span>이름</span><input data-wname value="'+escAttr(it.name)+'" aria-label="소모품 이름"></div>'+
           '<div class="we-row"><span>교체 주기</span><input data-wcycle inputmode="numeric" value="'+it.cycle+'" aria-label="교체 주기 km"><em>km</em></div>'+
@@ -11216,8 +11373,8 @@ function renderCar(){
       return '<div class="car-log'+(carLogEdit===l.id?' editing':'')+'" data-lid="'+l.id+'" role="button" tabindex="0" aria-label="'+escAttr(shortDate(l.date)+' '+l.type+' '+wonW(l.amount)+' 기록 고치기')+'">'+
         '<span class="cl-date">'+esc(shortDate(l.date))+'</span>'+
         '<span class="cl-type '+tc+'">'+esc(l.type)+'</span>'+
-        '<span class="cl-memo">'+esc(l.memo||'')+'</span>'+
-        '<span class="cl-amt">'+wonW(l.amount)+'</span>'+
+        '<span class="cl-memo">'+esc(l.memo||'')+(l.liters?' <span class="cl-lit">'+esc(String(l.liters))+'L'+(l.odo?' · '+won(l.odo)+'km':'')+'</span>':'')+'</span>'+
+        '<span class="cl-amt">'+(l.amount>0?wonW(l.amount):'—')+'</span>'+
         '<button class="cl-del" data-ldel aria-label="삭제">✕</button></div>';
     }).join('')+
       (allLogs.length>12?'<button type="button" class="cl-more" data-lmore>'+(carLogAll?'최근 12개만 보기':'지난 기록 '+(allLogs.length-12)+'개 더 보기')+'</button>':'')+
@@ -11225,6 +11382,7 @@ function renderCar(){
       :'<p class="sc-note" style="margin:10px 0 0">아직 기록이 없어요.</p>';
   }
   renderCarDue();
+  renderCarExtras();
 }
 
 /* ---------------- tab bindings ---------------- */
@@ -11398,14 +11556,32 @@ function bindCar(){
       toast(it.name+' 설정을 저장했어요');
       return;
     }
+    if(t.hasAttribute('data-whist')){ wearHist=(wearHist===id)?null:id; renderCar(); return; }
+    if(t.hasAttribute('data-wdcancel')){ wearDone=null; renderCar(); return; }
     if(t.hasAttribute('data-wdone')){
-      if(!(car.odo>0)){ toast('위에 총 주행거리를 먼저 넣어 주세요'); var oi=$('#odoInput'); if(oi) oi.focus(); return; }
-      var prevLast=it.last||0;
-      it.last=car.odo; saveCar(); renderCar();
-      toastUndo(it.name+' · '+won(car.odo)+'km에 교체했어요',function(){
+      if(wearDone===id){ wearDone=null; renderCar(); return; }
+      wearDone=id; wearEdit=null; renderCar();
+      var ci2=$('#wearList .wear[data-id="'+id+'"] [data-wdcost]'); if(ci2){ try{ ci2.focus({preventScroll:true}); }catch(e2){} }
+      return;
+    }
+    if(t.hasAttribute('data-wdsave')){
+      var dd=(row.querySelector('[data-wdd]')||{}).value||cxToday();
+      var km=Math.round(num((row.querySelector('[data-wdkm]')||{}).value));
+      var cost=Math.round(num((row.querySelector('[data-wdcost]')||{}).value));
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dd)) dd=cxToday();
+      if(!(km>0)){ toast('교체할 때 계기판 km를 넣어 주세요'); var ki=row.querySelector('[data-wdkm]'); if(ki) ki.focus(); return; }
+      var prevLast=it.last||0, prevOdo=car.odo, lid=uid();
+      it.last=km; cxBumpOdo(km);
+      car.logs.push({id:lid,date:dd,type:'정비',amount:Math.min(99999999,cost),memo:it.name+' 교체',item:it.id,odo:km});
+      wearDone=null; saveCar(); renderCar(); cxRefreshMoney();
+      toastUndo(it.name+' · '+won(km)+'km 교체'+(cost?' · '+wonW(cost):'')+' 기록했어요',function(){
         var x=car.items.filter(function(y){return y.id===id;})[0];
-        if(x){ x.last=prevLast; saveCar(); renderCar(); toast('교체 기록을 되돌렸어요'); }
+        if(x) x.last=prevLast;
+        car.odo=prevOdo;
+        car.logs=car.logs.filter(function(l){return l.id!==lid;});
+        saveCar(); renderCar(); cxRefreshMoney(); toast('교체 기록을 되돌렸어요');
       });
+      return;
     }else if(t.hasAttribute('data-wdel')){
       if(wearEdit===id) wearEdit=null;
       var idx=car.items.indexOf(it);
@@ -11420,7 +11596,7 @@ function bindCar(){
   $('#wearList').addEventListener('input',function(e){
     var t=e.target;
     if(!t.hasAttribute) return;
-    if(t.hasAttribute('data-wcycle')||t.hasAttribute('data-wlast')){
+    if(t.hasAttribute('data-wcycle')||t.hasAttribute('data-wlast')||t.hasAttribute('data-wdkm')||t.hasAttribute('data-wdcost')){
       var v=t.value.replace(/[^\d]/g,'').slice(0,7);
       if(v!==t.value) t.value=v;
     }
@@ -11431,7 +11607,7 @@ function bindCar(){
     if(!t.closest||!t.closest('.wear-edit')) return;
     e.preventDefault();
     var row=t.closest('.wear');
-    var btn=row?row.querySelector('[data-wsave]'):null;
+    var btn=row?(t.closest('.wd-form')?row.querySelector('[data-wdsave]'):row.querySelector('[data-wsave]')):null;
     if(btn) btn.click();
   });
   $('#wearAddBtn').addEventListener('click',function(){
@@ -11466,7 +11642,7 @@ function bindCar(){
   }
   function logFormReset(){
     carLogEdit=null; logFormMode(false);
-    $('#cAmt').value=''; $('#cMemo').value='';
+    $('#cAmt').value=''; $('#cMemo').value=''; $('#cLit').value=''; $('#cOdo').value='';
     cDateTouched=0;
   }
   $('#cDate').addEventListener('change',function(){ cDateTouched=Date.now(); });
@@ -11476,14 +11652,21 @@ function bindCar(){
     var amt=num($('#cAmt').value);
     if(!amt){ toast('금액을 넣어 주세요'); $('#cAmt').focus(); return; }
     var rec={id:uid(),date:d,type:$('#cType').value,amount:amt,memo:$('#cMemo').value.trim().slice(0,60)};
+    var bumped=false;
+    if(rec.type==='주유'){
+      var lt=Math.round(fnum($('#cLit').value)*100)/100, lo=num($('#cOdo').value);
+      if(lt>0){ if(lt>=1000){ toast('리터 숫자를 다시 봐 주세요'); $('#cLit').focus(); return; } rec.liters=lt; }
+      if(lo>0){ rec.odo=lo; bumped=cxBumpOdo(lo); }
+    }
     var editing=carLogEdit&&car.logs.some(function(l){return l.id===carLogEdit;});
+    if(editing){ var oldL=car.logs.filter(function(l){return l.id===carLogEdit;})[0]; if(oldL&&oldL.item){ rec.item=oldL.item; if(!rec.odo&&oldL.odo) rec.odo=oldL.odo; } }
     /* 고칠 때는 새 id로 바꿔 넣는다: 다른 기기에도 옛 기록이 지워지고 새 기록이 들어가게 */
     if(editing) car.logs=car.logs.filter(function(l){return l.id!==carLogEdit;});
     car.logs.push(rec);
     saveCar();
-    if(editing){ var kd=cDateTouched; logFormReset(); cDateTouched=kd; } else { $('#cAmt').value=''; $('#cMemo').value=''; }
+    if(editing){ var kd=cDateTouched; logFormReset(); cDateTouched=kd; } else { $('#cAmt').value=''; $('#cMemo').value=''; $('#cLit').value=''; $('#cOdo').value=''; }
     renderCar();
-    toast(editing?'기록을 고쳤어요':'기록을 추가했어요');
+    toast((editing?'기록을 고쳤어요':'기록을 추가했어요')+(bumped?' · 총 주행거리도 '+won(car.odo)+'km로':''),bumped?2800:2000);
     try{ qfCarDupWarn(d); }catch(e){}
     carRefreshAll();
   }
@@ -11497,6 +11680,7 @@ function bindCar(){
     var ty=$('#cType'); if(!Array.prototype.some.call(ty.options,function(o){return o.value===l.type;})){ var o=document.createElement('option'); o.value=o.textContent=l.type; ty.appendChild(o); }
     ty.value=l.type;
     $('#cAmt').value=String(l.amount||''); $('#cMemo').value=l.memo||'';
+    $('#cLit').value=l.liters?String(l.liters):''; $('#cOdo').value=l.odo?String(l.odo):'';
     renderCar();
     var f=$('.car-form'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'center'});
     setTimeout(function(){ try{ $('#cAmt').focus({preventScroll:true}); }catch(e){} },250);
@@ -11522,6 +11706,382 @@ function bindCar(){
     if(e.key!=='Enter'&&e.key!==' ') return;
     var row=e.target.classList&&e.target.classList.contains('car-log')?e.target:null; if(!row) return;
     e.preventDefault(); row.click();
+  });
+  bindCarExtras();
+}
+
+/* ================= v2026.12.12-2 · 차량관리 확장: 연비 · 챙길 날짜 · 교체 이력 · 차량비 그래프 · 운행일지 ================= */
+var cdEdit=null, tpEdit=null, tpAll=false, ccRange=6, ccSel=-1, wearDone=null, wearHist=null, tDateTouched=0;
+function cxToday(){ var n=new Date(); return dkey(n.getFullYear(),n.getMonth(),n.getDate()); }
+function cxDays(d){
+  if(!d) return 0;
+  var a=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)), n=new Date(), b=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  return Math.round((a-b)/86400000);
+}
+function cxAddMonths(d,m){
+  var y=+d.slice(0,4), mo=+d.slice(5,7)-1+m, day=+d.slice(8,10);
+  y+=Math.floor(mo/12); mo=((mo%12)+12)%12;
+  var last=new Date(y,mo+1,0).getDate();
+  return dkey(y,mo,Math.min(day,last));
+}
+function cxFull(d){ return d?(d.slice(0,4)+'.'+(+d.slice(5,7))+'.'+(+d.slice(8,10))):''; }
+function cxRepTx(r){ return r===6?'6개월마다':(r===12?'1년마다':(r===24?'2년마다':'한 번')); }
+function cxKm(n){ return won(n)+'km'; }
+function cxFix1(n){ return (Math.round(n*10)/10).toFixed(1); }
+
+/* ---- ⛽ 연비 ---- */
+function feStats(){
+  var fills=car.logs.filter(function(l){ return l.type==='주유'&&l.odo>0&&l.liters>0; })
+    .sort(function(a,b){ return a.odo-b.odo||String(a.date).localeCompare(String(b.date)); });
+  var segs=[], i, sk=0, sl=0, sc=0;
+  for(i=1;i<fills.length;i++){
+    var km=fills[i].odo-fills[i-1].odo;
+    if(km>0&&km<=3000){ segs.push({date:fills[i].date,km:km,eff:km/fills[i].liters,cost:fills[i].amount}); sk+=km; sl+=fills[i].liters; sc+=fills[i].amount; }
+  }
+  var al=0, aa=0;
+  car.logs.forEach(function(l){ if(l.type==='주유'&&l.liters>0){ al+=l.liters; aa+=l.amount; } });
+  return {fills:fills.length,segs:segs,avg:sl>0?sk/sl:0,perKm:sk>0?sc/sk:0,litPrice:al>0?aa/al:0,last:segs.length?segs[segs.length-1]:null};
+}
+function renderFuel(){
+  var body=$('#feBody'), hd=$('#feHead'); if(!body) return;
+  var s=feStats();
+  if(!s.segs.length){
+    if(hd) hd.textContent=s.litPrice?('리터당 평균 '+wonW(s.litPrice)):'';
+    body.innerHTML='<p class="sc-note" style="margin:0">주유 기록에 <b>리터</b>와 <b>계기판 km</b>를 같이 넣으면 연비가 나와요. 가득 주유할 때마다 두 번 이상 넣으면 계산돼요.'+(s.fills===1?' (지금 1번 있어요)':'')+'</p>';
+    return;
+  }
+  if(hd) hd.textContent='최근 '+s.segs.length+'번 주유 기준';
+  var recent=s.segs.slice(-8), mx=Math.max.apply(null,recent.map(function(x){return x.eff;}));
+  body.innerHTML='<div class="cx-kpis">'+
+    '<div><span>최근 연비</span><b>'+cxFix1(s.last.eff)+'<em>km/L</em></b></div>'+
+    '<div><span>평균 연비</span><b>'+cxFix1(s.avg)+'<em>km/L</em></b></div>'+
+    '<div><span>km당 기름값</span><b>'+won(s.perKm)+'<em>원</em></b></div></div>'+
+    '<div class="fe-bars" aria-label="최근 연비 막대">'+recent.map(function(x){
+      var h=Math.max(8,Math.round(x.eff/mx*100));
+      return '<div class="fe-b" title="'+escAttr(cxFull(x.date)+' · '+cxFix1(x.eff)+'km/L · '+cxKm(x.km))+'"><b>'+cxFix1(x.eff)+'</b><i style="height:'+h+'%"></i><span>'+esc(shortDate(x.date))+'</span></div>';
+    }).join('')+'</div>'+
+    '<p class="sc-note" style="margin:8px 0 0">리터당 평균 '+wonW(s.litPrice)+' · 가득 주유 기준으로 계산해서, 반만 넣은 날이 섞이면 들쭉날쭉할 수 있어요.</p>';
+}
+function feFormSync(){
+  var row=$('#cFuelRow'), ty=$('#cType'); if(!row||!ty) return;
+  row.hidden=ty.value!=='주유';
+  var o=$('#cOdo'); if(o) o.placeholder=car&&car.odo?('계기판 km (지금 '+won(car.odo)+')'):'계기판 km (선택)';
+}
+
+/* ---- 📅 챙길 날짜 ---- */
+var CD_PRESETS=[
+  {name:'자동차보험 만기',rep:12},
+  {name:'자동차 정기검사',rep:24},
+  {name:'자동차세 (6월)',rep:12,md:'06-30'},
+  {name:'자동차세 (12월)',rep:12,md:'12-31'}
+];
+function cdSorted(){ return car.dates.slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); }); }
+function cdBadge(d){
+  var n=cxDays(d);
+  if(n<0) return {t:(-n)+'일 지남',c:'over'};
+  if(n===0) return {t:'오늘',c:'over'};
+  return {t:'D-'+n,c:n<=7?'over':(n<=30?'warn':'')};
+}
+function renderDates(){
+  var box=$('#cdList'); if(!box) return;
+  var list=cdSorted();
+  box.innerHTML=list.length?list.map(function(x){
+    var b=cdBadge(x.date), ed=cdEdit===x.id;
+    return '<div class="cd-row'+(ed?' editing':'')+'" data-cid="'+x.id+'">'+
+      '<div class="cd-main"><span class="cd-n">'+esc(x.name)+'</span>'+
+      '<span class="cd-d">'+esc(cxFull(x.date))+' · '+cxRepTx(x.rep)+(x.memo?' · '+esc(x.memo):'')+'</span></div>'+
+      '<span class="cd-b '+b.c+'">'+esc(b.t)+'</span>'+
+      '<button class="cd-ok" data-cdok aria-label="'+escAttr(x.name)+' 처리 완료">완료</button>'+
+      '<button class="wear-editbtn'+(ed?' on':'')+'" data-cdedit aria-label="'+escAttr(x.name)+' 고치기">✎</button>'+
+      '<button class="wear-del" data-cddel aria-label="'+escAttr(x.name)+' 지우기">✕</button></div>';
+  }).join(''):'<p class="sc-note" style="margin:0 0 2px">보험 만기, 정기검사, 자동차세 날짜를 넣어 두면 30일 전부터 알려줘요.</p>';
+  var chips=$('#cdChips');
+  if(chips){
+    var have={}; car.dates.forEach(function(x){ have[x.name]=1; });
+    var left=CD_PRESETS.filter(function(p){ return !have[p.name]; });
+    chips.innerHTML=left.map(function(p,i){ return '<button type="button" data-cdp="'+CD_PRESETS.indexOf(p)+'">＋ '+esc(p.name)+'</button>'; }).join('');
+    chips.hidden=!left.length||!$('#cdForm').hidden;
+  }
+  var hd=$('#cdHead');
+  if(hd){ var soon=list.filter(function(x){ return cxDays(x.date)<=30; }).length; hd.textContent=soon?('30일 안에 '+soon+'개'):'보험 · 검사 · 자동차세'; }
+}
+function cdOpenForm(x,preset){
+  var f=$('#cdForm'); if(!f) return;
+  f.hidden=false;
+  $('#cdName').value=x?x.name:(preset?preset.name:'');
+  var d=x?x.date:'';
+  if(!d&&preset&&preset.md){ var y=new Date().getFullYear(), c=y+'-'+preset.md; if(cxDays(c)<0) c=(y+1)+'-'+preset.md; d=c; }
+  $('#cdDate').value=d;
+  $('#cdRep').value=String(x?x.rep:(preset?preset.rep:12));
+  $('#cdMemo').value=x?(x.memo||''):'';
+  $('#cdSave').textContent=x?'수정':'저장';
+  $('#cdAddBtn').hidden=true;
+  renderDates();
+  try{ (d?$('#cdMemo'):$('#cdDate')).focus({preventScroll:true}); }catch(e){}
+}
+function cdCloseForm(){ var f=$('#cdForm'); if(f) f.hidden=true; cdEdit=null; var b=$('#cdAddBtn'); if(b) b.hidden=false; renderDates(); }
+
+/* ---- 🔧 교체 이력 ---- */
+function wearHistOf(id){
+  return car.logs.filter(function(l){ return l.item===id; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date))||(b.odo-a.odo); });
+}
+
+/* ---- 📊 차량비 그래프 ---- */
+var CC_TYPES=[['주유','oil'],['정비','fix'],['세차','wash'],['기타','etc']];
+function ccData(n){
+  var now=new Date(), arr=[], i, map={};
+  for(i=n-1;i>=0;i--){
+    var d=new Date(now.getFullYear(),now.getMonth()-i,1), k=d.getFullYear()+'-'+pad(d.getMonth()+1);
+    var o={key:k,m:d.getMonth()+1,y:d.getFullYear(),t:0,by:{주유:0,정비:0,세차:0,기타:0}};
+    arr.push(o); map[k]=o;
+  }
+  car.logs.forEach(function(l){
+    var o=map[(l.date||'').slice(0,7)]; if(!o||!(l.amount>0)) return;
+    var ty=o.by.hasOwnProperty(l.type)?l.type:'기타';
+    o.by[ty]+=l.amount; o.t+=l.amount;
+  });
+  return arr;
+}
+function ccKmIn(from,to){
+  var lo=Infinity, hi=0;
+  function add(d,km){ if(!(km>0)||!d||d<from||d>to) return; if(km<lo) lo=km; if(km>hi) hi=km; }
+  car.logs.forEach(function(l){ add(l.date,l.odo); });
+  car.trips.forEach(function(t){ add(t.date,t.s); add(t.date,t.e); });
+  return hi>lo?hi-lo:0;
+}
+function renderCost(){
+  var box=$('#ccChart'); if(!box) return;
+  var arr=ccData(ccRange), tot=0, mx=0, i;
+  arr.forEach(function(o){ tot+=o.t; if(o.t>mx) mx=o.t; });
+  if(ccSel>=arr.length) ccSel=-1;
+  var cur=arr[arr.length-1], used=arr.filter(function(o){return o.t>0;}).length;
+  var from=arr[0].key+'-01', to=cxToday(), km=ccKmIn(from,to);
+  var kp=$('#ccKpis');
+  if(kp) kp.innerHTML='<div class="cx-kpis">'+
+    '<div><span>이번 달</span><b>'+won(cur.t)+'<em>원</em></b></div>'+
+    '<div><span>월평균</span><b>'+won(used?tot/used:0)+'<em>원</em></b></div>'+
+    '<div><span>km당 운영비</span><b>'+(km>=50?won(tot/km):'—')+'<em>'+(km>=50?'원':'')+'</em></b></div></div>';
+  var top=Math.max(1,mx), step=ccNiceStep(top), gmax=Math.ceil(top/step)*step;
+  var grid='', g;
+  var gn=Math.round(gmax/step);
+  for(g=1;g<=gn;g++){ var gv=step*g; grid+='<div class="cc-g" style="bottom:'+(gv/gmax*100)+'%"><span>'+esc(trLab(gv))+'</span></div>'; }
+  box.innerHTML='<div class="cc-plot">'+grid+'<div class="cc-cols">'+arr.map(function(o,idx){
+    var segs=CC_TYPES.map(function(t){ var v=o.by[t[0]]; return v>0?'<i class="'+t[1]+'" style="height:'+(v/gmax*100)+'%"></i>':''; }).join('');
+    return '<button type="button" class="cc-col'+(idx===ccSel?' sel':'')+(o.t?'':' zero')+'" data-cci="'+idx+'" aria-label="'+escAttr(o.m+'월 차량비 '+wonW(o.t))+'">'+
+      '<div class="cc-stack">'+segs+'</div><span class="cc-x">'+o.m+(ccRange>6&&idx!==ccSel?'':'월')+'</span></button>';
+  }).join('')+'</div></div>';
+  var leg=$('#ccLeg');
+  if(leg) leg.innerHTML=CC_TYPES.map(function(t){ return '<span><s class="'+t[1]+'"></s>'+t[0]+'</span>'; }).join('');
+  var note=$('#ccNote');
+  if(note){
+    if(!tot) note.textContent='주유·정비 기록을 넣으면 달마다 쌓여서 보여요.';
+    else if(ccSel>=0){
+      var o=arr[ccSel];
+      note.innerHTML='<b>'+o.y+'년 '+o.m+'월 '+wonW(o.t)+'</b>'+(o.t?' · '+CC_TYPES.filter(function(t){return o.by[t[0]]>0;}).map(function(t){ return t[0]+' '+wonW(o.by[t[0]]); }).join(' · '):'');
+    } else note.textContent='최근 '+ccRange+'개월 '+wonW(tot)+' · 막대를 누르면 종류별 금액이 보여요.'+(km>=50?' km당 운영비는 기록에 남은 계기판 km '+cxKm(km)+' 기준이에요.':' km당 운영비는 주유·운행일지에 계기판 km를 넣으면 나와요.');
+  }
+  var sg=$('#ccSeg');
+  if(sg) Array.prototype.forEach.call(sg.children,function(b){ var on=+b.getAttribute('data-cc')===ccRange; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  ccAnimate();
+}
+function ccNiceStep(v){
+  var raw=v/3, p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), f=raw/p;
+  return (f<=1?1:(f<=2?2:(f<=5?5:10)))*p;
+}
+var _ccAnimKey='';
+function ccAnimate(){
+  var key=ccRange+'|'+car.logs.length;
+  if(key===_ccAnimKey||TAB!=='car') return;
+  _ccAnimKey=key;
+  var cols=document.querySelectorAll('#ccChart .cc-stack');
+  try{ if(typeof mgDsLibs==='function') mgDsLibs(); }catch(e){}
+  Array.prototype.forEach.call(cols,function(el,i){
+    if(!mgDsMotion(el,{scaleY:[0,1],opacity:[0,1]},{type:'spring',stiffness:260,damping:26,delay:i*0.035})) mgDsCss(el,'cc-in');
+  });
+}
+
+/* ---- 🧾 운행일지 ---- */
+function tpSorted(){ return car.trips.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date))||(b.e-a.e); }); }
+function tpLastEnd(){ var m=0; car.trips.forEach(function(t){ if(t.e>m) m=t.e; }); return m; }
+var tSManual=false;
+function tpPrefill(force){
+  var s=$('#tS'); if(!s) return;
+  if(force) tSManual=false;
+  if(force||(!tSManual&&!tpEdit&&document.activeElement!==s)){ var v=Math.max(tpLastEnd(),car.odo||0); s.value=v?String(v):''; }
+}
+function renderTrips(){
+  var box=$('#tpList'); if(!box) return;
+  var all=tpSorted(), list=tpAll?all:all.slice(0,10);
+  var dt=$('#tDate');
+  if(dt&&!tpEdit&&(!dt.value||Date.now()-tDateTouched>30*60000)&&document.activeElement!==dt) dt.value=cxToday();
+  tpPrefill(false);
+  box.innerHTML=list.length?list.map(function(t){
+    var km=t.e-t.s;
+    return '<div class="car-log tp-row'+(tpEdit===t.id?' editing':'')+'" data-tid="'+t.id+'" role="button" tabindex="0" aria-label="'+escAttr(shortDate(t.date)+' 운행 '+cxKm(km)+' 고치기')+'">'+
+      '<span class="cl-date">'+esc(shortDate(t.date))+'</span>'+
+      '<span class="cl-memo">'+esc(won(t.s)+' → '+won(t.e))+(t.memo?' · '+esc(t.memo):'')+'</span>'+
+      '<span class="cl-amt">'+cxKm(km)+(t.biz<km?'<em class="tp-biz">업무 '+won(t.biz)+'</em>':'')+'</span>'+
+      '<button class="cl-del" data-tdel aria-label="삭제">✕</button></div>';
+  }).join('')+(all.length>10?'<button type="button" class="cl-more" data-tmore>'+(tpAll?'최근 10개만 보기':'지난 운행 '+(all.length-10)+'개 더 보기')+'</button>':'')
+    :'<p class="sc-note" style="margin:10px 0 0">아직 운행 기록이 없어요. 출발·도착 계기판 km를 넣어 보세요.</p>';
+  var n=new Date(), mp=n.getFullYear()+'-'+pad(n.getMonth()+1), yp=String(n.getFullYear());
+  var mk=0,mb=0,yk=0,yb=0;
+  car.trips.forEach(function(t){ var k=t.e-t.s; if(t.date.indexOf(mp)===0){ mk+=k; mb+=t.biz; } if(t.date.indexOf(yp)===0){ yk+=k; yb+=t.biz; } });
+  var sm=$('#tpSum');
+  if(sm){
+    sm.hidden=!car.trips.length;
+    sm.innerHTML='<div class="cx-kpis">'+
+      '<div><span>이번 달 주행</span><b>'+won(mk)+'<em>km</em></b></div>'+
+      '<div><span>이번 달 업무</span><b>'+won(mb)+'<em>km</em></b></div>'+
+      '<div><span>올해 업무 비율</span><b>'+(yk?Math.round(yb/yk*100):0)+'<em>%</em></b></div></div>';
+  }
+  var hd=$('#tpHead'); if(hd) hd.textContent=car.trips.length?('올해 '+cxKm(yk)):'출발 · 도착 km';
+}
+function tpCSV(){
+  var y=new Date().getFullYear(), rows=[];
+  rows.push(['퀵플렉스 · '+y+'년 운행기록부 (참고용)']);
+  rows.push([]);
+  rows.push(['사용일자','주행 전 계기판(km)','주행 후 계기판(km)','주행거리(km)','업무용 사용거리(km)','비고']);
+  var tk=0,tb=0;
+  car.trips.filter(function(t){ return t.date.indexOf(y+'-')===0; }).sort(function(a,b){ return a.date.localeCompare(b.date)||(a.s-b.s); }).forEach(function(t){
+    rows.push([t.date,t.s,t.e,t.e-t.s,t.biz,t.memo||'']); tk+=t.e-t.s; tb+=t.biz;
+  });
+  rows.push([]);
+  rows.push(['합계','','',tk,tb,tk?('업무 비율 '+Math.round(tb/tk*100)+'%'):'']);
+  return '﻿'+rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n');
+}
+
+function renderCarExtras(){
+  try{ feFormSync(); renderFuel(); }catch(e){}
+  try{ renderDates(); }catch(e){}
+  try{ renderCost(); }catch(e){}
+  try{ renderTrips(); }catch(e){}
+}
+function cxRefreshMoney(){ try{ renderHero(); renderCalendar(); if(typeof renderPanel==='function'&&sel) renderPanel(); if(TAB==='stats') renderStats(); }catch(e){} }
+function cxBumpOdo(km){
+  km=Math.round(km)||0;
+  if(!(km>car.odo)) return false;
+  if(car.odo===0) car.items.forEach(function(it){ if(!it.last) it.last=km; });
+  car.odo=km; return true;
+}
+
+function bindCarExtras(){
+  /* 연비: 종류가 주유일 때만 리터 · km 칸 */
+  $('#cType').addEventListener('change',feFormSync);
+  $('#cLit').addEventListener('input',function(e){
+    var v=e.target.value.replace(/[^\d.]/g,''), i=v.indexOf('.');
+    if(i!==-1) v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'').slice(0,2);
+    v=v.slice(0,6);
+    if(v!==e.target.value) e.target.value=v;
+  });
+  $('#cOdo').addEventListener('input',function(e){ var v=e.target.value.replace(/[^\d]/g,'').slice(0,7); if(v!==e.target.value) e.target.value=v; });
+
+  /* 챙길 날짜 */
+  $('#cdAddBtn').addEventListener('click',function(){ cdEdit=null; cdOpenForm(null,null); });
+  $('#cdChips').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cdp]'); if(!b) return;
+    cdEdit=null; cdOpenForm(null,CD_PRESETS[+b.getAttribute('data-cdp')]);
+  });
+  $('#cdCancel').addEventListener('click',cdCloseForm);
+  $('#cdSave').addEventListener('click',function(){
+    var nm=$('#cdName').value.trim().slice(0,24), d=$('#cdDate').value, rep=+$('#cdRep').value||0, memo=$('#cdMemo').value.trim().slice(0,40);
+    if(!nm){ toast('이름을 넣어 주세요'); $('#cdName').focus(); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('날짜를 골라 주세요'); $('#cdDate').focus(); return; }
+    var x=cdEdit&&car.dates.filter(function(y){return y.id===cdEdit;})[0];
+    if(x){ x.name=nm; x.date=d; x.rep=rep; x.memo=memo; }
+    else car.dates.push({id:uid(),name:nm,date:d,rep:rep,memo:memo});
+    saveCar(); cdCloseForm(); renderCarDue();
+    var n=cxDays(d);
+    toast(nm+' · '+(n<0?((-n)+'일 지났어요'):(n===0?'오늘이에요':('D-'+n)))+(n>30?' · 30일 전부터 알려줄게요':''),3200);
+  });
+  $('#cdList').addEventListener('click',function(e){
+    var t=e.target; if(!t.closest) return;
+    var row=t.closest('.cd-row'); if(!row) return;
+    var id=row.getAttribute('data-cid'), x=car.dates.filter(function(y){return y.id===id;})[0]; if(!x) return;
+    if(t.closest('[data-cdedit]')){ if(cdEdit===id){ cdCloseForm(); return; } cdEdit=id; cdOpenForm(x,null); return; }
+    if(t.closest('[data-cddel]')){
+      var idx=car.dates.indexOf(x);
+      car.dates=car.dates.filter(function(y){return y.id!==id;}); if(cdEdit===id) cdCloseForm();
+      saveCar(); renderDates(); renderCarDue();
+      toastUndo(x.name+' 날짜를 지웠어요',function(){ if(car.dates.some(function(y){return y.id===x.id;})) return; car.dates.splice(Math.min(idx,car.dates.length),0,x); saveCar(); renderDates(); renderCarDue(); });
+      return;
+    }
+    if(t.closest('[data-cdok]')){
+      var prev=x.date;
+      if(x.rep>0){
+        var nd=x.date; do{ nd=cxAddMonths(nd,x.rep); }while(cxDays(nd)<0);
+        x.date=nd; saveCar(); renderDates(); renderCarDue();
+        toastUndo(x.name+' 완료 · 다음은 '+cxFull(nd),function(){ x.date=prev; saveCar(); renderDates(); renderCarDue(); });
+      } else {
+        var i2=car.dates.indexOf(x);
+        car.dates=car.dates.filter(function(y){return y.id!==id;}); saveCar(); renderDates(); renderCarDue();
+        toastUndo(x.name+' 완료로 정리했어요',function(){ if(car.dates.some(function(y){return y.id===x.id;})) return; car.dates.splice(Math.min(i2,car.dates.length),0,x); saveCar(); renderDates(); renderCarDue(); });
+      }
+    }
+  });
+
+  /* 차량비 그래프 */
+  $('#ccSeg').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cc]'); if(!b) return;
+    var v=+b.getAttribute('data-cc'); if(v===ccRange) return;
+    ccRange=v; ccSel=-1; renderCost();
+  });
+  $('#ccChart').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cci]'); if(!b) return;
+    var i=+b.getAttribute('data-cci'); ccSel=(ccSel===i)?-1:i; renderCost();
+  });
+
+  /* 운행일지 */
+  ['#tS','#tE','#tBiz'].forEach(function(sel2){ $(sel2).addEventListener('input',function(e){ var v=e.target.value.replace(/[^\d]/g,'').slice(0,7); if(v!==e.target.value) e.target.value=v; if(sel2==='#tS') tSManual=true; }); });
+  $('#tE').addEventListener('input',function(){ var s=num($('#tS').value), e2=num($('#tE').value); var bz=$('#tBiz'); bz.placeholder=(e2>s)?('전부 ('+won(e2-s)+')'):'전부'; });
+  $('#tDate').addEventListener('change',function(){ tDateTouched=Date.now(); });
+  function tpReset(){ tpEdit=null; $('#tAdd').textContent='추가'; $('#tCancel').hidden=true; $('#tEditTx').hidden=true; $('#tE').value=''; $('#tBiz').value=''; $('#tBiz').placeholder='전부'; $('#tMemo').value=''; tpPrefill(true); }
+  function tpSave(){
+    var d=$('#tDate').value||cxToday(), s=num($('#tS').value), e2=num($('#tE').value), bz=$('#tBiz').value===''?-1:num($('#tBiz').value);
+    if(!(s>0)){ toast('출발할 때 계기판 km를 넣어 주세요'); $('#tS').focus(); return; }
+    if(!(e2>s)){ toast('도착 km는 출발 km보다 커야 해요'); $('#tE').focus(); return; }
+    if(e2-s>2000){ toast('하루 2,000km가 넘어요. 숫자를 다시 봐 주세요'); $('#tE').focus(); return; }
+    if(bz<0) bz=e2-s;
+    if(bz>e2-s){ toast('업무용 km는 주행거리('+won(e2-s)+'km)보다 클 수 없어요'); $('#tBiz').focus(); return; }
+    var rec={id:uid(),date:d,s:s,e:e2,biz:bz,memo:$('#tMemo').value.trim().slice(0,40)};
+    var editing=tpEdit&&car.trips.some(function(t){return t.id===tpEdit;});
+    if(editing) car.trips=car.trips.filter(function(t){return t.id!==tpEdit;});
+    car.trips.push(rec);
+    var bumped=cxBumpOdo(e2);
+    saveCar(); tpReset(); renderCar();
+    toast((editing?'운행을 고쳤어요':'운행 '+cxKm(e2-s)+' 기록했어요')+(bumped?' · 총 주행거리도 '+cxKm(e2)+'로':''),2800);
+  }
+  $('#tAdd').addEventListener('click',tpSave);
+  $('#tCancel').addEventListener('click',function(){ tpReset(); renderTrips(); });
+  $('#tMemo').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tpSave(); } });
+  $('#tpList').addEventListener('click',function(e){
+    var t=e.target; if(!t.closest) return;
+    if(t.closest('[data-tmore]')){ tpAll=!tpAll; renderTrips(); return; }
+    var row=t.closest('.tp-row'); if(!row) return;
+    var id=row.getAttribute('data-tid'), x=car.trips.filter(function(y){return y.id===id;})[0]; if(!x) return;
+    if(t.closest('[data-tdel]')){
+      car.trips=car.trips.filter(function(y){return y.id!==id;}); if(tpEdit===id) tpReset();
+      saveCar(); renderTrips(); renderCost();
+      toastUndo(shortDate(x.date)+' 운행 '+cxKm(x.e-x.s)+' 기록을 지웠어요',function(){
+        car.trips.push({id:uid(),date:x.date,s:x.s,e:x.e,biz:x.biz,memo:x.memo}); saveCar(); renderTrips(); renderCost(); toast('운행 기록을 되살렸어요');
+      });
+      return;
+    }
+    if(tpEdit===id){ tpReset(); renderTrips(); return; }
+    tpEdit=id; $('#tAdd').textContent='수정'; $('#tCancel').hidden=false; $('#tEditTx').hidden=false;
+    $('#tDate').value=x.date; tDateTouched=Date.now(); $('#tS').value=String(x.s); $('#tE').value=String(x.e); $('#tBiz').value=String(x.biz); $('#tMemo').value=x.memo||'';
+    renderTrips();
+    var f=$('#tpCard .car-form'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('#tpList').addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    if(!(e.target.classList&&e.target.classList.contains('tp-row'))) return;
+    e.preventDefault(); e.target.click();
+  });
+  $('#tpCsv').addEventListener('click',function(){
+    var y=new Date().getFullYear();
+    if(!car.trips.some(function(t){ return t.date.indexOf(y+'-')===0; })){ toast(y+'년 운행 기록이 아직 없어요'); return; }
+    qfSaveFile('퀵플렉스-'+y+'년-운행기록부.csv',tpCSV(),'text/csv','운행기록부 파일을 저장했어요');
   });
 }
 
@@ -20639,18 +21199,26 @@ function carDueList(){
   });
   return out;
 }
+function carDateDue(){
+  if(!car||!car.dates) return [];
+  return car.dates.map(function(x){ return {x:x,n:cxDays(x.date)}; }).filter(function(o){ return o.n<=30; }).sort(function(a,b){ return a.n-b.n; });
+}
 function renderCarDue(){
-  var list=carDueList();
+  var list=carDueList(), dl=carDateDue();
   var dot=$('#carDot');
-  if(dot) dot.hidden=!list.length;
+  if(dot) dot.hidden=!(list.length||dl.length);
   var box=$('#carDue'), tx=$('#carDueTx');
   if(!box||!tx) return;
-  if(!list.length){ box.hidden=true; tx.innerHTML=''; return; }
-  var parts=list.slice(0,3).map(function(x){
+  if(!list.length&&!dl.length){ box.hidden=true; tx.innerHTML=''; return; }
+  var parts=dl.map(function(o){
+    return '<b>'+esc(o.x.name)+'</b> '+(o.n<0?((-o.n)+'일 지남'):(o.n===0?'오늘':('D-'+o.n)));
+  }).concat(list.map(function(x){
     return '<b>'+esc(x.it.name)+'</b> '+(x.rem>=0?('남은 '+won(x.rem)+'km'):('초과 '+won(-x.rem)+'km'));
-  });
-  var more=list.length>3?(' 외 '+(list.length-3)+'개'):'';
-  tx.innerHTML='소모품 교체가 가까워요<span>'+parts.join(' · ')+more+' · 눌러서 확인</span>';
+  }));
+  var more=parts.length>3?(' 외 '+(parts.length-3)+'개'):'';
+  var head=dl.length&&list.length?'챙길 날짜와 소모품 교체가 가까워요':(dl.length?'챙길 날짜가 가까워요':'소모품 교체가 가까워요');
+  tx.innerHTML=head+'<span>'+parts.slice(0,3).join(' · ')+more+' · 눌러서 확인</span>';
+  box.setAttribute('data-go',dl.length?'cdCard':'wearList');
   box.hidden=false;
 }
 
@@ -20807,7 +21375,7 @@ function bindNew(){
 
   var cd=$('#carDue');
   if(cd) cd.addEventListener('click',function(){
-    var w=$('#wearList');
+    var w=$('#'+(cd.getAttribute('data-go')||'wearList'))||$('#wearList');
     if(w&&w.scrollIntoView) w.scrollIntoView({behavior:'smooth',block:'center'});
   });
 }
@@ -22648,10 +23216,10 @@ function qfApplyBundleInner(b){
   if(d.car&&typeof d.car==='object'){
     try{
       carStamp(); carPersistQuiet();
-      var cb0=carCfgCanon(car)+'|'+car.logs.length+'|'+car.logs.map(function(l){return l.id;}).join(',');
+      var cb0=carCfgCanon(car)+'|'+carListSig(car);
       var rc=mergeCar(car,d.car);
       car=rc.car; carPersistQuiet();
-      if(carCfgCanon(car)+'|'+car.logs.length+'|'+car.logs.map(function(l){return l.id;}).join(',')!==cb0){ n++; vis++; }
+      if(carCfgCanon(car)+'|'+carListSig(car)!==cb0){ n++; vis++; }
     }catch(e){}
   }
   if(d.wage&&typeof d.wage==='object'){
@@ -23052,11 +23620,17 @@ function mergeSettle(a,b){
 
 /* ---- ① 차량 기록 동기화 ---- */
 function carCfgCanon(c){
-  return JSON.stringify([+c.odo||0,c.q1,c.q2,(c.items||[]).map(function(i){ return [i.id,i.name,i.cycle,i.last]; })]);
+  return JSON.stringify([+c.odo||0,c.q1,c.q2,(c.items||[]).map(function(i){ return [i.id,i.name,i.cycle,i.last]; }),
+    (c.dates||[]).map(function(x){ return [x.id,x.name,x.date,x.rep,x.memo]; })]);
+}
+/* 기록 목록이 바뀌었는지 보는 서명 (주유·정비 + 운행일지) */
+function carListSig(c){
+  return ((c&&c.logs)||[]).map(function(l){return l.id;}).join(',')+'|'+((c&&c.trips)||[]).map(function(t){return t.id;}).join(',');
 }
 function carSnapOf(c){
   var ids={};
   ((c&&c.logs)||[]).forEach(function(l){ ids[l.id]=1; });
+  ((c&&c.trips)||[]).forEach(function(t){ ids[t.id]=1; });
   return {cfg:carCfgCanon(c||{}),ids:ids};
 }
 var _cSnap=null;
@@ -23086,12 +23660,15 @@ function mergeCar(a,b){
   [a.logDel,b.logDel].forEach(function(o){ for(id in o) del[id]=Math.max(del[id]||0,o[id]); });
   a.logs.forEach(function(l){ if(del[l.id]){ ch++; return; } seen[l.id]=1; logs.push(l); });
   b.logs.forEach(function(l){ if(del[l.id]||seen[l.id]) return; seen[l.id]=1; logs.push(l); ch++; });
+  var trips=[], tseen={};
+  a.trips.forEach(function(t){ if(del[t.id]){ ch++; return; } tseen[t.id]=1; trips.push(t); });
+  b.trips.forEach(function(t){ if(del[t.id]||tseen[t.id]) return; tseen[t.id]=1; trips.push(t); ch++; });
   var out=a, ta=a.cfgAt||0, tb=b.cfgAt||0;
   if(tb>ta||(tb===ta&&!(a.odo>0)&&b.odo>0)){
     if(carCfgCanon(a)!==carCfgCanon(b)) ch++;
-    out.odo=b.odo; out.q1=b.q1; out.q2=b.q2; out.items=b.items; out.cfgAt=tb;
+    out.odo=b.odo; out.q1=b.q1; out.q2=b.q2; out.items=b.items; out.dates=b.dates; out.cfgAt=tb;
   }
-  out.logs=logs; out.logDel=del;
+  out.logs=logs; out.trips=trips; out.logDel=del;
   return {car:out,changed:ch};
 }
 var _wSnap=null;
@@ -23182,6 +23759,9 @@ function restoreFillCar(src){
   car.logs.forEach(function(l){ have[l.id]=1; });
   if(!car.logDel) car.logDel={};
   b.logs.forEach(function(l){ if(have[l.id]) return; car.logs.push(l); delete car.logDel[l.id]; n++; });
+  car.trips.forEach(function(t){ have[t.id]=1; });
+  b.trips.forEach(function(t){ if(have[t.id]) return; car.trips.push(t); delete car.logDel[t.id]; n++; });
+  if(!car.dates.length&&b.dates.length) car.dates=b.dates;
   if(!(car.odo>0)&&b.odo>0){ car.odo=b.odo; car.q1=b.q1; car.q2=b.q2; car.items=b.items; }
   saveCar();
   return n;
@@ -23881,8 +24461,18 @@ var HG_TOPICS=[
     tip:'같은 주유비를 날짜 창 지출에도 적었다면 한쪽만 남겨야 두 번 빠지지 않아요.',
     go:[['차량관리 열기','car'],['지출 포함 설정','carnet']],kw:'주유 기름 정비 수리 차량 지출 기름값 엔진오일'},
   {id:'carcare',cat:'car',ic:'🔧',t:'주행거리 · 소모품 교체 주기',s:'교체할 때가 되면 차량관리 탭에 점이 떠요',
-    st:['차량관리 탭 <b>총 주행거리</b>에 계기판 km 입력 (+50km, +100km 버튼도 있어요)','<b>소모품 교체 주기</b>에서 엔진오일·타이어 등 항목별 기준 km를 정해요','항목은 <b>＋ 항목 추가</b>로 늘릴 수 있어요'],
+    st:['차량관리 탭 <b>총 주행거리</b>에 계기판 km 입력 (+50km, +100km 버튼도 있어요)','<b>소모품 교체 주기</b>에서 엔진오일·타이어 등 항목별 기준 km를 정해요','<b>교체 완료</b>를 누르면 날짜·km·비용을 남길 수 있고, 비용은 정비 지출로 들어가요','<b>🔧 교체 이력</b>을 누르면 그동안 바꾼 날짜와 비용이 보여요'],
     go:[['차량관리 열기','car']],kw:'주행거리 km 소모품 엔진오일 타이어 교체 주기 계기판'},
+  {id:'carfe',cat:'car',ic:'⛽',t:'연비 · 차량비 그래프',s:'주유할 때 리터와 계기판 km만 같이 넣으면 돼요',isNew:1,
+    st:['주유 · 정비 기록에서 종류를 <b>주유</b>로 고르면 <b>리터</b>와 <b>계기판 km</b> 칸이 나와요','가득 주유할 때마다 두 번 이상 넣으면 <b>⛽ 연비</b> 카드에 최근·평균 연비와 km당 기름값이 떠요','<b>📊 차량비</b>에서 달마다 주유·정비·세차·기타가 쌓여 보이고, 막대를 누르면 금액이 나와요'],
+    go:[['차량관리 열기','car']],kw:'연비 리터 km/L 기름값 차량비 그래프 월별 운영비'},
+  {id:'cardate',cat:'car',ic:'📅',t:'보험 · 검사 · 자동차세 날짜',s:'30일 전부터 차량관리 탭에 알려줘요',isNew:1,
+    st:['차량관리 탭 <b>📅 챙길 날짜</b>에서 <b>＋ 자동차보험 만기</b> 같은 버튼을 누르고 날짜만 고르면 돼요','30일 안으로 다가오면 탭에 점과 알림 줄이 떠요','끝냈으면 <b>완료</b>를 누르세요. 반복으로 정한 날짜는 다음 날짜로 넘어가요'],
+    go:[['차량관리 열기','car']],kw:'보험 만기 정기검사 자동차세 날짜 알림 갱신'},
+  {id:'trip',cat:'car',ic:'🧾',t:'운행일지',s:'출발·도착 계기판 km로 업무용 운행을 남겨요',isNew:1,
+    st:['차량관리 탭 <b>🧾 운행일지</b>에 도착 km를 넣고 <b>추가</b> (출발 km는 지난번 도착 km로 채워져요)','업무용 km를 비우면 전부 업무로 잡아요. 출퇴근처럼 업무가 아닌 거리는 빼고 넣으세요','<b>올해 운행기록부 파일로 저장</b>을 누르면 엑셀에서 열리는 파일로 받아요'],
+    tip:'세금 신고에 쓸 때는 세무사와 확인해 주세요.',
+    go:[['차량관리 열기','car']],kw:'운행일지 운행기록부 업무용 출퇴근 km 계기판 세금'},
   {id:'safety',cat:'car',ic:'🚑',t:'일상점검 · 긴급출동 · 단축 전화',s:'출발 전 점검하고, 급할 땐 전화 한 번',
     st:['더보기 → 기타 → <b>운수종사자 일상점검</b>','<b>긴급출동 · 보험 연락처</b>에서 내 보험사를 정해 두면 맨 위에 떠요','<b>📞 내 캠프 · 소장님 단축 전화</b>를 등록해 두면 바로 걸려요','사고가 나면 <b>119</b> 먼저, 그다음 보험사'],
     go:[['보험 연락처','ins'],['일상점검','insp']],kw:'사고 보험 긴급출동 119 견인 점검 캠프 소장님 전화'},
