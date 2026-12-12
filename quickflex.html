@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-9">
+<meta name="qf-ver" content="2026.12.12-10">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1865,6 +1865,45 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .bd-blocked>span{font-size:calc(13px * var(--fs-scale));flex:none;line-height:1}
 .bd-blocked-t{font-size:calc(10px * var(--fs-scale));font-weight:650;color:var(--rose-tx-b);line-height:1.4;letter-spacing:-.01em;min-width:0}
 .bd-blocked-t b{display:block;font-size:calc(9px * var(--fs-scale));font-weight:500;color:rgba(var(--rose-tx-rgb),.62);margin-top:1px}
+/* 🚚 용차문의 (v2026.12.12-10) */
+.lg-seg{flex-wrap:wrap}
+.lg-seg-b.lg-seg-yc{flex:1 1 100%;height:34px;gap:6px;color:var(--tx-2);
+  background:linear-gradient(135deg,rgba(255,138,92,.12),rgba(var(--rose-rgb),.08));border-color:rgba(255,138,92,.32)}
+.lg-seg-b.lg-seg-yc i{font-style:normal;font-weight:600;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3)}
+.lg-seg-b.lg-seg-yc.on{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a);border-color:transparent;
+  box-shadow:0 8px 18px -14px rgba(242,85,122,.95)}
+.lg-seg-b.lg-seg-yc.on i{color:rgba(255,255,255,.85)}
+.yc-pane .bd-f.on{background:linear-gradient(135deg,#ff8a5c,#f2557a);color:#fff}
+.yc-pane .bd-write{background:linear-gradient(135deg,#ff8a5c,#f2557a);color:#fff}
+.yc-pane .bd-write.off{color:var(--tx-3);background:rgba(var(--fg-rgb),.05)}
+.yc-ty{display:inline-flex;align-items:center;gap:3px;flex:none;padding:2px 7px;border-radius:6px;font-size:calc(9px * var(--fs-scale));
+  font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.yc-ty.need{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a)}
+.yc-ty.can{color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint))}
+.yc-dt{flex:none;font-size:calc(10px * var(--fs-scale));font-weight:800;color:var(--txt-c);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.yc-dt.today{color:#ff7a59}
+.yc-area{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(10px * var(--fs-scale));font-weight:650;color:var(--tx-2)}
+.yc-done{flex:none;padding:1px 6px;border-radius:5px;font-size:calc(8.5px * var(--fs-scale));font-weight:750;color:var(--tx-3);
+  background:rgba(var(--fg-rgb),.07);border:1px solid var(--line)}
+.bd-card.yc-off{opacity:.55}
+.yc-sep{margin:6px 2px 0;font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--tx-3);letter-spacing:-.01em}
+.yc-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+.yc-warn{margin:6px 2px 0;font-size:calc(9.5px * var(--fs-scale));line-height:1.5;color:var(--tx-3);letter-spacing:-.01em}
+.yc-types button.on[data-t="need"]{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a)}
+.yc-types button.on[data-t="can"]{color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint))}
+.yc-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;margin-top:11px;padding:11px 12px;border-radius:12px;
+  background:rgba(var(--fg-rgb),.035);border:1px solid var(--line);font-size:calc(11.5px * var(--fs-scale));letter-spacing:-.01em}
+.yc-facts dt{color:var(--tx-3);font-weight:650}
+.yc-facts dd{margin:0;color:var(--txt-b);font-weight:700;word-break:break-word;overflow-wrap:anywhere}
+.yc-ct{margin-top:11px;padding:11px 12px;border-radius:12px;background:rgba(255,138,92,.08);border:1px solid rgba(255,138,92,.3)}
+.yc-ct-l{font-size:calc(9.5px * var(--fs-scale));font-weight:700;color:var(--tx-3)}
+.yc-ct-v{margin-top:3px;font-size:calc(12.5px * var(--fs-scale));font-weight:750;color:var(--txt-b);word-break:break-all}
+.yc-ct-a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.yc-ct-a a,.yc-ct-a button{height:32px;padding:0 12px;border-radius:9px;display:inline-flex;align-items:center;gap:4px;
+  font-size:calc(10.5px * var(--fs-scale));font-weight:750;text-decoration:none;color:var(--tx-2);
+  background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.yc-ct-a a.go{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a);border-color:transparent}
+.bd-mini.yc-fin{margin-left:0}
 .bd-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;padding:10px 11px 20px;scrollbar-width:thin}
 .bd-scroll::-webkit-scrollbar{width:5px}
@@ -3433,7 +3472,7 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 /* ---- 🔮 오늘의 운세 ---- */
 .lv-row{display:flex;align-items:stretch;gap:6px;margin:0 0 7px}
 .lv-row .lv-chip{width:auto;flex:1 1 auto;min-width:0;margin:0}
-/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-9): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
+/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-10): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
 .lv-gift{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   min-width:56px;padding:2px 6px 0;border:0;border-radius:12px;background:transparent;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .lv-gift::before{content:'';position:absolute;left:50%;top:58%;width:46px;height:30px;border-radius:50%;transform:translate(-50%,-50%);
@@ -5893,6 +5932,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <button class="lg-seg-b on" data-sec="chat" role="tab" aria-selected="true">💬 실시간 채팅</button>
         <button class="lg-seg-b" data-sec="board" role="tab" aria-selected="false">📋 게시판</button>
         <button class="lg-seg-b" data-sec="notice" role="tab" aria-selected="false">📢 공지·문의<span class="seg-dot" id="segDot" hidden aria-hidden="true"></span></button>
+        <button class="lg-seg-b lg-seg-yc" data-sec="yc" role="tab" aria-selected="false">🚚 용차문의<i>구해요 · 대신 뛰어요</i></button>
       </div>
       <div class="ch-head">
         <div class="ch-head-l">
@@ -5950,6 +5990,24 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         </div>
         <div class="bd-scroll" id="bdScroll">
           <div class="bd-list" id="bdList"></div>
+        </div>
+      </div>
+
+      <div class="bd-pane yc-pane" id="ycPane" hidden>
+        <div class="bd-top">
+          <div class="bd-filters" id="ycFilters" role="group" aria-label="용차 글 종류">
+            <button class="bd-f on" data-f="all">전체</button>
+            <button class="bd-f" data-f="need">🙋 구해요</button>
+            <button class="bd-f" data-f="can">🚚 할게요</button>
+          </div>
+          <button class="bd-write" id="ycWrite">+ 용차 글</button>
+        </div>
+        <div class="bd-blocked" id="ycBlocked" hidden>
+          <span>🚫</span>
+          <div class="bd-blocked-t">관리자에 의해 글쓰기가 제한되었어요<b>글은 계속 읽을 수 있어요</b></div>
+        </div>
+        <div class="bd-scroll" id="ycScroll">
+          <div class="bd-list" id="ycList"></div>
         </div>
       </div>
 
@@ -7047,6 +7105,54 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   </div>
 </div>
 
+<div class="modal-wrap" id="ycWriteWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal bd-wmodal" role="dialog" aria-modal="true" aria-label="용차 글쓰기">
+    <div class="m-head"><b>🚚 용차 글쓰기</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body">
+      <div class="bd-field" id="ycwNickField" hidden>
+        <div class="bd-lab">닉네임<span>글에 표시될 이름</span></div>
+        <input class="bd-inp" id="ycwNick" maxlength="12" autocomplete="off" placeholder="예: 강남 3팀 종환">
+      </div>
+      <div class="bd-field">
+        <div class="bd-lab">종류</div>
+        <div class="bd-tags yc-types" id="ycwType" role="group" aria-label="글 종류">
+          <button data-t="need" aria-pressed="true" class="on">🙋 용차 구해요</button>
+          <button data-t="can" aria-pressed="false">🚚 대신 뛸게요</button>
+        </div>
+      </div>
+      <div class="yc-row2">
+        <div class="bd-field">
+          <div class="bd-lab">날짜</div>
+          <input class="bd-inp" id="ycwDate" type="date">
+        </div>
+        <div class="bd-field">
+          <div class="bd-lab">지역<span id="ycwAreaN">0/20</span></div>
+          <input class="bd-inp" id="ycwArea" maxlength="20" autocomplete="off" placeholder="예: 송파 · 잠실캠프">
+        </div>
+      </div>
+      <div class="bd-field">
+        <div class="bd-lab">내용<span id="ycwBodyN">0/300</span></div>
+        <textarea class="bd-ta" id="ycwBody" maxlength="300" rows="4" placeholder="시간, 라우트, 물량, 차종, 단가 등을 적어 주세요"></textarea>
+      </div>
+      <div class="bd-field">
+        <div class="bd-lab">연락 방법<span id="ycwContactN">0/60</span></div>
+        <input class="bd-inp" id="ycwContact" maxlength="60" autocomplete="off" placeholder="예: 카카오 오픈채팅 링크, 카톡 ID">
+        <p class="yc-warn">🔓 연락 방법은 누구나 볼 수 있어요. 개인 전화번호보다 오픈채팅을 권해요.</p>
+      </div>
+    </div>
+    <div class="bd-foot"><button class="bd-submit" id="ycwSubmit" disabled>등록</button></div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="ycViewWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal bd-modal" role="dialog" aria-modal="true" aria-label="용차 글">
+    <div class="m-head"><b>🚚 용차문의</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-body bd-view-body" id="ycViewBody"></div>
+  </div>
+</div>
+
 <div class="modal-wrap" id="bdViewWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal bd-modal" role="dialog" aria-modal="true" aria-label="게시글">
@@ -7132,7 +7238,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-9';
+const QF_VER = '2026.12.12-10';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9269,7 +9375,7 @@ function bind(){
     toast('기록을 모두 지웠어요');
   });
 
-  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
+  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindYongcha(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
 
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
@@ -12626,6 +12732,7 @@ function lgLeave(){
   clearInterval(bdPollTimer); bdPollTimer=null;
   clearTimeout(lgRetryTimer);
   bdCloseWrite(); bdClose();
+  clearInterval(ycPollTimer); ycPollTimer=null; ycCloseWrite(); ycClose();
 }
 function bindLounge(){
   var chip=$('#lgChip'); if(!chip) return;
@@ -12705,6 +12812,7 @@ function bindLounge(){
     if(document.hidden||TAB!=='lounge') return;
     lgFetch(true);
     if(BD.sec==='board'&&!BD.open) bdFetch(true);
+    if(BD.sec==='yc'&&!YC.open) ycFetch(true);
     if(!lgEs&&LGS.status!=='live') lgConnect();
   });
 }
@@ -12722,7 +12830,7 @@ function bdLoadPrefs(){
   try{
     var d=JSON.parse(localStorage.getItem(BD_KEY)||'null');
     if(d&&typeof d==='object'){
-      BD.sec=(d.sec==='board')?'board':(d.sec==='notice'?'notice':'chat');
+      BD.sec=(d.sec==='board'||d.sec==='notice'||d.sec==='yc')?d.sec:'chat';
       BD.liked=(d.liked&&typeof d.liked==='object'&&!Array.isArray(d.liked))?d.liked:{};
     }
   }catch(e){}
@@ -13394,7 +13502,7 @@ function mgxVisible(){
   }catch(e){}
   return true;
 }
-/* 🎁 선물상자 (v2026.12.12-9): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
+/* 🎁 선물상자 (v2026.12.12-10): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
 var GF={t:0,busy:false};
 function homeMgFx(){
   var b=document.getElementById('homeMgChip'); if(!b||b.__gf) return; b.__gf=1;
@@ -13551,7 +13659,7 @@ var MG_LT_FALLBACK={latest:1253,rounds:[
   {round:1245,date:'2026-10-10',numbers:[4,5,25,28,32,42],bonus:12},
   {round:1244,date:'2026-10-03',numbers:[1,13,18,26,34,38],bonus:25}
 ]};
-/* v2026.12.12-9 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
+/* v2026.12.12-10 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
    - 1게임 1,000 EXP · 번호 뽑기(자동·수동·반자동·행운수)는 무료
    - 판매액의 50%가 당첨금 · 4등 50,000 / 5등 5,000 고정
    - 남은 당첨금을 1등 75% · 2등 12.5% · 3등 12.5%로 나눔
@@ -13998,7 +14106,7 @@ mgDefine({
     root=root||this.root; if(!root||st.drawing) return;
     if(st.mode==='pick'&&st.exc.length>39){ toast('제외수가 너무 많아요'); return; }
     var out=root.querySelector('#ltOut'); if(!out) return;
-    /* v2026.12.12-9 · 번호 뽑기는 무료 */
+    /* v2026.12.12-10 · 번호 뽑기는 무료 */
     var games=[], i, j, seeds=[], label='';
     if(st.mode==='fortune'){
       st.fr=ltFortuneSeed();
@@ -14337,7 +14445,7 @@ function btxWallet(){
   if(w.conv&&typeof w.conv==='object') o.conv={exp:Math.max(0,Math.round(Number(w.conv.exp)||0)),usdt:Math.max(0,btxR2(w.conv.usdt)),at:Number(w.conv.at)||0};
   return o;
 }
-/* v2026.12.12-9 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
+/* v2026.12.12-10 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
    USDT 기록은 잔액 0 + conv(돌려준 양·시각)로 남긴다. EXP(게임 손익)와 USDT 기록에 같은 시각을 찍어
    다른 기기와는 '더 최신 값' 규칙으로 맞춰지므로 두 번 들어가지 않는다.
    로그인했으면 계정 기록을 먼저 받아 합친 뒤에 돌려준다 (qfApplyBundleInner). */
@@ -15976,7 +16084,7 @@ function giftClaim(silent){
 /* ---- 세그먼트 전환 ---- */
 function lgSetSec(sec,initial){
   if(MG.on) mgShow(false);
-  BD.sec=(sec==='board')?'board':(sec==='notice'?'notice':'chat');
+  BD.sec=(sec==='board'||sec==='notice'||sec==='yc')?sec:'chat';
   bdSavePrefs();
   var seg=$('#lgSeg');
   if(seg) Array.prototype.forEach.call(seg.querySelectorAll('.lg-seg-b'),function(b){
@@ -15984,7 +16092,8 @@ function lgSetSec(sec,initial){
     b.classList.toggle('on',on);
     b.setAttribute('aria-selected',on?'true':'false');
   });
-  var isChat=BD.sec==='chat', isBoard=BD.sec==='board', isNotice=BD.sec==='notice';
+  var isChat=BD.sec==='chat', isBoard=BD.sec==='board', isNotice=BD.sec==='notice', isYc=BD.sec==='yc';
+  var ycP=$('#ycPane'); if(ycP) ycP.hidden=!isYc;
   var chatWrap=$('#chScrollWrap'), comp=$('#chCompose'), pane=$('#bdPane'), ntPane=$('#ntPane');
   var title=$('.ch-title'), st=$('#chStatus'), today=$('#chToday'), notice=$('#chNotice');
   if(chatWrap) chatWrap.hidden=!isChat;
@@ -15992,12 +16101,14 @@ function lgSetSec(sec,initial){
   if(pane) pane.hidden=!isBoard;
   if(ntPane) ntPane.hidden=!isNotice;
   var vbar=$('#voteBar'); if(vbar) vbar.hidden=!isChat;
-  if(title) title.textContent=isBoard?'퀵플렉서 게시판':(isNotice?'공지·문의':'퀵플렉서 수다방');
+  if(title) title.textContent=isBoard?'퀵플렉서 게시판':(isNotice?'공지·문의':(isYc?'용차문의':'퀵플렉서 수다방'));
   if(st) st.hidden=!isChat;
   if(today) today.hidden=!isChat;
   if(notice&&!isChat) notice.hidden=true;
   if(isBoard){
     bdEnter();
+  }else if(isYc){
+    ycEnter();
   }else if(isNotice){
     ntEnter();
   }else{
@@ -16850,6 +16961,311 @@ function bindBoard(){
       if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); bdCmSend(); }
     });
   }
+}
+
+/* ---------------- 🚚 용차문의 (수다방 · 4번째 세그먼트 · v2026.12.12-10) ----------------
+   /posts/_yongcha/{id}: {type:'need'|'can', date:'YYYY-MM-DD', area, body, contact, nick, clientId, ts, day, isAdmin, lv, uid?, done?}
+   게시판과 같은 규칙: 로그인 없이 닉네임으로 쓰기 · 본인/관리자 삭제 · 관리자 기기 차단 · 글쓰기 제한(LGS.blocked) */
+var YC_PATH='/posts/_yongcha';
+var YC_TYPES={need:{t:'구해요',e:'🙋'},can:{t:'할게요',e:'🚚'}};
+var YC={list:[],map:{},loaded:false,loading:false,err:'',filter:'all',open:'',arm:'',armUntil:0,armBan:'',armBanUntil:0};
+var YCW={type:'need',busy:false};
+var ycPollTimer=null,ycArmTimer=null,ycBanTimer=null,ycSeq=0;
+var YC_DOW=['일','월','화','수','목','금','토'];
+function ycCleanDate(v){ v=String(v==null?'':v); return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:''; }
+function ycDateLabel(d){
+  if(!d) return '날짜 미정';
+  var a=d.split('-'), dt=new Date(+a[0],+a[1]-1,+a[2]);
+  var t=lgToday(), tm=new Date(); tm.setDate(tm.getDate()+1);
+  var tmk=dkey(tm.getFullYear(),tm.getMonth(),tm.getDate());
+  var s=(+a[1])+'/'+(+a[2])+'('+YC_DOW[dt.getDay()]+')';
+  if(d===t) return '오늘 '+s;
+  if(d===tmk) return '내일 '+s;
+  return s;
+}
+function ycNorm(id,p){
+  if(!p||typeof p!=='object'||Array.isArray(p)) return null;
+  if(String(id).charAt(0)==='_') return null;
+  var cl=function(v,n){ return String(v==null?'':v).replace(/[<>]/g,'').slice(0,n); };
+  return {
+    id:String(id),
+    type:YC_TYPES[p.type]?p.type:'need',
+    date:ycCleanDate(p.date),
+    area:cl(p.area,20).trim(),
+    body:cl(p.body,300),
+    contact:cl(p.contact,60).trim(),
+    nick:lgCleanNick(p.nick)||'퀵플렉서',
+    ts:Math.max(0,Number(p.ts)||0),
+    cid:(typeof p.clientId==='string')?p.clientId.slice(0,40):'',
+    isAdmin:(p.isAdmin===true),
+    lv:Math.min(100,Math.max(1,parseInt(p.lv,10)||1)),
+    done:(p.done===true)
+  };
+}
+function ycIsMine(p){ return !!p&&((!!p.cid&&p.cid===LGS.cid)||(!!p.id&&LGS.mine.indexOf(p.id)>=0)); }
+function ycActive(p){ return !p.done&&(!p.date||p.date>=lgToday()); }
+function ycSorted(){
+  var on=[],off=[],id,p;
+  for(id in YC.map){ p=YC.map[id]; if(!p||blkHas(p.cid)) continue; (ycActive(p)?on:off).push(p); }
+  on.sort(function(a,b){ var x=a.date||'9999', y=b.date||'9999'; if(x!==y) return x<y?-1:1; return b.ts-a.ts; });
+  off.sort(function(a,b){ return b.ts-a.ts; });
+  YC.list=on.concat(off.slice(0,30));
+  return YC.list;
+}
+function ycCardHTML(p){
+  var ty=YC_TYPES[p.type], first=(p.body||'').split('\n')[0];
+  return '<article class="bd-card'+(ycActive(p)?'':' yc-off')+'" data-yc="'+esc(p.id)+'" role="button" tabindex="0">'+
+    '<div class="bd-c-top"><span class="yc-ty '+p.type+'">'+ty.e+' '+ty.t+'</span>'+
+    '<span class="yc-dt'+(p.date===lgToday()?' today':'')+'">'+esc(ycDateLabel(p.date))+'</span>'+
+    (p.area?'<span class="yc-area">· '+esc(p.area)+'</span>':'')+
+    (p.done?'<span class="yc-done">마감</span>':'')+
+    '<span class="bd-c-time">'+esc(bdTime(p.ts))+'</span></div>'+
+    (first?'<p class="bd-c-body" style="color:var(--txt-c);font-weight:600">'+esc(first)+'</p>':'')+
+    '<div class="bd-c-foot"><span class="bd-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span>'+
+    '<span class="bd-c-nick">'+esc(p.nick)+'</span>'+bdBadgesHTML(p)+'</div></article>';
+}
+function ycListHTML(){
+  if(!YC.loaded&&!YC.list.length){
+    if(YC.err) return '<div class="ch-empty"><div class="ch-ei">📡</div><b>'+esc(YC.err)+'</b><p>잠시 뒤 다시 시도해 주세요.</p><button class="ghost-btn" id="ycRetry">다시 시도</button></div>';
+    return '<div class="ch-skel"></div><div class="ch-skel"></div>';
+  }
+  var arr=YC.list.filter(function(p){ return YC.filter==='all'||p.type===YC.filter; });
+  if(!arr.length){
+    return '<div class="ch-empty"><div class="ch-ei">🚚</div><b>아직 용차 글이 없어요</b>'+
+      '<p>용차가 필요하거나 대신 뛸 수 있으면<br>날짜·지역·연락 방법을 남겨 보세요.</p></div>';
+  }
+  var h='',sep=false,i;
+  for(i=0;i<arr.length;i++){
+    if(!sep&&!ycActive(arr[i])){ sep=true; h+='<div class="yc-sep">지난 글 · 마감</div>'; }
+    h+=ycCardHTML(arr[i]);
+  }
+  return h;
+}
+function ycBlockedUI(){
+  var el=$('#ycBlocked'), w=$('#ycWrite');
+  if(el) el.hidden=!LGS.blocked;
+  if(w){ w.classList.toggle('off',!!LGS.blocked); w.setAttribute('aria-disabled',LGS.blocked?'true':'false'); }
+}
+function ycPaint(){
+  var box=$('#ycList'); if(!box) return;
+  var sc=$('#ycScroll'), top=sc?sc.scrollTop:0;
+  ycSorted(); box.innerHTML=ycListHTML();
+  if(sc) sc.scrollTop=top;
+  ycBlockedUI();
+}
+function ycSyncFilter(){
+  var box=$('#ycFilters'); if(!box) return;
+  Array.prototype.forEach.call(box.querySelectorAll('.bd-f'),function(x){
+    var on=x.getAttribute('data-f')===YC.filter;
+    x.classList.toggle('on',on); x.setAttribute('aria-selected',on?'true':'false');
+  });
+}
+function ycFetch(silent){
+  if(YC.loading) return;
+  YC.loading=true;
+  var seq=++ycSeq;
+  lgApi(YC_PATH+'.json').then(function(d){
+    if(seq!==ycSeq) return;
+    var next={},id,p;
+    if(d&&typeof d==='object'&&!Array.isArray(d)){ for(id in d){ p=ycNorm(id,d[id]); if(p) next[id]=p; } }
+    YC.map=next; YC.loaded=true; YC.err='';
+    ycPaint(); ycViewPaint();
+  },function(){
+    if(seq!==ycSeq) return;
+    if(!YC.loaded){ YC.err=(navigator.onLine===false)?'인터넷이 끊긴 것 같아요':'용차 글을 불러오지 못했어요'; ycPaint(); }
+    else if(!silent) toast('새 글을 확인하지 못했어요');
+  }).then(function(){ YC.loading=false; });
+}
+function ycEnter(){
+  ycSyncFilter(); ycPaint(); lgFetchMeta(); ycFetch(false);
+  clearInterval(ycPollTimer);
+  ycPollTimer=setInterval(function(){
+    if(document.hidden||TAB!=='lounge'||BD.sec!=='yc'||YC.open) return;
+    ycFetch(true);
+  },15000);
+}
+/* 연락 방법: 오픈채팅 링크는 버튼, 전화번호는 전화 걸기, 나머지는 복사만 */
+function ycContactHTML(c){
+  if(!c) return '';
+  var m=c.match(/https:\/\/open\.kakao\.com\/[A-Za-z0-9_\/\-]+/), tel=c.replace(/[^\d]/g,'');
+  var acts='';
+  if(m) acts+='<a class="go" href="'+esc(m[0])+'" target="_blank" rel="noopener noreferrer">💬 오픈채팅 열기</a>';
+  else if(/^0\d{8,10}$/.test(tel)&&/^[\d\s\-().]+$/.test(c)) acts+='<a class="go" href="tel:'+tel+'">📞 전화 걸기</a>';
+  acts+='<button type="button" id="ycCopy">📋 복사</button>';
+  return '<div class="yc-ct"><div class="yc-ct-l">연락 방법</div><div class="yc-ct-v">'+esc(c)+'</div><div class="yc-ct-a">'+acts+'</div></div>';
+}
+function ycOpen(id){
+  if(!YC.map[id]) return;
+  YC.open=id; YC.arm=''; YC.armBan='';
+  var w=$('#ycViewWrap'); if(!w) return;
+  w.hidden=false; document.body.classList.add('locked');
+  ycViewPaint();
+  var b=$('#ycViewBody'); if(b) b.scrollTop=0;
+}
+function ycClose(){
+  var w=$('#ycViewWrap'); if(!w) return;
+  w.hidden=true; YC.open='';
+  var ww=$('#ycWriteWrap');
+  if(!ww||ww.hidden) document.body.classList.remove('locked');
+}
+function ycViewPaint(){
+  if(!YC.open) return;
+  var body=$('#ycViewBody'); if(!body) return;
+  var p=YC.map[YC.open];
+  if(!p){ ycClose(); return; }
+  var ty=YC_TYPES[p.type], mine=ycIsMine(p);
+  var delOn=(YC.arm===p.id&&Date.now()<YC.armUntil), banOn=(YC.armBan===p.id&&Date.now()<YC.armBanUntil);
+  var h='<div class="bd-v-top"><span class="yc-ty '+p.type+'">'+ty.e+' 용차 '+ty.t+'</span>'+(p.done?'<span class="yc-done">마감</span>':'')+
+    '<span class="bd-v-time">'+esc(bdTime(p.ts))+'</span></div>'+
+    '<dl class="yc-facts"><dt>날짜</dt><dd>'+esc(ycDateLabel(p.date))+'</dd><dt>지역</dt><dd>'+esc(p.area||'—')+'</dd></dl>'+
+    '<div class="bd-v-meta"><span class="bd-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span><b>'+esc(p.nick)+'</b>'+bdBadgesHTML(p)+'</div>'+
+    (p.body?'<div class="bd-v-body">'+esc(p.body)+'</div>':'')+
+    ycContactHTML(p.contact)+
+    '<div class="bd-v-acts">'+
+    (mine?'<button class="bd-mini yc-fin" id="ycFin">'+(p.done?'↩ 다시 열기':'✅ 마감하기')+'</button>':'')+
+    ((mine||LGS.admin)?'<button class="bd-mini'+(delOn?' on':'')+'" id="ycDel">'+(delOn?'삭제?':'삭제')+'</button>':'')+
+    ((LGS.admin&&!mine&&p.cid)?'<button class="bd-mini ban'+(banOn?' on':'')+'" id="ycBan">'+(banOn?'차단?':'차단')+'</button>':'')+
+    '</div><p class="yc-warn">거래·약속은 당사자끼리 확인해 주세요. 퀵플렉스는 용차 연결을 보증하지 않아요.</p>';
+  body.innerHTML=h;
+}
+function ycFinish(){
+  var p=YC.map[YC.open]; if(!p||!ycIsMine(p)) return;
+  var v=!p.done;
+  lgApi(YC_PATH+'/'+encodeURIComponent(p.id)+'/done.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:v?'true':'false'})
+  .then(function(){ p.done=v; ycPaint(); ycViewPaint(); toast(v?'마감했어요':'다시 열었어요'); },function(){ toast('바꾸지 못했어요. 잠시 뒤 다시 시도해 주세요'); });
+}
+function ycDelete(){
+  var p=YC.map[YC.open]; if(!p||!(ycIsMine(p)||LGS.admin)) return;
+  lgApi(YC_PATH+'/'+encodeURIComponent(p.id)+'.json',{method:'DELETE'}).then(function(){
+    delete YC.map[p.id]; ycClose(); ycPaint(); toast('글을 삭제했어요');
+  },function(){ toast('삭제하지 못했어요'); });
+}
+function ycArm(kind,btn){
+  var id=YC.open, p=YC.map[id]; if(!p||!btn) return;
+  if(kind==='del'){
+    if(YC.arm===id&&Date.now()<YC.armUntil){ clearTimeout(ycArmTimer); ycDelete(); return; }
+    YC.arm=id; YC.armUntil=Date.now()+3200; btn.textContent='삭제?'; btn.classList.add('on');
+    clearTimeout(ycArmTimer); ycArmTimer=setTimeout(function(){ YC.arm=''; ycViewPaint(); },3200);
+  }else{
+    if(YC.armBan===id&&Date.now()<YC.armBanUntil){ clearTimeout(ycBanTimer); lgBanCid(p.cid); ycPaint(); ycViewPaint(); return; }
+    YC.armBan=id; YC.armBanUntil=Date.now()+3200; btn.textContent='차단?'; btn.classList.add('on');
+    clearTimeout(ycBanTimer); ycBanTimer=setTimeout(function(){ YC.armBan=''; ycViewPaint(); },3200);
+  }
+}
+/* ---- 쓰기 ---- */
+function ycWriteOpen(){
+  if(LGS.blocked){ toast('관리자에 의해 글쓰기가 제한되었어요'); return; }
+  var w=$('#ycWriteWrap'); if(!w) return;
+  YCW.type=(YC.filter==='can')?'can':'need'; YCW.busy=false;
+  var d=$('#ycwDate'); if(d){ d.value=lgToday(); d.min=lgToday(); }
+  ['#ycwArea','#ycwBody','#ycwContact'].forEach(function(k){ var e=$(k); if(e) e.value=''; });
+  var nf=$('#ycwNickField'); if(nf) nf.hidden=!!LGS.nick;
+  var ni=$('#ycwNick'); if(ni) ni.value=LGS.nick||'';
+  var btn=$('#ycwSubmit'); if(btn) btn.textContent='등록';
+  ycwSyncType(); ycwCount();
+  w.hidden=false; document.body.classList.add('locked');
+}
+function ycCloseWrite(){
+  var w=$('#ycWriteWrap'); if(!w) return;
+  w.hidden=true; YCW.busy=false;
+  var v=$('#ycViewWrap'); if(!v||v.hidden) document.body.classList.remove('locked');
+}
+function ycwSyncType(){
+  var box=$('#ycwType');
+  if(box) Array.prototype.forEach.call(box.querySelectorAll('button'),function(x){
+    var on=x.getAttribute('data-t')===YCW.type; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var bo=$('#ycwBody');
+  if(bo) bo.placeholder=YCW.type==='need'?'예: 오전 9시 캠프 출발, 아파트 위주 150개, 단가 협의':'예: 하루 종일 가능, 1톤 탑차, 송파·강동 경험 있어요';
+}
+function ycwCount(){
+  var g=function(k){ var e=$(k); return e?String(e.value||''):''; };
+  var a=g('#ycwArea'), b=g('#ycwBody'), c=g('#ycwContact'), n=g('#ycwNick'), d=g('#ycwDate');
+  var t=function(k,v){ var e=$(k); if(e) e.textContent=v; };
+  t('#ycwAreaN',a.length+'/20'); t('#ycwBodyN',b.length+'/300'); t('#ycwContactN',c.length+'/60');
+  var sub=$('#ycwSubmit');
+  if(sub) sub.disabled=!(ycCleanDate(d)&&a.trim()&&b.trim()&&c.trim()&&(!!LGS.nick||lgCleanNick(n).length>0));
+}
+function ycwSubmit(){
+  if(YCW.busy) return;
+  if(!lgAgreed()){ lgAgreeOpen(); return; }
+  if(LGS.blocked){ toast('관리자에 의해 글쓰기가 제한되었어요'); return; }
+  if(qfCdBlocked()) return;
+  var nick=LGS.nick;
+  if(!nick){
+    var ni=$('#ycwNick'); nick=lgCleanNick(ni?ni.value:'');
+    if(!nick){ toast('닉네임을 1~12자로 입력해 주세요'); return; }
+    if(!LGS.admin&&qfNickBlocked(nick)){ toast('사용할 수 없는 닉네임이에요'); return; }
+    LGS.nick=nick; lgSavePrefs(); nickMirror(nick); lgRenderNick();
+  }
+  var g=function(k){ var e=$(k); return e?String(e.value||''):''; };
+  var date=ycCleanDate(g('#ycwDate'));
+  var area=g('#ycwArea').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+  var body=g('#ycwBody').replace(/[<>]/g,'').replace(/^\s+|\s+$/g,'').slice(0,300);
+  var contact=g('#ycwContact').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,60);
+  if(!date){ toast('날짜를 골라 주세요'); return; }
+  if(date<lgToday()){ toast('지난 날짜는 고를 수 없어요'); return; }
+  if(!area){ toast('지역을 적어 주세요'); return; }
+  if(!body){ toast('내용을 적어 주세요'); return; }
+  if(!contact){ toast('연락 방법을 적어 주세요'); return; }
+  var payload={type:YCW.type,date:date,area:area,body:body,contact:contact,nick:nick,clientId:LGS.cid,
+    ts:Date.now(),day:lgToday(),isAdmin:(LGS.admin===true),lv:lvSelf()};
+  qipMerge(payload);
+  var btn=$('#ycwSubmit');
+  YCW.busy=true; if(btn){ btn.disabled=true; btn.textContent='등록 중…'; }
+  lgApi(YC_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),addUid:true})
+  .then(function(d){
+    YCW.busy=false; if(btn) btn.textContent='등록';
+    qfCdMark(); ycCloseWrite();
+    var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
+    if(id){ YC.map[id]=ycNorm(id,payload); try{ LGS.mine.push(id); lgSavePrefs(); }catch(e){} }
+    if(YC.filter!=='all'&&YC.filter!==payload.type) YC.filter='all';
+    ycSyncFilter(); ycPaint();
+    var sc=$('#ycScroll'); if(sc) sc.scrollTop=0;
+    toast('용차 글을 등록했어요');
+    ycFetch(true);
+  },function(){
+    YCW.busy=false; if(btn){ btn.textContent='등록'; ycwCount(); }
+    toast('글을 등록하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+  });
+}
+function bindYongcha(){
+  var fl=$('#ycFilters');
+  if(fl) fl.addEventListener('click',function(e){
+    var b=e.target.closest('.bd-f'); if(!b) return;
+    YC.filter=b.getAttribute('data-f')||'all'; ycSyncFilter(); ycPaint();
+  });
+  var list=$('#ycList');
+  if(list){
+    list.addEventListener('click',function(e){
+      if(e.target.closest('#ycRetry')){ YC.err=''; YC.loaded=false; ycPaint(); ycFetch(false); return; }
+      var c=e.target.closest('[data-yc]'); if(c) ycOpen(c.getAttribute('data-yc'));
+    });
+    list.addEventListener('keydown',function(e){
+      if(e.key!=='Enter'&&e.key!==' ') return;
+      var c=e.target.closest('[data-yc]'); if(!c) return; e.preventDefault(); ycOpen(c.getAttribute('data-yc'));
+    });
+  }
+  var wb=$('#ycWrite'); if(wb) wb.addEventListener('click',ycWriteOpen);
+  var wm=$('#ycWriteWrap');
+  if(wm){
+    wm.addEventListener('click',function(e){
+      if(e.target.closest('[data-close]')||e.target.classList.contains('modal-bg')){ ycCloseWrite(); return; }
+      var t=e.target.closest('#ycwType button'); if(t){ YCW.type=t.getAttribute('data-t')==='can'?'can':'need'; ycwSyncType(); return; }
+      if(e.target.closest('#ycwSubmit')) ycwSubmit();
+    });
+    ['#ycwNick','#ycwArea','#ycwBody','#ycwContact','#ycwDate'].forEach(function(k){
+      var el=$(k); if(el){ el.addEventListener('input',ycwCount); el.addEventListener('change',ycwCount); }
+    });
+  }
+  var vm=$('#ycViewWrap');
+  if(vm) vm.addEventListener('click',function(e){
+    if(e.target.closest('[data-close]')||e.target.classList.contains('modal-bg')){ ycClose(); return; }
+    if(e.target.closest('#ycCopy')){ var p=YC.map[YC.open]; if(p) copyText(p.contact,'연락 방법을 복사했어요'); return; }
+    if(e.target.closest('#ycFin')){ ycFinish(); return; }
+    if(e.target.closest('#ycDel')){ ycArm('del',e.target.closest('#ycDel')); return; }
+    if(e.target.closest('#ycBan')){ ycArm('ban',e.target.closest('#ycBan')); return; }
+  });
 }
 
 /* ---------------- 접속·방문 현황 (모든 기기 핑 · 관리자 전용 화면) ---------------- */
@@ -21190,7 +21606,7 @@ function ftBind(){
   if(mr) mr.addEventListener('click',function(){ ftOpen(); });
 }
 
-/* ---------- 📜 사주풀이 (v2026.12.12-9) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
+/* ---------- 📜 사주풀이 (v2026.12.12-10) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
 var SJ_BACK=false;
 var SJ_STEM_TXT=[
   {nat:'곧게 뻗는 큰 나무처럼 한번 정한 방향은 끝까지 밀고 가는 사람이에요. 앞장서서 길을 여는 걸 좋아하고, 남이 안 하는 일을 먼저 시작합니다.',
