@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-2">
+<meta name="qf-ver" content="2026.12.12-3">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7463,7 +7463,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-2';
+const QF_VER = '2026.12.12-3';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -12319,7 +12319,7 @@ function lgIpBlockedCheck(){
 /* ---------------- 수다방 (실시간 채팅) ---------------- */
 var LG_KEY='quickflex.lounge.v1';
 var LG_API='https://quickflex-talk-default-rtdb.asia-southeast1.firebasedatabase.app';
-var LG_Q='/posts.json?orderBy=%22ts%22&limitToLast=80';
+var LG_Q='/posts.json?orderBy=%22ts%22&startAt=1&limitToLast=80';   /* v-12.12-3: startAt=1 → 규칙상 이 형태의 조회만 허용 */
 var LG_TAGS={chat:{t:'수다',e:'💬'},cert:{t:'퇴근인증',e:'🏁'},tip:{t:'꿀팁',e:'💡'}};
 var LG_AVA=[['#5eead4','#2dd4bf'],['#7dd8f8','#38bdf8'],['#fcd77a','#fbbf24'],['#f9a8d4','#f472b6'],['#c4b5fd','#a78bfa'],['#86efac','#34d399']];
 var LGS={nick:'',cid:'',mine:[],reacted:{},tag:'chat',certOn:true,map:{},temp:{},list:[],
@@ -12416,24 +12416,59 @@ function lgNorm(id,p){
   };
 }
 function lgIsMine(p){ return !!p&&((!!p.cid&&p.cid===LGS.cid)||LGS.mine.indexOf(p.id)>=0); }
-function lgApi(path,opt){
-  opt=opt||{};
+/* v2026.12.12-3 · 데이터베이스 규칙 대비: 로그인돼 있으면 요청에 로그인 표(토큰)를 붙인다.
+   표가 만료돼 거절(401)되면 표 없이 한 번 더 보낸다. 지금 규칙에서도 그대로 동작한다. */
+var LG_AUTH={p:null,failAt:0};
+function lgAuthTok(){
+  try{ if(typeof AUTH!=='undefined'&&AUTH&&AUTH.uid&&AUTH.idToken&&AUTH.expAt&&Date.now()<AUTH.expAt) return AUTH.idToken; }catch(e){}
+  return '';
+}
+function lgAuthReady(){
+  try{
+    if(typeof AUTH==='undefined'||!AUTH||!AUTH.uid||!AUTH.refreshToken) return Promise.resolve('');
+    var t=lgAuthTok(); if(t) return Promise.resolve(t);
+    if(Date.now()-LG_AUTH.failAt<60000) return Promise.resolve('');
+    if(!LG_AUTH.p){
+      LG_AUTH.p=authRefresh().then(function(){ LG_AUTH.p=null; return lgAuthTok(); },
+        function(){ LG_AUTH.p=null; LG_AUTH.failAt=Date.now(); return ''; });
+    }
+    return LG_AUTH.p;
+  }catch(e){ return Promise.resolve(''); }
+}
+function lgAuthQs(path,tok){ return tok?(path+(path.indexOf('?')>=0?'&':'?')+'auth='+encodeURIComponent(tok)):path; }
+function lgApiTry(path,opt,tok){
   var o={method:opt.method||'GET',cache:'no-store',headers:opt.headers||{}};
-  if(opt.body!==undefined) o.body=opt.body;
+  if(opt.body!==undefined){
+    o.body=opt.body;
+    /* 로그인한 글쓴이 표시(uid): 표를 붙여 보낼 때만 넣는다 (규칙이 표와 같은지 확인) */
+    if(opt.addUid&&tok&&typeof opt.body==='string'){
+      try{ var ob=JSON.parse(opt.body); if(ob&&typeof ob==='object'&&!Array.isArray(ob)){ ob.uid=AUTH.uid; o.body=JSON.stringify(ob); } }catch(e){}
+    }
+  }
   if(typeof AbortController!=='undefined'){
     var ctrl=new AbortController();
     o.signal=ctrl.signal;
     setTimeout(function(){ try{ ctrl.abort(); }catch(e){} },12000);
   }
-  return fetch(LG_API+path,o).then(function(r){
+  return fetch(LG_API+lgAuthQs(path,tok),o).then(function(r){
     return r.text().then(function(txt){
       var d=null;
       if(txt){ try{ d=JSON.parse(txt); }catch(e){ d=null; } }
       if(!r.ok){
         var msg=(d&&typeof d==='object'&&d.error)?String(d.error):('HTTP '+r.status);
-        throw new Error(msg);
+        var er=new Error(msg); er.status=r.status;
+        throw er;
       }
       return d;
+    });
+  });
+}
+function lgApi(path,opt){
+  opt=opt||{};
+  return lgAuthReady().then(function(tok){
+    return lgApiTry(path,opt,tok).then(null,function(e){
+      if(tok&&e&&e.status===401) return lgApiTry(path,opt,'');
+      throw e;
     });
   });
 }
@@ -12808,7 +12843,7 @@ function lgSend(){
   var body={nick:LGS.nick,tag:tag,text:text,badge:badge,ts:now,day:day,isAdmin:admF,lv:lvNow,
     reactions:{fire:0,good:0,coffee:0},clientId:LGS.cid};
   qipMerge(body);
-  lgApi('/posts.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  lgApi('/posts.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),addUid:true})
   .then(function(d){
     var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
     delete LGS.temp[tmp];
@@ -13329,7 +13364,7 @@ function bdwSubmit(){
   qipMerge(payload);
   var btn=$('#bdwSubmit');
   BDW.busy=true; if(btn){ btn.disabled=true; btn.textContent='등록 중…'; }
-  lgApi(BD_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  lgApi(BD_PATH+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),addUid:true})
   .then(function(d){
     BDW.busy=false;
     if(btn){ btn.textContent='등록'; }
@@ -13409,7 +13444,7 @@ function bdCmSend(){
   var btn=$('#bdCmSend'); if(btn) btn.disabled=true;
   var cm={nick:LGS.nick,clientId:LGS.cid,text:t,ts:Date.now(),isAdmin:(LGS.admin===true),lv:lvSelf()};
   lgApi(BD_PATH+'/'+encodeURIComponent(p.id)+'/comments.json',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cm)})
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cm),addUid:true})
   .then(function(d){
     var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
     qfCdMark();
@@ -17693,7 +17728,7 @@ function giftAnnounce(nick,amount){
     var now=Date.now();
     var payload={nick:qfMyNick(),tag:'chat',text:'🎁 '+qfMyNick()+'님이 '+nick+'님께 '+won(amount)+' EXP를 선물했어요!',
       badge:'',ts:now,day:lgDayOf(now),clientId:LGS.cid,isAdmin:(LGS.admin===true),lv:lvSelf()};
-    lgApi('/posts.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(){},function(){});
+    lgApi('/posts.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),addUid:true}).then(function(){},function(){});
   }catch(e){}
 }
 function giftSend(){
@@ -18423,8 +18458,20 @@ function ntFetchNotices(){
     if(!NT.loadedN){ NT.errN='공지를 불러오지 못했어요'; ntPaintNotices(); }
   });
 }
+function ntInqGet(){
+  var mine=NT_IPATH+'.json?orderBy=%22clientId%22&equalTo=%22'+encodeURIComponent(LGS.cid||'-')+'%22';
+  var all=NT_IPATH+'.json';
+  var first=LGS.admin?all:mine, second=LGS.admin?mine:all;
+  return lgApi(first).then(null,function(){
+    return lgApi(second).then(function(d){
+      /* 비관리자가 전체를 받았으면 내 문의만 남김 */
+      if(LGS.admin||!d||typeof d!=='object') return d;
+      var o={},k; for(k in d){ if(d[k]&&d[k].clientId===LGS.cid) o[k]=d[k]; } return o;
+    });
+  });
+}
 function ntFetchInq(){
-  return lgApi(NT_IPATH+'.json').then(function(d){
+  return ntInqGet().then(function(d){
     var m={},id,o;
     if(d&&typeof d==='object'&&!Array.isArray(d)){
       for(id in d){ o=ntInqNorm(id,d[id]); if(o) m[id]=o; }
@@ -18746,12 +18793,14 @@ function stRegionModel(){
 }
 /* ---- 90일 지난 기록 정리 (관리자 모드에서만 · 조용하) ---- */
 function stDel(path,ms){
-  var o={method:'DELETE',cache:'no-store'};
-  if(typeof AbortController!=='undefined'){
-    var ctrl=new AbortController(); o.signal=ctrl.signal;
-    setTimeout(function(){ try{ ctrl.abort(); }catch(e){} },ms||8000);
-  }
-  return fetch(LG_API+path,o);
+  return lgAuthReady().then(function(tok){
+    var o={method:'DELETE',cache:'no-store'};
+    if(typeof AbortController!=='undefined'){
+      var ctrl=new AbortController(); o.signal=ctrl.signal;
+      setTimeout(function(){ try{ ctrl.abort(); }catch(e){} },ms||8000);
+    }
+    return fetch(LG_API+lgAuthQs(path,tok),o);
+  });
 }
 function stPurgeOld(){
   if(!LGS.admin||ST.purged) return;
@@ -19164,6 +19213,31 @@ function lgComposeState(){
 }
 
 /* ---- 관리자 모달 ---- */
+/* v2026.12.12-3 · 관리자 권한 확인: 데이터베이스 규칙은 관리자 계정(admins 목록)의 로그인 표로 관리자를 알아본다 */
+var ADM_ACCT={uid:'',st:''};
+function lgAdmAcctHtml(){
+  var on=(typeof authLoggedIn==='function')&&authLoggedIn();
+  if(!on) return '<h4>🔑 관리자 계정<span>로그인 필요</span></h4><p class="adm-desc" style="margin:0">데이터베이스 보안 규칙을 켜면 공지·차단·삭제가 관리자 계정으로 로그인해야 돼요. 더보기 → 로그인에서 내 계정으로 로그인해 주세요.</p>';
+  var st=(ADM_ACCT.uid===AUTH.uid)?ADM_ACCT.st:'';
+  var lab=st==='ok'?'권한 확인됨':(st==='no'?'아직 등록 전':'확인 중');
+  return '<h4>🔑 관리자 계정<span>'+lab+'</span></h4>'+
+    '<p class="adm-desc" style="margin:0 0 6px">계정 번호(uid)를 Firebase admins 목록에 넣으면 이 계정이 관리자로 인정돼요.</p>'+
+    '<div class="adm-item"><code style="word-break:break-all">'+esc(AUTH.uid)+'</code><button id="admUidCopy" type="button">복사</button></div>';
+}
+function lgAdmAcctCheck(){
+  try{
+    if(!(typeof authLoggedIn==='function'&&authLoggedIn())) return;
+    var uid=AUTH.uid;
+    lgApi('/admins/'+encodeURIComponent(uid)+'.json').then(function(v){ ADM_ACCT={uid:uid,st:(v===true?'ok':'no')}; },
+      function(){ ADM_ACCT={uid:uid,st:'no'}; }).then(function(){
+      var el=$('#admAcct'); if(el) el.innerHTML=lgAdmAcctHtml();
+    });
+  }catch(e){}
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#admUidCopy');
+  if(b&&AUTH&&AUTH.uid) copyText(AUTH.uid,'계정 번호를 복사했어요');
+});
 function lgRenderAdminBody(){
   var body=$('#admBody'), title=$('#admTitle');
   if(!body||!lgAdmOpen) return;
@@ -19180,7 +19254,9 @@ function lgRenderAdminBody(){
   var banned=Object.keys(LGS.meta.banned||{});
   var bannedIp=Object.keys(LGS.meta.bannedIp||{});
   if(title) title.innerHTML='관리자 모드 <span class="adm-badge">ON</span>';
+  setTimeout(lgAdmAcctCheck,0);
   body.innerHTML='<p class="adm-desc">공지·차단·삭제는 모든 퀵플렉서 화면에 바로 반영돼요.</p>'+
+    '<div class="adm-sec" id="admAcct">'+lgAdmAcctHtml()+'</div>'+
     '<div class="adm-sec"><h4>📢 공지<span>'+(LGS.meta.notice?'등록됨':'없음')+'</span></h4>'+
       '<textarea class="adm-ta" id="admNotice" maxlength="200" placeholder="예: 오늘 22시에 수다방 점검이 있어요">'+esc(LGS.meta.notice?LGS.meta.notice.text:'')+'</textarea>'+
       '<div class="adm-acts"><button class="adm-btn" id="admNoticeSave">공지 등록</button>'+
@@ -19888,6 +19964,26 @@ var INSP_ITEMS=[
   {g:2,t:'안전삼각대 등 비치 여부'}
 ];
 var inspData={}, inspMeta={vehicle:'',name:''}, inspDate='';
+var INSP_DEL_KEY='quickflex.inspDel.v1';
+function inspDelGet(){ try{ var o=JSON.parse(localStorage.getItem(INSP_DEL_KEY)||'{}'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }catch(e){ return {}; } }
+function inspDelSet(o){ try{ localStorage.setItem(INSP_DEL_KEY,JSON.stringify(o)); }catch(e){} }
+/* a=이 기기 기록, ad=이 기기 지운 시각, b=계정 기록, bd=계정 지운 시각. 날짜마다 더 늦게 바뀐 쪽. 시각이 없는 예전 기록은 이 기기 것을 지킨다 */
+function inspMerge(a,ad,b,bd){
+  var out={}, del={}, keys={}, k;
+  [a,ad,b,bd].forEach(function(o){ for(var x in (o||{})) keys[x]=1; });
+  for(k in keys){
+    var sa=(a&&a[k])?{ex:1,t:Number(a[k].at)||0,v:a[k]}:((ad&&ad[k])?{ex:0,t:Number(ad[k])||0}:null);
+    var sb=(b&&b[k])?{ex:1,t:Number(b[k].at)||0,v:b[k]}:((bd&&bd[k])?{ex:0,t:Number(bd[k])||0}:null);
+    var w=sa;
+    if(!sa) w=sb;
+    else if(sb&&sb.t>sa.t) w=sb;
+    if(!w) continue;
+    if(w.ex) out[k]=w.v; else del[k]=w.t;
+  }
+  var cut=Date.now()-400*864e5;
+  for(k in del) if(del[k]<cut) delete del[k];
+  return {data:out,del:del};
+}
 
 function inspLoad(){
   try{
@@ -19926,8 +20022,10 @@ function inspStats(rec){
 function inspPut(k,rec){
   var any=false;
   rec.items.forEach(function(v){ if(v) any=true; });
-  if(!any&&!rec.note) delete inspData[k];
-  else inspData[k]=rec;
+  var idl=inspDelGet();
+  if(!any&&!rec.note){ if(inspData[k]) idl[k]=Date.now(); delete inspData[k]; }
+  else { rec.at=Date.now(); inspData[k]=rec; delete idl[k]; }
+  inspDelSet(idl);
   try{ localStorage.setItem(INSP_KEY,JSON.stringify(inspData)); }catch(e){}
   inspRefreshRow();
   if(typeof lvRefresh==='function') lvRefresh();
@@ -23063,7 +23161,7 @@ function qfBundle(){
   try{ b.data.settle=JSON.parse(JSON.stringify(state)); }catch(e){}
   try{ b.data.car=JSON.parse(JSON.stringify(car)); }catch(e){}
   try{ b.data.wage=JSON.parse(JSON.stringify(wage)); }catch(e){}
-  try{ b.data.insp={data:JSON.parse(JSON.stringify(inspData)),meta:JSON.parse(JSON.stringify(inspMeta))}; }catch(e){}
+  try{ b.data.insp={data:JSON.parse(JSON.stringify(inspData)),meta:JSON.parse(JSON.stringify(inspMeta)),del:inspDelGet()}; }catch(e){}
   try{ b.data.steps=JSON.parse(JSON.stringify(stpData)); }catch(e){}
   try{ b.data.game={d:mgDelta(),at:mgDeltaAt()}; }catch(e){}
   try{ var uw=btxWallet(); b.data.usdt={bal:uw.bal,pnl:uw.pnl,carry:uw.carry,at:uw.at||Date.now()}; }catch(e){}
@@ -23092,16 +23190,25 @@ function qfSyncUI(state){
   var lt=$('#lgLoginTx');
   if(lt&&authLoggedIn()) lt.textContent=(state==='busy')?'동기화 중':'동기화됨';
 }
-function qfSyncPutRaw(b){
+/* v2026.12.12-3 · 조건부 저장: 받을 때의 버전표(ETag)를 들고 올려서, 그 사이 다른 기기가 먼저 올렸으면(412)
+   다시 받아 합친 뒤 올린다. 브라우저가 버전표를 못 쓰면 예전 방식(받고 합치고 올리기) 그대로 동작한다. */
+var QF_ETAG={v:'',off:false};
+function qfSyncPutRaw(b,etag){
   if(!AUTH.uid) return Promise.reject(new Error('NO_AUTH'));
   return authEnsureToken().then(function(){
-    return fetch(qfSyncPath(),{method:'PUT',headers:{'Content-Type':'application/json'},
-      cache:'no-store',body:JSON.stringify(b)}).then(function(r){
+    function go(useTag){
+      var h={'Content-Type':'application/json'};
+      if(useTag) h['if-match']=etag;
+      return fetch(qfSyncPath(),{method:'PUT',headers:h,cache:'no-store',body:JSON.stringify(b)}).then(function(r){
         if(!r.ok){ var e=new Error('SYNC_'+r.status); e.code='SYNC_'+r.status; throw e; }
+        QF_ETAG.v='';
         return b;
       },function(){
+        if(useTag){ QF_ETAG.off=true; return go(false); }
         var e=new Error('SYNC_NET'); e.code='SYNC_NET'; throw e;
       });
+    }
+    return go(!!(etag&&!QF_ETAG.off));
   });
 }
 function qfSyncPut(){
@@ -23109,15 +23216,22 @@ function qfSyncPut(){
   qfSyncUI('busy');
   var info={hadCloud:false,changed:0};
   /* v-25: 먼저 계정 기록을 받아 날짜별로 합친 뒤 올린다. 받기에 실패하면 올리지 않는다 (덮어쓰기 방지). */
-  return qfSyncGet().then(function(cb){
-    if(cb&&typeof cb==='object'){
-      var dd=cb.data||{};
-      info.hadCloud=!!(dd.settle&&dd.settle.days&&Object.keys(dd.settle.days).length);
-      try{ info.changed=qfApplyBundle(cb)||0; }catch(e){}
-    }
-    var b=qfBundle();
-    return qfSyncPutRaw(b);
-  }).then(function(){
+  var tries=0;
+  function round(){
+    return qfSyncGet().then(function(cb){
+      if(cb&&typeof cb==='object'){
+        var dd=cb.data||{};
+        info.hadCloud=info.hadCloud||!!(dd.settle&&dd.settle.days&&Object.keys(dd.settle.days).length);
+        try{ info.changed+=qfApplyBundle(cb)||0; }catch(e){}
+      }
+      var b=qfBundle();
+      return qfSyncPutRaw(b,QF_ETAG.v).then(null,function(e){
+        if(e&&e.code==='SYNC_412'&&tries<4){ tries++; return round(); }
+        throw e;
+      });
+    });
+  }
+  return round().then(function(){
     AUTH.syncAt=Date.now(); authSave(); qfSyncPending=false; qfSyncUI('ok'); authPaint();
     return info;
   },function(e){
@@ -23127,25 +23241,35 @@ function qfSyncPut(){
     throw e;
   });
 }
-function qfSyncGetOnce(url){
-  return fetch(url,{cache:'no-store'}).then(function(r){
-    if(!r.ok){ var e=new Error('SYNC_'+r.status); e.code='SYNC_'+r.status; throw e; }
-    return r.text().then(function(t){
-      if(!t) return null;
-      try{ return JSON.parse(t); }catch(e2){ return null; }
+function qfSyncGetOnce(url,wantTag){
+  function go(useTag){
+    var o={cache:'no-store'};
+    if(useTag) o.headers={'X-Firebase-ETag':'true'};
+    return fetch(url,o).then(function(r){
+      if(!r.ok){ var e=new Error('SYNC_'+r.status); e.code='SYNC_'+r.status; throw e; }
+      if(wantTag){ var tg=''; try{ tg=r.headers.get('ETag')||''; }catch(e3){} QF_ETAG.v=useTag?tg:''; }
+      return r.text().then(function(t){
+        if(!t) return null;
+        try{ return JSON.parse(t); }catch(e2){ return null; }
+      });
+    },function(err){
+      if(useTag){ QF_ETAG.off=true; return go(false); }
+      throw err;
     });
-  });
+  }
+  return go(!!(wantTag&&!QF_ETAG.off));
 }
 function qfSyncGet(){
   if(!AUTH.uid) return Promise.reject(new Error('NO_AUTH'));
   return authEnsureToken().then(function(){
-    return qfSyncGetOnce(qfSyncPath());
+    return qfSyncGetOnce(qfSyncPath(),true);
   }).then(function(b){
     if(b) return b;
     /* 기존 계정 호환: 새 경로가 비어 있으면 구경로(/posts/_users/{uid})를 1회 확인해 옮겨 온다 */
+    var tag0=QF_ETAG.v;
     return qfSyncGetOnce(qfSyncPathLegacy()).then(function(old){
       if(!old) return b;
-      return qfSyncPutRaw(old).then(function(){ return old; },function(){ return old; });
+      return qfSyncPutRaw(old,tag0).then(function(){ return old; },function(){ return old; });
     },function(){ return b; });
   }).then(function(b){ lvApplySignupFlag(b); return b; });
 }
@@ -23242,8 +23366,9 @@ function qfApplyBundleInner(b){
   if(d.insp&&d.insp.data&&typeof d.insp.data==='object'){
     try{
       var cur={}; try{ cur=JSON.parse(localStorage.getItem(INSP_KEY)||'{}')||{}; }catch(e2){}
-      Object.keys(d.insp.data).forEach(function(k){ if(!cur[k]) cur[k]=d.insp.data[k]; });
-      localStorage.setItem(INSP_KEY,JSON.stringify(cur));
+      var im=inspMerge(cur,inspDelGet(),d.insp.data,(d.insp.del&&typeof d.insp.del==='object')?d.insp.del:{});
+      localStorage.setItem(INSP_KEY,JSON.stringify(im.data));
+      inspDelSet(im.del);
       if(d.insp.meta&&typeof d.insp.meta==='object'){
         inspMeta={vehicle:String(d.insp.meta.vehicle||inspMeta.vehicle||''),name:String(d.insp.meta.name||inspMeta.name||'')};
         inspSaveMeta();

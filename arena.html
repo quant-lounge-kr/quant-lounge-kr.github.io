@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.12-1">
+<meta name="arena-ver" content="2026.12.12-2">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -3622,7 +3622,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.12.12-1";
+var ARENA_VER = "2026.12.12-2";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -6522,6 +6522,19 @@ var CLOUD={busy:false,pending:false,lastAt:0,timer:null,lbAt:0,err:""};
 function cloudAuthQs(){
   return (AUTH.idToken&&AUTH.expAt&&nowMs()<AUTH.expAt+30000)?("?auth="+encodeURIComponent(AUTH.idToken)):"";
 }
+/* v2026.12.12-2 · 관리자 요청에는 로그인 표(토큰)를 붙인다. 데이터베이스 규칙은 admins 목록에 있는 계정만 관리자로 본다.
+   표가 거절(401)되면 표 없이 한 번 더 보낸다 → 지금 규칙에서도 그대로 동작한다. */
+function admFetch(url,opt){
+  opt=opt||{};
+  return authEnsureToken().then(function(){},function(){}).then(function(){
+    var qs=cloudAuthQs(), u=url;
+    if(qs) u=url+(url.indexOf("?")>=0?"&"+qs.slice(1):qs);
+    return fetch(u,opt).then(function(r){
+      if(qs&&r.status===401) return fetch(url,opt);
+      return r;
+    });
+  });
+}
 function cloudReq(path,opt,noAuth){
   opt=opt||{}; opt.cache="no-store";
   return authEnsureToken().then(function(){},function(){}).then(function(){
@@ -7384,6 +7397,27 @@ function adminReqListHtml(){
       '</div>'+acts+'</div>';
   }).join("");
 }
+/* v2026.12.12-2 · 관리자 계정 확인 (데이터베이스 규칙의 admins 목록) */
+var ADM_ACCT={uid:"",st:""};
+function admAcctHtml(){
+  if(!authLoggedIn()) return '<h4>🔑 관리자 계정<span>로그인 필요</span></h4><p class="mut" style="font-size:10.5px;line-height:1.6;margin:0">데이터베이스 보안 규칙을 켜면 공지·지급·삭제는 관리자 계정으로 로그인해야 돼요.</p>';
+  var st=(ADM_ACCT.uid===AUTH.uid)?ADM_ACCT.st:"";
+  return '<h4>🔑 관리자 계정<span>'+(st==="ok"?"권한 확인됨":(st==="no"?"아직 등록 전":"확인 중"))+'</span></h4>'+
+    '<p class="mut" style="font-size:10.5px;line-height:1.6;margin:0 0 6px">이 계정 번호(uid)를 Firebase admins 목록에 넣으면 관리자로 인정돼요.</p>'+
+    '<div class="adm-tool"><code style="font-size:10.5px;word-break:break-all;flex:1">'+esc(AUTH.uid)+'</code><button class="cbtn" id="admUidCopy" type="button">복사</button></div>';
+}
+function admAcctCheck(){
+  if(!authLoggedIn()) return;
+  var uid=AUTH.uid;
+  admFetch(FB_BASE+"/admins/"+encodeURIComponent(uid)+".json",{cache:"no-store"})
+    .then(function(r){ return r.ok?r.json():null; },function(){ return null; })
+    .then(function(v){ ADM_ACCT={uid:uid,st:(v===true?"ok":"no")}; var el=$("#admAcct"); if(el) el.innerHTML=admAcctHtml(); });
+}
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("#admUidCopy"):null;
+  if(!b||!AUTH||!AUTH.uid) return;
+  try{ navigator.clipboard.writeText(AUTH.uid).then(function(){ toast("계정 번호를 복사했어요","good"); },function(){ toast(AUTH.uid); }); }catch(err){ toast(AUTH.uid); }
+});
 function renderAdmin(){
   var body=$("#admBody"); if(!body) return;
   var title=$("#admTitle");
@@ -7401,7 +7435,9 @@ function renderAdmin(){
     return;
   }
   if(title) title.textContent="⚙️ 관리자 모드";
+  setTimeout(admAcctCheck,0);
   body.innerHTML=
+    '<div class="adm-sec" id="admAcct">'+admAcctHtml()+'</div>'+
     '<div class="adm-sec"><h4>🟢 실시간 접속자<span id="admLiveState">'+(ADM.pres?(ADM.pres.length+"명"):"…")+'</span></h4>'+
       '<div class="adm-live" id="admLiveBox">'+(ADM.pres?adminLiveHtml():'<p class="adm-empty">불러오는 중…</p>')+'</div>'+
       '<div class="adm-tool"><button class="cbtn" id="admLiveReload" type="button">🔄 새로고침</button>'+
@@ -7589,7 +7625,7 @@ function adminSetMyCash(amount){
 function adminLoadReqs(){
   var list=$("#admReqList");
   if(list) list.innerHTML='<p class="adm-empty">불러오는 중…</p>';
-  fetch(FB_BASE+REQ_PATH+".json?_="+nowMs(),{cache:"no-store"})
+  admFetch(FB_BASE+REQ_PATH+".json?_="+nowMs(),{cache:"no-store"})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
     .then(function(d){
       var out=[];
@@ -7629,7 +7665,7 @@ function adminVisitsHtml(){
 function adminLoadVisits(){
   if(ADM.visitsBusy) return;
   ADM.visitsBusy=true;
-  fetch(FB_BASE+VISIT_PATH+".json?_="+nowMs(),{cache:"no-store"})
+  admFetch(FB_BASE+VISIT_PATH+".json?_="+nowMs(),{cache:"no-store"})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
     .then(function(d){
       var out=[], me=lbUid();
@@ -7672,7 +7708,7 @@ function adminCleanVisits(){
   var old=(ADM.visits||[]).filter(function(r){ return (r.lastAt||0)<cut; });
   if(!old.length){ toast("정리할 오래된 기록이 없어요"); return; }
   Promise.all(old.map(function(r){
-    return fetch(FB_BASE+VISIT_PATH+"/"+r.uid+".json",{method:"DELETE"}).catch(function(){});
+    return admFetch(FB_BASE+VISIT_PATH+"/"+r.uid+".json",{method:"DELETE"}).catch(function(){});
   })).then(function(){
     ADM.visits=null; adminLoadVisits();
     toast("🗑 오래된 방문 기록 "+old.length+"건 정리","good");
@@ -7697,7 +7733,7 @@ function adminClearSoc(kind,btn,label){
   SOC_CLEAR[kind]=0;
   if(btn){ btn.textContent=label; btn.style.color=""; }
   var path=(kind==="feed"?FEED_PATH:CHAT_PATH);
-  fetch(FB_BASE+path+".json",{method:"DELETE"})
+  admFetch(FB_BASE+path+".json",{method:"DELETE"})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status);
       if(kind==="feed"){ FEED.rows=[]; FEED.idx=0; renderFeed(); } else { CHAT.rows=[]; CHAT_LAST_TOP=0; renderChat(); }
       toast(kind==="feed"?"🧹 전광판을 비웠어요":"🧹 수다방을 비웠어요","good"); })
@@ -7714,10 +7750,10 @@ function adminApprove(reqId){
   if(!/^u_[0-9a-f]{8}$/.test(uid)){ toast("UID 형식이 올바르지 않아요","bad"); return; }
   var gid="g"+nowMs().toString(36)+Math.random().toString(36).slice(2,6);
   var grant={amount:amt, at:nowMs(), reqId:reqId, claimed:false, by:"admin"};
-  fetch(FB_BASE+GRANT_PATH+"/"+uid+"/"+gid+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(grant)})
+  admFetch(FB_BASE+GRANT_PATH+"/"+uid+"/"+gid+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(grant)})
     .then(function(x){ if(!x.ok) throw new Error("HTTP "+x.status); return x.json(); })
     .then(function(){
-      return fetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},
+      return admFetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({status:"approved",grantAmount:amt,decidedAt:nowMs()})});
     })
     .then(function(){
@@ -7729,13 +7765,13 @@ function adminApprove(reqId){
 }
 function adminReject(reqId){
   var r=(ADM.reqs||[]).filter(function(x){ return x&&x.id===reqId; })[0];
-  fetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},
+  admFetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"PATCH",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({status:"rejected",decidedAt:nowMs()})})
     .then(function(x){ if(!x.ok) throw new Error("HTTP "+x.status); if(r) r.status="rejected"; toast("❌ 요청 거절","bad"); renderAdmin(); })
     .catch(function(e){ toast("거절 실패 · "+e.message,"bad"); });
 }
 function adminDeleteReq(reqId){
-  fetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"DELETE"})
+  admFetch(FB_BASE+REQ_PATH+"/"+reqId+".json",{method:"DELETE"})
     .then(function(x){ if(!x.ok) throw new Error("HTTP "+x.status); ADM.reqs=(ADM.reqs||[]).filter(function(x2){ return x2.id!==reqId; }); toast("🗑 요청 정리","good"); renderAdmin(); })
     .catch(function(e){ toast("정리 실패 · "+e.message,"bad"); });
 }
@@ -8186,7 +8222,7 @@ function adminLoadMembers(force){
   if(!force && ADM.mems && nowMs()-ADM.memAt<20000) return;
   ADM.memBusy=true; ADM.memAt=nowMs();
   var me=presenceId();
-  fetch(FB_BASE+AR_USERS+".json?_="+nowMs(),{cache:"no-store"})
+  admFetch(FB_BASE+AR_USERS+".json?_="+nowMs(),{cache:"no-store"})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
     .then(function(d){
       var out=[];
@@ -8273,7 +8309,7 @@ function adminLoadBoard(force){
 function adminDelBoard(id,nick){
   if(!id) return;
   if(!confirm("랭킹 기록을 삭제할까요?\n"+(nick||"")+" · "+id)) return;
-  fetch(FB_BASE+LB_PATH+"/"+encodeURIComponent(id)+".json",{method:"DELETE"})
+  admFetch(FB_BASE+LB_PATH+"/"+encodeURIComponent(id)+".json",{method:"DELETE"})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status);
       ADM.board=(ADM.board||[]).filter(function(x){ return x.id!==id; });
       adminBoardPaint(); toast("🗑 랭킹 기록 삭제 · "+(nick||id),"good"); })
@@ -8296,7 +8332,7 @@ function adminNoticeSet(active){
   var body={text:active?txt:"", active:!!active, ts:nowMs()};
   var b1=$("#admNoticeGo"), b2=$("#admNoticeOff");
   if(b1) b1.disabled=true; if(b2) b2.disabled=true;
-  fetch(FB_BASE+NOTICE_PATH+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+  admFetch(FB_BASE+NOTICE_PATH+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status);
       NOTICE.text=body.text; NOTICE.active=body.active; NOTICE.ts=body.ts;
       try{ localStorage.removeItem(NOTICE_DISMISS_KEY); }catch(e){}
@@ -8362,7 +8398,7 @@ function giftSend(){
   var jobs=ts.map(function(uid){
     var gid="g"+at.toString(36)+Math.random().toString(36).slice(2,7);
     var body={amount:amt, msg:msg, at:at, claimed:false, by:"admin", kind:"gift"};
-    return fetch(FB_BASE+GRANT_PATH+"/"+encodeURIComponent(uid)+"/"+gid+".json",
+    return admFetch(FB_BASE+GRANT_PATH+"/"+encodeURIComponent(uid)+"/"+gid+".json",
       {method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
       .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); ok++; return true; },
             function(e){ fail++; return false; });
@@ -8381,7 +8417,7 @@ function giftResetRefill(uid,nick){
   if(!uid) return;
   if(!confirm("리필 기록을 초기화할까요?\n"+(nick||uid)+" · 누적 리필 횟수 표시가 초기화됩니다")) return;
   var gid="g"+nowMs().toString(36)+Math.random().toString(36).slice(2,7);
-  fetch(FB_BASE+GRANT_PATH+"/"+encodeURIComponent(uid)+"/"+gid+".json",{method:"PUT",
+  admFetch(FB_BASE+GRANT_PATH+"/"+encodeURIComponent(uid)+"/"+gid+".json",{method:"PUT",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({reset:true, amount:0, at:nowMs(), claimed:false, by:"admin", kind:"reset"})})
     .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status);
@@ -10537,7 +10573,7 @@ function chatCoolUi(){
 }
 function chatDelete(id){
   if(!ADM.on||!id) return;
-  fetch(FB_BASE+CHAT_PATH+"/"+id+".json",{method:"DELETE"})
+  admFetch(FB_BASE+CHAT_PATH+"/"+id+".json",{method:"DELETE"})
     .then(function(){ CHAT.rows=CHAT.rows.filter(function(m){ return m.id!==id; }); renderChat(); toast("수다를 지웠어요","good"); },
       function(){ toast("삭제하지 못했어요","bad"); });
 }
