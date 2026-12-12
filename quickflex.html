@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-4">
+<meta name="qf-ver" content="2026.12.12-5">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7035,7 +7035,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-4';
+const QF_VER = '2026.12.12-5';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14199,7 +14199,41 @@ function btxWallet(){
   var w=null;
   try{ w=JSON.parse(localStorage.getItem(MG_USDT_KEY)||'null'); }catch(e){ w=null; }
   if(!w||typeof w!=='object') w={};
-  return {bal:Math.max(0,btxR2(w.bal)),pnl:btxR2(w.pnl),carry:Number(w.carry)||0,at:Number(w.at)||0};
+  var o={bal:Math.max(0,btxR2(w.bal)),pnl:btxR2(w.pnl),carry:Number(w.carry)||0,at:Number(w.at)||0};
+  if(w.conv&&typeof w.conv==='object') o.conv={exp:Math.max(0,Math.round(Number(w.conv.exp)||0)),usdt:Math.max(0,btxR2(w.conv.usdt)),at:Number(w.conv.at)||0};
+  return o;
+}
+/* v2026.12.12-5 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
+   USDT 기록은 잔액 0 + conv(돌려준 양·시각)로 남긴다. EXP(게임 손익)와 USDT 기록에 같은 시각을 찍어
+   다른 기기와는 '더 최신 값' 규칙으로 맞춰지므로 두 번 들어가지 않는다.
+   로그인했으면 계정 기록을 먼저 받아 합친 뒤에 돌려준다 (qfApplyBundleInner). */
+var BTX_CONV_DONE=false;
+function btxConvertOnce(){
+  if(BTX_CONV_DONE) return false;
+  var w=btxWallet();
+  if(w.conv||!(w.bal>0||w.carry>0)){ BTX_CONV_DONE=true; return false; }
+  var exp=Math.max(0,Math.floor(w.bal/10+(Number(w.carry)||0)+1e-9));
+  var now=Math.max(Date.now(),mgDeltaAt()+1,(w.at||0)+1);
+  try{
+    localStorage.setItem(MG_USDT_KEY,JSON.stringify({bal:0,pnl:w.pnl,carry:0,at:now,conv:{exp:exp,usdt:w.bal,at:now}}));
+  }catch(e){ return false; }
+  BTX_CONV_DONE=true;
+  if(exp>0){
+    mgSetDelta(mgDelta()+exp,now);
+    try{ mgPaintWallet(); }catch(e){}
+    try{ lvRefresh(); }catch(e){}
+    try{ toast('📈 모의투자를 정리했어요 · 남은 '+won(Math.floor(w.bal))+' USDT를 '+won(exp)+' EXP로 돌려드렸어요'); }catch(e){}
+  }
+  try{ qfCloudTouch(); }catch(e){}
+  return true;
+}
+function btxConvertBoot(){
+  var go=function(){ try{ btxConvertOnce(); }catch(e){} };
+  try{
+    /* 로그인 안 했으면 바로 (첫 화면이 뜬 뒤). 로그인했으면 계정 기록을 받은 뒤 → 못 받으면 1분 뒤 */
+    if(!(typeof authLoggedIn==='function'&&authLoggedIn())) setTimeout(go,2500);
+    else setTimeout(go,60000);
+  }catch(e){ setTimeout(go,2500); }
 }
 
 /* ---- 🌅 새벽 질주 배송 (3번째 미니게임 · v2026.12.11-21 · 트렁크 차곡차곡 자리) ----
@@ -21170,7 +21204,7 @@ function qfBundle(){
   try{ b.data.insp={data:JSON.parse(JSON.stringify(inspData)),meta:JSON.parse(JSON.stringify(inspMeta)),del:inspDelGet()}; }catch(e){}
   try{ b.data.steps=JSON.parse(JSON.stringify(stpData)); }catch(e){}
   try{ b.data.game={d:mgDelta(),at:mgDeltaAt()}; }catch(e){}
-  try{ var uw=btxWallet(); b.data.usdt={bal:uw.bal,pnl:uw.pnl,carry:uw.carry,at:uw.at||Date.now()}; }catch(e){}
+  try{ var uw=btxWallet(); b.data.usdt={bal:uw.bal,pnl:uw.pnl,carry:uw.carry,at:uw.at||Date.now()}; if(uw.conv) b.data.usdt.conv=uw.conv; }catch(e){}
   try{ var ltsv=ltSavedGet(); if(ltsv) b.data.lotto=ltsv; }catch(e){}
   try{ b.data.gift={m:mgGiftLedger()}; }catch(e){}
   try{ var fp=ftProfileRaw(); if(fp) b.data.fortune=fp; }catch(e){}
@@ -21293,8 +21327,9 @@ function mgApplyCloud(b){
       var cat=Number(uw.at)||0, cur=btxWallet();
       if(cat>cur.at){
         try{
-          localStorage.setItem(MG_USDT_KEY,JSON.stringify({bal:Math.max(0,btxR2(uw.bal)),pnl:btxR2(uw.pnl),
-            carry:Number(uw.carry)||0,at:cat}));
+          var nw={bal:Math.max(0,btxR2(uw.bal)),pnl:btxR2(uw.pnl),carry:Number(uw.carry)||0,at:cat};
+          if(uw.conv&&typeof uw.conv==='object') nw.conv=uw.conv;
+          localStorage.setItem(MG_USDT_KEY,JSON.stringify(nw));
         }catch(e){}
         ch=true;
       }
@@ -21321,6 +21356,7 @@ function qfApplyBundleInner(b){
   if(!b.data||typeof b.data!=='object') return n;
   var d=b.data;
   if(mgApplyCloud(b)) n++;
+  try{ if(btxConvertOnce()) n++; }catch(e){}
   if(d.lotto&&typeof d.lotto==='object'){
     try{
       if(ltSavedMerge(d.lotto)){
@@ -23356,6 +23392,7 @@ function boot(){
   }
   qfPracticalBoot();
   try{ qfDalBoot(); }catch(e){}
+  btxConvertBoot();
 }
 boot();
 qfVerInit();
