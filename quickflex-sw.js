@@ -1,12 +1,14 @@
-/* 퀵플렉스 정산 · 빠른 열기 + 오프라인 캐시 (v2026.12.12-4 · 도우미 파일 v2026.12.12-16)
+/* 퀵플렉스 정산 · 오프라인 캐시 (v2026.12.12-37: 열 때마다 인터넷에서 최신 화면을 먼저 받고, 2.5초 안에 못 받으면 저장본)
+   v2026.12.12-4 · 도우미 파일 v2026.12.12-16 (아래 옛 설명)
    두 번째부터는 이 폰에 저장해 둔 화면으로 바로 열어요 (인터넷을 기다리지 않음).
    그동안 뒤에서 최신 화면을 받아 저장해 두고, 새 버전이면 앱 안의 '업데이트' 알림이 떠요.
    알림의 업데이트 버튼(?v=…)으로 열 때는 인터넷에서 최신 화면을 먼저 받아 와요.
    퀵플렉스 페이지와 아이콘, 도우미 캐릭터 파일(quickflex-helper.js/.css)만 다루고, 다른 페이지·서버 요청은 건드리지 않아요. */
-var CACHE='qf-offline-v1';
+var CACHE='qf-offline-v2';
 var PAGE='quickflex.html';
 var ICONS=['quickflex-icon.png?v=2','quickflex-icon-512.png?v=2'];
 var WAIT_MS=3500;
+var OPEN_WAIT_MS=2500;   /* v-37: 평소 열 때도 최신 화면을 먼저 기다리는 시간 */
 
 self.addEventListener('install',function(e){
   self.skipWaiting();
@@ -52,7 +54,20 @@ function pageFirstNetwork(req){
     });
   });
 }
-/* 평소: 저장본으로 바로 열고, 뒤에서 최신 화면을 받아 저장 */
+/* v-37 · 평소: 인터넷 먼저(2.5초), 늦거나 안 되면 저장본. 아이폰 홈 화면 앱이 한 버전 뒤에 머무르지 않게. */
+function pageNetworkSoon(req){
+  var net=fetchAndStore(new Request(req.url,{cache:'no-cache',credentials:'same-origin'}));
+  return new Promise(function(resolve){
+    var settled=false;
+    function give(r){ if(!settled&&r){ settled=true; resolve(r); return true; } return false; }
+    var t=setTimeout(function(){ cachedPage().then(function(r){ give(r); }); },OPEN_WAIT_MS);
+    net.then(function(r){ clearTimeout(t); if(r&&r.ok) give(r); else cachedPage().then(function(c){ if(!give(c)) give(r); }); },function(){
+      clearTimeout(t);
+      cachedPage().then(function(r){ if(!give(r)) give(offlinePage()); });
+    });
+  });
+}
+/* (v-4 방식, 지금은 안 씀) 저장본으로 바로 열고, 뒤에서 최신 화면을 받아 저장 */
 function pageFromCache(e){
   var req=e.request;
   var fresh=fetchAndStore(new Request(req.url,{cache:'no-cache',credentials:'same-origin'}));
@@ -71,7 +86,7 @@ self.addEventListener('fetch',function(e){
   if(url.origin!==self.location.origin) return;
   if(req.mode==='navigate'&&/\/quickflex\.html$/.test(url.pathname)){
     if(url.searchParams.has('v')) e.respondWith(pageFirstNetwork(req));
-    else e.respondWith(pageFromCache(e));
+    else e.respondWith(pageNetworkSoon(req));
     return;
   }
   /* 🚚 택배기사 키우기 (v2026.12.12-15): 라운지에서 처음 열 때 받아 두고, 그다음부터는 인터넷 없이도 열려요 (버전마다 1번씩 새로 받음)
