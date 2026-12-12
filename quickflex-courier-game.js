@@ -469,6 +469,7 @@ function buyHp(i,n){
   var c=costN(h.c0,h.g,lv,n); if(c>S.m+1e-6) return false;
   S.m-=c; S.hp[i]=lv+n; S.st.buys+=n; S.st.hire+=n; msProg('buy',n);
   afterBuy(msCount(lv+n)>msCount(lv)?(h.ic+' '+h.n+' '+(lv+n)+'명 · 수익 ×2!'):'');
+  if(!lv&&typeof hireComic==='function') setTimeout(function(){ hireComic(i); },700);
   return true;
 }
 function buyVeh(){
@@ -970,6 +971,218 @@ var TOWN_CSS=[
 '.cg.imm .cg-deco{opacity:.55}'
 ].join('\n');
 
+/* ---------- 4컷 만화: 승진할 때와 직원을 처음 뽑을 때 한 편씩. 본 만화는 기록 탭 도감에서 다시 볼 수 있어요 (글·그림 모두 이 게임만의 것) ---------- */
+var CM_R=[
+  [['park','첫날이지? 장갑부터 껴.','hub','box'],['me','넵! 상자는 어떻게…?','hub','sweat'],['minji','톡톡 두드리면 배송 완료!','hub','star'],['me','이거… 중독되는데?','st','coin']],
+  [['park','첫 주 버텼네? 대단하다.','hub',''],['me','계단만 300층 올랐어요…','st','sweat'],['park','알바 하나 붙여 줄게.','hub','heart'],['minji','직원 탭이 열렸어!','hub','star']],
+  [['doyun','아직도 걸어 다녀? ㅋ','st','car'],['me','두고 봐라, 도윤…','st','boom'],['gran','기사 양반, 귤 가져가요','hm','gul'],['me','이 맛에 배송하지!','hm','heart']],
+  [['park','새벽 분류가 밀렸다.','nt','box'],['park','손 빠른 놈… 너다.','nt','star'],['minji','분류 러시! 레인에 착착!','hub','box'],['me','기록 깨러 갑니다!','hub','boom']],
+  [['minji','팀장님이라니!','hub','star'],['minji','사건 사고는 다 네 담당 ㅋㅋ','hub','sweat'],['doyun','…축하는 한다.','st',''],['doyun','다음엔 내가 먼저야.','st','boom']],
+  [['park','나보다 빠르네, 소장님.','of','star'],['park','사람 챙기는 건 잊지 마라.','of','heart'],['gran','그래도 우리 집은 직접 와요','hm','gul'],['me','당연하죠, 할머니!','hm','heart']],
+  [['doyun','솔직히 인정한다.','of',''],['doyun','나… 네 지점 가도 되냐?','of','sweat'],['minji','도윤 씨가 고개를?!','hub','star'],['me','환영해, 라이벌!','of','heart']],
+  [['gran','TV에 기사 양반 나오네!','hm','star'],['me','할머니 귤 덕분이에요','hm','gul'],['park','숫자 말고 사람을 봐라.','of',''],['me','명심할게요, 반장님.','of','heart']],
+  [['park','이제 네 회사다.','of','star'],['park','이름 하나 멋지게 지어 봐.','of',''],['doyun','첫 직원은 나다.','of','heart'],['doyun','연봉 협상은… 나중에.','of','sweat']],
+  [['minji','새내기들이 다 네 얘기해!','hub','star'],['minji','전설이래, 전설!','hub','boom'],['gran','회장님, 귤은 그대로예요','hm','gul'],['me','503호는 제가 직접 갑니다','hm','heart']],
+  [['doyun','달까지 당일 배송…?','sp','car'],['doyun','졌다. 완전히.','sp','sweat'],['park','첫날 목장갑 기억나냐?','sp','heart'],['me','다음은 화성 503호!','sp','boom']]
+];
+var CM_H=[
+  [['s0','방학 알바 왔어요!','st','star'],['me','상자 나를 수 있겠어?','st','box'],['s0','게임으로 단련된 손이에요','st','boom'],['me','…진짜 빠르다?!','st','coin']],
+  [['s1','부재중 택배는 나한테 맡겨','hm','box'],['me','정말요? 든든해요!','hm','heart'],['s1','대신 커피 한 잔이면 돼','hm','cup'],['me','매일 사 올게요!','hm','heart']],
+  [['s2','신입입니다! 열정은 최고!','hub','star'],['me','내 첫날이 생각나네','hub','heart'],['s2','이 주소… 어디죠?','st','sweat'],['me','지도 앱부터 깔자','st','box']],
+  [['s3','이 골목은 내 손바닥이지','st',''],['me','지름길 좀 알려 주세요!','st','sweat'],['s3','따라와. 놓치지 말고','st','boom'],['me','30분이 줄었어?!','st','coin']],
+  [['s4','분류 로봇 가동. 삐빅','hub','star'],['me','새벽 분류 부탁해!','hub','box'],['s4','작업 완료. 오류 0건','hub','box'],['me','…나보다 낫네','hub','sweat']],
+  [['s5','구역 나눠서 갑시다','of',''],['me','어떻게 나누죠?','of','sweat'],['s5','A조 북쪽, B조 남쪽!','st','boom'],['me','배송이 두 배로 빨라졌다!','st','coin']],
+  [['s6','동네 물량은 제가 맡죠','of',''],['me','동네 전체를요?','of','sweat'],['s6','회의는 짧게, 배송은 많이','of','star'],['me','멋진 분이 오셨다','of','heart']],
+  [['me','운전자가… 없어?','nt','sweat'],['s7','자율주행 모드 켜짐','nt','car'],['s7','밤새 혼자 다녀올게요','nt','box'],['me','아침엔 다 끝나 있겠네!','st','coin']],
+  [['s8','위잉~ 드론 편대 도착','st','star'],['me','옥상으로 배송한다고?','st','sweat'],['s8','엘리베이터 고장 걱정 끝','st','box'],['gran','어머, 하늘에서 귤이…','hm','gul']],
+  [['s9','궤도 허브 준비 완료','sp','star'],['me','택배가 우주로 간다고?','sp','sweat'],['s9','달 기지도 당일 도착','sp','box'],['me','택배 역사가 바뀐다!','sp','boom']],
+  [['me','이 소용돌이는 뭐지?','sp','sweat'],['s10','보내는 순간 도착합니다','sp','star'],['me','기다릴 필요가 없네?','sp','box'],['doyun','이건 반칙이잖아!','sp','boom']]
+];
+var CM_NAME={park:'박 반장',doyun:'도윤',minji:'민지',gran:'503호 할머니',me:'나'};
+function cmChar(k,r){
+  if(k==='me'){ var o=OUTFIT[Math.min(OUTFIT.length-1,Math.max(0,r))]; return arPerson({skin:'#f4c8a0',shirt:o.u,pants:'#2f3340',hair:'#3a2a20',cap:o.h||null,tie:o.tie||null}); }
+  if(k==='park') return arPerson({skin:'#e9b48a',shirt:'#ff8a5c',pants:'#4a3a2c',hair:'#3a2a20',cap:'#e0662f'}).replace('</g></svg>','<path d="M17 21 Q24 30 31 21 Q30 26 24 27 Q18 26 17 21Z" fill="#3a2a20" stroke-width="1.4"/></g></svg>');
+  if(k==='doyun') return arPerson({skin:'#f4c8a0',shirt:'#4f84d9',pants:'#22252c',hair:'#1f1a17'}).replace('</g></svg>','<path d="M20 23 Q25 25 29 21" fill="none" stroke-width="2"/></g></svg>');
+  if(k==='minji') return arPerson({skin:'#f4c8a0',shirt:'#ff8fc3',pants:'#3a4158',hair:'#5a3a24'}).replace('</g></svg>','<path d="M33 12 Q42 14 40 26 Q36 20 33 18Z" fill="#5a3a24"/><circle cx="33" cy="12" r="2.4" fill="#ffd23f" stroke-width="1.2"/></g></svg>');
+  if(k==='gran') return arPerson({skin:'#e9c3a0',shirt:'#b98cff',pants:'#5b4a7a',hair:'#dcdcdc'}).replace('</g></svg>','<circle cx="24" cy="5" r="4" fill="#dcdcdc"/><path d="M17 18 H22 M26 18 H31" stroke-width="1.4"/></g></svg>');
+  if(k.charAt(0)==='s') return arStaff(+k.slice(1));
+  return arPerson({});
+}
+function cmFx(f){
+  if(f==='box') return arBox('c');
+  if(f==='coin') return AR_EV.coin();
+  if(f==='heart') return svA(40,36,'<path d="M20 34 C4 22 2 12 8 7 C14 2 19 6 20 10 C21 6 26 2 32 7 C38 12 36 22 20 34Z" fill="#ff5d7a"/>');
+  if(f==='star') return AR_ACC['⭐']();
+  if(f==='sweat') return svA(24,32,'<path d="M12 2 Q22 18 18 24 Q12 32 6 24 Q2 18 12 2Z" fill="#8fd0ff"/>');
+  if(f==='boom') return svA(48,48,'<path d="M24 2 L29 16 L44 10 L34 22 L46 30 L31 31 L32 46 L23 34 L12 44 L15 30 L2 26 L15 20 L8 8 L20 15Z" fill="#ffd23f"/>');
+  if(f==='gul') return svA(40,40,'<circle cx="20" cy="22" r="15" fill="#ff9a2e"/><path d="M20 7 Q24 2 30 4 Q26 9 20 8Z" fill="#5fbf5a" stroke-width="1.6"/><circle cx="14" cy="18" r="2" fill="#ffd08a" stroke="none"/>');
+  if(f==='cup') return svA(40,40,'<path d="M8 12 H28 L26 36 H10Z" fill="#fff"/><path d="M28 16 Q36 16 34 24 Q32 28 27 27" fill="none" stroke-width="2.4"/><path d="M14 4 Q12 8 15 10 M20 3 Q18 7 21 9" fill="none" stroke-width="1.8"/><rect x="9" y="18" width="18" height="6" fill="#b47a3c" stroke-width="1.4"/>');
+  if(f==='car') return arCar('#ff6b6b','scooter');
+  return '';
+}
+function cmBg(b){
+  if(b==='st') return arDeco('house')+arDeco('tree');
+  if(b==='nt') return arMoon()+arDeco('apt');
+  if(b==='hub') return arDeco('boxes')+arDeco('wh');
+  if(b==='of') return arDeco('tower')+arDeco('tower2');
+  if(b==='hm') return arDeco('apt2')+arDeco('tree');
+  if(b==='sp') return arDeco('earth')+arDeco('star');
+  return '';
+}
+function cmPanel(p,r,n){
+  var right=n%2===1;
+  return '<div class="cm-p bg-'+p[2]+(right?' rt':'')+'" data-n="'+n+'"><b class="cm-no">'+(n+1)+'</b><div class="cm-bg">'+cmBg(p[2])+'</div>'+
+    '<div class="cm-ch">'+cmChar(p[0],r)+'</div><div class="cm-fx">'+cmFx(p[3])+'</div>'+
+    '<p class="cm-b"><small>'+esc(CM_NAME[p[0]]||(p[0].charAt(0)==='s'?HELP[+p[0].slice(1)].n:''))+'</small>'+esc(p[1])+'</p></div>';
+}
+function cmGrid(pan,r){ return '<div class="cm-grid">'+pan.map(function(p,i){ return cmPanel(p,r,i); }).join('')+'</div>'; }
+function cmShow(i,fast){
+  var p=document.querySelector('.cm-grid .cm-p[data-n="'+i+'"]'); if(!p||p.classList.contains('on')) return;
+  p.classList.add('on');
+  if(fast||reduced()) return;
+  if(!an(p,{scale:[0.6,1.04,1],opacity:[0,1],rotate:[i%2?3:-3,0],duration:520,ease:'outBack'})) cssPop(p,'pop');
+  var ch=p.querySelector('.cm-ch'); if(ch) an(ch,{translateY:[14,0],duration:420,ease:'outQuad'});
+  var fx=p.querySelector('.cm-fx'); if(fx) an(fx,{scale:[0,1.3,1],rotate:[-20,0],delay:220,duration:500,ease:'outBack'});
+  sTalk();
+}
+/* 승진 만화 (예전 대사 창을 대신해요) */
+function storyModal(r){
+  var car=CAREER[r];
+  T.st={r:r,i:0,lines:CM_R[r]||[],un:(T.pendUn||[]).slice(),typing:0,comic:1};
+  T.pendUn=[];
+  queueModal(function(){
+    return '<div class="cg-story cm"><div class="cg-st-hd"><small>'+(r===0?'첫 출근':'승진했어요')+'</small><h3 id="cgStT">'+esc(car.n)+'</h3>'+
+      (r>Math.max(S.story,0)?'<span class="cg-st-rw">⭐ +'+2*(r-Math.max(S.story,0))+'</span>':'')+'</div>'+cmGrid(CM_R[r]||[],r)+'<div class="cg-st-body cm-end" id="cgStB"></div>'+
+      '<div class="cg-mo-row"><button type="button" class="cg-btn" data-cg="stskip">다 보기</button><button type="button" class="cg-btn go" data-cg="stnext" id="cgStN">다음 ▶</button></div></div>';
+  },function(box){
+    an(box.querySelector('#cgStT'),{scale:[0.4,1.15,1],opacity:[0,1],letterSpacing:['.3em','-.03em'],duration:800,ease:'outElastic(1,.7)'});
+    if(r) burst(box.getBoundingClientRect().width/2,60,12,['🎉','⭐','✨']);
+    stRender();
+  });
+}
+function stRender(){
+  var s=T.st, b=$('#cgStB'), nb=$('#cgStN'); if(!s||!b) return;
+  var i;
+  if(s.i<s.lines.length){ for(i=0;i<s.i;i++) cmShow(i,1); cmShow(s.i); b.innerHTML=''; if(nb) nb.textContent=s.i===s.lines.length-1?'마무리 ▶':'다음 ▶'; return; }
+  for(i=0;i<s.lines.length;i++) cmShow(i,1);
+  var nx=CAREER[s.r+1], h='<div class="cg-unl">';
+  if(s.un.length){ h+='<small>새로 열렸어요</small>'; s.un.forEach(function(k){ h+='<b>'+esc(UNLOCK_N[k]||k)+'</b>'; }); }
+  if(nx) h+='<small>다음 목표</small><em>'+esc(nx.n)+' · 지금까지 번 돈 '+won(nx.t)+'</em>';
+  else h+='<em>모든 승진을 이뤘어요. 이제 전설을 써 내려가요!</em>';
+  b.innerHTML=h+'</div>';
+  if(LIB.motion&&!reduced()){ try{ LIB.motion.animate(b.querySelectorAll('.cg-unl > *'),{opacity:[0,1],y:[10,0]},{delay:LIB.motion.stagger?LIB.motion.stagger(0.08):0,duration:0.3}); }catch(e){} }
+  if(s.un.length) sWin();
+  if(nb) nb.textContent='계속하기';
+}
+/* 직원 첫 고용 만화 · 도감에서 다시 보기 */
+function cmSeen(k,i){ S.cm=S.cm||{r:[],h:[]}; return !!(S.cm[k]&&S.cm[k][i]); }
+function hireComic(i){
+  if(!CM_H[i]||cmSeen('h',i)||S.tut<COACH.length) return;
+  cmOpen('h',i);
+}
+function cmOpen(k,i){
+  var pan=k==='h'?CM_H[i]:CM_R[i]; if(!pan) return;
+  var first=k==='h'&&!cmSeen('h',i), r=careerOf(S.st.earnAll);
+  T.cmv={k:k,i:i,step:0,first:first};
+  var ttl=k==='h'?('새 직원 · '+HELP[i].n):CAREER[i].n;
+  queueModal(function(){
+    return '<div class="cg-story cm"><div class="cg-st-hd"><small>'+(k==='h'?'처음 만난 날':'승진 만화 다시 보기')+'</small><h3>'+esc(ttl)+'</h3>'+(first?'<span class="cg-st-rw">⭐ +1</span>':'')+'</div>'+
+      cmGrid(pan,k==='r'?i:r)+'<div class="cg-mo-row"><button type="button" class="cg-btn" data-cg="cmall">다 보기</button><button type="button" class="cg-btn go" data-cg="cmnext" id="cgCmN">다음 ▶</button></div></div>';
+  },function(){ cmShow(0); });
+}
+function cmNext(all){
+  var v=T.cmv; if(!v) return;
+  var n=(v.k==='h'?CM_H[v.i]:CM_R[v.i]).length;
+  if(v.step>=n-1||all){
+    if(all&&v.step<n-1){ for(var j=0;j<n;j++) cmShow(j,1); v.step=n-1; var nb0=$('#cgCmN'); if(nb0) nb0.textContent='닫기'; return; }
+    T.cmv=null;
+    if(v.k==='h'){ S.cm=S.cm||{r:[],h:[]}; if(!S.cm.h[v.i]){ S.cm.h[v.i]=1; S.star+=1; floatText(lvW()/2,120,'⭐ 별점 +1','tip'); } save(); }
+    closeModal(); renderList(true); paintTop(true); return;
+  }
+  v.step++; cmShow(v.step); sClick();
+  var nb=$('#cgCmN'); if(nb&&v.step>=n-1) nb.textContent='닫기';
+}
+function bookHTML(){
+  var h='<div class="cm-book"><b class="cm-bt">📖 만화 도감</b><div class="cm-bg2">', rk=Math.max(0,S.story), i, got=0, tot=CM_R.length+CM_H.length;
+  for(i=0;i<CM_R.length;i++){ var ok=i<=rk; if(ok) got++; h+='<button type="button" class="cm-slot'+(ok?'':' lk')+'" data-cg="cmplay" data-i="r'+i+'"'+(ok?'':' aria-disabled="true"')+'><span>'+(ok?cmChar('me',i):AR_TAB.q())+'</span><i>'+(ok?esc(CAREER[i].n):'승진하면')+'</i></button>'; }
+  for(i=0;i<CM_H.length;i++){ var ok2=(S.hp[i]||0)>0, nw=ok2&&!cmSeen('h',i); if(ok2) got++; h+='<button type="button" class="cm-slot'+(ok2?'':' lk')+(nw?' nw':'')+'" data-cg="cmplay" data-i="h'+i+'"'+(ok2?'':' aria-disabled="true"')+'><span>'+(ok2?arStaff(i):AR_TAB.q())+'</span><i>'+(ok2?esc(HELP[i].n):'뽑으면')+'</i>'+(nw?'<em>NEW</em>':'')+'</button>'; }
+  return h+'</div><small class="cm-cnt">'+got+' / '+tot+'편 모음</small></div>';
+}
+function cmPlay(key){
+  var k=String(key||'').charAt(0), i=parseInt(String(key).slice(1),10); if(isNaN(i)) return;
+  if(k==='r'&&i<=Math.max(0,S.story)) cmOpen('r',i);
+  else if(k==='h'&&(S.hp[i]||0)>0) cmOpen('h',i);
+}
+var CM_CSS=[
+'.cg-story.cm .cg-st-hd{margin-bottom:8px}',
+'.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 8px}',
+'.cm-p{position:relative;aspect-ratio:1/1.2;border:3px solid '+AO+';border-radius:6px;overflow:hidden;background:#cfeaff;visibility:hidden;box-shadow:0 3px 0 rgba(0,0,0,.35)}',
+'.cm-p.on{visibility:visible}',
+'.cm-p.bg-nt{background:#26305a}.cm-p.bg-hub{background:#f3e3c3}.cm-p.bg-of{background:#d9e6f5}.cm-p.bg-hm{background:#ffe9d2}.cm-p.bg-sp{background:#1b1f3e}.cm-p.bg-st{background:#cfeaff}',
+'.cm-p::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;background:rgba(43,29,22,.12)}',
+'.cm-no{position:absolute;left:4px;top:3px;font-size:9px;font-weight:950;color:'+AO+';background:#fff;border:1.5px solid '+AO+';border-radius:6px;padding:0 4px;z-index:3}',
+'.cm-bg{position:absolute;right:4px;bottom:16%;font-size:34px;line-height:0;opacity:.6;display:flex;gap:2px}',
+'.cm-ch{position:absolute;left:8%;bottom:4%;font-size:50px;line-height:0;z-index:1}',
+'.cm-p.rt .cm-ch{left:auto;right:10%}.cm-p.rt .cm-ch svg{transform:scaleX(-1)}',
+'.cm-fx{position:absolute;right:12%;bottom:34%;font-size:26px;line-height:0;z-index:2}',
+'.cm-p.rt .cm-fx{right:auto;left:12%}',
+'.cm-b{position:absolute;left:5px;right:5px;top:16px;margin:0;padding:4px 7px 5px;background:#fff;border:2px solid '+AO+';border-radius:10px;font-size:11px;line-height:1.3;font-weight:850;color:'+AO+';z-index:3;text-align:left;word-break:keep-all}',
+'.cg-story .cm-p .cm-b{color:'+AO+';opacity:1}',
+'.cm-b::after{content:"";position:absolute;left:22px;bottom:-8px;border:6px solid transparent;border-top:8px solid '+AO+';border-bottom:0}',
+'.cm-p.rt .cm-b::after{left:auto;right:22px}',
+'.cm-b small{display:block;font-size:9px;font-weight:950;color:#a0522d;margin-bottom:1px}',
+'.cm-end{min-height:0;margin:0 0 10px}',
+'.cm-book{margin:4px 0 10px;padding:10px;border-radius:16px;background:#fff6e0;border:2px solid '+AO+';color:'+AO+'}',
+'.cm-bt{display:block;font-size:13px;font-weight:950;margin-bottom:8px}',
+'.cm-bg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}',
+'.cm-slot{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;border-radius:12px;border:2px solid '+AO+';background:#fff;color:'+AO+';font:inherit}',
+'.cm-slot span{line-height:0;font-size:34px}.cm-slot i{font-style:normal;font-size:9.5px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+'.cm-slot.lk{background:#e5dfd2;opacity:.75}.cm-slot.lk span{font-size:26px}',
+'.cm-slot em{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:8.5px;font-weight:950;background:#ff4d4f;color:#fff;border-radius:8px;padding:1px 4px}',
+'.cm-cnt{display:block;margin-top:7px;font-size:10.5px;font-weight:800;opacity:.8}'
+].join('\n');
+
+/* ---------- 무지개 콤보 게이지: 빠르게 누를수록 ×1.2 → ×1.5 ---------- */
+var CB_TIER=[[10,1.2],[30,1.3],[60,1.4],[100,1.5]];
+function comboTier(n){ var t=-1; for(var i=0;i<CB_TIER.length;i++) if(n>=CB_TIER[i][0]) t=i; return t; }
+function cbPaint(el){
+  var n=T.combo, t=comboTier(n), lo=t<0?0:CB_TIER[t][0], hi=t<CB_TIER.length-1?CB_TIER[t+1][0]:lo, p=hi>lo?(n-lo)/(hi-lo):1;
+  if(!el.firstChild) el.innerHTML='<div class="cb-top"><b class="cb-n"></b><small>콤보</small><i class="cb-x"></i></div><div class="cb-trk"><span class="cb-fill"></span></div><div class="cb-cd"><span></span></div><span class="cb-tk"></span>';
+  el.className='cg-combo t'+(t+1);
+  el.querySelector('.cb-n').textContent=n;
+  el.querySelector('.cb-x').textContent='×'+comboMult().toFixed(1);
+  el.querySelector('.cb-fill').style.width=(t<0?n/10:p)*100+'%';
+  el.querySelector('.cb-tk').textContent=t<CB_TIER.length-1?((CB_TIER[t+1][0]-n)+'번 더 → ×'+CB_TIER[t+1][1].toFixed(1)):'최고 배율!';
+  var cd=el.querySelector('.cb-cd span');
+  if(cd&&cd.animate){ try{ if(T.cbAnim) T.cbAnim.cancel(); T.cbAnim=cd.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:Math.max(comboWin(),(T.keepUntil||0)-Date.now()),fill:'forwards'}); }catch(e){} }
+  if(t!==T.cbT){
+    var up=t>(T.cbT==null?-1:T.cbT); T.cbT=t;
+    if(up&&t>=0){
+      sCombo(CB_TIER[t][0]); vib(12);
+      var sc=$('#cgScene'), r=sc?sc.getBoundingClientRect():{width:300,height:220};
+      floatText(r.width/2,r.height*0.32,'🌈 ×'+CB_TIER[t][1].toFixed(1)+'!','combo');
+      if(!an(el,{scale:[1,1.35,1],rotate:[0,-4,4,0],duration:520,ease:'outElastic(1,.6)'})) cssPop(el,'pop');
+      if(t>=2) burst(r.width/2,r.height*0.18,t>=3?14:8,['🌈','✨','⭐']);
+    }
+  }
+}
+var CB_CSS=[
+'.cg .cg-combo{right:auto;left:calc(47% - min(17%,82px));transform:none;top:calc(var(--ht,0px) + 8px);display:block;width:min(34%,164px);box-sizing:border-box;padding:4px 8px 5px;border-radius:14px;background:#fff6e0;border:2px solid '+AO+';color:'+AO+';box-shadow:0 3px 0 rgba(43,29,22,.35);font-size:10px}',
+'.cg.imm .cg-combo{top:calc(var(--ht) + 8px)}',
+'.cb-top{display:flex;align-items:baseline;gap:3px;line-height:1}',
+'.cb-n{font-size:17px;font-weight:950;letter-spacing:-.04em}.cb-top small{font-size:10px;font-weight:900}',
+'.cb-x{margin-left:auto;position:relative;z-index:1;font-style:normal;font-size:15px;font-weight:950;color:#e0462f}',
+'.cb-trk{position:relative;height:9px;margin-top:3px;border-radius:6px;background:#e9dcc0;border:1.5px solid '+AO+';overflow:hidden}',
+'.cb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#ff4d4f,#ff9a2e,#ffd23f,#5fbf5a,#3fc3e8,#5f7dff,#b98cff,#ff4d4f);background-size:200% 100%;transition:width .12s}',
+'.cg-combo.t3 .cb-fill,.cg-combo.t4 .cb-fill{animation:cbRb 1.1s linear infinite}',
+'.cb-tk{display:block;margin-top:2px;font-size:9px;font-weight:900;color:#7a5a40;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.cb-cd{height:3px;margin-top:3px;border-radius:2px;background:rgba(43,29,22,.15);overflow:hidden}.cb-cd span{display:block;height:100%;background:'+AO+';transform-origin:left center}',
+'.cg-combo.t2{background:#fff3c4}.cg-combo.t3{background:#ffe2c4}.cg-combo.t4{background:linear-gradient(90deg,#ffd6d6,#fff1b8,#d6f5d0,#d2ecff,#ead8ff);animation:cbGl 1s ease-in-out infinite alternate}',
+'@keyframes cbRb{to{background-position:-200% 0}}',
+'@keyframes cbGl{to{box-shadow:0 3px 0 rgba(43,29,22,.35),0 0 16px rgba(255,120,200,.75)}}',
+'@media (prefers-reduced-motion:reduce){.cg-combo .cb-fill,.cg-combo.t4{animation:none}}'
+].join('\n');
+
 
 /* ---------------- 2판: 몰입 · 콤보 · 택배 종류 · 이야기 ---------------- */
 var RUSH_CD=300000, LOGOS=['🚚','🦊','⚡','🐉','🌟','🦅','🐻','🚀','🍊','💎'];
@@ -986,7 +1199,7 @@ function has(k){
 function lockTxt(k){ if(k==='card') return '수습 교육을 마치면 열려요'; return CAREER[unlockAt(k)].n+'(으)로 승진하면 열려요'; }
 function peakLen(){ return 10+3*(S.perk.peak||0)+cardB('peak'); }
 function comboWin(){ return 650+cardB('combo'); }
-function comboMult(){ return 1+Math.min(T.combo,100)*0.005; }
+function comboMult(){ var t=comboTier(T.combo); return t<0?1+T.combo*0.015:CB_TIER[t][1]; }
 function rentBase(){ var s=0; for(var i=0;i<BLDG.length;i++) s+=BLDG[i].r*(S.bd[i]||0); return s; }
 function rentCap(){ return C().rent*(3600+1800*(S.home||0)); }
 function buff(k,x,sec){ var b=T.buffs[k]; if(b&&Date.now()<b.until&&b.x>x){ b.until=Math.max(b.until,Date.now()+sec*1000); return; } T.buffs[k]={x:x,until:Date.now()+sec*1000}; }
@@ -1108,10 +1321,9 @@ function deliver(){
 }
 function paintCombo(){
   var el=$('#cgCombo'); if(!el) return;
-  if(T.combo<5){ if(!el.hidden) el.hidden=true; return; }
+  if(T.combo<5){ if(!el.hidden){ el.hidden=true; T.cbT=null; } return; }
   el.hidden=false;
-  el.className='cg-combo'+(T.combo>=100?' c3':(T.combo>=50?' c2':(T.combo>=20?' c1':'')));
-  el.innerHTML='<b>'+T.combo+'</b> 콤보<i>×'+comboMult().toFixed(2)+'</i>';
+  cbPaint(el);
 }
 function comboMilestone(n){
   if([25,50,100,150,200,300,400,500].indexOf(n)<0&&!(n>500&&n%250===0)) return;
@@ -1123,46 +1335,6 @@ function comboMilestone(n){
 }
 
 /* ---------- 이야기 장면 ---------- */
-function storyModal(r){
-  var car=CAREER[r];
-  T.st={r:r,i:0,lines:car.sc,un:(T.pendUn||[]).slice(),typing:0};
-  T.pendUn=[];
-  queueModal(function(){
-    return '<div class="cg-story"><div class="cg-st-hd"><small>'+(r===0?'첫 출근':'승진했어요')+'</small><h3 id="cgStT">'+esc(car.n)+'</h3>'+
-      (r>Math.max(S.story,0)?'<span class="cg-st-rw">⭐ +'+2*(r-Math.max(S.story,0))+'</span>':'')+'</div><div class="cg-st-body" id="cgStB"></div>'+
-      '<div class="cg-mo-row"><button type="button" class="cg-btn" data-cg="stskip">건너뛰기</button><button type="button" class="cg-btn go" data-cg="stnext" id="cgStN">다음 ▶</button></div></div>';
-  },function(box){
-    an(box.querySelector('#cgStT'),{scale:[0.4,1.15,1],opacity:[0,1],letterSpacing:['.3em','-.03em'],duration:800,ease:'outElastic(1,.7)'});
-    if(r) burst(box.getBoundingClientRect().width/2,60,12,['🎉','⭐','✨']);
-    stRender();
-  });
-}
-function stRender(){
-  var s=T.st, b=$('#cgStB'), nb=$('#cgStN'); if(!s||!b) return;
-  clearInterval(s.typing); s.typing=0;
-  if(s.i<s.lines.length){
-    var L=s.lines[s.i], p=PPL[L[0]]||PPL.me, txt=L[1];
-    b.innerHTML='<div class="cg-say"><span class="who" style="--c:'+p.c+'"><i id="cgWho">'+p.ic+'</i><b>'+esc(p.n)+'</b></span><p id="cgSay"></p></div>';
-    var sy=b.querySelector('#cgSay');
-    mo(b.querySelector('#cgWho'),{scale:[0.3,1.15,1],rotate:[-15,0]},{type:'spring',stiffness:500,damping:16});
-    mo(b.querySelector('.cg-say'),{opacity:[0,1],y:[12,0]},{duration:0.25});
-    if(reduced()){ sy.textContent=txt; }
-    else{
-      var n=0; s.full=txt;
-      s.typing=setInterval(function(){ n+=1; sy.textContent=txt.slice(0,n); if(n%3===0) sTalk(); if(n>=txt.length){ clearInterval(s.typing); s.typing=0; } },26);
-    }
-    if(nb) nb.textContent='다음 ▶';
-  }else{
-    var nx=CAREER[s.r+1], h='<div class="cg-unl">';
-    if(s.un.length){ h+='<small>새로 열렸어요</small>'; s.un.forEach(function(k){ h+='<b>'+esc(UNLOCK_N[k]||k)+'</b>'; }); }
-    if(nx) h+='<small>다음 목표</small><em>'+esc(nx.n)+' · 지금까지 번 돈 '+won(nx.t)+'</em>';
-    else h+='<em>모든 승진을 이뤘어요. 이제 전설을 써 내려가요!</em>';
-    b.innerHTML=h+'</div>';
-    if(LIB.motion&&!reduced()){ try{ LIB.motion.animate(b.querySelectorAll('.cg-unl > *'),{opacity:[0,1],y:[10,0]},{delay:LIB.motion.stagger?LIB.motion.stagger(0.08):0,duration:0.3}); }catch(e){} }
-    if(s.un.length) sWin();
-    if(nb) nb.textContent='계속하기';
-  }
-}
 function stNext(){
   var s=T.st; if(!s) return;
   if(s.typing){ clearInterval(s.typing); s.typing=0; var sy=$('#cgSay'); if(sy) sy.textContent=s.full; return; }
@@ -2524,6 +2696,7 @@ function norm(o){
   /* 2판 항목 · 1판 저장에는 없어요 */
   var at=o.att&&typeof o.att==='object'?o.att:{};
   r.mile=Math.max(0,Math.min(400,Math.floor(fin(o.mile,0))));
+  r.cm={r:[],h:[]}; if(o.cm&&typeof o.cm==='object'&&Array.isArray(o.cm.h)) for(k=0;k<11;k++) if(o.cm.h[k]) r.cm.h[k]=1;
   r.sk={}; if(o.sk&&typeof o.sk==='object'){ ['rush','gold'].forEach(function(k){ var v=Number(o.sk[k])||0; if(v>0&&v<Date.now()+300000) r.sk[k]=v; }); }
   r.att={n:Math.max(0,Math.min(27,Math.floor(fin(at.n,0)))),last:/^\d{4}-\d\d-\d\d$/.test(String(at.last||''))?String(at.last):'',mo:Math.max(0,Math.min(999,Math.floor(fin(at.mo,0))))};
   var v1=!(Number(o.v)>=2);
@@ -2861,7 +3034,7 @@ function renderList(force){
       h+=rowHTML({k:'p'+p.id,ic:p.ic,n:p.n,lv:p.max>=999?('Lv.'+lv):(lv+'/'+p.max),d:esc(p.d),can:!mx&&S.star>=cost,act:'perk',i:p.id,btn:mx?'완료':('⭐ '+cost)});
     });
   }else if(T.tab==='rec'){
-    h+=recHTML();
+    h+=bookHTML()+recHTML();
   }
   if(!force&&Date.now()<T.hold) return;
   if(force||box.getAttribute('data-tab')!==T.tab||T.listH!==h){
@@ -3548,6 +3721,9 @@ function bind(){
     else if(a==='tutskip'){ S.tut=COACH.length; save(); clearHl(); var co=$('#cgCoach'); if(co) co.hidden=true; renderTabs(); toast('수습 교육을 건너뛰었어요'); }
     else if(a==='tutbox'){ closeModal(); setTab('card'); openBox(); }
     else if(a==='stnext') stNext();
+    else if(a==='cmnext') cmNext();
+    else if(a==='cmall') cmNext(true);
+    else if(a==='cmplay') cmPlay(t.getAttribute('data-i'));
     else if(a==='stskip'){ var s=T.st; if(s){ if(s.i<s.lines.length){ clearInterval(s.typing); s.typing=0; s.i=s.lines.length; stRender(); } else stEnd(); } }
     else if(a==='co') companyModal();
     else if(a==='logo'){ T.logoPick=i; $$('.cg-logos button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-i')===i); }); sClick(); }
@@ -3571,7 +3747,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
@@ -3621,5 +3797,5 @@ function reload(){
   S=load(); T.rank=careerOf(S.st.earnAll); calc();
   if(T.entered) paintAll();
 }
-window.QFCourier={mount:mount,enter:enter,leave:leave,flush:flush,reload:reload,_t:{S:function(){ return S; },T:T,calc:calc,fmt:fmt,costN:costN,maxN:maxN,EQUIP:EQUIP,HELP:HELP,VEH:VEH,CAREER:CAREER,norm:norm,cardB:cardB,has:has,lv:function(k){ var B=lvBounds(); if(B&&LV_EVS[k]) LV_EVS[k](B); },wx:function(w){ T.wx=w==='clear'?'rain':'clear'; T.wxNext=0; var o=Math.random; Math.random=function(){ return w==='rain'?0.9:(w==='snow'?0.6:0.1); }; try{ lvWeather(Date.now(),false); }finally{ Math.random=o; } },tod:function(t){ T.todF=t||null; },ev:function(){ spawnEv(); openEv(); },evc:function(k){ var b=document.querySelector('#cgModalBox [data-cg="evc"][data-i="'+(k||'b')+'"]'); if(b) b.click(); },box:function(){ S.box=(S.box||0)+1; openBox(); }}};
+window.QFCourier={mount:mount,enter:enter,leave:leave,flush:flush,reload:reload,_t:{S:function(){ return S; },T:T,calc:calc,fmt:fmt,costN:costN,maxN:maxN,EQUIP:EQUIP,HELP:HELP,VEH:VEH,CAREER:CAREER,norm:norm,cm:function(k,i){ if(k==='s') storyModal(i); else cmOpen(k,i); },cardB:cardB,has:has,lv:function(k){ var B=lvBounds(); if(B&&LV_EVS[k]) LV_EVS[k](B); },wx:function(w){ T.wx=w==='clear'?'rain':'clear'; T.wxNext=0; var o=Math.random; Math.random=function(){ return w==='rain'?0.9:(w==='snow'?0.6:0.1); }; try{ lvWeather(Date.now(),false); }finally{ Math.random=o; } },tod:function(t){ T.todF=t||null; },ev:function(){ spawnEv(); openEv(); },evc:function(k){ var b=document.querySelector('#cgModalBox [data-cg="evc"][data-i="'+(k||'b')+'"]'); if(b) b.click(); },box:function(){ S.box=(S.box||0)+1; openBox(); }}};
 })();
