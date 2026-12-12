@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-6">
+<meta name="qf-ver" content="2026.12.12-7">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3540,6 +3540,16 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 .sj-gods span b{font-size:calc(15px*var(--fs-scale));font-weight:900;color:var(--tx);font-variant-numeric:tabular-nums}
 .sj-gods span.on{color:var(--mint-tx-b);border-color:rgba(var(--mint-rgb),.42);background:rgba(var(--mint-rgb),.12)}
 .sj-sec .ft-lucky{margin-top:9px}
+.sj-du{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 1px 8px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sj-du::-webkit-scrollbar{display:none}
+.sj-du-c{flex:0 0 58px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:12px;
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line)}
+.sj-du-c span{font-size:calc(9px*var(--fs-scale));font-weight:800;color:var(--tx-3);font-variant-numeric:tabular-nums}
+.sj-du-c b{font-size:calc(16px*var(--fs-scale));font-weight:800;line-height:1.2}
+.sj-du-c em{font-style:normal;font-size:calc(8.5px*var(--fs-scale));font-weight:700;color:var(--tx-3)}
+.sj-du-c.on{border-color:rgba(var(--mint-rgb),.55);background:rgba(var(--mint-rgb),.13);box-shadow:0 0 0 1px rgba(var(--mint-rgb),.25) inset}
+.sj-du-c.on span{color:var(--mint-tx-b)}
+.sj-gen{margin-top:9px}
 .sj-lnk{appearance:none;border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--mint-tx-b);text-decoration:underline;cursor:pointer}
 .ft-prof{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);margin-bottom:9px}
 .ft-prof-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -3733,6 +3743,8 @@ html.theme-light .ft-frow p.ft-fc{color:#b23b2c}
 .ft-seg button.on{background:linear-gradient(135deg,rgba(var(--mint-rgb),.26),rgba(var(--cyan-rgb),.16));
   border-color:rgba(var(--mint-rgb),.6);color:var(--tx);box-shadow:0 8px 18px -14px rgba(var(--mint-rgb),.9)}
 .ft-seg button.on{color:var(--mint-tx-b)}
+.ft-seg.ft-seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ft-opt{font-style:normal;font-weight:650;color:var(--tx-3);font-size:.9em;margin-left:3px}
 .ft-chk{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:11px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);
   font-size:calc(11px*var(--fs-scale));font-weight:700;color:var(--tx-2)}
 .ft-chk input{width:17px;height:17px;accent-color:var(--mint)}
@@ -7078,7 +7090,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-6';
+const QF_VER = '2026.12.12-7';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14248,7 +14260,7 @@ function btxWallet(){
   if(w.conv&&typeof w.conv==='object') o.conv={exp:Math.max(0,Math.round(Number(w.conv.exp)||0)),usdt:Math.max(0,btxR2(w.conv.usdt)),at:Number(w.conv.at)||0};
   return o;
 }
-/* v2026.12.12-6 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
+/* v2026.12.12-7 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
    USDT 기록은 잔액 0 + conv(돌려준 양·시각)로 남긴다. EXP(게임 손익)와 USDT 기록에 같은 시각을 찍어
    다른 기기와는 '더 최신 값' 규칙으로 맞춰지므로 두 번 들어가지 않는다.
    로그인했으면 계정 기록을 먼저 받아 합친 뒤에 돌려준다 (qfApplyBundleInner). */
@@ -20524,6 +20536,11 @@ function ftSetupHTML(p,edit){
   h+='<div class="ft-f"><span>달력</span><div class="ft-seg" id="ftCalSeg">'+
      '<button type="button" data-cal="solar" class="'+(cal==='solar'?'on':'')+'">양력</button>'+
      '<button type="button" data-cal="lunar" class="'+(cal==='lunar'?'on':'')+'">음력</button></div></div>';
+  var gen=p&&(p.gender==='m'||p.gender==='f')?p.gender:'';
+  h+='<div class="ft-f"><span>성별 <i class="ft-opt">사주풀이 대운용 · 선택</i></span><div class="ft-seg ft-seg3" id="ftGenSeg">'+
+     '<button type="button" data-gen="m" class="'+(gen==='m'?'on':'')+'">남</button>'+
+     '<button type="button" data-gen="f" class="'+(gen==='f'?'on':'')+'">여</button>'+
+     '<button type="button" data-gen="" class="'+(gen===''?'on':'')+'">안 함</button></div></div>';
   h+='<label class="ft-f"><span>태어난 시간</span><select id="ftBirthTime" aria-label="태어난 시간"><option value="unknown">모름 (시주 없이)</option>';
   for(var i=0;i<12;i++){
     h+='<option value="'+i+'"'+(bt===String(i)?' selected':'')+'>'+ftHourShort(i)+'</option>';
@@ -21046,7 +21063,10 @@ function ftSaveProfile(){
     if(!ftSolarToLunar(y,m,d)){ fail('양력 날짜를 확인해 주세요.'); return; }
   }
   var bt=sel?String(sel.value):'unknown';
-  ftProfileSet({birthDate:v,calType:cal,birthTime:bt,birthLeap:isLeap?true:false});
+  var gs=$('#ftGenSeg'), gon=gs?gs.querySelector('[data-gen].on'):null, gv=gon?gon.getAttribute('data-gen'):'';
+  var np={birthDate:v,calType:cal,birthTime:bt,birthLeap:isLeap?true:false};
+  if(gv==='m'||gv==='f') np.gender=gv;
+  ftProfileSet(np);
   FT_UI.mode='auto'; FT_TODAYONLY=false;
   ftRender();
   toast('생일을 저장했어요 · 이제 진짜 만세력으로 봐요');
@@ -21061,6 +21081,12 @@ function ftBind(){
         var seg=$('#ftCalSeg'), all=seg?seg.querySelectorAll('[data-cal]'):[];
         for(var i=0;i<all.length;i++) all[i].className=(all[i]===cal?'on':'');
         ftLeapPaint(); return;
+      }
+      var gen=e.target.closest('#ftGenSeg [data-gen]');
+      if(gen){
+        var gall=$('#ftGenSeg').querySelectorAll('[data-gen]');
+        for(var gi=0;gi<gall.length;gi++) gall[gi].className=(gall[gi]===gen?'on':'');
+        return;
       }
       if(e.target.closest('#ftSave')){ ftSaveProfile(); return; }
       if(e.target.closest('#ftEdit')){ FT_UI.mode=ftProfileRaw()?'edit':'setup'; ftRender(); return; }
@@ -21087,7 +21113,7 @@ function ftBind(){
   if(mr) mr.addEventListener('click',function(){ ftOpen(); });
 }
 
-/* ---------- 📜 사주풀이 (v2026.12.12-6) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
+/* ---------- 📜 사주풀이 (v2026.12.12-7) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
 var SJ_BACK=false;
 var SJ_STEM_TXT=[
   {nat:'곧게 뻗는 큰 나무처럼 한번 정한 방향은 끝까지 밀고 가는 사람이에요. 앞장서서 길을 여는 걸 좋아하고, 남이 안 하는 일을 먼저 시작합니다.',
@@ -21158,6 +21184,67 @@ var SJ_YEAR_TXT={
   '정인':'도와주는 사람이 나타나는 해예요. 문서·계약 운이 좋고, 소장님이나 선배의 도움이 큰 힘이 됩니다.'
 };
 function sjIga(w){ var t=String(w), c=t.charCodeAt(t.length-1); if(c<0xAC00||c>0xD7A3) return '이'; return ((c-0xAC00)%28)?'이':'가'; }
+var SJ_DAEUN_TXT={
+  '비견':'내 힘으로 서는 10년이에요. 독립심이 커지고 내 판을 꾸리고 싶어지는 시기라, 혼자 결정할 일이 많아집니다.',
+  '겁재':'경쟁과 지출이 함께 커지는 10년이에요. 사람 때문에 돈이 새기 쉬우니 보증·동업은 문서로 단단히.',
+  '식신':'먹고사는 힘이 붙는 10년이에요. 몸으로 익힌 일이 그대로 수입이 되고, 마음도 비교적 편안합니다.',
+  '상관':'재주와 말이 빛나는 10년이에요. 새 방식을 시도하기 좋지만, 윗사람·규칙과 부딪히지 않게 조절이 필요해요.',
+  '편재':'돈과 기회가 크게 움직이는 10년이에요. 부업·사업 기회가 붙는 만큼 씀씀이도 커지니 기록이 핵심이에요.',
+  '정재':'차곡차곡 모으는 10년이에요. 꾸준한 수입과 저축이 잘 맞고, 살림의 기반을 다지기 좋습니다.',
+  '편관':'압박과 책임이 커지는 10년이에요. 버티는 만큼 한 단계 올라서지만, 건강과 과로 관리가 꼭 필요해요.',
+  '정관':'자리와 신뢰가 쌓이는 10년이에요. 규칙대로 성실하게 가면 좋은 자리·좋은 평가로 돌아옵니다.',
+  '편인':'방향을 바꾸고 새로 배우는 10년이에요. 새 기술·자격이 길을 여는데, 생각보다 실행이 늦지 않게.',
+  '정인':'도움과 배움이 들어오는 10년이에요. 문서·계약 운이 좋고, 이끌어 주는 사람이 곁에 생깁니다.'
+};
+function sjIdx60(st,br){ for(var i=0;i<60;i++) if(i%10===st&&i%12===br) return i; return 0; }
+function sjDaeun(p,sd,ch){
+  var g=p&&p.gender; if(g!=='m'&&g!=='f') return null;
+  var yang=(ch.year.stem%2===0), fwd=(yang&&g==='m')||(!yang&&g==='f');
+  var hr=ch.hour?(ch.hour.branch*2)%24:12; /* 시 가운데(자시 0시 · 오시 12시) */
+  var bjd=ftJdn(sd.y,sd.m,sd.d)-0.5+(hr-9)/24;
+  var terms=[].concat(ftTerms(sd.y-1),ftTerms(sd.y),ftTerms(sd.y+1)).map(function(t){ return t.jd; }).sort(function(a,b){ return a-b; });
+  var tgt=null,i;
+  if(fwd){ for(i=0;i<terms.length;i++){ if(terms[i]>bjd){ tgt=terms[i]; break; } } }
+  else { for(i=terms.length-1;i>=0;i--){ if(terms[i]<=bjd){ tgt=terms[i]; break; } } }
+  if(tgt==null) return null;
+  var start=Math.max(1,Math.round(Math.abs(tgt-bjd)/3));
+  var base=sjIdx60(ch.month.stem,ch.month.branch), list=[];
+  for(i=1;i<=10;i++){
+    var k=((base+(fwd?i:-i))%60+60)%60;
+    list.push({age:start+(i-1)*10,stem:k%10,branch:k%12});
+  }
+  var now=new Date(), age=now.getFullYear()-sd.y-((now.getMonth()+1<sd.m||(now.getMonth()+1===sd.m&&now.getDate()<sd.d))?1:0);
+  var cur=-1; for(i=0;i<list.length;i++) if(age>=list[i].age) cur=i;
+  return {fwd:fwd,start:start,list:list,cur:cur,age:age};
+}
+function sjDaeunHTML(p,sd,ch){
+  var ds=ch.day.stem, du=sjDaeun(p,sd,ch);
+  var h='<div class="ft-sec sj-sec"><div class="ft-sec-h"><i>🧭</i>대운 · 10년마다 바뀌는 큰 흐름</div>';
+  if(!du){
+    return h+'<p>대운은 성별에 따라 흐르는 방향이 달라서 성별이 필요해요. 넣으면 10년 단위 흐름과 지금 내가 어느 대운에 있는지 보여 드려요.</p>'+
+      '<button type="button" class="ft-save sj-gen" id="sjGen">성별 넣고 대운 보기</button></div>';
+  }
+  h+='<div class="sj-du" id="sjDu">';
+  du.list.forEach(function(x,i){
+    var god=ftTenGod(ds,x.stem);
+    h+='<div class="sj-du-c'+(i===du.cur?' on':'')+'"><span>'+x.age+'세</span>'+
+      '<b class="ft-el-'+FT_GAN_EL[x.stem]+'">'+FT_GAN[x.stem]+'</b><b class="ft-el-'+FT_ZHI_EL[x.branch]+'">'+FT_ZHI[x.branch]+'</b><em>'+god+'</em></div>';
+  });
+  h+='</div>';
+  if(du.cur>=0){
+    var c=du.list[du.cur], god=ftTenGod(ds,c.stem), rel=ftRelation(ch.day.branch,c.branch);
+    var ex=(rel==='충')?' 내 일지와 부딪히는 대운이라 이사·이직 같은 변화가 생기기 쉬워요. 큰 결정은 천천히.':
+      ((rel==='육합'||rel==='삼합')?' 내 일지와 합이 드는 대운이라 사람과 흐름이 잘 붙어요.':'');
+    var nx=du.list[du.cur+1];
+    h+='<p class="ft-lead">지금은 '+c.age+'세부터 '+FT_GAN[c.stem]+FT_ZHI[c.branch]+'('+FT_GAN_KO[c.stem]+FT_ZHI_KO[c.branch]+') 대운 · '+god+'의 10년이에요.</p>'+
+      '<p>'+esc(SJ_DAEUN_TXT[god]||'')+ex+'</p>'+
+      (nx?'<p class="ft-dim">다음 대운은 '+nx.age+'세 '+FT_GAN[nx.stem]+FT_ZHI[nx.branch]+'('+ftTenGod(ds,nx.stem)+')예요.</p>':'');
+  }else{
+    h+='<p>첫 대운은 '+du.start+'세에 시작해요. 그 전까지는 월주의 기운이 흐름을 이끌어요.</p>';
+  }
+  h+='<p class="ft-dim">'+(p.gender==='m'?'남':'여')+'자 · '+(du.fwd?'순행':'역행')+' · 대운수 '+du.start+' (태어난 날과 가장 가까운 절기까지의 날수 ÷ 3, 만 나이 기준)</p></div>';
+  return h;
+}
 function sjOpen(){ openMS('mSajuWrap'); }
 function sjChars(ch){
   var out=[];
@@ -21285,6 +21372,7 @@ function sjHTML(p){
   h+='<div class="ft-sec sj-sec"><div class="ft-sec-h"><i>📅</i>올해와 내년 흐름</div>'+
     '<div class="ft-line"><span>'+ym.cycleYear+' '+y1.name+'</span><b><i>'+y1.god+'</i>의 해</b></div><p>'+esc(y1.txt)+'</p>'+
     '<div class="ft-line"><span>'+(ym.cycleYear+1)+' '+y2.name+'</span><b><i>'+y2.god+'</i>의 해</b></div><p>'+esc(y2.txt)+'</p></div>';
+  h+=sjDaeunHTML(p,sd,ch);
   /* 띠 궁합 · 귀인 */
   var pt=sjPartners(ch.year.branch);
   h+='<div class="ft-sec sj-sec"><div class="ft-sec-h"><i>🤝</i>사람 인연</div>'+
@@ -21292,7 +21380,7 @@ function sjHTML(p){
     '<div class="ft-line"><span>부딪히기 쉬운 띠</span><b>'+ftZodiacNames(pt.bad)+'</b></div>'+
     '<div class="ft-line"><span>귀인 띠</span><b>'+ftZodiacNames(FT_CHEONEUL[ds]||[])+'</b></div>'+
     '<p class="ft-dim">'+zo[0]+'띠는 '+esc(FT_ZODIAC_TRAIT[ch.year.branch])+' 기질, '+sign.n+'는 '+esc(FT_SIGN_TRAIT[sign.n]||'')+sjIga(FT_SIGN_TRAIT[sign.n]||'')+' 강점이에요.</p></div>';
-  h+='<p class="ft-fine sj-sec">재미로 보는 풀이예요. 년주는 입춘, 월주는 절기(태양황경) 기준이고, 대운은 성별이 필요해 넣지 않았어요. 생일은 오늘의 운세와 같이 쓰며 이 기기와 내 계정에만 저장됩니다.</p>';
+  h+='<p class="ft-fine sj-sec">재미로 보는 풀이예요. 년주는 입춘, 월주는 절기(태양황경) 기준이에요. 생일과 성별은 오늘의 운세와 같이 쓰며 이 기기와 내 계정에만 저장됩니다.</p>';
   return h;
 }
 function sjEmptyHTML(){
@@ -21311,6 +21399,7 @@ function sjRender(){
   }
   box.innerHTML=p?html:sjEmptyHTML();
   box.scrollTop=0;
+  try{ var dc=box.querySelector('.sj-du-c.on'), dw=$('#sjDu'); if(dc&&dw) dw.scrollLeft=Math.max(0,dc.offsetLeft-dw.clientWidth/2+dc.clientWidth/2); }catch(e){}
   mgDsLibs().then(function(){
     var secs=box.querySelectorAll('.sj-sec');
     for(var i=0;i<secs.length&&i<12;i++){
@@ -21322,7 +21411,8 @@ function sjBind(){
   var w=$('#mSajuWrap');
   if(w) w.addEventListener('click',function(e){
     if(e.target.closest('#sjStart')){ sjSetupGo(!!ftProfileRaw()); return; }
-    if(e.target.closest('#sjEdit')||e.target.closest('#sjAddTime')){ sjSetupGo(true); return; }
+    if(e.target.closest('#sjEdit')||e.target.closest('#sjAddTime')||e.target.closest('#sjGen')){ sjSetupGo(true); return; }
+    var du=e.target.closest('.sj-du-c'); if(du) mgDsMotion(du,{scale:[.94,1]},{type:'spring',stiffness:520,damping:20});
   });
   var b=$('#mgSaju');
   if(b) b.addEventListener('click',function(){
