@@ -1477,7 +1477,7 @@ function renderMyRoutine() {
       const on = scheduled(s, today);
       return `<li class="rstep mine${on ? '' : ' off'}" data-id="${esc(s.id)}"><span class="st">${esc(s.type)}</span><h3 data-editstep="${esc(s.id)}">${esc(s.name)}</h3>
         ${s.note ? `<p>${esc(s.note)}</p>` : ''}
-        <div class="tags">${s.ing.map(k => `<span class="tagc">${esc(INGREDIENTS[k].name)}</span>`).join('')}<span class="tagc ${on ? 'today' : 'line'}">${s.days.length ? WEEK_ORDER.filter(d => s.days.includes(d)).map(d => WD[d]).join('·') : '매일'}${on && s.days.length ? ' · 오늘' : ''}</span></div>
+        <div class="tags">${s.ing.map(k => `<span class="tagc">${esc(INGREDIENTS[k].name)}</span>`).join('')}<span class="tagc ${on && s.days.length ? 'now' : 'line'}">${s.days.length ? WEEK_ORDER.filter(d => s.days.includes(d)).map(d => WD[d]).join('·') : '매일'}${on && s.days.length ? ' · 오늘' : ''}</span></div>
         <div class="ed"><button class="icb" data-mv="-1" aria-label="위로" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icb" data-mv="1" aria-label="아래로" ${i === list.length - 1 ? 'disabled' : ''}>↓</button></div></li>`;
     }).join('')}</ol>
     <button class="btn ghost block" data-addstep><span class="plus" style="font-family:'Cormorant Garamond',serif;font-size:22px">+</span> 단계 추가하기</button>
