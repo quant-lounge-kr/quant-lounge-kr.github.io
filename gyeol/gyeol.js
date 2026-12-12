@@ -766,6 +766,95 @@ function devArt(pid, d) {
   return `<div class="devfig" role="img" aria-label="${a.k} 장비 종류 그림"><svg viewBox="0 0 160 120" ${ART_STYLE} aria-hidden="true">${a.s}</svg><span class="devtype">${a.k}</span><span class="devill lat">Illustration</span></div>`;
 }
 
+/* ───── 피부 상식 핵심 (2026년 12월 확인) ─────
+   s: 출처 번호(ESS_SOURCES 순서, 1부터). 글은 출처가 말하는 범위 안에서만 써요. */
+const ESSENTIALS = [
+  { id: 'sun', no: '01', t: '자외선 차단', g: '피부 노화를 늦추는 가장 확실한 습관이에요.', pts: [
+    ['매일 발라요', '흐린 날과 겨울에도요. 구름이 있어도 자외선은 최대 90%까지 피부에 닿아요.', [1, 3]],
+    ['SPF 30 이상, PA 표시', 'SPF는 자외선B, PA는 자외선A 차단을 뜻해요. 둘 다 막는 제품을 골라요.', [1, 2]],
+    ['넉넉히, 외출 15분 전', '얼굴에는 1티스푼(약 5mL) 이상이 기준이에요. 얇게 펴 바르면 표시된 효과가 나지 않아요.', [1, 2]],
+    ['2시간마다 덧발라요', '땀을 흘렸거나 물에 들어갔다 나오면 바로 다시 발라요.', [1, 2]]
+  ]},
+  { id: 'wash', no: '02', t: '세안', g: '순하게, 하루 두 번이면 충분해요.', pts: [
+    ['아침과 저녁, 땀 흘린 뒤', '이보다 자주 씻으면 오히려 피부가 자극받아요.', [4, 13]],
+    ['순한 세안제와 미지근한 물', '알코올 없는 세안제를 손끝으로 부드럽게 펴요.', [4]],
+    ['문지르지 않아요', '스크럽, 타월, 브러시로 세게 밀면 염증이 생기고 모공도 커 보여요. 수건으로는 눌러서 닦아요.', [4, 7]]
+  ]},
+  { id: 'moist', no: '03', t: '보습', g: '물기가 남아 있을 때 바로 발라요.', pts: [
+    ['씻은 직후에', '피부가 아직 촉촉할 때 바르면 수분이 덜 날아가요. 샤워는 5~10분, 뜨겁지 않은 물로 해요.', [5]],
+    ['건조하면 크림이나 연고 타입', '로션보다 수분을 더 잘 지켜요.', [5]],
+    ['지성 피부도 보습해요', '유분이 없고 모공을 막지 않는 제품을 고르면 돼요.', [6]],
+    ['‘무향료’를 골라요', '‘무향’ 제품에는 냄새를 가리는 성분이 들어 있어 자극이 될 수 있어요.', [5]]
+  ]},
+  { id: 'actives', no: '04', t: '기능성 성분', g: '무엇을 쓰느냐만큼 어떻게 쓰느냐가 중요해요.', pts: [
+    ['레티노이드(레티놀)', '잔주름, 색소, 여드름에 써요. 가장 약한 제품으로 밤에만, 이틀에 한 번부터 시작해요. 임신 중에는 쓰지 않아요.', [8, 9]],
+    ['비타민 C', '색소와 광노화에 쓰는 항산화 성분이에요. 보통 10~20%이고, 민감하면 따가울 수 있어요.', [9]],
+    ['나이아신아마이드', '색소, 여드름, 붉음에 써요. 5% 이하에서는 대체로 순해요.', [9]],
+    ['AHA(글리콜산, 젖산)', '각질을 녹여요. 햇빛에 예민해지니 쓰는 동안과 끊은 뒤 1주일은 자외선 차단을 꼼꼼히 해요.', [10, 9]],
+    ['BHA(살리실산)', '지성, 여드름 피부의 모공 막힘에 써요. 건조해지면 순한 세안제와 번갈아 써요.', [9, 7]]
+  ]},
+  { id: 'layer', no: '05', t: '함께 쓸 때', g: '새 제품은 한 번에 하나씩 더해요.', pts: [
+    ['7~10일 테스트', '팔 안쪽에 하루 두 번 발라 보고, 붉어지거나 가렵거나 부으면 쓰지 않아요.', [12]],
+    ['자극 성분은 하나씩', '레티노이드, AHA·BHA를 한꺼번에 시작하지 않아요. 여드름 제품도 동시에 1~2가지까지만 써요.', [12, 13]],
+    ['따갑고 화끈거리면 멈춰요', '피부가 자극받았다는 신호예요. 레티놀과 글리콜산은 처음에 잠깐 따끔할 수 있지만, 계속되면 그만 써요.', [14, 12]],
+    ['트레티노인과 벤조일퍼옥사이드', '섞어 바르면 트레티노인이 빛과 함께 빠르게 분해돼요. 처방받았다면 바르는 때를 의사와 정해요. 아다팔렌은 안정적이에요.', [11]]
+  ]},
+  { id: 'acne', no: '06', t: '여드름', g: '짜지 말고, 적어도 4주는 기다려요.', pts: [
+    ['짜거나 뜯지 않아요', '오히려 더 나빠지고, 염증이 생겨 모공도 커 보여요.', [13, 7]],
+    ['한 제품은 4주 이상', '보통 4~6주에 좋아지기 시작하고, 깨끗해지기까지 2~3개월이 걸려요.', [13]],
+    ['그래도 그대로라면', '다른 원인을 잡는 성분을 하나 더해요. 예를 들어 벤조일퍼옥사이드에 아다팔렌을 더하는 식이에요.', [13, 8]],
+    ['모공을 막지 않는 제품', '‘논코메도제닉’, ‘오일프리’ 표시를 찾아요. 그래도 맞지 않는 제품이 있을 수 있어요.', [13]]
+  ]},
+  { id: 'aging', no: '07', t: '노화', g: '자외선과 생활 습관이 큰 몫을 해요.', pts: [
+    ['자외선이 가장 커요', '안전한 태닝은 없어요. 태닝 대신 셀프태너를 써요.', [14, 3]],
+    ['담배와 술', '흡연은 피부 노화를 크게 앞당기고, 술은 피부를 마르게 하고 손상시켜요.', [14]],
+    ['같은 표정의 반복', '오래 반복한 주름은 굳어요. 햇빛 아래에서는 선글라스로 찡그림을 줄여요.', [14]],
+    ['식사와 운동', '채소와 과일을 넉넉히, 당과 정제 탄수화물은 적게 먹고 꾸준히 움직여요.', [14]]
+  ]}
+];
+
+const MYTHS = [
+  ['흐린 날엔 선크림이 필요 없어요', '구름이 있어도 자외선은 최대 90%까지 들어와요.', [3]],
+  ['SPF가 높으면 덧바르지 않아도 돼요', 'SPF 100도 30보다 1~2%를 더 막을 뿐이고, 지속 시간은 늘지 않아요.', [3]],
+  ['SPF 든 파운데이션이면 충분해요', '선크림보다 덜 막아요. 선크림을 먼저 바르고 화장해요.', [3]],
+  ['지성 피부는 보습이 필요 없어요', '지성도 보습이 필요해요. 가벼운 제품을 고르면 돼요.', [6]],
+  ['천연 성분이면 순해요', '‘천연’ 표시 제품의 94% 이상에 알레르기를 일으킬 수 있는 성분이 들어 있었어요.', [15]],
+  ['세게 문질러야 모공이 깨끗해져요', '문지르고 짜면 염증이 생겨 모공이 더 커 보여요.', [7]]
+];
+
+const DOCTOR = [
+  ['점이 이렇게 보일 때', '모양이 비대칭, 경계가 울퉁불퉁, 색이 얼룩덜룩, 6mm보다 큼, 크기나 색이 변함. 가렵거나 피가 나는 점, 새로 생긴 점도요.', [16]],
+  ['여드름이 깊고 아플 때', '단단한 덩어리나 고름주머니는 흉터가 남기 쉬워요. 일반 제품으로 낫지 않을 때도 가요.', [13]],
+  ['붉음과 화끈거림이 계속될 때', '주사(로사세아)일 수 있어요. 레티노이드를 쓰기 전에 진료부터 받아요.', [8]],
+  ['화장품 반응이 심하고 낫지 않을 때', '바로 끊고 씻어 낸 뒤에도 가라앉지 않으면 진료를 받아요.', [12]]
+];
+
+const ESS_SUM = [
+  ['순하게 씻기', '하루 두 번, 미지근한 물로'],
+  ['바로 채우기', '씻고 촉촉할 때 보습'],
+  ['매일 막기', 'SPF 30 이상, 2시간마다'],
+  ['하나씩 더하기', '테스트하고, 따가우면 멈추기']
+];
+
+const ESS_SOURCES = [
+  ['미국피부과학회(AAD) · 자외선 차단제 바르는 법', 'https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen'],
+  ['식품의약품안전처 · 자외선차단제 올바른 사용법 (정책브리핑, 2026년 6월)', 'https://www.korea.kr/news/healthView.do?newsId=148965990'],
+  ['Mayo Clinic · 자외선 차단제에 대한 오해 10가지', 'https://cancerblog.mayoclinic.org/2023/08/29/top-10-myths-about-sunscreen'],
+  ['AAD · 세안 기본', 'https://www.aad.org/public/skin-hair-nails/skin-care/face-washing-101'],
+  ['AAD · 건조한 피부 관리', 'https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin'],
+  ['AAD · 지성 피부 관리', 'https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin'],
+  ['AAD · 넓은 모공 관리', 'https://www.aad.org/public/everyday-care/skin-care-secrets/face/treat-large-pores'],
+  ['AAD · 레티노이드와 레티놀', 'https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/retinoid-retinol'],
+  ['Skin Health and Disease (2024) · 피부과 코스메슈티컬 성분 개관', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10988741/'],
+  ['미국 FDA · 알파하이드록시산(AHA)과 자외선 민감도', 'https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids'],
+  ['British Journal of Dermatology (1998) · 벤조일퍼옥사이드와 트레티노인·아다팔렌 안정성', 'https://pubmed.ncbi.nlm.nih.gov/9990414/'],
+  ['AAD · 새 화장품 테스트하는 법', 'https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products'],
+  ['AAD · 여드름이 낫지 않을 때', 'https://www.aad.org/public/diseases/acne/diy/wont-clear'],
+  ['AAD · 피부 노화를 늦추는 11가지', 'https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/reduce-premature-aging-skin'],
+  ['Stanford Medicine · ‘천연’ 화장품과 접촉피부염 (2022)', 'https://med.stanford.edu/news/insights/2022/12/are-natural-skin-products-irritating-your-skin.html'],
+  ['AAD · 흑색종 의심 점 ABCDE', 'https://www.aad.org/public/diseases/skin-cancer/abcdes-melanoma']
+];
+
 /* ═════════════ 수익 설정 (운영자가 채우는 곳) ═════════════
    ▸ 제휴 링크: products 안의 성분별 배열에 제품을 넣으면 '찾아보기' 대신 제품 카드가 보여요.
      예) vitc:[{ brand:'브랜드', name:'제품명', url:'https://link.coupang.com/a/....', tag:'쿠팡' }]
@@ -863,6 +952,7 @@ const state = { step: 0, ans: {}, mode: 'both' };
 
 function show(name) {
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+  $$('.navlink').forEach(a => a.classList.toggle('on', a.dataset.go === name));
   window.scrollTo(0, 0);
 }
 
@@ -1145,6 +1235,33 @@ function renderLibrary() {
   if (!s.dataset.bound) { s.dataset.bound = '1'; s.oninput = () => { libOnly = null; libQ = s.value.trim(); renderLibrary(); }; }
 }
 
+/* ───── 피부 상식 ───── */
+function renderBasics() {
+  const cite = s => s && s.length ? `<sup class="cite" title="출처 ${s.join(', ')}">${s.join('·')}</sup>` : '';
+  const pts = list => `<ul class="pts">${list.map(([b, p, s]) => `<li><b>${esc(b)}</b><p>${esc(p)}${cite(s)}</p></li>`).join('')}</ul>`;
+  const jumps = [...ESSENTIALS.map(e => [e.id, e.t]), ['myth', '오해와 사실'], ['doctor', '피부과 갈 때'], ['sum', '한눈에']];
+  $('#essJump').innerHTML = jumps.map(([id, t]) => `<button data-jump="ess-${id}">${esc(t)}</button>`).join('');
+  $('#essList').innerHTML = ESSENTIALS.map(e => `<article class="ess" id="ess-${e.id}">
+      <div class="ess-h"><span class="no">${e.no}</span><h2>${esc(e.t)}</h2></div>
+      <p class="gist">${esc(e.g)}</p>${pts(e.pts)}</article>`).join('')
+    + `<article class="ess" id="ess-myth"><div class="ess-h"><span class="no">08</span><h2>오해와 사실</h2></div>
+      <p class="gist">자주 듣지만 사실과 다른 이야기예요.</p>
+      <ul class="pts myth">${MYTHS.map(([m, f, s]) => `<li><div class="mq"><span class="tg">오해</span><s>${esc(m)}</s></div><div class="ma"><span class="tg">사실</span><span>${esc(f)}${cite(s)}</span></div></li>`).join('')}</ul></article>`
+    + `<article class="ess doc" id="ess-doctor"><div class="ess-h"><span class="no">09</span><h2>피부과에 가야 할 때</h2></div>
+      <p class="gist">이럴 때는 집에서 관리하기보다 진료를 먼저 받아요.</p>${pts(DOCTOR)}</article>`;
+  $('#essSrc').innerHTML = ESS_SOURCES.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+  $('#essSum').innerHTML = `<div class="ess-sum" id="ess-sum">
+      <div class="eyebrow lat">In Short</div><h2>이 네 가지만 기억하세요</h2>
+      <div class="sumgrid">${ESS_SUM.map(([b, d], i) => `<div><i>${['I', 'II', 'III', 'IV'][i]}</i><b>${esc(b)}</b><small>${esc(d)}</small></div>`).join('')}</div>
+      <p class="last">좋은 피부는 특별한 하루보다<br>평범한 매일이 만들어요.</p>
+      <button class="btn block" data-start="both">내 피부에 맞게 정리받기 <span class="arr">→</span></button></div>`;
+  $$('#essJump button').forEach(b => b.onclick = () => {
+    press(b);
+    const t = document.getElementById(b.dataset.jump);
+    if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+}
+
 /* ───── 공유·알림 ───── */
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
@@ -1193,6 +1310,7 @@ function route() {
   if (path === 'quiz') { show('quiz'); renderQ(); return; }
   if (path === 'result') { const a = parseResult(qs || ''); if (a) { show('result'); renderResult(a); return; } }
   if (path === 'partner' && (CONFIG.contactEmail || DEMO)) { show('partner'); renderPartner(); enter($$('#v-partner .wrap > *'), { step: 0.04 }); return; }
+  if (path === 'basics') { show('basics'); renderBasics(); enter($$('#v-basics .lib-h > *, #essJump, #essList > .ess'), { step: 0.04 }); return; }
   if (path === 'library') { show('library'); renderLibrary(); enter($$('#v-library .lib-h > *, #libList .pcard'), { step: 0.03 }); return; }
   show('home');
   enter($$('#v-home .hero > *, #v-home .entry'), { y: 16, step: 0.06 });
@@ -1200,7 +1318,7 @@ function route() {
 
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-start]'); if (s) { press(s); startQuiz(s.dataset.start); return; }
-  const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go === 'home' ? '#/' : '#/' + g.dataset.go; return; }
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); location.hash = g.dataset.go === 'home' ? '#/' : '#/' + g.dataset.go; return; }
   const o = e.target.closest('#qBody .opt'); if (o) { pick(o.dataset.v, o); return; }
   const t = e.target.closest('.tab'); if (t) { press(t); setTab(t.dataset.tab); return; }
 });

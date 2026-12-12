@@ -57,7 +57,9 @@ a{color:inherit}
 .brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;background:none;border:0;padding:0}
 .brand b{font-family:"Nanum Myeongjo",serif;font-size:22px;font-weight:800}
 .brand span{font-size:13px;letter-spacing:.32em;color:var(--gold)}
-.navlink{background:none;border:0;font-size:14px;color:var(--ink2);padding:10px 4px}
+.nav{display:flex;gap:14px}
+.navlink{background:none;border:0;font-size:14px;color:var(--ink2);padding:10px 4px;text-decoration:none}
+.navlink.on{color:var(--ink);font-weight:600}
 
 /* 공통 버튼 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:16px;font-weight:600;letter-spacing:-.01em;text-decoration:none;transition:transform .2s var(--ease),background .2s}
@@ -86,7 +88,7 @@ a{color:inherit}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
 .sec-h h2{font-size:22px}
 .cards{display:grid;gap:14px}
-.entry{position:relative;text-align:left;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px 22px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;transition:border-color .25s,box-shadow .25s,transform .25s var(--ease)}
+.entry{position:relative;text-align:left;text-decoration:none;color:inherit;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px 22px 22px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;transition:border-color .25s,box-shadow .25s,transform .25s var(--ease)}
 .entry:hover{border-color:var(--line2);box-shadow:0 14px 40px -24px rgba(60,40,20,.25)}
 .entry .no{font-family:"Cormorant Garamond",serif;font-size:15px;color:var(--gold);letter-spacing:.12em}
 .entry h3{font-size:20px;grid-column:1}
@@ -259,6 +261,39 @@ footer{border-top:1px solid var(--line);padding:30px 0 calc(40px + env(safe-area
 footer .brand{margin-bottom:12px}
 footer p{margin:0 0 10px}
 
+/* 피부 상식 */
+.ess{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px 20px 8px;margin-top:14px;scroll-margin-top:72px}
+.ess-h{display:flex;align-items:baseline;gap:12px}
+.ess-h .no{font-family:"Cormorant Garamond",serif;font-variant-numeric:lining-nums;font-size:17px;color:var(--gold);letter-spacing:.1em}
+.ess-h h2{font-size:20px}
+.ess .gist{margin:6px 0 4px;font-size:14px;color:var(--mute)}
+.pts{list-style:none;margin:0;padding:0}
+.pts li{padding:13px 0;border-top:1px solid var(--line)}
+.pts li:first-child{border-top:0}
+.pts b{display:block;font-size:15px;font-weight:600}
+.pts p{margin:3px 0 0;font-size:14px;color:var(--ink2);line-height:1.6}
+.cite{font-family:"Cormorant Garamond",serif;font-variant-numeric:lining-nums;font-size:12px;color:var(--gold2);margin-left:3px;vertical-align:super;line-height:0;white-space:nowrap}
+.myth li{padding:14px 0}
+.myth .mq{display:flex;gap:8px;align-items:baseline;font-size:15px;color:var(--mute)}
+.myth .mq s{text-decoration-color:var(--line2)}
+.myth .ma{display:flex;gap:8px;align-items:baseline;margin-top:6px;font-size:14px;color:var(--ink)}
+.myth .tg{flex:none;font-size:11px;letter-spacing:.06em;border-radius:999px;padding:2px 8px;border:1px solid #ecd6cf;color:var(--warn)}
+.myth .ma .tg{border-color:#cfd8cf;color:var(--ok)}
+.ess.doc{background:var(--goldsoft);border-color:transparent}
+.ess.doc .pts li{border-top-color:rgba(163,133,93,.18)}
+.ess-sum{margin-top:30px;background:var(--ink);color:#fbfaf8;border-radius:var(--r);padding:30px 22px 26px;text-align:center;scroll-margin-top:72px}
+.ess-sum .eyebrow{color:var(--gold2)}
+.ess-sum h2{font-size:22px;margin:10px 0 20px}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.12);border-radius:16px;overflow:hidden;text-align:left}
+.sumgrid div{background:var(--ink);padding:16px 14px}
+.sumgrid i{display:block;font-style:normal;font-family:"Cormorant Garamond",serif;font-size:22px;line-height:1;color:var(--gold2)}
+.sumgrid b{display:block;font-family:"Nanum Myeongjo",serif;font-size:16px;margin-top:8px}
+.sumgrid small{display:block;font-size:12px;color:rgba(251,250,248,.62);margin-top:4px;line-height:1.5}
+.ess-sum .last{font-family:"Nanum Myeongjo",serif;font-size:15px;line-height:1.7;margin:22px 0 20px;color:rgba(251,250,248,.86)}
+.ess-sum .btn{background:#fbfaf8;color:var(--ink);border-color:#fbfaf8}
+.srcbox ol{margin:12px 0 8px;padding-left:22px}
+.srcbox ol li{font-size:13px;margin-top:6px;color:var(--ink2)}
+
 /* 인트로 */
 #intro{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;transition:opacity .6s var(--ease)}
 #intro.hide{opacity:0;pointer-events:none}
@@ -293,7 +328,7 @@ footer p{margin:0 0 10px}
 <header class="top" id="top">
   <div class="wrap">
     <button class="brand" data-go="home" aria-label="결 처음으로"><b>결</b><span class="lat">GYEOL</span></button>
-    <button class="navlink" data-go="library">시술 사전</button>
+    <nav class="nav"><a class="navlink" href="/gyeol/basics/" data-go="basics">피부 상식</a><a class="navlink on" href="/gyeol/library/" data-go="library">시술 사전</a></nav>
   </div>
 </header>
 
@@ -324,6 +359,11 @@ footer p{margin:0 0 10px}
           <p>고민별로 꼭 필요한 제품과 아침·저녁 순서를 알려 드려요.</p>
           <span class="go">→</span>
         </button>
+        <a class="entry" href="/gyeol/basics/" data-go="basics">
+          <span class="no">03</span><h3>피부 상식 핵심</h3>
+          <p>자외선, 세안, 보습, 성분, 여드름까지 꼭 알아 둘 것만 모았어요.</p>
+          <span class="go">→</span>
+        </a>
       </div>
     </div>
 
@@ -451,6 +491,21 @@ footer p{margin:0 0 10px}
     <details class="srcbox"><summary>확인한 출처</summary><ul id="libSrc"><li><a href="https://www.accessdata.fda.gov/" target="_blank" rel="noopener">미국 FDA 510(k) 기록 · 울쎄라, 써마지, 피코 레이저, 아비클리어 허가 범위</a></li><li><a href="https://www.fda.gov/medical-devices/aesthetic-cosmetic-devices/non-invasive-body-contouring-technologies" target="_blank" rel="noopener">미국 FDA · 비침습 바디 컨투어링 기기 안내 (냉동지방분해 부작용)</a></li><li><a href="https://www.aad.org/public/cosmetic" target="_blank" rel="noopener">미국피부과학회(AAD) · 레이저 제모, 보툴리눔 톡신 FAQ</a></li><li><a href="https://dermnetnz.org/topics/acne-scarring" target="_blank" rel="noopener">DermNet · 여드름 흉터 유형과 치료</a></li><li><a href="https://www.thermage.com/" target="_blank" rel="noopener">써마지 공식 안내 · 허가 범위와 부작용</a></li><li><a href="https://classys.com/" target="_blank" rel="noopener">클래시스 · 볼뉴머, 울트라포머 제품 정보</a></li><li><a href="https://candelamedical.com/products/picoway/" target="_blank" rel="noopener">칸델라 · 피코웨이 파장과 용도</a></li><li><a href="https://www.dekalaser.com/onda/" target="_blank" rel="noopener">데카 · 온다 제품 정보</a></li><li><a href="https://lumenis.com/aesthetics/products/stellar-m22" target="_blank" rel="noopener">루메니스 · 스텔라 M22</a></li><li><a href="https://www.dailypharm.com/" target="_blank" rel="noopener">데일리팜 · 국내 보툴리눔 톡신 허가 현황, 브이올렛 허가, 엑소좀 관련 식약처 국정감사 답변</a></li><li><a href="https://www.medicaltimes.com/" target="_blank" rel="noopener">메디칼타임즈 · 스킨부스터 성분과 근거</a></li><li><a href="https://www.dovepress.com/" target="_blank" rel="noopener">Clin Cosmet Investig Dermatol · 실 리프팅 재질 리뷰</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9233565/" target="_blank" rel="noopener">콜라겐 자극제 리뷰 (PLLA, CaHA, PCL) · PMC9233565</a></li></ul><p class="tiny mute">2026년 12월에 확인했어요. 허가 범위와 제품 정보는 바뀔 수 있어요.</p><p class="tiny mute"><b>사진과 그림</b> · 장비·제품 그림은 결에서 직접 그린 일러스트로, 실제 제품 모양과 달라요. 제조사 사진은 사용 허락을 받으면 출처와 함께 넣을게요.</p></details>
   </div>
 </section>
+<!-- 피부 상식 -->
+<section class="view" id="v-basics">
+  <div class="wrap">
+    <div class="lib-h">
+      <div class="eyebrow lat">Skin Essentials</div>
+      <h1>피부 상식 핵심</h1>
+      <p class="mute small" style="margin:0">피부과 학회, 식약처, 연구 자료에서 꼭 알아 둘 것만 골라 짧게 정리했어요.</p>
+    </div>
+    <div class="filter" id="essJump" aria-label="바로 가기"></div>
+    <div id="essList"></div>
+    <div class="note" style="margin-top:8px">결은 일반적인 정보를 정리해요. 진단이나 치료를 대신하지 않으니, 피부 질환이 의심되면 피부과 전문의와 상담하세요.</div>
+    <details class="srcbox"><summary>확인한 출처</summary><ol id="essSrc"></ol><p class="tiny mute">2026년 12월에 확인했어요. 글 끝의 작은 숫자가 출처 번호예요.</p></details>
+    <div id="essSum"></div>
+  </div>
+</section>
 <!-- 광고·제휴 -->
 <section class="view" id="v-partner">
   <div class="wrap">
@@ -481,7 +536,7 @@ footer p{margin:0 0 10px}
 <div class="toast" id="toast"></div>
 
 <script>window.INIT_ROUTE="library";window.INIT_PROC="laserhair";</script>
-<script src="/gyeol/gyeol.js?v=b5f653319c"></script>
+<script src="/gyeol/gyeol.js?v=ad2e8e085b"></script>
 
 
 </body></html>
