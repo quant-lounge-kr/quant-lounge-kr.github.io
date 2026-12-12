@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-17">
+<meta name="qf-ver" content="2026.12.12-18">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7466,7 +7466,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-17';
+const QF_VER = '2026.12.12-18';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -25351,7 +25351,7 @@ function qfDalBoot(){
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ try{ wkPaint(); indPaint(); }catch(e){} } });
 }
 
-/* ---------------- 🤖 도우미 캐릭터 (v2026.12.12-16) ----------------
+/* ---------------- 🤖 도우미 캐릭터 (v2026.12.12-18) ----------------
    캐릭터·채팅 화면은 quickflex-helper.js / .css 에 있고, 첫 화면이 다 뜬 뒤 한가할 때 불러와요.
    여기서는 도우미가 쓸 앱 기능 몇 가지만 열어 줘요 (기록을 바꾸는 기능은 없음). */
 window.qfHelperApi={
@@ -25367,7 +25367,11 @@ window.qfHelperApi={
     return r;
   },
   go:function(k){
+    k=String(k||'');
     if(k==='home'||k==='more'||k==='stats'||k==='car'){ goTab(k); return true; }
+    if(k.indexOf('lg:')===0){ goTab('lounge'); var sec=k.slice(3); setTimeout(function(){ try{ lgSetSec(sec); }catch(e){} },120); return true; }
+    if(k==='privacy'){ openMS('mPrivWrap'); return true; }
+    if(k==='theme'){ var tb=$('#btnTheme'); if(tb) tb.click(); return !!tb; }
     var f=HG_GO[k]; if(!f) return false;
     try{ f(); }catch(e){ return false; }
     return true;
