@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.11-40">
+<meta name="qf-ver" content="2026.12.12-1">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1267,7 +1267,18 @@ html.qf-fs-xlarge .wk .wmx-lab i{display:none}
 .cl-type.etc{color:var(--tx-3);background:rgba(var(--fg-rgb),.05);border-color:var(--line)}
 .cl-memo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx-2);letter-spacing:-.01em}
 .cl-amt{font-weight:650;letter-spacing:-.02em;white-space:nowrap;flex:none}
-.cl-del{width:19px;height:19px;border-radius:5px;color:rgba(var(--rose-rgb),.55);font-size:calc(10px * var(--fs-scale));display:grid;place-items:center;flex:none}
+.cl-del{width:30px;height:30px;margin:-6px -6px -6px 0;border-radius:8px;color:rgba(var(--rose-rgb),.6);font-size:calc(11px * var(--fs-scale));display:grid;place-items:center;flex:none}
+.cl-del:active{background:rgba(var(--rose-rgb),.1)}
+/* v2026.12.12-1 차량관리 다듬기 */
+.car-log{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.car-log.editing{background:rgba(var(--cyan-rgb),.07);border-radius:9px;margin:0 -6px;padding-left:6px;padding-right:6px}
+.cl-more{display:block;width:100%;margin-top:8px;height:32px;border-radius:9px;font-size:calc(11px * var(--fs-scale));font-weight:600;color:var(--tx-2);background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
+.cf-edit-tx{font-size:calc(10.5px * var(--fs-scale));color:var(--cyan-tx);font-weight:600;letter-spacing:-.01em}
+.cf-cancel{height:36px;padding:0 12px;border-radius:10px;font-size:calc(12px * var(--fs-scale));font-weight:600;color:var(--tx-3);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);flex:none}
+.cl-hint{margin:6px 0 0;font-size:calc(9.5px * var(--fs-scale));color:var(--tx-3);letter-spacing:-.01em}
+.wear-rem.bad{color:var(--amber-tx)}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 15px}
+.toast .t-undo{height:28px;padding:0 11px;border-radius:999px;font-size:calc(11px * var(--fs-scale));font-weight:700;color:var(--on-accent);background:linear-gradient(135deg,var(--mint-hi),var(--mint));flex:none;white-space:nowrap}
 
 /* ---------- 수다방(실시간 채팅) ---------- */
 body.lg-open{height:100dvh;overflow:hidden;overscroll-behavior:none}
@@ -6075,8 +6086,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           </div>
           <div class="cf-row">
             <input id="cMemo" placeholder="메모 (주유소·정비소 등)" aria-label="메모">
+            <button class="cf-cancel" id="cCancel" type="button" hidden>취소</button>
             <button class="cf-add" id="cAdd">추가</button>
           </div>
+          <div class="cf-edit-tx" id="cEditTx" hidden>✎ 기록을 고치는 중이에요 · 바꾼 뒤 <b>수정</b>을 눌러 주세요</div>
         </div>
         <div class="car-logs" id="carLogList"></div>
         <p class="sc-note" id="carNetNote"></p>
@@ -7315,7 +7328,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.11-40';
+const QF_VER = '2026.12.12-1';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -7499,7 +7512,7 @@ var WAGE_KEY='quickflex.wage.v1';
 var car=null, taxRate=3.3, taxCustom=false, taxCustomRate=5.5, wkMode='gross', stPeriod='month', TAB='home';
 /* 📅 달력 표시 방식: 'period' 정산 기간 달력(시작일~마감일) / 'month' 1일~말일 */
 var calMode='period', memoPrev=true;
-var wearEdit=null;
+var wearEdit=null, carLogEdit=null, carLogAll=false, cDateTouched=0;
 var wage=null;
 var MIX_COLORS=['#2dd4bf','#38bdf8','#fbbf24','#fb7185','#a78bfa','#34d399','#f472b6','#facc15'];
 
@@ -11109,13 +11122,29 @@ function saveCar(){
   _carExpCache=null;
   if(typeof qfCloudTouch==='function') qfCloudTouch();
 }
+var odoLowArm=0, odoFirstAt=0;
 function setOdo(v,quiet){
   v=Math.max(0,Math.min(9999999,Math.round(num(v))));
-  if(car.odo===0&&v>0){
+  var first=(car.odo===0&&v>0);
+  if(first){
     car.items.forEach(function(it){ if(!it.last) it.last=v; });
   }
-  car.odo=v; saveCar(); renderCar();
-  if(!quiet) toast('주행거리를 '+won(v)+'km로 저장했어요');
+  car.odo=v; odoLowArm=0; saveCar(); renderCar();
+  if(first&&car.items.length){ odoFirstAt=Date.now(); toast('소모품은 지금 '+won(v)+'km에 교체한 걸로 잡았어요. 다르면 ✎에서 마지막 교체 km를 고쳐 주세요',5200); }
+  else if(!quiet) toast('주행거리를 '+won(v)+'km로 저장했어요');
+}
+/* 저장된 값보다 낮게 넣으면 한 번 더 눌러야 저장 (오타로 소모품 계산이 틀어지는 것 방지) */
+function odoTry(v,fromBtn){
+  v=Math.max(0,Math.min(9999999,Math.round(num(v))));
+  var cur=car.odo||0;
+  if(cur>0&&v<cur){
+    if(fromBtn&&odoLowArm&&Date.now()-odoLowArm<8000){ setOdo(v,false); return; }
+    odoLowArm=fromBtn?Date.now():0;
+    toast('저장된 '+won(cur)+'km보다 낮아요. 맞으면 저장을 한 번 더 눌러 주세요',4200);
+    return;
+  }
+  if(v===cur&&(!fromBtn||Date.now()-odoFirstAt<2500)) return;
+  setOdo(v,!fromBtn);
 }
 function shortDate(d){
   if(!d) return '—';
@@ -11142,6 +11171,9 @@ function renderCar(){
       var st=pct>=100?'w-over':(pct>=80?'w-warn':'w-ok');
       var tc=pct>=100?'over':(pct>=80?'warn':'');
       var remTxt=rem>=0?('남은 '+won(rem)+'km'):('초과 '+won(-rem)+'km');
+      var pctTxt=Math.round(pct)+'%';
+      if(!odo){ remTxt='주행거리를 넣으면 계산돼요'; pctTxt='—'; }
+      else if((it.last||0)>odo){ remTxt='마지막 교체 km가 지금 주행거리보다 커요 · ✎에서 고쳐 주세요'; tc='bad'; pctTxt='—'; }
       var editing=wearEdit===it.id;
       var metaTitle='주기 '+won(it.cycle)+'km · 마지막 교체 '+(it.last?won(it.last)+'km':'미입력');
       return '<div class="wear" data-id="'+it.id+'">'+
@@ -11151,7 +11183,7 @@ function renderCar(){
         '<button class="wear-del" data-wdel aria-label="삭제">✕</button></div>'+
         '<div class="bar wear-bar"><i class="'+st+'" style="width:'+Math.min(100,Math.round(pct))+'%"></i></div>'+
         '<div class="wear-bot"><span class="wear-rem '+tc+'">'+remTxt+'</span>'+
-        '<span class="wear-pct '+tc+'">'+Math.round(pct)+'%</span>'+
+        '<span class="wear-pct '+tc+'">'+pctTxt+'</span>'+
         '<button class="wear-done" data-wdone>교체 완료</button></div>'+
         (editing?'<div class="wear-edit">'+
           '<div class="we-row"><span>이름</span><input data-wname value="'+escAttr(it.name)+'" aria-label="소모품 이름"></div>'+
@@ -11164,7 +11196,8 @@ function renderCar(){
   }
 
   var ci=$('#cDate');
-  if(ci&&!ci.value){
+  /* 앱을 며칠 켜 둬도 날짜가 어제에 머물지 않게: 직접 고친 지 30분이 지나면 오늘로 */
+  if(ci&&!carLogEdit&&(!ci.value||Date.now()-cDateTouched>30*60000)&&document.activeElement!==ci){
     var n=new Date();
     ci.value=dkey(n.getFullYear(),n.getMonth(),n.getDate());
   }
@@ -11174,18 +11207,22 @@ function renderCar(){
   var mtEl=$('#carMonthTotal');
   if(mtEl) mtEl.textContent='이번 달 '+wonW(mt);
 
-  var logs=car.logs.slice().sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); }).slice(0,12);
+  var allLogs=car.logs.slice().sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
+  var logs=carLogAll?allLogs:allLogs.slice(0,12);
   var box=$('#carLogList');
   if(box){
     box.innerHTML=logs.length?logs.map(function(l){
       var tc=l.type==='주유'?'oil':(l.type==='정비'?'':(l.type==='세차'?'wash':'etc'));
-      return '<div class="car-log" data-lid="'+l.id+'">'+
+      return '<div class="car-log'+(carLogEdit===l.id?' editing':'')+'" data-lid="'+l.id+'" role="button" tabindex="0" aria-label="'+escAttr(shortDate(l.date)+' '+l.type+' '+wonW(l.amount)+' 기록 고치기')+'">'+
         '<span class="cl-date">'+esc(shortDate(l.date))+'</span>'+
         '<span class="cl-type '+tc+'">'+esc(l.type)+'</span>'+
         '<span class="cl-memo">'+esc(l.memo||'')+'</span>'+
         '<span class="cl-amt">'+wonW(l.amount)+'</span>'+
         '<button class="cl-del" data-ldel aria-label="삭제">✕</button></div>';
-    }).join(''):'<p class="sc-note" style="margin:10px 0 0">아직 기록이 없어요.</p>';
+    }).join('')+
+      (allLogs.length>12?'<button type="button" class="cl-more" data-lmore>'+(carLogAll?'최근 12개만 보기':'지난 기록 '+(allLogs.length-12)+'개 더 보기')+'</button>':'')+
+      '<p class="cl-hint">기록을 누르면 고칠 수 있어요</p>'
+      :'<p class="sc-note" style="margin:10px 0 0">아직 기록이 없어요.</p>';
   }
   renderCarDue();
 }
@@ -11294,8 +11331,8 @@ function bindCar(){
     var v=e.target.value.replace(/[^\d]/g,'').slice(0,7);
     if(v!==e.target.value) e.target.value=v;
   });
-  odo.addEventListener('change',function(e){ setOdo(num(e.target.value),true); });
-  $('#odoSave').addEventListener('click',function(){ setOdo(num(odo.value),false); });
+  odo.addEventListener('change',function(e){ odoTry(num(e.target.value),false); });
+  $('#odoSave').addEventListener('click',function(){ odoTry(num(odo.value),true); });
   var qBtn=$('#qEditBtn'), qForm=$('#qForm');
   if(qBtn&&qForm){
     qBtn.addEventListener('click',function(){
@@ -11323,7 +11360,8 @@ function bindCar(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-odo-add]'),function(b){
     b.addEventListener('click',function(){
       var d=parseInt(b.getAttribute('data-odo-add'),10)||0;
-      var base=num(odo.value)||car.odo||0;
+      var typed=num(odo.value), base=car.odo||0;
+      if(typed>base) base=typed;
       setOdo(base+d,true);
       toast('+'+d+'km 반영했어요');
     });
@@ -11352,6 +11390,7 @@ function bindCar(){
       var last=Math.round(num(lsEl?lsEl.value:0));
       if(!name){ toast('이름을 넣어 주세요'); if(nmEl) nmEl.focus(); return; }
       if(!(cycle>=100)){ toast('교체 주기는 100km 이상으로 넣어 주세요'); if(cyEl) cyEl.focus(); return; }
+      if(car.odo>0&&last>car.odo){ toast('마지막 교체는 지금 주행거리('+won(car.odo)+'km)보다 클 수 없어요',3600); if(lsEl) lsEl.focus(); return; }
       it.name=name.slice(0,24);
       it.cycle=Math.min(999999,cycle);
       it.last=Math.min(9999999,Math.max(0,last));
@@ -11360,12 +11399,22 @@ function bindCar(){
       return;
     }
     if(t.hasAttribute('data-wdone')){
-      it.last=car.odo||0; saveCar(); renderCar();
-      toast(it.name+' · 교체 완료로 기록했어요');
+      if(!(car.odo>0)){ toast('위에 총 주행거리를 먼저 넣어 주세요'); var oi=$('#odoInput'); if(oi) oi.focus(); return; }
+      var prevLast=it.last||0;
+      it.last=car.odo; saveCar(); renderCar();
+      toastUndo(it.name+' · '+won(car.odo)+'km에 교체했어요',function(){
+        var x=car.items.filter(function(y){return y.id===id;})[0];
+        if(x){ x.last=prevLast; saveCar(); renderCar(); toast('교체 기록을 되돌렸어요'); }
+      });
     }else if(t.hasAttribute('data-wdel')){
       if(wearEdit===id) wearEdit=null;
+      var idx=car.items.indexOf(it);
       car.items=car.items.filter(function(x){return x.id!==id;});
-      saveCar(); renderCar(); toast('항목을 지웠어요');
+      saveCar(); renderCar();
+      toastUndo(it.name+' 항목을 지웠어요',function(){
+        if(car.items.some(function(y){return y.id===it.id;})) return;
+        car.items.splice(Math.min(idx,car.items.length),0,it); saveCar(); renderCar(); toast(it.name+' 항목을 되살렸어요');
+      });
     }
   });
   $('#wearList').addEventListener('input',function(e){
@@ -11409,27 +11458,70 @@ function bindCar(){
     var v=e.target.value.replace(/[^\d]/g,'').slice(0,8);
     if(v!==e.target.value) e.target.value=v;
   });
+  function carRefreshAll(){ try{ renderHero(); renderCalendar(); if(typeof renderPanel==='function'&&sel) renderPanel(); if(TAB==='stats') renderStats(); }catch(e){} }
+  function logFormMode(edit){
+    $('#cAdd').textContent=edit?'수정':'추가';
+    $('#cCancel').hidden=!edit;
+    $('#cEditTx').hidden=!edit;
+  }
+  function logFormReset(){
+    carLogEdit=null; logFormMode(false);
+    $('#cAmt').value=''; $('#cMemo').value='';
+    cDateTouched=0;
+  }
+  $('#cDate').addEventListener('change',function(){ cDateTouched=Date.now(); });
   function addLog(){
     var d=$('#cDate').value;
     if(!d){ var n=new Date(); d=dkey(n.getFullYear(),n.getMonth(),n.getDate()); }
     var amt=num($('#cAmt').value);
     if(!amt){ toast('금액을 넣어 주세요'); $('#cAmt').focus(); return; }
-    car.logs.push({id:uid(),date:d,type:$('#cType').value,amount:amt,memo:$('#cMemo').value.trim()});
+    var rec={id:uid(),date:d,type:$('#cType').value,amount:amt,memo:$('#cMemo').value.trim().slice(0,60)};
+    var editing=carLogEdit&&car.logs.some(function(l){return l.id===carLogEdit;});
+    /* 고칠 때는 새 id로 바꿔 넣는다: 다른 기기에도 옛 기록이 지워지고 새 기록이 들어가게 */
+    if(editing) car.logs=car.logs.filter(function(l){return l.id!==carLogEdit;});
+    car.logs.push(rec);
     saveCar();
-    $('#cAmt').value=''; $('#cMemo').value='';
+    if(editing){ var kd=cDateTouched; logFormReset(); cDateTouched=kd; } else { $('#cAmt').value=''; $('#cMemo').value=''; }
     renderCar();
-    toast('기록을 추가했어요');
-    try{ qfCarDupWarn(d); renderHero(); renderCalendar(); if(TAB==='stats') renderStats(); }catch(e){}
+    toast(editing?'기록을 고쳤어요':'기록을 추가했어요');
+    try{ qfCarDupWarn(d); }catch(e){}
+    carRefreshAll();
   }
   $('#cAdd').addEventListener('click',addLog);
+  $('#cCancel').addEventListener('click',function(){ logFormReset(); renderCar(); });
   $('#cMemo').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addLog(); } });
+  function logEditStart(id){
+    var l=car.logs.filter(function(x){return x.id===id;})[0]; if(!l) return;
+    carLogEdit=id; logFormMode(true);
+    if(l.date){ $('#cDate').value=l.date; cDateTouched=Date.now(); }
+    var ty=$('#cType'); if(!Array.prototype.some.call(ty.options,function(o){return o.value===l.type;})){ var o=document.createElement('option'); o.value=o.textContent=l.type; ty.appendChild(o); }
+    ty.value=l.type;
+    $('#cAmt').value=String(l.amount||''); $('#cMemo').value=l.memo||'';
+    renderCar();
+    var f=$('.car-form'); if(f&&f.scrollIntoView) f.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(function(){ try{ $('#cAmt').focus({preventScroll:true}); }catch(e){} },250);
+  }
   $('#carLogList').addEventListener('click',function(e){
-    var t=e.target; if(!t.hasAttribute('data-ldel')) return;
+    var t=e.target; if(!t.closest) return;
+    if(t.closest('[data-lmore]')){ carLogAll=!carLogAll; renderCar(); return; }
     var row=t.closest('.car-log'); if(!row) return;
     var id=row.getAttribute('data-lid');
+    if(!t.closest('[data-ldel]')){ if(carLogEdit===id){ logFormReset(); renderCar(); } else logEditStart(id); return; }
+    var gone=car.logs.filter(function(l){return l.id===id;})[0]; if(!gone) return;
     car.logs=car.logs.filter(function(l){return l.id!==id;});
-    saveCar(); renderCar(); toast('기록을 지웠어요');
-    try{ renderHero(); renderCalendar(); if(TAB==='stats') renderStats(); }catch(e){}
+    if(carLogEdit===id) logFormReset();
+    saveCar(); renderCar();
+    toastUndo(shortDate(gone.date)+' '+gone.type+' '+wonW(gone.amount)+' 기록을 지웠어요',function(){
+      /* 지운 id는 동기화에서 '삭제됨'으로 남아 있으니 같은 내용을 새 id로 되살린다 */
+      car.logs.push({id:uid(),date:gone.date,type:gone.type,amount:gone.amount,memo:gone.memo});
+      saveCar(); renderCar(); toast('기록을 되살렸어요'); carRefreshAll();
+    });
+    carRefreshAll();
+  });
+  $('#carLogList').addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ') return;
+    var row=e.target.classList&&e.target.classList.contains('car-log')?e.target:null; if(!row) return;
+    e.preventDefault(); row.click();
   });
 }
 
@@ -11472,9 +11564,26 @@ function copyJSON(){
 var toastTimer;
 function toast(msg,ms){
   var el=$('#toast');
+  el.classList.remove('undo');
   el.textContent=msg; el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){el.classList.remove('show');},ms||2000);
+}
+
+/* 되돌리기 버튼이 붙은 알림 (v2026.12.12-1) */
+function toastUndo(msg,fn,ms){
+  var el=$('#toast');
+  el.textContent='';
+  var sp=document.createElement('span'); sp.textContent=msg;
+  var bt=document.createElement('button'); bt.type='button'; bt.className='t-undo'; bt.textContent='되돌리기';
+  bt.addEventListener('click',function(){
+    clearTimeout(toastTimer); el.classList.remove('show','undo');
+    try{ fn(); }catch(e){}
+  });
+  el.appendChild(sp); el.appendChild(bt);
+  el.classList.add('undo','show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove('show','undo'); },ms||5000);
 }
 
 /* ---------------- 수다방 이용 동의 · 접속 식별(IP 마스킹) ---------------- */
