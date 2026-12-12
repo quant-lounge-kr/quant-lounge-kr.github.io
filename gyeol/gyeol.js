@@ -1274,7 +1274,7 @@ const NEXT_OPTS = [['', '정하지 않음'], ['14', '2주 뒤'], ['28', '4주 �
 const FEEL = [['good', '만족해요'], ['ok', '보통이에요'], ['bad', '아쉬워요']];
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
-const STATS_V = '12e1ccca9d';
+const STATS_V = '411ed0c68b';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const pad2 = n => String(n).padStart(2, '0');
@@ -1381,7 +1381,7 @@ function renderMyStats() {
   const t = todayYmd(), y = t.slice(0, 4);
   const last = MY.procs.reduce((m, p) => p.date <= t && p.date > m ? p.date : m, '');
   const since = last ? daysBetween(last, t) : null;
-  const tiles = [[MY.procs.length, '회', '기록한 시술'], [MY.procs.filter(p => p.date.startsWith(y)).length, '회', `${y}년`], since == null ? ['—', '', '마지막 시술'] : [since, '일 전', '마지막 시술']];
+  const tiles = [[MY.procs.length, '회', '기록한 시술'], [MY.procs.filter(p => p.date.startsWith(y)).length, '회', `${y}년`], since == null ? ['—', '', '마지막 시술'] : since === 0 ? ['오늘', '', '마지막 시술'] : [since, '일 전', '마지막 시술']];
   box.innerHTML = `<div class="mystats"><div class="tiles">${tiles.map(([n, u, l]) => `<div><b class="lat">${n}<small>${u}</small></b><span>${l}</span></div>`).join('')}</div>
     <div class="mychart" id="myChart"></div></div>`;
   $$('#myStats .tiles b').forEach((b, i) => { if (typeof tiles[i][0] === 'number') countUp(b, tiles[i][0]); });
@@ -1392,7 +1392,7 @@ function monthData() {
   for (let i = 11; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1), key = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
     const ps = MY.procs.filter(p => p.date.startsWith(key));
-    out.push({ label: `${d.getMonth() + 1}월`, full: `${d.getFullYear()}년 ${d.getMonth() + 1}월`, count: ps.length, names: [...new Set(ps.map(p => p.name))].slice(0, 3).join(', ') });
+    out.push({ label: `${d.getMonth() + 1}`, full: `${d.getFullYear()}년 ${d.getMonth() + 1}월`, count: ps.length, names: [...new Set(ps.map(p => p.name))].slice(0, 3).join(', ') });
   }
   return out;
 }
@@ -1412,7 +1412,7 @@ function drawMonths() {
   if (!data.some(m => m.count)) { el.innerHTML = ''; return; }
   loadStats().then(mod => {
     if (!mod || !el.isConnected) return;
-    el.innerHTML = '<div class="ch"><span>최근 12개월 시술</span><span>회</span></div><div class="mychart-c"></div>';
+    el.innerHTML = '<div class="ch"><span>최근 12개월 · 월별 시술 횟수</span><span>월</span></div><div class="mychart-c"></div>';
     try { mod.renderMonths($('.mychart-c', el), data); } catch (e) { el.innerHTML = ''; }
   });
 }
@@ -1616,6 +1616,11 @@ function openProcSheet(id) {
     else if (val) { inp.hidden = false; inp.value = addDays(base, Number(val)); $('#fNextHint').textContent = `${fmtMD(inp.value)}로 정했어요. 날짜는 바꿀 수 있어요.`; }
     else { inp.hidden = true; inp.value = ''; $('#fNextHint').textContent = ''; }
   });
+  $('#fDate').addEventListener('change', () => {
+    const val = pillVal(f, 'next'), d = $('#fDate').value;
+    if (val && val !== 'custom' && isYmd(d)) { $('#fNext').value = addDays(d, Number(val)); $('#fNextHint').textContent = `${fmtMD($('#fNext').value)}로 정했어요. 날짜는 바꿀 수 있어요.`; }
+  });
+  $('#fNext').addEventListener('change', () => { if (isYmd($('#fNext').value)) $('#fNextHint').textContent = `${fmtMD($('#fNext').value)}로 정했어요.`; });
   f.onsubmit = e => {
     e.preventDefault();
     const date = $('#fDate').value, name = fn.value.trim();
