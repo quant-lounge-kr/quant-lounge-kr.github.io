@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-38">
+<meta name="qf-ver" content="2026.12.12-39">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7593,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-38';
+const QF_VER = '2026.12.12-39';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15643,6 +15643,7 @@ function cgObjMx(a,b){ var r={}, k; a=(a&&typeof a==='object')?a:{}; b=(b&&typeo
 function cgMerge(L,R){
   if(!R||typeof R!=='object') return L;
   if(!L||typeof L!=='object') return R;
+  if(cgN(L.ev)!==cgN(R.ev)) return cgN(R.ev)>cgN(L.ev)?R:L; /* 경제 개편 판이 다르면 새 판 저장을 그대로 써요 */
   var lr=cgN(L.rb), rr=cgN(R.rb), newer=cgN(R.at)>cgN(L.at)?R:L, base=(lr!==rr)?(rr>lr?R:L):newer, o, k, i;
   o=JSON.parse(JSON.stringify(base));
   if(lr===rr){ o.eq=cgArrMx(L.eq,R.eq); o.hp=cgArrMx(L.hp,R.hp); o.veh=cgMx(L.veh,R.veh); o.fame=cgMx(L.fame,R.fame); }
