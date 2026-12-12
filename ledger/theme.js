@@ -1,0 +1,1 @@
+try{var t=JSON.parse(localStorage.getItem("mono-theme")||"null");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.dataset.theme=d?"dark":"light";if(d)document.querySelector('meta[name="theme-color"]').setAttribute("content","#0b0b0c")}catch(e){}
