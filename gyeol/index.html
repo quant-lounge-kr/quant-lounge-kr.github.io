@@ -199,6 +199,36 @@ a{color:inherit}
 .filter button{flex:none;border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink2)}
 .filter button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 
+
+.devs{display:grid;gap:8px;margin-top:12px}
+.dev{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdfa}
+.dev b{font-size:15px;font-weight:600;margin-right:8px}
+.dev span{font-size:14px;color:var(--gold)}
+.dev p{margin:4px 0 0!important;font-size:13px!important;color:var(--mute)!important}
+.focus{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;margin-bottom:12px}
+.focus .fh{margin-bottom:6px}
+.must{list-style:none;margin:0;padding:0;counter-reset:m}
+.must li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.must li::before{counter-increment:m;content:counter(m);flex:none;width:22px;height:22px;border-radius:50%;background:var(--goldsoft);color:var(--gold);font-size:12px;display:grid;place-items:center;font-weight:600}
+.must li>div{flex:1}
+.must b{font-size:15px;font-weight:600}
+.must p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.55}
+.avoid{margin-top:12px;font-size:13px;color:var(--ink2)}
+.avoid span{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--warn);border:1px solid #ecd6cf;border-radius:999px;padding:2px 8px;margin-right:8px}
+.ftime{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.adtag{display:inline-block;font-size:11px;color:var(--mute);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;margin-bottom:6px}
+.spon{display:block;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--goldsoft);text-decoration:none}
+.spon b{display:block;font-size:15px;font-weight:600}
+.spon small{display:block;font-size:12px;color:var(--mute)}
+.coupon{display:inline-block;margin-top:8px;font-size:12px;color:var(--gold);border:1px dashed var(--gold2);border-radius:8px;padding:4px 10px;background:#fff}
+.clinic{display:block;margin:4px 0 14px;padding:18px 20px;border-radius:var(--r);border:1px solid var(--line2);background:linear-gradient(135deg,#fff,#faf5ef);text-decoration:none}
+.clinic b{display:block;font-family:"Nanum Myeongjo",serif;font-size:18px}
+.clinic small{font-size:12px;color:var(--mute)}
+.clinic p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.clinic .cgo{display:block;margin-top:10px;font-size:13px;color:var(--gold)}
+.offer{border-top:1px solid var(--line);padding:18px 0}
+.offer h3{font-size:18px;margin-bottom:6px}
+.offer p{margin:0;font-size:14px;color:var(--ink2)}
 footer{border-top:1px solid var(--line);padding:30px 0 calc(40px + env(safe-area-inset-bottom));font-size:12px;color:var(--mute);line-height:1.8}
 footer .brand{margin-bottom:12px}
 footer p{margin:0 0 10px}
@@ -260,12 +290,12 @@ footer p{margin:0 0 10px}
       <div class="cards">
         <button class="entry" data-start="proc">
           <span class="no">01</span><h3>나에게 맞는 시술 찾기</h3>
-          <p>고민, 회복기간, 예산에 맞춰 알아볼 만한 시술을 골라 드려요.</p>
+          <p>고민, 회복기간, 예산에 맞춰 시술과 대표 장비를 정리해 드려요.</p>
           <span class="go">→</span>
         </button>
         <button class="entry" data-start="home">
           <span class="no">02</span><h3>맞춤 홈케어 루틴</h3>
-          <p>피부 타입과 고민에 맞는 성분, 아침·저녁 순서를 알려 드려요.</p>
+          <p>고민별로 꼭 필요한 제품과 아침·저녁 순서를 알려 드려요.</p>
           <span class="go">→</span>
         </button>
       </div>
@@ -337,6 +367,20 @@ footer p{margin:0 0 10px}
     <div class="note" style="margin-top:20px">회복기간, 통증, 비용은 일반적인 경향이에요. 병원, 기기, 피부 상태에 따라 크게 달라요.</div>
   </div>
 </section>
+<!-- 광고·제휴 -->
+<section class="view" id="v-partner">
+  <div class="wrap">
+    <div class="lib-h">
+      <div class="eyebrow lat">Partnership</div>
+      <h1>광고·제휴 안내</h1>
+      <p class="mute small" style="margin:0 0 18px">결은 피부 고민이 분명한 방문자에게 맞는 자리에서만 광고를 보여 드려요. 모든 광고는 ‘광고’ 또는 ‘협찬’으로 표시돼요.</p>
+    </div>
+    <div class="offer"><h3>브랜드 협찬 제품</h3><p>고민별 홈케어 결과에 ‘광고·협찬’ 표시와 함께 제품과 쿠폰을 소개해요.</p></div>
+    <div class="offer"><h3>병원 광고</h3><p>시술 결과 화면에 ‘광고’ 표시와 함께 병원을 소개해요. 방문자 연결 건수에 따른 수수료는 받지 않아요.</p></div>
+    <div class="offer" style="margin-bottom:18px"><h3>콘텐츠 협업</h3><p>성분, 장비 정보처럼 방문자에게 도움이 되는 콘텐츠를 함께 만들어요.</p></div>
+    <div id="partnerMail"></div>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -345,6 +389,7 @@ footer p{margin:0 0 10px}
     <p>결은 피부 시술과 홈케어에 대한 일반적인 정보를 제공해요. 의학적 진단, 치료, 처방을 대신하지 않으며 특정 병원이나 의료인을 소개하지 않아요.</p>
     <p id="discAff"></p>
     <p id="discPriv"></p>
+    <p><button class="link" id="partnerLink" data-go="partner" hidden>광고·제휴 문의</button></p>
     <p>© <span id="yr"></span> GYEOL</p>
   </div>
 </footer>
@@ -547,6 +592,93 @@ const BASICS = {
   kw:{ cleanserAm:'약산성 클렌저', cleanserPm:'클렌징 밤', toner:'수분 토너', cream:'수분 크림', sun:'선크림' }
 };
 
+/* ───── 시술별 대표 장비·제품 (같은 계열의 예시일 뿐, 특정 병원·제품 추천이 아니에요) ───── */
+const DEVICES = {
+  toning:[ { n:'레블라이트 SI', e:'RevLite SI', d:'Q스위치 Nd:YAG 레이저. 토닝에 오래 쓰여 온 장비예요.' },
+           { n:'스펙트라', e:'Spectra', d:'Q스위치 Nd:YAG 레이저. 국내에서 토닝에 많이 쓰여요.' },
+           { n:'피코 토닝', e:'PicoSure · PicoWay', d:'더 짧은 피코초 레이저로 하는 토닝이에요.' } ],
+  pico:[ { n:'피코슈어', e:'PicoSure', d:'755nm 알렉산드라이트 파장의 피코초 레이저예요.' },
+         { n:'피코웨이', e:'PicoWay', d:'532nm, 1064nm 등 여러 파장을 쓰는 피코초 레이저예요.' },
+         { n:'디스커버리 피코', e:'Discovery Pico', d:'여러 파장을 갖춘 피코초 레이저예요.' } ],
+  ipl:[ { n:'M22', e:'Lumenis M22', d:'필터를 바꿔 파장을 고르는 IPL 장비예요.' },
+        { n:'BBL', e:'BroadBand Light', d:'넓은 파장대의 빛을 쓰는 광치료 장비예요.' } ],
+  vascular:[ { n:'브이빔', e:'Vbeam', d:'595nm 펄스 색소 레이저. 홍조와 붉은 자국에 대표적으로 쓰여요.' },
+             { n:'엑셀V', e:'Excel V', d:'532nm, 1064nm 파장으로 혈관과 색소를 다루는 레이저예요.' } ],
+  fractional:[ { n:'프락셀', e:'Fraxel', d:'1550nm 비박피 프랙셔널. 듀얼은 1927nm 파장이 더해져 색소에도 쓰여요.' },
+               { n:'CO2 프랙셔널', e:'CO2 Fractional', d:'박피형이라 깊은 흉터에 쓰이지만 회복기간이 더 길어요.' } ],
+  rfneedle:[ { n:'시크릿', e:'Secret RF', d:'마이크로니들 고주파 장비예요.' },
+             { n:'인피니', e:'Infini', d:'절연 니들을 쓰는 마이크로니들 고주파 장비예요.' },
+             { n:'포텐자', e:'Potenza', d:'여러 모드를 갖춘 마이크로니들 고주파 장비예요.' },
+             { n:'실펌X', e:'Sylfirm X', d:'붉은기, 기미 관리 목적으로도 쓰이는 고주파 니들이에요.' } ],
+  hifu:[ { n:'울쎄라', e:'Ulthera', d:'초음파 영상으로 피부 층을 보면서 시술하는 HIFU 장비예요.' },
+         { n:'슈링크 유니버스', e:'Shurink Universe', d:'국내에서 많이 쓰이는 HIFU 장비예요.' },
+         { n:'리프테라', e:'Liftera', d:'국산 HIFU 장비예요.' },
+         { n:'더블로', e:'Doublo', d:'국산 HIFU 장비예요.' } ],
+  rflift:[ { n:'써마지 FLX', e:'Thermage FLX', d:'모노폴라 고주파 리프팅의 대표 장비예요.' },
+           { n:'올리지오', e:'Oligio', d:'국산 모노폴라 고주파 장비예요.' },
+           { n:'덴서티', e:'Density', d:'국산 모노폴라 고주파 장비예요.' } ],
+  booster:[ { n:'리쥬란', e:'Rejuran', d:'PN(폴리뉴클레오타이드) 성분. 결과 탄력 관리에 쓰여요.' },
+            { n:'쥬베룩', e:'Juvelook', d:'PDLLA 성분으로 콜라겐 생성을 돕는 방식이에요.' },
+            { n:'레스틸렌 스킨부스터', e:'Restylane Skinboosters', d:'히알루론산 성분으로 수분을 채워요.' },
+            { n:'물광 주사', e:'HA Booster', d:'히알루론산 기반 시술을 흔히 부르는 이름이에요.' } ],
+  botox:[ { n:'보톡스', e:'Botox', d:'보툴리눔 톡신의 대표 제품이에요.' },
+          { n:'제오민', e:'Xeomin', d:'복합 단백질을 제거한 제품으로, 내성이 걱정될 때 자주 언급돼요.' },
+          { n:'나보타 · 보툴렉스 · 코어톡스', e:'Korean toxins', d:'국내에서 만든 보툴리눔 톡신 제품들이에요.' } ],
+  filler:[ { n:'쥬비덤', e:'Juvéderm', d:'히알루론산 필러예요.' },
+           { n:'레스틸렌', e:'Restylane', d:'히알루론산 필러예요.' },
+           { n:'벨로테로', e:'Belotero', d:'히알루론산 필러예요.' },
+           { n:'히알루론산 필러 공통', e:'HA Filler', d:'문제가 생기면 녹이는 효소로 되돌릴 수 있어요.' } ],
+  peel:[ { n:'살리실산 필링', e:'BHA Peel', d:'지성, 여드름 피부에 많이 쓰여요.' },
+         { n:'글리콜산 필링', e:'AHA Peel', d:'결과 톤 정리에 많이 쓰여요.' },
+         { n:'카본 레이저 필링', e:'Carbon Peel', d:'탄소 크림을 바르고 레이저를 쏘는 방식이에요.' } ],
+  acnecare:[ { n:'이소트레티노인', e:'Isotretinoin', d:'먹는 여드름약(처방). 임신 중이거나 계획 중이면 복용하면 안 돼요.' },
+             { n:'PDT 광역동 치료', e:'PDT', d:'빛에 반응하는 약을 바르고 빛을 쬐는 치료예요.' },
+             { n:'골드 PTT', e:'Gold PTT', d:'금 나노입자와 레이저로 피지선을 겨냥하는 방식이에요.' },
+             { n:'아그네스', e:'Agnes', d:'절연 니들로 피지선을 겨냥하는 고주파 장비예요.' } ],
+  aqua:[ { n:'하이드라페이셜', e:'HydraFacial', d:'흡입과 용액으로 각질, 피지를 정리하는 관리예요.' },
+         { n:'LDM', e:'LDM', d:'초음파로 진정과 보습을 돕는 관리 장비예요.' } ]
+};
+
+/* ───── 고민별 꼭 챙길 홈케어 ───── */
+const FOCUS = {
+  pigment:{ must:[ ['선크림','SPF30 이상, PA+++ 이상을 매일. 밖에 있다면 2~3시간마다 덧발라요.','선크림 SPF50'],
+                   ['미백 기능성 세럼','나이아신아마이드, 트라넥삼산, 알부틴 같은 성분. 제품 뒷면에 ‘미백’ 기능성 표시를 확인하세요.','미백 기능성 세럼'],
+                   ['비타민C 세럼','아침에 선크림 전에 바르면 좋아요.','비타민C 세럼'] ],
+            avoid:['스크럽처럼 문지르는 각질 제거','레몬 같은 민간요법'], time:'8~12주는 꾸준히 써야 차이가 보여요.' },
+  redness:{ must:[ ['세라마이드 보습제','장벽을 채우는 게 홍조 관리의 기본이에요.','세라마이드 크림'],
+                   ['무기자차 선크림','징크옥사이드 같은 무기 필터가 자극이 적은 편이에요.','무기자차 선크림'],
+                   ['진정 성분','병풀(시카), 판테놀, 아젤라산을 찾아보세요.','시카 크림'] ],
+            avoid:['뜨거운 물, 사우나','알코올과 향이 강한 제품','잦은 각질 제거'], time:'장벽이 회복되는 데 보통 2~4주쯤 걸려요.' },
+  acne:{ must:[ ['여드름 기능성 클렌저','국내에서 여드름 기능성은 씻어내는 제품에만 인정돼요. ‘여드름성 피부 완화’ 표시를 확인하세요.','여드름 기능성 클렌저'],
+                ['BHA (살리실산)','모공 속 피지를 녹여요. 주 2~3회부터 시작하세요.','BHA 토너'],
+                ['여드름 패치','하이드로콜로이드 패치를 붙이면 손으로 짜지 않게 돼요.','여드름 패치'] ],
+         avoid:['손으로 짜기','무거운 오일 제형','하루 세 번 넘는 세안'], time:'6~8주 써 보고, 염증이 심하면 진료가 먼저예요.' },
+  pores:{ must:[ ['BHA (살리실산)','모공 속 피지와 블랙헤드를 정리해요.','BHA 토너'],
+                 ['나이아신아마이드','피지 조절과 결 관리에 무난해요.','나이아신아마이드 세럼'],
+                 ['레티놀 (저녁)','결과 모공을 꾸준히 다듬어요. 낮은 농도부터 시작하세요.','레티놀 세럼'] ],
+          avoid:['코팩을 반복해서 쓰기','강한 스크럽'], time:'8주 이상 꾸준히 보면 좋아요.' },
+  scars:{ must:[ ['레티놀·레티날','재생을 도와 얕은 자국과 결을 다듬어요.','레티날 세럼'],
+                 ['선크림','자국이 짙게 남지 않도록 막아 줘요.','선크림 SPF50'],
+                 ['진정 크림','붉은 자국에는 병풀, 판테놀이 도움이 돼요.','시카 크림'] ],
+          avoid:['딱지 떼기','손으로 짜기'], time:'패인 흉터는 홈케어로 채워지기 어려워 시술 상담이 필요해요.' },
+  wrinkles:{ must:[ ['레티놀 (주름개선 기능성)','제품 뒷면의 ‘주름 개선’ 기능성 표시를 확인하세요.','레티놀 주름개선'],
+                    ['선크림','주름을 만드는 가장 큰 원인인 자외선을 막아요.','선크림 SPF50'],
+                    ['펩타이드·보습 크림','건조하면 잔주름이 더 깊어 보여요.','펩타이드 크림'] ],
+             avoid:['자외선 차단 없이 레티놀 쓰기'], time:'12주 정도는 꾸준히 써야 해요.' },
+  sagging:{ must:[ ['선크림','탄력이 떨어지는 속도를 늦추는 기본이에요.','선크림 SPF50'],
+                   ['레티놀 또는 펩타이드','피부 결과 탄력을 꾸준히 관리해요.','펩타이드 크림'],
+                   ['충분한 보습','피부가 촉촉하면 탄탄해 보여요.','수분 크림'] ],
+            avoid:['홈케어 기기에 과한 기대'], time:'처짐 자체는 홈케어만으로 한계가 있어 시술과 함께 생각하는 편이 좋아요.' },
+  dryness:{ must:[ ['세라마이드 크림','수분이 날아가지 않게 장벽을 채워요.','세라마이드 크림'],
+                   ['히알루론산','젖은 피부에 바르고 크림으로 덮어 주세요.','히알루론산 앰플'],
+                   ['약산성 클렌저','세안 후 당김이 덜해요.','약산성 클렌저'] ],
+            avoid:['뜨거운 물 세안','알코올이 많은 토너','거품이 아주 강한 세안제'], time:'1~2주면 당김이 줄어드는 걸 느끼는 경우가 많아요.' },
+  dull:{ must:[ ['비타민C 세럼','아침마다 톤을 맑게 관리해요.','비타민C 세럼'],
+                ['AHA·PHA 각질 케어','주 1~2회면 충분해요.','PHA 토너'],
+                ['충분한 보습','수분이 차면 광채가 살아나요.','수분 크림'] ],
+         avoid:['매일 하는 각질 제거'], time:'4주쯤 지나면 톤 변화가 보이기 시작해요.' }
+};
+
 </script>
 <script>
 /* ═════════════ 수익 설정 (운영자가 채우는 곳) ═════════════
@@ -560,6 +692,13 @@ const CONFIG = {
   coupangPartners: false,
   searchBase: 'https://www.coupang.com/np/search?q=',   // ← 제휴 검색 링크로 바꿔도 돼요 [PLACEHOLDER]
   adsense: { client: '', slots: { home: '', result: '' } }, // ← [PLACEHOLDER]
+  contactEmail: '',   // ← [PLACEHOLDER] 광고·제휴 문의 받을 메일. 넣으면 '광고·제휴 문의' 메뉴가 켜져요.
+  /* [PLACEHOLDER] 병원 광고 카드: '광고' 표시로 시술 결과에 노출돼요. 할인 쿠폰은 넣지 마세요(의료법 검토 필요).
+     예) { name:'OO피부과', area:'서울 강남', intro:'한 줄 소개', url:'https://...', concerns:['pigment','redness'] } */
+  clinicAds: [],
+  /* [PLACEHOLDER] 브랜드 협찬 제품: 고민별 홈케어에 '광고·협찬' 표시로 노출돼요. coupon은 화장품 쿠폰 문구(선택).
+     예) pigment:[{ brand:'브랜드', name:'제품명', note:'한 줄 소개', url:'https://...', coupon:'첫 구매 10% 쿠폰' }] */
+  sponsored: {},
   products: {
     // [PLACEHOLDER] 성분 키: vitc, niacinamide, tranexamic, retinoid, bha, aha, azelaic, cica, ceramide, ha, peptide
     // 기본 키: cleanserAm, cleanserPm, toner, cream, sun
@@ -729,6 +868,8 @@ function procCard(r, rank, open) {
         <div class="meter"><small>통증</small><b>${PAIN_T[p.pain]}</b>${dots(p.pain)}</div>
         <div class="meter"><small>비용대</small><b>${COST_T[p.cost]}</b>${dots(p.cost)}</div>
       </div>
+      ${(DEVICES[p.id] || []).length ? `<span class="plabel">대표 장비·제품</span><div class="devs">${DEVICES[p.id].map(d => `<div class="dev"><b>${esc(d.n)}</b><span class="lat">${esc(d.e)}</span><p>${esc(d.d)}</p></div>`).join('')}</div>
+      <p class="mute tiny" style="margin:8px 0 0">같은 계열의 대표 예시예요. 어떤 장비인지보다 내 피부 상태와 시술하는 의료진의 경험이 더 중요해요.</p>` : ''}
       <span class="plabel">이럴 때 많이 알아봐요</span><ul class="plist">${p.good.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <span class="plabel">받는 주기</span><ul class="plist"><li>${esc(p.cycle)}</li></ul>
       <span class="plabel">알아 둘 점</span><ul class="plist">${p.care.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -744,7 +885,7 @@ function renderProc(a) {
   const lead = top.length
     ? `<p class="mute small" style="margin:0 0 16px">고르신 고민과 회복기간, 예산을 함께 따져 먼저 알아볼 만한 순서로 정리했어요.</p>`
     : `<p class="mute small" style="margin:0 0 16px">조건에 꼭 맞는 시술이 많지 않아요. 아래 시술을 참고해 피부과에서 상담해 보세요.</p>`;
-  $('#p-proc').innerHTML = lead + top.map((r, i) => procCard(r, i + 1, i === 0)).join('')
+  $('#p-proc').innerHTML = lead + top.map((r, i) => procCard(r, i + 1, i === 0)).join('') + clinicAdHtml(a)
     + (rest.length ? `<h3 class="more-h">함께 알아 두면 좋은 시술</h3>` + rest.map(r => procCard(r, 0, false)).join('') : '')
     + `<div class="note" style="margin-top:18px"><b>상담 전에 준비하면 좋아요.</b> 지금 쓰는 화장품과 약, 최근 받은 시술, 피부가 예민해지는 상황을 메모해 가면 상담이 훨씬 정확해져요.</div>`;
 }
@@ -813,7 +954,8 @@ function buildRoutine(a) {
 function renderHome(a) {
   const R = buildRoutine(a);
   const keyIngs = R.ings.slice(0, 3).map(g => `<span class="chip g">${esc(ingName(g, a))}</span>`).join('');
-  $('#p-home').innerHTML = `
+  $('#p-home').innerHTML = focusHtml(a) + `
+    <h3 class="more-h" style="margin-top:30px">매일 루틴</h3>
     <p class="mute small" style="margin:0 0 8px">지금 고민에 특히 도움이 될 성분이에요.</p>
     <div class="chips" style="justify-content:flex-start;margin:0 0 22px">${keyIngs}</div>
     <div class="segwrap"><div class="seg" role="tablist"><button class="on" data-rt="am">아침</button><button data-rt="pm">저녁</button></div></div>
@@ -828,6 +970,33 @@ function renderHome(a) {
     $('#rt-am').hidden = !am; $('#rt-pm').hidden = am;
     enter($$(`#rt-${b.dataset.rt} > li`), { y: 10, step: 0.05 });
   });
+}
+
+
+/* ───── 고민별 꼭 챙길 것 · 광고/협찬 ───── */
+const DEMO = new URLSearchParams(location.search).has('demo');
+function searchLink(kw) { return CONFIG.searchBase + encodeURIComponent(kw); }
+function sponsoredHtml(k) {
+  let list = CONFIG.sponsored[k] || [];
+  if (!list.length && DEMO) list = [{ brand: '브랜드 이름', name: '협찬 제품 자리 (예시)', note: '브랜드 협찬 제품이 이렇게 보여요.', url: '#', coupon: '첫 구매 쿠폰 (예시)' }];
+  return list.slice(0, 2).map(x => `<a class="spon" href="${esc(x.url)}" target="_blank" rel="sponsored noopener">
+      <span class="adtag">광고·협찬</span><b>${esc(x.name)}</b><small>${esc(x.brand || '')}${x.note ? ' · ' + esc(x.note) : ''}</small>
+      ${x.coupon ? `<span class="coupon">${esc(x.coupon)}</span>` : ''}</a>`).join('');
+}
+function focusHtml(a) {
+  return `<h3 class="more-h" style="margin-top:0">고민별 꼭 챙길 것</h3>` + a.c.map(k => {
+    const f = FOCUS[k]; if (!f) return '';
+    return `<div class="focus"><div class="fh"><span class="chip g">${esc(cname(k))}</span></div>
+      <ol class="must">${f.must.map(m => `<li><div><b>${esc(m[0])}</b><p>${esc(m[1])}</p></div><a class="shop" href="${esc(searchLink(m[2]))}" target="_blank" rel="${CONFIG.coupangPartners ? 'sponsored ' : ''}noopener">찾아보기</a></li>`).join('')}</ol>
+      <div class="avoid"><span>피하세요</span>${f.avoid.map(t => esc(t)).join(' · ')}</div>
+      <p class="ftime">${esc(f.time)}</p>${sponsoredHtml(k)}</div>`;
+  }).join('') + `<p class="mute tiny" style="margin:6px 0 0">‘찾아보기’는 쿠팡 검색 결과로 이동해요.</p>`;
+}
+function clinicAdHtml(a) {
+  let ads = CONFIG.clinicAds.filter(x => !x.concerns || x.concerns.some(k => a.c.includes(k)));
+  if (!ads.length && DEMO) ads = [{ name: '병원 광고 자리 (예시)', area: '지역', intro: '제휴 병원의 소개가 이렇게 광고로 표시돼요.', url: '#' }];
+  return ads.slice(0, 2).map(x => `<a class="clinic" href="${esc(x.url)}" target="_blank" rel="sponsored noopener">
+      <span class="adtag">광고</span><b>${esc(x.name)}</b><small>${esc(x.area || '')}</small><p>${esc(x.intro || '')}</p><span class="cgo">자세히 보기 →</span></a>`).join('');
 }
 
 /* ───── 결과 ───── */
@@ -900,6 +1069,13 @@ function setupMonetization() {
   $('#discPriv').textContent = '답변은 이 기기 안에서만 처리되고 어디에도 저장하거나 보내지 않아요.'
     + (ad.client ? ' 광고 제공을 위해 구글이 쿠키를 사용할 수 있어요.' : '');
   $('#yr').textContent = new Date().getFullYear();
+  if (CONFIG.contactEmail || DEMO) $('#partnerLink').hidden = false;
+}
+
+function renderPartner() {
+  const m = CONFIG.contactEmail;
+  $('#partnerMail').innerHTML = m ? `<a class="btn block" href="mailto:${esc(m)}?subject=${encodeURIComponent('[결 GYEOL] 광고·제휴 문의')}">메일로 문의하기 <span class="arr">→</span></a><p class="mute small" style="text-align:center;margin:10px 0 0">${esc(m)}</p>`
+    : `<div class="note">문의 메일 주소를 준비하고 있어요. (미리보기)</div>`;
 }
 
 /* ───── 라우팅 ───── */
@@ -908,6 +1084,7 @@ function route() {
   const [path, qs] = h.split('?');
   if (path === 'quiz') { show('quiz'); renderQ(); return; }
   if (path === 'result') { const a = parseResult(qs || ''); if (a) { show('result'); renderResult(a); return; } }
+  if (path === 'partner' && (CONFIG.contactEmail || DEMO)) { show('partner'); renderPartner(); enter($$('#v-partner .wrap > *'), { step: 0.04 }); return; }
   if (path === 'library') { show('library'); renderLibrary(); enter($$('#v-library .lib-h > *, #libList .pcard'), { step: 0.03 }); return; }
   show('home');
   enter($$('#v-home .hero > *, #v-home .entry'), { y: 16, step: 0.06 });
