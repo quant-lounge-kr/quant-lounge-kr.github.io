@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-37">
+<meta name="qf-ver" content="2026.12.12-38">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7593,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-37';
+const QF_VER = '2026.12.12-38';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14411,11 +14411,17 @@ function ltDataLocal(){
 /* v2026.12.12-36 · lotto.json은 매주 토요일 추첨 뒤 GitHub Actions(.github/workflows/lotto-update.yml)가 자동으로 갱신한다.
    CDN이 예전 파일을 주지 않도록 주소 뒤에 시각(?t=)을 붙이고, 이미 가진 것보다 옛 회차 파일이 오면 덮어쓰지 않는다. */
 var LT_LAST_LOAD=0;
+/* v-38 · 아이폰에서 앱을 내렸다 올리면 요청이 끝나지 않고 멈추는 일이 있어 8초 넘으면 끊는다 */
+function ltFetch(url){
+  var ctl=(typeof AbortController==='function')?new AbortController():null;
+  var t=ctl?setTimeout(function(){ try{ ctl.abort(); }catch(e){} },8000):0;
+  return fetch(url,ctl?{cache:'no-store',signal:ctl.signal}:{cache:'no-store'}).then(function(r){ clearTimeout(t); return r; },function(e){ clearTimeout(t); throw e; });
+}
 function ltLoad(force){
   if(LT.loading) return Promise.resolve(LT.data);
   LT.loading=true; LT_LAST_LOAD=Date.now();
   var url=MG_LT_JSON+'?t='+Math.floor(Date.now()/60000);
-  return fetch(url,{cache:'no-store'}).then(function(r){
+  return ltFetch(url).then(function(r){
     if(!r.ok) throw new Error('HTTP_'+r.status);
     return r.json();
   }).then(function(d){
@@ -14444,7 +14450,7 @@ function ltLoad(force){
 function ltTopUp(p){
   if(!p||!ltResultDue(p)) return Promise.resolve(p);
   var no=p.latest+1, want=ltDateAdd(p.rounds[0].date,7);
-  return fetch('https://smok95.github.io/lotto/results/'+no+'.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){
+  return ltFetch('https://smok95.github.io/lotto/results/'+no+'.json?t='+Math.floor(Date.now()/60000)).then(function(r){
     if(!r.ok) throw new Error('HTTP_'+r.status);
     return r.json();
   }).then(function(d){
@@ -14751,7 +14757,7 @@ mgDefine({
         '<p class="lt-sv-ft">판매액의 50%가 당첨금이에요. 4·5등은 고정, 나머지는 1등 75% · 2등 12.5% · 3등 12.5%로 나눠요. 1~3등은 이 규칙과 당첨 확률로 계산한 1인당 금액이에요.</p>'+
       '</div>'+
       '<div class="mg-box">'+
-        '<div class="lt-save-hd"><b>🗂️ 지난 회차 당첨번호</b><span>최근 5회</span></div>'+
+        '<div class="lt-save-hd"><b>🗂️ 회차별 당첨번호</b><span>최근 5회</span></div>'+
         '<div id="ltHist"></div>'+
       '</div>'+
       '<p class="mg-note" id="ltNote">EXP 티켓은 앱 안에서만 쓰는 포인트예요. 실제 로또 구매·당첨 확인은 동행복권에서 하세요.</p>';
@@ -15145,9 +15151,10 @@ mgDefine({
     if(hist){
       var hh='';
       if(data){
-        for(i=1;i<data.rounds.length&&i<6;i++){
+        /* v-38 · 방금 추첨한 최신 회차도 맨 위에 보여 준다 (예전엔 최신 회차를 빼고 그 전 회차부터 보여 줘서 멈춘 것처럼 보였음) */
+        for(i=0;i<data.rounds.length&&i<5;i++){
           var r2=data.rounds[i];
-          hh+='<div class="lt-hist-row"><span class="lt-hist-n">'+r2.round+'회<i>'+(r2.date||'').slice(5).replace('-','/')+'</i></span>'+
+          hh+='<div class="lt-hist-row"><span class="lt-hist-n">'+r2.round+'회'+(i===0?' <b style="color:var(--amber-tx,#f5c451);font-size:.85em">최신</b>':'')+'<i>'+(r2.date||'').slice(5).replace('-','/')+'</i></span>'+
             '<span class="lt-hist-balls">'+ltBallsHTML(r2.numbers,r2.bonus)+'</span></div>';
         }
       }

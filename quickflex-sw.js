@@ -4,7 +4,8 @@
    그동안 뒤에서 최신 화면을 받아 저장해 두고, 새 버전이면 앱 안의 '업데이트' 알림이 떠요.
    알림의 업데이트 버튼(?v=…)으로 열 때는 인터넷에서 최신 화면을 먼저 받아 와요.
    퀵플렉스 페이지와 아이콘, 도우미 캐릭터 파일(quickflex-helper.js/.css)만 다루고, 다른 페이지·서버 요청은 건드리지 않아요. */
-var CACHE='qf-offline-v2';
+var SW_VER='2026.12.12-38';
+var CACHE='qf-offline-v3';
 var PAGE='quickflex.html';
 var ICONS=['quickflex-icon.png?v=2','quickflex-icon-512.png?v=2'];
 var WAIT_MS=3500;
@@ -22,7 +23,20 @@ self.addEventListener('install',function(e){
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){
     return Promise.all(ks.filter(function(k){ return k.indexOf('qf-offline-')===0&&k!==CACHE; }).map(function(k){ return caches.delete(k); }));
-  }).then(function(){ return self.clients.claim(); }));
+  }).then(function(){ return self.clients.claim(); }).then(function(){
+    /* v-38 · 새 서비스워커가 켜지면, 옛 저장 화면으로 열려 있던 퀵플렉스 창을 한 번 최신 화면으로 다시 연다
+       (아이폰 홈 화면 앱이 옛 버전에 머물러 업데이트 알림도 못 받는 경우를 서버 쪽에서 풀기 위함 · 버전마다 1번) */
+    return self.clients.matchAll({type:'window'}).then(function(cs){
+      return Promise.all(cs.map(function(c){
+        try{
+          var u=new URL(c.url);
+          if(!/\/quickflex\.html$/.test(u.pathname)||!c.navigate) return null;
+          u.searchParams.set('v',SW_VER);
+          return c.navigate(u.toString()).catch(function(){});
+        }catch(err){ return null; }
+      }));
+    });
+  }).catch(function(){}));
 });
 
 function cachedPage(){
