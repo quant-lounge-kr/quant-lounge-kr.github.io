@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-19">
+<meta name="qf-ver" content="2026.12.12-20">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6631,6 +6631,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
               <button class="ent-rk-p on" type="button" data-rk-tab="lotto" role="tab" aria-selected="true">🎱 로또</button>
               <button class="ent-rk-p" type="button" data-rk-tab="dash" role="tab" aria-selected="false">🌅 새벽 질주</button>
               <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="cg" role="tab" aria-selected="false">🚚 택배기사</button>
             </div>
             <span class="ent-rk-note" id="entRkNote">불러오는 중…</span>
           </div>
@@ -7592,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-19';
+const QF_VER = '2026.12.12-20';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14006,7 +14007,7 @@ function mgAdminRefresh(){
 
 /* ---- 프레임워크: 로비 · 스테이지 · 게임 열기 ---- */
 var MG_CARD={ lotto:{tone:'gold',desc:'번호 뽑기 무료 · 응모 1게임 1,000 EXP.'},
-  courier:{tone:'blue',desc:'톡톡 배송하고 직원·차량을 키워요. 꺼 둬도 계속 벌어요.'},
+  courier:{tone:'blue',desc:'배송하고 승진해서 회사 대표까지. 집·건물·투자도 키워요.'},
   dash:{tone:'mint',desc:'새벽 골목을 달리며 택배 배송. 잘 달리면 최대 2배.'} };
 function mgBuildLobby(){
   var box=$('#mgLobby'); if(!box) return;
@@ -15555,7 +15556,7 @@ function mgDsRankLoad(force){
     return arr;
   },function(){ MG_DS_RK.err='랭킹을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'; MG_DS_RK.busy=false; MG_DS_RK.at=Date.now(); return MG_DS_RK.rows; });
 }
-/* 🚚 택배기사 키우기 (방치형 성장 · v2026.12.12-15) — 게임 본체는 quickflex-courier-game.js, 라운지에서 열 때만 불러온다.
+/* 🚚 택배기사 키우기 (2판 · v2026.12.12-20) — 게임 본체는 quickflex-courier-game.js, 라운지에서 열 때만 불러온다.
    저장: localStorage 'qf_courier_v1'. 계정 동기화 묶음 data.courier에 실어 같은 /users/{uid}/sync 경로로 보낸다 (새 DB 경로 없음).
    두 기기 합치기: 새 출발 횟수가 같으면 장비·직원·차량·통계는 큰 값, 돈·별점은 나중에 저장한 쪽. 횟수가 다르면 더 진행한 판을 쓰고 상점·업적·누적 통계는 큰 값. */
 var CG_KEY='qf_courier_v1', CG_LOAD=null;
@@ -15593,6 +15594,15 @@ function cgMerge(L,R){
     o.day=JSON.parse(JSON.stringify((!rd||(ld&&String(ld.d)>String(rd.d)))?ld:rd));
   }
   o.intro=(L.intro||R.intro)?1:0;
+  /* 2판 (v2026.12.12-20): 동료 카드·튜토리얼·스토리·출석부는 더 진행한 쪽 */
+  o.col=cgObjMx(L.col,R.col); o.tut=cgMx(L.tut,R.tut); o.u2=(L.u2||R.u2)?1:0; o.rushAt=cgMx(L.rushAt,R.rushAt);
+  var lsy=(typeof L.story==='number'&&isFinite(L.story))?L.story:null, rsy=(typeof R.story==='number'&&isFinite(R.story))?R.story:null; if(lsy!==null||rsy!==null) o.story=Math.max(lsy===null?-1:lsy,rsy===null?-1:rsy);
+  var lat=(L.att&&typeof L.att==='object')?L.att:null, rat=(R.att&&typeof R.att==='object')?R.att:null;
+  if(lat||rat){
+    var ka=lat?cgN(lat.mo)*100+cgN(lat.n):-1, kb=rat?cgN(rat.mo)*100+cgN(rat.n):-1, wa=(ka>=kb)?lat:rat;
+    var lla=String((lat&&lat.last)||''), rla=String((rat&&rat.last)||'');
+    o.att={n:cgN(wa.n),mo:cgN(wa.mo),last:(lla>rla?lla:rla)};
+  }
   o.at=cgMx(L.at,R.at); o.seen=cgMx(L.seen,R.seen);
   return o;
 }
@@ -15623,7 +15633,7 @@ function cgLoad(){
   return CG_LOAD;
 }
 mgDefine({
-  id:'courier', name:'택배기사 키우기', icon:'🚚', tag:'방치형 성장 · 껐다 켜도 이어서',
+  id:'courier', name:'택배기사 키우기', icon:'🚚', tag:'수습 기사에서 회사 대표까지',
   root:null, ready:false, want:false,
   mount:function(){ return '<div class="mg-box" data-cgload="1" style="padding:36px 12px;text-align:center;font-weight:700;opacity:.75">🚚 출근 준비 중…</div>'; },
   bind:function(sec){ this.root=sec; },
@@ -15633,6 +15643,7 @@ mgDefine({
       if(!g.ready){
         m.mount(g.root,{libs:mgDsLibs,reduced:mgDsReduced,
           touch:function(){ try{ qfCloudTouch(); }catch(e){} },
+          rank:function(){ try{ rankPublish(true); }catch(e){} },
           toast:function(t){ try{ toast(t); }catch(e){} }});
         g.ready=true;
       }
@@ -16468,7 +16479,8 @@ var QFR={tab:'lotto',map:{},at:0,busy:false,err:'',pub:0};
 var QFR_TABS=[
   {id:'lotto',ic:'🎱', nm:'로또',      full:'로또추첨 · 당첨 손익', unit:'EXP', sign:true},
   {id:'dash', ic:'🌅', nm:'새벽 질주', full:'새벽 질주 배송 · 최고 점수', unit:'점'},
-  {id:'exp',  ic:'👑', nm:'성실왕',    full:'성실왕 · 총 EXP', unit:'EXP'}
+  {id:'exp',  ic:'👑', nm:'성실왕',    full:'성실왕 · 총 EXP', unit:'EXP'},
+  {id:'cg',   ic:'🚚', nm:'택배기사',  full:'택배기사 키우기 · 총 자산 (게임 속 돈)', unit:'원'}
 ];
 function rankTabOf(t){ for(var i=0;i<QFR_TABS.length;i++) if(QFR_TABS[i].id===t) return QFR_TABS[i]; return QFR_TABS[0]; }
 function rankTabId(t){ if(t==='game') return 'lotto'; return rankTabOf(t).id; }
@@ -16476,6 +16488,7 @@ function rankMyGames(){
   var g={}, by=mgByGame();
   try{ var b=mgDsBest(); if(b.s>0) g.dash=Math.round(b.s); }catch(e){}
   if(Object.prototype.hasOwnProperty.call(by,'lotto')) g.lotto=Math.round(Number(by.lotto)||0);
+  try{ var cgs=cgGet(), cw=cgs?Number(cgs.worth):0; if(isFinite(cw)&&cw>0) g.cg=Math.floor(cw); }catch(e){}   /* 🚚 택배기사 키우기 총 자산 (v2026.12.12-20) */
   return g;
 }
 function rankVal(e,tab){ if(tab==='exp') return e.exp; var v=e.games?e.games[tab]:undefined; return (typeof v==='number')?v:null; }
@@ -16561,7 +16574,7 @@ function rankNorm(k,v){
     lv:Math.max(1,Math.min(100,parseInt(v.lv,10)||1)),
     exp:Math.max(0,Math.round(Number(v.exp)||0)),
     gameDelta:Math.round(Number(v.gameDelta)||0),
-    games:(function(g){ var o={},k; if(g&&typeof g==='object'&&!Array.isArray(g)){ for(k in g){ if(k==='dash'||k==='btc'||k==='lotto'){ var n=Number(g[k]); if(isFinite(n)) o[k]=Math.round(n); } } } return o; })(v.games),
+    games:(function(g){ var o={},k; if(g&&typeof g==='object'&&!Array.isArray(g)){ for(k in g){ if(k==='dash'||k==='btc'||k==='lotto'||k==='cg'){ var n=Number(g[k]); if(isFinite(n)) o[k]=Math.round(n); } } } return o; })(v.games),
     isAdmin:(v.isAdmin===1||v.isAdmin===true),
     uid:String(v.uid||''),
     cid:String(v.cid||''),
@@ -16608,7 +16621,15 @@ function rankSplit(tab){
 }
 function rankValTxt(e,tab){
   var T=rankTabOf(rankTabId(tab)), v=rankVal(e,T.id); if(v===null) return '—';
+  if(T.id==='cg') return rankBigWon(v);
   return (v>0&&T.sign?'+':'')+won(v)+(T.unit==='점'?'점':'');
+}
+/* 🚚 큰 금액은 만·억·조·경·해로 줄여 보여 준다 */
+function rankBigWon(v){
+  v=Number(v)||0; if(v<1e4) return won(Math.floor(v))+'원';
+  var U=[[1e20,'해'],[1e16,'경'],[1e12,'조'],[1e8,'억'],[1e4,'만']], i;
+  for(i=0;i<U.length;i++) if(v>=U[i][0]){ var x=v/U[i][0]; return (x>=1e4?won(Math.floor(x)):(x>=100?String(Math.floor(x)):(Math.floor(x*10)/10).toString()))+U[i][1]+'원'; }
+  return won(v)+'원';
 }
 function rankRowHTML(e,no,tab,mine){
   var cls='rk-row'+(mine?' me':'')+(e.isAdmin?' adm':'');
@@ -16665,7 +16686,7 @@ function rankPaint(){
   }else{
     h+='<div class="rk-empty">아직 참가자가 없어요.</div>';
   }
-  h+='<p class="rk-foot">랭킹에는 닉네임·레벨·EXP·게임별 기록(새벽 질주 최고 점수·로또 손익)만 올라가요. 수입·정산 금액은 서버로 보내지 않아요.<br>'+
+  h+='<p class="rk-foot">랭킹에는 닉네임·레벨·EXP·게임별 기록(새벽 질주 최고 점수·로또 손익·택배기사 키우기 총 자산)만 올라가요. 수입·정산 금액은 서버로 보내지 않아요.<br>'+
     '닉네임을 누르면 🎁 EXP 선물을 보낼 수 있어요. (선물은 로그인한 사람끼리)</p>';
   body.innerHTML=h;
 }
