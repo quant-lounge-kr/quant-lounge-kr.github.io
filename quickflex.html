@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-12">
+<meta name="qf-ver" content="2026.12.12-13">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -472,6 +472,39 @@ svg{display:block}
 .cell .hd{font-size:calc(7px * var(--fs-scale));line-height:1.15;font-weight:600;letter-spacing:-.04em;margin-top:1.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx-3)}
 .cell.hol .hd{color:rgba(var(--rose-rgb),.82)}
 .cell.ev .hd{color:rgba(var(--amber-rgb),.8)}
+/* ✨ 이번 달 최다 배송일: 금빛 테두리가 천천히 돌고 별가루가 반짝인다 (v2026.12.12-13) */
+.cell.gold{background:linear-gradient(180deg,rgba(255,196,64,.2),rgba(255,140,40,.07));border-color:transparent;box-shadow:0 0 14px -4px rgba(255,190,60,.55),inset 0 0 10px -3px rgba(255,210,90,.35)}
+.cell.gold .d,.cell.gold .c,.cell.gold .a,.cell.gold .h,.cell.gold .hd,.cell.gold .mm{position:relative;z-index:1}
+.cell.gold .c{color:#ffd76a;font-weight:800;text-shadow:0 0 6px rgba(255,200,70,.55)}
+.cell.gold .d{color:#ffe08a}
+.cell.gold .cr,.cell.gold .rs,.cell.gold .ip{z-index:2}
+.cell .gd{position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:0;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.cell .gd i{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85% 0 0 -85%;
+  background:conic-gradient(from 0deg,#8a5a00,#ffd76a 12%,#fff6c8 18%,#ffb02e 26%,#8a5a00 40%,#c98a10 55%,#ffe08a 68%,#fff 72%,#ffb02e 80%,#8a5a00)}
+.cell.gold:not(.gd-js) .gd i{animation:gdSpin 6s linear infinite}
+@keyframes gdSpin{to{transform:rotate(1turn)}}
+.cell .gd-sp{position:absolute;inset:0;pointer-events:none;z-index:1}
+.cell .gd-sp i{position:absolute;font-style:normal;line-height:1;color:#ffe7a0;text-shadow:0 0 4px #ffcf4a,0 0 8px rgba(255,180,40,.7);opacity:0}
+.cell .gd-sp i:nth-child(1){left:9%;top:14%;font-size:7px}
+.cell .gd-sp i:nth-child(2){right:12%;top:30%;font-size:6px}
+.cell .gd-sp i:nth-child(3){left:16%;bottom:16%;font-size:5px}
+.cell .gd-sp i:nth-child(4){right:18%;bottom:10%;font-size:7px}
+.cell .gd-sp i:nth-child(5){left:46%;top:6%;font-size:5px}
+.cell.gold:not(.gd-js) .gd-sp i{animation:gdTw 2.4s ease-in-out infinite}
+.cell.gold:not(.gd-js) .gd-sp i:nth-child(2){animation-delay:.5s}
+.cell.gold:not(.gd-js) .gd-sp i:nth-child(3){animation-delay:1s}
+.cell.gold:not(.gd-js) .gd-sp i:nth-child(4){animation-delay:1.5s}
+.cell.gold:not(.gd-js) .gd-sp i:nth-child(5){animation-delay:1.9s}
+@keyframes gdTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}}
+.cell.gold.gd-off .gd i,.cell.gold.gd-off .gd-sp i{animation-play-state:paused}
+html.theme-light .cell.gold{background:linear-gradient(180deg,rgba(255,196,64,.26),rgba(255,160,40,.1));box-shadow:0 0 12px -4px rgba(220,150,20,.6)}
+html.theme-light .cell.gold .c{color:#a86400;text-shadow:none}
+html.theme-light .cell.gold .d{color:#8a5200}
+html.theme-light .cell .gd-sp i{color:#f5a400;text-shadow:0 0 4px rgba(255,190,40,.9)}
+@media (prefers-reduced-motion:reduce){.cell.gold .gd i,.cell.gold .gd-sp i{animation:none!important}.cell.gold .gd-sp i{opacity:.75}}
+.dp-tags .t-gold{color:#b87300;background:linear-gradient(135deg,rgba(255,200,70,.22),rgba(255,150,40,.12));border:1px solid rgba(255,190,60,.45)}
+html:not(.theme-light) .dp-tags .t-gold{color:#ffd76a}
 .cell .cr{position:absolute;top:0;right:1px;font-size:calc(7.5px * var(--fs-scale));line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.75);pointer-events:none}
 /* 고정휴무 요일 표시 */
 .cell.rest{background:rgba(var(--fg-rgb),.012);border-color:rgba(var(--fg-rgb),.045)}
@@ -1865,16 +1898,15 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .bd-blocked>span{font-size:calc(13px * var(--fs-scale));flex:none;line-height:1}
 .bd-blocked-t{font-size:calc(10px * var(--fs-scale));font-weight:650;color:var(--rose-tx-b);line-height:1.4;letter-spacing:-.01em;min-width:0}
 .bd-blocked-t b{display:block;font-size:calc(9px * var(--fs-scale));font-weight:500;color:rgba(var(--rose-tx-rgb),.62);margin-top:1px}
-/* 📣 용차문의 광고 배너 (v2026.12.12-12) */
-.yc-ads{flex:none;position:relative;padding:8px 10px 4px}
-.yc-ad-track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;
-  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
-.yc-ad-track::-webkit-scrollbar{display:none}
-.yc-ad{position:relative;flex:0 0 100%;scroll-snap-align:center;height:66px;border-radius:14px;overflow:hidden;
+/* 📣 용차문의 광고 배너 (v2026.12.12-13) */
+.yc-ads{position:relative;padding:2px 0 10px}
+/* v2026.12.12-13: 넘기는 방식 대신 가로로 긴 배너를 한 줄씩 아래로 쌓는다 */
+.yc-ad-track{display:flex;flex-direction:column;gap:6px}
+.yc-ad{position:relative;flex:none;width:100%;height:52px;border-radius:13px;overflow:hidden;
   display:flex;align-items:center;gap:11px;padding:0 14px;text-decoration:none;color:#fff;cursor:pointer;
   background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 .yc-ad.img{padding:0;background:#111 center/cover no-repeat}
-.yc-ad-e{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;line-height:1;
+.yc-ad-e{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:22px;line-height:1;
   background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .yc-ad-t{min-width:0;flex:1}
 .yc-ad-t b{display:block;font-size:calc(13px * var(--fs-scale));font-weight:850;letter-spacing:-.02em;line-height:1.3;
@@ -1889,6 +1921,8 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .yc-ad.ask .yc-ad-e{background:rgba(255,138,92,.16);box-shadow:none}
 .yc-ad.ask .yc-ad-t b{text-shadow:none;color:var(--txt-b)}
 .yc-ad.ask .yc-ad-go{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a)}
+.yc-ad .yc-ad-tag{top:50%;right:7px;transform:translateY(-50%)}
+.yc-ad:not(.ask) .yc-ad-go{margin-right:27px}
 .yc-ad-dots{display:flex;justify-content:center;gap:4px;margin-top:5px;height:5px}
 .yc-ad-dots i{width:5px;height:5px;border-radius:99px;background:rgba(var(--fg-rgb),.2);transition:width .25s,background .25s}
 .yc-ad-dots i.on{width:14px;background:#ff7a59}
@@ -1912,7 +1946,7 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .ad-cols button{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:2px solid transparent}
 .ad-cols button.on{border-color:var(--tx);box-shadow:0 0 0 2px rgba(var(--bg-rgb),1) inset}
 .ad-prev .yc-ad{cursor:default}
-/* 🚚 용차문의 (v2026.12.12-12) */
+/* 🚚 용차문의 (v2026.12.12-13) */
 .lg-seg{flex-wrap:wrap}
 .lg-seg-b.lg-seg-yc{flex:1 1 100%;height:51px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
   background:linear-gradient(135deg,rgba(255,138,92,.12),rgba(var(--rose-rgb),.08));border-color:rgba(255,138,92,.32)}
@@ -3519,7 +3553,7 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 /* ---- 🔮 오늘의 운세 ---- */
 .lv-row{display:flex;align-items:stretch;gap:6px;margin:0 0 7px}
 .lv-row .lv-chip{width:auto;flex:1 1 auto;min-width:0;margin:0}
-/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-12): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
+/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-13): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
 .lv-gift{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   min-width:56px;padding:2px 6px 0;border:0;border-radius:12px;background:transparent;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .lv-gift::before{content:'';position:absolute;left:50%;top:58%;width:46px;height:30px;border-radius:50%;transform:translate(-50%,-50%);
@@ -6041,10 +6075,6 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       </div>
 
       <div class="bd-pane yc-pane" id="ycPane" hidden>
-        <div class="yc-ads" id="ycAds" aria-label="광고" hidden>
-          <div class="yc-ad-track" id="ycAdTrack"></div>
-          <div class="yc-ad-dots" id="ycAdDots" aria-hidden="true"></div>
-        </div>
         <div class="bd-top">
           <div class="bd-filters" id="ycFilters" role="group" aria-label="용차 글 종류">
             <button class="bd-f on" data-f="all">전체</button>
@@ -6058,6 +6088,9 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <div class="bd-blocked-t">관리자에 의해 글쓰기가 제한되었어요<b>글은 계속 읽을 수 있어요</b></div>
         </div>
         <div class="bd-scroll" id="ycScroll">
+          <div class="yc-ads" id="ycAds" aria-label="광고" hidden>
+            <div class="yc-ad-track" id="ycAdTrack"></div>
+          </div>
           <div class="bd-list" id="ycList"></div>
         </div>
       </div>
@@ -7289,7 +7322,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-12';
+const QF_VER = '2026.12.12-13';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -7792,6 +7825,43 @@ function monthBest(y,m){
   }
   return {key:key,val:val};
 }
+/* ✨ 최다 배송일 금빛 효과 (v2026.12.12-13)
+   CSS로 먼저 돌고, Anime.js가 불려 오면 테두리 회전·별가루 반짝임을 넘겨받는다.
+   달력이 화면에 보일 때만 움직이고(IntersectionObserver), 움직임 줄이기 설정이면 멈춘 금빛만 보인다 */
+var GD={key:null,n:0,anims:[],io:null,cell:null,vis:false};
+function goldStop(){ GD.anims.forEach(function(a){ try{ a.revert?a.revert():a.pause(); }catch(e){} }); GD.anims=[]; }
+function goldPlay(on){
+  var c=GD.cell; if(!c) return;
+  on=on&&!document.hidden;
+  c.classList.toggle('gd-off',!on);
+  GD.anims.forEach(function(a){ try{ on?a.play():a.pause(); }catch(e){} });
+}
+function goldFx(){
+  goldStop();
+  if(GD.io){ try{ GD.io.disconnect(); }catch(e){} GD.io=null; }
+  var c=document.querySelector('#grid .cell.gold'); GD.cell=c;
+  if(!c) return;
+  if('IntersectionObserver' in window){
+    GD.io=new IntersectionObserver(function(es){ GD.vis=es[es.length-1].isIntersecting; goldPlay(GD.vis); });
+    GD.io.observe(c);
+  }else GD.vis=true;
+  setTimeout(function(){
+    if(GD.cell!==c||!c.isConnected||mgDsReduced()) return;
+    var go=function(L){
+      var A=L&&L.anime; if(!A||GD.cell!==c||!c.isConnected) return;
+      try{
+        var ring=c.querySelector('.gd i'), st=c.querySelectorAll('.gd-sp i');
+        c.classList.add('gd-js');
+        GD.anims.push(A.animate(ring,{rotate:'1turn',duration:6200,ease:'linear',loop:true}));
+        GD.anims.push(A.animate(st,{opacity:[0,1,0],scale:[.3,1.15,.3],rotate:[0,90],duration:1700,
+          delay:(typeof A.stagger==='function')?A.stagger(430):0,loopDelay:600,ease:'inOutSine',loop:true}));
+        goldPlay(GD.vis);
+      }catch(e){ goldStop(); c.classList.remove('gd-js'); }
+    };
+    if(MG_DS_LIB.anime) go(MG_DS_LIB); else mgDsLibs().then(go);
+  },120);
+}
+document.addEventListener('visibilitychange',function(){ if(GD.cell) goldPlay(GD.vis); });
 function renderDayTags(){
   var el=$('#dpTags'); if(!el) return;
   if(!sel){ el.innerHTML=''; el.hidden=true; return; }
@@ -7799,6 +7869,7 @@ function renderDayTags(){
   var hi=holInfo(sel), b=monthBest(y,m-1), parts=[];
   if(hi&&hi.hol) parts.push('<span class="t-hol">'+esc(hi.hol.n)+'</span>');
   if(hi&&hi.event) parts.push('<span class="t-ev">'+esc(hi.event.n)+'</span>');
+  if(GD.key&&GD.key===sel) parts.push('<span class="t-gold">✨ 최다 배송 '+won(GD.n)+'건</span>');
   if(b.key===sel){
     var n=new Date(), isCur=(y===n.getFullYear()&&(m-1)===n.getMonth());
     parts.push('<span class="t-crown">👑 '+(isCur?'이번 달':m+'월')+' 최고 기록</span>');
@@ -8576,6 +8647,13 @@ function renderCalendar(){
   }else{
     bestKey=monthBest(y,m).key;
   }
+  /* ✨ 보이는 달(또는 정산 기간)에서 배송 건수가 가장 많은 날. 같으면 가장 최근 날 */
+  var goldKey=null, goldN=0;
+  keys.forEach(function(k){
+    if(!k||k<r.from||k>r.to) return;
+    var cn=dCount(k); if(cn>0&&cn>=goldN){ goldN=cn; goldKey=k; }
+  });
+  GD.key=goldKey; GD.n=goldN;
   var now=new Date(), tKey=dkey(now.getFullYear(),now.getMonth(),now.getDate());
   var html='';
 
@@ -8605,6 +8683,7 @@ function renderCalendar(){
     if(k===tKey) cls+=' today';
     if(k===sel) cls+=' sel';
     if(ist==='bad') cls+=' ibad';
+    if(k===goldKey) cls+=' gold';
     var style='';
     if((c>0||hh>0)&&max>0){
       var v=(mode==='net'?Math.max(0,amt):g);
@@ -8618,8 +8697,9 @@ function renderCalendar(){
       var one=memo.replace(/\s+/g,' ').trim();
       memoLine='<span class="mm'+(memoPrev?'':' only')+'" title="'+escAttr(one)+'">📝'+(memoPrev?(' '+esc(one)):'')+'</span>';
     }
-    var aria=mm+'월 '+dd+'일'+(hi?', '+hi.n:'')+(rest?(ovN===1?', 개별 휴무':', 고정휴무'):'')+(memo?(', 메모: '+memo.replace(/\s+/g,' ')):'')+(ist==='bad'?', 일상점검 불량':(ist==='ok'?', 일상점검 함':''));
+    var aria=mm+'월 '+dd+'일'+(k===goldKey?', 최다 배송일':'')+(hi?', '+hi.n:'')+(rest?(ovN===1?', 개별 휴무':', 고정휴무'):'')+(memo?(', 메모: '+memo.replace(/\s+/g,' ')):'')+(ist==='bad'?', 일상점검 불량':(ist==='ok'?', 일상점검 함':''));
     html+='<button class="'+cls+'" data-k="'+k+'"'+style+' aria-label="'+escAttr(aria)+'">'+
+      (k===goldKey?'<span class="gd" aria-hidden="true"><i></i></span><span class="gd-sp" aria-hidden="true"><i>✦</i><i>✦</i><i>✧</i><i>✦</i><i>✧</i></span>':'')+
       (k===bestKey?'<span class="cr" aria-hidden="true">👑</span>':'')+
       '<span class="d'+(md?' md':'')+'">'+(md?(mm+'/'+dd):dd)+'</span>'+
       (rest?'<span class="rs" aria-hidden="true">휴</span>':'')+
@@ -8632,6 +8712,7 @@ function renderCalendar(){
       '</button>';
   });
   $('#grid').innerHTML=html;
+  goldFx();
   $('#mlabel').innerHTML=y+'년 <span>'+(m+1)+'월</span>';
   renderCalHead(r);
 }
@@ -13553,7 +13634,7 @@ function mgxVisible(){
   }catch(e){}
   return true;
 }
-/* 🎁 선물상자 (v2026.12.12-12): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
+/* 🎁 선물상자 (v2026.12.12-13): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
 var GF={t:0,busy:false};
 function homeMgFx(){
   var b=document.getElementById('homeMgChip'); if(!b||b.__gf) return; b.__gf=1;
@@ -13710,7 +13791,7 @@ var MG_LT_FALLBACK={latest:1253,rounds:[
   {round:1245,date:'2026-10-10',numbers:[4,5,25,28,32,42],bonus:12},
   {round:1244,date:'2026-10-03',numbers:[1,13,18,26,34,38],bonus:25}
 ]};
-/* v2026.12.12-12 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
+/* v2026.12.12-13 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
    - 1게임 1,000 EXP · 번호 뽑기(자동·수동·반자동·행운수)는 무료
    - 판매액의 50%가 당첨금 · 4등 50,000 / 5등 5,000 고정
    - 남은 당첨금을 1등 75% · 2등 12.5% · 3등 12.5%로 나눔
@@ -14157,7 +14238,7 @@ mgDefine({
     root=root||this.root; if(!root||st.drawing) return;
     if(st.mode==='pick'&&st.exc.length>39){ toast('제외수가 너무 많아요'); return; }
     var out=root.querySelector('#ltOut'); if(!out) return;
-    /* v2026.12.12-12 · 번호 뽑기는 무료 */
+    /* v2026.12.12-13 · 번호 뽑기는 무료 */
     var games=[], i, j, seeds=[], label='';
     if(st.mode==='fortune'){
       st.fr=ltFortuneSeed();
@@ -14496,7 +14577,7 @@ function btxWallet(){
   if(w.conv&&typeof w.conv==='object') o.conv={exp:Math.max(0,Math.round(Number(w.conv.exp)||0)),usdt:Math.max(0,btxR2(w.conv.usdt)),at:Number(w.conv.at)||0};
   return o;
 }
-/* v2026.12.12-12 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
+/* v2026.12.12-13 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
    USDT 기록은 잔액 0 + conv(돌려준 양·시각)로 남긴다. EXP(게임 손익)와 USDT 기록에 같은 시각을 찍어
    다른 기기와는 '더 최신 값' 규칙으로 맞춰지므로 두 번 들어가지 않는다.
    로그인했으면 계정 기록을 먼저 받아 합친 뒤에 돌려준다 (qfApplyBundleInner). */
@@ -17014,7 +17095,7 @@ function bindBoard(){
   }
 }
 
-/* ---------------- 🚚 용차문의 (수다방 · 4번째 세그먼트 · v2026.12.12-12) ----------------
+/* ---------------- 🚚 용차문의 (수다방 · 4번째 세그먼트 · v2026.12.12-13) ----------------
    /posts/_yongcha/{id}: {type:'need'|'can', date:'YYYY-MM-DD', area, body, contact, nick, clientId, ts, day, isAdmin, lv, uid?, done?}
    게시판과 같은 규칙: 로그인 없이 닉네임으로 쓰기 · 본인/관리자 삭제 · 관리자 기기 차단 · 글쓰기 제한(LGS.blocked) */
 var YC_PATH='/posts/_yongcha';
@@ -17319,7 +17400,7 @@ function bindYongcha(){
   });
 }
 
-/* ---------------- 📣 용차문의 광고 배너 (v2026.12.12-12) ----------------
+/* ---------------- 📣 용차문의 광고 배너 (v2026.12.12-13) ----------------
    /posts/_ads/items/{id}: {on, order, emoji, title, sub, color, img?, link, start?, end?, ts} — 관리자만 쓰기
    /posts/_ads/clicks/{id}: 누른 횟수 (누구나 +1, 관리자만 읽기). 한 기기에서 광고마다 하루 한 번만 센다 */
 var AD_PATH='/posts/_ads';
@@ -17381,16 +17462,12 @@ function adAskHTML(){
     '<span class="yc-ad-t"><b>이 자리 광고 문의</b><span>퀵플렉서들에게 우리 가게·서비스를 알려 보세요</span></span><span class="yc-ad-go">문의</span></div>';
 }
 function adPaint(){
-  var box=$('#ycAds'), tr=$('#ycAdTrack'), dots=$('#ycAdDots'); if(!box||!tr) return;
+  var box=$('#ycAds'), tr=$('#ycAdTrack'); if(!box||!tr) return;
   var arr=adList(false), h=arr.map(function(a){ return adSlideHTML(a,false); }).join('');
   var sm=AD_SAMPLES.slice(0,Math.max(0,AD_MAX-1-arr.length));
   h+=sm.map(adSampleHTML).join('');
   if(arr.length<AD_MAX) h+=adAskHTML();
-  var n=arr.length+sm.length+(arr.length<AD_MAX?1:0);
   tr.innerHTML=h; box.hidden=false;
-  if(dots) dots.innerHTML=n>1?new Array(n+1).join('<i></i>'):'';
-  AD.idx=Math.min(AD.idx,n-1); adDots();
-  tr.scrollLeft=AD.idx*(tr.clientWidth+8);
 }
 function adDots(){
   var d=$('#ycAdDots'); if(!d) return;
@@ -17423,7 +17500,7 @@ function adEnter(){
   if(!AD.loaded){
     try{ var c=JSON.parse(localStorage.getItem(AD_CACHE)||'null'),k,a; if(c&&typeof c==='object') for(k in c){ a=adClean(k,c[k]); if(a) AD.items[k]=a; } }catch(e){}
   }
-  adPaint(); adAuto(); adLoad();
+  adPaint(); adLoad();
 }
 function adTapCount(id){
   var t=lgToday(), m={};
@@ -17447,11 +17524,6 @@ function adAskGo(){
 }
 function bindAds(){
   var tr=$('#ycAdTrack'); if(!tr) return;
-  var st=0;
-  tr.addEventListener('scroll',function(){
-    clearTimeout(st);
-    st=setTimeout(function(){ var w=tr.clientWidth+8; if(w>8){ AD.idx=Math.round(tr.scrollLeft/w); adDots(); } },80);
-  },{passive:true});
   tr.addEventListener('pointerdown',function(e){
     AD.touch=Date.now();
     var el=e.target.closest('.yc-ad'); if(el) mgDsMotion(el,{scale:.97},{type:'spring',stiffness:600,damping:26});
@@ -21918,7 +21990,7 @@ function ftBind(){
   if(mr) mr.addEventListener('click',function(){ ftOpen(); });
 }
 
-/* ---------- 📜 사주풀이 (v2026.12.12-12) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
+/* ---------- 📜 사주풀이 (v2026.12.12-13) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
 var SJ_BACK=false;
 var SJ_STEM_TXT=[
   {nat:'곧게 뻗는 큰 나무처럼 한번 정한 방향은 끝까지 밀고 가는 사람이에요. 앞장서서 길을 여는 걸 좋아하고, 남이 안 하는 일을 먼저 시작합니다.',
