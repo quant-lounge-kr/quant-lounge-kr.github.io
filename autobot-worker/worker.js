@@ -28,8 +28,8 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.4";                                 // v8.4: 🧾 실전 체결 — 시장가 진입·청산에 슬리피지 0.02% · 즉시 체결 진입은 테이커 수수료 · v8.3: 💸 비용 모델 집계(bot.cx·인덱스 cx → 순기대값 화면) + ✂️ 리그 50명 체제(/league/trim · 새 봇 생성 상한 50) + 쓰기 응답 본문 끄기(print=silent)
-const REV_PREV = "v8.3";                            // 직전 리비전 (v8.3: 비용 모델 + 리그 50명 체제)
+const REV = "v8.5";                                 // v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트(과열거래량·중립RSI·1h역행·같은방향 3봇) + A/B 대조군 4봇(beastNoR1) · P3 오답노트→야수 후계자 · stage 상한 3 · P4 acc 승계 차단(대체 슬롯 통계 오염)·REPAIR_DEV 5백만·실현손익 병기 · 🐞 lastC→lastClose·정예 SL slPx 체결·default 봇 원래 5분봉 설정 복구
+const REV_PREV = "v8.4";                            // 직전 리비전 (v8.4: 실전 체결 슬리피지·테이커 수수료)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
 const SHARD_SOFT = BOT_CAP / SHARDS;                 // 기본 분배 목표 (4샤드 × 25)
@@ -1125,7 +1125,10 @@ function diffPatch(oldV, newV) {
  *  🐞 v7.7 수정 — 예전에는 자식 키를 모두 allowDel=false로 내려 `pos: null`(포지션 청산)이 아예 실리지 않았다.
  *  그래서 저장본에 옛 포지션이 남아 매 크론 같은 포지션을 다시 청산하며 현금이 불어났다(현금 인플레).
  *  이제 키 이름이 허용 목록(pos·death·evictReason·deathLogged)에 있을 때만 삭제를 낸다. */
-const PATCH_DEL_KEYS = new Set(["pos", "death", "evictReason", "deathLogged"]);
+/* 🐞 v8.5 — `acc`(누적 성적 카운터)를 삭제 목록에 넣는다. 슬롯이 신인으로 교체될 때
+   차분 PATCH는 새 봇에 없는 키를 지우지 않아, 전임자의 acc가 서버에 남아 새 봇 성적에 합산됐다
+   (현금은 1억인데 전적은 전임자 = 판정 오염). */
+const PATCH_DEL_KEYS = new Set(["pos", "death", "evictReason", "deathLogged", "acc"]);
 function diffPatchSafe(oldV, newV, allowDel) {
   if (newV === undefined) return undefined;
   if (newV === null) {
@@ -2270,7 +2273,9 @@ function runBot(bot, now, ind, opt, evs) {
       if (lqHit) liquidatePosition(bot, now, lqPx, ev);
       else {
         const slHit = dirOf(p.side) > 0 ? price <= p.slPx : price >= p.slPx;
-        if (slHit) finishTrade(bot, now, price, p.tp1Done ? "BE" : "SL", ev);
+        /* 🐞 v8.5 — 손절은 실제 스탑 주문처럼 **slPx에 체결**한다(현재가 체결이면 SL 2%인데 -2.371%로 밀렸다).
+           v8.4 슬리피지 0.02%는 finishTrade가 그대로 적용한다. */
+        if (slHit) finishTrade(bot, now, p.slPx, p.tp1Done ? "BE" : "SL", ev);
       }
     }
   }
@@ -2354,7 +2359,7 @@ function runBot(bot, now, ind, opt, evs) {
     }
     const fdr = ind.fundingRate != null ? Number(ind.fundingRate) : 0;
     const sqBlock = cfg.sqSetup && want ? sqGate(bot, ind, want, now) : null;
-    const beastBlock = cfg.beastSetup && want ? beastGate(bot, ind, want, now) : null;
+    const beastBlock = cfg.beastSetup && want ? beastGate(bot, ind, want, now, o) : null;   // v8.5 P2 — 동시 진입 상한은 o.beastOpen
 
     if (!want) {
       decision = "조건 미충족";
@@ -2515,6 +2520,9 @@ function idxEntry(bot, now) {
     e.bst = Array.isArray(cfg.beastStage) ? cfg.beastStage.join("/") : "";
     e.bmx = Array.isArray(cfg.beastStage) ? cfg.beastStage.length : 0;
     if (Number(cfg.invertSignal) > 0) e.iv = 1;   // 🍯 v8.2 — 정반대 봇(반꿀)만 표식을 싣는다
+    if (Number(cfg.beastNoR1) > 0) e.ab = 1;     // 🧪 v8.5 — A/B 대조군( P1·P2 제외 ) 표식
+    if (Number(cfg.beastVolGate) > 0) e.bvg = Number(cfg.beastVolGate);   // 🧬 v8.5 P3 — 오답 노트에서 물려받은 거래량 문턱
+    if (Number(cfg.beastHtfGate) > 0) e.bhg = 1;
   }
   if (bot.pos) e.ps = {
     s: bot.pos.side, e: bot.pos.entryPx, q: bot.pos.qty, m: bot.pos.initMargin, l: bot.pos.lev,
@@ -2582,6 +2590,9 @@ function idxToApi(e, price, seq) {
       trailOn: p ? !!p.on : false,
       trailDrop: p && Number(p.pp) > 0 && price > 0 ? Math.round((Math.abs(Number(p.pp) - price) / Number(p.pp)) * 1e4) / 100 : 0,
       invertSignal: !!e.iv,   // 🍯 v8.2 — 반꿀(정반대 타점) 여부
+      beastAB: !!e.ab,        // 🧪 v8.5 — A/B 대조군(P1·P2 미적용)
+      beastVolGate: Number(e.bvg) || 0,
+      beastHtfGate: !!e.bhg,
     } : {}),
     /* v7.7 — 봇 탄생 시각(ms). 화면에서 KST로 포맷한다(교체 투입 시 createdAt = now) */
     createdAt: Number(e.c) || 0,
@@ -3274,6 +3285,23 @@ var BEAST_ATR_SET = [0, 0, 1.2, 0, 1.5];
 var BEAST_MARGIN_SET = [30, 25, 35, 40, 20];
 var BEAST_SL_ATR = { squeeze: 1.6, oisweep: 1.1, flowfade: 1.3, volbreak: 1.5, fundrev: 1.2 };
 var BEAST_SETUP_LABEL = { squeeze: "스퀴즈돌파", oisweep: "OI스윕반전", flowfade: "수급역행", volbreak: "거래량폭발", fundrev: "펀딩반전" };
+/* ================= 🦁 v8.5 — P1 · P2 야수 패치 =================
+ * P1 청산 2단화 — 손절거리 1R 도달 시 일부 익절 + 본절 잠금 + 짧은 트레일(큰 승의 꼬리는 남긴다)
+ * P2 진입 게이트 — 과열 거래량·중립 RSI·1h 역행·같은 방향 동시 진입 상한
+ * A/B 대조군(cfg.beastNoR1 = 1)은 두 패치를 모두 건너뛰고 v8.4 규칙 그대로 달린다.
+ * 각 스위치를 false로 되돌리면 즉시 v8.4 동작(저장된 p.r1Done 필드는 다음 청산 때 자연 소멸).
+ */
+var BEAST_R1_ON = true;              // false 한 줄로 P1 전체 롤백
+var BEAST_R1_FRAC = 0.3;             // 1R에서 덜어낼 비중 — 0.5는 꼬리를 너무 짤라 0.3
+var BEAST_R1_R = 1.0;                // 첫 익절 = 손절 거리의 1.0배
+var BEAST_TRAIL_AFTER_R1 = 0.4;      // 1R 익절 뒤 트레일 활성(손절거리 대비)
+var BEAST_GIVE_AFTER_R1 = 0.8;       // 1R 익절 뒤 되돌림 허용(손절거리 대비)
+var BEAST_GATE_ON = true;            // false 한 줄로 P2 전체 롤백
+var BEAST_VOL_MAX = 2.2;             // 이 이상 거래량은 소진 구간 — 추격 금지
+var BEAST_RSI_MID_LO = 47, BEAST_RSI_MID_HI = 53;   // 중립 RSI(방향 우위 0) 차단 범위
+var BEAST_SIDE_CAP = 3;              // 같은 방향 야수 포지션 상한
+var BEAST_AB_NUMS = [3, 4, 14, 19];  // 🧪 A/B 대조군 — 이 번호 야수는 P1·P2 제외(v8.4 규칙)
+function beastAB(cfg) { return Number(cfg && cfg.beastNoR1) > 0; }
 function beastDef(i) {
   const n = (Math.floor(Number(i) || 1) - 1) % BEAST_N + BEAST_N;
   const k = ((n % BEAST_N) + BEAST_N) % BEAST_N;
@@ -3294,12 +3322,13 @@ function beastDef(i) {
     slAtr: BEAST_SL_ATR[setup.key] || 1.3
   };
 }
+/* 🦁 v8.5 — 야수 판정은 **cfg.beastSetup** 하나로 한다. 이름 접두어나 bot.beast 번호만으로 세면
+   설정을 복사당한 사용자 봇(`default`)이 야수 집계·야수 슬롯 후보로 끌려 들어간다. */
 function isBeast(x) {
   if (!x) return false;
-  if (Number(x.beast) > 0) return true;
   if (x.cfg && x.cfg.beastSetup) return true;
-  if (x.bf === 1) return true;
-  return String(x.name || x.n || "").startsWith(BEAST_NAME_PREFIX);
+  if (x.bf === 1) return true;                       // 인덱스 요약 표식
+  return false;
 }
 function beastName(i) {
   const d = beastDef(i);
@@ -3405,10 +3434,32 @@ function beastSignal(cfg, ind, trend, price) {
   }
   return null;
 }
-function beastGate(bot, ind, want, now) {
+function beastGate(bot, ind, want, now, opt) {
   const price = Number(ind.price) || 0;
   if (!(price > 0)) return "가격 없음";
   if (!want) return "방향 없음";
+  const cfg = (bot && bot.cfg) || {};
+  if (beastAB(cfg)) return null;                 // 🧪 A/B 대조군 — v8.4 규칙 그대로(게이트 없음)
+  if (!BEAST_GATE_ON) return null;
+  const setup = cfg.beastSetup || "";
+  const vol = Number(ind.volRatio) || 0;
+  const r = Number(ind.rsi) || 0;
+  /* 🧬 P3 — 후계자가 오답 노트에서 물려받은 거래량 문턱(있을 때만 먼저 본다) */
+  const vGate = Number(cfg.beastVolGate) || 0;
+  if (vGate > 0 && vol < vGate) return `저거래량 ${vol.toFixed(2)}x < ${vGate}x (오답 노트)`;
+  /* ① 과열 거래량 — 폭발 뒤 추격은 소진 구간(표본 25건 1승) */
+  if (vol >= BEAST_VOL_MAX) return `과열 거래량 ${vol.toFixed(2)}x ≥ ${BEAST_VOL_MAX}x`;
+  /* ② 중립 RSI — 방향 우위가 없는 자리. 되돌림형(oisweep/flowfade/fundrev)은 예외 */
+  const fade = setup === "oisweep" || setup === "flowfade" || setup === "fundrev";
+  if (!fade && r > BEAST_RSI_MID_LO && r < BEAST_RSI_MID_HI) return `중립 RSI ${r.toFixed(1)} (${BEAST_SETUP_LABEL[setup] || setup})`;
+  /* ③ 1h 역행 — 추세형(squeeze/volbreak)만. 오답 노트로 htf 게이트를 물려받은 후계자는 되돌림형도 적용 */
+  const htf = ind.htfTrend && ind.htfTrend.trend;
+  const htfOn = !fade || Number(cfg.beastHtfGate) > 0;
+  if (htfOn && htf && htf !== "flat" &&
+      ((want === "long" && htf === "down") || (want === "short" && htf === "up"))) return `1h 역행(${htf})`;
+  /* ④ 같은 방향 동시 진입 상한 — 13봇이 1~3개 베팅을 나눠 들지 않게 */
+  const bo = opt && opt.beastOpen ? opt.beastOpen : null;
+  if (bo && Number(bo[want] || 0) >= BEAST_SIDE_CAP) return `같은 방향 포지션 ${Number(bo[want]) || 0}개 (상한 ${BEAST_SIDE_CAP})`;
   return null;
 }
 /* TP 천장 OFF — 손절선만 ATR로 잡는다(수익은 트레일이 끝낸다) */
@@ -3430,6 +3481,7 @@ function beastPosInit(p, cfg, ind) {
   p.trailPct = at > 0 && atr > 0 ? Math.round(Math.min(2.4, Math.max(0.8, atr * at)) * 100) / 100 : Number(cfg.beastTrail) || 1.2;
   p.trailOn = 0;
   p.tp1Done = 0;
+  p.r1Done = 0;      // 🦁 v8.5 P1 — 1R 부분익절 여부
   p.peakPx = p.entryPx;
   p.firstPx = p.entryPx;
   return p;
@@ -3523,9 +3575,6 @@ function beastManage(bot, now, ind, evs) {
   const slHit = slPx > 0 && (dir > 0 ? adv <= slPx : adv >= slPx);
   const peakPx = Number(p.peakPx) || price;
   const drop = peakPx > 0 ? Math.abs(peakPx - adv) / peakPx * 100 : 0;
-  const trailOn = Number(p.trailAct) > 0 && firstPct(peakPx) >= Number(p.trailAct);
-  p.trailOn = trailOn ? 1 : 0;
-  const trailHit = trailOn && drop >= (Number(p.trailPct) || 0);
   const lqPx = liqPriceOf(p);
   const lqHit = lqPx && (dir > 0 ? adv <= lqPx : adv >= lqPx);
   if (lqHit) {
@@ -3538,14 +3587,38 @@ function beastManage(bot, now, ind, evs) {
     log(bot, "risk", `🩸 ${reason === "BE" ? "잠금 손절(본절 위)" : "손절"} @ ${fmt(slPx)} · 불타기 ${Number(p.pyrStage) || 0}단 · 고점 ${firstPct(peakPx).toFixed(2)}%`, { reason });
     return reason;
   }
+  /* ---- 🦁 v8.5 P1 — 손절거리 1R 도달 시 일부 익절 + 남은 물량 본절 잠금 ----
+     손절 도달 전에 익절할 자리가 코드에 없어서 38~40%의 거래가 "1R까지 갔다가 손절"로 끝났다.
+     탐지는 1분봉 유리 극단(fav·SL 판정과 같은 기준), 체결은 1R 이상에서 한다. */
+  const useR1 = BEAST_R1_ON && !beastAB(cfg);
+  const slD = Number(p.s0) > 0 ? Number(p.s0) : (Number(cfg.sl) || 0.6);
+  if (useR1 && !p.r1Done && bot.pos && Number(p.qty) > 0) {
+    const r1Px = p.firstPx * (1 + (dir * (slD * BEAST_R1_R)) / 100);
+    if (dir > 0 ? fav >= r1Px : fav <= r1Px) {
+      const fillPx = dir > 0 ? Math.max(price, r1Px) : Math.min(price, r1Px);
+      const got = closePortion(bot, fillPx, BEAST_R1_FRAC);
+      p.r1Done = 1; p.tp1Done = 1;
+      const be = p.side === "long" ? p.entryPx * 1.0005 : p.entryPx * 0.9995;
+      p.slPx = p.side === "long" ? Math.max(Number(p.slPx) || 0, be) : Math.min(Number(p.slPx) || 1e12, be);
+      log(bot, "exit", `🩹 1R 익절 · ${Math.round(BEAST_R1_FRAC * 100)}% @ ${fmt(fillPx)} (${firstPct(fillPx).toFixed(2)}% = ${(firstPct(fillPx) / slD).toFixed(2)}R · ${got ? fmt(got.pnl) + "원" : "-"}) · 남은 물량 SL 본절 ${Math.round(p.slPx * 100) / 100}`);
+      ev.push({ ts: now, id: bot.id, n: bot.name, type: "tp1", side: p.side, px: Math.round(fillPx * 100) / 100, ret: Math.round((got ? got.pnl / Math.max(1, got.margin) : 0) * 10000) / 100, msg: `🩹 1R 익절 ${Math.round(BEAST_R1_FRAC * 100)}%` });
+    }
+  }
+  /* ②-1 트레일 — 1R 익절 뒤에는 활성·되돌림 기준을 손절거리 비율로 짧게 바꾼다(남은 70% 보호) */
+  const r1Done = useR1 && !!p.r1Done;
+  const actPct = r1Done ? slD * BEAST_TRAIL_AFTER_R1 : Number(p.trailAct);
+  const givePct = r1Done ? Math.max(0.2, slD * BEAST_GIVE_AFTER_R1) : (Number(p.trailPct) || 0);
+  const trailOn = actPct > 0 && firstPct(peakPx) >= actPct;
+  p.trailOn = trailOn ? 1 : 0;
+  const trailHit = trailOn && drop >= givePct;
   if (trailHit && bot.pos) {
     finishTrade(bot, now, price, "TRAIL", ev);
-    log(bot, "risk", `🎯 트레일링 청산 · 고점 $${fmt(peakPx)} (${firstPct(peakPx).toFixed(2)}%) → 되돌림 ${drop.toFixed(2)}% ≥ ${p.trailPct}% · 불타기 ${Number(p.pyrStage) || 0}단`, { reason: "TRAIL" });
+    log(bot, "risk", `🎯 트레일링 청산 · 고점 $${fmt(peakPx)} (${firstPct(peakPx).toFixed(2)}%) → 되돌림 ${drop.toFixed(2)}% ≥ ${givePct}% · 불타기 ${Number(p.pyrStage) || 0}단${r1Done ? " · 1R 익절 후 짧은 트레일" : ""}`, { reason: "TRAIL" });
     return "TRAIL";
   }
   return null;
 }
-function newBeastBot(id, i, now, gen, parent) {
+function newBeastBot(id, i, now, gen, parent, notes) {
   const d = beastDef(i);
   const cfg = beastCfg(d.i);
   const pName = parent && (parent.name || parent.n) ? String(parent.name || parent.n) : "";
@@ -3563,6 +3636,15 @@ function newBeastBot(id, i, now, gen, parent) {
     const ret = Number(parent.retPct) || 0;
     if (pf >= 1.2 && ret > 0) cfg.beastSlAtr = Math.round(Math.max(0.9, Number(cfg.beastSlAtr) - 0.15) * 10) / 10;
     else if (pf < 1) cfg.beastPyr = Math.min(0.85, Math.round((Number(cfg.beastPyr) + 0.05) * 100) / 100);
+  }
+  /* 🧬 v8.5 P3 — 야수는 일일 세대 진화 대상이 아니라 학습 루프 밖에 있었다(원인은 쌓이는데 자식에게 안 간다).
+     후계자에게 죽은 원인 TOP3을 설정으로 옮긴다. highLevLoss은 레버가 아니라 손절폭 쪽으로 매핑(손실을 키우지 않게). */
+  let nx = "";
+  if (notes) {
+    const top = deathTop(notes, 3).map((t) => t.key);
+    if (top.includes("lowVolChop")) { cfg.beastVolGate = Math.max(1.2, Number(cfg.beastVolGate) || 0); nx += ` · 저거래량 문턱 ${cfg.beastVolGate}x`; }
+    if (top.includes("counterTrend")) { cfg.beastHtfGate = 1; nx += " · 1h 정렬 요구"; }
+    if (top.includes("highLevLoss")) { cfg.beastSlAtr = Math.min(2.0, Math.round(((Number(cfg.beastSlAtr) || 1.3) + 0.2) * 10) / 10); nx += ` · SL ${cfg.beastSlAtr}×ATR`; }
   }
   const bot = newBot(id, beastName(d.i).slice(0, 24), "APEX 야수", now, {
     cfg,
@@ -3586,7 +3668,7 @@ function newBeastBot(id, i, now, gen, parent) {
   bot.parentName = pName;
   bot.enabled = true;
   const stages = cfg.beastStage || d.stages;
-  log(bot, "config", `🦁 야수 ${d.i} 투입 · ${d.label} · ${cfg.lev}x · 불타기 ${stages.join("/")}% ×최대 ${stages.length}단 (미실현 ${Math.round((Number(cfg.beastPyr) || 0.7) * 100)}% 재투입) · TP 천장 OFF · 트레일 ${cfg.beastTrailAct}% 활성/${Number(cfg.beastAtrTrail) > 0 ? cfg.beastAtrTrail + "×ATR" : cfg.beastTrail + "%"} · 1,000만 원 이하만 퇴출${pName ? ` · 부모 ${pName}` : ""}`);
+  log(bot, "config", `🦁 야수 ${d.i} 투입 · ${d.label} · ${cfg.lev}x · 불타기 ${stages.join("/")}% ×최대 ${stages.length}단 (미실현 ${Math.round((Number(cfg.beastPyr) || 0.7) * 100)}% 재투입) · TP 천장 OFF · 트레일 ${cfg.beastTrailAct}% 활성/${Number(cfg.beastAtrTrail) > 0 ? cfg.beastAtrTrail + "×ATR" : cfg.beastTrail + "%"} · 1,000만 원 이하만 퇴출${pName ? ` · 부모 ${pName}` : ""}${nx ? ` · 🧬 오답 노트 승계:${nx}` : ""}`);
   return bot;
 }
 /* 후계자 부모 — 수익률·PF 상위 봇에서 고른다 */
@@ -3706,6 +3788,63 @@ async function leagueBeast25(idx, now, server) {
     server.split = { ...server.split || {}, beast: out.beast, total: idx.order.length };
   }
   return out;
+}
+/* ================= 🧪 v8.5 A/B 대조군 · 🛠 default 봇 복구 =================
+ * A/B — 야수3·4·14·19를 `cfg.beastNoR1 = 1`로 표시해 P1(1R 익절)·P2(진입 게이트)를 건너뛰게 한다.
+ *       같은 신호를 받는 4봇이 v8.4 규칙으로 달리면 패치의 순수 효과가 분리된다.
+ * 복구 — 사용자 봇 `타일러 기본 5분봉`(id `default`)이 야수8 설정으로 덮여 25x·TP 천장 OFF로 돌던 것을
+ *       원래 5분봉 설정(2026-12-05 생성 시점 스냅샷 · v3 레거시 저장분)으로 되돌린다. 보유 중인
+ *       야수 포지션은 p.beast 표식이 남아 있어 기존 규칙으로 자연 청산될 때까지 그대로 관리된다.
+ */
+const DEFAULT_RESTORE_CFG = {
+  lev: 5, marginPct: 98, tp1: 1.2, tp2: 2.5, sl: 0.8, tp1Frac: 0.5,
+  emaFast: 20, emaSlow: 60, volMin: 1.2,
+  rsiLongMin: 35, rsiLongMax: 48, rsiShortMin: 52, rsiShortMax: 65,
+  strategyMode: "auto", autoEvolve: true, cooldownMin: 0, dayStopPct: 100, feePct: 0.05,
+};
+const DEFAULT_BEAST_KEYS = ["beastSetup", "beastIdx", "beastVer", "beastStage", "beastPyr", "beastTrailAct", "beastTrail", "beastAtrTrail", "beastSlAtr", "beastNoR1", "beastVolGate", "beastHtfGate"];
+async function leagueBeastAB(idx, now) {
+  const out = { ok: true, nums: BEAST_AB_NUMS.slice(), ids: [], names: [] };
+  const datas = {};
+  for (let i = 0; i < SHARDS; i++) datas[i] = await readShard(i);
+  const dirty = {};
+  for (let i = 0; i < SHARDS; i++) {
+    for (const id of Object.keys(datas[i].bots || {})) {
+      const b = datas[i].bots[id];
+      if (!b || !isBeast(b) || isBankkul(b) || isUserBot(b)) continue;
+      const n = Number(b.cfg && b.cfg.beastIdx) || Number(b.beast) || 0;
+      if (!BEAST_AB_NUMS.includes(n)) continue;
+      out.ids.push(id);
+      if (Number(b.cfg.beastNoR1) > 0) { out.names.push(`${b.name} (유지)`); continue; }
+      b.cfg.beastNoR1 = 1;
+      log(b, "config", `🧪 A/B 대조군 — v8.4 규칙 그대로 유지(P1 1R 익절·P2 진입 게이트 제외) · 같은 신호에서 패치 효과를 분리 측정`);
+      idxSync(idx, b, i);
+      dirty[i] = 1;
+      out.names.push(b.name);
+    }
+  }
+  for (const k of Object.keys(dirty)) await saveShard(Number(k), datas[k]);
+  if (Object.keys(dirty).length) await writeIndex(idx);
+  return out;
+}
+async function restoreDefaultBot(idx, now) {
+  const data = await readShard(0);
+  const bot = data.bots && data.bots["default"];
+  if (!bot) return { ok: false, error: "default 봇 없음" };
+  const cfg = bot.cfg || {};
+  if (!cfg.beastSetup && !(Number(bot.beast) > 0)) return { ok: true, changed: 0, note: "이미 정상" };
+  const before = { lev: cfg.lev, marginPct: cfg.marginPct, tp1: cfg.tp1, sl: cfg.sl, beastSetup: cfg.beastSetup };
+  for (const k of DEFAULT_BEAST_KEYS) delete cfg[k];
+  Object.assign(cfg, DEFAULT_RESTORE_CFG);
+  bot.cfg = cfg;
+  bot.beast = 0;
+  delete bot.beastVer;
+  log(bot, "config", `🛠 설정 복구 — 야수${before.beastSetup ? "8" : ""} 설정( ${before.lev}x · 비중 ${before.marginPct}% · TP ${before.tp1} · SL ${before.sl}% · ${before.beastSetup} )을 지우고 원래 5분봉 전략으로 복귀 · ${cfg.lev}x · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}% · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · volMin ${cfg.volMin}x · 자동 모드`);
+  data.bots["default"] = bot;
+  await saveShard(0, data);
+  idxSync(idx, bot, 0);
+  await writeIndex(idx);
+  return { ok: true, changed: 1, id: "default", name: bot.name, before, after: { lev: cfg.lev, marginPct: cfg.marginPct, tp1: cfg.tp1, tp2: cfg.tp2, sl: cfg.sl, rsi: [cfg.rsiLongMin, cfg.rsiLongMax, cfg.rsiShortMin, cfg.rsiShortMax], volMin: cfg.volMin } };
 }
 /* ================= 🍯 v8.2 반 꿀 — [야수8·OI스윕반전25x] 정반대 봇 =================
    야수8의 타점(낙폭 캔들 저점 숏 · OI 급감 스윕)을 **그대로 받아 방향만 뒤집는다**(롱↔숏).
@@ -3861,7 +4000,7 @@ function wtSignal(cfg, ind, trend, price, rlx) {
   const adx = ind.adx == null ? null : Number(ind.adx);
   const fdr = ind.fundingRate == null ? 0 : Number(ind.fundingRate);
   /* v7.12 — 확정봉 몸통(방향)·직전봉 대비 급변·직전봉 RSI */
-  const o = Number(ind.lastO), c = Number(ind.lastC), po = Number(ind.prevO), pc = Number(ind.prevC);
+  const o = Number(ind.lastO), c = Number(ind.lastClose), po = Number(ind.prevO), pc = Number(ind.prevC);   // 🐞 v8.5 — ind.lastC → ind.lastClose (computeInd는 lastClose만 내려서 volx·vrev·emad가 영구 NaN → 항상 null이었다)
   const barUp = o > 0 && c > 0 ? c > o : false, barDown = o > 0 && c > 0 ? c < o : false;
   if (s === "pullback1h") {                    // ① 1h 추세 방향 + 5m 눌림목(EMA20 회귀)
     if (!htf) return null;
@@ -4163,7 +4302,7 @@ async function leagueEvolve(idx, now, opts) {
   const gate = remediesReady(notes);
   const allFixes = [];
   let remediesLine = "";
-  const stage = Math.min(REMEDY_STAGE_MAX, Math.max(1, gen - 1));   // G2=1단계 … G7=6단계 — 세대마다 사다리 한 칸씩
+  const stage = Math.min(3, Math.max(1, gen - 1));   // v8.5 P3 — 자식이 영구 6단계로 태어나던 폭주 차단(상한 3)
   const children = [];
   losers.forEach((x, n) => {
     const p = parents.length ? parents[n % parents.length].bot : x.bot;
@@ -4432,7 +4571,10 @@ function refillSlot(idx, shardBots, shId, deadBot, now, server, deaths) {
       }
       const bi = Number(deadBot.beast) || Number((deadBot.cfg && deadBot.cfg.beastIdx) || 1);
       const parent = pickBeastParent(idx, deadBot.id);
-      const bot = newBeastBot(deadBot.id, bi, now, gen, parent);
+      /* 🧬 v8.5 P3 — 오답 노트(notes)를 후계자에게 넘긴다. v8.5 이전에는 부모 설정만 물려줬다 */
+      const bot = newBeastBot(deadBot.id, bi, now, gen, parent, notes);
+      /* 🧪 v8.5 — A/B 대조군 봇이 교체되면 후계자도 대조군으로 남긴다(실험군이 섞이지 않게) */
+      if (deadBot.cfg && Number(deadBot.cfg.beastNoR1) > 0) bot.cfg.beastNoR1 = 1;
       addEviction(server, deadBot, now, bot);
       shardBots[deadBot.id] = bot;
       idx.shards[shId] = idx.shards[shId] || [];
@@ -4517,7 +4659,7 @@ function refillSlot(idx, shardBots, shId, deadBot, now, server, deaths) {
   const donorsAlloc = donor.ac >= 0 && ALLOC_BY_CODE[donor.ac] ? ALLOC_BY_CODE[donor.ac] : allocForBot({ cfg }, hashOf(deadBot.id));
   const am = ALLOC[donorsAlloc].kind === "avg" && guardSL(Math.max(Number(baseCfg.sl) || 0.8, AVG_LEG_SL_MIN), baseCfg.lev) < AVG_LEG_SL_MIN - 0.01
     ? "allin" : donorsAlloc;   // 청산 거리가 좀아 물타기 계단을 담지 못하는 봇은 원샷으로
-  const stage = Math.min(REMEDY_STAGE_MAX, Math.max(1, gen - 1));
+  const stage = Math.min(3, Math.max(1, gen - 1));   // v8.5 P3 — gen 174가 모든 자식을 6단계(레버 5x·비중 15%)로 만들던 폭주 차단(상한 3)
   const rem = applyRemedies(baseCfg, DEF_FILTERS(), notes, { stage });
   const nm = `[${donor.st || "리그"}·${donor.ti || "변주"}·${donor.fi || "기본"}]G${gen}`;
   const bot = newBot(deadBot.id, nm.slice(0, 24), deadBot.author || "APEX 리그", now, {
@@ -5154,9 +5296,9 @@ async function leagueWrongTest10(idx, now, server) {
 
 /** 🧪 v7.7.1 계좌 복구 — v7.6 차분 저장 버그로 현금이 불어난(유령 포지션 반복 청산) 봇을 찾아 1억 원에서 다시 출발시킨다.
  *  · 기본은 드라이런(목록만 응답). `{apply:true}` 또는 `{apply:true, ids:[...]}`로만 실제 적용.
- *  · 대상: |보유현금 + 잠긴증거금 − (시드 + 누적손익)| > 5,000만 원 인 봇. 설정(cfg)·세대는 그대로 두고 계좌·거래 기록만 초기화.
+ *  · 대상: |보유현금 + 잠긴증거금 − (시드 + 누적손익)| > REPAIR_DEV(5,000,000원) 인 봇. 설정(cfg)·세대는 그대로 두고 계좌·거래 기록만 초기화.
  */
-const REPAIR_DEV = 50000000;
+const REPAIR_DEV = 5000000;   // v8.5 — 5천만 원에서 5백만 원으로. 5천만 기준은 편차 2,200만~3,250만 원인 4봇을 놓쳤다
 async function leagueRepairAccounts(idx, now, server, opts) {
   const o = opts || {};
   const only = Array.isArray(o.ids) && o.ids.length ? new Set(o.ids) : null;
@@ -5458,6 +5600,22 @@ async function runAll(trigger, opts) {
       }
     }
   }
+  /* 🧪 v8.5 1회 — 야수 A/B 대조군 4봇(야수3·4·14·19)을 P1·P2 제외로 표시(멱등 · 같은 신호에서 효과 분리) */
+  if (!(server.mig && server.mig.beastAB) && server.mig && server.mig.beast25) {
+    try {
+      const ab = await leagueBeastAB(await loadIdx(), now);
+      if (ab && ab.ok) server.mig = { ...(server.mig || {}), beastAB: true, beastABAt: now, beastABIds: ab.ids, beastABNames: ab.names };
+      else server.migError = (ab && ab.error) || "beastAB failed";
+    } catch (e) { server.migError = String((e && e.message) || e); }
+  }
+  /* 🛠 v8.5 1회 — 사용자 봇 `default`가 야수8 설정으로 덮여 있던 것을 원래 5분봉 설정으로 복구 */
+  if (!(server.mig && server.mig.defaultRestore)) {
+    try {
+      const dr = await restoreDefaultBot(await loadIdx(), now);
+      if (dr && dr.ok) server.mig = { ...(server.mig || {}), defaultRestore: true, defaultRestoreAt: now, defaultRestoreChanged: dr.changed, defaultRestoreBefore: dr.before || null, defaultRestoreAfter: dr.after || null, defaultRestoreNote: dr.note || null };
+      else server.migError = (dr && dr.error) || "defaultRestore failed";
+    } catch (e) { server.migError = String((e && e.message) || e); }
+  }
   if (!(server.mig && server.mig.prune1) && server.mig && server.mig.sq12) {
     try {
       const pr = await leaguePruneHl(await loadIdx(), now, { ...server, ind: { ...(server.ind || {}), price: ind.price } }, { apply: true });
@@ -5522,6 +5680,15 @@ async function runAll(trigger, opts) {
   const evs = [];
   const freshDeaths = [];          // v7.3 — 이번 크론에서 퇴출된 봇의 사망 원인(오답 노트로 승계)
   const refilled = [];
+  /* 🦁 v8.5 P2 — 같은 방향 동시 진입 상한용 현황. 인덱스를 읽은 크론은 인덱스에서 정확히,
+     고배만 도는 크론(인덱스 미로딩)은 직전 인덱스 크론의 server.beast 방향 요약으로 근사한다. */
+  const beastOpen = { long: 0, short: 0 };
+  if (idx) {
+    for (const id of idx.order) { const e = idx.sum[id]; if (e && e.bf && e.ps) beastOpen[e.ps.s === "short" ? "short" : "long"] += 1; }
+  } else if (server.beast) {
+    beastOpen.long = Number(server.beast.dirL) || 0;
+    beastOpen.short = Number(server.beast.dirS) || 0;
+  }
   if (spikeNew) evs.push({ ts: now, id: "market", n: "급변장 감지", type: "spike", msg: `15분 변동폭 ATR×3 초과(${ind.spikeRatio}x) → 1시간 신규 진입 정지` });
   if (autoEvolved) evs.push({ ts: now, id: "league", n: `🧬 세대 진화 G${autoEvolved.gen}`, type: "evolve", msg: `생존 ${autoEvolved.survived} · 기본 ${autoEvolved.baseProtected} · 교체 ${autoEvolved.replaced}` });
   const results = [];
@@ -5552,7 +5719,7 @@ async function runAll(trigger, opts) {
       if (!bot.enabled) { bot.lastRunTs = bot.lastRunTs || 0; results.push({ id, ok: true, skipped: "off" }); continue; }
       const before = sig(bot);
       try {
-        const r = runBot(bot, now, ind, {}, evs);
+        const r = runBot(bot, now, ind, { beastOpen }, evs);
         if (sig(bot) !== before) dirty[i] = true;
         touched.add(id);
         /* 💤 v7.9 — 8시간 무거래 퇴출은 같은 크론에서 바로 신인 교체(최대 4분을 기다리지 않는다) */
@@ -5600,7 +5767,7 @@ async function runAll(trigger, opts) {
     if (bot.bankrupt) {
       const box = { [id]: bot };
       const rep = refillSlot(idx, box, rec.sh, bot, now, server, freshDeaths);
-      if (rep) { await saveBotOnly(rec.sh, id, box[id]); touched.add(id); refilled.push(rep); continue; }
+      if (rep) { await saveBotOnly(rec.sh, id, box[id]); touched.add(id); rec.bot = box[id]; refilled.push(rep); continue; }   // 🐞 v8.5 — rec.bot을 새 봇으로 교체(아래 인덱스 동기화가 전임자를 다시 쓰지 않게)
     }
     bot.enabled = bot.enabled !== false;
     const before = sig(bot);
@@ -5764,19 +5931,21 @@ async function runAll(trigger, opts) {
     server.idleEvictN = idleTotal;
     server.idle = { base: Number(server.idleBaseAt) || 0, relax: relaxN, added: idleEv, total: idleTotal, at: now };
     /* 🦁 v8.0 야수 리그 요약 — 몇 명이 몇 단까지 불타고 트레일이 켜졌는지 */
-    let bN = 0, bPos = 0, bStageSum = 0, bTrail = 0, bMaxStage = 0;
+    let bN = 0, bPos = 0, bStageSum = 0, bTrail = 0, bMaxStage = 0, bDirL = 0, bDirS = 0, bAB = 0;
     for (const id of idx.order) {
       const e = idx.sum[id];
       if (!e || !e.bf) continue;
       bN += 1;
+      if (e.ab) bAB += 1;
       if (e.ps) {
         bPos += 1;
+        if (e.ps.s === "short") bDirS += 1; else bDirL += 1;
         bStageSum += Number(e.ps.bs) || 0;
         if (e.ps.on) bTrail += 1;
         bMaxStage = Math.max(bMaxStage, Number(e.ps.bs) || 0);
       }
     }
-    server.beast = { n: bN, pos: bPos, stageSum: bStageSum, maxStage: bMaxStage, trailOn: bTrail, ver: BEAST_VER, at: now, atKst: kstStr(now) };
+    server.beast = { n: bN, pos: bPos, dirL: bDirL, dirS: bDirS, ab: bAB, stageSum: bStageSum, maxStage: bMaxStage, trailOn: bTrail, ver: BEAST_VER, at: now, atKst: kstStr(now), r1On: BEAST_R1_ON ? 1 : 0, gateOn: BEAST_GATE_ON ? 1 : 0, r1Frac: BEAST_R1_FRAC, sideCap: BEAST_SIDE_CAP, volMax: BEAST_VOL_MAX, rsiMid: [BEAST_RSI_MID_LO, BEAST_RSI_MID_HI] };
   }
 
   server.lastCronTs = now;
@@ -6379,6 +6548,24 @@ async function handleGet(req, url, path) {
     const r = await leagueRepairAccounts(idx, now, server, { apply: !!(body.apply === true || body.apply === "true"), ids: Array.isArray(body.ids) ? body.ids : null });
     await saveServer(server);
     return json({ ok: true, ...r });
+  }
+
+  if (path === "/league/beast-ab") {
+    /* 🧪 v8.5 — 야수 A/B 대조군(3·4·14·19) 표시 재적용(멱등) */
+    const now = Date.now();
+    const r = await leagueBeastAB(idx, now);
+    if (r.ok) server.mig = { ...(server.mig || {}), beastAB: true, beastABAt: now, beastABIds: r.ids, beastABNames: r.names };
+    await saveServer(server);
+    return json(r, r.ok ? 200 : 400);
+  }
+
+  if (path === "/league/restore-default") {
+    /* 🛠 v8.5 — 사용자 봇 `default`(타일러 기본 5분봉) 설정 복구(멱등) */
+    const now = Date.now();
+    const r = await restoreDefaultBot(idx, now);
+    if (r.ok) server.mig = { ...(server.mig || {}), defaultRestore: true, defaultRestoreAt: now, defaultRestoreChanged: r.changed, defaultRestoreAfter: r.after || null };
+    await saveServer(server);
+    return json(r, r.ok ? 200 : 400);
   }
 
   if (path === "/league/cooldown-zero") {

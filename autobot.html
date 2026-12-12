@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.12-5">
+<meta name="autobot-ver" content="2026.12.12-6">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -507,6 +507,11 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 /* 390px — 이름에 이미 들어있는 보조 태그(고배·세대·기본)는 숨겨 메타(레버·전략·PF)가 보이게 */
 @media(max-width:430px){.rnm .gtag.hl{display:none}.rnm .gtag.el25{display:none}.rnm .gtag.g1{display:none}.rnm .gtag.g2{display:none}.rnm .gtag.base{display:none}}
 .rrt .mkpill{margin:2px 0 0;font-size:8.5px;padding:1px 5px}
+/* v8.5 — 표시 수익률 아래 실현손익 병기(둘이 어긋나는 봇을 바로 보이게) */
+.rrt .rrpl{font-weight:800;letter-spacing:-.25px;color:var(--tx3)}
+.rrt .rrpl.up{color:#8ee9c6}
+.rrt .rrpl.dn{color:#ffb0b0}
+.gtag.ab{color:#d3c2ff;border-color:rgba(167,139,250,.55);background:rgba(148,120,255,.13)}
 /* v2026.12.12-4 — 랭킹 롱/숏·배율·평단 배지를 10.5px 고대비로 */
 .rnm .rent{display:inline-block;max-width:100%;margin:3px 0 0;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:-.35px;padding:1px 7px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap;vertical-align:top;line-height:1.45}
 /* v2026.12.12-5 — 랭킹 rent도 세로 2배·진한 형광 */
@@ -1153,6 +1158,15 @@ const $ = (s)=>document.querySelector(s);
 const el = (t,c,h)=>{ const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
 const esc = (s)=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num = (n,d=0)=>Number(n==null?0:n).toLocaleString('en-US',{maximumFractionDigits:d});
+function wonShort(n){
+  n = Math.round(Number(n)||0);
+  const neg = n < 0, a = Math.abs(n);
+  let s;
+  if(a >= 100000000){ const eok = Math.floor(a/100000000), man = Math.round((a%100000000)/10000); s = eok + '억' + (man > 0 ? ' ' + num(man) + '만' : ''); }
+  else if(a >= 10000){ s = num(Math.round(a/10000)) + '만'; }
+  else { s = num(a); }
+  return (neg ? '-' : '+') + s;
+}
 function won(n){
   n = Math.round(Number(n)||0);
   const a = Math.abs(n);
@@ -2477,8 +2491,8 @@ function renderRank(){
         return `<span class="rrec ${cl}" title="누적 성적 ${t2}전 ${w2}승 ${l2}패">승률 ${(Number(s2.winRate)||0).toFixed(0)}% <b>(${w2}승 ${l2}패)</b></span>`; })();
       return `<div class="rr ${rankSel===b.id?'sel':''}" data-id="${b.id}">
         <div class="rrk ${rank<=3?'top':''}">${rank}</div>
-        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${isBeastBot(b)?'<span class="gtag beast">🦁야수 '+b.cfg.lev+'x</span>'+(Number(b.pyrStage)>0?'<span class="gtag bst">🔥'+Number(b.pyrStage)+'단</span>':'')+(b.trailOn?'<span class="gtag bst">트레일ON</span>':''):b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
-        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
+        <div class="rnm"><b>${esc(b.name)}</b><small>${/G\d+$/.test(b.name)?'':genBadge(b)}${isBeastBot(b)?'<span class="gtag beast">🦁야수 '+b.cfg.lev+'x</span>'+(b.beastAB?'<span class="gtag ab" title="A/B 대조군 — P1 1R 익절·P2 진입 게이트 제외(v8.4 규칙)">🧪A/B</span>':'')+(Number(b.pyrStage)>0?'<span class="gtag bst">🔥'+Number(b.pyrStage)+'단</span>':'')+(b.trailOn?'<span class="gtag bst">트레일ON</span>':''):b.highlev?'<span class="gtag hl">⚡고배 '+b.cfg.lev+'x</span>'+groupTag(b):'<span class="gtag el25">💠정예</span>'}${allocTag(b)}${b.graduated?'<span class="gtag grad">🏅 실전 합격</span>':''}${(b.noRsi||(b.cfg&&b.cfg.noRsi))?'<span class="gtag nr">🔓 Non-RSI</span>':''}${b.bankrupt?'<span class="gtag dead">💀 파산</span>':''}${b.crowned?'<span class="gtag crown">👑 생존</span>':''}${b.keepBase?'<span class="gtag base">🔒 기본</span>':''}${b.cfg.lev}x · ${b.strategy?`${STRAT_LABEL[b.strategy]||esc(b.strategy)} · `:gchip(b.group)}${esc(b.author)} · PF ${st.trades?(st.pf>=99?'∞':st.pf.toFixed(1)):'—'}</small>${entryBadge}<div class="bmeta"><span>${bornTxt(b) || '탄생 -'}</span>${b.hasPos?`<span class="hld">${heldTxt(b) || '보유 0분'}</span>`:''}</div></div>
+        <div class="rrt"><b class="${cls(retPct)}">${pct(retPct)}</b><small class="rrpl ${st.pnl>=0?'up':'dn'}" title="실현손익(청산으로 확정된 손익) — 표시 수익률은 평가금액 기준">실현 ${wonShort(st.pnl)}</small>${recBadge}<small>${wonAmt(la.equity)}</small>${liveBadge}</div>
         <div class="rrb">${b.enabled?'<span class="badge on">ON</span>':'<span class="badge off">OFF</span>'}${b.hasPos?(b.posSide==='short'?'<span class="badge pos-short">▼ 숏</span>':'<span class="badge pos-long">▲ 롱</span>'):''}</div>
       </div>`;
     }).join('');
@@ -2870,6 +2884,7 @@ function renderRankModal(){
     <div class="rmgrid">
       <div><span>보유 시드 (평가금액)</span><b id="rmEq">${wonAmt(L.eq)}</b></div>
       <div><span>총 수익률</span><b class="${cls(L.ret)}" id="rmRet">${pct(L.ret)}</b></div>
+      <div><span>실현손익</span><b class="${cls(st.pnl)}">${st.trades?(st.pnl>=0?'+':'')+won(st.pnl)+'원':'-'}</b></div>
       <div><span>승률 / PF</span><b>${st.trades?Number(st.winRate||0).toFixed(1)+'% · '+(Number(st.pf)>=99?'∞':(Number(st.pf)||0).toFixed(2)):'-'}</b></div>
       <div><span>최대낙폭 MDD</span><b class="dn">${st.trades?'-'+Number(st.mddPct||0).toFixed(2)+'%':'-'}</b></div>
     </div>
