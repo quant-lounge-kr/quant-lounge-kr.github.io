@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-16">
+<meta name="qf-ver" content="2026.12.12-17">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1948,7 +1948,7 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .ad-prev .yc-ad{cursor:default}
 /* 🚚 용차문의 (v2026.12.12-13) */
 .lg-seg{flex-wrap:wrap}
-.lg-seg-b.lg-seg-yc{flex:1 1 100%;height:51px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
+.lg-seg-b.lg-seg-yc{flex:1 1 100%;height:44px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
   background:linear-gradient(135deg,rgba(255,138,92,.12),rgba(var(--rose-rgb),.08));border-color:rgba(255,138,92,.32)}
 .lg-seg-b.lg-seg-yc i{font-style:normal;font-weight:600;font-size:calc(11px * var(--fs-scale));color:var(--tx-3)}
 .lg-seg-b.lg-seg-yc.on{color:#fff;background:linear-gradient(135deg,#ff8a5c,#f2557a);border-color:transparent;
@@ -1956,13 +1956,42 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .lg-seg-b.lg-seg-yc.on i{color:rgba(255,255,255,.85)}
 .yc-pane .bd-f.on{background:linear-gradient(135deg,#ff8a5c,#f2557a);color:#fff}
 /* 📋 택배기사 구인공고 (v2026.12.12-14) */
-.lg-seg-b.lg-seg-jb{flex:1 1 100%;height:51px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
+.lg-seg-b.lg-seg-jb{flex:1 1 100%;height:44px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
   background:linear-gradient(135deg,rgba(79,124,255,.13),rgba(124,92,255,.09));border-color:rgba(99,110,255,.34)}
 .lg-seg-b.lg-seg-jb i{font-style:normal;font-weight:600;font-size:calc(11px * var(--fs-scale));color:var(--tx-3)}
 .lg-seg-b.lg-seg-jb.on{color:#fff;background:linear-gradient(135deg,#4f7cff,#7c5cff);border-color:transparent;box-shadow:0 8px 18px -14px rgba(92,100,255,.95)}
 .lg-seg-b.lg-seg-jb.on i{color:rgba(255,255,255,.85)}
 .jb-pane .bd-f.on,.jb-pane .bd-write{background:linear-gradient(135deg,#4f7cff,#7c5cff);color:#fff}
 .jb-pane .bd-write.off{color:var(--tx-3);background:rgba(var(--fg-rgb),.05)}
+/* 🔍 용차문의·구인공고 검색 (v2026.12.12-17) */
+.bs-wrap{flex:none;padding:7px 10px 6px;border-bottom:1px solid var(--line)}
+.bs-box{display:flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 10px;border-radius:11px;
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.bs-box:focus-within{border-color:rgba(var(--fg-rgb),.28);box-shadow:0 0 0 3px rgba(var(--fg-rgb),.06)}
+.yc-pane .bs-box:focus-within{border-color:rgba(242,85,122,.55);box-shadow:0 0 0 3px rgba(242,85,122,.12)}
+.jb-pane .bs-box:focus-within{border-color:rgba(99,110,255,.55);box-shadow:0 0 0 3px rgba(99,110,255,.13)}
+.bs-box>span{font-size:13px;opacity:.7}
+.bs-q{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--tx);
+  font-size:calc(12px * var(--fs-scale));font-weight:600;letter-spacing:-.02em}
+.bs-q::placeholder{color:var(--tx-3);font-weight:500}
+.bs-q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.bs-x{flex:none;width:24px;height:24px;border-radius:50%;font-size:11px;color:var(--tx-3);background:rgba(var(--fg-rgb),.08)}
+.bs-chips{display:flex;gap:5px;overflow-x:auto;padding:7px 1px 1px;scrollbar-width:none}
+.bs-chips::-webkit-scrollbar{display:none}
+.bs-chips[hidden],.bs-x[hidden]{display:none}
+.bs-c{flex:none;height:25px;padding:0 9px;border-radius:999px;font-size:calc(9.5px * var(--fs-scale));font-weight:650;white-space:nowrap;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);letter-spacing:-.02em;transition:.13s}
+.bs-c:active{transform:scale(.96)}
+.yc-pane .bs-c.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#ff8a5c,#f2557a)}
+.jb-pane .bs-c.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#4f7cff,#7c5cff)}
+.bs-c.bs-reset{color:var(--tx-3);border-style:dashed}
+.bs-on .yc-ads{display:none}
+.bs-count{display:flex;align-items:center;gap:6px;margin:0 2px 8px;font-size:calc(10px * var(--fs-scale));color:var(--tx-3);font-weight:600}
+.bs-count b{color:var(--tx);font-weight:800}
+.bs-count button{margin-left:auto;height:22px;padding:0 9px;border-radius:999px;font-size:calc(9.5px * var(--fs-scale));font-weight:700;
+  color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+mark.bs-hl{color:inherit;background:rgba(255,196,0,.34);border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px rgba(255,196,0,.18)}
+html.theme-light mark.bs-hl{background:rgba(255,200,0,.45)}
 .jb-note{margin:0 0 8px;padding:8px 10px;border-radius:10px;font-size:calc(9.5px * var(--fs-scale));line-height:1.5;color:var(--tx-3);
   background:rgba(99,110,255,.07);border:1px solid rgba(99,110,255,.18);letter-spacing:-.01em}
 .jb-until{flex:none;padding:2px 7px;border-radius:6px;font-size:calc(9px * var(--fs-scale));font-weight:800;color:#fff;background:linear-gradient(135deg,#4f7cff,#7c5cff)}
@@ -5057,7 +5086,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .exp-car{margin:6px 2px 0;font-size:calc(10px * var(--fs-scale));color:var(--tx-3);line-height:1.5}
 .ty-years{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
 .ty-y{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.03);color:var(--tx-2);font-size:calc(11.5px * var(--fs-scale));font-weight:650}
-.ty-y.on{background:rgba(var(--mint-rgb),.16);border-color:rgba(var(--mint-rgb),.5);color:var(--tx-1)}
+.ty-y.on{background:rgba(var(--mint-rgb),.16);border-color:rgba(var(--mint-rgb),.5);color:var(--tx)}
 .ty-rows{margin-top:10px}
 .ty-sec{margin:14px 2px 6px;font-size:calc(10.5px * var(--fs-scale));font-weight:700;color:var(--tx-2)}
 .ty-tbl{border:1px solid var(--line);border-radius:11px;overflow:hidden}
@@ -6105,6 +6134,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           </div>
           <button class="bd-write" id="ycWrite">+ 용차 글</button>
         </div>
+        <div class="bs-wrap" data-bs="yc">
+          <label class="bs-box"><span aria-hidden="true">🔍</span><input type="search" class="bs-q" id="ycQ" maxlength="30" placeholder="지역·캠프·날짜·내용 검색" autocomplete="off" enterkeyhint="search" aria-label="검색"><button type="button" class="bs-x" hidden aria-label="검색어 지우기">✕</button></label>
+          <div class="bs-chips" role="group" aria-label="빠른 찾기" hidden></div>
+        </div>
         <div class="bd-blocked" id="ycBlocked" hidden>
           <span>🚫</span>
           <div class="bd-blocked-t">관리자에 의해 글쓰기가 제한되었어요<b>글은 계속 읽을 수 있어요</b></div>
@@ -6126,12 +6159,17 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           </div>
           <button class="bd-write" id="jbWrite">+ 공고 올리기</button>
         </div>
+        <div class="bs-wrap" data-bs="jb">
+          <label class="bs-box"><span aria-hidden="true">🔍</span><input type="search" class="bs-q" id="jbQ" maxlength="30" placeholder="제목·지역·라우트·차량·급여 검색" autocomplete="off" enterkeyhint="search" aria-label="검색"><button type="button" class="bs-x" hidden aria-label="검색어 지우기">✕</button></label>
+          <div class="bs-chips" role="group" aria-label="빠른 찾기" hidden></div>
+        </div>
         <div class="bd-blocked" id="jbBlocked" hidden>
           <span>🚫</span>
           <div class="bd-blocked-t">관리자에 의해 글쓰기가 제한되었어요<b>공고는 계속 읽을 수 있어요</b></div>
         </div>
         <div class="bd-scroll" id="jbScroll">
           <p class="jb-note">ℹ️ 구인공고는 이용자가 직접 쓴 글이에요. 퀵플렉스는 업체·급여·조건을 확인하거나 보증하지 않아요. 계약 전에 꼭 직접 확인하세요.</p>
+          <div class="yc-ads" id="jbAds" aria-label="광고" hidden><div class="yc-ad-track" id="jbAdTrack"></div></div>
           <div class="bd-list" id="jbList"></div>
         </div>
       </div>
@@ -7428,7 +7466,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-16';
+const QF_VER = '2026.12.12-17';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9613,7 +9651,7 @@ function bind(){
     toast('기록을 모두 지웠어요');
   });
 
-  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindYongcha(); bindJobs(); bindAds(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
+  bindTabs(); bindStats(); bindCar(); renderHrsQuick(); bindWage(); bindLounge(); bindMini(); bindBoard(); bindSearch(); bindYongcha(); bindJobs(); bindAds(); bindNotice(); bindAdminUI(); bindMore(); bindFs(); bindAgree(); bindLevel(); bindAuth();
 
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
@@ -17347,14 +17385,14 @@ function ycSorted(){
   return YC.list;
 }
 function ycCardHTML(p){
-  var ty=YC_TYPES[p.type], first=(p.body||'').split('\n')[0];
+  var ty=YC_TYPES[p.type], first=bsLine('yc',p.body);
   return '<article class="bd-card'+(ycActive(p)?'':' yc-off')+'" data-yc="'+esc(p.id)+'" role="button" tabindex="0">'+
     '<div class="bd-c-top"><span class="yc-ty '+p.type+'">'+ty.e+' '+ty.t+'</span>'+
     '<span class="yc-dt'+(p.date===lgToday()?' today':'')+'">'+esc(ycDateLabel(p.date))+'</span>'+
-    (p.area?'<span class="yc-area">· '+esc(p.area)+'</span>':'')+
+    (p.area?'<span class="yc-area">· '+bsHL('yc',p.area)+'</span>':'')+
     (p.done?'<span class="yc-done">마감</span>':'')+
     '<span class="bd-c-time">'+esc(bdTime(p.ts))+'</span></div>'+
-    (first?'<p class="bd-c-body" style="color:var(--txt-c);font-weight:600">'+esc(first)+'</p>':'')+
+    (first?'<p class="bd-c-body" style="color:var(--txt-c);font-weight:600">'+bsHL('yc',first)+'</p>':'')+
     '<div class="bd-c-foot"><span class="bd-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span>'+
     '<span class="bd-c-nick">'+esc(p.nick)+'</span>'+bdBadgesHTML(p)+'</div></article>';
 }
@@ -17363,12 +17401,13 @@ function ycListHTML(){
     if(YC.err) return '<div class="ch-empty"><div class="ch-ei">📡</div><b>'+esc(YC.err)+'</b><p>잠시 뒤 다시 시도해 주세요.</p><button class="ghost-btn" id="ycRetry">다시 시도</button></div>';
     return '<div class="ch-skel"></div><div class="ch-skel"></div>';
   }
-  var arr=YC.list.filter(function(p){ return YC.filter==='all'||p.type===YC.filter; });
+  var arr=YC.list.filter(function(p){ return (YC.filter==='all'||p.type===YC.filter)&&bsMatch('yc',p); });
   if(!arr.length){
+    if(bsActive('yc')) return bsEmptyHTML('yc');
     return '<div class="ch-empty"><div class="ch-ei">🚚</div><b>아직 용차 글이 없어요</b>'+
       '<p>용차가 필요하거나 대신 뛸 수 있으면<br>날짜·지역·연락 방법을 남겨 보세요.</p></div>';
   }
-  var h='',sep=false,i;
+  var h=bsActive('yc')?bsCountHTML('yc',arr.length):'',sep=false,i;
   for(i=0;i<arr.length;i++){
     if(!sep&&!ycActive(arr[i])){ sep=true; h+='<div class="yc-sep">지난 글 · 마감</div>'; }
     h+=ycCardHTML(arr[i]);
@@ -17385,6 +17424,7 @@ function ycPaint(){
   var sc=$('#ycScroll'), top=sc?sc.scrollTop:0;
   ycSorted(); box.innerHTML=ycListHTML();
   if(sc) sc.scrollTop=top;
+  bsChips('yc'); bsSync('yc');
   ycBlockedUI();
 }
 function ycSyncFilter(){
@@ -17411,7 +17451,7 @@ function ycFetch(silent){
   }).then(function(){ YC.loading=false; });
 }
 function ycEnter(){
-  ycSyncFilter(); ycPaint(); lgFetchMeta(); ycFetch(false); adEnter();
+  ycSyncFilter(); ycPaint(); lgFetchMeta(); ycFetch(false); adEnter('yc');
   clearInterval(ycPollTimer);
   ycPollTimer=setInterval(function(){
     if(document.hidden||TAB!=='lounge'||BD.sec!=='yc'||YC.open) return;
@@ -17554,6 +17594,7 @@ function ycwSubmit(){
     var id=(d&&typeof d==='object'&&d.name)?String(d.name):'';
     if(id){ YC.map[id]=ycNorm(id,payload); try{ LGS.mine.push(id); lgSavePrefs(); }catch(e){} }
     if(YC.filter!=='all'&&YC.filter!==payload.type) YC.filter='all';
+    if(bsActive('yc')) bsClear('yc',true);
     ycSyncFilter(); ycPaint();
     var sc=$('#ycScroll'); if(sc) sc.scrollTop=0;
     toast('용차 글을 등록했어요');
@@ -17567,7 +17608,7 @@ function bindYongcha(){
   var fl=$('#ycFilters');
   if(fl) fl.addEventListener('click',function(e){
     var b=e.target.closest('.bd-f'); if(!b) return;
-    YC.filter=b.getAttribute('data-f')||'all'; ycSyncFilter(); ycPaint();
+    YC.filter=b.getAttribute('data-f')||'all'; ycSyncFilter(); ycPaint(); bsSave();
   });
   var list=$('#ycList');
   if(list){
@@ -17654,16 +17695,16 @@ function jbSorted(){
 }
 function jbCardHTML(p){
   var act=jbActive(p), chips=[];
-  if(p.area) chips.push('📍 '+p.area);
-  if(p.when) chips.push('🗓 '+p.when);
-  if(p.pay) chips.push('💰 '+p.pay);
-  if(p.car) chips.push('🚚 '+p.car);
+  if(p.area) chips.push(['📍',p.area]);
+  if(p.when) chips.push(['🗓',p.when]);
+  if(p.pay) chips.push(['💰',p.pay]);
+  if(p.car) chips.push(['🚚',p.car]);
   return '<article class="bd-card'+(act?'':' yc-off')+'" data-jb="'+esc(p.id)+'" role="button" tabindex="0">'+
     '<div class="bd-c-top"><span class="jb-until'+(act?(jbSoon(p)?' soon':''):' off')+'">'+esc(jbUntilLabel(p))+'</span>'+
-    (p.route?'<span class="yc-area">· '+esc(p.route)+'</span>':'')+
+    (p.route?'<span class="yc-area">· '+bsHL('jb',p.route)+'</span>':'')+
     '<span class="bd-c-time">'+esc(bdTime(p.ts))+'</span></div>'+
-    '<p class="jb-title">'+esc(p.title)+'</p>'+
-    (chips.length?'<div class="jb-chips">'+chips.map(function(c){ return '<span>'+esc(c)+'</span>'; }).join('')+'</div>':'')+
+    '<p class="jb-title">'+bsHL('jb',p.title)+'</p>'+
+    (chips.length?'<div class="jb-chips">'+chips.map(function(c){ return '<span>'+c[0]+' '+bsHL('jb',c[1])+'</span>'; }).join('')+'</div>':'')+
     '<div class="bd-c-foot"><span class="bd-ava" style="'+lgAvaStyle(p.nick)+'">'+esc(lgInitial(p.nick))+'</span>'+
     '<span class="bd-c-nick">'+esc(p.nick)+'</span>'+bdBadgesHTML(p)+'</div></article>';
 }
@@ -17674,16 +17715,17 @@ function jbListHTML(){
   }
   var f=JB.filter;
   var arr=JB.list.filter(function(p){
-    if(f==='soon') return jbSoon(p);
-    if(f==='mine') return jbIsMine(p);
-    return true;
+    if(f==='soon') return jbSoon(p)&&bsMatch('jb',p);
+    if(f==='mine') return jbIsMine(p)&&bsMatch('jb',p);
+    return bsMatch('jb',p);
   });
   if(!arr.length){
+    if(bsActive('jb')) return bsEmptyHTML('jb');
     if(f==='mine') return '<div class="ch-empty"><div class="ch-ei">📋</div><b>내가 올린 공고가 없어요</b><p>기사님을 구하고 있다면 공고를 올려 보세요.</p></div>';
     if(f==='soon') return '<div class="ch-empty"><div class="ch-ei">⏰</div><b>3일 안에 마감되는 공고가 없어요</b></div>';
     return '<div class="ch-empty"><div class="ch-ei">📋</div><b>아직 구인공고가 없어요</b><p>지역·근무 시간·연락 방법을 적어<br>함께 일할 기사님을 찾아 보세요.</p></div>';
   }
-  var h='',sep=false,i;
+  var h=bsActive('jb')?bsCountHTML('jb',arr.length):'',sep=false,i;
   for(i=0;i<arr.length;i++){
     if(!sep&&!jbActive(arr[i])){ sep=true; h+='<div class="yc-sep">'+(LGS.admin?'지난 공고 · 마감 (글쓴이와 관리자만 보여요)':'내 지난 공고 · 마감 (나만 보여요)')+'</div>'; }
     h+=jbCardHTML(arr[i]);
@@ -17700,6 +17742,7 @@ function jbPaint(){
   var sc=$('#jbScroll'), top=sc?sc.scrollTop:0;
   jbSorted(); box.innerHTML=jbListHTML();
   if(sc) sc.scrollTop=top;
+  bsChips('jb'); bsSync('jb');
   jbBlockedUI();
 }
 function jbSyncFilter(){
@@ -17726,7 +17769,7 @@ function jbFetch(silent){
   }).then(function(){ JB.loading=false; });
 }
 function jbEnter(){
-  jbSyncFilter(); jbPaint(); lgFetchMeta(); jbFetch(false);
+  jbSyncFilter(); jbPaint(); lgFetchMeta(); jbFetch(false); adEnter('jb');
   clearInterval(jbPollTimer);
   jbPollTimer=setInterval(function(){
     if(document.hidden||TAB!=='lounge'||BD.sec!=='jb'||JB.open) return;
@@ -17875,6 +17918,7 @@ function jbwSubmit(){
       if(!old){ qfCdMark(); try{ LGS.mine.push(id); lgSavePrefs(); }catch(e){} }
     }
     if(!old&&JB.filter==='soon') JB.filter='all';
+    if(!old&&bsActive('jb')) bsClear('jb',true);
     jbSyncFilter(); jbPaint(); jbViewPaint();
     if(!old){ var sc=$('#jbScroll'); if(sc) sc.scrollTop=0; }
     toast(old?'공고를 고쳤어요':'구인공고를 올렸어요');
@@ -17888,7 +17932,7 @@ function bindJobs(){
   var fl=$('#jbFilters');
   if(fl) fl.addEventListener('click',function(e){
     var b=e.target.closest('.bd-f'); if(!b) return;
-    JB.filter=b.getAttribute('data-f')||'all'; jbSyncFilter(); jbPaint();
+    JB.filter=b.getAttribute('data-f')||'all'; jbSyncFilter(); jbPaint(); bsSave();
   });
   var list=$('#jbList');
   if(list){
@@ -17923,15 +17967,186 @@ function bindJobs(){
   });
 }
 
-/* ---------------- 📣 용차문의 광고 배너 (v2026.12.12-13) ----------------
-   /posts/_ads/items/{id}: {on, order, emoji, title, sub, color, img?, link, start?, end?, ts} — 관리자만 쓰기
-   /posts/_ads/clicks/{id}: 누른 횟수 (누구나 +1, 관리자만 읽기). 한 기기에서 광고마다 하루 한 번만 센다 */
-var AD_PATH='/posts/_ads';
+/* ---------------- 🔍 용차문의·구인공고 검색 (v2026.12.12-17) ----------------
+   검색어(띄어 쓰면 모두 들어간 글만) + 빠른 찾기 칩(날짜·지역·차량). 마지막 검색 상태는 기기에 기억한다 */
+var BS_KEY='quickflex.bdSearch.v1';
+var BS={yc:{q:'',d:'',a:'',f:'all'},jb:{q:'',a:'',c:'',f:'all'}};
+var bsTimer={};
+function bsLoad(){
+  try{
+    var d=JSON.parse(localStorage.getItem(BS_KEY)||'null'), k, x;
+    if(!d||typeof d!=='object') return;
+    for(k in BS){
+      x=d[k]; if(!x||typeof x!=='object') continue;
+      BS[k].q=String(x.q||'').slice(0,30);
+      BS[k].a=String(x.a||'').slice(0,20);
+      if(k==='yc'){ BS.yc.d=(x.d==='today'||x.d==='tmr'||x.d==='week')?x.d:''; BS.yc.f=(x.f==='need'||x.f==='can')?x.f:'all'; }
+      else{ BS.jb.c=String(x.c||'').slice(0,20); BS.jb.f=(x.f==='soon'||x.f==='mine')?x.f:'all'; }
+    }
+  }catch(e){}
+  YC.filter=BS.yc.f; JB.filter=BS.jb.f;
+}
+function bsSave(){
+  BS.yc.f=YC.filter; BS.jb.f=JB.filter;
+  try{ localStorage.setItem(BS_KEY,JSON.stringify(BS)); }catch(e){}
+}
+function bsLow(s){ return String(s==null?'':s).toLowerCase(); }
+function bsSq(s){ return bsLow(s).replace(/\s+/g,''); }
+function bsTerms(k){ return bsLow(BS[k].q).split(/\s+/).filter(Boolean).slice(0,5); }
+function bsActive(k){ var s=BS[k]; return !!(s.q.trim()||s.a||(k==='yc'?s.d:s.c)); }
+function bsHay(k,p){
+  if(k==='yc') return [p.area,p.body,p.nick,ycDateLabel(p.date),YC_TYPES[p.type].t,p.contact].join(' ');
+  return [p.title,p.area,p.route,p.when,p.pay,p.car,p.body,p.nick].join(' ');
+}
+function bsHas(hay,t){ return bsLow(hay).indexOf(t)>=0||bsSq(hay).indexOf(bsSq(t))>=0; }
+function bsMatch(k,p){
+  var s=BS[k], hay=bsHay(k,p), ts=bsTerms(k), i;
+  for(i=0;i<ts.length;i++) if(!bsHas(hay,ts[i])) return false;
+  if(s.a&&bsSq(p.area).indexOf(bsSq(s.a))<0) return false;
+  if(k==='yc'&&s.d){
+    if(!p.date) return false;
+    var t=lgToday();
+    if(s.d==='today'&&p.date!==t) return false;
+    if(s.d==='tmr'&&p.date!==jbAddDays(1)) return false;
+    if(s.d==='week'&&(p.date<t||p.date>jbAddDays(6))) return false;
+  }
+  if(k==='jb'&&s.c&&bsSq(p.car).indexOf(bsSq(s.c))<0) return false;
+  return true;
+}
+/* 찾은 글자에 형광펜. 원문을 그대로 두고 겹친 구간만 합쳐서 감싼다 */
+function bsHL(k,text){
+  text=String(text==null?'':text);
+  var ts=bsTerms(k), lo=text.toLowerCase(), rs=[], i, j, at;
+  for(i=0;i<ts.length;i++){ j=0; while((at=lo.indexOf(ts[i],j))>=0){ rs.push([at,at+ts[i].length]); j=at+ts[i].length; } }
+  if(!rs.length) return esc(text);
+  rs.sort(function(a,b){ return a[0]-b[0]; });
+  var m=[rs[0]];
+  for(i=1;i<rs.length;i++){ var L=m[m.length-1]; if(rs[i][0]<=L[1]) L[1]=Math.max(L[1],rs[i][1]); else m.push(rs[i]); }
+  var h='', p=0;
+  m.forEach(function(r){ h+=esc(text.slice(p,r[0]))+'<mark class="bs-hl">'+esc(text.slice(r[0],r[1]))+'</mark>'; p=r[1]; });
+  return h+esc(text.slice(p));
+}
+/* 글 본문에서 검색어가 든 줄을 보여 준다 (없으면 첫 줄) */
+function bsLine(k,body){
+  var ls=String(body||'').split('\n'), ts=bsTerms(k), i, j;
+  if(ts.length) for(i=0;i<ls.length;i++) for(j=0;j<ts.length;j++) if(bsLow(ls[i]).indexOf(ts[j])>=0) return ls[i];
+  return ls[0]||'';
+}
+function bsTop(arr,field,n){
+  var c={},o={},i,v,key;
+  for(i=0;i<arr.length;i++){ v=String(arr[i][field]||'').trim().slice(0,12); if(!v) continue; key=bsSq(v); c[key]=(c[key]||0)+1; if(!o[key]) o[key]=v; }
+  return Object.keys(c).sort(function(a,b){ return c[b]-c[a]; }).slice(0,n).map(function(x){ return o[x]; });
+}
+function bsChipHTML(kind,val,label,on){
+  return '<button type="button" class="bs-c'+(on?' on':'')+'" data-bsk="'+kind+'" data-bsv="'+esc(val)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(label)+'</button>';
+}
+function bsChips(k){
+  var w=document.querySelector('[data-bs="'+k+'"] .bs-chips'); if(!w) return;
+  var s=BS[k], h='', base=(k==='yc'?YC.list.filter(ycActive):JB.list.filter(jbActive));
+  if(k==='yc'){
+    [['today','오늘'],['tmr','내일'],['week','이번 주']].forEach(function(x){ h+=bsChipHTML('d',x[0],'🗓 '+x[1],s.d===x[0]); });
+  }
+  var ar=bsTop(base,'area',5); if(s.a&&ar.map(bsSq).indexOf(bsSq(s.a))<0) ar.unshift(s.a);
+  ar.forEach(function(a){ h+=bsChipHTML('a',a,'📍 '+a,bsSq(s.a)===bsSq(a)); });
+  if(k==='jb'){
+    var cr=bsTop(base,'car',4); if(s.c&&cr.map(bsSq).indexOf(bsSq(s.c))<0) cr.unshift(s.c);
+    cr.forEach(function(c){ h+=bsChipHTML('c',c,'🚚 '+c,bsSq(s.c)===bsSq(c)); });
+  }
+  if(bsActive(k)) h+='<button type="button" class="bs-c bs-reset" data-bsclear="1">↺ 초기화</button>';
+  w.innerHTML=h; w.hidden=!h;
+}
+function bsSync(k){
+  var w=document.querySelector('[data-bs="'+k+'"]'); if(!w) return;
+  var q=w.querySelector('.bs-q'), x=w.querySelector('.bs-x');
+  if(q&&q.value!==BS[k].q) q.value=BS[k].q;
+  if(x) x.hidden=!BS[k].q;
+  var sc=$(k==='yc'?'#ycScroll':'#jbScroll'); if(sc) sc.classList.toggle('bs-on',bsActive(k));
+}
+function bsSummary(k){
+  var s=BS[k], p=[];
+  if(s.q.trim()) p.push('"'+s.q.trim()+'"');
+  if(k==='yc'&&s.d) p.push({today:'오늘',tmr:'내일',week:'이번 주'}[s.d]);
+  if(s.a) p.push(s.a);
+  if(k==='jb'&&s.c) p.push(s.c);
+  return p.join(' · ');
+}
+function bsCountHTML(k,n){
+  return '<div class="bs-count">🔍 '+esc(bsSummary(k))+' <b>'+n+'건</b><button type="button" data-bsclear="1">지우기</button></div>';
+}
+function bsEmptyHTML(k){
+  return '<div class="ch-empty"><div class="ch-ei">🔍</div><b>'+esc(bsSummary(k))+'에 맞는 '+(k==='yc'?'용차 글이':'공고가')+' 없어요</b>'+
+    '<p>다른 말로 찾거나 조건을 줄여 보세요.</p><button class="ghost-btn" data-bsclear="1">검색 지우기</button></div>';
+}
+function bsRepaint(k,top){
+  bsSave();
+  if(k==='yc') ycPaint(); else jbPaint();
+  if(top){ var sc=$(k==='yc'?'#ycScroll':'#jbScroll'); if(sc) sc.scrollTop=0; }
+}
+function bsClear(k,quiet){
+  var s=BS[k]; s.q=''; s.a=''; if(k==='yc') s.d=''; else s.c='';
+  if(!quiet) bsRepaint(k,true); else bsSave();
+}
+function bindSearch(){
+  bsLoad();
+  Object.keys(BS).forEach(function(k){
+    var w=document.querySelector('[data-bs="'+k+'"]'); if(!w) return;
+    var q=w.querySelector('.bs-q');
+    if(q){
+      q.value=BS[k].q;
+      q.addEventListener('input',function(){
+        BS[k].q=String(q.value||'').slice(0,30); bsSync(k);
+        clearTimeout(bsTimer[k]); bsTimer[k]=setTimeout(function(){ bsRepaint(k,true); },160);
+      });
+      q.addEventListener('keydown',function(e){
+        if(e.key==='Enter'){ e.preventDefault(); clearTimeout(bsTimer[k]); bsRepaint(k,true); try{ q.blur(); }catch(x){} }
+        else if(e.key==='Escape'&&q.value){ e.preventDefault(); e.stopPropagation(); q.value=''; BS[k].q=''; clearTimeout(bsTimer[k]); bsRepaint(k,true); }
+      });
+    }
+    w.addEventListener('click',function(e){
+      var b;
+      if(e.target.closest('.bs-x')){ BS[k].q=''; if(q){ q.value=''; q.focus(); } bsRepaint(k,true); return; }
+      if(e.target.closest('[data-bsclear]')){ bsClear(k); return; }
+      if((b=e.target.closest('[data-bsk]'))){
+        var kind=b.getAttribute('data-bsk'), v=b.getAttribute('data-bsv')||'';
+        BS[k][kind]=(BS[k][kind]===v)?'':v;
+        bsRepaint(k,true);
+      }
+    });
+  });
+  ['#ycList','#jbList'].forEach(function(sel){
+    var l=$(sel); if(!l) return;
+    l.addEventListener('click',function(e){ if(e.target.closest('[data-bsclear]')){ e.stopPropagation(); bsClear(sel==='#ycList'?'yc':'jb'); } },true);
+  });
+}
+
+/* ---------------- 📣 광고 배너 (용차문의 v2026.12.12-11 · 구인공고 v2026.12.12-17) ----------------
+   게시판마다 따로 관리한다. 용차문의: /posts/_ads · 구인공고: /posts/_ads_jb
+   {path}/items/{id}: {on, order, emoji, title, sub, color, img?, link, start?, end?, ts} — 관리자만 쓰기
+   {path}/clicks/{id}: 누른 횟수 (누구나 +1, 관리자만 읽기). 한 기기에서 광고마다 하루 한 번만 센다 */
 var AD_MAX=5;
-var AD_CACHE='quickflex.ads.v1', AD_TAP='quickflex.adTap.v1';
+var AD_TAP='quickflex.adTap.v1';
 var AD_COLORS={sunset:['#ff8a5c','#f2557a'],ocean:['#2563eb','#06b6d4'],mint:['#059669','#14b8a6'],
   violet:['#7c3aed','#db2777'],night:['#1e293b','#475569'],gold:['#f59e0b','#ea580c']};
-var AD={items:{},clicks:{},loaded:false,idx:0,timer:null,edit:null,arm:'',armUntil:0};
+/* 예시 배너: 진짜 광고가 없을 때 빈자리를 채운다. 진짜 광고를 하나 넣을 때마다 하나씩 빠진다. 누르면 광고 문의로 */
+var ADB={
+  yc:{path:'/posts/_ads',cache:'quickflex.ads.v1',box:'#ycAds',track:'#ycAdTrack',sec:'admAds',name:'용차문의',
+    ask:'[용차문의 광고 문의] ',askSub:'퀵플렉서들에게 우리 가게·서비스를 알려 보세요',
+    samples:[
+      {emoji:'❄️',title:'겨울철 체인·스노우타이어 점검',sub:'새벽 빙판길 전에 미리 · 정비소 광고 자리',color:'ocean'},
+      {emoji:'🔋',title:'전기 화물차 상담·시승',sub:'충전비 아끼는 법까지 · 차량 광고 자리',color:'mint'},
+      {emoji:'🧾',title:'기사님 종합소득세 미리 준비',sub:'5월 신고 전에 경비 정리 · 세무 광고 자리',color:'gold'},
+      {emoji:'🧘',title:'허리 지키는 5분 스트레칭',sub:'하루 수백 번 들고 내리는 몸 · 건강 광고 자리',color:'violet'}],
+    items:{},clicks:{},loaded:false},
+  jb:{path:'/posts/_ads_jb',cache:'quickflex.adsJb.v1',box:'#jbAds',track:'#jbAdTrack',sec:'admAdsJb',name:'구인공고',
+    ask:'[구인공고 광고 문의] ',askSub:'일을 찾는 기사님들께 우리 서비스를 알려 보세요',
+    samples:[
+      {emoji:'📚',title:'화물운송 자격증 준비',sub:'필기 요점·시험 일정 안내 · 교육 광고 자리',color:'ocean'},
+      {emoji:'🚚',title:'화물차 리스·렌트 상담',sub:'처음 시작하는 기사님께 · 차량 광고 자리',color:'mint'},
+      {emoji:'🥾',title:'안전화·겨울 작업복',sub:'미끄럼 방지 · 방한 · 용품 광고 자리',color:'gold'},
+      {emoji:'🛡️',title:'기사님 전용 보험 상담',sub:'사고·상해 대비 · 보험 광고 자리',color:'violet'}],
+    items:{},clicks:{},loaded:false}
+};
+var AD={edit:null,ek:'',arm:'',armUntil:0};
 function adClean(id,a){
   if(!a||typeof a!=='object'||Array.isArray(a)) return null;
   var cl=function(v,n){ return String(v==null?'':v).replace(/[<>"]/g,'').slice(0,n).trim(); };
@@ -17951,9 +18166,9 @@ function adLive(a){
   var t=lgToday();
   return a.on&&!!a.title&&(!a.start||a.start<=t)&&(!a.end||a.end>=t);
 }
-function adList(all){
-  var arr=[],k,a;
-  for(k in AD.items){ a=AD.items[k]; if(a&&(all||adLive(a))) arr.push(a); }
+function adList(k,all){
+  var B=ADB[k], arr=[],id,a;
+  for(id in B.items){ a=B.items[id]; if(a&&(all||adLive(a))) arr.push(a); }
   arr.sort(function(x,y){ return (x.order-y.order)||(x.ts-y.ts); });
   return all?arr:arr.slice(0,AD_MAX);
 }
@@ -17967,110 +18182,100 @@ function adSlideHTML(a,prev){
       (a.sub?'<span>'+esc(a.sub)+'</span>':'')+'</span>'+(href?'<span class="yc-ad-go">'+(href.indexOf('tel:')===0?'전화':'보기')+'</span>':''))+
     '<span class="yc-ad-tag">광고</span></'+tag+'>';
 }
-/* 예시 배너: 진짜 광고가 없을 때 빈자리를 채운다. 진짜 광고를 하나 넣을 때마다 하나씩 빠진다. 누르면 광고 문의로 */
-var AD_SAMPLES=[
-  {emoji:'❄️',title:'겨울철 체인·스노우타이어 점검',sub:'새벽 빙판길 전에 미리 · 정비소 광고 자리',color:'ocean'},
-  {emoji:'🔋',title:'전기 화물차 상담·시승',sub:'충전비 아끼는 법까지 · 차량 광고 자리',color:'mint'},
-  {emoji:'🧾',title:'기사님 종합소득세 미리 준비',sub:'5월 신고 전에 경비 정리 · 세무 광고 자리',color:'gold'},
-  {emoji:'🧘',title:'허리 지키는 5분 스트레칭',sub:'하루 수백 번 들고 내리는 몸 · 건강 광고 자리',color:'violet'}
-];
 function adSampleHTML(a){
   var c=AD_COLORS[a.color];
   return '<div class="yc-ad" data-adask="1" role="button" tabindex="0" style="--a1:'+c[0]+';--a2:'+c[1]+'" aria-label="예시 광고: '+esc(a.title)+'">'+
     '<span class="yc-ad-e" aria-hidden="true">'+a.emoji+'</span><span class="yc-ad-t"><b>'+esc(a.title)+'</b><span>'+esc(a.sub)+'</span></span>'+
     '<span class="yc-ad-go">문의</span><span class="yc-ad-tag">예시</span></div>';
 }
-function adAskHTML(){
+function adAskHTML(k){
   return '<div class="yc-ad ask" data-adask="1" role="button" tabindex="0"><span class="yc-ad-e" aria-hidden="true">📣</span>'+
-    '<span class="yc-ad-t"><b>이 자리 광고 문의</b><span>퀵플렉서들에게 우리 가게·서비스를 알려 보세요</span></span><span class="yc-ad-go">문의</span></div>';
+    '<span class="yc-ad-t"><b>이 자리 광고 문의</b><span>'+esc(ADB[k].askSub)+'</span></span><span class="yc-ad-go">문의</span></div>';
 }
-function adPaint(){
-  var box=$('#ycAds'), tr=$('#ycAdTrack'); if(!box||!tr) return;
-  var arr=adList(false), h=arr.map(function(a){ return adSlideHTML(a,false); }).join('');
-  var sm=AD_SAMPLES.slice(0,Math.max(0,AD_MAX-1-arr.length));
+function adPaint(k){
+  k=k||'yc';
+  var B=ADB[k], box=$(B.box), tr=$(B.track); if(!box||!tr) return;
+  var arr=adList(k,false), h=arr.map(function(a){ return adSlideHTML(a,false); }).join('');
+  var sm=B.samples.slice(0,Math.max(0,AD_MAX-1-arr.length));
   h+=sm.map(adSampleHTML).join('');
-  if(arr.length<AD_MAX) h+=adAskHTML();
+  if(arr.length<AD_MAX) h+=adAskHTML(k);
   tr.innerHTML=h; box.hidden=false;
 }
-function adDots(){
-  var d=$('#ycAdDots'); if(!d) return;
-  Array.prototype.forEach.call(d.children,function(x,i){ x.classList.toggle('on',i===AD.idx); });
-}
-function adStop(){ clearInterval(AD.timer); AD.timer=null; }
-function adAuto(){
-  adStop();
-  if(mgDsReduced()) return;
-  AD.timer=setInterval(function(){
-    var tr=$('#ycAdTrack');
-    if(!tr||document.hidden||TAB!=='lounge'||BD.sec!=='yc'||YC.open) return;
-    var n=tr.children.length; if(n<2) return;
-    if(Date.now()-(AD.touch||0)<5000) return;
-    AD.idx=(AD.idx+1)%n;
-    try{ tr.scrollTo({left:AD.idx*(tr.clientWidth+8),behavior:'smooth'}); }catch(e){ tr.scrollLeft=AD.idx*(tr.clientWidth+8); }
-    adDots();
-  },4000);
-}
-function adLoad(force){
-  return lgApi(AD_PATH+'/items.json').then(function(d){
-    var next={},k,a;
-    if(d&&typeof d==='object'&&!Array.isArray(d)){ for(k in d){ a=adClean(k,d[k]); if(a) next[k]=a; } }
-    AD.items=next; AD.loaded=true;
-    try{ localStorage.setItem(AD_CACHE,JSON.stringify(d||{})); }catch(e){}
-    if(BD.sec==='yc') adPaint();
+function adRepaint(k){ if(BD.sec===k) adPaint(k); }
+function adStop(){}
+function adLoad(k){
+  var B=ADB[k];
+  return lgApi(B.path+'/items.json').then(function(d){
+    var next={},id,a;
+    if(d&&typeof d==='object'&&!Array.isArray(d)){ for(id in d){ a=adClean(id,d[id]); if(a) next[id]=a; } }
+    B.items=next; B.loaded=true;
+    try{ localStorage.setItem(B.cache,JSON.stringify(d||{})); }catch(e){}
+    adRepaint(k);
   },function(){});
 }
-function adEnter(){
-  if(!AD.loaded){
-    try{ var c=JSON.parse(localStorage.getItem(AD_CACHE)||'null'),k,a; if(c&&typeof c==='object') for(k in c){ a=adClean(k,c[k]); if(a) AD.items[k]=a; } }catch(e){}
+function adEnter(k){
+  k=k||'yc';
+  var B=ADB[k];
+  if(!B.loaded){
+    try{ var c=JSON.parse(localStorage.getItem(B.cache)||'null'),id,a; if(c&&typeof c==='object') for(id in c){ a=adClean(id,c[id]); if(a) B.items[id]=a; } }catch(e){}
   }
-  adPaint(); adLoad();
+  adPaint(k); adLoad(k);
 }
-function adTapCount(id){
-  var t=lgToday(), m={};
+function adTapCount(k,id){
+  var t=lgToday(), m={}, key=(k==='yc')?id:(k+':'+id);
   try{ m=JSON.parse(localStorage.getItem(AD_TAP)||'{}')||{}; }catch(e){ m={}; }
-  if(m[id]===t) return;
-  m[id]=t;
+  if(m[key]===t) return;
+  m[key]=t;
   try{ localStorage.setItem(AD_TAP,JSON.stringify(m)); }catch(e){}
-  var path=AD_PATH+'/clicks/'+encodeURIComponent(id)+'.json';
+  var path=ADB[k].path+'/clicks/'+encodeURIComponent(id)+'.json';
   lgApi(path).then(function(v){
     var n=Math.max(0,parseInt(v,10)||0);
     return lgApi(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:String(n+1)});
   }).then(null,function(){});
 }
-function adAskGo(){
+function adAskGo(k){
+  var pre=ADB[k||'yc'].ask;
   lgSetSec('notice');
   setTimeout(function(){
     var cat=document.querySelector('#ntCats [data-cat="etc"]'); if(cat) cat.click();
     var ta=$('#ntBody');
-    if(ta){ if(!ta.value) ta.value='[용차문의 광고 문의] '; try{ ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); }catch(e){} }
+    if(ta){ if(!ta.value) ta.value=pre; try{ ta.dispatchEvent(new Event('input',{bubbles:true})); ta.focus(); }catch(e){} }
   },120);
 }
 function bindAds(){
-  var tr=$('#ycAdTrack'); if(!tr) return;
-  tr.addEventListener('pointerdown',function(e){
-    AD.touch=Date.now();
-    var el=e.target.closest('.yc-ad'); if(el) mgDsMotion(el,{scale:.97},{type:'spring',stiffness:600,damping:26});
-  },{passive:true});
-  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-    tr.addEventListener(ev,function(e){ var el=e.target.closest&&e.target.closest('.yc-ad'); if(el) mgDsMotion(el,{scale:1},{type:'spring',stiffness:500,damping:18}); },{passive:true});
+  Object.keys(ADB).forEach(function(k){
+    var tr=$(ADB[k].track); if(!tr) return;
+    tr.addEventListener('pointerdown',function(e){
+      var el=e.target.closest('.yc-ad'); if(el) mgDsMotion(el,{scale:.97},{type:'spring',stiffness:600,damping:26});
+    },{passive:true});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      tr.addEventListener(ev,function(e){ var el=e.target.closest&&e.target.closest('.yc-ad'); if(el) mgDsMotion(el,{scale:1},{type:'spring',stiffness:500,damping:18}); },{passive:true});
+    });
+    tr.addEventListener('click',function(e){
+      if(e.target.closest('[data-adask]')){ adAskGo(k); return; }
+      var a=e.target.closest('[data-ad]'); if(a) adTapCount(k,a.getAttribute('data-ad'));
+    });
+    tr.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-adask]')){ e.preventDefault(); adAskGo(k); } });
   });
-  tr.addEventListener('click',function(e){
-    if(e.target.closest('[data-adask]')){ adAskGo(); return; }
-    var a=e.target.closest('[data-ad]'); if(a) adTapCount(a.getAttribute('data-ad'));
-  });
-  tr.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-adask]')){ e.preventDefault(); adAskGo(); } });
 }
-/* ---- 관리자 화면 ---- */
+/* ---- 관리자 화면 (게시판마다 한 칸씩) ---- */
 function adAdminLoad(){
   if(!LGS.admin) return;
-  Promise.all([adLoad(),lgApi(AD_PATH+'/clicks.json').then(function(c){ AD.clicks=(c&&typeof c==='object')?c:{}; },function(){})]).then(adAdminPaint);
+  Object.keys(ADB).forEach(function(k){
+    var B=ADB[k];
+    Promise.all([adLoad(k),lgApi(B.path+'/clicks.json').then(function(c){ B.clicks=(c&&typeof c==='object')?c:{}; },function(){})])
+    .then(function(){ adAdminPaint(k); });
+  });
 }
-function adAdminPaint(){ var el=$('#admAds'); if(el) el.innerHTML=adAdminHTML(); }
+function adAdminPaint(k){ var el=document.getElementById(ADB[k].sec); if(el) el.innerHTML=adAdminHTML(k); }
+function adAdminSecsHTML(){
+  return Object.keys(ADB).map(function(k){ return '<div class="adm-sec" id="'+ADB[k].sec+'" data-adb="'+k+'">'+adAdminHTML(k)+'</div>'; }).join('');
+}
 function adFieldsHTML(f){
-  var cols=Object.keys(AD_COLORS).map(function(k){
-    var c=AD_COLORS[k]; return '<button type="button" data-adcol="'+k+'" class="'+(f.color===k?'on':'')+'" style="--a1:'+c[0]+';--a2:'+c[1]+'" aria-label="'+k+'"></button>';
+  var cols=Object.keys(AD_COLORS).map(function(c0){
+    var c=AD_COLORS[c0]; return '<button type="button" data-adcol="'+c0+'" class="'+(f.color===c0?'on':'')+'" style="--a1:'+c[0]+';--a2:'+c[1]+'" aria-label="'+c0+'"></button>';
   }).join('');
-  var v=function(k){ return esc(f[k]||''); };
+  var v=function(x){ return esc(f[x]||''); };
   return '<div class="ad-form" id="adForm">'+
     '<div class="ad-prev" id="adPrev">'+adSlideHTML(f,true)+'</div>'+
     '<div class="ad-2"><label>이모지<input id="adEmoji" maxlength="4" value="'+v('emoji')+'"></label>'+
@@ -18083,15 +18288,16 @@ function adFieldsHTML(f){
     '<label>종료일 (선택)<input id="adEnd" type="date" value="'+v('end')+'"></label></div>'+
     '<div class="adm-acts"><button class="adm-btn" id="adSave">저장</button><button class="adm-btn gh" id="adCancel">취소</button></div></div>';
 }
-function adAdminHTML(){
-  var all=adList(true), live=all.filter(adLive).length;
-  var h='<h4>📣 용차문의 광고<span>보이는 광고 '+Math.min(live,AD_MAX)+'/'+AD_MAX+'</span></h4>';
-  if(!AD.loaded) return h+'<p class="adm-desc" style="margin:0">불러오는 중…</p>';
+function adAdminHTML(k){
+  k=k||'yc';
+  var B=ADB[k], all=adList(k,true), live=all.filter(adLive).length;
+  var h='<h4>📣 '+B.name+' 광고<span>보이는 광고 '+Math.min(live,AD_MAX)+'/'+AD_MAX+'</span></h4>';
+  if(!B.loaded) return h+'<p class="adm-desc" style="margin:0">불러오는 중…</p>';
   if(all.length){
     h+='<div class="adm-list" style="max-height:none">'+all.map(function(a,i){
-      var c=AD_COLORS[a.color], n=Math.max(0,parseInt(AD.clicks[a.id],10)||0);
+      var c=AD_COLORS[a.color], n=Math.max(0,parseInt(B.clicks[a.id],10)||0);
       var per=(a.start||a.end)?(' · '+(a.start?a.start.slice(5):'')+'~'+(a.end?a.end.slice(5):'')):'';
-      var del=(AD.arm===a.id&&Date.now()<AD.armUntil);
+      var del=(AD.arm===k+':'+a.id&&Date.now()<AD.armUntil);
       return '<div class="ad-row'+(adLive(a)?'':' off')+'"><span class="ad-sw" style="--a1:'+c[0]+';--a2:'+c[1]+'">'+esc(a.emoji)+'</span>'+
         '<span class="ad-tx"><b>'+esc(a.title||'(제목 없음)')+'</b><span>👆 '+n+'회'+per+(adLive(a)?'':(a.on?' · 기간 밖':' · 꺼짐'))+'</span></span>'+
         '<button data-adup="'+esc(a.id)+'" aria-label="위로"'+(i?'':' disabled')+'>▲</button>'+
@@ -18101,10 +18307,10 @@ function adAdminHTML(){
     }).join('')+'</div>';
     if(live>AD_MAX) h+='<p class="adm-desc" style="margin:6px 0 0">켜진 광고가 '+AD_MAX+'개보다 많아요. 위에서부터 '+AD_MAX+'개만 보여요.</p>';
   }else h+='<p class="adm-desc" style="margin:0">아직 광고가 없어요.</p>';
-  var smN=Math.max(0,Math.min(AD_SAMPLES.length,AD_MAX-1-Math.min(live,AD_MAX)));
+  var smN=Math.max(0,Math.min(B.samples.length,AD_MAX-1-Math.min(live,AD_MAX)));
   h+='<p class="adm-desc" style="margin:6px 0 0">'+(smN?'지금 예시 배너 '+smN+'개가 빈자리를 채우고 있어요. 진짜 광고를 하나 넣을 때마다 예시가 하나씩 빠져요.':'예시 배너는 모두 빠졌어요.')+' 광고가 5개보다 적으면 마지막에 "이 자리 광고 문의"가 보여요.</p>';
-  if(AD.edit) h+=adFieldsHTML(AD.edit);
-  else h+='<div class="adm-acts"><button class="adm-btn" id="adNew">+ 광고 추가</button></div>';
+  if(AD.edit&&AD.ek===k) h+=adFieldsHTML(AD.edit);
+  else h+='<div class="adm-acts"><button class="adm-btn" data-adnew="1">+ 광고 추가</button></div>';
   return h;
 }
 function adFormRead(){
@@ -18121,51 +18327,55 @@ function adAdminInput(e){
   var pv=$('#adPrev'); if(pv) pv.innerHTML=adSlideHTML(AD.edit,true);
 }
 function adSave(){
-  adFormRead(); var f=AD.edit; if(!f) return;
+  adFormRead(); var f=AD.edit, k=AD.ek; if(!f||!ADB[k]) return;
+  var B=ADB[k];
   if(!f.title){ toast('광고 제목을 적어 주세요'); return; }
   if(f.link&&!adHref(f.link)){ toast('누르면 열 곳은 https:// 주소나 전화번호로 적어 주세요'); return; }
   if(f.start&&f.end&&f.end<f.start){ toast('종료일이 시작일보다 빨라요'); return; }
   var id=f.id||('ad'+Date.now().toString(36));
-  var all=adList(true), maxO=all.reduce(function(m,a){ return Math.max(m,a.order); },0);
+  var all=adList(k,true), maxO=all.reduce(function(m,a){ return Math.max(m,a.order); },0);
   var o={on:f.id?f.on:true,order:f.id?f.order:maxO+1,emoji:f.emoji||'📦',title:f.title,sub:f.sub,color:f.color,
     img:f.img,link:f.link,start:f.start,end:f.end,ts:f.ts||Date.now()};
-  lgApi(AD_PATH+'/items/'+encodeURIComponent(id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
-  .then(function(){ AD.items[id]=adClean(id,o); AD.edit=null; adAdminPaint(); if(BD.sec==='yc') adPaint(); toast('광고를 저장했어요'); },
+  lgApi(B.path+'/items/'+encodeURIComponent(id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+  .then(function(){ B.items[id]=adClean(id,o); AD.edit=null; AD.ek=''; adAdminPaint(k); adRepaint(k); toast('광고를 저장했어요'); },
     function(){ toast('저장하지 못했어요. 관리자 계정 권한을 확인해 주세요'); });
 }
-function adPatch(id,o,msg){
-  return lgApi(AD_PATH+'/items/'+encodeURIComponent(id)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
-  .then(function(){ var k; for(k in o) AD.items[id][k]=o[k]; adAdminPaint(); if(BD.sec==='yc') adPaint(); if(msg) toast(msg); },
+function adPatch(k,id,o,msg){
+  var B=ADB[k];
+  return lgApi(B.path+'/items/'+encodeURIComponent(id)+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})
+  .then(function(){ var x; for(x in o) B.items[id][x]=o[x]; adAdminPaint(k); adRepaint(k); if(msg) toast(msg); },
     function(){ toast('바꾸지 못했어요'); });
 }
 function adAdminClick(e){
-  var t=e.target, b;
-  if(!t.closest('#admAds')) return false;
-  if(t.closest('#adNew')){ AD.edit={id:'',emoji:'🚚',title:'',sub:'',color:'sunset',link:'',img:'',start:'',end:''}; adAdminPaint(); var ti=$('#adTitle'); if(ti) ti.focus(); return true; }
-  if(t.closest('#adCancel')){ AD.edit=null; adAdminPaint(); return true; }
+  var t=e.target, b, sec=t.closest('[data-adb]');
+  if(!sec) return false;
+  var k=sec.getAttribute('data-adb'), B=ADB[k]; if(!B) return false;
+  var other=function(){ if(AD.edit&&AD.ek&&AD.ek!==k){ var ok=AD.ek; AD.edit=null; AD.ek=''; adAdminPaint(ok); } };
+  if(t.closest('[data-adnew]')){ other(); AD.ek=k; AD.edit={id:'',emoji:k==='jb'?'💼':'🚚',title:'',sub:'',color:'sunset',link:'',img:'',start:'',end:''}; adAdminPaint(k); var ti=$('#adTitle'); if(ti) ti.focus(); return true; }
+  if(t.closest('#adCancel')){ AD.edit=null; AD.ek=''; adAdminPaint(k); return true; }
   if(t.closest('#adSave')){ adSave(); return true; }
-  if((b=t.closest('[data-adcol]'))){ adFormRead(); AD.edit.color=b.getAttribute('data-adcol'); adAdminPaint(); return true; }
-  if((b=t.closest('[data-aded]'))){ var a=AD.items[b.getAttribute('data-aded')]; if(a){ AD.edit=JSON.parse(JSON.stringify(a)); adAdminPaint(); } return true; }
-  if((b=t.closest('[data-adon]'))){ var id=b.getAttribute('data-adon'); adPatch(id,{on:!AD.items[id].on},AD.items[id].on?'광고를 껐어요':'광고를 켰어요'); return true; }
+  if((b=t.closest('[data-adcol]'))){ if(AD.edit){ adFormRead(); AD.edit.color=b.getAttribute('data-adcol'); adAdminPaint(k); } return true; }
+  if((b=t.closest('[data-aded]'))){ var a=B.items[b.getAttribute('data-aded')]; if(a){ other(); AD.ek=k; AD.edit=JSON.parse(JSON.stringify(a)); adAdminPaint(k); } return true; }
+  if((b=t.closest('[data-adon]'))){ var id=b.getAttribute('data-adon'); if(B.items[id]) adPatch(k,id,{on:!B.items[id].on},B.items[id].on?'광고를 껐어요':'광고를 켰어요'); return true; }
   if((b=t.closest('[data-adup]'))){
-    var all=adList(true), i=all.findIndex(function(x){ return x.id===b.getAttribute('data-adup'); });
+    var all=adList(k,true), i=all.findIndex(function(x){ return x.id===b.getAttribute('data-adup'); });
     if(i>0){
       var A1=all[i], B1=all[i-1], oa=A1.order, ob=B1.order; if(oa===ob) oa=ob+1;
       var body={}; body[A1.id+'/order']=ob; body[B1.id+'/order']=oa;
-      lgApi(AD_PATH+'/items.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
-      .then(function(){ A1.order=ob; B1.order=oa; adAdminPaint(); if(BD.sec==='yc') adPaint(); },function(){ toast('순서를 바꾸지 못했어요'); });
+      lgApi(B.path+'/items.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(){ A1.order=ob; B1.order=oa; adAdminPaint(k); adRepaint(k); },function(){ toast('순서를 바꾸지 못했어요'); });
     }
     return true;
   }
   if((b=t.closest('[data-addel]'))){
-    var d=b.getAttribute('data-addel');
-    if(AD.arm===d&&Date.now()<AD.armUntil){
+    var d=b.getAttribute('data-addel'), key=k+':'+d;
+    if(AD.arm===key&&Date.now()<AD.armUntil){
       AD.arm='';
-      lgApi(AD_PATH+'/items/'+encodeURIComponent(d)+'.json',{method:'DELETE'}).then(function(){
-        delete AD.items[d]; lgApi(AD_PATH+'/clicks/'+encodeURIComponent(d)+'.json',{method:'DELETE'}).then(null,function(){});
-        adAdminPaint(); if(BD.sec==='yc') adPaint(); toast('광고를 지웠어요');
+      lgApi(B.path+'/items/'+encodeURIComponent(d)+'.json',{method:'DELETE'}).then(function(){
+        delete B.items[d]; lgApi(B.path+'/clicks/'+encodeURIComponent(d)+'.json',{method:'DELETE'}).then(null,function(){});
+        adAdminPaint(k); adRepaint(k); toast('광고를 지웠어요');
       },function(){ toast('지우지 못했어요'); });
-    }else{ AD.arm=d; AD.armUntil=Date.now()+3200; adAdminPaint(); setTimeout(function(){ if(AD.arm===d){ AD.arm=''; adAdminPaint(); } },3200); }
+    }else{ AD.arm=key; AD.armUntil=Date.now()+3200; adAdminPaint(k); setTimeout(function(){ if(AD.arm===key){ AD.arm=''; adAdminPaint(k); } },3200); }
     return true;
   }
   return false;
@@ -18755,7 +18965,7 @@ function lgRenderAdminBody(){
       '<textarea class="adm-ta" id="admNotice" maxlength="200" placeholder="예: 오늘 22시에 수다방 점검이 있어요">'+esc(LGS.meta.notice?LGS.meta.notice.text:'')+'</textarea>'+
       '<div class="adm-acts"><button class="adm-btn" id="admNoticeSave">공지 등록</button>'+
       (LGS.meta.notice?'<button class="adm-btn dg" id="admNoticeClear">공지 내리기</button>':'')+'</div></div>'+
-    '<div class="adm-sec" id="admAds">'+adAdminHTML()+'</div>'+
+    adAdminSecsHTML()+
     '<div class="adm-sec"><h4>🚫 차단된 기기<span>'+banned.length+'개</span></h4>'+
       (banned.length?
         '<div class="adm-list">'+banned.map(function(c){
