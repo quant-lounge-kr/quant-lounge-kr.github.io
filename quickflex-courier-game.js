@@ -54,7 +54,7 @@ var PERKS=[
   {id:'boost',ic:'💰',n:'단가 협상',d:'모든 수익 +10%',max:999,cost:function(l){ return Math.round(12*Math.pow(1.32,l)); }},
   {id:'auto',ic:'👆',n:'손가락 알바',d:'1초마다 자동 배송 +1번',max:10,cost:function(l){ return 8+l*6; }},
   {id:'off',ic:'🌙',n:'야간 근무',d:'자리 비움 수익 최대 시간 +1시간',max:10,cost:function(l){ return 5+l*5; }},
-  {id:'offr',ic:'🛌',n:'숙면 보너스',d:'자리 비움 수익 효율 +10%',max:5,cost:function(l){ return 10+l*10; }},
+  {id:'offr',ic:'🛌',n:'숙면 보너스',d:'자리 비움 수익 효율 +6% (기본 70%)',max:5,cost:function(l){ return 10+l*10; }},
   {id:'call',ic:'📞',n:'콜 단골',d:'급한 콜이 10% 더 자주 와요',max:5,cost:function(l){ return 12+l*8; }},
   {id:'peak',ic:'⚡',n:'체력 단련',d:'피크 타임 +3초',max:5,cost:function(l){ return 10+l*8; }},
   {id:'start',ic:'🎒',n:'창업 자금',d:'새 출발할 때 차량 한 단계 더 갖고 시작',max:3,cost:function(l){ return [30,80,200][l]||999; }}
@@ -2172,8 +2172,11 @@ function lvTod(now){
 }
 function wxTap(){ var w=T.wx||'clear'; return w==='rain'?1.3:(w==='snow'?1.5:1); }
 function todCps(){ return T.tod==='night'?1.2:1; }
-function tapNow(){ return C().tap*buffX('tap')*(peakOn()?5:1)*wxTap(); }
-function cpsNow(){ return C().cps*buffX('cps')*(peakOn()?2:1)*todCps(); }
+/* 첫 출근 보너스: 처음 시작한 3분 동안 터치·자동 수익 ×2 */
+var NEWB_SEC=180;
+function newbX(){ return S&&!S.rb&&S.st.play<NEWB_SEC?2:1; }
+function tapNow(){ return C().tap*buffX('tap')*(peakOn()?5:1)*wxTap()*newbX(); }
+function cpsNow(){ return C().cps*buffX('cps')*(peakOn()?2:1)*todCps()*newbX(); }
 
 function lvEl(cls,txt,parent){
   var p=parent||$('#cgLife'); if(!p) return null;
@@ -2859,7 +2862,7 @@ ACH.push(
 );
 
 function awayCap(){ return (2+(S.perk.off||0)+S.home)*3600; }
-function awayRate(){ return Math.min(1,0.5+0.1*(S.perk.offr||0)+cardB('off')); }
+function awayRate(){ return Math.min(1,0.7+0.06*(S.perk.offr||0)+cardB('off')); }
 function applyAway(silentUnder){
   var now=Date.now(), el=(now-S.seen)/1000;
   S.seen=now;
@@ -2984,6 +2987,8 @@ function paintTop(force){
   var bf=$('#cgBuffs');
   if(bf){
     var h='';
+    if(newbX()>1){ var nl=Math.max(0,Math.ceil(NEWB_SEC-S.st.play)); h+='<span class="b t">🐣 첫 출근 보너스 ×2 · '+Math.floor(nl/60)+':'+String(nl%60).padStart(2,'0')+'</span>'; T.newbOn=1; }
+    else if(T.newbOn){ T.newbOn=0; toast('🐣 첫 출근 보너스 끝! 이제 진짜 실력이에요'); }
     if(buffX('cps')>1) h+='<span class="b c">🚀 자동 ×'+T.buffs.cps.x+' · '+Math.ceil((T.buffs.cps.until-Date.now())/1000)+'초</span>';
     if(buffX('tap')>1) h+='<span class="b t">👆 터치 ×'+T.buffs.tap.x+' · '+Math.ceil((T.buffs.tap.until-Date.now())/1000)+'초</span>';
     if(Date.now()<T.keepUntil) h+='<span class="b t">🐕 콤보 유지 · '+Math.ceil((T.keepUntil-Date.now())/1000)+'초</span>';
