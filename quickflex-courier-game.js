@@ -567,26 +567,45 @@ function gauss(){ var u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.rando
 function shake(el,a){ if(!mo(el,{x:[0,-a,a,-a*0.6,a*0.6,0]},{duration:0.32})) cssPop(el,'shk'); }
 function moneyPop(){ mo($('#cgMoney'),{scale:[1,1.08,1]},{duration:0.26}); }
 function toast(t){ banner('<b>'+esc(t)+'</b>','',1300); }
-function visible(){ return !!(ROOT&&ROOT.getClientRects().length); }
+function visible(){ if(T.imm&&T.ph) return !!T.ph.getClientRects().length; return !!(ROOT&&ROOT.getClientRects().length); }
 
-/* 몰입 모드: 게임 화면이 퀵플렉스 위를 꽉 채워요. 브라우저가 지원하면 진짜 전체화면도 켜요 */
+/* 몰입 모드: 게임을 켜면 바로 화면을 꽉 채워요.
+   게임 화면을 잠깐 문서 맨 위(body)로 옮겨서 퀵플렉스의 머리말·탭 바를 모두 덮고, 나가면 제자리로 돌려놔요.
+   안드로이드 등 진짜 전체화면을 지원하는 브라우저에서는 전체화면도 켜요 (아이폰 사파리는 지원하지 않아 화면 덮기로 대신). */
+function fsEl(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
+function fsReq(){
+  try{
+    if(fsEl()) return;
+    var de=document.documentElement, f=de.requestFullscreen||de.webkitRequestFullscreen;
+    if(!f||document.fullscreenEnabled===false) return;
+    T.fs=true; var p=f.call(de,{navigationUI:'hide'}); if(p&&p.catch) p.catch(function(){ T.fs=false; });
+  }catch(e){ T.fs=false; }
+}
+function fsExit(){
+  try{ if((T.fs||window.__cgFs)&&fsEl()){ var x=document.exitFullscreen||document.webkitExitFullscreen; if(x){ var p=x.call(document); if(p&&p.catch) p.catch(function(){}); } } }catch(e){}
+  T.fs=false; try{ window.__cgFs=0; }catch(e){}
+}
 function setImm(on){
   if(!ROOT) return;
   on=!!on;
-  ROOT.classList.toggle('imm',on);
-  document.documentElement.classList.toggle('cg-lock',on);
-  T.imm=on;
+  if(on===T.imm&&on){ fsReq(); return; }
   if(on){
-    try{
-      var de=document.documentElement;
-      if(!document.fullscreenElement&&de.requestFullscreen&&document.fullscreenEnabled!==false){
-        T.fs=true; var p=de.requestFullscreen({navigationUI:'hide'}); if(p&&p.catch) p.catch(function(){ T.fs=false; });
-      }
-    }catch(e){ T.fs=false; }
+    if(!T.ph){ T.ph=document.createElement('div'); T.ph.className='cg-ph'; T.ph.setAttribute('aria-hidden','true'); }
+    if(ROOT.parentNode&&ROOT.parentNode!==document.body){ ROOT.parentNode.insertBefore(T.ph,ROOT); document.body.appendChild(ROOT); }
+    ROOT.classList.add('imm');
+    document.documentElement.classList.add('cg-lock');
+    T.imm=true;
+    fsReq();
     ROOT.scrollTop=0;
+    clearInterval(T.immIv);
+    T.immIv=setInterval(function(){ if(T.imm&&T.ph&&T.ph.parentNode&&!T.ph.getClientRects().length){ try{ leave(); }catch(e){ setImm(false); } } },600);
   }else{
-    try{ if(T.fs&&document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen(); }catch(e){}
-    T.fs=false;
+    clearInterval(T.immIv); T.immIv=0;
+    ROOT.classList.remove('imm');
+    document.documentElement.classList.remove('cg-lock');
+    T.imm=false;
+    if(T.ph&&T.ph.parentNode){ T.ph.parentNode.insertBefore(ROOT,T.ph); T.ph.parentNode.removeChild(T.ph); }
+    fsExit();
   }
 }
 function exitGame(){
@@ -1978,7 +1997,8 @@ var CSS='\
 
 var CSS2=[
 'html.cg-lock,html.cg-lock body{overflow:hidden!important;overscroll-behavior:none}',
-'.cg.imm{position:fixed;inset:0;z-index:9000;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;gap:9px;',
+'.cg-ph{display:block;height:0;margin:0;padding:0}',
+'.cg.imm{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;margin:0;border-radius:0;border:0;box-sizing:border-box;z-index:9000;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;gap:9px;',
 '  padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 90px) calc(env(safe-area-inset-left,0px) + 12px);',
 '  background:radial-gradient(120% 60% at 50% 0%,#1d2a4d 0%,#0c1222 55%,#070a14 100%)}',
 '.cg.imm>*{flex:none;width:100%;max-width:560px;margin-left:auto;margin-right:auto}',

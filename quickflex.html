@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-20">
+<meta name="qf-ver" content="2026.12.12-21">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7593,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-20';
+const QF_VER = '2026.12.12-21';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15639,6 +15639,15 @@ mgDefine({
   bind:function(sec){ this.root=sec; },
   enter:function(sec){
     var g=this; g.root=sec||g.root; g.want=true;
+    /* v2026.12.12-21 · 누르는 순간 바로 전체화면: 지원하는 브라우저는 진짜 전체화면, 아이폰 사파리는 게임 화면이 앱 전체를 덮어요 */
+    try{
+      var de=document.documentElement, rf=de.requestFullscreen||de.webkitRequestFullscreen;
+      if(rf&&!(document.fullscreenElement||document.webkitFullscreenElement)&&document.fullscreenEnabled!==false){
+        window.__cgFs=1; var fp=rf.call(de,{navigationUI:'hide'}); if(fp&&fp.catch) fp.catch(function(){ window.__cgFs=0; });
+      }
+    }catch(e){}
+    var lb=g.root&&g.root.querySelector('[data-cgload]');
+    if(lb&&!g.ready) lb.style.cssText='position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;margin:0;border-radius:0;background:#0c1222;color:#eef2f7;font-weight:800;font-size:16px';
     cgLoad().then(function(m){
       if(!g.ready){
         m.mount(g.root,{libs:mgDsLibs,reduced:mgDsReduced,
@@ -15650,10 +15659,14 @@ mgDefine({
       if(g.want) m.enter();
     },function(){
       var b=g.root&&g.root.querySelector('[data-cgload]');
-      if(b) b.innerHTML='게임을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.';
+      if(b){ b.style.cssText='padding:36px 12px;text-align:center;font-weight:700;opacity:.75'; b.innerHTML='게임을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.'; }
+      try{ if(window.__cgFs&&(document.fullscreenElement||document.webkitFullscreenElement)){ var x=document.exitFullscreen||document.webkitExitFullscreen; if(x) x.call(document); } window.__cgFs=0; }catch(e){}
     });
   },
-  leave:function(){ this.want=false; var m=cgMod(); if(m&&this.ready){ try{ m.leave(); }catch(e){} } }
+  leave:function(){
+    this.want=false; var m=cgMod(); if(m&&this.ready){ try{ m.leave(); }catch(e){} }
+    try{ if(window.__cgFs&&(document.fullscreenElement||document.webkitFullscreenElement)){ var x=document.exitFullscreen||document.webkitExitFullscreen; if(x) x.call(document); } window.__cgFs=0; }catch(e){}
+  }
 });
 /* 💫 움직임: 화려한 연출은 Anime.js, 화면 요소는 Motion (CDN 지연 로드 · 실패하면 CSS 그대로) */
 var MG_DS_LIB={p:null,anime:null,motion:null};
