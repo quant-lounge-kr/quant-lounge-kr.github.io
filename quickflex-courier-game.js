@@ -424,6 +424,7 @@ function floatText(x,y,txt,cls){
 }
 function burst(x,y,n,chars){
   var fx=$('#cgFx'); if(!fx||reduced()) return;
+  if(fx.childElementCount>36) return;
   var parts=[], i;
   chars=chars||['📦','✨','💵'];
   for(i=0;i<n;i++){
@@ -2746,7 +2747,7 @@ function doTap(x,y,auto){
   if(!auto){
     T.tapTimes.push(now);
     while(T.tapTimes.length&&now-T.tapTimes[0]>1000) T.tapTimes.shift();
-    if(T.tapTimes.length>22) return; /* 손가락으로는 불가능한 속도는 세지 않아요 */
+    if(T.tapTimes.length>30) return; /* 손가락으로는 불가능한 속도는 세지 않아요 */
   }
   if(auto){ var va=tapNow(); S.st.taps++; earn(va,true); msProg('tap',1); return; }
   if(now-T.comboAt<=comboWin()||now<T.keepUntil) T.combo++; else T.combo=1;
@@ -3620,9 +3621,38 @@ var CSS2=[
 '.cg-scene.peak .cg-man .mn-lg.r{animation:cgLegB .22s linear infinite alternate}',
 '@keyframes cgLegA{from{transform:rotate(30deg)}to{transform:rotate(-30deg)}}',
 '@keyframes cgLegB{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}',
-'.cg-scene.peak .cg-man{filter:drop-shadow(-9px 0 0 rgba(255,200,80,.45)) drop-shadow(-18px 0 0 rgba(255,120,60,.25))}',
+/* 피크 때 필터는 매 프레임 다시 그려져서 연타하면 멈췄어요. 가벼운 빛 원으로 바꿨어요 */
+'.cg.imm>.cg-bar,.cg-ban{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+'.cg-ban{background:rgba(10,12,20,.9)}',
+/* 기사 몸 테두리(겹친 그림자 4개)와 상자 그림자가 누를 때마다 다시 그려져 끊겼어요. 부위별 테두리와 글자 그림자로 바꿨어요 */
+'.cg-box,.cg-box-in,.cg-man .mn-b,.cg-man .mn-ar,.cg-man .mn-sh,.cg-man .mn-cap::after{filter:none!important}',
+'.cg-box-in::before{content:"";position:absolute;left:10%;right:10%;bottom:-.1em;height:.16em;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.45) 0,rgba(0,0,0,.22) 50%,rgba(0,0,0,0) 72%);z-index:-1}',
+'.cg-box.gold .cg-box-in::after,.cg-box.vip .cg-box-in::after{content:"";position:absolute;left:-12%;right:-12%;top:-12%;bottom:-12%;border-radius:50%;background:radial-gradient(circle,rgba(255,215,90,.75) 0,rgba(255,210,80,.3) 45%,rgba(255,210,80,0) 70%);z-index:-1}',
+'.cg-box.vip .cg-box-in::after{background:radial-gradient(circle,rgba(140,225,255,.75) 0,rgba(120,220,255,.3) 45%,rgba(120,220,255,0) 70%)}',
+'.cg.imm .cg-ft{text-shadow:0 2px 0 #6a3600,1px 0 0 #6a3600,-1px 0 0 #6a3600,0 -1px 0 #6a3600,0 4px 0 rgba(0,0,0,.25)}',
+'.cg-ft{text-shadow:0 2px 0 rgba(0,0,0,.55),1px 0 0 rgba(0,0,0,.4),-1px 0 0 rgba(0,0,0,.4)}',
+'.cg-prop{text-shadow:0 1px 0 rgba(0,0,0,.6)}',
+'.cg-man .mn-lg{box-shadow:inset 0 -5px 0 #14161c,0 0 0 1.4px #2b1d16}',
+'.cg-man .mn-bd{box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.18),0 0 0 1.4px #2b1d16}',
+'.cg-man .mn-ar{background:#555;background:color-mix(in srgb,var(--u) 82%,#000);box-shadow:0 0 0 1.4px #2b1d16}',
+'.cg-man .mn-ar::after{box-shadow:0 0 0 1.4px #2b1d16}',
+'.cg-man .mn-hh{box-shadow:inset -3px -3px 0 rgba(0,0,0,.08),0 0 0 1.4px #2b1d16}',
+'.cg-man.sp .mn-hh{box-shadow:0 0 0 1.4px #2b1d16,0 0 0 5px rgba(190,230,255,.45),0 0 14px rgba(120,200,255,.8)}',
+'.cg-man .mn-sh{background:radial-gradient(ellipse at center,rgba(0,0,0,.38) 0,rgba(0,0,0,.25) 50%,rgba(0,0,0,0) 72%)}',
+'.cg-man .mn-cap::after{background:#444;background:color-mix(in srgb,var(--h) 80%,#000)}',
+
+/* 움직이는 이모지의 필터 그림자도 매 프레임 다시 그려져요. 같은 모양의 글자 그림자로 바꿨어요 */
+'.lv,.lv-gold,.cg-deco i,.cg-town .tw,.cg-sky .sk-sun,.cg-sky .sk-cl,.cg-veh{filter:none!important}',
+'.lv{text-shadow:0 6px 10px rgba(0,0,0,.45)}',
+'.lv-gold{text-shadow:0 0 10px #ffd54a,0 0 22px rgba(255,180,40,.8)}',
+'.cg-scene[data-tod="night"] .cg-town .tw{opacity:.85}',
+'.cg-sky .sk-sun::before{content:"";position:absolute;left:50%;top:50%;width:190%;height:190%;margin:-95% 0 0 -95%;border-radius:50%;background:radial-gradient(circle,rgba(255,225,130,.8) 0,rgba(255,220,120,.35) 40%,rgba(255,220,120,0) 70%);z-index:-1}',
+'.cg-scene[data-tod="dusk"] .sk-sun::before{background:radial-gradient(circle,rgba(255,130,60,.9) 0,rgba(255,110,50,.4) 40%,rgba(255,110,50,0) 70%)}',
+'.cg-scene[data-tod="dawn"] .sk-sun::before{background:radial-gradient(circle,rgba(255,200,180,.85) 0,rgba(255,190,170,.38) 40%,rgba(255,190,170,0) 70%)}',
+'.cg-veh::after{content:"";position:absolute;left:12%;right:12%;bottom:-5px;height:10px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.42) 0,rgba(0,0,0,.2) 50%,rgba(0,0,0,0) 72%);z-index:-1}',
+'.cg.imm{-webkit-touch-callout:none}',
 '.cg-scene.peak .cg-man::after{content:"🔥";position:absolute;left:8px;bottom:-12px;font-size:22px;animation:cgFlame .2s linear infinite alternate}',
-'.cg-scene.peak .cg-box-in{filter:drop-shadow(0 0 14px #ffb02e) drop-shadow(0 0 30px rgba(255,80,30,.65))}',
+'.cg-scene.peak .cg-box::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;margin:-75% 0 0 -75%;border-radius:50%;background:radial-gradient(circle,rgba(255,190,60,.75) 0,rgba(255,110,40,.35) 45%,rgba(255,80,30,0) 70%);z-index:-1;pointer-events:none}',
 '.cg-scene.peak .cg-box::after{content:"🔥";position:absolute;left:50%;bottom:-20px;font-size:34px;margin-left:-17px;animation:cgFlame .25s linear infinite alternate;z-index:-1}',
 '@keyframes cgFlame{from{transform:scale(1) translateY(0)}to{transform:scale(1.2,1.35) translateY(-3px)}}',
 '@media (prefers-reduced-motion:reduce){.cg-man .mn-b,.cg-scene.peak::after,.cg-scene.peak .cg-fever,.cg-scene.peak .cg-man .mn-lg,.cg-scene.peak .cg-man::after,.cg-scene.peak .cg-box::after{animation:none}}'
@@ -3674,7 +3704,7 @@ function bind(){
   var sc=$('#cgScene');
   ROOT.addEventListener('pointerdown',function(){ auUnlock(); },true);
   sc.addEventListener('pointerdown',function(e){
-    if(e.target&&e.target.closest&&e.target.closest('.cg-call,.cg-ev,.lv,.dk-sk,.dk-w')) return;
+    if(e.target&&e.target.closest&&e.target.closest('.cg-call,.cg-ev,.lv,.dk-sk,.dk-map')) return;
     if(e.pointerType==='mouse'&&e.button!==0) return;
     var r=sc.getBoundingClientRect();
     doTap(e.clientX-r.left,e.clientY-r.top,false); dkCoin(e.clientX-r.left,e.clientY-r.top,1);

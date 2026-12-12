@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-30">
+<meta name="qf-ver" content="2026.12.12-31">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7593,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-30';
+const QF_VER = '2026.12.12-31';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -13954,7 +13954,9 @@ function mgSetDelta(v,at){ try{ localStorage.setItem(MG_EXP_KEY,String(Math.roun
 function mgBaseExp(){ try{ return Number(calcLevelInfo().baseExp)||0; }catch(e){ return 0; } }
 /* 👑 관리자 모드에서는 보유 EXP를 999,999,999로 넉넉하게 쓴다 (실제 기록·동기화 값은 그대로 둔다) */
 var MG_ADMIN_EXP=999999999;
-function mgAdminExp(){
+/* v2026.12.12 · 관리자도 경험치·레벨·게임 판돈·선물 한도를 다른 사람과 똑같이 쓴다. 운영자 표시(👑)만 남긴다 */
+function mgAdminExp(){ return false; }
+function mgIsAdmin(){
   try{ if(typeof LGS!=='undefined'&&LGS&&LGS.admin===true) return true; }catch(e){}
   try{
     var k=(typeof ADMIN_KEY!=='undefined')?ADMIN_KEY:'quickflex.admin.v1';
@@ -16567,7 +16569,7 @@ function rankPublish(force){
     exp:Math.max(0,Math.round(info.exp)),
     gameDelta:Math.round(mgDelta()),
     games:rankMyGames(),
-    isAdmin:mgAdminExp()?1:0,
+    isAdmin:mgIsAdmin()?1:0,
     uid:qfMyUid(),
     cid:qfCid(),
     updatedAt:now
@@ -16629,7 +16631,8 @@ function rankSorted(tab){
 }
 function rankSplit(tab){
   var all=rankSorted(tab), norm=[], adm=[], i;
-  for(i=0;i<all.length;i++){ if(all[i].isAdmin) adm.push(all[i]); else norm.push(all[i]); }
+  /* v2026.12.12 · 운영자도 다른 사람과 똑같이 순위에 들어간다 */
+  for(i=0;i<all.length;i++) norm.push(all[i]);
   return {norm:norm,adm:adm};
 }
 function rankValTxt(e,tab){
@@ -16649,7 +16652,7 @@ function rankRowHTML(e,no,tab,mine){
   tab=rankTabId(tab);
   var T=rankTabOf(tab), rv=rankVal(e,tab);
   var sub=(e.isAdmin?'👑 운영자 · ':'')+'Lv.'+e.lv+(tab==='exp'?(' · 게임 '+(e.gameDelta>0?'+':'')+won(e.gameDelta)):(' · '+won(e.exp)+' EXP'))+(tab==='btc'||tab==='lotto'?'':'');
-  var noTxt=e.isAdmin?'👑':(no<=3?String(no):String(no));
+  var noTxt=String(no);
   var noCls='rk-no'+(no===1?' p1':(no===2?' p2':(no===3?' p3':'')));
   return '<button class="'+cls+'" type="button" data-gift-key="'+esc(e.key)+'">'+
     '<span class="'+noCls+'">'+noTxt+'</span>'+
