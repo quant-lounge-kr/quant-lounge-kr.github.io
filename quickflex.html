@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-35">
+<meta name="qf-ver" content="2026.12.12-36">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7593,7 +7593,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-35';
+const QF_VER = '2026.12.12-36';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14408,16 +14408,21 @@ function ltDataLocal(){
   LT.src=c?'cache':'fallback';
   return LT.data;
 }
+/* v2026.12.12-36 · lotto.json은 매주 토요일 추첨 뒤 GitHub Actions(.github/workflows/lotto-update.yml)가 자동으로 갱신한다.
+   CDN이 예전 파일을 주지 않도록 주소 뒤에 시각(?t=)을 붙이고, 이미 가진 것보다 옛 회차 파일이 오면 덮어쓰지 않는다. */
+var LT_LAST_LOAD=0;
 function ltLoad(force){
   if(LT.loading) return Promise.resolve(LT.data);
-  LT.loading=true;
-  var url=MG_LT_JSON;
+  LT.loading=true; LT_LAST_LOAD=Date.now();
+  var url=MG_LT_JSON+'?t='+Math.floor(Date.now()/60000);
   return fetch(url,{cache:'no-store'}).then(function(r){
     if(!r.ok) throw new Error('HTTP_'+r.status);
     return r.json();
   }).then(function(d){
     var p=ltParse(d);
     if(!p) throw new Error('BAD_JSON');
+    var cur=ltDataLocal();
+    if(cur&&cur.latest>p.latest){ LT.src='live'; return cur; }
     LT.data=p; LT.src='live';
     try{ localStorage.setItem(MG_LT_CACHE,JSON.stringify({updated:p.updated,latest:p.latest,rounds:p.rounds})); }catch(e){}
     return p;
@@ -14434,10 +14439,12 @@ function ltDateAdd(iso,days){
   d.setUTCDate(d.getUTCDate()+days);
   return d.toISOString().slice(0,10);
 }
-function ltTodayISO(){
-  var d=new Date(), m=d.getMonth()+1, dd=d.getDate();
-  return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;
-}
+/* 한국 시간 기준 (기기 시간대와 상관없이) */
+function ltKst(){ return new Date(Date.now()+9*3600000); }
+function ltTodayISO(){ return ltKst().toISOString().slice(0,10); }
+function ltKstMin(){ var d=ltKst(); return d.getUTCHours()*60+d.getUTCMinutes(); }
+var LT_CLOSE_MIN=20*60;      /* 실제 로또처럼 토요일 20:00에 이번 회차 판매 마감 */
+var LT_DRAW_MIN=20*60+45;    /* 추첨(20:35) 뒤 결과가 나오는 시각 */
 function ltWeekday(iso){
   var p=String(iso||'').split('-'), d=new Date(Date.UTC(Number(p[0]),Number(p[1])-1,Number(p[2])));
   return isNaN(d.getTime())?'':['일','월','화','수','목','금','토'][d.getUTCDay()];
@@ -14449,7 +14456,16 @@ function ltNextRound(data){
   if(!data||!data.rounds.length) return null;
   var last=data.rounds[0], k=1, today=ltTodayISO(), guard=0;
   while(ltDateAdd(last.date,7*k)<today&&guard<80){ k++; guard++; }
+  /* 추첨일 20:00이 지나면 이번 회차는 마감 → 다음 주 회차로 응모 (추첨 뒤 당첨번호를 보고 사는 것 방지) */
+  if(ltDateAdd(last.date,7*k)===today&&ltKstMin()>=LT_CLOSE_MIN) k++;
   return {round:last.round+k,date:ltDateAdd(last.date,7*k)};
+}
+/* 결과가 나왔어야 하는데 아직 lotto.json에 없는 회차가 있는지 */
+function ltResultDue(data){
+  data=data||ltDataLocal();
+  if(!data||!data.rounds.length) return false;
+  var d=ltDateAdd(data.rounds[0].date,7), today=ltTodayISO();
+  return d<today||(d===today&&ltKstMin()>=LT_DRAW_MIN);
 }
 function ltRoundOf(round,data){
   data=data||ltDataLocal();
@@ -14457,6 +14473,10 @@ function ltRoundOf(round,data){
   for(var i=0;i<data.rounds.length;i++) if(data.rounds[i].round===Number(round)) return data.rounds[i];
   return null;
 }
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden||!ltResultDue()||Date.now()-LT_LAST_LOAD<60000) return;
+  ltLoad().then(function(){ try{ var g=mgById('lotto'); if(g&&g.root&&g.root.isConnected) g.paint(g.root); }catch(e){} });
+});
 /* ---- 이번 주 내 번호 (localStorage + 계정 동기화) ----
    v2026.12.11-14 · 게임마다 타입(auto/semi/manual/fortune)을 함께 저장한다.
    예전 버전은 번호 배열만 저장했으므로 읽을 때 둘 다 받아 준다. */
@@ -14746,6 +14766,17 @@ mgDefine({
     var self=this;
     if(this.root) this.paint(this.root);
     ltLoad().then(function(){ if(self.root) self.paint(self.root); });
+    /* 토요일 추첨 뒤 결과가 아직 없으면, 화면을 보는 동안 2분마다 다시 확인 */
+    if(this.ltPoll) clearInterval(this.ltPoll);
+    this.ltPoll=setInterval(function(){
+      var r=self.root, open=r&&r.isConnected&&r.offsetParent!==null&&!document.hidden;
+      if(!r||!r.isConnected){ clearInterval(self.ltPoll); self.ltPoll=0; return; }
+      if(!open||!ltResultDue()) return;
+      var before=(ltDataLocal()||{}).latest;
+      ltLoad().then(function(p){
+        if(p&&p.latest!==before){ self.paint(self.root); toast('🎱 제 '+p.latest+'회 당첨번호가 들어왔어요'); }
+      });
+    },120000);
   },
   tapNum:function(root,n){
     var st=this.state;
@@ -14841,6 +14872,12 @@ mgDefine({
     var nx=ltNextRound(ltDataLocal());
     if(!nx){ toast('추첨 회차 정보를 불러오는 중이에요'); return; }
     var sv=ltSavedGet();
+    /* 지난 회차 티켓의 결과가 아직 안 들어왔으면 새 티켓으로 덮어쓰지 않는다 (채점·당첨금이 사라지지 않게) */
+    if(sv&&Number(sv.round)<Number(nx.round)&&Number(sv.round)>Number((ltDataLocal()||{}).latest||0)){
+      ltLoad().then(function(){ try{ mgById('lotto').paint(); }catch(e){} });
+      toast('제 '+sv.round+'회 결과를 기다리는 중이에요 · 결과가 들어와 채점이 끝나면 제 '+nx.round+'회 응모가 열려요');
+      return;
+    }
     if(sv&&Number(sv.round)!==Number(nx.round)) sv=null;   /* 새 회차는 새 티켓으로 시작 (지난 회차 티켓은 마감) */
     var taken={}, i, j, n=(st.games===5)?5:1;
     if(sv) for(i=0;i<sv.games.length;i++) taken[sv.games[i].nums.join(',')]=1;
