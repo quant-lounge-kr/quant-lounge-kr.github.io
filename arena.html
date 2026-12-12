@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-1">
+<meta name="arena-ver" content="2026.12.13-2">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -4584,7 +4584,7 @@ function advPaint(){
     var tp2=advNum($("#trInput").value);
     tn.textContent=tp2>0?("진입 후 유리한 가격을 따라가다 "+tp2+"% 되돌리면 자동 시장가 청산합니다."):"콜백 %를 입력하세요.";
   }
-  $("#advTrChips button").forEach(function(b){ b.setAttribute("aria-pressed", Math.abs((+b.dataset.tr||0)-(advNum($("#trInput").value)||0))<1e-9?"true":"false"); });
+  $$("#advTrChips button").forEach(function(b){ b.setAttribute("aria-pressed", Math.abs((+b.dataset.tr||0)-(advNum($("#trInput").value)||0))<1e-9?"true":"false"); });
   arenaPaintStop();
 }
 function advBind(){
