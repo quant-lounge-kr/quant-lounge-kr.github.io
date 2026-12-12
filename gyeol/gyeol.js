@@ -1085,7 +1085,9 @@ function shopRows(key, label, kw) {
   return `<div class="row"><span><small>쿠팡에서 ‘${esc(kw)}’ 검색 결과로 이동해요</small></span>
       <a class="shop" href="${esc(CONFIG.searchBase + encodeURIComponent(kw))}" target="_blank" rel="${CONFIG.coupangPartners ? 'sponsored ' : ''}noopener">찾아보기 →</a></div>`;
 }
+let stepSink = null;
 function step(stepName, title, desc, key, label, kw) {
+  if (stepSink) stepSink.push({ type: stepName, name: title, key });
   return `<li class="rstep"><span class="st">${esc(stepName)}</span><h3>${esc(title)}</h3><p>${esc(desc)}</p>
     <div class="pick">${shopRows(key, label, kw)}</div></li>`;
 }
@@ -1112,10 +1114,9 @@ function buildRoutine(a) {
   if (!pmActs.length || !simple) PM.push(step(pmActs.length ? '쉬는 날·진정' : '집중 케어', ingName(pmSoothe, a), INGREDIENTS[pmSoothe].what, pmSoothe, ingName(pmSoothe, a), INGREDIENTS[pmSoothe].kw));
   PM.push(step('보습', a.t === 'oily' ? BASICS.cream[t] : '세라마이드 크림', '밤에는 낮보다 조금 더 넉넉하게 발라 주세요.', a.t === 'oily' ? 'cream' : 'ceramide', a.t === 'oily' ? BASICS.cream[t] : '세라마이드 크림', a.t === 'oily' ? BASICS.kw.cream : INGREDIENTS.ceramide.kw));
 
-  let week = '';
+  let week = '', plan = null;
   if (pmActs.length) {
     const days = ['월', '화', '수', '목', '금', '토', '일'];
-    let plan;
     if (pmActs.length === 2) plan = ['r', 'a', 'x', 'r', 'a', 'x', 'r'];
     else plan = sens ? ['r', 'x', 'x', 'r', 'x', 'x', 'x'] : ['r', 'x', 'r', 'x', 'r', 'x', 'x'];
     const SHORT = { retinoid: sens ? '레티날' : '레티놀', bha: 'BHA', aha: sens ? 'PHA' : 'AHA' };
@@ -1124,7 +1125,7 @@ function buildRoutine(a) {
       <div class="week">${days.map((d, i) => `<div class="${plan[i] === 'r' ? 'r' : plan[i] === 'a' ? 'a' : ''}"><b>${d}</b>${esc(lab[plan[i]])}</div>`).join('')}</div>
       <p class="mute tiny" style="margin:10px 0 0">처음 2주는 이보다 더 띄엄띄엄 시작하고, 따가움이 없으면 늘려 가세요.${pmActs.length === 2 ? ' 두 성분은 같은 날 밤에 겹치지 않게 번갈아 쓰세요.' : ''}</p>`;
   }
-  return { AM, PM, week, ings };
+  return { AM, PM, week, ings, plan, pmActs };
 }
 
 function renderHome(a) {
@@ -1138,7 +1139,9 @@ function renderHome(a) {
     <ol class="routine" id="rt-am">${R.AM.join('')}</ol>
     <ol class="routine" id="rt-pm" hidden>${R.PM.join('')}${R.week ? `<li style="list-style:none">${R.week}</li>` : ''}</ol>
     <div class="note" style="margin-top:10px"><b>새 제품은 하나씩.</b> 한 번에 여러 개를 바꾸면 무엇이 맞지 않는지 알기 어려워요. 귀 뒤나 턱선에 2~3일 먼저 발라 보고 써 보세요.${a.s === 2 ? ' 민감한 편이라 자극이 적은 쪽으로 골라 드렸어요.' : ''}</div>
+    <div class="saverow"><button class="btn ghost block" id="saveRt">이 루틴을 내 기록에 저장하기</button></div>
     <p class="disc">제품과 성분 정보는 일반적인 안내예요. 효과는 사람마다 다르고, 피부 질환이 있다면 사용 전에 의사나 약사와 상의하세요.</p>`;
+  $('#saveRt').onclick = e => { press(e.currentTarget); saveRoutineFromResult(a); };
   $$('#p-home .seg button').forEach(b => b.onclick = () => {
     press(b);
     $$('#p-home .seg button').forEach(x => x.classList.toggle('on', x === b));
@@ -1190,6 +1193,7 @@ const TITLES = { pigment: '맑은 톤을 찾는', redness: '차분한 피부를 
   wrinkles: '탄탄한 결을 찾는', sagging: '또렷한 윤곽을 찾는', dryness: '촉촉한 결을 찾는', dull: '은은한 광채를 찾는' };
 
 function renderResult(a) {
+  try { localStorage.setItem('gyeol.last', location.hash.split('?')[1] || ''); } catch (e) {}
   $('#rTitle').textContent = `${TITLES[a.c[0]]} ${TYPE_T[a.t]} 피부`;
   $('#rSub').textContent = '답변을 바탕으로 정리한 결과예요.';
   $('#rChips').innerHTML = [TYPE_T[a.t], SENS_T[a.s], ...a.c.map(cname)].map((t, i) => `<span class="chip${i > 1 ? ' g' : ''}">${esc(t)}</span>`).join('');
@@ -1198,7 +1202,7 @@ function renderResult(a) {
   enter($$('#v-result .rhead > *'), { y: 12, step: 0.06 });
 }
 function setTab(t) {
-  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.tab[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
   enter($$(`#p-${t} > *`), { y: 12, step: 0.04 });
 }
@@ -1262,6 +1266,476 @@ function renderBasics() {
   });
 }
 
+/* ───── 나의 피부 기록 (이 기기 localStorage에만 저장) ───── */
+const MY_KEY = 'gyeol.my.v1';
+const STEP_TYPES = ['세안', '이중 세안', '토너', '세럼', '앰플', '크림', '선크림', '각질 케어', '마스크팩', '기타'];
+const AREAS = ['얼굴 전체', '이마', '눈가', '볼', '코', '입가', '턱선', '목', '바디'];
+const NEXT_OPTS = [['', '정하지 않음'], ['14', '2주 뒤'], ['28', '4주 뒤'], ['90', '3개월 뒤'], ['180', '6개월 뒤'], ['365', '1년 뒤'], ['custom', '날짜 고르기']];
+const FEEL = [['good', '만족해요'], ['ok', '보통이에요'], ['bad', '아쉬워요']];
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const STATS_V = '12e1ccca9d';
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T00:00:00'));
+const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayYmd = () => ymd(new Date());
+const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return ymd(d); };
+const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+const fmtMD = s => { const d = toDate(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`; };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const str = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : '';
+
+function myNorm(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const procs = (Array.isArray(d.procs) ? d.procs : []).filter(x => x && isYmd(x.date) && str(x.name).trim()).map(x => ({
+    id: str(x.id, 40) || newId(), date: x.date, name: str(x.name, 80).trim(), pid: PROCEDURES.some(p => p.id === x.pid) ? x.pid : ((procByName(str(x.name, 80)) || {}).id || ''),
+    dev: str(x.dev, 80), clinic: str(x.clinic, 80), dose: str(x.dose, 60), areas: (Array.isArray(x.areas) ? x.areas : []).map(v => str(v, 30)).filter(Boolean).slice(0, 12),
+    feel: FEEL.some(f => f[0] === x.feel) ? x.feel : '', next: isYmd(x.next) ? x.next : '', note: str(x.note, 1000) }));
+  const steps = list => (Array.isArray(list) ? list : []).filter(x => x && str(x.name).trim()).slice(0, 30).map(x => ({
+    id: str(x.id, 40) || newId(), type: STEP_TYPES.includes(x.type) ? x.type : '기타', name: str(x.name, 80).trim(),
+    ing: (Array.isArray(x.ing) ? x.ing : []).filter(k => INGREDIENTS[k]).slice(0, 6),
+    days: (Array.isArray(x.days) ? x.days : []).filter(n => Number.isInteger(n) && n >= 0 && n <= 6).slice(0, 7), note: str(x.note, 500) }));
+  const checks = {};
+  if (d.checks && typeof d.checks === 'object') Object.entries(d.checks).forEach(([k, v]) => { if (isYmd(k) && v && (v.am || v.pm)) checks[k] = { am: !!v.am, pm: !!v.pm }; });
+  return { v: 1, procs, routine: { am: steps(d.routine && d.routine.am), pm: steps(d.routine && d.routine.pm) }, checks };
+}
+let MY = null, myTab = 'log', rtTab = 'am', storageAsked = false;
+function myLoad() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(MY_KEY) || 'null'); } catch (e) { d = null; }
+  MY = myNorm(d);
+  return MY;
+}
+function mySave() {
+  // 오래된 체크 기록은 120일만 남겨요
+  const cut = addDays(todayYmd(), -120);
+  Object.keys(MY.checks).forEach(k => { if (k < cut) delete MY.checks[k]; });
+  try { localStorage.setItem(MY_KEY, JSON.stringify(MY)); }
+  catch (e) { toast('저장 공간이 부족해 저장하지 못했어요'); return false; }
+  if (!storageAsked && navigator.storage && navigator.storage.persist) { storageAsked = true; navigator.storage.persist().catch(() => {}); }
+  return true;
+}
+const procById = id => PROCEDURES.find(p => p.id === id);
+const normName = s => s.replace(/\s*\(.*\)$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+function procByName(name) {
+  const n = normName(name); if (!n) return null;
+  const p = PROCEDURES.find(x => x.name.toLowerCase() === name.trim().toLowerCase() || normName(x.name) === n);
+  if (p) return p;
+  const id = Object.keys(DEVICES).find(k => DEVICES[k].some(d => normName(d.n) === n));
+  return id ? procById(id) : null;
+}
+const isDevName = name => { const n = normName(name); return !!n && Object.values(DEVICES).some(ds => ds.some(d => normName(d.n) === n)); };
+function nameOptions() {
+  const seen = new Set(), out = [];
+  PROCEDURES.forEach(p => { if (!seen.has(p.name)) { seen.add(p.name); out.push([p.name, '']); } (DEVICES[p.id] || []).forEach(d => { if (!seen.has(d.n)) { seen.add(d.n); out.push([d.n, p.name]); } }); });
+  return out;
+}
+
+/* ── 화면 ── */
+function renderMy(tab) {
+  if (!MY) myLoad();
+  if (tab === 'rt' || tab === 'log') myTab = tab;
+  $$('#v-my .mytabs .tab').forEach(b => {
+    b.classList.toggle('on', b.dataset.mytab === myTab);
+    b.onclick = () => { press(b); myTab = b.dataset.mytab; renderMy(); enter($$(`#my-${myTab} > *`), { y: 10, step: 0.04 }); };
+  });
+  $('#my-log').classList.toggle('on', myTab === 'log');
+  $('#my-rt').classList.toggle('on', myTab === 'rt');
+  renderMyNext(); renderMyStats(); renderMyLog(); renderMyRoutine();
+  bindMyData();
+}
+
+function activeNexts() {
+  // 같은 시술은 가장 최근 기록의 예정일만 봐요
+  const latest = {};
+  [...MY.procs].sort((x, y) => x.date < y.date ? -1 : 1).forEach(p => { latest[(p.pid || p.name).toLowerCase()] = p; });
+  const t = todayYmd();
+  return Object.values(latest).filter(p => p.next && daysBetween(t, p.next) >= -60).sort((x, y) => x.next < y.next ? -1 : 1);
+}
+function renderMyNext() {
+  const box = $('#myNext'), list = activeNexts();
+  if (!list.length) { box.innerHTML = ''; return; }
+  const t = todayYmd(), first = list[0], d = daysBetween(t, first.next);
+  const dd = d > 0 ? `D-${d}` : d === 0 ? 'D-day' : `${-d}일 지남`;
+  box.innerHTML = `<div class="mynext">
+    <div class="eyebrow lat">Next Visit</div>
+    <span class="dd lat${d < 0 ? ' late' : ''}">${dd}</span>
+    <h2>${esc(first.name)}</h2>
+    <div class="when">${esc(fmtMD(first.next))}${first.clinic ? ' · ' + esc(first.clinic) : ''}${d < 0 ? ' · 예정일이 지났어요' : ''}</div>
+    ${list.length > 1 ? `<div class="more">${list.slice(1, 3).map(p => `<div>${esc(p.name)} · ${esc(fmtMD(p.next))}</div>`).join('')}</div>` : ''}
+    <div class="row2"><button class="mini" data-ics="${esc(first.id)}">캘린더에 넣기</button><button class="mini" data-edit="${esc(first.id)}">기록 보기</button></div>
+  </div>`;
+  $('[data-ics]', box).onclick = e => { press(e.currentTarget); downloadIcs(first); };
+  $('[data-edit]', box).onclick = e => { press(e.currentTarget); openProcSheet(first.id); };
+}
+
+function countUp(el, n) {
+  if (M && M.animate && !reduced() && n > 0) M.animate(0, n, { duration: 0.9, ease: EASE, onUpdate: v => { el.firstChild.textContent = Math.round(v); } });
+}
+function renderMyStats() {
+  const box = $('#myStats');
+  if (!MY.procs.length) { box.innerHTML = ''; return; }
+  const t = todayYmd(), y = t.slice(0, 4);
+  const last = MY.procs.reduce((m, p) => p.date <= t && p.date > m ? p.date : m, '');
+  const since = last ? daysBetween(last, t) : null;
+  const tiles = [[MY.procs.length, '회', '기록한 시술'], [MY.procs.filter(p => p.date.startsWith(y)).length, '회', `${y}년`], since == null ? ['—', '', '마지막 시술'] : [since, '일 전', '마지막 시술']];
+  box.innerHTML = `<div class="mystats"><div class="tiles">${tiles.map(([n, u, l]) => `<div><b class="lat">${n}<small>${u}</small></b><span>${l}</span></div>`).join('')}</div>
+    <div class="mychart" id="myChart"></div></div>`;
+  $$('#myStats .tiles b').forEach((b, i) => { if (typeof tiles[i][0] === 'number') countUp(b, tiles[i][0]); });
+  drawMonths();
+}
+function monthData() {
+  const now = new Date(), out = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1), key = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+    const ps = MY.procs.filter(p => p.date.startsWith(key));
+    out.push({ label: `${d.getMonth() + 1}월`, full: `${d.getFullYear()}년 ${d.getMonth() + 1}월`, count: ps.length, names: [...new Set(ps.map(p => p.name))].slice(0, 3).join(', ') });
+  }
+  return out;
+}
+let statsMod = null;
+function loadStats() {
+  if (statsMod) return statsMod;
+  const base = '/gyeol/';
+  if (!document.querySelector('link[data-mystats]')) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${base}my-stats.css?v=${STATS_V}`; l.dataset.mystats = '1'; document.head.appendChild(l);
+  }
+  statsMod = import(`${base}my-stats.js?v=${STATS_V}`).catch(() => { statsMod = null; return null; });
+  return statsMod;
+}
+function drawMonths() {
+  const el = $('#myChart'); if (!el) return;
+  const data = monthData();
+  if (!data.some(m => m.count)) { el.innerHTML = ''; return; }
+  loadStats().then(mod => {
+    if (!mod || !el.isConnected) return;
+    el.innerHTML = '<div class="ch"><span>최근 12개월 시술</span><span>회</span></div><div class="mychart-c"></div>';
+    try { mod.renderMonths($('.mychart-c', el), data); } catch (e) { el.innerHTML = ''; }
+  });
+}
+
+const RING = '<svg viewBox="0 0 120 120" fill="none" stroke="#a3855d" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="60" cy="60" r="56" opacity=".5"/><path d="M22 52c12-8 24-8 38 0s26 8 38 0"/><path d="M18 64c14-8 28-8 42 0s28 8 42 0"/><path d="M24 76c12-8 24-8 36 0s24 8 36 0" opacity=".6"/></svg>';
+function renderMyLog() {
+  const box = $('#my-log');
+  if (!MY.procs.length) {
+    box.innerHTML = `<div class="empty">${RING}<h3>아직 기록한 시술이 없어요</h3><p>받은 날짜, 장비, 병원, 다음 예정일을 적어 두면<br>다음 상담 때 바로 꺼내 볼 수 있어요.</p>
+      <button class="btn block" data-addproc>첫 시술 기록하기</button></div>`;
+  } else {
+    const list = [...MY.procs].sort((x, y) => x.date === y.date ? (x.id < y.id ? 1 : -1) : x.date < y.date ? 1 : -1);
+    const years = [...new Set(list.map(p => p.date.slice(0, 4)))];
+    const t = todayYmd();
+    box.innerHTML = `<button class="btn block addbtn" data-addproc><span class="plus">+</span> 시술 기록하기</button>`
+      + years.map(y => { const xs = list.filter(p => p.date.startsWith(y)); return `<h3 class="libcat">${y}<span>${xs.length}</span></h3>` + xs.map(p => {
+        const d = toDate(p.date), feel = FEEL.find(f => f[0] === p.feel);
+        const nd = p.next ? daysBetween(t, p.next) : null;
+        return `<div class="logc" role="button" tabindex="0" data-edit="${esc(p.id)}">
+          <div class="ld"><b class="lat">${d.getMonth() + 1}.${pad2(d.getDate())}</b><span>${WD[d.getDay()]}요일</span></div>
+          <div><h3>${esc(p.name)}</h3>
+            ${p.dev || p.clinic || p.dose ? `<div class="meta">${[p.dev, p.dose, p.clinic].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
+            <div class="tags">${p.areas.map(x => `<span class="tagc line">${esc(x)}</span>`).join('')}${feel ? `<span class="tagc ${feel[0] === 'good' ? 'ok' : feel[0] === 'bad' ? 'bad' : 'line'}">${esc(feel[1])}</span>` : ''}${p.next ? `<span class="tagc">다음 ${esc(fmtMD(p.next))}${nd != null && nd >= 0 ? ` · D-${nd || 'day'}` : ''}</span>` : ''}</div>
+            ${p.note ? `<p class="memo">${esc(p.note)}</p>` : ''}
+            ${p.pid ? `<a class="lnk" href="/gyeol/p/${esc(p.pid)}/">이 시술 정보 보기 →</a>` : ''}
+          </div></div>`;
+      }).join(''); }).join('')
+      + `<p class="mute tiny" style="margin:4px 0 0">기록을 누르면 고치거나 지울 수 있어요.</p>`;
+  }
+  $$('[data-addproc]', box).forEach(b => b.onclick = () => { press(b); openProcSheet(null); });
+  $$('.logc', box).forEach(c => {
+    const open = e => { if (e.target.closest('a')) return; press(c); openProcSheet(c.dataset.edit); };
+    c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } };
+  });
+}
+
+function scheduled(s, day) { return !s.days.length || s.days.includes(day); }
+function renderMyRoutine() {
+  const box = $('#my-rt'), t = todayYmd(), today = new Date().getDay();
+  const R = MY.routine, has = R.am.length || R.pm.length, ck = MY.checks[t] || {};
+  let html = '';
+  if (has) {
+    const week = [];
+    for (let i = 6; i >= 0; i--) week.push(addDays(t, -i));
+    const done = week.reduce((n, d) => n + (MY.checks[d] ? (MY.checks[d].am ? 1 : 0) + (MY.checks[d].pm ? 1 : 0) : 0), 0);
+    html += `<div class="today"><div class="th"><b>오늘의 루틴</b><span>${esc(fmtMD(t))}</span></div>
+      <div class="chk2">${[['am', '아침'], ['pm', '저녁']].map(([k, l]) => { const n = R[k].filter(s => scheduled(s, today)).length; return `<button class="chk${ck[k] ? ' on' : ''}" data-chk="${k}" aria-pressed="${!!ck[k]}"><span class="ck">${ck[k] ? '✓' : ''}</span><span><b>${l}</b><small>${n ? `${n}단계` : '오늘 쉬어요'}</small></span></button>`; }).join('')}</div>
+      <div class="days7">${week.map(d => { const c = MY.checks[d] || {}; return `<div class="${d === t ? 't' : ''}">${WD[toDate(d).getDay()]}<i><u class="${c.am ? 'f' : ''}"></u><u class="${c.pm ? 'f' : ''}"></u></i></div>`; }).join('')}</div>
+      <p class="fhint" style="text-align:center">최근 7일 동안 ${done}번 챙겼어요 · 점 두 개는 아침과 저녁이에요</p></div>`;
+  }
+  html += `<div class="segwrap"><div class="seg" role="tablist"><button class="${rtTab === 'am' ? 'on' : ''}" data-rt="am">아침</button><button class="${rtTab === 'pm' ? 'on' : ''}" data-rt="pm">저녁</button></div></div>`;
+  const list = R[rtTab];
+  if (!list.length) {
+    const last = (() => { try { return localStorage.getItem('gyeol.last') || ''; } catch (e) { return ''; } })();
+    const lastA = last ? parseResult(last) : null;
+    html += `<div class="empty">${RING}<h3>${has ? `${rtTab === 'am' ? '아침' : '저녁'} 루틴이 비어 있어요` : '지금 쓰는 홈케어를 적어 보세요'}</h3>
+      <p>세안부터 선크림까지 순서대로 적어 두면<br>요일별로 오늘 쓸 단계만 골라 보여 드려요.</p>
+      <button class="btn block" data-addstep>단계 추가하기</button>
+      ${!has ? (lastA ? `<button class="btn ghost block" data-fromlast>최근 진단의 추천 루틴 가져오기</button>` : `<button class="btn ghost block" data-start="home">3분 진단으로 추천 루틴 받기</button>`) : ''}</div>`;
+  } else {
+    html += `<ol class="routine">${list.map((s, i) => {
+      const on = scheduled(s, today);
+      return `<li class="rstep mine${on ? '' : ' off'}" data-id="${esc(s.id)}"><span class="st">${esc(s.type)}</span><h3 data-editstep="${esc(s.id)}">${esc(s.name)}</h3>
+        ${s.note ? `<p>${esc(s.note)}</p>` : ''}
+        <div class="tags">${s.ing.map(k => `<span class="tagc">${esc(INGREDIENTS[k].name)}</span>`).join('')}<span class="tagc ${on ? 'today' : 'line'}">${s.days.length ? WEEK_ORDER.filter(d => s.days.includes(d)).map(d => WD[d]).join('·') : '매일'}${on && s.days.length ? ' · 오늘' : ''}</span></div>
+        <div class="ed"><button class="icb" data-mv="-1" aria-label="위로" ${i === 0 ? 'disabled' : ''}>↑</button><button class="icb" data-mv="1" aria-label="아래로" ${i === list.length - 1 ? 'disabled' : ''}>↓</button></div></li>`;
+    }).join('')}</ol>
+    <button class="btn ghost block" data-addstep><span class="plus" style="font-family:'Cormorant Garamond',serif;font-size:22px">+</span> 단계 추가하기</button>
+    <p class="mute tiny" style="margin:10px 0 0">제품 이름을 누르면 고치거나 지울 수 있어요. 오늘 쓰지 않는 단계는 흐리게 보여요.</p>`;
+  }
+  box.innerHTML = html;
+  $$('[data-chk]', box).forEach(b => b.onclick = () => {
+    press(b); const k = b.dataset.chk, c = MY.checks[t] || { am: false, pm: false };
+    c[k] = !c[k]; if (c.am || c.pm) MY.checks[t] = c; else delete MY.checks[t];
+    mySave(); renderMyRoutine();
+    if (c[k]) toast(k === 'am' ? '아침 루틴을 챙겼어요' : '저녁 루틴을 챙겼어요');
+  });
+  $$('.seg button', box).forEach(b => b.onclick = () => { press(b); rtTab = b.dataset.rt; renderMyRoutine(); enter($$('#my-rt .routine > li, #my-rt .empty'), { y: 10, step: 0.05 }); });
+  $$('[data-addstep]', box).forEach(b => b.onclick = () => { press(b); openStepSheet(null); });
+  $$('[data-editstep]', box).forEach(h => h.onclick = () => openStepSheet(h.dataset.editstep));
+  $$('[data-mv]', box).forEach(b => b.onclick = () => {
+    const li = b.closest('li'), arr = MY.routine[rtTab], i = arr.findIndex(s => s.id === li.dataset.id), j = i + Number(b.dataset.mv);
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]]; mySave(); renderMyRoutine();
+    const moved = $(`#my-rt li[data-id="${CSS.escape(li.dataset.id)}"]`);
+    if (moved && M && M.animate && !reduced()) M.animate(moved, { y: [Number(b.dataset.mv) * 24, 0], opacity: [0.4, 1] }, { duration: 0.35, ease: EASE });
+  });
+  const fl = $('[data-fromlast]', box);
+  if (fl) fl.onclick = () => { press(fl); const a = parseResult(localStorage.getItem('gyeol.last') || ''); if (a) saveRoutineFromResult(a, true); };
+}
+
+/* 진단 결과 루틴 → 내 기록 */
+function routineFromResult(a) {
+  stepSink = [];
+  let R;
+  try { R = buildRoutine(a); } finally { var all = stepSink; stepSink = null; }
+  const am = all.slice(0, R.AM.length), pm = all.slice(R.AM.length, R.AM.length + R.PM.length);
+  const daysOf = c => R.plan ? R.plan.map((x, i) => x === c ? WEEK_ORDER[i] : -1).filter(n => n >= 0) : [];
+  const conv = (s, isPm) => {
+    const ing = INGREDIENTS[s.key] ? [s.key] : [];
+    let days = [];
+    if (isPm && R.pmActs.length) {
+      if (s.key === R.pmActs[0] && s.type === '집중 케어') days = daysOf('r');
+      else if (s.key === R.pmActs[1] && s.type === '집중 케어') days = daysOf('a');
+      else if (s.type === '쉬는 날·진정') days = daysOf('x');
+    }
+    const type = { '자외선 차단': '선크림', '보습': '크림', '집중 케어': '세럼', '쉬는 날·진정': '세럼' }[s.type] || (STEP_TYPES.includes(s.type) ? s.type : '기타');
+    return { id: newId(), type, name: s.name, ing, days, note: '' };
+  };
+  return { am: am.map(s => conv(s, false)), pm: pm.map(s => conv(s, true)) };
+}
+function saveRoutineFromResult(a, stay) {
+  if (!MY) myLoad();
+  const has = MY.routine.am.length || MY.routine.pm.length;
+  if (has && !confirm('지금 저장된 내 홈케어 루틴을 이 추천 루틴으로 바꿀까요?')) return;
+  MY.routine = routineFromResult(a);
+  if (!mySave()) return;
+  toast('내 기록에 루틴을 저장했어요');
+  myTab = 'rt'; rtTab = 'am';
+  if (stay) renderMy('rt'); else location.hash = '#/my?tab=rt';
+}
+
+/* ── 시트 ── */
+let sheetOpen = false, lastFocus = null;
+function openSheet(title, html) {
+  lastFocus = document.activeElement;
+  $('#sheetTitle').textContent = title;
+  $('#sheetBody').innerHTML = html;
+  const sh = $('#sheet'), bg = $('#sheetBg');
+  sh.hidden = false; bg.hidden = false; sheetOpen = true;
+  document.body.style.overflow = 'hidden';
+  $('#sheetBody').scrollTop = 0;
+  if (M && M.animate && !reduced()) {
+    M.animate(bg, { opacity: [0, 1] }, { duration: 0.25 });
+    M.animate(sh, { y: ['100%', '0%'] }, { type: 'spring', stiffness: 380, damping: 36 });
+  }
+  setTimeout(() => { const f = $('#sheetBody .fi'); if (f && matchMedia('(hover:hover)').matches) f.focus(); }, 60);
+}
+function closeSheet(now) {
+  if (!sheetOpen) return;
+  sheetOpen = false;
+  const sh = $('#sheet'), bg = $('#sheetBg');
+  const done = () => { sh.hidden = true; bg.hidden = true; document.body.style.overflow = ''; sh.style.transform = ''; bg.style.opacity = ''; if (lastFocus && lastFocus.focus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); };
+  if (!now && M && M.animate && !reduced()) {
+    M.animate(bg, { opacity: [1, 0] }, { duration: 0.2 });
+    const an = M.animate(sh, { y: ['0%', '100%'] }, { duration: 0.26, ease: [0.4, 0, 1, 1] });
+    Promise.resolve(an && an.finished ? an.finished : an).then(done, done);
+    setTimeout(() => { if (!sheetOpen && !sh.hidden) done(); }, 400);
+  } else done();
+}
+function pillsHtml(name, opts, sel, multi) {
+  return `<div class="pills" data-pills="${name}"${multi ? ' data-multi="1"' : ''}>${opts.map(([v, t]) => `<button type="button" class="pill${(multi ? sel.includes(v) : sel === v) ? ' on' : ''}" data-v="${esc(v)}" aria-pressed="${multi ? sel.includes(v) : sel === v}">${esc(t)}</button>`).join('')}</div>`;
+}
+function bindPills(root, onChange) {
+  $$('[data-pills]', root).forEach(g => $$('.pill', g).forEach(b => b.onclick = () => {
+    const multi = !!g.dataset.multi;
+    if (multi) { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); }
+    else { $$('.pill', g).forEach(x => { const on = x === b ? !(x.classList.contains('on') && g.dataset.toggle) : false; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); }
+    press(b); if (onChange) onChange(g.dataset.pills, b);
+  }));
+}
+const pillVal = (root, name) => { const g = $(`[data-pills="${name}"]`, root); const on = $$('.pill.on', g).map(b => b.dataset.v); return g.dataset.multi ? on : (on[0] || ''); };
+
+function openProcSheet(id) {
+  const p = id ? MY.procs.find(x => x.id === id) : null;
+  if (id && !p) return;
+  const v = p || { date: todayYmd(), name: '', pid: '', dev: '', clinic: '', dose: '', areas: [], feel: '', next: '', note: '' };
+  const clinics = [...new Set(MY.procs.map(x => x.clinic).filter(Boolean))].slice(0, 20);
+  const recent = [...new Set([...MY.procs].sort((x, y) => x.date < y.date ? 1 : -1).map(x => x.name))].slice(0, 6);
+  openSheet(p ? '시술 기록 고치기' : '시술 기록하기', `<form id="procForm" novalidate>
+    <label class="fl" for="fDate">받은 날</label><input class="fi" id="fDate" type="date" value="${esc(v.date)}" max="${esc(addDays(todayYmd(), 365))}" required>
+    <label class="fl" for="fName">시술</label><input class="fi" id="fName" list="dlProc" value="${esc(v.name)}" placeholder="예: 리쥬란, 피코토닝, 울쎄라" autocomplete="off" maxlength="80" required>
+    <datalist id="dlProc">${nameOptions().map(([n, l]) => `<option value="${esc(n)}"${l ? ` label="${esc(l)}"` : ''}></option>`).join('')}</datalist>
+    ${recent.length ? `<div class="sug" id="fNameSug">${recent.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    <p class="fhint" id="fCycle"></p>
+    <label class="fl" for="fDev">장비·제품 <em>선택</em></label><input class="fi" id="fDev" list="dlDev" value="${esc(v.dev)}" placeholder="예: 써마지 FLX" autocomplete="off" maxlength="80"><datalist id="dlDev"></datalist>
+    <label class="fl" for="fDose">샷·용량 <em>선택</em></label><input class="fi" id="fDose" value="${esc(v.dose)}" placeholder="예: 300샷, 2cc" maxlength="60">
+    <label class="fl" for="fClinic">병원 <em>선택</em></label><input class="fi" id="fClinic" list="dlClinic" value="${esc(v.clinic)}" placeholder="다녀온 곳" autocomplete="off" maxlength="80">
+    <datalist id="dlClinic">${clinics.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+    <span class="fl">부위 <em>여러 개 고를 수 있어요</em></span>${pillsHtml('areas', AREAS.map(a => [a, a]), v.areas, true)}
+    <span class="fl">받고 나서 <em>선택</em></span>${pillsHtml('feel', FEEL, v.feel, false)}
+    <span class="fl">다음 예정</span>${pillsHtml('next', NEXT_OPTS, v.next ? 'custom' : '', false)}
+    <input class="fi" id="fNext" type="date" value="${esc(v.next)}" style="margin-top:10px"${v.next ? '' : ' hidden'}>
+    <p class="fhint" id="fNextHint">${v.next ? '' : '정해 두면 이 페이지 맨 위에 남은 날짜가 보여요.'}</p>
+    <label class="fl" for="fNote">메모 <em>선택</em></label><textarea class="fi" id="fNote" maxlength="1000" placeholder="통증, 붉은기가 얼마나 갔는지, 다음에 물어볼 것">${esc(v.note)}</textarea>
+    <div class="fbtns"><button class="btn block" type="submit">저장하기</button>${p ? '<button class="btn warn block" type="button" id="fDel">이 기록 지우기</button>' : ''}</div>
+  </form>`);
+  const f = $('#procForm'), fn = $('#fName');
+  $('[data-pills="feel"]', f).dataset.toggle = '1';
+  const sync = () => {
+    const m = procByName(fn.value);
+    $('#dlDev').innerHTML = m ? (DEVICES[m.id] || []).map(d => `<option value="${esc(d.n)}"></option>`).join('') : '';
+    $('#fCycle').textContent = m ? `${isDevName(fn.value) ? m.name + ' · ' : ''}받는 주기 참고: ${m.cycle}` : '';
+  };
+  fn.addEventListener('input', sync); sync();
+  $$('#fNameSug button').forEach(b => b.onclick = () => { fn.value = b.dataset.n; sync(); press(b); });
+  bindPills(f, (name, b) => {
+    if (name !== 'next') return;
+    const val = pillVal(f, 'next'), inp = $('#fNext'), base = isYmd($('#fDate').value) ? $('#fDate').value : todayYmd();
+    if (val === 'custom') { inp.hidden = false; if (!inp.value) inp.value = addDays(base, 28); $('#fNextHint').textContent = ''; }
+    else if (val) { inp.hidden = false; inp.value = addDays(base, Number(val)); $('#fNextHint').textContent = `${fmtMD(inp.value)}로 정했어요. 날짜는 바꿀 수 있어요.`; }
+    else { inp.hidden = true; inp.value = ''; $('#fNextHint').textContent = ''; }
+  });
+  f.onsubmit = e => {
+    e.preventDefault();
+    const date = $('#fDate').value, name = fn.value.trim();
+    if (!isYmd(date)) { toast('받은 날짜를 골라 주세요'); $('#fDate').focus(); return; }
+    if (!name) { toast('시술 이름을 적어 주세요'); fn.focus(); return; }
+    const nextOn = pillVal(f, 'next'), nx = $('#fNext').value;
+    const m = procByName(name);
+    const rec = { id: p ? p.id : newId(), date, name, pid: m ? m.id : '', dev: $('#fDev').value.trim(), clinic: $('#fClinic').value.trim(), dose: $('#fDose').value.trim(),
+      areas: pillVal(f, 'areas'), feel: pillVal(f, 'feel'), next: nextOn && isYmd(nx) ? nx : '', note: $('#fNote').value.trim() };
+    const n = myNorm({ procs: [rec] }).procs[0];
+    if (p) MY.procs[MY.procs.indexOf(p)] = n; else MY.procs.push(n);
+    if (!mySave()) return;
+    closeSheet(); renderMy();
+    toast(p ? '기록을 고쳤어요' : '시술을 기록했어요');
+    const el = $(`#my-log [data-edit="${CSS.escape(n.id)}"]`);
+    if (el) { enter(el, { y: 12 }); }
+  };
+  const del = $('#fDel');
+  if (del) del.onclick = () => {
+    if (!confirm(`${p.name} (${fmtMD(p.date)}) 기록을 지울까요?`)) return;
+    MY.procs = MY.procs.filter(x => x !== p); mySave(); closeSheet(); renderMy(); toast('기록을 지웠어요');
+  };
+}
+
+function openStepSheet(id) {
+  const tab = rtTab, cur = id ? MY.routine[tab].find(s => s.id === id) : null;
+  if (id && !cur) return;
+  const v = cur || { type: tab === 'am' ? '세안' : '이중 세안', name: '', ing: [], days: [], note: '' };
+  const sugg = [...new Set([...Object.values(BASICS).flatMap(o => Object.values(o)), ...Object.values(INGREDIENTS).map(g => g.kw), ...Object.values(FOCUS).flatMap(f => f.must.map(m => m[0]))])].filter(s => s.length < 30);
+  openSheet(cur ? '루틴 단계 고치기' : `${tab === 'am' ? '아침' : '저녁'} 루틴에 추가`, `<form id="stepForm" novalidate>
+    <span class="fl">언제</span>${pillsHtml('when', [['am', '아침'], ['pm', '저녁']], tab, false)}
+    <span class="fl">단계</span>${pillsHtml('type', STEP_TYPES.map(t => [t, t]), v.type, false)}
+    <label class="fl" for="sName">제품</label><input class="fi" id="sName" list="dlStep" value="${esc(v.name)}" placeholder="제품 이름 (예: 라운드랩 독도 토너)" autocomplete="off" maxlength="80" required>
+    <datalist id="dlStep">${sugg.map(s => `<option value="${esc(s)}"></option>`).join('')}</datalist>
+    <span class="fl">주요 성분 <em>선택</em></span>${pillsHtml('ing', Object.entries(INGREDIENTS).map(([k, g]) => [k, g.name]), v.ing, true)}
+    <p class="fhint" id="sIngTip"></p>
+    <span class="fl">쓰는 요일 <em>아무것도 안 고르면 매일</em></span>${pillsHtml('days', WEEK_ORDER.map(d => [String(d), WD[d]]), v.days.map(String), true)}
+    <label class="fl" for="sNote">메모 <em>선택</em></label><textarea class="fi" id="sNote" maxlength="500" placeholder="양, 바르는 법, 다 쓰면 다시 살지">${esc(v.note)}</textarea>
+    <div class="fbtns"><button class="btn block" type="submit">저장하기</button>${cur ? '<button class="btn warn block" type="button" id="sDel">이 단계 지우기</button>' : ''}</div>
+  </form>`);
+  const f = $('#stepForm');
+  const tip = () => {
+    const ks = pillVal(f, 'ing'), when = pillVal(f, 'when');
+    const warn = ks.filter(k => INGREDIENTS[k].time === 'pm' && when === 'am').map(k => INGREDIENTS[k].name);
+    $('#sIngTip').textContent = warn.length ? `${warn.join(', ')}은 보통 저녁에 써요. 아침에 쓴다면 선크림을 꼭 함께 바르세요.` : ks.length === 1 ? INGREDIENTS[ks[0]].tip : '';
+  };
+  bindPills(f, () => tip()); tip();
+  f.onsubmit = e => {
+    e.preventDefault();
+    const name = $('#sName').value.trim();
+    if (!name) { toast('제품 이름을 적어 주세요'); $('#sName').focus(); return; }
+    const when = pillVal(f, 'when') || tab;
+    const rec = myNorm({ routine: { am: [{ id: cur ? cur.id : newId(), type: pillVal(f, 'type') || '기타', name, ing: pillVal(f, 'ing'), days: pillVal(f, 'days').map(Number), note: $('#sNote').value.trim() }] } }).routine.am[0];
+    if (cur) {
+      const arr = MY.routine[tab], i = arr.indexOf(cur);
+      if (when === tab) arr[i] = rec; else { arr.splice(i, 1); MY.routine[when].push(rec); }
+    } else MY.routine[when].push(rec);
+    if (!mySave()) return;
+    rtTab = when; closeSheet(); renderMy('rt');
+    toast(cur ? '단계를 고쳤어요' : '루틴에 추가했어요');
+  };
+  const del = $('#sDel');
+  if (del) del.onclick = () => {
+    if (!confirm(`${cur.name} 단계를 지울까요?`)) return;
+    MY.routine[tab] = MY.routine[tab].filter(s => s !== cur); mySave(); closeSheet(); renderMy('rt'); toast('단계를 지웠어요');
+  };
+}
+
+/* ── 캘린더·백업 ── */
+function downloadFile(name, type, text) {
+  const blob = new Blob([text], { type }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function downloadIcs(p) {
+  const d = p.next.replace(/-/g, ''), e = addDays(p.next, 1).replace(/-/g, '');
+  const icsEsc = s => s.replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GYEOL//My Skin Log//KO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:${p.id}-${d}@gyeol`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${e}`,
+    `SUMMARY:${icsEsc(p.name + ' 예정' + (p.clinic ? ' · ' + p.clinic : ''))}`, `DESCRIPTION:${icsEsc('결 GYEOL 나의 피부 기록에서 만든 일정이에요.')}`,
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(p.name + ' 예정일이 내일이에요')}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  downloadFile(`gyeol-${d}.ics`, 'text/calendar;charset=utf-8', ics);
+}
+function bindMyData() {
+  const ex = $('#myExport'); if (!ex || ex._bound) return;
+  ex._bound = true;
+  ex.onclick = () => {
+    press(ex);
+    if (!MY.procs.length && !MY.routine.am.length && !MY.routine.pm.length) { toast('아직 저장할 기록이 없어요'); return; }
+    downloadFile(`gyeol-my-${todayYmd().replace(/-/g, '')}.json`, 'application/json', JSON.stringify({ app: 'gyeol', saved: new Date().toISOString(), ...MY }, null, 1));
+    toast('백업 파일을 만들었어요');
+  };
+  const inp = $('#myImport');
+  $('#myImportBtn').onclick = e => { press(e.currentTarget); inp.value = ''; inp.click(); };
+  inp.onchange = () => {
+    const file = inp.files && inp.files[0]; if (!file) return;
+    if (file.size > 2e6) { toast('파일이 너무 커요'); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      let d; try { d = JSON.parse(r.result); } catch (e) { toast('결 백업 파일이 아니에요'); return; }
+      if (!d || d.app !== 'gyeol' || d.v !== 1) { toast('결 백업 파일이 아니에요'); return; }
+      const n = myNorm(d);
+      if (!confirm(`시술 ${n.procs.length}개, 루틴 ${n.routine.am.length + n.routine.pm.length}단계를 불러올까요? 지금 기록은 이 파일 내용으로 바뀌어요.`)) return;
+      MY = n; if (mySave()) { renderMy(); toast('백업을 불러왔어요'); }
+    };
+    r.readAsText(file);
+  };
+  $('#myWipe').onclick = e => {
+    press(e.currentTarget);
+    if (!confirm('시술 기록과 홈케어 루틴을 모두 지울까요? 되돌릴 수 없어요.')) return;
+    MY = myNorm({}); try { localStorage.removeItem(MY_KEY); } catch (er) {}
+    renderMy(); toast('기록을 모두 지웠어요');
+  };
+}
+$('#sheetX').onclick = () => closeSheet();
+$('#sheetBg').onclick = () => closeSheet();
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+addEventListener('storage', e => { if (e.key === MY_KEY && $('#v-my').classList.contains('on')) { myLoad(); renderMy(); } });
+
 /* ───── 공유·알림 ───── */
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
@@ -1290,7 +1764,7 @@ function setupMonetization() {
   $('#discAff').textContent = CONFIG.coupangPartners
     ? '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 제품 링크 일부는 제휴 링크이며 구매 가격에는 영향이 없어요.'
     : '일부 제품 링크는 제휴 링크일 수 있어요. 링크를 통해 구매하면 운영자가 일정 수수료를 받을 수 있지만, 구매 가격에는 영향이 없어요.';
-  $('#discPriv').textContent = '답변은 이 기기 안에서만 처리되고 어디에도 저장하거나 보내지 않아요.'
+  $('#discPriv').textContent = '진단 답변과 내 기록은 이 기기 안에만 저장되고 어디에도 보내지 않아요.'
     + (ad.client ? ' 광고 제공을 위해 구글이 쿠키를 사용할 수 있어요.' : '');
   $('#yr').textContent = new Date().getFullYear();
   if (CONFIG.contactEmail || DEMO) $('#partnerLink').hidden = false;
@@ -1311,6 +1785,7 @@ function route() {
   if (path === 'result') { const a = parseResult(qs || ''); if (a) { show('result'); renderResult(a); return; } }
   if (path === 'partner' && (CONFIG.contactEmail || DEMO)) { show('partner'); renderPartner(); enter($$('#v-partner .wrap > *'), { step: 0.04 }); return; }
   if (path === 'basics') { show('basics'); renderBasics(); enter($$('#v-basics .lib-h > *, #essJump, #essList > .ess'), { step: 0.04 }); return; }
+  if (path === 'my') { show('my'); renderMy(new URLSearchParams(qs || '').get('tab')); enter($$('#v-my .lib-h > *, #myNext > *, #myStats > *, #v-my .mytabs, #v-my .pane.on > *'), { step: 0.04 }); return; }
   if (path === 'library') { show('library'); renderLibrary(); enter($$('#v-library .lib-h > *, #libList .pcard'), { step: 0.03 }); return; }
   show('home');
   enter($$('#v-home .hero > *, #v-home .entry'), { y: 16, step: 0.06 });
@@ -1320,12 +1795,13 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-start]'); if (s) { press(s); startQuiz(s.dataset.start); return; }
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); location.hash = g.dataset.go === 'home' ? '#/' : '#/' + g.dataset.go; return; }
   const o = e.target.closest('#qBody .opt'); if (o) { pick(o.dataset.v, o); return; }
-  const t = e.target.closest('.tab'); if (t) { press(t); setTab(t.dataset.tab); return; }
+  const t = e.target.closest('.tab[data-tab]'); if (t) { press(t); setTab(t.dataset.tab); return; }
 });
 $('#qBack').onclick = () => { if (state.step > 0) { state.step--; renderQ(); } };
 $('#shareBtn').onclick = e => { press(e.currentTarget); share(); };
 addEventListener('scroll', () => $('#top').classList.toggle('lined', scrollY > 8), { passive: true });
 addEventListener('hashchange', () => {
+  if (sheetOpen) closeSheet(true);
   // 퀴즈 도중 새로고침·직접 진입 시 처음부터
   if (location.hash.startsWith('#/quiz') && !Object.keys(state.ans).length) state.step = 0;
   route();
