@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-18">
+<meta name="qf-ver" content="2026.12.12-19">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -30,6 +30,7 @@
 <link rel="icon" type="image/png" sizes="180x180" href="quickflex-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="quickflex-icon-512.png?v=2">
 <script>
+window.addEventListener('beforeinstallprompt',function(e){ window.__qfBip=e; });
 (function(){try{
   var q='?v=2';
   var page=location.href.split('#')[0].split('?')[0];
@@ -4796,6 +4797,95 @@ html.qf-fs-xlarge .lt-ball{width:30px;height:30px;font-size:calc(12px * var(--fs
 .gd-entry-rd{flex:none;display:grid;place-items:center;color:var(--mint-tx)}
 .gd-entry-rd svg{width:18px;height:18px}
 .gd-modal{max-width:560px;max-height:94dvh}
+/* 📲 홈 아이콘 설치하는 방법 (v2026.12.12-19) */
+.hi-entry{border-color:rgba(124,92,255,.4);background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(79,124,255,.09));box-shadow:0 14px 28px -22px rgba(124,92,255,.9)}
+.hi-entry .gd-entry-ic{background:rgba(124,92,255,.2);border-color:rgba(124,92,255,.36)}
+.hi-entry .gd-entry-rd{color:#8b7bff}
+.hi-modal{max-width:520px;max-height:94dvh}
+.hi-head{flex:none;display:flex;align-items:center;gap:10px;padding:16px 16px 10px}
+.hi-ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hi-ttl b{font-size:calc(18px * var(--fs-scale));font-weight:850;color:var(--tx);letter-spacing:-.03em}
+.hi-ttl span{font-size:calc(12px * var(--fs-scale));color:var(--tx-2);font-weight:600}
+.hi-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 16px 16px;overscroll-behavior:contain}
+.hi-os{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:16px;background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
+.hi-os button{height:48px;border-radius:12px;font-size:calc(16px * var(--fs-scale));font-weight:800;color:var(--tx-2);letter-spacing:-.02em;transition:.15s}
+.hi-os button.on{color:#fff;background:linear-gradient(135deg,#4f7cff,#7c5cff);box-shadow:0 10px 20px -14px rgba(92,100,255,.95)}
+.hi-br{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.hi-br[hidden]{display:none}
+.hi-br span{font-size:calc(12px * var(--fs-scale));color:var(--tx-3);font-weight:700;margin-right:2px}
+.hi-br button{height:34px;padding:0 14px;border-radius:999px;font-size:calc(13px * var(--fs-scale));font-weight:750;color:var(--tx-2);
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line)}
+.hi-br button.on{color:#fff;border-color:transparent;background:#5b6cff}
+.hi-note{margin-top:10px;padding:12px 13px;border-radius:14px;font-size:calc(13px * var(--fs-scale));line-height:1.5;color:var(--tx);font-weight:650}
+.hi-note b{display:block;font-size:calc(14.5px * var(--fs-scale));font-weight:850}
+.hi-note span{display:block;color:var(--tx-2);font-weight:600;font-size:calc(12.5px * var(--fs-scale))}
+.hi-note.ok{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35)}
+.hi-note.warn{background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.4)}
+.hi-note-acts{display:flex;gap:7px;margin-top:9px}
+.hi-quick{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin-top:10px;padding:13px;border-radius:16px;color:#fff;
+  font-size:calc(19px * var(--fs-scale));font-weight:900;letter-spacing:-.02em;background:linear-gradient(135deg,#10b981,#06b6d4);
+  box-shadow:0 14px 26px -16px rgba(6,182,212,.95)}
+.hi-quick span{font-size:calc(12px * var(--fs-scale));font-weight:650;opacity:.9}
+.hi-stage{margin-top:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hi-card{display:flex;flex-direction:column;align-items:center;padding:14px 12px 12px;border-radius:20px;background:rgba(var(--fg-rgb),.035);border:1px solid var(--line)}
+.hi-card.end{background:linear-gradient(180deg,rgba(16,185,129,.12),rgba(16,185,129,.03));border-color:rgba(16,185,129,.35)}
+.hi-card.hi-in{animation:hiIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes hiIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.hi-num{display:flex;align-items:center;gap:9px;align-self:flex-start}
+.hi-num b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:calc(21px * var(--fs-scale));font-weight:900;color:#fff;
+  background:linear-gradient(135deg,#ff5c7a,#ff8a3d);box-shadow:0 8px 16px -10px rgba(255,92,122,.95)}
+.hi-card.end .hi-num b{background:linear-gradient(135deg,#10b981,#06b6d4)}
+.hi-num span{font-size:calc(12px * var(--fs-scale));font-weight:750;color:var(--tx-3)}
+.hi-t{margin:10px 0 8px;align-self:stretch;font-size:calc(19px * var(--fs-scale));line-height:1.35;font-weight:850;color:var(--tx);letter-spacing:-.03em;word-break:keep-all}
+.hi-s{margin:8px 0 0;align-self:stretch;font-size:calc(13px * var(--fs-scale));line-height:1.5;color:var(--tx-2);font-weight:600;word-break:keep-all}
+.hi-svg{width:min(56vw,214px);height:auto;display:block;font-family:inherit}
+.hi-body .hi-svg text{font-family:inherit}
+.hi-svg .hi-frame{fill:#1f2430;stroke:#3a4150;stroke-width:1.5}
+.hi-svg .hi-scr{fill:#0b0f17}
+.hi-svg .hi-notch{fill:#000}
+.hi-svg .hi-st{fill:#e5e7eb;font-weight:700}
+.hi-svg .hi-tw{fill:#f1f5f9;font-weight:800}
+.hi-svg .hi-blk{fill:#18202e;stroke:#263043}
+.hi-svg .hi-ln{fill:#334155}
+.hi-svg .hi-ln2{fill:#2dd4bf;opacity:.75}
+.hi-svg .hi-bar{fill:#f3f4f6}
+.hi-svg .hi-pill{fill:#e2e5ea}
+.hi-svg .hi-sq{fill:none;stroke:#4b5563;stroke-width:1.4}
+.hi-svg .hi-bt{fill:#374151;font-weight:600}
+.hi-svg .hi-ic{fill:#2563eb;font-weight:500}
+.hi-svg .hi-icd{fill:#9ca3af}
+.hi-svg .hi-icg{fill:none;stroke:#2563eb;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hi-svg .hi-dots{fill:#374151}
+.hi-svg .hi-dim{fill:rgba(0,0,0,.45)}
+.hi-svg .hi-sheet{fill:#f8f9fb}
+.hi-svg .hi-shadow{filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.hi-svg .hi-row{fill:#fff;stroke:#e5e7eb}
+.hi-svg .hi-field{fill:#fff;stroke:#d1d5db}
+.hi-svg .hi-tk{fill:#111827;font-weight:600}
+.hi-svg .hi-tm{fill:#6b7280}
+.hi-svg .hi-b{font-weight:800}
+.hi-svg .hi-blue{fill:#2563eb;font-weight:600}
+.hi-svg .hi-wall{fill:url(#hiWall)}
+.hi-svg .hi-hl{fill:#fff;font-weight:800}
+.hi-svg .hi-hit{fill:none;stroke:#ff2d55;stroke-width:3}
+.hi-svg .hi-pulse{fill:rgba(255,45,85,.18);stroke:#ff2d55;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:hiPulse 1.3s ease-out infinite}
+.hi-svg .hi-hand text{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.hi-svg .hi-hand{animation:hiTap 1.3s ease-in-out infinite}
+@keyframes hiPulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes hiTap{0%,100%{translate:0 0}45%{translate:0 -6px}60%{translate:0 0}}
+@media (prefers-reduced-motion:reduce){.hi-svg .hi-pulse,.hi-svg .hi-hand{animation:none}}
+.hi-nav{display:flex;align-items:center;gap:8px;margin-top:12px}
+.hi-btn{height:48px;padding:0 16px;border-radius:14px;font-size:calc(15px * var(--fs-scale));font-weight:800;color:var(--tx);
+  background:rgba(var(--fg-rgb),.07);border:1px solid var(--line);letter-spacing:-.02em}
+.hi-btn:disabled{opacity:.35}
+.hi-btn.pri{color:#fff;border-color:transparent;background:linear-gradient(135deg,#4f7cff,#7c5cff)}
+.hi-note .hi-btn{height:40px;font-size:calc(13.5px * var(--fs-scale))}
+.hi-nav .hi-btn{flex:none;min-width:98px}
+.hi-dots{flex:1;display:flex;justify-content:center;gap:6px}
+.hi-dots i{width:8px;height:8px;border-radius:50%;background:rgba(var(--fg-rgb),.2);transition:.2s}
+.hi-dots i.on{width:22px;border-radius:5px;background:#6d6bff}
+.hi-foot{margin:8px 0 0;text-align:center;font-size:calc(11.5px * var(--fs-scale));color:var(--tx-3);font-weight:600}
+html.theme-light .hi-card{background:#fff}
 .gd-head{flex:none;display:flex;align-items:center;gap:9px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 .gd-hic{font-size:calc(22px * var(--fs-scale));line-height:1}
 .gd-head b{font-size:calc(20px * var(--fs-scale));font-weight:800;letter-spacing:-.03em;color:var(--tx)}
@@ -6307,6 +6397,14 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         </span>
         <span class="gd-entry-rd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
       </button>
+      <button class="gd-entry hi-entry" id="mHome" type="button" aria-haspopup="dialog" aria-controls="mHomeWrap">
+        <span class="gd-entry-ic" aria-hidden="true">📲</span>
+        <span class="gd-entry-tx">
+          <b>홈 아이콘 설치하는 방법</b>
+          <span id="mHomeSub">아이폰 · 갤럭시 그림으로 따라 하면 끝나요</span>
+        </span>
+        <span class="gd-entry-rd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
+      </button>
 
       <div class="fs-card" id="fsCard">
         <div class="fs-top">
@@ -7442,6 +7540,34 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   </div>
 </div>
 
+<div class="modal-wrap" id="mHomeWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal hi-modal" role="dialog" aria-modal="true" aria-labelledby="hiTitle">
+    <div class="hi-head">
+      <span class="hi-ttl"><b id="hiTitle">📲 홈 아이콘 설치하는 방법</b><span>한 번만 하면 앱처럼 바로 열려요</span></span>
+      <button class="hg-x" type="button" data-close="1" aria-label="설명서 닫기">✕</button>
+    </div>
+    <div class="hi-body" id="hiBody">
+      <div class="hi-os" role="tablist" aria-label="휴대폰 종류">
+        <button type="button" role="tab" data-hios="ios">🍎 아이폰</button>
+        <button type="button" role="tab" data-hios="and">🤖 갤럭시</button>
+      </div>
+      <div class="hi-br" id="hiBr" role="group" aria-label="인터넷 앱" hidden>
+        <span>쓰는 인터넷 앱</span>
+        <button type="button" data-hibr="chrome">크롬</button>
+        <button type="button" data-hibr="samsung">삼성 인터넷</button>
+      </div>
+      <div id="hiTop"></div>
+      <div class="hi-stage" id="hiStage" aria-live="polite"></div>
+      <div class="hi-nav">
+        <button type="button" class="hi-btn" id="hiPrev">‹ 이전</button>
+        <div class="hi-dots" id="hiDots" aria-hidden="true"></div>
+        <button type="button" class="hi-btn pri" id="hiNext">다음 ›</button>
+      </div>
+      <p class="hi-foot">옆으로 밀어도 넘어가요</p>
+    </div>
+  </div>
+</div>
 <div class="modal-wrap" id="mGuideWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal gd-modal hg-modal" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
@@ -7466,7 +7592,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-18';
+const QF_VER = '2026.12.12-19';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -9806,8 +9932,268 @@ function bindWage(){
   });
 }
 
+/* ---------------- 📲 홈 아이콘 설치하는 방법 (그림 설명서 · v2026.12.12-19) ----------------
+   폰 그림은 직접 그린 SVG (실제 화면 캡처·회사 로고 없음). 누를 곳은 빨간 테두리가 깜빡이고 손가락이 가리킨다.
+   아이폰(사파리) / 갤럭시(크롬 · 삼성 인터넷). 크롬이 설치 창을 띄울 수 있으면 "바로 설치하기" 버튼이 위에 나온다 */
+var HI={os:'ios',br:'chrome',step:0,dir:1};
+function hiUA(){ return navigator.userAgent||''; }
+function hiKakao(){ return /KAKAOTALK/i.test(hiUA()); }
+function hiInApp(){ return hiKakao()||/NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(hiUA()); }
+function hiSamsung(){ return /SamsungBrowser/i.test(hiUA()); }
+/* ---- 폰 그림 조각 ---- */
+var HI_URL='quant-lounge-kr.github.io';
+function hiT(x,y,s,txt,cls,anchor){ return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" class="'+(cls||'hi-tx')+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+txt+'</text>'; }
+function hiIcon(x,y,s){ return '<image href="quickflex-icon.png?v=2" x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" style="clip-path:inset(0 round '+Math.round(s*0.23)+'px)"/>'; }
+function hiPage(top){
+  top=top||40;
+  return hiIcon(30,top+6,22)+hiT(58,top+21,11,'퀵플렉스 정산','hi-tw')+
+    '<rect x="30" y="'+(top+40)+'" width="160" height="62" rx="11" class="hi-blk"/>'+
+    '<rect x="40" y="'+(top+52)+'" width="62" height="7" rx="3.5" class="hi-ln"/><rect x="40" y="'+(top+68)+'" width="104" height="14" rx="5" class="hi-ln2"/>'+
+    '<rect x="30" y="'+(top+110)+'" width="76" height="54" rx="11" class="hi-blk"/><rect x="114" y="'+(top+110)+'" width="76" height="54" rx="11" class="hi-blk"/>'+
+    '<rect x="30" y="'+(top+172)+'" width="160" height="44" rx="11" class="hi-blk"/>'+
+    '<rect x="30" y="'+(top+224)+'" width="160" height="30" rx="11" class="hi-blk"/>';
+}
+function hiHit(x,y,w,h,rx,hx,hy,emo){
+  rx=rx==null?8:rx;
+  return '<rect class="hi-pulse" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'"/>'+
+    '<rect class="hi-hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'"/>'+
+    '<g class="hi-hand" transform="translate('+(hx==null?x+w/2-6:hx)+' '+(hy==null?y+h+30:hy)+')"><text font-size="26">'+(emo||'👆')+'</text></g>';
+}
+function hiDim(){ return '<rect x="18" y="14" width="184" height="372" rx="24" class="hi-dim"/>'; }
+function hiPhone(inner,cls){
+  return '<svg class="hi-svg'+(cls?' '+cls:'')+'" viewBox="0 0 220 400" role="img" aria-hidden="true">'+
+    '<defs><linearGradient id="hiWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient><clipPath id="hiScr"><rect x="18" y="14" width="184" height="372" rx="24"/></clipPath></defs>'+
+    '<rect x="8" y="4" width="204" height="392" rx="34" class="hi-frame"/>'+
+    '<g clip-path="url(#hiScr)"><rect x="18" y="14" width="184" height="372" class="hi-scr"/>'+
+    hiT(34,30,9,'9:41','hi-st')+'<rect x="88" y="20" width="44" height="12" rx="6" class="hi-notch"/>'+inner+'</g></svg>';
+}
+/* 아이폰 사파리: 아래 주소창 + 도구 막대 */
+function hiSafariBar(){
+  var y=318;
+  return '<rect x="18" y="'+(y-8)+'" width="184" height="84" class="hi-bar"/>'+
+    '<rect x="28" y="'+y+'" width="164" height="28" rx="14" class="hi-pill"/>'+hiT(110,y+18,9.5,'🔒 '+HI_URL.slice(0,18)+'…','hi-bt','middle')+
+    hiT(40,y+52,17,'‹','hi-ic','middle')+hiT(76,y+52,17,'›','hi-ic hi-icd','middle')+
+    '<g class="hi-icg" transform="translate(110 '+(y+46)+')"><rect x="-6.5" y="-3" width="13" height="12" rx="2.5"/><path d="M0 4.5V-9M-4.2 -5 0 -9.2 4.2 -5"/></g>'+
+    '<g class="hi-icg" transform="translate(144 '+(y+46)+')"><path d="M-7 -6c3-1.4 5-1 7 .8 2-1.8 4-2.2 7-.8v12c-3-1.4-5-1-7 .8-2-1.8-4-2.2-7-.8z"/></g>'+
+    '<g class="hi-icg" transform="translate(178 '+(y+46)+')"><rect x="-6" y="-6" width="10" height="10" rx="2"/><rect x="-3" y="-3" width="10" height="10" rx="2"/></g>';
+}
+function hiSafariSheet(){
+  var rows=[['복사','⧉'],['즐겨찾기 추가','☆'],['홈 화면에 추가','⊞'],['페이지에서 찾기','⌕']];
+  var h=hiDim()+'<rect x="18" y="128" width="184" height="270" rx="18" class="hi-sheet"/>'+
+    '<rect x="96" y="134" width="28" height="4" rx="2" class="hi-ln"/>'+
+    hiIcon(30,148,26)+hiT(64,160,10.5,'퀵플렉스 정산','hi-tk')+hiT(64,173,8.5,HI_URL,'hi-tm');
+  rows.forEach(function(r,i){
+    var y=196+i*40;
+    h+='<rect x="28" y="'+y+'" width="164" height="34" rx="9" class="hi-row"/>'+hiT(40,y+21.5,11,r[0],'hi-tk')+hiT(178,y+22,13,r[1],'hi-tk','middle');
+  });
+  return h;
+}
+function hiIosAdd(){
+  return '<rect x="18" y="14" width="184" height="372" class="hi-sheet"/>'+
+    hiT(30,58,10.5,'취소','hi-blue')+hiT(110,58,10.5,'홈 화면에 추가','hi-tk hi-b','middle')+hiT(188,58,11,'추가','hi-blue hi-b','end')+
+    '<rect x="28" y="78" width="164" height="70" rx="12" class="hi-row"/>'+hiIcon(38,90,44)+
+    '<rect x="90" y="96" width="92" height="22" rx="5" class="hi-field"/>'+hiT(96,111,11,'퀵플렉스','hi-tk')+hiT(92,136,8,HI_URL,'hi-tm')+
+    hiT(110,176,8.5,'홈 화면에 아이콘이 생겨요','hi-tm','middle');
+}
+function hiHome(){
+  var cols=['#fca5a5','#fcd34d','#86efac','#93c5fd','#c4b5fd','#f9a8d4','#5eead4','#fdba74','#a5b4fc','#bef264','#67e8f9'];
+  var h='<rect x="18" y="14" width="184" height="372" class="hi-wall"/>', i=0, r, c;
+  for(r=0;r<4;r++) for(c=0;c<4;c++){
+    var x=32+c*42, y=50+r*58;
+    if(r===2&&c===1){ h+=hiIcon(x,y,30)+hiT(x+15,y+42,8.5,'퀵플렉스','hi-hl','middle'); continue; }
+    if(r===3&&c>1) continue;
+    h+='<rect x="'+x+'" y="'+y+'" width="30" height="30" rx="8" fill="'+cols[i%cols.length]+'" opacity=".85"/><rect x="'+(x+4)+'" y="'+(y+36)+'" width="22" height="4" rx="2" fill="rgba(255,255,255,.55)"/>';
+    i++;
+  }
+  h+='<rect x="30" y="330" width="160" height="44" rx="16" fill="rgba(255,255,255,.22)"/>';
+  for(c=0;c<4;c++) h+='<rect x="'+(40+c*38)+'" y="337" width="30" height="30" rx="8" fill="'+cols[(c+5)%cols.length]+'" opacity=".85"/>';
+  return h+'<rect class="hi-pulse" x="70" y="160" width="40" height="52" rx="10"/><rect class="hi-hit" x="70" y="160" width="40" height="52" rx="10"/>'+
+    hiT(118,162,16,'✨','hi-tw','middle');
+}
+/* 갤럭시 크롬: 위 주소창 + ⋮ */
+function hiChromeBar(){
+  return '<rect x="18" y="34" width="184" height="30" class="hi-bar"/>'+
+    '<rect x="26" y="38" width="136" height="22" rx="11" class="hi-pill"/>'+hiT(94,52.5,8.5,'🔒 '+HI_URL.slice(0,17)+'…','hi-bt','middle')+
+    '<rect x="168" y="42" width="13" height="13" rx="3" class="hi-sq"/>'+hiT(174.5,52,7.5,'1','hi-bt','middle')+
+    '<g class="hi-dots" transform="translate(192 49)"><circle cx="0" cy="-5" r="1.6"/><circle cx="0" cy="0" r="1.6"/><circle cx="0" cy="5" r="1.6"/></g>';
+}
+function hiChromeMenu(){
+  var rows=['새 탭','북마크','방문 기록','공유...','페이지에서 찾기','홈 화면에 추가','데스크톱 사이트'];
+  var h=hiDim()+'<rect x="88" y="40" width="108" height="'+(rows.length*28+12)+'" rx="10" class="hi-sheet hi-shadow"/>';
+  rows.forEach(function(r,i){ h+=hiT(100,64+i*28,10,r,'hi-tk'); });
+  return h;
+}
+function hiAndDialog(ok){
+  return hiDim()+'<rect x="30" y="130" width="160" height="128" rx="18" class="hi-sheet hi-shadow"/>'+
+    hiT(44,156,11.5,'홈 화면에 추가','hi-tk hi-b')+hiIcon(44,170,30)+
+    '<rect x="82" y="174" width="96" height="22" rx="5" class="hi-field"/>'+hiT(88,189,10.5,'퀵플렉스','hi-tk')+
+    hiT(128,240,10.5,'취소','hi-blue','middle')+hiT(168,240,10.5,ok||'추가','hi-blue hi-b','middle');
+}
+/* 삼성 인터넷: 위 주소창 + 아래 도구 막대(≡) */
+function hiSamBar(){
+  var y=352;
+  return '<rect x="18" y="34" width="184" height="30" class="hi-bar"/>'+
+    '<rect x="26" y="38" width="168" height="22" rx="11" class="hi-pill"/>'+hiT(110,52.5,8.5,'🔒 '+HI_URL,'hi-bt','middle')+
+    '<rect x="18" y="'+(y-12)+'" width="184" height="46" class="hi-bar"/>'+
+    hiT(36,y+8,16,'‹','hi-ic','middle')+hiT(68,y+8,16,'›','hi-ic hi-icd','middle')+hiT(100,y+7,13,'⌂','hi-ic','middle')+
+    hiT(132,y+7,13,'☆','hi-ic','middle')+'<rect x="157" y="'+(y-4)+'" width="12" height="12" rx="3" class="hi-sq"/>'+
+    '<g class="hi-dots" transform="translate(188 '+(y+2)+')"><rect x="-6" y="-5" width="12" height="1.8" rx=".9"/><rect x="-6" y="-.9" width="12" height="1.8" rx=".9"/><rect x="-6" y="3.2" width="12" height="1.8" rx=".9"/></g>';
+}
+function hiSamMenu(){
+  var t=[['☆','북마크'],['🕘','방문 기록'],['⬇','다운로드'],['＋','현재 페이지 추가'],['🔒','비밀 모드'],['⚙','설정']];
+  var h=hiDim()+'<rect x="18" y="214" width="184" height="180" rx="18" class="hi-sheet"/>';
+  t.forEach(function(x,i){
+    var cx=48+(i%3)*62, y=236+Math.floor(i/3)*62;
+    h+='<circle cx="'+cx+'" cy="'+(y+12)+'" r="15" class="hi-row"/>'+hiT(cx,y+17,12,x[0],'hi-tk','middle')+hiT(cx,y+42,x[1].length>6?7:8,x[1],'hi-tk','middle');
+  });
+  return h;
+}
+function hiSamWhere(){
+  var rows=['북마크','빠른 실행','홈 화면'];
+  var h=hiDim()+'<rect x="30" y="140" width="160" height="148" rx="18" class="hi-sheet hi-shadow"/>'+hiT(44,166,11.5,'추가할 곳','hi-tk hi-b');
+  rows.forEach(function(r,i){ h+='<rect x="40" y="'+(180+i*34)+'" width="140" height="28" rx="8" class="hi-row"/>'+hiT(52,198+i*34,10.5,r,'hi-tk'); });
+  return h;
+}
+/* ---- 단계 ---- */
+var HI_STEPS={
+  ios:[
+    {t:'사파리로 퀵플렉스를 열어요',s:'카카오톡 같은 앱 안에서 열었다면 오른쪽 아래 점 세 개(···)를 눌러 "Safari로 열기"를 먼저 눌러 주세요.',
+      d:function(){ return hiPage()+hiSafariBar()+hiHit(28,318,164,28,14,97,312,'👇'); }},
+    {t:'아래 가운데 공유 버튼을 눌러요',s:'네모에 위쪽 화살표가 있는 버튼이에요. 안 보이면 화면을 살짝 위로 올리거나, 주소창 옆 점 세 개(···)를 먼저 눌러요.',
+      d:function(){ return hiPage()+hiSafariBar()+hiHit(98,350,24,28,8,124,372,'👈'); }},
+    {t:'"홈 화면에 추가"를 눌러요',s:'목록에 안 보이면 목록을 위로 쓱 밀어 보세요.',
+      d:function(){ return hiPage()+hiSafariBar()+hiSafariSheet()+hiHit(28,276,164,34,9,140,330); }},
+    {t:'오른쪽 위 "추가"를 눌러요',s:'이름은 "퀵플렉스" 그대로 두면 돼요.',
+      d:function(){ return hiIosAdd()+hiHit(166,42,30,24,8,170,96); }},
+    {t:'끝! 홈 화면에 퀵플렉스 아이콘이 생겼어요',s:'이제 아이콘만 누르면 앱처럼 바로 열려요.',
+      d:function(){ return hiHome(); },end:true}
+  ],
+  chrome:[
+    {t:'크롬으로 퀵플렉스를 열어요',s:'카카오톡 같은 앱 안에서 열었다면 오른쪽 위 ⋮ 를 눌러 "다른 브라우저로 열기"를 먼저 눌러 주세요.',
+      d:function(){ return hiPage(88)+hiChromeBar()+hiHit(26,38,136,22,11,138,88); }},
+    {t:'오른쪽 위 점 세 개 ⋮ 를 눌러요',s:'주소창 오른쪽 끝에 있어요.',
+      d:function(){ return hiPage(88)+hiChromeBar()+hiHit(184,38,16,24,6,178,90); }},
+    {t:'"홈 화면에 추가"를 눌러요',s:'"앱 설치"라고 보이면 그걸 눌러도 똑같아요.',
+      d:function(){ return hiPage(88)+hiChromeBar()+hiChromeMenu()+hiHit(92,192,100,26,7,60,213,'👉'); }},
+    {t:'"추가"를 눌러요',s:'"설치"라고 보이면 "설치"를 눌러요. 한 번 더 물어보면 "추가"를 눌러요.',
+      d:function(){ return hiPage(88)+hiChromeBar()+hiAndDialog()+hiHit(150,224,36,24,8,156,276); }},
+    {t:'끝! 홈 화면에 퀵플렉스 아이콘이 생겼어요',s:'이제 아이콘만 누르면 앱처럼 바로 열려요.',
+      d:function(){ return hiHome(); },end:true}
+  ],
+  samsung:[
+    {t:'삼성 인터넷으로 퀵플렉스를 열어요',s:'보라색 행성 모양 아이콘이 삼성 인터넷이에요.',
+      d:function(){ return hiPage(88)+hiSamBar()+hiHit(26,38,168,22,11,150,88); }},
+    {t:'아래 오른쪽 줄 세 개 ≡ 를 눌러요',s:'화면 맨 아래 막대 오른쪽 끝에 있어요. 안 보이면 화면을 살짝 위로 올려요.',
+      d:function(){ return hiPage(88)+hiSamBar()+hiHit(176,340,24,26,7,170,328,'👇'); }},
+    {t:'"현재 페이지 추가"를 눌러요',s:'"페이지 추가"라고 보일 수도 있어요.',
+      d:function(){ return hiPage(88)+hiSamBar()+hiSamMenu()+hiHit(20,288,56,56,10,74,328,'👈'); }},
+    {t:'"홈 화면"을 눌러요',s:'',
+      d:function(){ return hiPage(88)+hiSamBar()+hiSamWhere()+hiHit(40,248,140,28,8,100,304); }},
+    {t:'"추가"를 눌러요',s:'',
+      d:function(){ return hiPage(88)+hiSamBar()+hiAndDialog()+hiHit(150,224,36,24,8,156,276); }},
+    {t:'끝! 홈 화면에 퀵플렉스 아이콘이 생겼어요',s:'이제 아이콘만 누르면 앱처럼 바로 열려요.',
+      d:function(){ return hiHome(); },end:true}
+  ]
+};
+function hiKey(){ return HI.os==='ios'?'ios':HI.br; }
+function hiSteps(){ return HI_STEPS[hiKey()]; }
+function hiTopHTML(){
+  var h='';
+  if(isStandalone()) h+='<div class="hi-note ok">✅ 지금 홈 화면 아이콘으로 열었어요. 이미 설치돼 있어요.<br><span>다른 사람에게 알려 줄 때 이 설명서를 보여 주세요.</span></div>';
+  else if(hiInApp()) h+='<div class="hi-note warn"><b>지금은 '+(hiKakao()?'카카오톡':'다른 앱')+' 안에서 열려 있어요</b><span>이 상태에서는 홈 아이콘을 만들 수 없어요. '+(HI.os==='ios'?'사파리':'크롬이나 삼성 인터넷')+'로 열어 주세요.</span>'+
+    '<div class="hi-note-acts">'+(hiKakao()?'<button type="button" class="hi-btn pri" data-hiext="1">'+(HI.os==='ios'?'사파리':'인터넷 앱')+'로 열기</button>':'')+
+    '<button type="button" class="hi-btn" data-hicopy="1">주소 복사</button></div></div>';
+  if(HI.os==='and'&&window.__qfBip&&!isStandalone()) h+='<button type="button" class="hi-quick" data-hibip="1">📲 바로 설치하기<span>버튼 한 번이면 끝나요</span></button>';
+  return h;
+}
+function hiStageHTML(){
+  var st=hiSteps(), i=Math.min(HI.step,st.length-1), s=st[i];
+  return '<div class="hi-card'+(s.end?' end':'')+'"><div class="hi-num"><b>'+(s.end?'✓':(i+1))+'</b><span>'+(i+1)+' / '+st.length+'</span></div>'+
+    '<p class="hi-t">'+esc(s.t)+'</p>'+hiPhone(s.d())+(s.s?'<p class="hi-s">'+esc(s.s)+'</p>':'')+'</div>';
+}
+function hiDotsHTML(){
+  var st=hiSteps(); return st.map(function(_,i){ return '<i class="'+(i===HI.step?'on':'')+'"></i>'; }).join('');
+}
+function hiPaint(anim){
+  var w=$('#mHomeWrap'); if(!w) return;
+  Array.prototype.forEach.call(w.querySelectorAll('[data-hios]'),function(b){ var on=b.getAttribute('data-hios')===HI.os; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  Array.prototype.forEach.call(w.querySelectorAll('[data-hibr]'),function(b){ var on=b.getAttribute('data-hibr')===HI.br; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  var br=$('#hiBr'); if(br) br.hidden=(HI.os!=='and');
+  var top=$('#hiTop'); if(top) top.innerHTML=hiTopHTML();
+  var stg=$('#hiStage'); if(stg){ stg.innerHTML=hiStageHTML();
+    if(anim){ var c=stg.firstChild; if(!mgDsMotion(c,{opacity:[0,1],x:[HI.dir*46,0]},{type:'spring',stiffness:360,damping:30})) mgDsCss(c,'hi-in'); } }
+  var dots=$('#hiDots'); if(dots) dots.innerHTML=hiDotsHTML();
+  var st=hiSteps(), last=HI.step>=st.length-1;
+  var pv=$('#hiPrev'), nx=$('#hiNext');
+  if(pv) pv.disabled=HI.step<=0;
+  if(nx) nx.textContent=last?'처음부터 다시':'다음 ›';
+  var bd=$('#hiBody'); if(bd&&anim) bd.scrollTop=0;
+}
+function hiGo(n){
+  var len=hiSteps().length;
+  if(n>=len) n=0;
+  if(n<0) return;
+  HI.dir=(n>=HI.step)?1:-1; HI.step=n; hiPaint(true);
+}
+function hiOpen(){
+  HI.os=isIOS()?'ios':'and';
+  if(/Android/i.test(hiUA())) HI.os='and';
+  HI.br=hiSamsung()?'samsung':'chrome';
+  HI.step=0; HI.dir=1;
+  mgDsLibs();
+  hiPaint(false);
+}
+function hiEntryPaint(){
+  var s=$('#mHomeSub'); if(!s) return;
+  s.textContent=isStandalone()?'이미 설치돼 있어요 ✅ · 다른 분께 알려 줄 때 보여 주세요':'아이폰 · 갤럭시 그림으로 따라 하면 끝나요';
+}
+function hiBind(){
+  hiEntryPaint();
+  var w=$('#mHomeWrap'); if(!w) return;
+  w.addEventListener('click',function(e){
+    var b;
+    if((b=e.target.closest('[data-hios]'))){ HI.os=b.getAttribute('data-hios'); HI.step=0; HI.dir=1; hiPaint(true); return; }
+    if((b=e.target.closest('[data-hibr]'))){ HI.br=b.getAttribute('data-hibr'); HI.step=0; HI.dir=1; hiPaint(true); return; }
+    if(e.target.closest('#hiPrev')){ hiGo(HI.step-1); return; }
+    if(e.target.closest('#hiNext')){ hiGo(HI.step+1); return; }
+    if(e.target.closest('[data-hicopy]')){ copyText(location.href.split('#')[0].split('?')[0]); return; }
+    if(e.target.closest('[data-hiext]')){
+      var u=location.href.split('#')[0];
+      location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+      return;
+    }
+    if(e.target.closest('[data-hibip]')){
+      var ev=window.__qfBip; if(!ev) return;
+      try{
+        ev.prompt();
+        Promise.resolve(ev.userChoice).then(function(r){
+          window.__qfBip=null; hiPaint(false);
+          if(r&&r.outcome==='accepted') toast('홈 화면에 퀵플렉스를 추가했어요');
+        },function(){});
+      }catch(x){ window.__qfBip=null; hiPaint(false); toast('아래 그림대로 따라 해 주세요'); }
+    }
+  });
+  w.addEventListener('keydown',function(e){
+    if(e.target.closest('input,textarea')) return;
+    if(e.key==='ArrowRight'){ hiGo(Math.min(HI.step+1,hiSteps().length-1)); }
+    else if(e.key==='ArrowLeft'){ hiGo(HI.step-1); }
+  });
+  var stg=$('#hiStage'), sx=0, sy=0, on=false;
+  if(stg){
+    stg.addEventListener('pointerdown',function(e){ on=true; sx=e.clientX; sy=e.clientY; },{passive:true});
+    stg.addEventListener('pointerup',function(e){
+      if(!on) return; on=false;
+      var dx=e.clientX-sx, dy=e.clientY-sy;
+      if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.3){ if(dx<0) hiGo(Math.min(HI.step+1,hiSteps().length-1)); else hiGo(HI.step-1); }
+    },{passive:true});
+    stg.addEventListener('pointercancel',function(){ on=false; },{passive:true});
+  }
+  window.addEventListener('beforeinstallprompt',function(){ var w2=$('#mHomeWrap'); if(w2&&!w2.hidden) hiPaint(false); });
+  window.addEventListener('appinstalled',function(){ window.__qfBip=null; hiEntryPaint(); });
+}
+
 /* ---------------- 더보기 메뉴 · 시트 ---------------- */
-var MS_IDS=['mTaxYearWrap','mPresetWrap','mGoalWrap','mRestWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mSajuWrap','mGuideWrap','mRankWrap','mGiftWrap','mEvdWrap'];
+var MS_IDS=['mTaxYearWrap','mPresetWrap','mGoalWrap','mRestWrap','mDefhWrap','mPeriodWrap','mJsonWrap','mDelWrap','mInsWrap','mQuickCallWrap','mInspWrap','mBackupWrap','mCmpWrap','mCalcWrap','mLevelWrap','mAuthWrap','mFortuneWrap','mSajuWrap','mGuideWrap','mRankWrap','mGiftWrap','mEvdWrap','mHomeWrap'];
 function openMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mPresetWrap') renderPresetList();
@@ -9824,6 +10210,7 @@ function openMS(id){
   if(id==='mAuthWrap') authRender();
   if(id==='mFortuneWrap') ftRender();
   if(id==='mSajuWrap') sjRender();
+  if(id==='mHomeWrap') hiOpen();
   if(id==='mGoalWrap'){
     var gi=$('#goalInp2');
     if(gi) gi.value=state.goal?won(state.goal):'';
@@ -10142,6 +10529,8 @@ function bindMore(){
   var b6=$('#mCmp'); if(b6) b6.addEventListener('click',function(){ openMS('mCmpWrap'); });
   var bi=$('#mInspRow'); if(bi) bi.addEventListener('click',function(){ openMS('mInspWrap'); });
   var gb1=$('#mGuide'); if(gb1) gb1.addEventListener('click',function(){ openMS('mGuideWrap'); });
+  var hb1=$('#mHome'); if(hb1) hb1.addEventListener('click',function(){ openMS('mHomeWrap'); });
+  hiBind();
 
   Array.prototype.forEach.call(document.querySelectorAll('#moreList .ml-head'),function(h){
     h.addEventListener('click',function(){ moreGroupToggle(h); });
@@ -24568,7 +24957,8 @@ var HG_CATS=[
 var HG_TOPICS=[
   {id:'home',cat:'start',ic:'📲',t:'홈 화면에 앱처럼 꺼내기',s:'한 번만 해 두면 아이콘 하나로 바로 열려요',
     st:['아이폰: 사파리 아래 <b>공유</b> 버튼 → <b>홈 화면에 추가</b>','갤럭시: 크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>','홈 화면 아이콘으로 열면 화면이 꽉 차고, 인터넷이 없어도 열려요'],
-    kw:'설치 바탕화면 아이콘 앱 추가 사파리 크롬'},
+    tip:'더보기 → <b>홈 아이콘 설치하는 방법</b>에 그림 설명서가 있어요.',
+    go:[['그림으로 따라 하기','homeguide']],kw:'설치 바탕화면 아이콘 앱 추가 사파리 크롬 삼성인터넷 갤럭시 아이폰 홈아이콘'},
   {id:'setup',cat:'start',ic:'⚙️',t:'내 단가 · 정산 기간 맞추기',s:'처음 한 번, 단가와 회사 정산일만 맞추면 돼요',
     st:['더보기 → 정산 설정 → <b>단가 프리셋 관리</b>에서 일반·프레시백·반품 단가 입력','<b>정산 기간 설정</b>에서 시작일·마감일(예: 26일~25일)과 입금일 선택','<b>월 목표 금액</b>과 <b>기본 근무시간</b>도 같은 곳에서 정해요'],
     tip:'달력 위 <b>정산 기간 ↔ 1일~말일</b> 버튼으로 달력 보는 방식을 바꿀 수 있어요.',
@@ -25327,6 +25717,7 @@ MS_IDS.push('mBulkWrap','mStpWrap');
 HG_GO.work=function(){ goTab('home'); setTimeout(function(){ var b=$('#wkBar'); if(b){ try{ b.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} } },120); };
 HG_GO.bulk=function(){ openMS('mPresetWrap'); setTimeout(bulkOpen,60); };
 HG_GO.steps=function(){ openMS('mStpWrap'); };
+HG_GO.homeguide=function(){ openMS('mHomeWrap'); };
 (function(){
   var at=0; HG_TOPICS.forEach(function(t,i){ if(t.id==='memo') at=i+1; });
   HG_TOPICS.splice(at,0,
