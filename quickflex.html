@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.12-11">
+<meta name="qf-ver" content="2026.12.12-12">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -1865,7 +1865,7 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .bd-blocked>span{font-size:calc(13px * var(--fs-scale));flex:none;line-height:1}
 .bd-blocked-t{font-size:calc(10px * var(--fs-scale));font-weight:650;color:var(--rose-tx-b);line-height:1.4;letter-spacing:-.01em;min-width:0}
 .bd-blocked-t b{display:block;font-size:calc(9px * var(--fs-scale));font-weight:500;color:rgba(var(--rose-tx-rgb),.62);margin-top:1px}
-/* 📣 용차문의 광고 배너 (v2026.12.12-11) */
+/* 📣 용차문의 광고 배너 (v2026.12.12-12) */
 .yc-ads{flex:none;position:relative;padding:8px 10px 4px}
 .yc-ad-track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;
   overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
@@ -1912,7 +1912,7 @@ html.theme-light .st-card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 16px 34px -3
 .ad-cols button{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));border:2px solid transparent}
 .ad-cols button.on{border-color:var(--tx);box-shadow:0 0 0 2px rgba(var(--bg-rgb),1) inset}
 .ad-prev .yc-ad{cursor:default}
-/* 🚚 용차문의 (v2026.12.12-11) */
+/* 🚚 용차문의 (v2026.12.12-12) */
 .lg-seg{flex-wrap:wrap}
 .lg-seg-b.lg-seg-yc{flex:1 1 100%;height:51px;gap:7px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:var(--tx-2);
   background:linear-gradient(135deg,rgba(255,138,92,.12),rgba(var(--rose-rgb),.08));border-color:rgba(255,138,92,.32)}
@@ -3519,7 +3519,7 @@ html.theme-light .bp-mode.one{color:#6d28d9}
 /* ---- 🔮 오늘의 운세 ---- */
 .lv-row{display:flex;align-items:stretch;gap:6px;margin:0 0 7px}
 .lv-row .lv-chip{width:auto;flex:1 1 auto;min-width:0;margin:0}
-/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-11): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
+/* 🎁 홈 · 미니게임 선물상자 (v2026.12.12-12): ???만 보이는 리본 선물상자 · 몇 초마다 흔들 (Motion) · 누르면 뚜껑 열림 (Anime.js) */
 .lv-gift{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   min-width:56px;padding:2px 6px 0;border:0;border-radius:12px;background:transparent;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .lv-gift::before{content:'';position:absolute;left:50%;top:58%;width:46px;height:30px;border-radius:50%;transform:translate(-50%,-50%);
@@ -7289,7 +7289,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.12-11';
+const QF_VER = '2026.12.12-12';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -13553,7 +13553,7 @@ function mgxVisible(){
   }catch(e){}
   return true;
 }
-/* 🎁 선물상자 (v2026.12.12-11): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
+/* 🎁 선물상자 (v2026.12.12-12): 흔들기·누름은 Motion, 뚜껑 여는 장면은 Anime.js — 둘 다 한가할 때 지연 로드 */
 var GF={t:0,busy:false};
 function homeMgFx(){
   var b=document.getElementById('homeMgChip'); if(!b||b.__gf) return; b.__gf=1;
@@ -13710,7 +13710,7 @@ var MG_LT_FALLBACK={latest:1253,rounds:[
   {round:1245,date:'2026-10-10',numbers:[4,5,25,28,32,42],bonus:12},
   {round:1244,date:'2026-10-03',numbers:[1,13,18,26,34,38],bonus:25}
 ]};
-/* v2026.12.12-11 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
+/* v2026.12.12-12 · 실제 로또6/45와 같은 구조 (1 EXP = 1원)
    - 1게임 1,000 EXP · 번호 뽑기(자동·수동·반자동·행운수)는 무료
    - 판매액의 50%가 당첨금 · 4등 50,000 / 5등 5,000 고정
    - 남은 당첨금을 1등 75% · 2등 12.5% · 3등 12.5%로 나눔
@@ -14157,7 +14157,7 @@ mgDefine({
     root=root||this.root; if(!root||st.drawing) return;
     if(st.mode==='pick'&&st.exc.length>39){ toast('제외수가 너무 많아요'); return; }
     var out=root.querySelector('#ltOut'); if(!out) return;
-    /* v2026.12.12-11 · 번호 뽑기는 무료 */
+    /* v2026.12.12-12 · 번호 뽑기는 무료 */
     var games=[], i, j, seeds=[], label='';
     if(st.mode==='fortune'){
       st.fr=ltFortuneSeed();
@@ -14496,7 +14496,7 @@ function btxWallet(){
   if(w.conv&&typeof w.conv==='object') o.conv={exp:Math.max(0,Math.round(Number(w.conv.exp)||0)),usdt:Math.max(0,btxR2(w.conv.usdt)),at:Number(w.conv.at)||0};
   return o;
 }
-/* v2026.12.12-11 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
+/* v2026.12.12-12 · 남은 가상 USDT → EXP 지갑으로 한 번만 돌려주기 (10 USDT = 1 EXP, 1 EXP 미만은 버림)
    USDT 기록은 잔액 0 + conv(돌려준 양·시각)로 남긴다. EXP(게임 손익)와 USDT 기록에 같은 시각을 찍어
    다른 기기와는 '더 최신 값' 규칙으로 맞춰지므로 두 번 들어가지 않는다.
    로그인했으면 계정 기록을 먼저 받아 합친 뒤에 돌려준다 (qfApplyBundleInner). */
@@ -17014,7 +17014,7 @@ function bindBoard(){
   }
 }
 
-/* ---------------- 🚚 용차문의 (수다방 · 4번째 세그먼트 · v2026.12.12-11) ----------------
+/* ---------------- 🚚 용차문의 (수다방 · 4번째 세그먼트 · v2026.12.12-12) ----------------
    /posts/_yongcha/{id}: {type:'need'|'can', date:'YYYY-MM-DD', area, body, contact, nick, clientId, ts, day, isAdmin, lv, uid?, done?}
    게시판과 같은 규칙: 로그인 없이 닉네임으로 쓰기 · 본인/관리자 삭제 · 관리자 기기 차단 · 글쓰기 제한(LGS.blocked) */
 var YC_PATH='/posts/_yongcha';
@@ -17319,7 +17319,7 @@ function bindYongcha(){
   });
 }
 
-/* ---------------- 📣 용차문의 광고 배너 (v2026.12.12-11) ----------------
+/* ---------------- 📣 용차문의 광고 배너 (v2026.12.12-12) ----------------
    /posts/_ads/items/{id}: {on, order, emoji, title, sub, color, img?, link, start?, end?, ts} — 관리자만 쓰기
    /posts/_ads/clicks/{id}: 누른 횟수 (누구나 +1, 관리자만 읽기). 한 기기에서 광고마다 하루 한 번만 센다 */
 var AD_PATH='/posts/_ads';
@@ -17363,6 +17363,19 @@ function adSlideHTML(a,prev){
       (a.sub?'<span>'+esc(a.sub)+'</span>':'')+'</span>'+(href?'<span class="yc-ad-go">'+(href.indexOf('tel:')===0?'전화':'보기')+'</span>':''))+
     '<span class="yc-ad-tag">광고</span></'+tag+'>';
 }
+/* 예시 배너: 진짜 광고가 없을 때 빈자리를 채운다. 진짜 광고를 하나 넣을 때마다 하나씩 빠진다. 누르면 광고 문의로 */
+var AD_SAMPLES=[
+  {emoji:'❄️',title:'겨울철 체인·스노우타이어 점검',sub:'새벽 빙판길 전에 미리 · 정비소 광고 자리',color:'ocean'},
+  {emoji:'🔋',title:'전기 화물차 상담·시승',sub:'충전비 아끼는 법까지 · 차량 광고 자리',color:'mint'},
+  {emoji:'🧾',title:'기사님 종합소득세 미리 준비',sub:'5월 신고 전에 경비 정리 · 세무 광고 자리',color:'gold'},
+  {emoji:'🧘',title:'허리 지키는 5분 스트레칭',sub:'하루 수백 번 들고 내리는 몸 · 건강 광고 자리',color:'violet'}
+];
+function adSampleHTML(a){
+  var c=AD_COLORS[a.color];
+  return '<div class="yc-ad" data-adask="1" role="button" tabindex="0" style="--a1:'+c[0]+';--a2:'+c[1]+'" aria-label="예시 광고: '+esc(a.title)+'">'+
+    '<span class="yc-ad-e" aria-hidden="true">'+a.emoji+'</span><span class="yc-ad-t"><b>'+esc(a.title)+'</b><span>'+esc(a.sub)+'</span></span>'+
+    '<span class="yc-ad-go">문의</span><span class="yc-ad-tag">예시</span></div>';
+}
 function adAskHTML(){
   return '<div class="yc-ad ask" data-adask="1" role="button" tabindex="0"><span class="yc-ad-e" aria-hidden="true">📣</span>'+
     '<span class="yc-ad-t"><b>이 자리 광고 문의</b><span>퀵플렉서들에게 우리 가게·서비스를 알려 보세요</span></span><span class="yc-ad-go">문의</span></div>';
@@ -17370,8 +17383,10 @@ function adAskHTML(){
 function adPaint(){
   var box=$('#ycAds'), tr=$('#ycAdTrack'), dots=$('#ycAdDots'); if(!box||!tr) return;
   var arr=adList(false), h=arr.map(function(a){ return adSlideHTML(a,false); }).join('');
+  var sm=AD_SAMPLES.slice(0,Math.max(0,AD_MAX-1-arr.length));
+  h+=sm.map(adSampleHTML).join('');
   if(arr.length<AD_MAX) h+=adAskHTML();
-  var n=arr.length+(arr.length<AD_MAX?1:0);
+  var n=arr.length+sm.length+(arr.length<AD_MAX?1:0);
   tr.innerHTML=h; box.hidden=false;
   if(dots) dots.innerHTML=n>1?new Array(n+1).join('<i></i>'):'';
   AD.idx=Math.min(AD.idx,n-1); adDots();
@@ -17490,7 +17505,9 @@ function adAdminHTML(){
         '<button data-addel="'+esc(a.id)+'" class="dg'+(del?' on':'')+'">'+(del?'삭제?':'삭제')+'</button></div>';
     }).join('')+'</div>';
     if(live>AD_MAX) h+='<p class="adm-desc" style="margin:6px 0 0">켜진 광고가 '+AD_MAX+'개보다 많아요. 위에서부터 '+AD_MAX+'개만 보여요.</p>';
-  }else h+='<p class="adm-desc" style="margin:0">아직 광고가 없어요. 비어 있는 자리에는 "이 자리 광고 문의"가 보여요.</p>';
+  }else h+='<p class="adm-desc" style="margin:0">아직 광고가 없어요.</p>';
+  var smN=Math.max(0,Math.min(AD_SAMPLES.length,AD_MAX-1-Math.min(live,AD_MAX)));
+  h+='<p class="adm-desc" style="margin:6px 0 0">'+(smN?'지금 예시 배너 '+smN+'개가 빈자리를 채우고 있어요. 진짜 광고를 하나 넣을 때마다 예시가 하나씩 빠져요.':'예시 배너는 모두 빠졌어요.')+' 광고가 5개보다 적으면 마지막에 "이 자리 광고 문의"가 보여요.</p>';
   if(AD.edit) h+=adFieldsHTML(AD.edit);
   else h+='<div class="adm-acts"><button class="adm-btn" id="adNew">+ 광고 추가</button></div>';
   return h;
@@ -21901,7 +21918,7 @@ function ftBind(){
   if(mr) mr.addEventListener('click',function(){ ftOpen(); });
 }
 
-/* ---------- 📜 사주풀이 (v2026.12.12-11) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
+/* ---------- 📜 사주풀이 (v2026.12.12-12) · 오늘의 운세와 같은 생일 프로필을 씁니다 · 재미로 보는 풀이 ---------- */
 var SJ_BACK=false;
 var SJ_STEM_TXT=[
   {nat:'곧게 뻗는 큰 나무처럼 한번 정한 방향은 끝까지 밀고 가는 사람이에요. 앞장서서 길을 여는 걸 좋아하고, 남이 안 하는 일을 먼저 시작합니다.',
