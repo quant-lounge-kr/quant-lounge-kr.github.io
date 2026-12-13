@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-3">
+<meta name="arena-ver" content="2026.12.13-4">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -3670,7 +3670,7 @@ var BY = {}; ASSETS.forEach(function(a){ BY[a.k]=a; });
 var DATA = window.ARENA_DATA || {daily:{},h1:{},m1:{},replay:[]};
 var SEED = 100000000;
 var LSKEY = "arena_state_v1";
-var ARENA_VER = "2026.12.12-2";
+var ARENA_VER = (document.querySelector('meta[name="arena-ver"]') || {}).content || "";
 var LSTHEME = "arena_theme_v1";
 
 /* ---------------- tiny utils ---------------- */
@@ -8678,7 +8678,14 @@ function sha256Hex(str){
 /* ---------------- 자동 업데이트 (arena-version.json) ---------------- */
 var UPD_URL="arena-version.json";
 var UPD_EVERY=45000, UPD_MIN=60000, UPD_KEY="arena.upd.ver.v1";
-var UPD_BUSY=false, UPD_AT=0, UPD_NEW="";
+var UPD_BUSY=false, UPD_AT=0, UPD_NEW="", UPD_DISMISSED="", UPD_NAVIGATING=false;
+function updIsNewer(remote,local){
+  var valid=/^\d{4}\.\d{2}\.\d{2}-\d+$/;
+  if(!valid.test(remote)||!valid.test(local)) return false;
+  var a=remote.split(/[.-]/).map(Number), b=local.split(/[.-]/).map(Number);
+  for(var i=0;i<a.length;i++) if(a[i]!==b[i]) return a[i]>b[i];
+  return false;
+}
 function updTried(v){ try{ return sessionStorage.getItem(UPD_KEY)===v; }catch(e){ return false; } }
 function updMark(v){ try{ sessionStorage.setItem(UPD_KEY,v); }catch(e){} }
 function updShow(v){
@@ -8689,11 +8696,21 @@ function updShow(v){
 }
 function updHide(){ var b=$("#updBar"); if(b) b.hidden=true; }
 function updApply(v){
+  if(UPD_NAVIGATING||!updIsNewer(v,ARENA_VER)) return;
+  UPD_NAVIGATING=true;
+  var go=$("#updGo"); if(go) go.disabled=true;
   try{ saveState(); }catch(e){}
-  var u=null;
-  try{ u=new URL(location.href); u.searchParams.set("v", v||String(nowMs())); }
-  catch(e){ try{ location.reload(); }catch(e2){} return; }
-  try{ location.replace(u.toString()); }catch(e3){ try{ location.reload(); }catch(e4){} }
+  try{
+    var u=new URL(location.href);
+    u.searchParams.delete("rev");
+    u.searchParams.set("v",v);
+    u.searchParams.set("_arena_update",String(nowMs()));
+    location.replace(u.toString());
+  }catch(e){
+    UPD_NAVIGATING=false;
+    if(go) go.disabled=false;
+    try{ location.reload(); }catch(e2){}
+  }
 }
 function checkArenaVersion(){
   if(UPD_BUSY) return;
@@ -8706,20 +8723,21 @@ function checkArenaVersion(){
     }).then(function(d){
       done();
       var v=(d&&d.ver)?String(d.ver):"";
-      if(!v||v===ARENA_VER) return;
+      if(!updIsNewer(v,ARENA_VER)){ UPD_NEW=""; updHide(); return; }
+      if(v===UPD_DISMISSED) return;
       updShow(v);
       if(updTried(v)) return;      /* 이미 이 버전으로 자동 새로고침을 시도함 → 무한 반복 방지 */
       updMark(v);
       try{ saveState(); }catch(e){}
       toast("✨ 새 버전(v"+v+")이 배포되어 자동으로 업데이트합니다","good");
-      setTimeout(function(){ updApply(v); },1000);
+      setTimeout(function(){ if(v!==UPD_DISMISSED) updApply(v); },1000);
     }).catch(function(){ done(); });
   }catch(e){ done(); }
 }
 function verInit(){
   var go=$("#updGo"), x=$("#updX");
-  if(go) go.addEventListener("click",function(){ updApply(UPD_NEW||Date.now()); });
-  if(x) x.addEventListener("click",function(){ updHide(); });
+  if(go) go.addEventListener("click",function(){ updApply(UPD_NEW); });
+  if(x) x.addEventListener("click",function(){ UPD_DISMISSED=UPD_NEW; updHide(); });
   setTimeout(checkArenaVersion,3000);
   try{
     setInterval(checkArenaVersion,UPD_EVERY);
