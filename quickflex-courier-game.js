@@ -5177,29 +5177,8 @@ function paintVeh(anim){
 }
 
 /* Idle garage: employee milestones already used by the economy surface as visible equipment. */
-var GROW_HUB=[
- {need:0,n:'빈 차고',brief:'첫 직원 고용'},
- {need:1,n:'첫 직원',brief:'분류대 설치'},
- {need:25,n:'손분류 차고',brief:'컨베이어 설치'},
- {need:50,n:'컨베이어 차고',brief:'자동 적재기 설치'},
- {need:100,n:'자동 적재 차고',brief:'자동 출고센터 개통'},
- {need:150,n:'자동 출고센터',brief:''}
-];
-var GROW_CSS="\n.cg #cgGrow{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 6px 4px 8px;min-height:46px;border:1px solid #b58f65;border-radius:10px;color:#fff2d8;background:linear-gradient(112deg,#2f2845,#46374d);box-shadow:inset 0 1px 0 #ffffff18}\n.cg #cgGrow[hidden],.cg #cgGrow button[hidden],.cg #cgGrowHub[hidden]{display:none!important}\n.cg #cgGrow[data-ready=true]{border-color:#f2bf6e}\n.cg .cg-grow-copy{display:grid;gap:1px;min-width:0}\n.cg .cg-grow-copy small,.cg .cg-grow-copy em{font-size:9px;line-height:1.15;color:#f4ddb5;font-style:normal}\n.cg .cg-grow-copy b{font-size:12px;line-height:1.15;letter-spacing:-.035em}\n.cg #cgGrow button{min-width:68px;min-height:42px;padding:3px 7px;display:grid;place-content:center;text-align:center;gap:1px;border:1px solid #ffd484;border-radius:7px;background:linear-gradient(#ffe9aa,#ffcf72);color:#3d2d37;font:inherit;font-size:11px;font-weight:850;cursor:pointer}\n.cg #cgGrow button:disabled{background:#524960;color:#f0e4ed;border-color:#8b7b8e;cursor:default}\n.cg #cgGrow button:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}\n.cg #cgGrow button small{font-size:9px;font-variant-numeric:tabular-nums}\n.cg #cgGrowHub{position:absolute;left:2%;bottom:67px;width:clamp(87px,33vw,148px);pointer-events:none;z-index:1;line-height:0;opacity:.99}\n.cg.imm #cgGrowHub{bottom:calc(var(--hb,164px) + 64px)}\n.cg #cgGrowHub svg{width:100%;height:auto;display:block}\n.cg #cgGrowHub[data-motion=on] .cg-hub-person{animation:cgSortWorker 2s ease-in-out infinite;transform-origin:36px 75px}\n.cg #cgGrowHub .cg-belt-box.b{transform:translateX(16px)}.cg #cgGrowHub .cg-belt-box.c{transform:translateX(34px)}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box{animation:cgAutoBelt 3s linear infinite}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box.b{animation-delay:-1s}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box.c{animation-delay:-2s}\n.cg #cgGrowHub[data-hub=\"5\"][data-motion=on] .cg-belt-box{animation-duration:2.25s}\n.cg #cgGrowHub[data-motion=on] .cg-loader{animation:cgAutoLoader 4.5s ease-in-out infinite}\n.cg #cgGrowHub[data-motion=on] .cg-hub-cargo{animation:cgAutoTruck 7s ease-in-out infinite}\n@keyframes cgSortWorker{0%,100%{transform:rotate(0deg)}42%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}}\n@keyframes cgAutoBelt{0%{opacity:0;transform:translateX(0)}12%,88%{opacity:1}100%{opacity:0;transform:translateX(49px)}}\n@keyframes cgAutoLoader{0%,100%{transform:translateY(0)}42%,58%{transform:translateY(5px)}}\n@keyframes cgAutoTruck{0%,55%{opacity:1;transform:translateX(0)}76%,82%{opacity:0;transform:translateX(24px)}83%{opacity:0;transform:translateX(-15px)}100%{opacity:1;transform:translateX(0)}}\n@media(max-height:730px){.cg.imm #cgGrowHub{left:auto;right:3%;bottom:calc(var(--hb,164px) + 102px);width:clamp(80px,33vw,124px)}}\n@media(prefers-reduced-motion:reduce){.cg #cgGrowHub *{animation:none!important}}\n";
-function growHubState(){
-  var hp=S.hp, unlocked=has('hire'), key=hp.join(',')+':'+unlocked;
-  if(T.growHub&&T.growHub.key===key)return T.growHub;
-  var max=Math.max.apply(null,[0].concat(hp)), stage=0,pick=null;
-  for(var j=1;j<GROW_HUB.length;j++)if(max>=GROW_HUB[j].need)stage=j;
-  var next=GROW_HUB[stage+1];
-  if(unlocked&&next)HELP.forEach(function(_,i){
-    var lv=hp[i]||0;
-    if(i>0&&!lv&&!(hp[i-1]>0))return;
-    var n=next.need-lv,cost=hpCost(i,lv,n);
-    if(n>0&&Number.isFinite(cost)&&(!pick||cost<pick.cost))pick={i:i,lv:lv,n:n,cost:cost,one:hpCost(i,lv,1),need:next.need};
-  });
-  return T.growHub={key:key,stage:stage,pick:pick,unlocked:unlocked};
-}
+var GROW_HUB=[0,1,25,50,100,150];
+var GROW_CSS="\n.cg #cgGrowHub[hidden]{display:none!important}\n.cg #cgGrowHub{position:absolute;left:2%;bottom:67px;width:clamp(87px,33vw,148px);pointer-events:none;z-index:1;line-height:0;opacity:.99}\n.cg.imm #cgGrowHub{bottom:calc(var(--hb,164px) + 64px)}\n.cg #cgGrowHub svg{width:100%;height:auto;display:block}\n.cg #cgGrowHub[data-motion=on] .cg-hub-person{animation:cgSortWorker 2s ease-in-out infinite;transform-origin:36px 75px}\n.cg #cgGrowHub .cg-belt-box.b{transform:translateX(16px)}.cg #cgGrowHub .cg-belt-box.c{transform:translateX(34px)}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box{animation:cgAutoBelt 3s linear infinite}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box.b{animation-delay:-1s}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box.c{animation-delay:-2s}\n.cg #cgGrowHub[data-hub=\"5\"][data-motion=on] .cg-belt-box{animation-duration:2.25s}\n.cg #cgGrowHub[data-motion=on] .cg-loader{animation:cgAutoLoader 4.5s ease-in-out infinite}\n.cg #cgGrowHub[data-motion=on] .cg-hub-cargo{animation:cgAutoTruck 7s ease-in-out infinite}\n@keyframes cgSortWorker{0%,100%{transform:rotate(0deg)}42%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}}\n@keyframes cgAutoBelt{0%{opacity:0;transform:translateX(0)}12%,88%{opacity:1}100%{opacity:0;transform:translateX(49px)}}\n@keyframes cgAutoLoader{0%,100%{transform:translateY(0)}42%,58%{transform:translateY(5px)}}\n@keyframes cgAutoTruck{0%,55%{opacity:1;transform:translateX(0)}76%,82%{opacity:0;transform:translateX(24px)}83%{opacity:0;transform:translateX(-15px)}100%{opacity:1;transform:translateX(0)}}\n@media(max-height:730px){.cg.imm #cgGrowHub{left:auto;right:3%;bottom:calc(var(--hb,164px) + 102px);width:clamp(80px,33vw,124px)}}\n@media(prefers-reduced-motion:reduce){.cg #cgGrowHub *{animation:none!important}}\n";
 function growHubGraphic(t){
   var arch=t>=5?
     '<path d="M6 26 21 14h114l16 12v55H6z" fill="#71688f"/><path d="M9 25h139v12H9z" fill="#af93cc"/><path d="M72 40h67v34H72z" fill="#404359"/><path d="M77 46h56m-56 9h56m-56 9h56" stroke="#8e96ac" stroke-width="2"/><path d="M14 45h47v26H14z" fill="#39475f"/>':
@@ -5214,49 +5193,15 @@ function growHubGraphic(t){
     '<rect x="14" y="28" width="47" height="14" rx="3" fill="#42354b"/><text x="37.5" y="37.5" fill="#ffedc3" font-weight="900" font-size="6.5" stroke="none" text-anchor="middle">'+(t>=5?'자동 출고':t>=4?'자동 적재':t>=3?'컨베이어':t>=2?'분류 차고':'첫 직원')+'</text></g></svg>';
 }
 function growHubPaint(){
-  var root=$('#cgGrow'), view=$('#cgGrowHub');if(!root||!view||!S)return;
-  var o=growHubState(),t=o.stage,p=o.pick,show=o.unlocked||t>0;
-  if(root.hidden===show)root.hidden=!show;
+  var view=$('#cgGrowHub');if(!view||!S)return;
+  var max=Math.max.apply(null,[0].concat(S.hp)),t=0;
+  for(var j=1;j<GROW_HUB.length;j++)if(max>=GROW_HUB[j])t=j;
   if(view.hidden===(t>0))view.hidden=!(t>0);
   if(view.dataset.hub!==String(t)){
     view.dataset.hub=t;view.innerHTML=t?growHubGraphic(t):'';
   }
-  var animate=T.entered&&!document.hidden&&!reduced();
-  var anim=animate?'on':'off';if(view.dataset.motion!==anim)view.dataset.motion=anim;
-  if(!show)return;
-  function put(q,v){var e=root.querySelector(q);if(e.textContent!==v)e.textContent=v;}
-  var b=root.querySelector('button'), n=0,cost=0, need='';
-  if(p){
-    var gap=Math.max(0,Math.ceil(p.cost-S.m)),steady=C().cps*csSummonX('auto')*todCps(), sec=steady>0?Math.ceil(gap/steady):0;
-    if(S.m+1e-6>=p.cost){n=p.n;cost=p.cost;}else{n=1;cost=p.one;}
-    var eta=gap&&sec>0&&sec<=86400?(sec<60?'약 '+sec+'초':'약 '+Math.ceil(sec/60)+'분'):'';
-    need=gap?won(gap)+' 더'+(eta?' · '+eta:''):'지금 열 수 있어요';
-    var ready=S.m+1e-6>=cost;
-    put('[data-grow-kicker]',GROW_HUB[t].n+' · 다음 설비');
-    put('[data-grow-title]',GROW_HUB[t].brief);
-    put('[data-grow-need]',t===0?need:(p.lv+'/'+p.need+'명 · '+need));
-    put('[data-grow-buy]',n+'명 고용');put('[data-grow-cost]',won(cost));
-    if(b.disabled===ready)b.disabled=!ready;
-    if(b.hidden)b.hidden=false;
-    if(root.dataset.ready!==String(ready))root.dataset.ready=String(ready);
-    var plan=[t,p.i,p.lv,n].join(':');if(b.dataset.plan!==plan)b.dataset.plan=plan;
-    var label=n+'명 고용 · '+won(cost);if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
-  }else{
-    put('[data-grow-kicker]','차고 설비');put('[data-grow-title]',GROW_HUB[t].n+' · 가동 중');put('[data-grow-need]','직원이 상자를 자동으로 싣고 있어요.');
-    if(!b.hidden)b.hidden=true;
-    if(root.dataset.ready!=='false')root.dataset.ready='false';
-    b.dataset.plan='';
-  }
-}
-function growHubBuy(b){
-  var o=growHubState(),p=o.pick;if(!p||b.disabled||Date.now()-(T.lastGrowBuy||0)<425)return false;
-  var n=S.m+1e-6>=p.cost?p.n:1,cost=n===p.n?p.cost:p.one;
-  if(b.dataset.plan!==[o.stage,p.i,p.lv,n].join(':')||S.m+1e-6<cost){growHubPaint();return false;}
-  T.lastGrowBuy=Date.now();
-  if(!buyHp(p.i,n))return false;
-  var now=growHubState(),v=$('#cgGrowHub');
-  if(now.stage>o.stage&&v&&!reduced()&&typeof v.animate==='function')v.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'ease-out'});
-  return true;
+  var anim=T.entered&&!document.hidden&&!reduced()?'on':'off';
+  if(view.dataset.motion!==anim)view.dataset.motion=anim;
 }
 
 function paintTop(force){
@@ -8117,7 +8062,6 @@ function html(){
       '<button type="button" class="cg-ibtn cg-attb" data-cg="attopen" aria-label="출석체크">📅<i id="cgAttDot" hidden></i></button>'+
       '<button type="button" class="cg-ibtn" data-cg="set" aria-label="소리 설정">'+((SND.sfx||SND.bgm)?'⚙️':'🔇')+'</button></div>'+
     '<div class="cg-hud" id="cgHud"><button type="button" class="hd-rk cg-goal-card" id="cgGoal" data-cg="goal"><span class="vic" id="cgVehTop" hidden></span><span class="rk"><b id="cgRank">수습 기사</b><i class="goal-text"></i><u><s class="goal-fill"></s></u></span><span class="cg-zone" id="cgZone"></span></button>'+
-      '<div id="cgGrow" hidden><span class="cg-grow-copy"><small data-grow-kicker></small><b data-grow-title></b><em data-grow-need></em></span><button type="button" data-cg="growhpbuy" disabled><b data-grow-buy></b><small data-grow-cost></small></button></div>'+
       '<div class="cg-activities" id="cgActivities" hidden><button type="button" class="cg-sp" id="cgSpecial" data-cg="spopen" hidden></button>'+
       '<button type="button" class="cg-pet-open" id="cgPetOpen" data-cg="petopen" hidden></button></div>'+
       '<button type="button" class="cg-legacy-hud" id="cgLegacy" data-cg="legacy"><b>🌅 전설 운송장</b><small>조건과 보상 보기</small></button>'+
@@ -8182,7 +8126,6 @@ function bind(){
     var ok=true;
     if(a==='eq') ok=buyEq(parseInt(i,10),T.qty);
     else if(a==='hp') ok=buyHp(parseInt(i,10),T.qty);
-    else if(a==='growhpbuy') ok=growHubBuy(t);
     else if(a==='veh') ok=buyVeh();
     else if(a==='perk') ok=buyPerk(i);
     else if(a==='home') ok=buyHome();
