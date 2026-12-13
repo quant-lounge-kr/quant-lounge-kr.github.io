@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-25">
+<meta name="qf-ver" content="2026.12.13-27">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5256,7 +5256,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .evd-view img{max-width:100%;max-height:60vh;display:block;object-fit:contain}
 #evdDel.arm{color:var(--rose);border-color:rgba(var(--rose-rgb),.5);background:rgba(var(--rose-rgb),.08)}
 @media (max-width:359px){.txe-grid{grid-template-columns:1fr}.txe-iw input{width:88px}}
-/* Entertainment lobby: content edition, 2026.12.13-25 */
+/* Entertainment lobby: content edition, 2026.12.13-27 */
 .ent{background:radial-gradient(ellipse at 79% 0%,#30284b 0%,transparent 42%),#101625}
 .ent-hub{max-width:640px;margin-inline:auto}
 .ent-hub .ent-top{margin-bottom:23px}
@@ -7655,7 +7655,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-25';
+const QF_VER = '2026.12.13-27';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15717,7 +15717,22 @@ function cgMerge(L,R){
   var pl=L.pet||{}, pr=R.pet||{}, ptL=cgN(pl.updated), ptR=cgN(pr.updated);
   var pp=ptL===ptR?(newer===R?pr:pl):(ptR>ptL?pr:pl);
   o.pet=JSON.parse(JSON.stringify(pp));
-  o.pet.own=(cgN(pl.own)|cgN(pr.own))&63; o.pet.photo=(cgN(pl.photo)|cgN(pr.photo))&o.pet.own;
+  o.pet.own=(cgN(pl.own)|cgN(pr.own))&127; o.pet.photo=(cgN(pl.photo)|cgN(pr.photo))&o.pet.own;
+  var legL=L.legacy||{},legR=R.legacy||{},aL=cgN(legL.at),aR=cgN(legR.at);
+  var leg=aR===aL?(newer===R?legR:legL):(aR>aL?legR:legL);
+  o.legacy={choice:(cgN(legL.choice)|cgN(legR.choice))&3,steps:[0,1,2].map(function(i){return cgMx(legL.steps&&legL.steps[i],legR.steps&&legR.steps[i]);}),active:leg.active,paint:leg.paint,at:Math.max(aL,aR)};
+  var cgcl=L.casino||{}, cgcr=R.casino||{}, cgatL=cgN(cgcl.at), cgatR=cgN(cgcr.at);
+  if(cgatL||cgatR){
+    var cgs=cgatL===cgatR?(newer===R?cgcr:cgcl):(cgatR>cgatL?cgcr:cgcl);
+    o.casino=JSON.parse(JSON.stringify(cgs));
+    o.casino.own=(cgN(cgcl.own)|cgN(cgcr.own))&15;
+    o.casino.on=(cgN(cgs.on)|0)&o.casino.own;
+    o.casino.free=String(cgcr.free||'')>String(cgcl.free||'')?cgcr.free:cgcl.free;
+    var dsL=String(cgcl.skillDay||''), dsR=String(cgcr.skillDay||''), cgd=dsL>=dsR?cgcl:cgcr;
+    o.casino.skillDay=String(cgd.skillDay||'');
+    if(dsL===dsR){o.casino.memory=cgMx(cgcl.memory,cgcr.memory);o.casino.park=cgMx(cgcl.park,cgcr.park);}
+    else{o.casino.memory=cgN(cgd.memory);o.casino.park=cgN(cgd.park);}
+  }
   var lrt=L.rt||{}, rrt=R.rt||{}, lrtAt=cgN(lrt.updated), rrtAt=cgN(rrt.updated);
   var rtp=lrtAt===rrtAt?(newer===R?rrt:lrt):(rrtAt>lrtAt?rrt:lrt);
   o.rt=JSON.parse(JSON.stringify(rtp));
