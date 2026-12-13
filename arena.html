@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-16">
+<meta name="arena-ver" content="2026.12.13-17">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2388,6 +2388,9 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
 @media(prefers-reduced-motion:no-preference){
  #arLevDialog[open]{animation:ar-mobile-sheet-enter .18s cubic-bezier(.2,.82,.35,1) both}
 }
+#ticketCard #amtMode[hidden],#ticketCard #arCompactAmount[hidden],#ticketCard #arMarginOnlyLabel[hidden]{display:none!important}
+#ticketCard .ar-margin-caption{flex:none;align-self:center;padding-inline:5px 2px;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+@media(max-width:720px){#ticketCard .ar-margin-caption{font-size:10.5px;padding-inline:2px}}
 </style>
 </head>
 <body>
@@ -2692,8 +2695,8 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
               <div class="fund-row" id="fundRow"><span class="fund-pill on" id="fundPill">펀딩 0.0100% · --:--:--</span><span class="fund-note">8시간마다 정산</span></div>
               <div class="row"><span class="row-l">마진</span>
                 <div class="mode2" id="marginGroup" role="group" aria-label="마진 모드">
-                  <button data-mode="iso" aria-pressed="true">격리</button>
-                  <button data-mode="cross" aria-pressed="false">교차</button>
+                  <button data-mode="iso" aria-pressed="false">격리</button>
+                  <button data-mode="cross" aria-pressed="true">교차</button>
                 </div>
               </div>
             </div>
@@ -2702,12 +2705,12 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
                 <span class="l">가용 <b class="num" id="availHint">—</b></span>
                 <span class="r"><i id="maxLevTag">×10배</i><b class="num" id="maxNotional">—</b><i class="num" id="maxQtyHint"></i></span>
               </div>
-              <div class="amtmode" id="amtMode" role="group" aria-label="입력 기준">
+              <div class="amtmode" id="amtMode" role="group" aria-label="입력 기준" hidden>
                 <button type="button" data-am="margin" aria-pressed="true">증거금</button>
                 <button type="button" data-am="notional" aria-pressed="false">총 주문액</button>
                 <button type="button" data-am="qty" aria-pressed="false">수량</button>
               </div>
-              <div class="amt"><input id="amtInput" type="text" inputmode="decimal" value="1,000,000" aria-label="주문 금액"><u id="amtUnit">원</u><select class="ar-compact-select" id="arCompactAmount" aria-label="주문 입력 기준"><option value="margin">증거금</option><option value="notional">총 주문액</option><option value="qty">수량</option></select></div>
+              <div class="amt"><input id="amtInput" type="text" inputmode="decimal" value="1,000,000" aria-label="증거금(원)"><u id="amtUnit">원</u><select class="ar-compact-select" id="arCompactAmount" aria-label="주문 입력 기준" hidden><option value="margin">증거금</option><option value="notional">총 주문액</option><option value="qty">수량</option></select><span id="arMarginOnlyLabel" class="ar-margin-caption" aria-hidden="true">증거금</span></div>
               <div class="pctbar">
                 <div class="pct-head"><span>주문 비율</span><b class="pct-badge num" id="pctBadge">10%</b></div>
                 <div class="pct-track">
@@ -4601,7 +4604,7 @@ var SIDE = "long";
 var STYLE = "fut";
 var ORDTYPE = "market";
 var LEV = 10;
-var MMODE = "iso";
+var MMODE = "cross";
 var FEE_FUT = 0.0004, FEE_SPOT = 0.00015, MMR = 0.002;
 var FEE_FUT_MAKER = 0.0002;   /* v31 · 지정가(메이커) 체결은 선물 0.02% — 시장가(테이커) 0.04% */
 
@@ -5381,7 +5384,7 @@ function arenaMobileBind(){
   var menu=$("#arCompactMenu"),co=$("#arCompactOrd"),ca=$("#arCompactAmount"),cp=$("#arCompactPrice");
   if(menu)menu.addEventListener("click",function(){var open=document.body.classList.toggle("ar-compact-menu-open");menu.setAttribute("aria-expanded",String(open));setHeadH();});
   if(co)co.addEventListener("change",function(){var b=$('#ordTypeSeg [data-ord="'+co.value+'"]');if(b)b.click();});
-  if(ca)ca.addEventListener("change",function(){var b=$('#amtMode [data-am="'+ca.value+'"]');if(b)b.click();});
+  if(ca)ca.addEventListener("change",function(){if(STYLE!=="spot")return;var b=$('#amtMode [data-am="'+ca.value+'"]');if(b)b.click();});
   if(cp)cp.addEventListener("click",function(){var q=Q[selected],a=BY[selected],input=$("#limitInput");if(!q||!(q.px>0)||!a||!input||ORDTYPE!=="limit")return;input.value=fmtPrice(q.px,a);input.dispatchEvent(new Event("input",{bubbles:true}));});
   var longBtn=$("#arMobileLong"),shortBtn=$("#arMobileShort"),op=$("#arMobileOpen"),clp=$("#arMobileClose");
   if(longBtn) longBtn.addEventListener("click",function(){arenaMobileSend("long");});
@@ -6082,10 +6085,14 @@ function renderTicket(){
   var mn=$("#maxNotional"); if(mn) mn.textContent=maxNotional>0?fmtKrwShort(maxNotional):"—";
   var mq=$("#maxQtyHint"); if(mq) mq.textContent=maxQty>0?("· "+fmtQty(maxQty,a)+" "+qtyUnit(a)):"";
 
-  /* 입력 기준(증거금/총 주문액/수량) */
+  /* 선물 진입은 한 가지 원화 증거금 기준만 둔다. 현물 입력 기준은 기존대로. */
+  var spotAmount=STYLE==="spot", modeBox=$("#amtMode"), modeSelect=$("#arCompactAmount"), marginLabel=$("#arMarginOnlyLabel");
+  if(modeBox)modeBox.hidden=!spotAmount;
+  if(modeSelect)modeSelect.hidden=!spotAmount;
+  if(marginLabel)marginLabel.hidden=spotAmount;
   $$("#amtMode button").forEach(function(b){ b.setAttribute("aria-pressed",b.dataset.am===AMODE?"true":"false"); });
   var uu=$("#amtUnit"); if(uu) uu.textContent=AMODE==="qty"?qtyUnit(a):"원";
-  var ai=$("#amtInput"); if(ai) ai.setAttribute("aria-label", AMODE==="qty"?("주문 수량("+qtyUnit(a)+")"):(AMODE==="notional"?"총 주문액(원)":"증거금(원)"));
+  var ai=$("#amtInput"); if(ai) ai.setAttribute("aria-label", AMODE==="qty"?("주문 수량("+qtyUnit(a)+")"):(AMODE==="notional"?"총 주문액(원)":(spotAmount?"주문 금액(원)":"증거금(원)")));
 
   var raw=parseNum($("#amtInput").value);
   var o=tkCalc(raw);
@@ -11567,7 +11574,13 @@ function bindUi(){
 
   $$("#styleSeg button").forEach(function(b){
     b.addEventListener("click",function(){
-      STYLE=b.dataset.style;
+      var nextStyle=b.dataset.style;
+      if(nextStyle!=="spot"&&AMODE!=="margin"){
+        var prevAmount=tkCalc(parseNum($("#amtInput").value)).margin;
+        AMODE="margin";
+        if(!PCT_SRC)tkSetField(prevAmount);
+      }
+      STYLE=nextStyle;
       $$("#styleSeg button").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
       if(STYLE==="spot"){ if(LEV>1) LEV_PREV=LEV; LEV=1; }
       else if(LEV<2){ LEV=LEV_PREV||10; }
@@ -11614,7 +11627,7 @@ function bindUi(){
   $$("#amtMode button").forEach(function(b){
     b.addEventListener("click",function(){
       var next=b.dataset.am;
-      if(next===AMODE) return;
+      if(STYLE!=="spot"||next===AMODE) return;
       var o=tkCalc(parseNum($("#amtInput").value));
       AMODE=next;
       if(PCT_SRC){ applyPct(PCT); return; }
