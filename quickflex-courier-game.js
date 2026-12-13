@@ -1325,12 +1325,18 @@ function petArt(i){
   return '<svg class="pet-art" viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="'+p.color+'" stroke="'+ink+'" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+d+'</g></svg>';
 }
 /* Follow existing peak / rainbow-combo state. No extra game loop or economy changes. */
+var TEAM_STAGE_CSS=".cg-team-scene{position:absolute;inset:0;z-index:3;pointer-events:none;isolation:isolate;--tm-ground:20px}\n.cg.imm .cg-team-scene{--tm-ground:calc(var(--hb,170px) + 22px)}\n.cg-team-scene[hidden]{display:none!important}\n.cg-team-stage-mate{position:absolute;left:var(--tm-lane);bottom:calc(var(--tm-ground) + var(--tm-row));width:clamp(30px,10vw,44px);transform:translateX(-50%);line-height:0}\n.cg-team-stage-mate::before{content:\"\";position:absolute;bottom:1px;left:20%;right:20%;height:5px;background:#17152669;border-radius:50%;z-index:-1}\n.cg-team-stage-mate svg{display:block;width:100%;height:auto;transform-origin:50% 89%}\n.cg-scene[data-team-move=\"idle\"] .cg-team-stage-mate svg{animation:qfTeamIdle 2.2s ease-in-out var(--tm-delay) infinite}\n.cg-scene[data-team-move=\"peak\"],.cg-scene[data-team-move=\"rainbow\"]{--team-beat:.80s;--team-accent:#ffe093;--team-mark:\"✦\"}\n.cg-scene[data-team-move=\"rainbow\"]{--team-beat:.60s;--team-accent:#f7baff;--team-mark:\"♪\"}\n.cg-scene:is([data-team-move=\"peak\"],[data-team-move=\"rainbow\"]) .cg-team-stage-mate svg{animation:qfTeamDance var(--team-beat) ease-in-out var(--tm-delay) infinite}\n.cg-scene:is([data-team-move=\"peak\"],[data-team-move=\"rainbow\"]) .cg-team-stage-mate::after{content:var(--team-mark);position:absolute;top:0;right:0;color:var(--team-accent);text-shadow:0 1px 2px #252037;font-size:13px;animation:qfTeamSpark calc(var(--team-beat) * 2) ease-out var(--tm-delay) infinite}\n.cg-scene:is([data-team-move=\"peak\"],[data-team-move=\"rainbow\"]) #cgMan{animation:qfDriverDance var(--team-beat) ease-in-out infinite}\n.cg-scene:is([data-team-move=\"peak\"],[data-team-move=\"rainbow\"]) #cgMan .mn-ar{animation:qfDriverArms var(--team-beat) ease-in-out infinite}\n.cg-scene:is([data-team-move=\"peak\"],[data-team-move=\"rainbow\"]) #cgMan .mn-ar.r{animation-direction:reverse}\n@keyframes qfTeamIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(2deg)}}\n@keyframes qfTeamDance{0%,100%{transform:translate(-2px,0) rotate(-9deg)}25%{transform:translate(0,-8px) rotate(8deg)}50%{transform:translate(2px,0) rotate(9deg)}75%{transform:translate(0,-8px) rotate(-8deg)}}\n@keyframes qfTeamSpark{0%,100%{opacity:0;transform:translateY(1px)}32%{opacity:1}85%{opacity:0;transform:translateY(-12px)}}\n@media(max-width:360px){.cg-team-stage-mate{width:32px}}\n@media(prefers-reduced-motion:reduce){.cg-team-stage-mate svg,.cg-team-stage-mate::after,.cg-scene[data-team-move] #cgMan,.cg-scene[data-team-move] #cgMan .mn-ar{animation:none!important}.cg-team-stage-mate::after{content:none!important}}\n";
 function petMood(spr){
   var sc=$('#cgScene'); if(!sc) return;
   spr=spr||$('#cgPetSprite');
-  var mode=spr&&!spr.hidden&&T.entered&&!document.hidden&&!reduced()?(T.combo>=CB_TIER[2][0]?'rainbow':peakOn()?'peak':'idle'):'';
-  if(mode){if(sc.getAttribute('data-pet-move')!==mode) sc.setAttribute('data-pet-move',mode);}
-  else if(sc.hasAttribute('data-pet-move')) sc.removeAttribute('data-pet-move');
+  var stage=$('#cgTeamStage');
+  var mode=T.entered&&!document.hidden&&!reduced()?(T.combo>=CB_TIER[2][0]?'rainbow':peakOn()?'peak':'idle'):'';
+  function paintMode(attr,show){
+    if(show&&mode){if(sc.getAttribute(attr)!==mode) sc.setAttribute(attr,mode);}
+    else if(sc.hasAttribute(attr)) sc.removeAttribute(attr);
+  }
+  paintMode('data-pet-move',spr&&!spr.hidden);
+  paintMode('data-team-move',stage&&!stage.hidden);
 }
 function petReady(){ return S&&S.pet&&(S.pet.own>0||S.sp.total>0); }
 function petProgress(){ return Math.max(0,S.st.dels-S.pet.base); }
@@ -3322,7 +3328,7 @@ function tmTxt(p,v){
 function tmNew(){ return {lv:1,xp:0,a:0,ck:'',td:'',tn:0,s:0,eq:{}}; }
 function tmEnsure(){
   var z=tmS();
-  if(tmOn()&&!z.st0){ z.st0=1; if(!z.own.jun){ z.own.jun=tmNew(); if(z.team.length<tmSlots()) z.team.push('jun'); } tmDirty(); save(); return true; }
+  if(tmOn()&&!z.st0){ z.st0=1; if(!z.own.jun){ z.own.jun=tmNew(); if(z.team.length<tmSlots()) z.team.push('jun'); } tmDirty(); save(); paintTeamStage(); return true; }
   return false;
 }
 /* 면접: 하루 3명, 다시 부르기는 하루 5번 */
@@ -3378,6 +3384,22 @@ function tmFace(p,o,tr){
   if(tr) for(s in tr) e[s]=tr[s];
   if(!e.bt) e.bt=p.L.g?'b2':'b1';
   return lkArt([1,3,5,8][p.g],{g:p.L.g,hs:p.L.hs,hc:p.L.hc,sk:p.L.sk,eq:e});
+}
+/* Read the existing active assignments, not the bench or branch staff. */
+function paintTeamStage(){
+  var stage=$('#cgTeamStage'); if(!stage||!S) return;
+  var z=S.tm, ids=z&&z.own&&Array.isArray(z.team)?z.team.filter(function(id){return !!(TM_BY[id]&&z.own[id]);}).slice(0,5):[];
+  var key=JSON.stringify(ids.map(function(id){return [id,z.own[id].eq||{}];}));
+  if(stage.getAttribute('data-team-key')!==key){
+    var lanes=[78,35,89,24,46], rows=[1,2,13,12,10];
+    stage.setAttribute('data-team-key',key);
+    stage.innerHTML=ids.map(function(id,i){
+      var p=TM_BY[id];
+      return '<span class="cg-team-stage-mate" data-team-id="'+id+'" style="--tm-lane:'+lanes[i]+'%;--tm-row:'+rows[i]+'px;--tm-delay:'+(-i*0.085).toFixed(3)+'s" title="'+esc(p.n)+'">'+tmFace(p,z.own[id])+'</span>';
+    }).join('');
+  }
+  stage.hidden=!ids.length;
+  petMood();
 }
 function tmScene(p,w){
   var ln=w?p.s5:p.s3;
@@ -3510,7 +3532,7 @@ function tmDressHTML(p,o){
   return h;
 }
 function tmPaint(){ var b=$('#tmBox'); if(b) b.innerHTML=tmDetail(); if(T.tab==='card') renderList(true); }
-function tmAfter(){ tmDirty(); calc(); save(); touch(true); tmPaint(); }
+function tmAfter(){ tmDirty(); calc(); save(); touch(true); paintTeamStage(); tmPaint(); }
 function tmAct(a,t){
   var k=t.getAttribute('data-k')||'', z=tmS(), p=TM_BY[k], o=z.own[k], d=kstDay(), c;
   if(a==='tmv'){ T.tmv=k||'team'; sClick(); renderList(true); return true; }
@@ -3523,7 +3545,7 @@ function tmAct(a,t){
     if(!p||o||z.ap.indexOf(k)<0) return false; c=tmHireC(p); if(!tmPay(c)) return false;
     z.own[k]=tmNew(); z.ap=z.ap.filter(function(x){ return x!==k; });
     if(z.team.length<tmSlots()) z.team.push(k);
-    tmDirty(); calc(); save(); touch(true); renderList(true); tmReveal(p); return true;
+    tmDirty(); calc(); save(); touch(true); paintTeamStage(); renderList(true); tmReveal(p); return true;
   }
   if(a==='tmparty'){
     if(z.ms===d||!z.team.length) return false; c=tmPartyC(); if(!tmPay(c)) return false;
@@ -4609,7 +4631,7 @@ function setTab(t){
   sClick();
   renderList(true);
 }
-function paintAll(){ calc(); paintVeh(false); paintTop(true); paintMs(); renderTabs(); renderList(true); paintQuick(true); paintGoal(); spPaint(Date.now()); petPaint(); paintCombo(); if(T.pc) paintParcel(false); }
+function paintAll(){ calc(); paintVeh(false); paintTop(true); paintMs(); renderTabs(); renderList(true); paintQuick(true); paintGoal(); spPaint(Date.now()); paintTeamStage(); petPaint(); paintCombo(); if(T.pc) paintParcel(false); }
 
 function loop(){
   if(!T.on||!S) return;
@@ -7274,7 +7296,7 @@ function html(){
       '<div class="cg-buffs" id="cgBuffs"></div></div>'+
     '<div class="cg-scene" id="cgScene" data-sc="0" role="button" tabindex="0" aria-label="택배 상자를 눌러 배송하기">'+
       lvSky()+'<div class="cg-stars"></div><div class="cg-city"></div><div class="cg-deco" id="cgDeco"></div><div class="cg-town" id="cgTown" aria-hidden="true"></div><div class="cg-road"><i></i></div>'+lvLayers()+
-      '<div class="cg-veh" id="cgVeh"><span class="cg-veh-in">🚶</span></div>'+manHTML()+'<div class="cg-fever">FEVER</div>'+
+      '<div class="cg-veh" id="cgVeh"><span class="cg-veh-in">🚶</span></div><div class="cg-team-scene" id="cgTeamStage" aria-hidden="true" hidden></div>'+manHTML()+'<div class="cg-fever">FEVER</div>'+
       lvTop()+
       '<div class="cg-combo" id="cgCombo" hidden></div>'+
       '<div class="cg-pctag" id="cgPcTag"></div>'+
@@ -7397,7 +7419,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
