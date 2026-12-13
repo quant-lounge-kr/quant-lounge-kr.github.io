@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-11">
+<meta name="qf-ver" content="2026.12.13-12">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7598,7 +7598,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-11';
+const QF_VER = '2026.12.13-12';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15671,6 +15671,11 @@ function cgMerge(L,R){
   o.field=JSON.parse(JSON.stringify(fp));
   o.field.shifts=Math.max(ff,fr); o.field.last=fs.last||null;
   if(cgN(fp.shifts)<o.field.shifts)o.field.run=null;
+  var l3=L.f3||{},r3=R.f3||{},ta=cgN(l3.at),tb=cgN(r3.at);
+  var p3=ta===tb?(newer===R?r3:l3):(tb>ta?r3:l3),dl=cgN(l3.done),dr=cgN(r3.done),end3=dl===dr?p3:dr>dl?r3:l3;
+  o.f3=JSON.parse(JSON.stringify(p3));o.f3.done=Math.max(dl,dr);o.f3.last=end3.last||null;
+  if(cgN(p3.done)<o.f3.done)o.f3.run=null;
+
   o.alley={}; ['harin','seojun','yuna','taeo','minji','home'].forEach(function(k){
     var l=(L.alley&&L.alley[k])||{}, r=(R.alley&&R.alley[k])||{};
     var lp=Array.isArray(l.p)?l.p.slice(0,3):[], rp=Array.isArray(r.p)?r.p.slice(0,3):[];
