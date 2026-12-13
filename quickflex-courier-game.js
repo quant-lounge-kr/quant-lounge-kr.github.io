@@ -664,11 +664,11 @@ var CS_SHOP=[
 ];
 var CS={tab:'home',bet:5,note:'',tone:'',reels:[0,1,2],wheel:null,pick:'red',mem:null,park:null,timer:0,tick:0,token:0};
 var CS_SUMMONS=[
-  {n:'흑요성룡 아르크',kind:'용 · 잿불',cost:650,c:'#ff9b63',bg:'#472632',fx:'잿불 비행',txt:'날개를 펼쳐 불씨를 흩뿌려요.'},
-  {n:'오로라 유니콘 루미',kind:'유니콘 · 별빛',cost:500,c:'#a1fff4',bg:'#274454',fx:'별빛 도약',txt:'도약할 때 발밑에 오로라 고리가 번져요.'},
-  {n:'화석왕 크라그',kind:'티라노 · 황금 화석',cost:750,c:'#ffd390',bg:'#553428',fx:'화석 발구름',txt:'발을 구를 때 황금빛 지진파가 퍼져요.'},
-  {n:'택배기갑 오메가',kind:'장갑 로봇 · 플라스마',cost:950,c:'#8cddff',bg:'#242c53',fx:'추진기 점화',txt:'추진기를 켜고 푸른 불꽃을 내며 떠올라요.'},
-  {n:'네온 거인 브릭',kind:'괴력 거인 · 에너지',cost:1100,c:'#d0ff86',bg:'#35452c',fx:'지면 강타',txt:'주먹을 내리치면 초록빛 파동이 터져요.'}
+  {n:'흑요성룡 아르크',kind:'용 · 잿불',cost:650,c:'#ff9b63',bg:'#472632',fx:'잿불 비행',stat:'fever',pct:25,statLabel:'피버 중 터치 수익',txt:'날개를 펼쳐 불씨를 흩뿌려요.'},
+  {n:'오로라 유니콘 루미',kind:'유니콘 · 별빛',cost:500,c:'#a1fff4',bg:'#274454',fx:'별빛 도약',stat:'rainbow',pct:18,statLabel:'무지개 콤보(60+) 터치 수익',txt:'도약할 때 발밑에 오로라 고리가 번져요.'},
+  {n:'화석왕 크라그',kind:'티라노 · 황금 화석',cost:750,c:'#ffd390',bg:'#553428',fx:'화석 발구름',stat:'special',pct:25,statLabel:'특수 배송 완료 보상',txt:'발을 구를 때 황금빛 지진파가 퍼져요.'},
+  {n:'택배기갑 오메가',kind:'장갑 로봇 · 플라스마',cost:950,c:'#8cddff',bg:'#242c53',fx:'추진기 점화',stat:'auto',pct:12,statLabel:'직원 자동 수익',txt:'추진기를 켜고 푸른 불꽃을 내며 떠올라요.'},
+  {n:'네온 거인 브릭',kind:'괴력 거인 · 에너지',cost:1100,c:'#d0ff86',bg:'#35452c',fx:'지면 강타',stat:'parcel',pct:30,statLabel:'상자 배송 완료 보상',txt:'주먹을 내리치면 초록빛 파동이 터져요.'}
 ];
 var CS_SUMMON_ART=[
   '<path fill="#632849" d="M66 61 21 20 9 70l22-14 4 22 32-6 35-47 4 50-18-12-2 18z"/><path fill="#db6051" d="M22 26l33 38-20-11-10-13-8 23zm77 7L77 68l11-13 11 8z"/><path fill="none" stroke="#8b3d61" stroke-width="9" d="M84 81q26 9 26-14"/><path fill="#ffb36b" d="m109 65 1-12 7 8-5 11z"/><path fill="#45314e" d="M69 49q34 27 16 39l-10 6-1 6H58l4-8-12-10-7 14H30l6-9 9-20z"/><path fill="#aa565e" d="M47 67q20 8 27-3l5 13-19 12-16-9z"/><path fill="#482945" d="m40 40 11-13 18 5 11 13-9 16-21 3-13-6-11 1-5-9z"/><path fill="#ffd6a0" d="m48 39-8-19 13 11m11 6 12-14-1 17M27 57l5 7 3-7 5 4 3-5"/><path fill="#ffcb77" d="m36 47 15-6-4 7-8 3z"/><path fill="none" stroke="#f88768" stroke-width="2" d="m46 70 13 5 10-3m-18 7 11 4 7-3m11-25 12-9"/>',
@@ -677,18 +677,31 @@ var CS_SUMMON_ART=[
   '<path fill="#34526a" d="m36 53-13 6-7 20 7 10 13-2 7-17m39-18 13 5 10 18-5 13-17-1-5-16"/><path fill="#374369" d="m50 70-9 17-2 11 17 1 7-12 5 12 16-1-2-16-12-11z"/><path fill="#648ca7" d="M42 50l13-8h18l12 11-6 24-21 8-16-9z"/><path fill="#a7b5cf" d="m39 35 12-13 20-3 16 13-2 16-15 10-26-5z"/><path fill="#243850" d="m45 37 31-5 5 5-3 9-23 3-8-5z"/><path fill="#a5f8ff" stroke="none" d="m50 39 10-2 1 5-9 2zm16-3 10-2-3 5-8 2z"/><path fill="#83ecff" d="m61 54 12 4-1 11-10 7-10-8 1-9z"/><path fill="none" stroke="#81e8ff" stroke-width="2" d="m22 73 8 1 3-7m59 0 4 7 5 1m-52 17 6-2m19-1 6 3"/><path fill="#57c5ec" d="m44 97-1 11 9-10m22 0 4 10 6-11"/>',
   '<path fill="#43543c" d="M43 75l-10 12 1 13 15 1 9-15 9 1 5 14 18-2-1-16-12-9z"/><path fill="#466351" d="M38 50q-23 1-25 19l-2 14q7 9 24 3l14-17m33-19q20-4 24 17l5 16q-11 9-27 4L72 67"/><path fill="#879c50" d="M35 62q19-13 48-10l12 17-13 12-20 5-18-6z"/><path fill="#a1af65" d="M41 34l8-8h25l13 8-2 18-9 11-24-1-12-9z"/><path fill="#374736" d="m41 35 10-13 18-3 18 10v10l-11-5-14 3-10-5-12 9z"/><path fill="#dfed91" stroke="none" d="m47 43 13 3-10 3zm18 3 13-3-2 6z"/><path fill="none" d="m51 55 9-4 12 3m-51 21 9 2m60-3 10-1"/><path stroke="#d8ff80" stroke-width="2" fill="none" d="m26 64-3 6 5 3-4 9m46-12 9-4 4 4 13-4m-61 22 7 4-2 6"/><path fill="#a5ea70" d="m8 48 10 6-5 4 4 8-9-5 3-4z"/>'
 ];
+function csSummonActive(){
+  var o=S&&S.casino;
+  return o&&o.summonOn>=0&&(o.summons&(1<<o.summonOn))?CS_SUMMONS[o.summonOn]:null;
+}
+function csSummonX(kind){
+  var m=csSummonActive();
+  return m&&m.stat===kind?1+m.pct/100:1;
+}
+function csSummonTapX(){
+  // The equipped summon can grant only one perk. Only physical taps earn this multiplier.
+  var m=csSummonActive();
+  return m&&((m.stat==='fever'&&peakOn())||(m.stat==='rainbow'&&T.combo>=CB_TIER[2][0]))?1+m.pct/100:1;
+}
 function csSummonArt(i){
   return '<svg class="cs-summon-art" viewBox="0 0 120 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#201c31" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+CS_SUMMON_ART[i]+'</g></svg>';
 }
 function csSummonHTML(o){
-  return '<section class="cs-summon-shop"><header><small>◆ 전설 소환소</small><h4>배달길에 전설이 따라온다</h4><p>종마다 다른 전신, 피버·무지개 효과. 정해진 칩으로 원하는 소환수를 데려와요.</p></header><div class="cs-summon-list">'+CS_SUMMONS.map(function(s,i){
+  return '<section class="cs-summon-shop"><header><small>◆ 전설 소환소</small><h4>배달길에 전설이 따라온다</h4><p>각자 다른 배송 능력과 피버·무지개 연출. 원하는 소환수를 골라 데려와요.</p></header><div class="cs-summon-list">'+CS_SUMMONS.map(function(s,i){
     var owns=!!(o.summons&(1<<i)),on=o.summonOn===i,ready=CS.summonConfirm===i;
-    return '<article style="--summon:'+s.c+';--summon-bg:'+s.bg+'"><div class="cs-summon-portrait'+(CS.summonPreview===i?' preview':'')+'">'+csSummonArt(i)+'<i></i></div><div class="cs-summon-copy"><small>전설 · '+s.kind+'</small><b>'+s.n+'</b><p><strong>'+s.fx+'</strong> · '+s.txt+'</p><div class="cs-summon-actions">'+
+    return '<article style="--summon:'+s.c+';--summon-bg:'+s.bg+'"><div class="cs-summon-portrait'+(CS.summonPreview===i?' preview':'')+'">'+csSummonArt(i)+'<i></i></div><div class="cs-summon-copy"><small>전설 · '+s.kind+'</small><b>'+s.n+'</b><p><strong>'+s.fx+'</strong> · '+s.txt+'</p><div class="cs-summon-stat"><span>'+s.statLabel+'</span><strong>+'+s.pct+'%</strong></div><div class="cs-summon-actions">'+
       csButton('summonpreview',CS.summonPreview===i?'연출 끄기':'연출 보기',i,false,'','aria-pressed="'+(CS.summonPreview===i)+'"')+
       (owns?csButton('summonwear',on?'동행 해제':'동행하기',i,false,on?'':'hot'):
       csButton(ready?'summonbuy':'summonask',o.chips<s.cost?s.cost+'칩 필요':ready?s.cost+'칩으로 확정':s.cost+'칩',i,o.chips<s.cost,'hot'))+
       '</div></div></article>';
-  }).join('')+'</div><p>기존 배송 짝꿍과 함께 등장해요. 배송 수익과 미니게임 확률은 바뀌지 않아요.</p></section>';
+  }).join('')+'</div><p>전설 소환수는 한 마리만 동행하고 기존 배송 짝꿍은 그대로예요. 능력은 배송 게임에만 적용되며 카지노 확률·칩 보상은 그대로예요.</p></section>';
 }
 function csSummonPaint(){
   var spr=$('#cgSummon'),o=csRead();if(!spr)return;
@@ -755,7 +768,7 @@ function csBaccHTML(){
       return csButton('baccpick','<b>'+CS_BACC_LABEL[k]+'</b><small>'+({player:'2배',banker:'1.95배',tie:'9배'})[k]+'</small>',k,false,(pick===k?'hot':'')+' pick-'+k,'aria-pressed="'+(pick===k)+'"');
     }).join('')+'</div>'+
     csBets()+csButton('baccdeal',spin?'카드 공개 중…':hand?'다음 판 · 카드 받기':'카드 받기',null,csRead().chips<CS.bet,'hot wide')+
-    csButton('tab','◆ 전설 소환소','summon',false,'wide')+
+    csButton('tab','◆ 전설 소환소','shop',false,'wide')+
     csRules('규칙과 배당','카드 합계의 일의 자리가 점수예요. A는 1점, 10·J·Q·K는 0점이에요. 첫 두 장으로 어느 한쪽이 8점 또는 9점을 내면 추가 카드 없이 끝나요. 뱅커 적중 배당은 칩 단위로 내림하며, 타이에 플레이어·뱅커를 골랐다면 참가 칩이 반환돼요.');
 }
 function csBaccFace(c){
@@ -1047,8 +1060,7 @@ function csShopHTML(){
     return '<article><span class="cs-shop-art cs-art-'+i+'">'+g.ic+'</span><div><b>'+g.n+'</b><small>이전에 획득한 장식</small></div>'+
       csButton('equip',on?'사용 중 · 끄기':'착용하기',i,false,on?'hot':'')+'</article>';
   }).join('');
-  return csButton('tab','◆ 전설 소환소','summon',false,'hot wide')+'<div class="cs-shop"><div class="cs-shop-lock"><b>🔒 상품 미구현</b><small>새 상품을 준비 중이에요. 지금은 칩을 쓰지 않고 모아둘 수 있어요.</small></div>'+
-    (existing?'<b>내 보관함</b>'+existing:'')+'</div>';
+  return csSummonHTML(o)+(existing?'<div class="cs-shop"><b>내 장식 보관함</b>'+existing+'</div>':'');
 }
 function csHTML(){
   var o=csRead(), day=csDaily(), tab=CS.tab, g=CS_GAMES.find(function(a){return a[0]===tab;});
@@ -1137,13 +1149,15 @@ function csAct(a,i){
     b=CS.park;b.stop=csPos(b);b.on=false;var e=Math.abs(b.stop-b.target),rw=e<=3?24:e<=7?15:e<=12?6:0;
     csNotice((e<=3?'완벽 정차':rw?'정차 성공':'정차선을 벗어났어요')+' · 목표 차이 '+e+csSkill('park',rw),rw?'win':'loss');
   }
-  else if(a.indexOf('cssummon')===0&&CS.tab==='summon'&&Number.isInteger(n)&&CS_SUMMONS[n]){
+  else if(a.indexOf('cssummon')===0&&(CS.tab==='shop'||CS.tab==='summon')&&Number.isInteger(n)&&CS_SUMMONS[n]){
     var summon=CS_SUMMONS[n], bit=1<<n, own=!!(o.summons&bit);
     if(a==='cssummonpreview'){CS.summonPreview=CS.summonPreview===n?-1:n;CS.summonConfirm=-1;csNotice('');}
     else if(a==='cssummonask'&&!own&&o.chips>=summon.cost){CS.summonConfirm=n;csNotice(summon.n+' · 확정 버튼을 한 번 더 누르면 '+summon.cost+'칩을 사용해요.');}
     else if(a==='cssummonbuy'&&CS.summonConfirm===n&&!own&&o.chips>=summon.cost){
-      csGain(-summon.cost);o.summons|=bit;o.summonOn=n;CS.summonConfirm=-1;csSave();csSummonPaint();csNotice(summon.n+' · 동행을 시작했어요.','win');
-    }else if(a==='cssummonwear'&&own){o.summonOn=o.summonOn===n?-1:n;CS.summonConfirm=-1;csSave();csSummonPaint();csNotice(o.summonOn<0?'전설 소환수 동행 해제':summon.n+' 동행 중');}
+      csGain(-summon.cost);o.summons|=bit;o.summonOn=n;CS.summonConfirm=-1;csSave();csSummonPaint();paintTop(true);csNotice(summon.n+' · '+summon.statLabel+' +'+summon.pct+'%','win');
+      // Status includes the equipped perk, not merely the purchase result.
+
+    }else if(a==='cssummonwear'&&own){o.summonOn=o.summonOn===n?-1:n;CS.summonConfirm=-1;csSave();csSummonPaint();paintTop(true);csNotice(o.summonOn<0?'전설 소환수 동행 해제':summon.n+' 동행 중');}
     else return false;
   }
   else if(a==='csequip'&&CS.tab==='shop'&&Number.isInteger(n)&&CS_SHOP[n]&&(o.own&(1<<n))){
@@ -2101,7 +2115,7 @@ function spCanOffer(o){ return S.tut>=2&&S.st.dels>=8&&S.st.dels>=o.gate&&o.done
 function spNeed(a){ return Math.ceil(SP_CASES[a.id].nTap*(a.mode==='cart'?0.5:1)); }
 function spReward(mode){
   var c=C(), amount=Math.max(30,c.cps*42,c.tap*20);
-  return Math.min(Number.MAX_SAFE_INTEGER,Math.floor(amount*(mode==='staff'?0.5:(mode==='cart'?1.15:1))));
+  return Math.min(Number.MAX_SAFE_INTEGER,Math.floor(amount*(mode==='staff'?0.5:(mode==='cart'?1.15:1))*csSummonX('special')));
 }
 function spCanMode(mode){
   return mode==='tap'||(mode==='staff'&&S.hp.some(function(n){ return n>0; }))||(mode==='cart'&&(S.eq[2]||0)>0);
@@ -2171,7 +2185,7 @@ function spStart(id,mode){
 }
 function deliver(){
   var pc=T.pc, p=pc.p, now=Date.now();
-  var v=tapNow()*pc.need*0.35*p.x*(1+cardB('del'))*comboMult()*znPcX(), extra='';
+  var v=tapNow()*pc.need*0.35*p.x*(1+cardB('del'))*comboMult()*znPcX()*csSummonX('parcel'), extra='';
   if(p.fresh&&now-pc.t0<=p.fresh*1000){ v*=1.5; extra='신선 보너스 ×1.5'; }
   earn(v);
   S.st.dels++; msProg('del',1); tmDel(); petNudge();
@@ -4307,7 +4321,7 @@ var NEWB_SEC=180;
 function newbX(){ return S&&!S.rb&&S.st.play<NEWB_SEC?1.5:1; }
 function tapBaseNow(){ return C().tap*wxTap()*newbX(); }
 function tapNow(){ return tapBaseNow()*(buffX('tap')+(peakOn()?2:0))*(legacyHasGlove()?1.10:1); }
-function cpsNow(){ return C().cps*buffX('cps')*(peakOn()?2:1)*todCps()*newbX(); }
+function cpsNow(){ return C().cps*csSummonX('auto')*buffX('cps')*(peakOn()?2:1)*todCps()*newbX(); }
 
 function lvEl(cls,txt,parent){
   var p=parent||$('#cgLife'); if(!p) return null;
@@ -4893,7 +4907,7 @@ function doTap(x,y,auto){
   T.comboAt=now; T.mt=(T.mt||0)+1;
   if(T.combo>S.st.combo) S.st.combo=T.combo;
   msProg('combo',T.combo);
-  var v=tapNow()*comboMult();
+  var v=tapNow()*comboMult()*csSummonTapX();
   S.st.taps++;
   T.tipN++;
   var tip=false;
@@ -5043,7 +5057,7 @@ function applyAway(silentUnder){
   var rent0=S.rentAcc;
   if(C().rent>0) S.rentAcc=Math.min(rentCap(),S.rentAcc+C().rent*el);
   var rentAdd=S.rentAcc-rent0;
-  var parts=awayParts(el), use=parts.base+parts.extra, rate=parts.rate, v=C().cps*parts.weightedSeconds;
+  var parts=awayParts(el), use=parts.base+parts.extra, rate=parts.rate, v=C().cps*csSummonX('auto')*parts.weightedSeconds;
   if(v>0&&Number.isFinite(v)){
     if(el>=(silentUnder||60)){
       var prior=S.awayReceipt;
@@ -5142,7 +5156,7 @@ function paintVeh(anim){
   try{ znPaintVeh(); }catch(e){}
 }
 function paintTop(force){
-  var cps=cpsNow(), tap=tapNow();
+  var cps=cpsNow(), tap=tapNow()*csSummonTapX();
   var rk=careerOf(S.st.earnAll);
   var set=function(id,t){ var e=$(id); if(e&&e.textContent!==t) e.textContent=t; };
   set('#cgMoney',won(S.m));
@@ -8057,7 +8071,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS+CS_DETAIL_CSS+CS_SUMMON_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS+CS_DETAIL_CSS+CS_SUMMON_CSS+'\n.cg .cs-summon-stat{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding:4px 6px;margin:2px 0 4px;border-left:2px solid var(--summon);border-radius:3px;background:#171524;color:#f6edff;font-size:10px}.cg .cs-summon-stat strong{font-size:12px;color:var(--summon);white-space:nowrap}'; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
