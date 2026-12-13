@@ -11,7 +11,7 @@ var KEY='qf_courier_v1', SNDKEY='qf_courier_snd', VER=2;
 var API=null, ROOT=null, S=null, LIB={anime:null,motion:null};
 var T={on:false,timer:0,last:0,wall:0,saveAt:0,touchAt:0,tab:'eq',qty:1,rush:0,rushAt:0,peakUntil:0,
   buffs:{cps:null,tap:null},call:null,callNext:0,tapTimes:[],autoAcc:0,cache:null,listAt:0,fx:0,introDone:false,
-  shown:{money:-1,cps:-1,tap:-1},bumpAt:0,modalQ:[],modalOpen:false,earnMs:0,tipN:0,achAt:0,rank:-1,listH:'',hold:0,awayV:0};
+  shown:{money:-1,cps:-1,tap:-1},bumpAt:0,modalQ:[],modalOpen:false,earnMs:0,tipN:0,achAt:0,rank:-1,listH:'',hold:0,awayNotice:false,awayShown:0};
 
 /* ---------------- 데이터 ---------------- */
 var EQUIP=[
@@ -50,11 +50,12 @@ var VEH=[
   {ic:'🛰️',n:'위성 배송망',c:5e18,x:3,sc:4},
   {ic:'🪐',n:'행성 간 택배',c:1e22,x:3,sc:4}
 ];
+var AWAY_BASE_RATE=0.4;
 var PERKS=[
   {id:'boost',ic:'💰',n:'단가 협상',d:'모든 수익 +10%',max:999,cost:function(l){ return Math.round(12*Math.pow(1.32,l)); }},
   {id:'auto',ic:'👆',n:'손가락 알바',d:'1초마다 자동 배송 +1번',max:10,cost:function(l){ return 8+l*6; }},
   {id:'off',ic:'🌙',n:'야간 근무',d:'자리 비움 수익 최대 시간 +1시간',max:10,cost:function(l){ return 5+l*5; }},
-  {id:'offr',ic:'🛌',n:'숙면 보너스',d:'자리 비움 수익 효율 +6% (기본 70%)',max:5,cost:function(l){ return 10+l*10; }},
+  {id:'offr',ic:'🛌',n:'숙면 보너스',d:'자리 비움 수익 효율 +6%p (기본 '+Math.round(AWAY_BASE_RATE*100)+'%)',max:5,cost:function(l){ return 10+l*10; }},
   {id:'call',ic:'📞',n:'콜 단골',d:'급한 콜이 10% 더 자주 와요',max:5,cost:function(l){ return 12+l*8; }},
   {id:'peak',ic:'⚡',n:'체력 단련',d:'피크 타임 +3초',max:5,cost:function(l){ return 10+l*8; }},
   {id:'start',ic:'🎒',n:'창업 자금',d:'새 출발할 때 차량 한 단계 더 갖고 시작',max:3,cost:function(l){ return [30,80,200][l]||999; }}
@@ -1228,6 +1229,7 @@ function setImm(on){
     ROOT.scrollTop=0;
     T.dkOk=0; dkEnsure();
     T.layHt=T.layHb=null; layoutImm(); setTimeout(layoutImm,60); setTimeout(layoutImm,400);
+    bindImmLayout();
     if(!T.resz){ T.resz=1; window.addEventListener('resize',function(){ T.layHt=T.layHb=null; layoutImm(); }); }
     clearInterval(T.immIv);
     T.immIv=setInterval(function(){ if(T.imm&&T.ph&&T.ph.parentNode&&!T.ph.getClientRects().length){ try{ leave(); }catch(e){ setImm(false); } } },600);
@@ -1237,6 +1239,7 @@ function setImm(on){
     var dks=$('#cgSheet'); if(dks) dks.classList.remove('dock'); closeSheetNow();
     document.documentElement.classList.remove('cg-lock');
     T.imm=false;
+    if(T.layObs){ T.layObs.disconnect(); T.layObs=null; }
     if(T.ph&&T.ph.parentNode){ T.ph.parentNode.insertBefore(ROOT,T.ph); T.ph.parentNode.removeChild(T.ph); }
     fsExit();
   }
@@ -1585,6 +1588,8 @@ function cardTabHTML(){
 /* ---------- 승진 ---------- */
 function promote(r){
   if(!S||r<=S.story) return;
+  /* Keep first story pending on saved story=-1. stEnd catches up later ranks. */
+  if(S.story<0){ firstShiftStory(); return; }
   if(T.st||T.storyQ){ return; }
   var un=[], i;
   for(i=Math.max(0,S.story+1);i<=r;i++) un=un.concat(CAREER[i].un);
@@ -1719,14 +1724,22 @@ function assetHTML(){
 
 /* ---------- 수습 교육 (처음 4단계) ---------- */
 var COACH=[
-  {t:'상자를 톡톡 눌러 첫 배송을 끝내 봐요!',sel:'#cgScene',done:function(){ return S.st.dels>=1; }},
-  {t:'장비 탭에서 🧤 목장갑을 사면 터치 수익이 올라요',sel:'[data-k="e0"] .cg-buy',tab:'eq',done:function(){ return (S.eq[0]||0)>=1; }},
+  {t:'가운데 상자를 톡톡 눌러 첫 배송을 끝내 봐요!',sel:'#cgBox',done:function(){ return S.st.dels>=1; }},
+  {t:'첫 배송 완료! 장비에서 🧤 목장갑을 사면 터치 수익이 올라요',sel:'[data-k="e0"] .cg-buy',tab:'eq',done:function(){ return (S.eq[0]||0)>=1; }},
   {t:'직원 탭에서 🧒 알바생을 뽑으면 쉬는 동안에도 벌어요',sel:'[data-k="h0"] .cg-buy',tab:'hp',need:'hire',wait:'300원을 벌면 신입 기사로 승진해요. 조금만 더 배송해요!',done:function(){ return (S.hp[0]||0)>=1; }},
   {t:'빠르게 연타해서 피크 게이지를 꽉 채워요 ⚡',sel:'#cgRushWrap',done:function(){ return S.st.peaks>=1; }}
 ];
 function clearHl(){ $$('.cg-hl').forEach(function(e){ e.classList.remove('cg-hl'); }); }
+function firstShiftStoryReady(){
+  return !!(S&&S.story<0&&(S.tut>=COACH.length||((S.eq[0]||0)>=1&&S.st.dels>=1)));
+}
+function firstShiftStory(){
+  if(!T.entered||!T.introDone||T.modalOpen||T.rg||T.st||T.storyQ||!firstShiftStoryReady()) return false;
+  T.pendUn=[]; storyModal(0); return true;
+}
 function tutTick(){
   var co=$('#cgCoach'); if(!co) return;
+  firstShiftStory();
   if(!S||S.tut>=COACH.length||!T.introDone||T.modalOpen||T.rg){ if(!co.hidden){ co.hidden=true; clearHl(); } if(S&&S.tut>=COACH.length) return; if(T.modalOpen||T.rg||!T.introDone) return; }
   var st=COACH[S.tut];
   if(st.done()){
@@ -1797,6 +1810,11 @@ function paintQuick(force){
   if(has('inv')){ var tv=0,tc=0; FUNDS.forEach(function(f){ tv+=(S.inv.x[f.id]||0)*(S.inv.p[f.id]||100); tc+=S.inv.c[f.id]||0; }); if(tc>0){ var pl=(tv/tc-1)*100; h+='<button type="button" class="cg-chip" data-cg="goinv">📈 '+(pl>=0?'+':'')+pl.toFixed(1)+'%</button>'; } }
   if(h!==T.qH){ T.qH=h; el.innerHTML=h; el.hidden=!h; }
 }
+function paintProgress(el,value){
+  if(!el) return;
+  var tx='scaleX('+String(Number(value.toFixed(3)))+')';
+  if(el.style.transform!==tx) el.style.transform=tx;
+}
 function paintGoal(){
   var el=$('#cgGoal'); if(!el) return;
   var t='', p=0, act='';
@@ -1808,12 +1826,12 @@ function paintGoal(){
     if(p>=1) t='✅ '+v.ic+' '+v.n+' 살 수 있어요! 눌러서 차량 탭으로';
   }else if(canRebirth()){ t='🌅 새 출발로 명성 +'+fameGain()+' 받을 수 있어요'; p=1; act='rec'; }
   if(!t){ if(!el.hidden) el.hidden=true; return; }
-  el.hidden=false;
-  el.setAttribute('data-go',act);
+  if(el.hidden) el.hidden=false;
+  if(el.getAttribute('data-go')!==act) el.setAttribute('data-go',act);
   var tx=el.querySelector('span'), bar=el.querySelector('i');
   if(tx&&tx.textContent!==t) tx.textContent=t;
-  if(bar) bar.style.transform='scaleX('+Math.max(0,Math.min(1,p)).toFixed(3)+')';
-  el.classList.toggle('ready',p>=1);
+  paintProgress(bar,Math.max(0,Math.min(1,p)));
+  if(el.classList.contains('ready')!==(p>=1)) el.classList.toggle('ready',p>=1);
 }
 var TABS=[['eq','🧤','장비',''],['hp','🧑','직원','hire'],['veh','🚚','차량','veh'],['asset','🏠','자산','home'],['card','🃏','동료','card'],['shop','⭐','상점',''],['rec','🏆','기록','']];
 function renderTabs(){
@@ -1883,13 +1901,26 @@ function sheetClose(){
   if(LIB.motion&&!reduced()){ try{ LIB.motion.animate(s,{y:['0%','100%']},{duration:0.22,ease:'easeIn'}).then(done,done); }catch(e){ done(); } }
   else done();
 }
+function bindImmLayout(){
+  if(T.layObs||typeof ResizeObserver!=='function') return;
+  var obs;
+  try{
+    obs=new ResizeObserver(function(){
+      if(!T.imm||T.layFrame) return;
+      T.layFrame=requestAnimationFrame(function(){ T.layFrame=0; layoutImm(); });
+    });
+    [ROOT,$('.cg-bar'),$('#cgHud'),$('#cgQuick'),$('#cgRushWrap'),$('#cgTabs'),$('#cgSheet')].forEach(function(e){ if(e) obs.observe(e); });
+    T.layObs=obs;
+  }catch(e){ if(obs) obs.disconnect(); }
+}
 function layoutImm(){
   if(!T.imm||!ROOT) return;
-  var r=ROOT.getBoundingClientRect(), top=$('#cgBuffs'), mn=$('.cg-money'), ru=$('#cgRushWrap');
+  var r=ROOT.getBoundingClientRect(), mn=$('.cg-money'), ru=$('#cgRushWrap');
   var hud=$('#cgHud'), tb=(hud&&hud.offsetParent)?hud:mn, ht=tb?Math.round(tb.getBoundingClientRect().bottom-r.top):160, hb=ru?Math.round(r.bottom-ru.getBoundingClientRect().top+6):200;
+  var tbs=$('#cgTabs'), tbh=tbs?Math.round(r.bottom-tbs.getBoundingClientRect().top):0;
   if(T.layHt!==ht){ T.layHt=ht; ROOT.style.setProperty('--ht',ht+'px'); }
   if(T.layHb!==hb){ T.layHb=hb; ROOT.style.setProperty('--hb',hb+'px'); }
-  var tbs=$('#cgTabs'), tbh=tbs?Math.round(r.bottom-tbs.getBoundingClientRect().top):0;
+
   if(T.layTb!==tbh){ T.layTb=tbh; ROOT.style.setProperty('--tbh',tbh+'px'); }
 }
 
@@ -3792,6 +3823,8 @@ var DK_CSS=[
 '.cg.imm{gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important}',
 '.cg.imm>.cg-bar{padding:4px 7px;gap:7px;border-radius:14px}',
 '.cg.imm>.cg-bar .cg-ibtn{width:28px;height:28px;border-radius:9px;font-size:13px}',
+'@media (max-width:600px),(pointer:coarse){.cg.imm>.cg-bar{gap:4px;padding-left:4px;padding-right:4px}.cg.imm>.cg-bar>.cg-ibtn{width:44px;height:44px;position:relative;isolation:isolate;border:0;background:transparent}.cg.imm>.cg-bar>.cg-ibtn::before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);border-radius:9px;z-index:-1;pointer-events:none}.cg.imm>.cg-bar #cgAttDot{top:9px;right:9px}.cg.imm>.cg-bar .cg-money{gap:4px}.cg.imm>.cg-bar .cg-money .mv{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.cg.imm #cgSheet [data-cg="shclose"]{width:44px;height:44px}.cg.imm>.cg-bar>.cg-ibtn:focus-visible,.cg.imm #cgSheet [data-cg="shclose"]:focus-visible{outline:2px solid #ffd878;outline-offset:-2px}}',
+'@media (max-width:350px){.cg.imm>.cg-bar .cg-money .mv{font-size:clamp(14px,5vw,18px)}.cg.imm>.cg-bar .cg-rates span{font-size:9px}}',
 '.cg.imm>.cg-bar .vic{font-size:19px}',
 '.cg.imm>.cg-bar .rk{gap:2px}.cg.imm>.cg-bar .rk b{font-size:13px}.cg.imm>.cg-bar .rk i{font-size:9.5px}.cg.imm>.cg-bar .rk u{height:3px}',
 '.cg.imm>.cg-money{grid-template-columns:auto auto 1fr;grid-template-areas:"v r p";padding:4px 10px;border-radius:14px;column-gap:9px;min-height:36px;box-sizing:border-box}',
@@ -3884,6 +3917,7 @@ function norm(o){
       if(m&&typeof m==='object') r.day.ms.push({k:String(m.k||''),goal:Math.max(1,Number(m.goal)||1),p:Math.max(0,Number(m.p)||0),c:m.c?1:0});
     });
   }
+  r.awayReceipt=awayReceiptNorm(o.awayReceipt);
   /* 2판 항목 · 1판 저장에는 없어요 */
   var at=o.att&&typeof o.att==='object'?o.att:{};
   r.zn=znNorm(o.zn);
@@ -4058,31 +4092,50 @@ ACH.push(
 );
 
 function awayCap(){ return (2+(S.perk.off||0)+S.home)*3600; }
-function awayRate(){ return Math.min(1,0.4+0.06*(S.perk.offr||0)+cardB('off')); }
+function awayRate(){ return Math.min(1,AWAY_BASE_RATE+0.06*(S.perk.offr||0)+cardB('off')); }
+function awayReceiptNorm(r){
+  if(!r||typeof r!=='object'||!Number.isFinite(+r.cash)||!(r.cash>0)||!Number.isFinite(+r.at)||!(r.at>0)) return null;
+  var n=function(v,m){ v=Number(v); return Number.isFinite(v)?Math.max(0,Math.min(m,v)):0; };
+  return {at:+r.at,cash:+r.cash,rent:n(r.rent,Number.MAX_VALUE),elapsed:n(r.elapsed,400*86400),
+    used:n(r.used,400*86400),rate:n(r.rate,1),count:Math.max(1,Math.floor(n(r.count,1000000)))};
+}
+function queueAwayReceipt(){
+  if(!S||!S.awayReceipt||T.awayNotice||!T.entered) return;
+  T.awayNotice=true;
+  queueModal(function(){
+    var r=S.awayReceipt;
+    T.awayShown=r?r.at:0;
+    if(!r) return '<div class="cg-mo-away"><p>이미 확인한 자리 비움 내역이에요.</p><button type="button" class="cg-btn go" data-cg="away">확인</button></div>';
+    return '<div class="cg-mo-away"><div class="cg-mo-ic" id="cgAwIc">🌙</div><small>자리 비움 수익 · 지급 완료</small>'+
+      '<h3><b id="cgAwV">'+won(r.cash)+'</b></h3>'+
+      '<p>'+(r.count>1?'미확인 수익 '+fmt(r.count)+'건 합계<br>최근 자리 비움: ':'자리 비운 시간: ')+hms(r.elapsed)+'<br>반영 '+hms(r.used)+' · 효율 '+Math.round(r.rate*100)+'%'+
+      (r.elapsed>r.used?'<br><em>최대 적립 시간까지만 반영했어요.</em>':'')+(r.rent>=1?('<br>🏢 월세도 '+won(r.rent)+' 쌓였어요'):'')+'</p>'+
+      '<button type="button" class="cg-btn go" data-cg="away">확인</button></div>';
+  },function(box){
+    an(box.querySelector('#cgAwIc'),{translateY:[-14,0],rotate:[-20,0],duration:900,ease:'outElastic(1,.5)'});
+    sCoin();
+  });
+}
 function applyAway(silentUnder){
   var now=Date.now(), el=(now-S.seen)/1000;
+  if(!(el>3)){ if(el>=0) S.seen=now; queueAwayReceipt(); return; }
   S.seen=now;
-  if(!(el>3)) return;
   if(el>86400*400) el=86400*400;
   var rent0=S.rentAcc;
   if(C().rent>0) S.rentAcc=Math.min(rentCap(),S.rentAcc+C().rent*el);
   var rentAdd=S.rentAcc-rent0;
-  var use=Math.min(el,awayCap()), v=C().cps*use*awayRate();
-  if(!(v>0)) return;
-  if(el<(silentUnder||60)){ earn(v); return; }
-  T.awayV=v;
-  queueModal(function(){
-    return '<div class="cg-mo-away"><div class="cg-mo-ic" id="cgAwIc">🌙</div><small>자리 비운 동안</small>'+
-      '<h3><b id="cgAwV">0</b></h3>'+
-      '<p>'+hms(el)+' 동안 직원들이 배송했어요'+(el>use?('<br><em>최대 '+hms(awayCap())+'까지만 쌓여요 · 상점과 내 집으로 늘릴 수 있어요</em>'):'')+'<br>효율 '+Math.round(awayRate()*100)+'%'+
-      (rentAdd>=1?'<br>🏢 월세도 '+won(rentAdd)+' 쌓였어요':'')+'</p>'+
-      '<button type="button" class="cg-btn go" data-cg="away">받기</button></div>';
-  },function(box){
-    var vEl=box.querySelector('#cgAwV');
-    countUp(vEl,0,v,1200,won);
-    an(box.querySelector('#cgAwIc'),{translateY:[-14,0],rotate:[-20,0],duration:900,ease:'outElastic(1,.5)'});
-    sCoin();
-  });
+  var use=Math.min(el,awayCap()), rate=awayRate(), v=C().cps*use*rate;
+  if(v>0&&Number.isFinite(v)){
+    if(el>=(silentUnder||60)){
+      var prior=S.awayReceipt;
+      S.awayReceipt={at:now,cash:v+(prior?prior.cash:0),rent:Math.max(0,rentAdd)+(prior?prior.rent:0),
+        elapsed:el,used:use,rate:rate,count:1+(prior?prior.count:0)};
+    }
+    earn(v);
+  }
+  // Persist the changed timestamps and the credited balance together, before displaying any UI.
+  if((v>0&&Number.isFinite(v))||rentAdd>0) touch(true);
+  queueAwayReceipt();
 }
 
 function rebirth(){
@@ -4136,14 +4189,15 @@ function intro(full){
 }
 function afterIntro(){
   if(!S.intro){ S.intro=1; save(); }
-  var nd=checkDay();
-  if(S.story<0){ T.pendUn=[]; storyModal(0); }
-  else if(careerOf(S.st.earnAll)>S.story) promote(careerOf(S.st.earnAll));
-  if(!S.u2){ S.u2=1; S.box+=2; save(); touch(true); updateModal(); }
-  if(nd||!attToday()) attendModal();
+  var nd=checkDay(), firstShift=S.story<0;
+  if(!firstShift&&careerOf(S.st.earnAll)>S.story) promote(careerOf(S.st.earnAll));
+  if(!S.u2){ S.u2=1; S.box+=2; save(); touch(true); if(!firstShift) updateModal(); }
+  /* First play starts at the parcel. The existing calendar dot stays claimable. */
+  if(!firstShift&&(nd||!attToday())) attendModal();
   applyAway(60);
   paintMs(); paintAll();
   start();
+  if(firstShift) tutTick();
 }
 
 function paintVeh(anim){
@@ -4178,8 +4232,8 @@ function paintTop(force){
   set('#cgRankSub',(S.att.mo?'🏅 개근왕'+(S.att.mo>1?'×'+S.att.mo:'')+' · ':'')+(nx?('다음 '+nx.n+'까지 '+won(Math.max(0,nx.t-S.st.earnAll))):'최고 자리에 올랐어요'));
   var dt=$('#cgAttDot'); if(dt){ var un=!attToday(); if(dt.hidden===un) dt.hidden=!un; }
   manDress(false);
-  var cb=$('#cgCarBar'); if(cb) cb.style.transform='scaleX('+(nx?Math.max(0,Math.min(1,(S.st.earnAll-CAREER[rk].t)/(nx.t-CAREER[rk].t))):1).toFixed(3)+')';
-  var rb=$('#cgRushBar'); if(rb) rb.style.transform='scaleX('+(peakOn()?Math.max(0,(T.peakUntil-Date.now())/(peakLen()*1000)):T.rush).toFixed(3)+')';
+  var cb=$('#cgCarBar'); paintProgress(cb,nx?Math.max(0,Math.min(1,(S.st.earnAll-CAREER[rk].t)/(nx.t-CAREER[rk].t))):1);
+  var rb=$('#cgRushBar'); paintProgress(rb,peakOn()?Math.max(0,(T.peakUntil-Date.now())/(peakLen()*1000)):T.rush);
   var rt=$('#cgRushTx'); if(rt){ var tt=peakOn()?('⚡ 피크 타임 '+Math.ceil((T.peakUntil-Date.now())/1000)+'초'):('피크 게이지 '+Math.floor(T.rush*100)+'% · 연타로 채워요'); if(rt.textContent!==tt) rt.textContent=tt; }
   var bf=$('#cgBuffs');
   if(bf){
@@ -4197,7 +4251,7 @@ function paintTop(force){
 function renderList(force){
   var box=$('#cgList'); if(!box) return;
   var h='', i, c=C();
-  var qr=$('#cgQty'); if(qr) qr.hidden=!(T.tab==='eq'||T.tab==='hp');
+  var qr=$('#cgQty'), hideQty=!(T.tab==='eq'||T.tab==='hp'); if(qr&&qr.hidden!==hideQty) qr.hidden=hideQty;
   if(T.tab==='eq'){
     for(i=0;i<EQUIP.length;i++){
       var e=EQUIP[i], lv=S.eq[i]||0;
@@ -4299,7 +4353,7 @@ function loop(){
   T.wall=now;
   if(gap>5){ applyAway(60); return; }
   manTick(now); mileCheck(); lvTick(now); dkTick(now); znTick(now);
-  if(now-(T.layAt||0)>400){ T.layAt=now; layoutImm(); }
+  if(now-(T.layAt||0)>(T.layObs?1200:400)){ T.layAt=now; layoutImm(); }
   if(gap<=0) return;
   S.seen=now;
   S.st.play+=gap;
@@ -6011,7 +6065,7 @@ var EC_T={"CT":[0,300,50000,13000000,120000000,390000000,1500000000,6100000000,2
   EC_T.HOMES.forEach(function(v,i){ if(HOMES[i]) HOMES[i].c=v; });
   EC_T.BLDG.forEach(function(v,i){ if(BLDG[i]){ BLDG[i].c0=v[0]; BLDG[i].g=v[1]; BLDG[i].r=v[2]; } });
   EC_T.CT.forEach(function(v,i){ if(CAREER[i]) CAREER[i].t=v; });
-  PERKS.forEach(function(p){ if(p.id==='offr') p.d='자리 비움 수익 효율 +6% (기본 40%)'; if(p.id==='boost') p.d='모든 수익 +10% (보너스 합계 상한 안에서)'; });
+  PERKS.forEach(function(p){ if(p.id==='boost') p.d='모든 수익 +10% (보너스 합계 상한 안에서)'; });
 })();
 function msMul(lv){ return Math.pow(EC_MSF,msCount(lv)); }
 function helperRate(i){ var lv=S.hp[i]||0; return lv?HELP[i].r*lv*msMul(lv):0; }
@@ -6322,6 +6376,8 @@ var CSS2=[
 '.cg.imm .cg-fever{top:calc(var(--ht) + 36px)}',
 '.cg.imm .cg-pctag{top:calc((var(--ht) + 100% - var(--hb)) / 2 - 76px)}',
 '.cg.imm .cg-box{top:calc((var(--ht) + 100% - var(--hb)) / 2 - 10px)}',
+'.cg.imm #cgBox.cg-hl{position:absolute}',
+'.cg.imm>.cg-coach{pointer-events:none}.cg.imm>.cg-coach button{pointer-events:auto}',
 '.cg.imm .cg-pcb{top:calc((var(--ht) + 100% - var(--hb)) / 2 + 40px)}',
 '.cg.imm .cg-ban{top:calc(var(--ht) + 54px);margin-top:0}',
 '.cg.imm .cg-hint{bottom:calc(var(--hb) + 64px)}',
@@ -6723,7 +6779,7 @@ function bind(){
     else if(a==='exit'){ exitGame(); return; }
     else if(a==='set') settingsModal();
     else if(a==='close'){ sClick(); closeModal(); }
-    else if(a==='away'){ if(T.awayV>0){ earn(T.awayV); T.awayV=0; sWin(); var sc2=$('#cgScene'); if(sc2){ var r2=sc2.getBoundingClientRect(); burst(r2.width/2,r2.height/2,14,['💵','🪙','📦']); } save(); touch(true); } closeModal(); }
+    else if(a==='away'){ if(S.awayReceipt&&S.awayReceipt.at===T.awayShown){ S.awayReceipt=null; save(); } T.awayNotice=false; T.awayShown=0; queueAwayReceipt(); closeModal(); }
     else if(a==='att') attClaim(t);
     else if(a==='attopen') attendModal();
     else if(a==='attdone'){ closeModal(); paintAll(); }
@@ -6774,7 +6830,6 @@ function leave(){
   if(T.rg){ clearInterval(T.rg.iv); T.rg=null; var rg=$('#cgRg'); if(rg){ rg.hidden=true; rg.innerHTML=''; } }
   if(T.st){ clearInterval(T.st.typing); T.st=null; }
   hideEv(); T.ev=null;
-  if(T.awayV>0&&S){ earn(T.awayV); T.awayV=0; }
   stop();
   closeModalNow();
   clearHl(); var co=$('#cgCoach'); if(co) co.hidden=true; T.coachKey='';
@@ -6783,7 +6838,7 @@ function leave(){
   touch(true);
 }
 function closeSheetNow(){ var s=$('#cgSheet'), b=$('#cgShBg'); if(s) s.hidden=true; if(b) b.hidden=true; T.sheet=null; }
-function closeModalNow(){ closeSheetNow(); var m=$('#cgModal'); if(m) m.hidden=true; T.modalOpen=false; T.modalQ=[]; T.storyQ=false; }
+function closeModalNow(){ closeSheetNow(); var m=$('#cgModal'); if(m) m.hidden=true; T.modalOpen=false; T.modalQ=[]; T.storyQ=false; T.awayNotice=false; T.awayShown=0; }
 function flush(){ if(S&&T.mounted){ if(T.on) S.seen=Date.now(); save(); } }
 function reload(){
   if(!T.mounted) return;
