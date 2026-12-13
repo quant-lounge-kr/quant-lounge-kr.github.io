@@ -1303,6 +1303,7 @@ var PETS=[
 ];
 var CG_LAYOUT_CSS='.cg.imm>#cgTabs{margin-top:auto;flex:none} .cg-hud .cg-goal-card{width:100%;min-height:44px;font:inherit;text-align:left}.cg-hud .cg-goal-card:focus-visible{outline:2px solid #f2b92d;outline-offset:2px}.cg-hud .goal-text{line-height:1.18}.cg-hud .cg-goal-card.ready .goal-text{color:#245f31}.cg.imm .cg-scene{--box-y:clamp(calc(var(--ht,110px) + 77px),calc((var(--ht,110px) + 100% - var(--hb,170px))/2 - 10px),calc(100% - var(--tbh,60px) - 101px))}.cg.imm .cg-scene .cg-box{top:var(--box-y)}.cg.imm .cg-scene .cg-pctag{top:calc(var(--box-y) - 66px)}.cg.imm .cg-scene .cg-pcb{top:calc(var(--box-y) + 50px)}.cg .cg-scene>.cg-rush{position:absolute;z-index:5;top:calc(var(--box-y,47%) + 72px);left:50%;width:min(58%,210px);transform:translateX(-50%);height:16px;pointer-events:none;margin:0;background:#181d2bcc}.cg .cg-scene>.cg-rush span{font-size:10px;line-height:14px;white-space:nowrap}.cg .cg-scene>.cg-rush.cg-hl{position:absolute}.cg.imm>.cg-sheet:not([hidden]){position:absolute;inset:auto 0 var(--tbh,60px);max-height:min(60dvh,560px);width:100%;box-sizing:border-box;flex:none}.cg.imm>.cg-sheet:not([hidden]) .cg-sh-hd{display:flex}.cg-sheet[data-k=tab]>.cg-sh-bd>.cg-quick,.cg-sheet .cg-quick[hidden]{display:none!important}.cg-sheet[data-k=ms] .cg-quick:not([hidden]){display:flex;flex-wrap:wrap;overflow:visible}.cg-sheet[data-k=ms] .cg-quick .cg-chip{min-height:44px;max-width:100%}';
 var PET_CSS='.cg-activities{display:flex;gap:6px;min-width:0}.cg-activities[hidden]{display:none!important}.cg-activities>button{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cg-activities>.cg-pet-open{flex:0 1 43%;text-align:center}.cg-activities>.cg-pet-open:only-child,.cg-activities>.cg-sp[hidden]+.cg-pet-open{flex:1} .cg-pet-open{min-height:44px;width:100%;border-radius:10px;border:1px solid #826696;background:#261d35;color:#f3dcff;padding:6px 8px;text-align:left;font:inherit;font-size:12px;font-weight:750;line-height:1.2}.cg-pet-open[hidden],.cg-pet-sprite[hidden]{display:none!important}.cg-pet-open:focus-visible,.cg-pet-book button:focus-visible{outline:2px solid #eaaefa;outline-offset:2px}.cg-pet-sprite{position:absolute;bottom:calc(var(--hb,190px) + 22px);left:9%;width:clamp(38px,12vw,65px);height:auto;z-index:4;filter:drop-shadow(0 3px 4px #17101b88);pointer-events:none;transform-origin:bottom}.cg-pet-sprite svg,.cg-pet-icon svg{display:block;width:100%;height:auto}.cg-pet-sprite.pet-wave{animation:cgPetWave .72s ease-out}.cg-pet-sprite[data-p="1"].pet-wave,.cg-pet-sprite[data-p="5"].pet-wave{animation-name:cgPetDuck}.cg-pet-sprite[data-p="2"].pet-wave,.cg-pet-sprite[data-p="4"].pet-wave{animation-name:cgPetRoll}.cg-pet-sprite[data-p="3"].pet-wave{animation-name:cgPetFlash}@keyframes cgPetWave{30%{transform:translateY(-9px) rotate(-10deg)}60%{transform:translateY(-3px) rotate(6deg)}}@keyframes cgPetDuck{36%{transform:scaleY(.67) translateX(-6px)}72%{transform:translateY(-3px)}}@keyframes cgPetRoll{48%{transform:translateX(14px) rotate(22deg)}78%{transform:rotate(-13deg)}}@keyframes cgPetFlash{38%{filter:drop-shadow(0 0 14px #ffec9c);transform:scale(1.05)}}.cg-pet-book{text-align:left;max-height:min(66vh,560px);overflow:auto;overscroll-behavior:contain;padding:2px}.cg-pet-book h3{margin:4px 0}.cg-pet-book p{margin:6px 0 9px;line-height:1.4}.cg-pet-book .pet-detail{border:1px solid #725a82;background:#211a2e;padding:9px;border-radius:11px;margin:8px 0}.cg-pet-book .pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.cg-pet-book button{min-height:44px;min-width:0}.cg-pet-book .pet-tile{background:#1c1b31;border:1px solid #4d4164;color:#fff;border-radius:9px;padding:5px;line-height:1.2;font:inherit;font-size:12px;text-align:left}.cg-pet-book .pet-tile[aria-pressed="true"]{border-color:#f1b3ff;background:#47315c}.cg-pet-icon{display:block;width:33px}.cg-pet-icon.empty{font-size:24px;line-height:1.2}.cg-pet-book .pet-tile small{display:block;color:#e2c9ec;font-size:10px;margin-top:3px}.cg-pet-book .pet-actions{display:flex;flex-wrap:wrap;gap:6px}.cg-pet-book .pet-actions>.cg-btn{flex:1 1 95px}.cg-pet-book .pet-hint{font-size:12px;color:#e6c5ff}@media(prefers-reduced-motion:reduce){.cg-pet-sprite.pet-wave{animation:none!important}}';
+var PET_WALK_CSS=".cg-pet-sprite{left:calc(64% - clamp(52px,15vw,68px));bottom:20px;width:clamp(38px,12vw,58px);z-index:4;filter:none;isolation:isolate;transform-origin:50% 100%;--pet-roam:7s;--pet-hop:-8px}\n.cg.imm .cg-pet-sprite{bottom:calc(var(--hb,170px) + 22px)}\n.cg-pet-sprite::before{content:\"\";position:absolute;left:18%;right:13%;bottom:5%;height:11%;border-radius:50%;background:#11152655;z-index:-1}\n.cg-pet-sprite svg{position:relative;transform-origin:50% 90%;filter:drop-shadow(0 2px 1px #2b193d50)}\n.cg-pet-book .cg-pet-icon{width:clamp(43px,14vw,58px)}\n.cg-pet-book .pet-tile .cg-pet-icon{margin-bottom:2px}\n.cg-pet-book .pet-grid .pet-tile b{display:block}\n.cg-pet-sprite[data-p=\"1\"]{--pet-roam:5.8s;--pet-hop:-12px}\n.cg-pet-sprite[data-p=\"2\"]{--pet-roam:6.6s;--pet-hop:-10px}\n.cg-pet-sprite[data-p=\"3\"]{--pet-roam:7.8s;--pet-hop:-14px}\n.cg-pet-sprite[data-p=\"4\"]{--pet-roam:8.2s;--pet-hop:-7px}\n.cg-pet-sprite[data-p=\"5\"]{--pet-roam:6.3s;--pet-hop:-11px}\n.cg-scene[data-pet-move=\"idle\"] #cgPetSprite{animation:qfPetPace var(--pet-roam) ease-in-out infinite}\n.cg-scene[data-pet-move=\"idle\"] #cgPetSprite svg{animation:qfPetStep .65s ease-in-out infinite}\n.cg-scene[data-pet-move=\"idle\"] #cgPetSprite[data-p=\"3\"] svg{animation:qfPetFloat 1.45s ease-in-out infinite}\n.cg-scene[data-pet-move=\"idle\"] #cgPetSprite.pet-wave svg{animation:qfPetHello .72s ease-out}\n.cg-scene[data-pet-move=\"peak\"],.cg-scene[data-pet-move=\"rainbow\"]{--pet-beat:.80s;--pet-symbol:\"✦\"}\n.cg-scene[data-pet-move=\"rainbow\"]{--pet-beat:.60s;--pet-symbol:\"♪\"}\n.cg-scene[data-pet-move=\"peak\"] #cgPetSprite,.cg-scene[data-pet-move=\"rainbow\"] #cgPetSprite{animation:none}\n.cg-scene[data-pet-move=\"peak\"] #cgPetSprite svg,.cg-scene[data-pet-move=\"rainbow\"] #cgPetSprite svg{animation:qfPetDance var(--pet-beat) ease-in-out infinite}\n.cg-scene[data-pet-move=\"peak\"] #cgMan,.cg-scene[data-pet-move=\"rainbow\"] #cgMan{animation:qfDriverDance var(--pet-beat) ease-in-out infinite}\n.cg-scene[data-pet-move=\"peak\"] #cgMan .mn-ar,.cg-scene[data-pet-move=\"rainbow\"] #cgMan .mn-ar{animation:qfDriverArms var(--pet-beat) ease-in-out infinite}\n.cg-scene[data-pet-move=\"peak\"] #cgMan .mn-ar.r,.cg-scene[data-pet-move=\"rainbow\"] #cgMan .mn-ar.r{animation-direction:reverse}\n.cg-scene[data-pet-move=\"peak\"] #cgPetSprite::after,.cg-scene[data-pet-move=\"rainbow\"] #cgPetSprite::after{content:var(--pet-symbol);position:absolute;top:-7px;right:2px;font-size:15px;color:#ffe39e;text-shadow:0 1px 2px #34224e;animation:qfPetNote calc(var(--pet-beat) * 2) ease-out infinite}\n.cg-scene[data-pet-move=\"rainbow\"] #cgPetSprite::after{color:#fdb8fc}\n@keyframes qfPetPace{0%,100%{transform:translateX(0)}12%{transform:translateX(4px)}36%,48%{transform:translateX(-23px)}70%{transform:translateX(-8px)}82%{transform:translateX(5px)}}\n@keyframes qfPetStep{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}\n@keyframes qfPetFloat{0%,100%{transform:translateY(-3px) rotate(-3deg)}50%{transform:translateY(-7px) rotate(4deg)}}\n@keyframes qfPetHello{30%{transform:translateY(var(--pet-hop)) rotate(-10deg)}58%{transform:translateY(-3px) rotate(7deg)}}\n@keyframes qfPetDance{0%,100%{transform:translate(-3px,0) rotate(-7deg)}25%{transform:translate(1px,var(--pet-hop)) rotate(10deg)}50%{transform:translate(5px,0) rotate(8deg)}75%{transform:translate(1px,var(--pet-hop)) rotate(-10deg)}}\n@keyframes qfDriverDance{0%,100%{translate:-2px 0;rotate:-4deg}25%{translate:0 -9px;rotate:4deg}50%{translate:3px 0;rotate:4deg}75%{translate:0 -9px;rotate:-4deg}}\n@keyframes qfDriverArms{0%,100%{rotate:-24deg}50%{rotate:27deg}}\n@keyframes qfPetNote{0%{opacity:0;transform:translateY(0)}35%{opacity:1}100%{opacity:0;transform:translateY(-13px)}}\n@media(prefers-reduced-motion:reduce){.cg-scene[data-pet-move] #cgPetSprite,.cg-scene[data-pet-move] #cgPetSprite svg,.cg-scene[data-pet-move] #cgPetSprite::after,.cg-scene[data-pet-move] #cgMan,.cg-scene[data-pet-move] #cgMan .mn-ar{animation:none!important}.cg-scene[data-pet-move] #cgPetSprite::after{content:none}}\n";
 function petCount(m){ var n=0; for(var j=0;j<PETS.length;j++) if(m&(1<<j)) n++; return n; }
 function petNorm(o){
   o=o&&typeof o==='object'?o:{};
@@ -1311,16 +1312,25 @@ function petNorm(o){
   return {own:own,on:on>=0&&(own&(1<<on))?on:-1,q:q>=0&&!(own&(1<<q))?q:-1,
     photo:(((Number(o.photo)||0)|0)&own),base:Math.max(0,Math.floor(fin(o.base,0))),updated:Math.max(0,fin(o.updated,0))};
 }
+/* Tiny, original full-body sprites share the same art in the album and on the street. */
 function petArt(i){
-  var p=PETS[i], d=[
-   '<path fill="#6e9fd5" d="M13 17C1 10 0 32 11 37l9-4m18-16c13-7 17 14 7 20l-10-4"/><path d="M14 22C14 9 41 9 42 24l-1 8c-1 6-8 7-10 4l-1-9c-1-2-4-2-5 0l1 10c-8 1-12-4-12-10z"/><path fill="none" d="M30 28v13c2 4 8 2 9-1"/><circle cx="23" cy="23" r="1.5"/><circle cx="35" cy="23" r="1.5"/>',
-   '<circle cx="15" cy="16" r="7"/><circle cx="42" cy="16" r="7"/><path d="M12 25c0-15 32-15 34 0v7c-3 13-32 13-34 0z"/><path fill="#ffe6ae" d="M18 31c4-4 18-4 22 0v3c-3 7-19 7-22 0z"/><path fill="none" d="M24 14l3 5m7-5-3 5M14 24l6 2m-6 4 5 1m26-7-6 2m6 4-5 1"/><circle cx="23" cy="25" r="1.6"/><circle cx="35" cy="25" r="1.6"/><path d="M26 31h6l-3 3z"/>',
-   '<path d="M9 30c3-1 4-5 4-8C13 6 44 5 44 22c0 6 4 7 6 10 2 4-4 9-8 5-2 8-7 6-10 1-3 6-8 6-10 0-4 5-9 5-10-1-7 1-8-6-3-7z"/><path fill="none" d="M21 32c0 3-2 4-3 5m18-4c1 3 3 4 4 4"/><circle cx="23" cy="24" r="2"/><circle cx="35" cy="24" r="2"/><path fill="none" d="M27 30q2 3 4 0"/>',
-   '<path fill="none" d="M27 15C26 4 35 4 42 10"/><circle fill="#ffe68f" cx="44" cy="11" r="5"/><path d="M17 23L5 16l1 19 12-3c6 13 35 10 34-4-1-15-27-18-35-5z"/><circle fill="#ebfff0" cx="36" cy="23" r="5"/><circle cx="38" cy="24" r="1.4"/><path fill="none" d="M38 33l11-3m-8 3 1 2 2-3"/>',
-   '<path d="M9 32c-8-1-9 7 0 7l11-3c12 6 27 2 30-9l4-1-5-4-7 1C35 8 11 13 9 32z"/><path fill="none" d="M13 24l6 4 4-9 6 5 4-8 7 7m-22 6 4 5 6-10 7 8 5-9"/><circle cx="47" cy="26" r="1.3"/><path fill="none" d="M22 37l-2 4m16-4 1 4"/>',
-   '<path d="M10 20C4 4 14 8 22 14l12 0c9-8 16-8 12 6 6 5 4 17-4 18-7 7-21 6-28 0-9-1-11-13-4-18z"/><path fill="#fff0d8" d="M13 28l10-5 5 4 4-4 12 5-1 6-13 5-15-5z"/><path fill="none" d="M18 15l-5-3m26 3 5-3m-25 17h4m12 0h4"/><path d="M26 32h6l-3 3z"/>'
+  var p=PETS[i], ink='#31263b', d=[
+   '<path fill="#759fd5" d="M37 33q12 3 13-5 4 9-9 10"/><ellipse class="pet-torso" cx="37" cy="35" rx="15" ry="11"/><path class="pet-feet" d="M24 38v9q1 3 6 2l3-2v-4m8-5v9q1 3 6 2l3-2v-6"/><ellipse cx="23" cy="25" rx="13" ry="12"/><ellipse fill="#648dcb" cx="30" cy="26" rx="8" ry="9"/><ellipse fill="#f2b8d2" stroke="none" cx="31" cy="27" rx="4" ry="6"/><path class="pet-tail" d="M16 28q1 13-5 14-5 1-6-5l4-2q0 4 2 3l1-9"/><circle fill="#31263b" stroke="none" cx="16" cy="24" r="1.8"/><ellipse fill="#f8b4cb" stroke="none" cx="19" cy="30" rx="3" ry="1.6"/><path fill="#ffce7a" d="m36 26 9 2-2 7-9-2z"/>',
+   '<path class="pet-tail" fill="none" stroke="#b86739" stroke-width="5" d="M47 37q13 0 10-12"/><path class="pet-tail" fill="none" stroke="#352538" d="m56 27 3-2m-4 6 4 1"/><ellipse class="pet-torso" cx="37" cy="37" rx="15" ry="11"/><path class="pet-feet" fill="#fff1cd" d="M22 42v4q1 4 6 3 4-1 4-5m7-2v4q1 4 6 3 4-1 4-5"/><circle cx="12" cy="17" r="6"/><circle cx="34" cy="16" r="6"/><circle fill="#ffe4b5" stroke="none" cx="12" cy="17" r="3"/><circle fill="#ffe4b5" stroke="none" cx="34" cy="16" r="3"/><ellipse cx="23" cy="27" rx="16" ry="13"/><path fill="#fff1d7" stroke="none" d="M9 30q8 0 14 5 6-5 14-5-2 9-14 9T9 30z"/><path fill="none" stroke-width="2.2" d="m19 15 3 5m6-5-2 5m-16 4 4 2m-6 3 4 1m20-6 4-2m-1 7 3-2m3 8 3 4m2-7 3 4"/><path fill="none" d="M15 28h1m12 0h1m-8 5 2 1 2-1"/>',
+   '<ellipse class="pet-torso" fill="#bd70c4" cx="32" cy="40" rx="16" ry="8"/><path class="pet-feet" d="M18 34q-5 5-8 4-7-4-8 2 0 9 12 7 5 6 12 2 5 6 11 0 7 5 11-1 13-1 12-8-1-5-6-1-5 2-12-6"/><path class="pet-tail" fill="none" stroke="#e99bdb" stroke-width="5" d="M43 36q10-7 8-15"/><path d="M14 28c0-20 35-22 36 0 1 9-8 12-18 12s-19-3-18-12z"/><ellipse fill="#ffe0e8" stroke="none" cx="22" cy="30" rx="3.5" ry="1.8"/><ellipse fill="#ffe0e8" stroke="none" cx="41" cy="30" rx="3.5" ry="1.8"/><circle fill="#31263b" stroke="none" cx="25" cy="25" r="2"/><circle fill="#31263b" stroke="none" cx="39" cy="25" r="2"/><path fill="none" d="M29 29q3 4 6 0"/><path fill="#ffd886" d="m48 19 8-2 2 7-8 2z"/>',
+   '<path class="pet-tail" fill="#61b9a7" d="M21 30 5 21l2 19 14-5"/><path class="pet-torso" d="M16 30q1-14 22-14 20 0 18 16-3 14-23 13-18-1-17-15z"/><path fill="#d2f8da" stroke="none" d="M21 34q15 5 33-1-6 10-20 10-10 0-13-9z"/><path class="pet-feet" fill="#61b9a7" d="M34 31q-12 0-10 10 9 0 13-6"/><path class="pet-tail" fill="none" d="M33 17Q33 3 44 7"/><circle fill="#ffe581" cx="46" cy="8" r="5"/><circle fill="#fcffee" cx="43" cy="27" r="5"/><circle fill="#31263b" stroke="none" cx="45" cy="27" r="2"/><path fill="none" d="M44 34q5 4 9-1"/><path fill="#fff2d0" d="m46 36 3 2 1-3"/>',
+   '<path class="pet-tail" d="M26 36Q12 40 5 34q3 12 18 11l12-5"/><path class="pet-feet" d="M24 40v7q2 3 7 1l3-6m7-2v7q2 3 7 1l2-6"/><path class="pet-torso" fill="#bd916b" d="M17 33q-1-16 19-16 12 0 17 14l6 5-4 3-14-1q-14 9-24-5z"/><path fill="#e5c492" d="M19 32q-3-7 4-13 7-6 16-1l7 6-6 2-5-4-4 6-5-3-6 7z"/><path fill="none" d="m19 36 7-4 5 4 5-6 5 4m-27 4 2 4m-7-4 1 4"/><circle fill="#31263b" stroke="none" cx="49" cy="31" r="1.7"/><ellipse fill="#ffbca2" stroke="none" cx="48" cy="35" rx="3" ry="1.3"/><path fill="#9ddbb3" d="M29 17q-3-7 5-8 0 7-5 8z"/>',
+   '<path class="pet-tail" fill="#d6825d" d="M35 38q12 3 18-7 7-4 8 3 1 12-20 13l-9-3z"/><path class="pet-tail" fill="none" stroke="#fae1bc" stroke-width="3.9" d="m48 38 3 6m1-10 5 6m-2-9 4 5"/><ellipse class="pet-torso" cx="36" cy="38" rx="15" ry="10"/><path class="pet-feet" fill="#814b47" d="M23 41q-4 8 2 8 7 0 7-6m8-2q-1 8 5 8 5 0 4-6"/><path d="M10 22q-7-16 7-12l7 6 7-1q12-9 12 5 7 5 3 14-4 9-18 9-19-1-20-14z"/><path fill="#fff0d5" stroke="none" d="M10 30l8-7 9 6 8-6 11 6q-2 12-18 12t-18-11z"/><path fill="none" d="M16 28q2-2 4 0m13 0q2-2 4 0m-12 5 2 1 2-1"/><path fill="#ffcf81" d="m30 41 5-2 3 3-4 4z"/>'
   ][i];
-  return '<svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="'+p.color+'" stroke="#271d30" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</g></svg>';
+  return '<svg class="pet-art" viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="'+p.color+'" stroke="'+ink+'" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+d+'</g></svg>';
+}
+/* Follow existing peak / rainbow-combo state. No extra game loop or economy changes. */
+function petMood(spr){
+  var sc=$('#cgScene'); if(!sc) return;
+  spr=spr||$('#cgPetSprite');
+  var mode=spr&&!spr.hidden&&T.entered&&!document.hidden&&!reduced()?(T.combo>=CB_TIER[2][0]?'rainbow':peakOn()?'peak':'idle'):'';
+  if(mode){if(sc.getAttribute('data-pet-move')!==mode) sc.setAttribute('data-pet-move',mode);}
+  else if(sc.hasAttribute('data-pet-move')) sc.removeAttribute('data-pet-move');
 }
 function petReady(){ return S&&S.pet&&(S.pet.own>0||S.sp.total>0); }
 function petProgress(){ return Math.max(0,S.st.dels-S.pet.base); }
@@ -1341,6 +1351,7 @@ function petPaint(){
   activityRow();
   if(spr.hidden!==(id<0)) spr.hidden=id<0;
   if(id>=0&&spr.getAttribute('data-p')!==String(id)){ spr.setAttribute('data-p',String(id)); spr.innerHTML=petArt(id); }
+  petMood(spr);
 }
 function petNudge(){
   petPaint();
@@ -1552,6 +1563,7 @@ function deliver(){
   newParcel(true);
 }
 function paintCombo(){
+  petMood();
   var el=$('#cgCombo'); if(!el) return;
   if(T.combo<5){ if(!el.hidden){ el.hidden=true; T.cbT=null; } return; }
   el.hidden=false;
@@ -2357,6 +2369,8 @@ var MAN_ACTS={
 var MAN_KEYS=['toss','scan','bell','stack','sweat','thumb','jump','photo','run','sign'];
 function manAct(kind,force){
   var m=$('#cgMan'); if(!m||reduced()) return;
+  var move=m.parentNode&&m.parentNode.getAttribute('data-pet-move');
+  if(move==='peak'||move==='rainbow') return;
   var now=Date.now();
   if(!force&&now<T.manBusy){ cssPop(m,'mn-tap'); return; }
   if(!LIB.anime){ cssPop(m,'mn-tap'); return; }
@@ -4254,7 +4268,7 @@ function startPeak(){
   T.peakUntil=Date.now()+peakLen()*1000;
   T.rush=1;
   S.st.peaks++; msProg('peak',1);
-  var sc=$('#cgScene'); if(sc) sc.classList.add('peak');
+  var sc=$('#cgScene'); if(sc) sc.classList.add('peak'); petMood();
   banner('<b>⚡ 피크 타임!</b><i>기본 터치 +2배 · 자동 수익 ×2 · '+peakLen()+'초</i>','pk',1600);
   var r=sc?sc.getBoundingClientRect():{width:300,height:200};
   burst(r.width/2,r.height/2,16,['⚡','📦','✨','💨']);
@@ -4619,7 +4633,7 @@ function loop(){
   }
   if(T.pc&&T.pc.p.fresh&&now-T.pcPaint>250) paintParcel(false);
   if(!peakOn()){
-    if(T.peakUntil){ T.peakUntil=0; T.rush=0; AU.fever=false; var sc=$('#cgScene'); if(sc) sc.classList.remove('peak'); }
+    if(T.peakUntil){ T.peakUntil=0; T.rush=0; AU.fever=false; var sc=$('#cgScene'); if(sc) sc.classList.remove('peak'); petMood(); }
     if(now-T.rushAt>1500) T.rush=Math.max(0,T.rush-0.06*gap);
   }
   if(T.call&&now>T.call.until){ T.call=null; var cb=$('#cgCall'); if(cb) cb.hidden=true; scheduleCall(); }
@@ -4643,7 +4657,7 @@ function loop(){
 }
 function start(){
   if(T.on) return;
-  T.on=true; T.wall=Date.now(); T.rushAt=0;
+  T.on=true; T.wall=Date.now(); T.rushAt=0; petMood();
   clearInterval(T.timer); T.timer=setInterval(loop,100);
   if(!T.callNext) scheduleCall();
   if(!T.pc) newParcel(true);
@@ -4651,11 +4665,11 @@ function start(){
 }
 function stop(){
   T.on=false; clearInterval(T.timer); T.timer=0;
-  bgmStop(); AU.fever=false;
+  bgmStop(); AU.fever=false; petMood();
   if(S){ S.seen=Date.now(); save(); }
 }
 function onVis(){
-  if(!ROOT||!T.mounted) return;
+  if(!ROOT||!T.mounted) return; petMood();
   if(document.hidden){ if(T.on){ stop(); touch(true); } try{ if(AU.ctx&&AU.ctx.state==='running') AU.ctx.suspend(); }catch(e){} }
   else{
     try{ if(AU.ctx&&AU.ctx.state==='suspended'&&AU.unlocked) AU.ctx.resume(); }catch(e){}
@@ -7383,7 +7397,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
