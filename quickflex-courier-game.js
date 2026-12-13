@@ -663,6 +663,45 @@ var CS_SHOP=[
  {ic:'🎖️',n:'골드 오너 배지',cost:255,txt:'메인 상단의 카지노 버튼 옆에 골드 배지가 붙어요.'}
 ];
 var CS={tab:'home',bet:5,note:'',tone:'',reels:[0,1,2],wheel:null,pick:'red',mem:null,park:null,timer:0,tick:0,token:0};
+var CS_SIGNS=['📦','⭐','🚚','🏅','🌙','👑'];
+var CS_TRACK=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+/* A turn settles and saves before the scene animates. Closing the panel can never cancel a payout. */
+function csFx(kind,Ms,before,meta){
+  if(reduced())return;
+  var ticket=CS.token, fx=CS.fx={kind:kind,meta:meta||{},balance:before};
+  clearTimeout(CS.fxTimer);
+  CS.fxTimer=setTimeout(function(){
+    if(CS.token!==ticket||CS.fx!==fx)return;
+    CS.fx=null;CS.fxTimer=0;csRefresh();
+  },Ms);
+}
+function csBusy(){return !!CS.fx;}
+function csStage(cl,inner,legend){
+  return '<div class="cs-stage '+cl+'">'+inner+(legend?'<div class="cs-stage-label">'+legend+'</div>':'')+'</div>';
+}
+function csReel(n,j,spin){
+  var cells=[],steps=13+j*4;
+  if(spin){
+    for(var k=0;k<steps;k++)cells.push('<i>'+CS_SIGNS[(k+j*2+CS.fx.meta.old[j])%6]+'</i>');
+  }
+  cells.push('<i>'+CS_SIGNS[n]+'</i>');
+  return '<span class="cs-reel"><span class="cs-strip'+(spin?' running':'')+'" style="--steps:'+steps+';--duration:'+(620+j*205)+'ms">'+cells.join('')+'</span></span>';
+}
+function csDial(n,spin){
+  var deg=360/37, idx=CS_TRACK.indexOf(n), stop=idx<0?0:360-idx*deg;
+  var stripe=[], labels=[];
+  CS_TRACK.forEach(function(v,i){
+    var k=csWheelColor(v),t=i*deg;
+    stripe.push((k==='red'?'#aa2949':k==='black'?'#161a38':'#127952')+' '+t.toFixed(2)+'deg '+((i+1)*deg).toFixed(2)+'deg');
+    labels.push('<i style="--ct:'+t.toFixed(3)+'deg;--ctn:'+(-t).toFixed(3)+'deg">'+v+'</i>');
+  });
+  return '<div class="cs-wheel cs-real-wheel'+(spin?' spinning':'')+'" style="--settle:'+stop.toFixed(3)+'deg;--arcs:conic-gradient(from -4.865deg,'+stripe.join(',')+')">'+
+    '<div class="cs-rim"></div><div class="cs-number-wheel">'+labels.join('')+'</div>'+
+    '<div class="cs-ball-orbit'+(n==null?' parked':'')+'"><i></i></div><i class="cs-wheel-pointer"></i>'+
+    '<div class="cs-wheel-dial"><b class="'+(n==null||spin?'':csWheelColor(n))+'">'+(spin?'•':n==null?'–':n)+'</b></div></div>';
+}
+
+var CS_FX_CSS=".cg .cs-panel{\n  --cs-gold:#ffe29b;--cs-mint:#75ffe0;--cs-ink:#101025;\n  color:#f8f4ff;\n  letter-spacing:-.025em;\n}\n.cg .cs-panel .cs-head{\n  padding:14px 11px 12px;background:\n    radial-gradient(ellipse at 60% -35%,#9a4fcfbb,transparent 64%),\n    repeating-linear-gradient(135deg,#2a1c4733 0 2px,transparent 2px 9px),#1b1736;\n  border:1px solid #8355b285;border-radius:14px;\n}\n.cg .cs-head h3{font-size:clamp(19px,5.8vw,26px);letter-spacing:-.06em;margin:4px 0 0}\n.cg .cs-head small{color:#dec4ff;letter-spacing:.10em}\n.cg .cs-chip{background:#282036;border-color:#e9bf6c;color:#fff0bc}\n.cg .cs-panel .cs-games>.game{position:relative;min-height:87px;overflow:hidden;border:1px solid #ffffff2e;box-shadow:inset 0 1px 0 #ffffff22;text-align:left}\n.cg .cs-games>.game::after{content:\"\";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 100% 110%,#ffffff15,transparent 73%)}\n.cg .cs-games>.game:nth-child(1){background:linear-gradient(140deg,#372042,#73395a)}\n.cg .cs-games>.game:nth-child(2){background:linear-gradient(140deg,#123529,#265753)}\n.cg .cs-games>.game:nth-child(3){background:linear-gradient(140deg,#322043,#76345e)}\n.cg .cs-games>.game:nth-child(4){background:linear-gradient(140deg,#243663,#463e69)}\n.cg .cs-games>.game:nth-child(5){background:linear-gradient(140deg,#182f47,#246075)}\n.cg .cs-panel .cs-games>.game b{color:#fff}\n.cg .cs-panel .cs-btn:focus-visible{outline:2px solid #fbd589;outline-offset:2px}\n.cg .cs-panel .cs-btn:not(:disabled):active{transform:scale(.97)}\n.cg .cs-stage{position:relative;isolation:isolate;border-radius:15px;overflow:hidden;border:1px solid #786687;background:#14182b;box-shadow:inset 0 1px 0 #ffffff18}\n.cg .cs-stage-label{padding:6px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.01em;min-height:30px;color:#e5dcfa}\n.cg .cs-stage .cs-machine{padding:14px 13px 7px;background:radial-gradient(ellipse at top,#7b3c86,transparent 71%),#231630;border:0;margin:0}\n.cg .cs-stage .cs-reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;gap:6px;margin:0}\n.cg .cs-stage .cs-reels::after{content:\"\";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #ffe1ad7d;pointer-events:none}\n.cg .cs-stage .cs-reels>.cs-reel{height:54px;width:auto;min-width:0;overflow:hidden;position:relative;display:block;background:#fff1d8;box-shadow:inset 0 7px 10px #49314842,inset 0 -7px 8px #49314840;border:1px solid #ffe7b8;padding:0}\n.cg .cs-stage .cs-strip{position:absolute;top:0;left:0;right:0;display:block;z-index:1;background:none;border:0;border-radius:0;min-width:0;height:auto;box-shadow:none;padding:0;transform:translate3d(0,0,0)}\n.cg .cs-stage .cs-strip i{height:54px;display:grid;place-items:center;line-height:1;font-size:clamp(25px,8vw,37px);font-style:normal}\n.cg .cs-strip.running{animation:csReelWind var(--duration) cubic-bezier(.16,.68,.24,1) both}\n@keyframes csReelWind{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(-54px * var(--steps)),0)}}\n.cg .cs-stage .cs-real-wheel{width:clamp(158px,53vw,212px);height:auto;aspect-ratio:1;position:relative;border-radius:50%;background:none;box-shadow:0 6px 20px #09051470;margin:10px auto;padding:0;display:block;border:0;overflow:visible}\n.cg .cs-stage .cs-real-wheel::before,.cg .cs-stage .cs-real-wheel::after{content:none}\n.cg .cs-wheel-stage{background:radial-gradient(circle at 50% 45%,#684269,#251a40 67%,#19162a)}\n.cg .cs-rim{position:absolute;inset:0;border-radius:50%;background:linear-gradient(150deg,#fff3c4,#be8145 38%,#793c57 58%,#e5ae64);box-shadow:inset 0 0 0 2px #f9dd9c67}\n.cg .cs-number-wheel{position:absolute;inset:9%;border-radius:50%;background:var(--arcs);border:2px solid #f7ce8a;transform:rotate(var(--settle));box-shadow:inset 0 0 0 3px #0006}\n.cg .cs-number-wheel i{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;text-align:center;color:white;font-style:normal;font-size:7px;font-weight:900;transform:rotate(var(--ct)) translateY(clamp(-74px,-17vw,-54px)) rotate(var(--ctn))}\n.cg .cs-ball-orbit{position:absolute;inset:3%;border-radius:50%;transform:rotate(0deg)}\n.cg .cs-ball-orbit.parked{opacity:0}\n.cg .cs-ball-orbit i{position:absolute;top:1px;left:calc(50% - 4px);width:8px;height:8px;border-radius:100%;background:#fff;color:#fff;box-shadow:0 0 7px 1px #ffeee6}\n.cg .cs-wheel-pointer{position:absolute;z-index:3;top:-4px;left:calc(50% - 7px);border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #fff4b1;filter:drop-shadow(0 2px 2px #40273b)}\n.cg .cs-real-wheel .cs-wheel-dial{position:absolute;inset:31%;width:auto;height:auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#344359,#141b2e);border:2px solid #f2c583}\n.cg .cs-real-wheel .cs-wheel-dial b{font-size:clamp(20px,6vw,32px);line-height:1}\n.cg .spinning .cs-number-wheel{animation:csWheelTurn 1.35s cubic-bezier(.2,.8,.21,1) both}\n.cg .spinning .cs-ball-orbit{animation:csOrbTurn 1.35s cubic-bezier(.22,.56,.25,1) both}\n@keyframes csWheelTurn{from{transform:rotate(0deg)}to{transform:rotate(calc(1080deg + var(--settle)))}}\n@keyframes csOrbTurn{from{transform:rotate(25deg) scale(1.02)}70%{scale:.87}to{transform:rotate(-1080deg) scale(1)}}\n.cg .cs-stage .cs-table{background:radial-gradient(ellipse at 50% 5%,#235950,#123a3b 54%,#13282c);padding:9px;margin:0;border:0}\n.cg .cs-stage .cs-table .cs-card{box-shadow:0 3px 8px #081d23a0;border-radius:6px}\n.cg .cs-stage .cs-card.fresh{animation:csCardSlide .33s ease-out both;animation-delay:var(--cd)}\n.cg .cs-stage .cs-card.back{background:repeating-linear-gradient(135deg,#355161,#355161 3px,#243b4f 3px,#243b4f 6px);color:#fff4d3;border:1px solid #a8bab9}\n@keyframes csCardSlide{from{opacity:.15;transform:translate(18px,-14px) rotate(-12deg) rotateY(38deg)}to{opacity:1;transform:none}}\n.cg .cs-memory .tile{background:linear-gradient(140deg,#3c4277,#262845);border-color:#8797cd78}\n.cg .cs-memory .tile.shown{background:linear-gradient(135deg,#f8ecd5,#c4d9ff)}\n.cg .cs-memory .tile.matched{background:linear-gradient(145deg,#e4ffce,#91e5c9);color:#133d3b}\n.cg .cs-memory .tile.just{animation:csFlip .27s cubic-bezier(.24,.58,.35,1) both}\n@keyframes csFlip{from{transform:rotateY(88deg) scale(.96)} to{transform:rotateY(0) scale(1)}}\n.cg .cs-stage .cs-park-board{margin:0;border:0;background:linear-gradient(#253757,#182439)}\n.cg .cs-park-board .cs-lane{height:56px;position:relative;overflow:hidden;background:#36374d;border-top:3px solid #ffd77c;border-bottom:3px solid #ffd77c}\n.cg .cs-lane::before{content:\"\";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fbefba88 0 12px,transparent 12px 31px) left 54%/100% 2px no-repeat;pointer-events:none}\n.cg .cs-lane.going::before{animation:csRoadFlow .35s linear infinite}\n.cg .cs-lane #csParkingCar{transform:translateX(-50%);min-width:22px;font-size:29px;filter:drop-shadow(0 2px 3px #0607159c)}\n.cg .cs-lane.going #csParkingCar{margin-top:-1px}\n.cg .cs-lane.stopped #csParkingCar{animation:csBrake .37s ease-out both}\n.cg .cs-park-board .cs-zone{border:2px dashed #ade9b8;background:#59fcaa33;box-shadow:inset 0 0 9px #a7f7c758}\n@keyframes csRoadFlow{to{background-position:-31px 54%}}\n@keyframes csBrake{0%,100%{rotate:0deg}30%{rotate:-8deg}60%{rotate:4deg}}\n.cg .cs-result.win:not(:empty){background:linear-gradient(100deg,#245249,#33275c);box-shadow:0 0 11px #8ce5dc39;border:1px solid #7ee3ca80;animation:csWinIn .32s ease-out}\n.cg .cs-result.pending{color:#e6d6ff;background:#221d3a}\n@keyframes csWinIn{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}\n.cg .cs-shop .cs-shop-lock{display:block;padding:15px;border:1px dashed #a894cb80;border-radius:12px;background:#241e3c}.cg .cs-shop-lock b,.cg .cs-shop-lock small{display:block}.cg .cs-shop-lock small{margin-top:5px}\n@media(prefers-reduced-motion:reduce){\n .cg .cs-panel *,.cg .cs-panel *::before,.cg .cs-panel *::after{animation:none!important;transition:none!important}\n}\n";
 function csInt(v,cap){return Math.round(Math.max(0,Math.min(cap,fin(v,0))));}
 function csCards(o){return Array.isArray(o)?o.filter(function(n){return Number.isInteger(n)&&n>=0&&n<52;}).slice(0,12):[];}
 function csNorm(o){
@@ -724,7 +763,7 @@ function csParkingTick(){
   CS.tick=setTimeout(csParkingTick,reduced()?120:36);
 }
 function csPause(){
-  CS.token++;clearTimeout(CS.timer);clearTimeout(CS.tick);CS.timer=CS.tick=0;
+  CS.token++;clearTimeout(CS.timer);clearTimeout(CS.tick);clearTimeout(CS.fxTimer);CS.timer=CS.tick=CS.fxTimer=0;CS.fx=null;
   if(CS.mem&&CS.mem.look.length===2)CS.mem.look=[];
   if(CS.park&&CS.park.on)CS.park.on=false;
 }
@@ -735,12 +774,12 @@ function csSkill(k,n){
   if(o[k]>=2)return ' · 오늘 보상 횟수 끝';
   o[k]++;csGain(n);csSave();return ' · +'+n+'칩';
 }
-function csCard(c){
+function csCard(c,order){
   var suit=['♠','♥','♣','♦'][Math.floor(c/13)], val=['A','2','3','4','5','6','7','8','9','10','J','Q','K'][c%13],cl=/[♥♦]/.test(suit)?' red':'';
-  return '<span class="cs-card'+cl+'"><b>'+val+'</b><small>'+suit+'</small></span>';
+  return '<span class="cs-card'+cl+(order>=0?' fresh" style="--cd:'+(order*90)+'ms':'')+'"><b>'+val+'</b><small>'+suit+'</small></span>';
 }
 function csButton(a,label,i,off,cl,extra){
-  return '<button type="button" class="cs-btn '+(cl||'')+'" data-cg="cs'+a+'"'+(i==null?'':' data-i="'+i+'"')+(off?' disabled':'')+(extra?' '+extra:'')+'>'+label+'</button>';
+  return '<button type="button" class="cs-btn '+(cl||'')+'" data-cg="cs'+a+'"'+(i==null?'':' data-i="'+i+'"')+((off||csBusy()&&a!=='tab')?' disabled':'')+(extra?' '+extra:'')+'>'+label+'</button>';
 }
 function csRules(title,body){
   return '<details class="cs-rules"><summary>'+title+'</summary><p>'+body+'</p></details>';
@@ -749,14 +788,28 @@ function csBets(){
   return '<div class="cs-bets"><span>참가 칩</span>'+CS_BETS.map(function(n){return csButton('bet',n+'칩',n,false,n===CS.bet?'hot':'','aria-pressed="'+(n===CS.bet)+'"');}).join('')+'</div>';
 }
 function csSlotHTML(){
-  return '<div class="cs-machine'+(CS.note?' reveal':'')+'"><div class="cs-reels" aria-label="릴 결과">'+CS.reels.map(function(i){return '<span>'+['📦','⭐','🚚','🏅','🌙','👑'][i]+'</span>';}).join('')+'</div><i>동일한 그림을 찾으세요</i></div>'+
-    csBets()+csButton('spin','릴 돌리기',null,csRead().chips<CS.bet,'hot wide')+
+  var spin=CS.fx&&CS.fx.kind==='slot';
+  var reels='<div class="cs-machine"><div class="cs-reels" aria-label="'+(spin?'릴 회전 중':'릴 결과')+'">'+CS.reels.map(function(i,j){return csReel(i,j,spin);}).join('')+'</div></div>';
+  return csStage('cs-slot-stage',reels,spin?'릴이 하나씩 멈춰요':'세 칸의 송장을 맞춰요')+
+    csBets()+csButton('spin',spin?'릴 회전 중…':'릴 돌리기',null,csRead().chips<CS.bet,'hot wide')+
     csRules('배당 보기','3개 같음: 참가 칩의 8배. 2개 같음: 1배 반환. 전부 다름: 반환 없음. 릴은 각자 6종 중 하나를 같은 확률로 뽑아요.');
 }
 function csBlackHTML(){
-  var b=csRead().black, play=b&&b.phase==='play', h='';
-  if(b)h='<div class="cs-table"><b>딜러 '+(play?' · 한 장 숨김':csValue(b.d))+'</b><div class="cs-hand">'+(play?csCard(b.d[0])+'<span class="cs-card back">?</span>':b.d.map(csCard).join(''))+'</div><b>내 카드 '+csValue(b.p)+'</b><div class="cs-hand">'+b.p.map(csCard).join('')+'</div></div>';
-  else h='<div class="cs-table cs-empty">🂡<span>21을 넘기지 않고 딜러 점수를 이겨보세요.</span></div>';
+  var b=csRead().black,play=b&&b.phase==='play',fx=CS.fx&&CS.fx.kind==='black'?CS.fx.meta:null,h='';
+  if(b){
+    function deal(row,who){
+      return row.map(function(c,i){
+        var order=-1;
+        if(fx&&fx.deal)order=2*i+(who==='d'?1:0);
+        else if(fx&&(who==='p'?i>=fx.p:i>=fx.d||i===1&&fx.close))order=who==='p'?0:Math.max(0,i-1);
+        return csCard(c,order);
+      }).join('');
+    }
+    h='<div class="cs-table"><b>딜러 '+(play?' · 한 장 숨김':csValue(b.d))+'</b><div class="cs-hand">'+
+      (play?deal([b.d[0]],'d')+'<span class="cs-card back'+(fx&&fx.deal?' fresh" style="--cd:270ms':'')+'">✦</span>':deal(b.d,'d'))+
+      '</div><b>내 카드 '+csValue(b.p)+'</b><div class="cs-hand">'+deal(b.p,'p')+'</div></div>';
+  }else h='<div class="cs-table cs-empty">🂡<span>21을 넘기지 않고 딜러 점수를 이겨보세요.</span></div>';
+  h=csStage('cs-felt',h,fx?'카드 공개 중…':play?'한 장 더 받을까, 여기서 멈출까?':'딜러와 21 승부');
   if(play)h+='<div class="cs-pair">'+csButton('hit','히트 · 한 장')+csButton('stand','스탠드 · 멈춤',null,false,'hot')+'</div><small>진행 중인 판이 저장돼요. 나갔다 돌아와도 이어할 수 있어요.</small>';
   else h+=csBets()+csButton('deal','카드 받기',null,csRead().chips<CS.bet,'hot wide');
   return h+csRules('카드 규칙과 배당','딜러는 17 이상에서 멈춰요. A는 1 또는 11, J·Q·K는 10. 일반 승리 2배, 첫 두 장 블랙잭은 2.5배(내림), 무승부는 참가 칩을 반환해요. 더블·스플릿은 없어요.');
@@ -766,9 +819,10 @@ function csWheelColor(n){
   return [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].indexOf(n)>=0?'red':'black';
 }
 function csWheelHTML(){
-  var d=CS.wheel;return '<div class="cs-wheel'+(CS.note?' reveal':'')+'"><div class="cs-wheel-dial"><b class="'+(d==null?'':csWheelColor(d))+'">'+(d==null?'?':d)+'</b></div></div>'+
+  var d=CS.wheel,spin=CS.fx&&CS.fx.kind==='wheel';
+  return csStage('cs-wheel-stage',csDial(d,spin),spin?'공이 굴러가는 중…':d==null?'칩을 놓을 색을 고르세요':'멈춘 숫자 · '+d)+
     '<div class="cs-colors">'+[['red','빨강'],['black','검정'],['green','초록 0']].map(function(a){return csButton('color',a[1],a[0],false,'color '+a[0]+(CS.pick===a[0]?' active':''),'aria-pressed="'+(CS.pick===a[0])+'"');}).join('')+'</div>'+
-    csBets()+csButton('wheel','룰렛 돌리기',null,csRead().chips<CS.bet,'hot wide')+
+    csBets()+csButton('wheel',spin?'룰렛 회전 중…':'룰렛 돌리기',null,csRead().chips<CS.bet,'hot wide')+
     csRules('확률과 배당','0~36의 숫자가 같은 확률로 나와요. 빨강 18/37, 검정 18/37(적중 2배), 초록 0 1/37(적중 36배). 배당에는 참가 칩이 포함돼요.');
 }
 var CS_PACKS=['🧤','📦','🧊','🛴','🎁','🥛'];
@@ -781,7 +835,7 @@ function csMemHTML(){
   var m=CS.mem,o=csRead(),h='';
   if(m){
     h='<div class="cs-stats"><b>완료 '+m.done.length/2+'/6쌍</b><b>뒤집기 '+m.turn+'번</b></div><div class="cs-memory">'+m.a.map(function(k,i){
-      var matched=m.done.indexOf(i)>=0,up=matched||m.look.indexOf(i)>=0;return csButton('flip',up?CS_PACKS[k]:'✦',i,matched||up||m.end,'tile'+(up?' shown':'')+(matched?' matched':''),'aria-label="'+(i+1)+'번 카드'+(up?' '+CS_PACKS[k]:'')+'"');
+      var matched=m.done.indexOf(i)>=0,up=matched||m.look.indexOf(i)>=0;return csButton('flip',up?CS_PACKS[k]:'✦',i,matched||up||m.end,'tile'+(up?' shown':'')+(matched?' matched':'')+(m.just===i&&up?' just':''),'aria-label="'+(i+1)+'번 카드'+(up?' '+CS_PACKS[k]:'')+'"');
     }).join('')+'</div>';
   }
   return '<small>오늘 보상 '+o.memory+'/2회 · 참가 칩 없음</small>'+h+csButton('mem',m?'새 판':'카드 섞기',null,!!m&&m.look.length>0&&!m.end,'hot wide')+
@@ -790,23 +844,26 @@ function csMemHTML(){
 function csParkHTML(){
   var p=CS.park,q=p?(p.on?csPos(p):p.stop||0):0,z=p?p.target:50,w=7;
   var rz=reduced(),o=csRead();
-  return '<small>오늘 보상 '+o.park+'/2회 · 참가 칩 없음</small><div class="cs-park-board">'+
-    (!rz?'<div class="cs-lane"><span class="cs-zone" style="left:'+(z-w)+'%;width:'+(w*2)+'%"></span><span id="csParkingCar" style="left:'+q+'%">🚚</span></div>':'')+
-    '<div id="csParkingPos">현재 '+q+' / 목표 '+z+'</div><small>정차선 가운데에 멈추면 가장 높은 보상을 받아요.</small></div>'+
+  return '<small>오늘 보상 '+o.park+'/2회 · 참가 칩 없음</small>'+csStage('cs-night-road','<div class="cs-park-board">'+
+    (!rz?'<div class="cs-lane'+(p&&p.on?' going':p?' stopped':'')+'"><span class="cs-zone" style="left:'+(z-w)+'%;width:'+(w*2)+'%"></span><span id="csParkingCar" style="left:'+q+'%">🚚</span></div>':'')+
+    '<div id="csParkingPos">현재 '+q+' / 목표 '+z+'</div><small>정차선 가운데에 멈추면 가장 높은 보상을 받아요.</small></div>',p&&p.on?'주차 구역 중앙을 노려요':p?'정차 완료':'야간 물류 차고')+
     (p&&p.on?csButton('brake','지금 정차!',null,false,'hot wide'):csButton('park','트럭 출발',null,false,'hot wide'))+
     csRules('정차 기준','목표 숫자와의 차이 3 이하면 +24칩, 7 이하면 +15칩, 12 이하면 +6칩. 하루 2번 성공까지 보상하고 이후엔 연습이에요.');
 }
 function csShopHTML(){
   var o=csRead();
-  return '<div class="cs-shop"><p>배송 화면을 꾸미는 칩 전용 장식이에요. 수익·승률에 영향을 주지 않아요.</p>'+CS_SHOP.map(function(g,i){
-    var bit=1<<i,own=o.own&bit,on=o.on&bit;
-    return '<article><span class="cs-shop-art cs-art-'+i+'">'+g.ic+'</span><div><b>'+g.n+'</b><small>'+g.txt+'</small></div>'+
-      csButton(own?'equip':'buy',own?(on?'사용 중 · 끄기':'착용하기'):g.cost+'칩',i,!own&&o.chips<g.cost,on?'hot':'')+'</article>';
-  }).join('')+'</div>';
+  var existing=CS_SHOP.map(function(g,i){
+    var bit=1<<i;if(!(o.own&bit))return '';
+    var on=o.on&bit;
+    return '<article><span class="cs-shop-art cs-art-'+i+'">'+g.ic+'</span><div><b>'+g.n+'</b><small>이전에 획득한 장식</small></div>'+
+      csButton('equip',on?'사용 중 · 끄기':'착용하기',i,false,on?'hot':'')+'</article>';
+  }).join('');
+  return '<div class="cs-shop"><div class="cs-shop-lock"><b>🔒 상품 미구현</b><small>새 상품을 준비 중이에요. 지금은 칩을 쓰지 않고 모아둘 수 있어요.</small></div>'+
+    (existing?'<b>내 보관함</b>'+existing:'')+'</div>';
 }
 function csHTML(){
   var o=csRead(), day=csDaily(), tab=CS.tab, g=CS_GAMES.find(function(a){return a[0]===tab;});
-  return '<section class="cs-panel" aria-label="배송 카지노"><header class="cs-head"><div><small>QUICKFLEX · AFTER HOURS</small><h3 tabindex="-1">🎲 배송 카지노</h3></div><span class="cs-chip">◉ '+o.chips+' 칩</span></header>'+
+  return '<section class="cs-panel" aria-label="배송 카지노"><header class="cs-head"><div><small>QUICKFLEX · AFTER HOURS</small><h3 tabindex="-1">🎲 배송 카지노</h3></div><span class="cs-chip">◉ '+(CS.fx?CS.fx.balance:o.chips)+' 칩</span></header>'+
     '<nav class="cs-nav" aria-label="카지노 메뉴">'+[['home','게임 라운지'],['shop','칩 상점']].map(function(x){
       return csButton('tab',x[1],x[0],false,tab===x[0]||(x[0]==='home'&&g)?'hot':'');
     }).join('')+'<button type="button" class="cs-btn" data-cg="close">닫기</button></nav>'+
@@ -814,7 +871,7 @@ function csHTML(){
     (tab==='home'?'<div class="cs-daily"><div><b>매일 무료 칩</b><small>한국 시간 자정 갱신 · 80칩</small></div>'+csButton('daily',o.free===day?'오늘 받음':'80칩 받기',null,o.free===day,'hot')+'</div><div class="cs-games">'+CS_GAMES.map(function(x){
       return csButton('tab','<span>'+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small>',x[0],false,'game');}).join('')+'</div>':
       tab==='shop'?csShopHTML():tab==='slot'?csSlotHTML():tab==='black'?csBlackHTML():tab==='wheel'?csWheelHTML():tab==='memory'?csMemHTML():csParkHTML())+
-    '<div class="cs-result '+CS.tone+'" role="status" aria-live="polite">'+(CS.note?esc(CS.note):'')+'</div>'+
+    '<div class="cs-result '+(CS.fx?'pending':CS.tone)+'" role="status" aria-live="polite">'+(CS.fx?'진행 중…':CS.note?esc(CS.note):'')+'</div>'+
     '<footer>칩은 게임 안에서만 쓰는 무료 포인트예요. 구매·양도·환전하거나 EXP, 정산금과 교환할 수 없어요.</footer></section>';
 }
 function csPaint(){
@@ -834,34 +891,42 @@ function csRefresh(a,i,focusHead){
   if(CS.tab==='park')csParkingTick();
 }
 function csAct(a,i){
-  var o=csRead(), d=csDaily(), n=Number(i), b, r, v;
+  var o=csRead(), d=csDaily(), n=Number(i), b, r, v,before=o.chips;
   if(a==='csopen'){if(T.modalOpen)return false;csPause();CS.tab='home';csNotice('');queueModal(csHTML);return true;}
   var pane=$('#cgModalBox .cs-panel');if(!pane||!T.modalOpen)return false;
   if(a==='cstab'&&(['home','shop'].indexOf(i)>=0||CS_GAMES.some(function(g){return g[0]===i;}))){
     csPause();CS.tab=i;csNotice('');csRefresh(a,i,true);return true;
   }
+  if(csBusy())return false;
   if(a==='csdaily'&&CS.tab==='home'&&o.free!==d){o.free=d;csGain(80);csSave();csNotice('무료 칩 +80','win');}
   else if(a==='csbet'&&['slot','black','wheel'].indexOf(CS.tab)>=0&&CS_BETS.indexOf(n)>=0){CS.bet=n;csNotice('');}
   else if(a==='csspin'&&CS.tab==='slot'&&o.chips>=CS.bet&&csTurn()){
-    csGain(-CS.bet);CS.reels=[0,0,0].map(function(){return Math.floor(Math.random()*6);});
+    var old=CS.reels.slice();csGain(-CS.bet);CS.reels=[0,0,0].map(function(){return Math.floor(Math.random()*6);});
     v=new Set(CS.reels).size;r=v===1?CS.bet*8:v===2?CS.bet:0;csGain(r);csSave();
-    csNotice(v===1?'세 그림 일치! · '+r+'칩 받음':v===2?'두 그림 일치 · '+r+'칩 반환':'그림이 모두 달라요 · 이번 참가 칩 소모',r?'win':'loss');
+    csNotice(v===1?'세 그림 일치! · '+r+'칩 받음':v===2?'두 그림 일치 · '+r+'칩 반환':'그림이 모두 달라요 · 이번 참가 칩 소모',v===1?'win':v===2?'':'loss');
+    csFx('slot',1080,before,{old:old});
   }
   else if(a==='csdeal'&&CS.tab==='black'&&o.chips>=CS.bet&&(!o.black||o.black.phase!=='play')&&csTurn()){
     csGain(-CS.bet);var deck=[];for(var j=0;j<4;j++)deck.push(csDeal(deck));b=o.black={bet:CS.bet,p:[deck[0],deck[2]],d:[deck[1],deck[3]],phase:'play'};
     var pn=csValue(b.p)===21,dn=csValue(b.d)===21;
     if(pn||dn)csBlackDone(b,pn&&dn?'push':pn?'natural':'loss');else csNotice('');csSave();
+    csFx('black',680,before,{deal:true});
   }
-  else if((a==='cshit'||a==='csstand')&&CS.tab==='black'){if(!csTurn()||!csBlackStep(a==='csstand'))return false;}
+  else if((a==='cshit'||a==='csstand')&&CS.tab==='black'){
+    var hand=o.black;if(!hand||hand.phase!=='play'||!csTurn())return false;
+    var p0=hand.p.length,d0=hand.d.length; if(!csBlackStep(a==='csstand'))return false;
+    csFx('black',Math.max(430,370+Math.max(0,hand.d.length-d0)*90),before,{p:p0,d:d0,close:hand.phase!=='play'});
+  }
   else if(a==='cscolor'&&CS.tab==='wheel'&&['red','black','green'].indexOf(i)>=0){CS.pick=i;csNotice('');}
   else if(a==='cswheel'&&CS.tab==='wheel'&&o.chips>=CS.bet&&csTurn()){
     csGain(-CS.bet);var w=CS.wheel=Math.floor(Math.random()*37),hit=csWheelColor(w)===CS.pick;r=hit?CS.bet*(w===0?36:2):0;csGain(r);csSave();
-    csNotice(w+' · '+(hit?'적중! '+r+'칩 받음':'아쉽게 빗나갔어요 · 참가 칩 소모'),hit?'win':'loss');
+    csNotice(w+' · '+(hit?'적중! '+r+'칩 받음':'적중하지 않았어요 · 참가 칩 소모'),hit?'win':'loss');
+    csFx('wheel',1390,before);
   }
   else if(a==='csmem'&&CS.tab==='memory'&&(!CS.mem||CS.mem.look.length===0||CS.mem.end)){csPause();csMemStart();}
   else if(a==='csflip'&&CS.tab==='memory'){
     var m=CS.mem;if(!m||m.end||m.look.length>=2||!Number.isInteger(n)||n<0||n>=12||m.done.indexOf(n)>=0||m.look.indexOf(n)>=0)return false;
-    m.look.push(n);csNotice('');
+    m.look.push(n);m.just=n;csNotice('');
     if(m.look.length===2){
       m.turn++;
       if(m.a[m.look[0]]===m.a[m.look[1]]){
@@ -875,12 +940,8 @@ function csAct(a,i){
     b=CS.park;b.stop=csPos(b);b.on=false;var e=Math.abs(b.stop-b.target),rw=e<=3?24:e<=7?15:e<=12?6:0;
     csNotice((e<=3?'완벽 정차':rw?'정차 성공':'정차선을 벗어났어요')+' · 목표 차이 '+e+csSkill('park',rw),rw?'win':'loss');
   }
-  else if((a==='csbuy'||a==='csequip')&&CS.tab==='shop'&&Number.isInteger(n)&&CS_SHOP[n]){
-    v=1<<n;r=CS_SHOP[n];
-    if(a==='csbuy'&&!(o.own&v)&&o.chips>=r.cost){csGain(-r.cost);o.own|=v;o.on|=v;csNotice(r.n+' 획득 · 메인 화면에 적용됐어요','win');}
-    else if(a==='csequip'&&(o.own&v)){o.on^=v;csNotice(o.on&v?'장착 완료':'장착 해제');}
-    else return false;
-    csSave();csPaint();
+  else if(a==='csequip'&&CS.tab==='shop'&&Number.isInteger(n)&&CS_SHOP[n]&&(o.own&(1<<n))){
+    v=1<<n;o.on^=v;csNotice(o.on&v?'장착 완료':'장착 해제');csSave();csPaint();
   }else return false;
   csRefresh(a,i,false);return true;
 }
@@ -7766,7 +7827,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
