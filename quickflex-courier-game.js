@@ -5175,6 +5175,90 @@ function paintVeh(anim){
   }
   try{ znPaintVeh(); }catch(e){}
 }
+
+/* Idle garage: employee milestones already used by the economy surface as visible equipment. */
+var GROW_HUB=[
+ {need:0,n:'빈 차고',brief:'첫 직원 고용'},
+ {need:1,n:'첫 직원',brief:'분류대 설치'},
+ {need:25,n:'손분류 차고',brief:'컨베이어 설치'},
+ {need:50,n:'컨베이어 차고',brief:'자동 적재기 설치'},
+ {need:100,n:'자동 적재 차고',brief:'자동 출고센터 개통'},
+ {need:150,n:'자동 출고센터',brief:''}
+];
+var GROW_CSS="\n.cg #cgGrow{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 6px 4px 8px;min-height:46px;border:1px solid #b58f65;border-radius:10px;color:#fff2d8;background:linear-gradient(112deg,#2f2845,#46374d);box-shadow:inset 0 1px 0 #ffffff18}\n.cg #cgGrow[hidden],.cg #cgGrow button[hidden],.cg #cgGrowHub[hidden]{display:none!important}\n.cg #cgGrow[data-ready=true]{border-color:#f2bf6e}\n.cg .cg-grow-copy{display:grid;gap:1px;min-width:0}\n.cg .cg-grow-copy small,.cg .cg-grow-copy em{font-size:9px;line-height:1.15;color:#f4ddb5;font-style:normal}\n.cg .cg-grow-copy b{font-size:12px;line-height:1.15;letter-spacing:-.035em}\n.cg #cgGrow button{min-width:68px;min-height:42px;padding:3px 7px;display:grid;place-content:center;text-align:center;gap:1px;border:1px solid #ffd484;border-radius:7px;background:linear-gradient(#ffe9aa,#ffcf72);color:#3d2d37;font:inherit;font-size:11px;font-weight:850;cursor:pointer}\n.cg #cgGrow button:disabled{background:#524960;color:#f0e4ed;border-color:#8b7b8e;cursor:default}\n.cg #cgGrow button:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}\n.cg #cgGrow button small{font-size:9px;font-variant-numeric:tabular-nums}\n.cg #cgGrowHub{position:absolute;left:2%;bottom:67px;width:clamp(87px,33vw,148px);pointer-events:none;z-index:1;line-height:0;opacity:.99}\n.cg.imm #cgGrowHub{bottom:calc(var(--hb,164px) + 64px)}\n.cg #cgGrowHub svg{width:100%;height:auto;display:block}\n.cg #cgGrowHub[data-motion=on] .cg-hub-person{animation:cgSortWorker 2s ease-in-out infinite;transform-origin:36px 75px}\n.cg #cgGrowHub .cg-belt-box.b{transform:translateX(16px)}.cg #cgGrowHub .cg-belt-box.c{transform:translateX(34px)}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box{animation:cgAutoBelt 3s linear infinite}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box.b{animation-delay:-1s}\n.cg #cgGrowHub[data-motion=on] .cg-belt-box.c{animation-delay:-2s}\n.cg #cgGrowHub[data-hub=\"5\"][data-motion=on] .cg-belt-box{animation-duration:2.25s}\n.cg #cgGrowHub[data-motion=on] .cg-loader{animation:cgAutoLoader 4.5s ease-in-out infinite}\n.cg #cgGrowHub[data-motion=on] .cg-hub-cargo{animation:cgAutoTruck 7s ease-in-out infinite}\n@keyframes cgSortWorker{0%,100%{transform:rotate(0deg)}42%{transform:rotate(5deg)}60%{transform:rotate(-4deg)}}\n@keyframes cgAutoBelt{0%{opacity:0;transform:translateX(0)}12%,88%{opacity:1}100%{opacity:0;transform:translateX(49px)}}\n@keyframes cgAutoLoader{0%,100%{transform:translateY(0)}42%,58%{transform:translateY(5px)}}\n@keyframes cgAutoTruck{0%,55%{opacity:1;transform:translateX(0)}76%,82%{opacity:0;transform:translateX(24px)}83%{opacity:0;transform:translateX(-15px)}100%{opacity:1;transform:translateX(0)}}\n@media(max-height:690px){.cg.imm #cgGrowHub{bottom:calc(var(--hb,164px) + 46px);width:clamp(76px,30vw,120px)}}\n@media(prefers-reduced-motion:reduce){.cg #cgGrowHub *{animation:none!important}}\n";
+function growHubState(){
+  var hp=S.hp, unlocked=has('hire'), key=hp.join(',')+':'+unlocked;
+  if(T.growHub&&T.growHub.key===key)return T.growHub;
+  var max=Math.max.apply(null,[0].concat(hp)), stage=0,pick=null;
+  for(var j=1;j<GROW_HUB.length;j++)if(max>=GROW_HUB[j].need)stage=j;
+  var next=GROW_HUB[stage+1];
+  if(unlocked&&next)HELP.forEach(function(_,i){
+    var lv=hp[i]||0;
+    if(i>0&&!lv&&!(hp[i-1]>0))return;
+    var n=next.need-lv,cost=hpCost(i,lv,n);
+    if(n>0&&Number.isFinite(cost)&&(!pick||cost<pick.cost))pick={i:i,lv:lv,n:n,cost:cost,one:hpCost(i,lv,1),need:next.need};
+  });
+  return T.growHub={key:key,stage:stage,pick:pick,unlocked:unlocked};
+}
+function growHubGraphic(t){
+  var arch=t>=5?
+    '<path d="M6 26 21 14h114l16 12v55H6z" fill="#71688f"/><path d="M9 25h139v12H9z" fill="#af93cc"/><path d="M72 40h67v34H72z" fill="#404359"/><path d="M77 46h56m-56 9h56m-56 9h56" stroke="#8e96ac" stroke-width="2"/><path d="M14 45h47v26H14z" fill="#39475f"/>':
+    '<path d="M12 37 30 20h91l20 17v44H12z" fill="'+(t>=3?'#ab7b6c':'#b79874')+'"/><path d="M12 36h129v11H12z" fill="'+(t>=3?'#ffc66c':'#ead5a3')+'"/><path d="M19 49h104v29H19z" fill="#544653"/>';
+  var person='<g class="cg-hub-person"><path d="M36 68v12m8-12v12" stroke="#453650" stroke-width="4"/><path fill="#f3ac62" d="M32 58h14l2 13H30z"/><circle cx="38" cy="52" r="6" fill="#ffcc9b"/><path d="M31 51q2-9 14-3v3z" fill="#68a4c7"/><path fill="none" d="M41 60q6 2 9 8"/></g>';
+  var counter='<path d="M50 65h32v11H50z" fill="#b27a65"/><path d="M48 63h36v5H48z" fill="#f6da9a"/><path d="M69 60h10v5H69z" fill="#81b9bc"/><path d="M53 58h12v7H53z" fill="#e6ab7f"/>';
+  var belt='<g><path d="M45 69h62v7H45z" fill="#6a627d"/><path stroke="#d7d4ee" d="M49 73h54" stroke-dasharray="3 3"/><path stroke="#2d2231" d="M50 76v5m50-5v5"/>'+
+    '<rect class="cg-belt-box a" x="49" y="61" width="9" height="8" rx="1" fill="#ffd49d"/><rect class="cg-belt-box b" x="49" y="61" width="9" height="8" rx="1" fill="#eb9b68"/><rect class="cg-belt-box c" x="49" y="61" width="9" height="8" rx="1" fill="#f9e6aa"/></g>';
+  var loader='<g><path d="M113 72V51h13l5 7" fill="none" stroke="#f1a762" stroke-width="4"/><path class="cg-loader" d="M129 57v10h-6" fill="none" stroke="#ffe2a0" stroke-width="3"/>'+
+    '<g class="cg-hub-cargo"><path d="M96 79V67h23v12m0-9h10l4 6v4h-14" fill="#8edcdb"/><circle cx="104" cy="80" r="3" fill="#38305a"/><circle cx="128" cy="80" r="3" fill="#38305a"/></g></g>';
+  return '<svg viewBox="0 0 156 86" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#392b42" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">'+arch+(t>=2?counter:'')+person+(t>=3?belt:'')+(t>=4?loader:'')+
+    '<rect x="14" y="28" width="47" height="14" rx="3" fill="#42354b"/><text x="37.5" y="37.5" fill="#ffedc3" font-weight="900" font-size="6.5" stroke="none" text-anchor="middle">'+(t>=5?'자동 출고':t>=4?'자동 적재':t>=3?'컨베이어':t>=2?'분류 차고':'첫 직원')+'</text></g></svg>';
+}
+function growHubPaint(){
+  var root=$('#cgGrow'), view=$('#cgGrowHub');if(!root||!view||!S)return;
+  var o=growHubState(),t=o.stage,p=o.pick,show=o.unlocked||t>0;
+  if(root.hidden===show)root.hidden=!show;
+  if(view.hidden===(t>0))view.hidden=!(t>0);
+  if(view.dataset.hub!==String(t)){
+    view.dataset.hub=t;view.innerHTML=t?growHubGraphic(t):'';
+  }
+  var animate=T.entered&&!document.hidden&&!reduced();
+  var anim=animate?'on':'off';if(view.dataset.motion!==anim)view.dataset.motion=anim;
+  if(!show)return;
+  function put(q,v){var e=root.querySelector(q);if(e.textContent!==v)e.textContent=v;}
+  var b=root.querySelector('button'), n=0,cost=0, need='';
+  if(p){
+    var gap=Math.max(0,Math.ceil(p.cost-S.m)),steady=C().cps*csSummonX('auto')*todCps(), sec=steady>0?Math.ceil(gap/steady):0;
+    if(S.m+1e-6>=p.cost){n=p.n;cost=p.cost;}else{n=1;cost=p.one;}
+    var eta=gap&&sec>0&&sec<=86400?(sec<60?'약 '+sec+'초':'약 '+Math.ceil(sec/60)+'분'):'';
+    need=gap?won(gap)+' 더'+(eta?' · '+eta:''):'지금 열 수 있어요';
+    var ready=S.m+1e-6>=cost;
+    put('[data-grow-kicker]',GROW_HUB[t].n+' · 다음 설비');
+    put('[data-grow-title]',GROW_HUB[t].brief);
+    put('[data-grow-need]',t===0?need:(HELP[p.i].n+' '+p.lv+'/'+p.need+'명 · '+need));
+    put('[data-grow-buy]',n+'명 고용');put('[data-grow-cost]',won(cost));
+    if(b.disabled===ready)b.disabled=!ready;
+    if(b.hidden)b.hidden=false;
+    if(root.dataset.ready!==String(ready))root.dataset.ready=String(ready);
+    var plan=[t,p.i,p.lv,n].join(':');if(b.dataset.plan!==plan)b.dataset.plan=plan;
+    var label=HELP[p.i].n+' '+n+'명 고용 · '+won(cost);if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
+  }else{
+    put('[data-grow-kicker]','차고 설비');put('[data-grow-title]',GROW_HUB[t].n+' · 가동 중');put('[data-grow-need]','직원이 상자를 자동으로 싣고 있어요.');
+    if(!b.hidden)b.hidden=true;
+    if(root.dataset.ready!=='false')root.dataset.ready='false';
+    b.dataset.plan='';
+  }
+}
+function growHubBuy(b){
+  var o=growHubState(),p=o.pick;if(!p||b.disabled||Date.now()-(T.lastGrowBuy||0)<425)return false;
+  var n=S.m+1e-6>=p.cost?p.n:1,cost=n===p.n?p.cost:p.one;
+  if(b.dataset.plan!==[o.stage,p.i,p.lv,n].join(':')||S.m+1e-6<cost){growHubPaint();return false;}
+  T.lastGrowBuy=Date.now();
+  if(!buyHp(p.i,n))return false;
+  var now=growHubState(),v=$('#cgGrowHub');
+  if(now.stage>o.stage&&v&&!reduced()&&typeof v.animate==='function')v.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:330,easing:'ease-out'});
+  return true;
+}
+
 function paintTop(force){
   var cps=cpsNow(), tap=tapNow()*csSummonTapX();
   var rk=careerOf(S.st.earnAll);
@@ -5182,6 +5266,7 @@ function paintTop(force){
   set('#cgMoney',won(S.m));
   set('#cgCps',won(cps));
   set('#cgTapV',won(tap));
+  growHubPaint();
   set('#cgStar',fmt(S.star));
   set('#cgFame',fmt(S.fame));
   set('#cgBoxN',fmt(S.box));
@@ -5358,7 +5443,7 @@ function stop(){
   if(S){ S.seen=Date.now(); save(); }
 }
 function onVis(){
-  if(!ROOT||!T.mounted) return; petMood();
+  if(!ROOT||!T.mounted) return; petMood(); growHubPaint();
   if(document.hidden)csSlotSoundStop();
   if(!document.hidden&&T.modalOpen&&CS.tab==='park')csParkingTick();
   if(document.hidden){ if(T.on){ stop(); touch(true); } try{ if(AU.ctx&&AU.ctx.state==='running') AU.ctx.suspend(); }catch(e){} }
@@ -8032,13 +8117,14 @@ function html(){
       '<button type="button" class="cg-ibtn cg-attb" data-cg="attopen" aria-label="출석체크">📅<i id="cgAttDot" hidden></i></button>'+
       '<button type="button" class="cg-ibtn" data-cg="set" aria-label="소리 설정">'+((SND.sfx||SND.bgm)?'⚙️':'🔇')+'</button></div>'+
     '<div class="cg-hud" id="cgHud"><button type="button" class="hd-rk cg-goal-card" id="cgGoal" data-cg="goal"><span class="vic" id="cgVehTop" hidden></span><span class="rk"><b id="cgRank">수습 기사</b><i class="goal-text"></i><u><s class="goal-fill"></s></u></span><span class="cg-zone" id="cgZone"></span></button>'+
+      '<div id="cgGrow" hidden><span class="cg-grow-copy"><small data-grow-kicker></small><b data-grow-title></b><em data-grow-need></em></span><button type="button" data-cg="growhpbuy" disabled><b data-grow-buy></b><small data-grow-cost></small></button></div>'+
       '<div class="cg-activities" id="cgActivities" hidden><button type="button" class="cg-sp" id="cgSpecial" data-cg="spopen" hidden></button>'+
       '<button type="button" class="cg-pet-open" id="cgPetOpen" data-cg="petopen" hidden></button></div>'+
       '<button type="button" class="cg-legacy-hud" id="cgLegacy" data-cg="legacy"><b>🌅 전설 운송장</b><small>조건과 보상 보기</small></button>'+
       '<div class="cg-buffs" id="cgBuffs"></div></div>'+
     '<div class="cg-scene" id="cgScene" data-sc="0" role="button" tabindex="0" aria-label="택배 상자를 눌러 배송하기">'+
       lvSky()+'<div class="cg-stars"></div><div class="cg-city"></div><div class="cg-deco" id="cgDeco"></div><div class="cg-town" id="cgTown" aria-hidden="true"></div><div class="cg-road"><i></i></div>'+lvLayers()+
-      '<span class="cg-legacy-place" id="cgLegacyPlace" aria-hidden="true"></span><div class="cg-veh" id="cgVeh"><span class="cg-veh-in">🚶</span></div><div class="cg-team-scene" id="cgTeamStage" aria-hidden="true" hidden></div>'+manHTML()+'<div class="cg-fever">FEVER</div>'+
+      '<div id="cgGrowHub" aria-hidden="true" hidden></div><span class="cg-legacy-place" id="cgLegacyPlace" aria-hidden="true"></span><div class="cg-veh" id="cgVeh"><span class="cg-veh-in">🚶</span></div><div class="cg-team-scene" id="cgTeamStage" aria-hidden="true" hidden></div>'+manHTML()+'<div class="cg-fever">FEVER</div>'+
       lvTop()+
       '<div class="cg-combo" id="cgCombo" hidden></div>'+
       '<div class="cg-pctag" id="cgPcTag"></div>'+
@@ -8096,6 +8182,7 @@ function bind(){
     var ok=true;
     if(a==='eq') ok=buyEq(parseInt(i,10),T.qty);
     else if(a==='hp') ok=buyHp(parseInt(i,10),T.qty);
+    else if(a==='growhpbuy') ok=growHubBuy(t);
     else if(a==='veh') ok=buyVeh();
     else if(a==='perk') ok=buyPerk(i);
     else if(a==='home') ok=buyHome();
@@ -8163,7 +8250,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+RT_DETAIL_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS+CS_DETAIL_CSS+CS_SUMMON_CSS+'\n.cg .cs-summon-stat{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding:4px 6px;margin:2px 0 4px;border-left:2px solid var(--summon);border-radius:3px;background:#171524;color:#f6edff;font-size:10px}.cg .cs-summon-stat strong{font-size:12px;color:var(--summon);white-space:nowrap}'; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+GROW_CSS+'\n'+RT_CSS+RT_DETAIL_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS+CS_DETAIL_CSS+CS_SUMMON_CSS+'\n.cg .cs-summon-stat{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding:4px 6px;margin:2px 0 4px;border-left:2px solid var(--summon);border-radius:3px;background:#171524;color:#f6edff;font-size:10px}.cg .cs-summon-stat strong{font-size:12px;color:var(--summon);white-space:nowrap}'; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
