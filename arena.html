@@ -2343,6 +2343,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
  }
  @media(prefers-reduced-motion:reduce){
    .arena-mobile-terminal #ticketCard .ar-pct-bubble{transition:none}
+   .arena-mobile-terminal :is(#closeModal,#tpslModal,#arReverseDialog).on>.modal-card{animation:none}
  }
 }
 @keyframes ar-mobile-sheet-enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
