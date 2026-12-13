@@ -1681,7 +1681,7 @@ function fundSell(id){
   if(!Number.isFinite(val)||!Number.isFinite(pr)||val<0) return false;
   S.inv.x[id]=0; S.inv.c[id]=0;
   S.m+=val;
-  S.st.invNet+=pr;
+  S.st.invNet+=pr; S.st.invNetAt=Date.now();
   if(pr>=0){ banner('<b>📈 수익 실현 +'+won(pr)+'</b><i>'+esc(f.n)+' 전부 팔았어요</i>','ach',1800); sWin(); }
   else { banner('<b>📉 손절 '+won(-pr)+'</b><i>다음엔 더 좋은 타이밍이 올 거예요</i>','',1800); sBad(); }
   save(); touch(true); paintTop(true); T.listAt=0; renderList(true);
@@ -3911,7 +3911,7 @@ var DK_CSS=[
 function fresh(){
   var now=Date.now();
   return {v:VER,at:now,seen:now,rb:0,m:0,fame:0,star:0,eq:[],hp:[],veh:0,perk:{},ach:{},
-    st:{taps:0,earnAll:0,earnRun:0,calls:0,peaks:0,buys:0,play:0,bestCps:0,days:0,hire:0,combo:0,dels:0,rushBest:0,events:0,boxes:0,golds:0,invWin:0,invNet:0},
+    st:{taps:0,earnAll:0,earnRun:0,calls:0,peaks:0,buys:0,play:0,bestCps:0,days:0,hire:0,combo:0,dels:0,rushBest:0,events:0,boxes:0,golds:0,invWin:0,invNet:0,invNetAt:0},
     day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),ev:EC_VER};
 }
 function fin(v,d){ v=Number(v); return isFinite(v)?v:d; }
