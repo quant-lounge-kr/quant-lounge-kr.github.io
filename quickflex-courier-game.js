@@ -4126,7 +4126,7 @@ function fresh(){
   var now=Date.now();
   return {v:VER,at:now,seen:now,rb:0,m:0,fame:0,star:0,eq:[],hp:[],veh:0,perk:{},ach:{},
     st:{taps:0,earnAll:0,earnRun:0,calls:0,peaks:0,buys:0,play:0,bestCps:0,days:0,hire:0,combo:0,dels:0,rushBest:0,events:0,boxes:0,golds:0,invWin:0,invNet:0,invNetAt:0},
-    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),pet:petNorm(null),rt:rtNorm(null),alley:alNorm(null),ev:EC_VER};
+    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),pet:petNorm(null),rt:rtNorm(null),alley:alNorm(null),field:fdNorm(null),ev:EC_VER};
 }
 function fin(v,d){ v=Number(v); return isFinite(v)?v:d; }
 function norm(o){
@@ -4188,6 +4188,7 @@ function norm(o){
   r.pet=petNorm(o.pet);
   r.rt=rtNorm(o.rt);
   r.alley=alNorm(o.alley);
+  r.field=fdNorm(o.field);
   ecMigrate(r,o);
   return r;
 }
@@ -4388,6 +4389,7 @@ function rebirth(){
   S.veh=Math.min(VEH.length-1,S.perk.start||0); S.st.earnRun=0;
   S.sp.active=null; S.sp.updated=Date.now();
   if(S.rt.a){ S.rt.a=null; S.rt.updated=Date.now(); }
+  if(S.field.run){ S.field.run=null; S.field.at=Date.now(); }
   S.home=0; S.bd=BLDG.map(function(){ return 0; }); S.rentAcc=0;
   FUNDS.forEach(function(f){ S.inv.x[f.id]=0; S.inv.c[f.id]=0; });
   T.rush=0; T.peakUntil=0; T.buffs={cps:null,tap:null}; T.combo=0; AU.fever=false;
@@ -4584,7 +4586,7 @@ function setTab(t){
   sClick();
   renderList(true);
 }
-function paintAll(){ calc(); paintVeh(false); paintTop(true); paintMs(); renderTabs(); renderList(true); paintQuick(true); paintGoal(); spPaint(Date.now()); petPaint(); paintCombo(); if(T.pc) paintParcel(false); }
+function paintAll(){ calc(); paintVeh(false); paintTop(true); paintMs(); renderTabs(); renderList(true); paintQuick(true); paintGoal(); spPaint(Date.now()); petPaint(); fdLaunch(); paintCombo(); if(T.pc) paintParcel(false); }
 
 function loop(){
   if(!T.on||!S) return;
@@ -4706,6 +4708,213 @@ function znMapBtnHTML(){ return '<button type="button" class="dk-map" data-cg="z
 function znMapIcon(){ return svA(40,36,'<path d="M3 8 L14 3 L26 8 L37 3 V28 L26 33 L14 28 L3 33Z" fill="#fff6c8"/><path d="M14 3 V28 M26 8 V33" stroke-width="1.8"/><path d="M6 22 Q12 14 18 20 T32 12" fill="none" stroke="#ff5d6c" stroke-width="2.4" stroke-dasharray="3 3"/><circle cx="31" cy="12" r="3.4" fill="#ff5d6c"/>'); }
 function znUnlocked(){ return ZN_LIST.filter(function(z){ return z.k!=='main'&&z.un(); }); }
 function znNewCount(){ var z=ZS(); return znUnlocked().filter(function(d){ return !z.seen[d.k]; }).length; }
+/* Field shift: optional top-down driving and a complete courier shift. */
+var FD_CAMP={x:80,y:21,n:'새벽 물류캠프'};
+var FD_DOCK=['A-03','B-07','C-11','D-02'];
+var FD_BINS=['아파트 101동','빌라 3층','아파트 103동'];
+var FD_STOPS=[
+ {x:78,y:75,n:'101동 · 4층',floor:4,kg:18,lift:false,msg:'엘리베이터 점검 중이에요. 손수레로 1층까지 옮기고 계단으로 올라가요.'},
+ {x:22,y:76,n:'골목 빌라 · 3층',floor:3,kg:6,lift:false,msg:'이 빌라에는 엘리베이터가 없어요.'},
+ {x:20,y:27,n:'103동 · 7층',floor:7,kg:4,lift:true,msg:'엘리베이터를 이용할 수 있어요. 계단으로 갈 수도 있어요.'}
+];
+var FD_BOX=[
+ {n:'생수 묶음',kg:18,to:0,ic:'💧'},{n:'문구 세트',kg:6,to:1,ic:'📚'},{n:'완충 포장 식기',kg:4,to:2,ic:'📦'},{n:'접은 수건',kg:3,to:0,ic:'🧺'}
+];
+var FD_ST=['캠프로 운전','롤테이너 찾기','소분','차에 적재','배달지로 운전','문 앞 배송','캠프 복귀','정산'];
+var FD_CSS='.fd-vest{width:28px;height:28px;flex:none}.fd-rolelist{display:grid;gap:5px}.fd-role{display:flex;align-items:center;gap:6px;padding:4px 6px;background:#29374c;border-radius:8px;font-size:12px}.fd-role small{display:block;color:#dfdfdc;font-size:11px;line-height:1.4}.fd-role-note{margin:4px 0}.fd-role-note summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;font-size:11px;color:#f5e6be}.fd-role-note .fd-note{margin:2px 0}.fd-panel h3{font-size:13px;margin:10px 0 5px} .cg .fd-launch{position:absolute;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(var(--ht,110px) + 8px);min-height:44px;max-width:116px;z-index:6;padding:7px 8px;border:2px solid #ffe39c;border-radius:13px;color:#222238;background:#ffd77a;font:inherit;font-size:11px;font-weight:900;line-height:1.15;box-shadow:0 3px 0 #816c38}.cg .fd-launch[hidden]{display:none!important}.fd-veil{position:absolute;inset:0;z-index:63;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 5px) 7px calc(env(safe-area-inset-bottom,0px) + 5px);box-sizing:border-box;background:#0e1424e8}.fd-panel{max-width:540px;width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:2px solid #7d8c9f;border-radius:18px;padding:10px;color:#f6eedf;background:#192334}.fd-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.fd-head h2{font-size:18px;line-height:1.22;margin:3px 0 5px}.fd-panel p{margin:6px 0 8px;font-size:13px;line-height:1.43}.fd-small{font-size:11px;color:#c0d6e9}.fd-btn{color:#fbf4df;background:#29384d;border:1px solid #a3aabc;border-radius:10px;min-height:44px;padding:6px 8px;box-sizing:border-box;text-align:left;font:inherit;font-size:12px;font-weight:800}.fd-btn:focus-visible,.fd-launch:focus-visible{outline:2px solid #fff1bc;outline-offset:2px}.fd-btn.hot{background:#ffd77a;color:#282439;border-color:#ffe5ac}.fd-btn:disabled{opacity:.53}.fd-head .fd-btn{flex:none}.fd-actions{display:grid;gap:5px;margin-top:5px}.fd-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.fd-row>.fd-btn{flex:1 1 90px}.fd-read{display:flex;align-items:center;gap:6px;margin:4px 0;color:#f8ecc4;font-size:12px}.fd-meter{height:8px;flex:1;background:#384357;border-radius:9px;overflow:hidden}.fd-meter i{display:block;height:100%;background:#83d5a2}.fd-panel .fd-note{padding:7px;background:#28374a;border-radius:9px}.fd-world{position:relative;width:100%;height:clamp(138px,35dvh,285px);min-height:138px;margin-top:5px;border-radius:10px;overflow:hidden;background:#263c39;border:1px solid #94a99d}.fd-world svg{position:absolute;inset:0;width:100%;height:100%}.fd-lbl{position:absolute;transform:translate(-50%,-50%);font-size:9px;white-space:nowrap;font-weight:900;color:#e7f0cf;text-shadow:0 1px 2px #000}.fd-pin{position:absolute;width:19px;height:19px;border:2px solid #fff6c8;border-radius:50%;box-shadow:0 0 0 4px #ffd77a66;transform:translate(-50%,-50%);background:#ffe181}.fd-ride{position:absolute;z-index:2;width:17px;height:26px;transform:translate(-50%,-50%) rotate(var(--fd-a,0deg));border:2px solid #101521;border-radius:5px;background:linear-gradient(#ffce78 0 19%,#374b64 20% 34%,#efb75e 35% 100%);box-shadow:0 2px 3px #060b17}.fd-pad{display:grid;grid-template-columns:repeat(3,minmax(44px,62px));grid-template-rows:repeat(2,44px);justify-content:center;gap:3px;margin:5px 0;touch-action:none;user-select:none}.fd-pad .fd-btn{text-align:center;padding:0;touch-action:none;font-size:18px}.fd-pad [data-fdk=u]{grid-column:2}.fd-pad [data-fdk=l]{grid-column:1}.fd-pad .fd-btn.pressed{background:#ffd77a;color:#26263a}.fd-vehicle{width:auto;height:28px;display:inline-block;vertical-align:middle}.fd-vehicle svg{max-width:65px;height:28px}.fd-badge{font-size:11px;border-radius:8px;background:#334b5a;padding:3px 6px}.fd-panel .fd-empty{color:#c6d9eb;font-size:12px}.fd-list{font-size:12px;padding-left:20px;margin:6px 0;line-height:1.55}';
+function fdNorm(v){
+ v=v&&typeof v==='object'?v:{};
+ function n(a,m){return Math.min(m,Math.max(0,Math.floor(fin(a,0))));}
+ function clamp(a,min,max,d){return Math.max(min,Math.min(max,fin(a,d)));}
+ var r=v.run,l=v.last,out=null,last=null;
+ if(r&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<=6){
+   out={stage:r.stage,x:clamp(r.x,7,93,20),y:clamp(r.y,8,92,72),energy:n(r.energy==null?100:r.energy,100),dock:n(r.dock,3),sort:n(r.sort,4),load:n(r.load,4),d:n(r.d,3),stairs:n(r.stairs,7),wrong:n(r.wrong,999),rests:n(r.rests,999),spent:n(r.spent,9999),vehicle:n(r.vehicle,VEH.length-1),quote:n(r.quote,Number.MAX_SAFE_INTEGER)};
+   if(out.stage===2&&out.sort>=4)out.stage=3;
+   if(out.stage===3&&out.load>=4)out.stage=4;
+   if((out.stage===4||out.stage===5)&&out.d>=3)out.stage=6;
+ }
+ if(l&&typeof l==='object')last={wrong:n(l.wrong,999),rests:n(l.rests,999),energy:n(l.energy,100),spent:n(l.spent,9999),quote:n(l.quote,Number.MAX_SAFE_INTEGER)};
+ return {run:out,last:last,shifts:n(v.shifts,1e9),at:n(v.at,Number.MAX_SAFE_INTEGER)};
+}
+function fdSave(sync){S.field.at=Date.now();if(sync)touch(true);else save();}
+function fdDrive(r){return !!r&&(r.stage===0||r.stage===4||r.stage===6);}
+function fdTarget(r){return r.stage===4?FD_STOPS[r.d]:FD_CAMP;}
+function fdBtn(k,t,i,cls,off){return '<button type="button" class="fd-btn '+(cls||'')+'" data-cg="fd'+k+'"'+(i!=null?' data-i="'+i+'"':'')+(off?' disabled':'')+'>'+t+'</button>';}
+function fdLaunch(){
+ var b=$('#cgFieldLaunch');if(!b||!S)return;
+ var name=S.field.run?'🚚 현장 이어하기':'🚚 현장 배송';
+ if(b.textContent!==name)b.textContent=name;
+}
+function fdVeh(i){return i>0?VEH[i].n:'캠프 대여차';}
+function fdMeter(r){
+ return '<div class="fd-read"><b>체력 '+r.energy+'/100</b><span class="fd-meter" aria-hidden="true"><i style="width:'+r.energy+'%"></i></span><span>'+r.d+'/3곳</span></div>';
+}
+function fdWorld(r){
+ var p=fdTarget(r),d=[FD_CAMP].concat(FD_STOPS);
+ var road='<path d="M10 21H90 M10 75H91 M20 12V88 M79 12V88 M20 49H79" fill="none" stroke="#627174" stroke-width="11"/><path d="M10 21H90 M10 75H91 M20 12V88 M79 12V88 M20 49H79" fill="none" stroke="#d9d7af" stroke-width=".7" stroke-dasharray="2 2"/><rect x="33" y="31" width="14" height="9" rx="1" fill="#52685e"/><rect x="54" y="55" width="15" height="8" rx="1" fill="#52685e"/>';
+ return '<div class="fd-world" role="img" aria-label="캠프와 배달지의 지도"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+road+'</svg>'+
+  d.map(function(b,i){return '<span class="fd-lbl" style="left:'+b.x+'%;top:'+(b.y+10)+'%">'+['캠프','101동','빌라','103동'][i]+'</span>';}).join('')+
+  '<span class="fd-pin" style="left:'+p.x+'%;top:'+p.y+'%;"></span><span id="fdRide" class="fd-ride" style="left:'+r.x+'%;top:'+r.y+'%;--fd-a:'+((T.fd&&T.fd.dir)||0)+'deg"></span></div>'+
+  '<div class="fd-pad" aria-label="운전 방향">'+[['u','↑','위'],['l','←','왼쪽'],['d','↓','아래'],['r','→','오른쪽']].map(function(b){return '<button type="button" class="fd-btn" data-fdk="'+b[0]+'" aria-label="'+b[2]+'">'+b[1]+'</button>';}).join('')+'</div>';
+}
+function fdLift(b,cart){return cart?Math.ceil(4+b.kg*.37):Math.ceil(8+b.kg*.78);}
+function fdClimb(b,lift){return lift?Math.ceil(3+b.kg*.25):Math.ceil(6+b.floor*4+b.kg*.65);}
+function fdStairCost(b,i){var n=fdClimb(b,false);return Math.floor(n*(i+1)/b.floor)-Math.floor(n*i/b.floor);}
+function fdRest(r){r.energy=Math.min(100,r.energy+35);r.rests++;T.fd.msg='잠깐 쉬어서 체력을 회복했어요.';}
+function fdSpend(r,c){if(r.energy<c){T.fd.msg='체력이 부족해요. 잠깐 쉬고 이어 가면 돼요.';return false;}r.energy-=c;r.spent+=c;return true;}
+var FD_ROLE_GROUPS=[
+ ['헬퍼',[
+  ['일반 헬퍼','보라색','#9b6fe8','송장을 보고 상자를 구역별로 나눠요.'],
+  ['신규 헬퍼 / 신호수','노란색','#f5d64f','처음 온 기사에게 동선을 안내하고 차량과 사람이 교차하는 곳을 살펴요.'],
+  ['헬퍼 조장','빨간색','#eb6762','소분 칸과 누락 상자를 다시 확인해 줘요.'],
+  ['헬퍼 리더 (HL)','주황색','#ed9c55','캠프 전체 헬퍼 배치와 물량 흐름을 조율해요.']]],
+ ['쿠팡친구 (CPF)',[
+  ['1~3레벨','파란색','#609dff','담당 구역의 배송을 맡아요.'],
+  ['4~6레벨','남색','#444e9c','게임에선 익숙한 구역의 동선을 알려줘요.'],
+  ['7~9레벨','검정색 + 은색 띠','#191c24','복잡한 배송 상황에서 동선을 조언해 줘요.'],
+  ['조장 (GL)','회색','#adb4be','담당 기사들의 구역 문의나 인계 문제를 연결해 줘요.']]],
+ ['캠프 지원',[
+  ['언로딩','형광 연두색 X반도','#d9f769','물류차에서 롤테이너를 내려요.'],
+  ['쿠지게 (FO)','진한 녹색','#31886d','지게차로 캠프 안 물량을 옮겨요.'],
+  ['플렉스 어시스턴트 (FA)','진한 자주색','#a34c80','배차표와 플렉스 기사 출차를 도와요.'],
+  ['안전관리자 (EHS)','카키 올리브색','#a3a363','무거운 짐과 보행 동선 안전을 챙겨요.'],
+  ['캠프관리자','검정색 + 금색 띠','#24212d','캠프 업무를 조율해요.']]]
+];
+var FD_ROLE_AT=[[0,1],[2,2],[0,2],[2,3],[1,1],[1,3],[2,2]];
+function fdRoleText(r){
+ var z=FD_ROLE_AT[r.stage], role=FD_ROLE_GROUPS[z[0]][1][z[1]];
+ var line=['입구 노란 표식까지 오세요. 롤테이너 번호는 캠프에서 확인해요.','배차표 '+FD_DOCK[r.dock]+'을 확인했어요. 같은 번호의 롤테이너를 찾으세요.','상자 무게나 그림 말고 송장의 동 번호를 먼저 확인하세요.','무거운 상자는 손수레에 싣고, 체력이 부족하면 쉬었다 가세요.','다음 주소에 도착하면 그 건물의 인계 조건이 나와요.','계단과 엘리베이터는 현장 안내를 보고 골라요. 힘들면 쉬었다 올라가세요.','세 곳을 다 돌았네요. 캠프에 돌아오면 정산해요.'][r.stage];
+ return {role:role,line:line};
+}
+function fdVest(r){
+ var stripe=r[1].indexOf('은색')>=0?'#dbe3eb':r[1].indexOf('금색')>=0?'#ffd56a':r[1].indexOf('X반도')>=0?'#334327':'#fff2d3';
+ return '<svg class="fd-vest" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 6 14 4 18 11 22 4 30 6 34 17 29 19V32H7V19L2 17Z" fill="'+r[2]+'" stroke="#eee1c3" stroke-width="1.2"/><path d="M12 8l5 17m7-17-5 17M8 25h20" fill="none" stroke="'+stripe+'" stroke-width="2.2"/></svg>';
+}
+function fdRoles(){
+ return '<p class="fd-note">보내 준 소분장 캠프 조끼표를 바탕으로 만든 게임 속 안내예요. 조끼는 승진 순서가 아니라 역할을 보여줘요.</p>'+
+ FD_ROLE_GROUPS.map(function(z){return '<h3>'+z[0]+'</h3><div class="fd-rolelist">'+z[1].map(function(r){return '<div class="fd-role">'+fdVest(r)+'<div><b>'+r[0]+'</b><small>'+r[1]+' · '+r[3]+'</small></div></div>';}).join('')+'</div>';}).join('')+
+ '<div class="fd-actions">'+fdBtn('backroles','근무 화면으로',null,'hot')+'</div>';
+}
+
+function fdPanel(){
+ var s=S.field,r=s.run,p=T.fd, h='<div class="fd-head"><div><span class="fd-small">택배기사 키우기 · 현장 모드</span><h2 tabindex="-1">'+(p.roles?'캠프 조끼 안내':r?FD_ST[r.stage]:'한 바퀴, 현장 배송')+'</h2></div>'+fdBtn('close','나가기')+'</div>';
+ if(p.roles)return h+fdRoles();
+ if(!r){
+   h+='<p>내 차를 몰고 캠프에 출근해요. 롤테이너를 찾아 소분·적재하고 세 곳에 배달하면 오늘 근무가 끝나요.</p><p class="fd-note"><span class="fd-vehicle">'+arVeh(S.veh)+'</span> 내 차량 · '+esc(fdVeh(S.veh))+'<br>보유 차량을 써요. 아직 차량이 없으면 캠프 대여차로 시작해요. 현장 근무엔 입장료나 제한 시간이 없어요.</p>';
+   if(s.last)h+='<p class="fd-note"><b>🏁 지난 근무 · 3곳 배송 완료</b><br>소분 정정 '+s.last.wrong+'번 · 휴식 '+s.last.rests+'번 · 남은 체력 '+s.last.energy+'<br>정산 +'+won(s.last.quote)+' · 누적 '+fmt(s.shifts)+'회</p>';
+   return h+'<div class="fd-actions">'+fdBtn('start',s.last?'새 근무 시작':'내 차로 출근',null,'hot')+fdBtn('roles','🦺 캠프 조끼 안내')+'</div>';
+ }
+ h+=fdMeter(r);
+ var npc=fdRoleText(r);h+='<details class="fd-role-note"><summary>'+fdVest(npc.role)+' '+npc.role[0]+' · '+npc.role[1]+'</summary><p class="fd-note">'+esc(npc.line)+'</p></details>';
+ if(p.msg)h+='<p class="fd-note" role="status">'+esc(p.msg)+'</p>';
+ if(fdDrive(r)){var dest=fdTarget(r);return h+'<p><b>📍 '+dest.n+'</b> <span class="fd-badge">'+esc(fdVeh(r.vehicle))+'</span><br><span class="fd-small">방향을 길게 눌러 노란 표식까지 운전해요. PC에서는 화살표 키도 돼요.</span></p>'+fdWorld(r);}
+ if(r.stage===1)h+='<p class="fd-note">배차표: <b>'+FD_DOCK[r.dock]+'</b><br>캠프에 놓인 롤테이너 번호를 확인해요.</p><div class="fd-row">'+FD_DOCK.map(function(n,i){return fdBtn('cage','🛒 '+n,i);}).join('')+'</div>';
+ else if(r.stage===2){
+  var b=FD_BOX[r.sort];h+='<p class="fd-note"><b>'+b.ic+' '+b.n+' · '+b.kg+'kg</b><br>송장: '+FD_BINS[b.to]+' · '+(r.sort+1)+'/4개</p><div class="fd-actions">'+FD_BINS.map(function(n,i){return fdBtn('sort',n,i);}).join('')+'</div>';
+ }else if(r.stage===3){
+  var x=FD_BOX[r.load], hand=fdLift(x,false),cart=fdLift(x,true);
+  h+='<p class="fd-note"><b>'+x.ic+' '+x.n+' · '+x.kg+'kg</b> · '+(r.load+1)+'/4개<br>무거운 짐일수록 직접 들 때 체력이 더 들어요.</p><div class="fd-actions">'+fdBtn('load','직접 들어 적재 · 체력 −'+hand,0,'',r.energy<hand)+fdBtn('load','캠프 손수레로 적재 · 체력 −'+cart,1,'',r.energy<cart)+'</div>';
+ }else if(r.stage===5){
+  var d=FD_STOPS[r.d],stairs=fdStairCost(d,r.stairs),lift=fdClimb(d,true);
+  h+='<p class="fd-note"><b>📦 '+d.n+' · '+d.kg+'kg</b><br>'+d.msg+'<br>현재 층: '+r.stairs+'/'+d.floor+'</p><div class="fd-actions">'+
+    (r.stairs>=d.floor?fdBtn('deliver','🚪 문 앞에 전달하기',null,'hot'):
+      fdBtn('stairs','계단 한 층 오르기 · 체력 −'+stairs,null,'',r.energy<stairs)+(d.lift&&r.stairs===0?fdBtn('lift','엘리베이터로 · 체력 −'+lift,null,'',r.energy<lift):''))+'</div>';
+ }
+ if(r.stage===3||r.stage===5)h+='<div class="fd-actions">'+fdBtn('rest','☕ 잠깐 쉬기 · 최대 +35',null,'',r.energy>=100)+'</div>';
+ return h+'<p class="fd-empty">중간에 나가도 현장 근무는 이어 할 수 있어요.</p>';
+}
+function fdDraw(){
+ var w=$('#cgField'),v=w&&w.querySelector('.fd-panel');if(!v||!T.fd)return;
+ fdStopKeys(); v.innerHTML=fdPanel();v.scrollTop=0;var h=v.querySelector('h2');if(h)h.focus({preventScroll:true});
+ fdLaunch();
+}
+function fdStopKeys(){if(T.fd){T.fd.keys={};T.fd.ptr=null;}}
+function fdStep(ts){
+ var p=T.fd;if(!p)return;
+ var r=S.field.run,dt=Math.min(.05,(ts-(p.last||ts))/1000);p.last=ts;
+ if(!p.roles&&fdDrive(r)&&dt>0){
+  var k=p.keys,x=(k.r?1:0)-(k.l?1:0),y=(k.d?1:0)-(k.u?1:0);
+  if(x||y){
+   var mag=Math.hypot(x,y),speed=27+Math.min(9,r.vehicle),onroad=Math.abs(r.x-20)<6||Math.abs(r.x-79)<6||[21,49,75].some(function(z){return Math.abs(r.y-z)<6;});
+   var v=(onroad?speed:speed*.68)*dt/mag;
+   r.x=Math.min(93,Math.max(7,r.x+x*v));r.y=Math.min(92,Math.max(8,r.y+y*v));
+   p.dir=Math.atan2(x,-y)*180/Math.PI;
+   if(ts-(p.stored||0)>1100){p.stored=ts;fdSave();}
+   var e=$('#fdRide');if(e){e.style.left=r.x+'%';e.style.top=r.y+'%';e.style.setProperty('--fd-a',p.dir+'deg');}
+   var q=fdTarget(r);
+   if(Math.hypot(r.x-q.x,r.y-q.y)<6){
+    r.x=q.x;r.y=q.y;
+    if(r.stage===6){fdFinish(r);}
+    else {r.stage=r.stage===0?1:5;r.stairs=0;p.msg='도착했어요.';fdSave();sOK(2);fdDraw();}
+   }
+  }
+ }
+ if(T.fd===p)p.frame=requestAnimationFrame(fdStep);
+}
+function fdKeyboard(e,down){
+ if(!T.fd)return;
+ if(e.key==='Escape'&&down){e.preventDefault();fdClose(true);return;}
+ if(T.fd.roles||!fdDrive(S.field.run)||e.metaKey||e.ctrlKey||e.altKey)return;
+ var key={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',a:'l',s:'d',d:'r'}[e.key];
+ if(key){e.preventDefault();T.fd.keys[key]=down;}
+}
+function fdOpen(){
+ if(!S||T.modalOpen)return false;
+ if(T.fd)return true;
+ if($('#cgZnMap'))$('#cgZnMap').remove();
+ if(T.zn)znClose();
+ closeSheetNow();
+ var w=document.createElement('div');w.id='cgField';w.className='fd-veil';w.innerHTML='<section class="fd-panel" role="dialog" aria-modal="true" aria-label="현장 배송"></section>';ROOT.appendChild(w);
+ T.fd={keys:{},dir:0,last:0,stored:0,frame:0,ptr:null,msg:''};
+ w.addEventListener('pointerdown',function(e){var b=e.target.closest('[data-fdk]');if(!b||!T.fd||!fdDrive(S.field.run))return;e.preventDefault();var k=b.getAttribute('data-fdk');T.fd.ptr=e.pointerId;T.fd.keys[k]=true;b.classList.add('pressed');try{b.setPointerCapture(e.pointerId);}catch(unused){}});
+ function end(e){if(!T.fd||T.fd.ptr!==e.pointerId)return;fdStopKeys();w.querySelectorAll('.pressed').forEach(function(b){b.classList.remove('pressed');});}
+ w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);w.addEventListener('lostpointercapture',end);
+ T.fd.kd=function(e){fdKeyboard(e,true);};T.fd.ku=function(e){fdKeyboard(e,false);};
+ document.addEventListener('keydown',T.fd.kd);document.addEventListener('keyup',T.fd.ku);
+ T.fd.blur=fdStopKeys;window.addEventListener('blur',T.fd.blur);
+ fdDraw();T.fd.frame=requestAnimationFrame(fdStep);return true;
+}
+function fdClose(focus){
+ var p=T.fd,w=$('#cgField');
+ if(p){cancelAnimationFrame(p.frame);document.removeEventListener('keydown',p.kd);document.removeEventListener('keyup',p.ku);window.removeEventListener('blur',p.blur);T.fd=null;if(S&&S.field.run)fdSave(true);}
+ if(w)w.remove();
+ fdLaunch();var b=$('#cgFieldLaunch');if(focus&&b)b.focus({preventScroll:true});
+}
+function fdFinish(r){
+ var s=S.field;
+ s.run=null;s.shifts++;s.last={wrong:r.wrong,rests:r.rests,energy:r.energy,spent:r.spent,quote:r.quote};
+ earn(r.quote);fdSave(true);T.fd.msg='📦 물류캠프 복귀. 현장 근무를 마쳤어요!';paintTop(true);sWin();fdDraw();
+}
+function fdAct(a,raw){
+ if(a==='fdopen')return fdOpen();
+ if(!T.fd||!S)return false;
+ if(a==='fdclose'){fdClose(true);return true;}
+ if(a==='fdroles'||a==='fdbackroles'){T.fd.roles=a==='fdroles';fdDraw();return true;}
+ var s=S.field,r=s.run,i=raw==null?-1:Number(raw);
+ if(a==='fdstart'&&!r){
+  var c=C();s.run={stage:0,x:20,y:75,energy:100,dock:(s.shifts+1)%FD_DOCK.length,sort:0,load:0,d:0,stairs:0,wrong:0,rests:0,spent:0,vehicle:S.veh,quote:Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Math.max(20,c.cps*14,c.tap*12)))};
+  T.fd.msg='';fdSave(true);fdDraw();return true;
+ }
+ if(!r)return false;
+ T.fd.msg='';
+ if(a==='fdcage'&&r.stage===1&&i>=0&&i<FD_DOCK.length){
+  if(i===r.dock){r.stage=2;T.fd.msg='내 롤테이너를 찾았어요.';}else T.fd.msg='이 롤테이너는 다른 기사님 배차예요.';
+ }else if(a==='fdsort'&&r.stage===2&&i>=0&&i<FD_BINS.length){
+  if(i===FD_BOX[r.sort].to){r.sort++;if(r.sort===4)r.stage=3;T.fd.msg='송장과 구역이 맞아요.';}
+  else {r.wrong++;T.fd.msg='송장 주소와 다른 칸이에요. 다시 골라요.';}
+ }else if(a==='fdload'&&r.stage===3&&(i===0||i===1)){
+  if(fdSpend(r,fdLift(FD_BOX[r.load],i===1))){r.load++;if(r.load===4)r.stage=4;T.fd.msg='적재했어요.';}
+ }else if(a==='fdstairs'&&r.stage===5&&r.stairs<FD_STOPS[r.d].floor){
+  if(fdSpend(r,fdStairCost(FD_STOPS[r.d],r.stairs))){r.stairs++;T.fd.msg=r.stairs+'층 도착.';}
+ }else if(a==='fdlift'&&r.stage===5&&r.stairs===0&&FD_STOPS[r.d].lift){
+  if(fdSpend(r,fdClimb(FD_STOPS[r.d],true))){r.stairs=FD_STOPS[r.d].floor;T.fd.msg='엘리베이터로 도착했어요.';}
+ }else if(a==='fddeliver'&&r.stage===5&&r.stairs>=FD_STOPS[r.d].floor){
+  r.d++;r.stairs=0;r.stage=r.d>=3?6:4;T.fd.msg=r.d===3?'세 곳 다 배달했어요. 캠프로 복귀해요.':'배송 완료! 다음 주소로 가요.';
+ }else if(a==='fdrest'&&(r.stage===3||r.stage===5)&&r.energy<100){fdRest(r);}
+ else return false;
+ sClick();fdSave();fdDraw();return true;
+}
+
 /* Optional dispatch pilot: three batches in a single apartment course. */
 var RT_PACK=[
   {n:'101동 생수 12박스',area:'푸른마을 · 계단동',ic:'💧',sub:'엘리베이터 점검일. 먼저 내릴 상자부터 생각해요.',cargo:['생수','문구 세트','의류'],first:0,gear:0,good:0,rule:'101동은 경비실 보관이 안 돼요. 세대 앞으로 직접 가져가야 해요.',pet:[0,4],end:'생수가 새는 줄 알았더니 신발이 울고 있었어요.'},
@@ -7235,6 +7444,7 @@ function html(){
       '<button type="button" class="cg-ev" id="cgEv" data-cg="ev" hidden></button>'+
       '<div class="cg-ban" id="cgBan" hidden></div>'+dkSkHTML()+
     '</div>'+
+    '<button type="button" id="cgFieldLaunch" class="fd-launch" data-cg="fdopen">🚚 현장 배송</button>'+
     '<div class="cg-tabs" id="cgTabs" role="tablist" aria-label="성장 메뉴"></div>'+
     '<div class="cg-shbg" id="cgShBg" data-cg="shclose" hidden></div>'+
     '<div class="cg-sheet" id="cgSheet" hidden><div class="cg-sh-hd"><i class="hd"></i><b id="cgShT"></b><button type="button" class="cg-ibtn" data-cg="shclose" aria-label="닫기">✕</button></div><div class="cg-sh-bd" id="cgShBd">'+
@@ -7312,6 +7522,7 @@ function bind(){
     else if(a==='cmnext') cmNext();
     else if(a==='cmall') cmNext(true);
     else if(a==='cmplay') cmPlay(t.getAttribute('data-i'));
+    else if(a.slice(0,2)==='fd') ok=fdAct(a,i);
     else if(a.slice(0,2)==='al') ok=alAct(a,i);
     else if(a.slice(0,2)==='rt') ok=rtAct(a,i);
     else if(a==='znmap') znMap();
@@ -7344,7 +7555,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
@@ -7375,7 +7586,7 @@ function enter(){
 }
 function leave(){
   T.entered=false;
-  try{ alClose(); rtClose(); znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
+  try{ fdClose(false); alClose(); rtClose(); znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
   if(T.rg){ clearInterval(T.rg.iv); T.rg=null; var rg=$('#cgRg'); if(rg){ rg.hidden=true; rg.innerHTML=''; } }
   if(T.st){ clearInterval(T.st.typing); T.st=null; }
   hideEv(); T.ev=null;
@@ -7392,7 +7603,7 @@ function flush(){ if(S&&T.mounted){ if(T.on) S.seen=Date.now(); save(); } }
 function reload(){
   if(!T.mounted) return;
   S=load(); T.rank=careerOf(S.st.earnAll); calc();
-  if(T.entered){ paintAll(); if($('#cgRoute'))rtDraw(); }
+  if(T.entered){ paintAll(); if(T.fd)fdDraw(); if($('#cgRoute'))rtDraw(); }
 }
 window.QFCourier={mount:mount,enter:enter,leave:leave,flush:flush,reload:reload,_t:{S:function(){ return S; },T:T,calc:calc,fmt:fmt,costN:costN,maxN:maxN,EQUIP:EQUIP,HELP:HELP,VEH:VEH,CAREER:CAREER,norm:norm,cm:function(k,i){ if(k==='s') storyModal(i); else cmOpen(k,i); },cardB:cardB,has:has,lv:function(k){ var B=lvBounds(); if(B&&LV_EVS[k]) LV_EVS[k](B); },wx:function(w){ T.wx=w==='clear'?'rain':'clear'; T.wxNext=0; var o=Math.random; Math.random=function(){ return w==='rain'?0.9:(w==='snow'?0.6:0.1); }; try{ lvWeather(Date.now(),false); }finally{ Math.random=o; } },tod:function(t){ T.todF=t||null; },ev:function(){ spawnEv(); openEv(); },evc:function(k){ var b=document.querySelector('#cgModalBox [data-cg="evc"][data-i="'+(k||'b')+'"]'); if(b) b.click(); },box:function(){ S.box=(S.box||0)+1; openBox(); }}};
 })();
