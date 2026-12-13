@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-8">
+<meta name="qf-ver" content="2026.12.13-9">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7598,7 +7598,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-8';
+const QF_VER = '2026.12.13-9';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15666,6 +15666,12 @@ function cgMerge(L,R){
   o.rt=JSON.parse(JSON.stringify(rtp));
   o.rt.best=[0,1,2].map(function(i){ return cgMx(lrt.best&&lrt.best[i],rrt.best&&rrt.best[i]); });
   o.rt.vis=(cgN(lrt.vis)|cgN(rrt.vis))&7; o.rt.shots=(cgN(lrt.shots)|cgN(rrt.shots))&7; o.rt.runs=cgMx(lrt.runs,rrt.runs);
+  o.alley={}; ['harin','seojun','yuna','taeo','minji','home'].forEach(function(k){
+    var l=(L.alley&&L.alley[k])||{}, r=(R.alley&&R.alley[k])||{};
+    var lp=Array.isArray(l.p)?l.p.slice(0,3):[], rp=Array.isArray(r.p)?r.p.slice(0,3):[];
+    var useR=rp.length===lp.length?(cgN(r.at)===cgN(l.at)?newer===R:cgN(r.at)>cgN(l.at)):rp.length>lp.length;
+    o.alley[k]={p:useR?rp:lp,at:cgN((useR?r:l).at),m:(cgN(l.m)|cgN(r.m))&511};
+  });
   var ld=(L.day&&typeof L.day==='object')?L.day:null, rd=(R.day&&typeof R.day==='object')?R.day:null;
   if(ld&&rd&&ld.d===rd.d){
     var lm=Array.isArray(ld.ms)?ld.ms:[], rm=Array.isArray(rd.ms)?rd.ms:[], ms=[];
