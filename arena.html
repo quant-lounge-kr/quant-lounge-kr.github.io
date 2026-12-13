@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-5">
+<meta name="arena-ver" content="2026.12.13-6">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2113,6 +2113,65 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
   .arena-mobile-terminal #pane-trade .trade-grid>.ar-terminal-tabs{grid-row:4}
   body.arena-mobile-terminal #pane-trade :is(#heroCard,#ordCard,#posCard){grid-row:5}
 }
+
+/* 모바일 거래소형 시각 구성: 화면에 실주문을 암시하는 브랜드·광고는 넣지 않는다. */
+.ar-mobile-intent,.ar-mobile-dual,.ar-mobile-book-meta{display:none}
+@media(max-width:820px){
+  body.arena-mobile-terminal{--bg:#080809;--bg-2:#1e1f22;--panel:#101112;--txt:#f4f5f7;--txt-2:#e3e5e7;--mut:#a3a4aa;--dim:#95979f;--line:#242528;--line-2:#35363c;--skel:#1e1f22;--acc:#6499ff;--acc-soft:#172640;--up:#10bb87;--down:#f74662;--gold:#ffac69;background:var(--bg)}
+  body.arena-mobile-terminal :is(.bg-fx,.bg-grid){display:none}
+  body.arena-mobile-terminal #pane-trade .trade-grid{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:10px}
+  body.arena-mobile-terminal #pane-trade .trade-grid>.ar-terminal-head{
+    position:sticky;top:calc(var(--head-h,52px) + var(--ar-tabs-h,50px));z-index:40;padding:7px 0 9px;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:7px;background:var(--bg)
+  }
+  .arena-mobile-terminal .ar-terminal-symbol select{background:transparent;border:0;padding:0 22px 0 1px;font-weight:900;font-size:clamp(17px,4.9vw,24px)}
+  .arena-mobile-terminal .ar-terminal-head button{background:transparent;border-color:var(--line);min-height:44px}
+  .arena-mobile-terminal .ar-terminal-quote{margin-top:0;color:var(--mut)}
+  body.arena-mobile-terminal #pane-trade #ticketCard,body.arena-mobile-terminal[data-ar-mobile-view="order"] #pane-trade #obCard{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  .arena-mobile-terminal #ticketCard :is(.tk-head,.tk-body){padding:0}
+  .arena-mobile-terminal #ticketCard .tk-head{margin:0 0 7px;border:0}
+  .arena-mobile-terminal #ticketCard .tk-body{display:flex;flex-direction:column;gap:7px}
+  .arena-mobile-terminal .ar-mobile-intent{display:flex;order:-2;gap:3px;border:1px solid var(--line-2);border-radius:999px;padding:2px}
+  .arena-mobile-terminal .ar-mobile-intent button{flex:1;min-height:42px;padding:0 3px;min-width:0;border:0;border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-weight:800}
+  .arena-mobile-terminal .ar-mobile-intent button[aria-current="true"]{background:#393a3d;color:var(--txt)}
+  .arena-mobile-terminal #ticketCard .seg{background:var(--bg-2);border-color:var(--line);border-radius:9px}
+  .arena-mobile-terminal #ticketCard #futOpts{order:-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+  .arena-mobile-terminal #ticketCard #futOpts .levbox{grid-column:2;grid-row:1;background:var(--bg-2);border-color:var(--line);border-radius:8px;overflow:hidden}
+  .arena-mobile-terminal #ticketCard #futOpts .row{grid-column:1;grid-row:1;display:grid;gap:3px;background:var(--bg-2);padding:4px;border-radius:8px}
+  .arena-mobile-terminal #ticketCard #futOpts .row .mode2{width:100%;min-width:0;display:flex;gap:2px}
+  .arena-mobile-terminal #ticketCard .lev-step{min-width:0}
+  .arena-mobile-terminal #ticketCard .lev-step button{width:17px}
+  .arena-mobile-terminal #ticketCard .lev-val{min-width:0}
+  .arena-mobile-terminal #ticketCard .lev-val input{width:36px;font-size:16px}
+  .arena-mobile-terminal #ticketCard #futOpts .fund-row{grid-column:1/-1}
+  body.arena-mobile-terminal:not(.arena-terminal-details) #ticketCard :is(.fund-row,.osum,.pct-marks,.lev-liq){display:none}
+  body.arena-mobile-terminal:not(.arena-mobile-ro):not(.arena-terminal-details) #ticketCard .side-switch{display:none}
+  body.arena-mobile-terminal:not(.arena-terminal-details) #ticketCard #futOpts .lev-hd{justify-content:center}
+  .arena-mobile-terminal #ticketCard :is(.amt,.lpx){background:var(--bg-2);border-color:var(--line);border-radius:9px}
+  .arena-mobile-terminal #ticketCard #limitBox.on{order:2}
+  .arena-mobile-terminal #ticketCard .tk-amount{order:3}
+  .arena-mobile-terminal #ticketCard :is(.ar-protect,.ar-terminal-detail,#advBox,.osum,#feePrev,#slipPrev,#arExactCost,#arOrderStatus,#submitBtn,.ar-mobile-dual){order:4}
+  .arena-mobile-terminal #ticketCard :is(.ar-protect,#arOrderStatus){padding:5px 6px;margin:2px 0;border-color:var(--line)}
+  .arena-mobile-terminal #ticketCard #arExactCost{margin:2px 0}
+  .arena-mobile-terminal #ticketCard .ar-mobile-dual{display:grid;gap:7px}
+  .arena-mobile-terminal #ticketCard .ar-mobile-dual button{min-height:46px;border:0;border-radius:10px;color:#fff;font:inherit;font-size:14px;font-weight:900;padding:5px;cursor:pointer}
+  .arena-mobile-terminal #arMobileLong{background:#00845f}
+  .arena-mobile-terminal #arMobileShort{background:#d92a49}
+  .arena-mobile-terminal #ticketCard .ar-mobile-dual button:disabled{opacity:.38;cursor:not-allowed}
+  .arena-mobile-terminal #ticketCard .ar-mobile-dual button[hidden],.arena-mobile-terminal #ticketCard .ar-mobile-dual[hidden]{display:none}
+  body.arena-mobile-terminal:not(.arena-mobile-ro) #ticketCard #submitBtn{display:none}
+  .arena-mobile-terminal #obCard .card-hd{padding:0 0 6px}
+  .arena-mobile-terminal #obCard .ar-mobile-book-meta{display:block;color:var(--mut);font-size:10px;line-height:1.45;text-align:right}
+  .arena-mobile-terminal #obCard .ob-body{padding:0}
+  .arena-mobile-terminal #obCard .ob-row{height:23px;line-height:23px;font-size:clamp(9px,2.7vw,12px)}
+  .arena-mobile-terminal #obCard .ob-mid b{font-size:clamp(13px,4.1vw,20px)}
+  .arena-mobile-terminal #obCard .ob-row .px{overflow:hidden;text-overflow:ellipsis;letter-spacing:-.025em}
+  .arena-mobile-terminal #obCard .ob-row .sz{letter-spacing:-.035em}
+  .arena-mobile-terminal #pane-trade .trade-grid>.ar-terminal-tabs{border-bottom:1px solid var(--line);gap:3px;margin-top:4px}
+  .arena-mobile-terminal .ar-terminal-tabs button{border:0;border-radius:0;background:transparent;color:var(--mut);border-bottom:3px solid transparent}
+  .arena-mobile-terminal .ar-terminal-tabs button[aria-pressed="true"]{border-color:var(--acc);color:var(--txt);background:transparent}
+  body.arena-mobile-terminal #pane-trade #posCard{background:transparent;box-shadow:none}
+}
+@media(max-width:359px){body.arena-mobile-terminal #pane-trade .trade-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -2364,7 +2423,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
 
         <div class="card ob-card" id="obCard" data-live="on">
           <div class="card-hd">
-            <h2><span class="ar-book-normal">📊 호가 · 체결</span><span class="ar-book-mobile">모의 호가</span> <span class="ob-sub" id="obSub">—</span></h2>
+            <h2><span class="ar-book-normal">📊 호가 · 체결</span><span class="ar-book-mobile">모의 호가</span> <span class="ob-sub" id="obSub">—</span></h2><small class="ar-mobile-book-meta" id="arMobileFunding"></small>
             <span class="ob-mine" id="obMine">● 내 주문 0</span>
             <div class="ob-seg" id="obView" role="group" aria-label="호가·체결 보기">
               <button type="button" data-v="both" aria-pressed="true">전체</button>
@@ -2404,9 +2463,13 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
             <button class="real-chip on" id="realChip" type="button" aria-pressed="true" title="호가 슬리피지와 8시간 펀딩비를 실전처럼 적용합니다">⚡ 실전 슬리피지·펀딩비 <b>ON</b></button>
           </div>
           <div class="tk-body">
+            <div class="ar-mobile-intent" role="group" aria-label="진입과 청산">
+              <button type="button" id="arMobileOpen" aria-current="true" aria-controls="ticketCard">진입</button>
+              <button type="button" id="arMobileClose" aria-controls="posCard">청산</button>
+            </div>
             <div class="side-switch" role="group" aria-label="포지션 방향">
-              <button class="side-btn long" data-side="long" aria-pressed="true">롱 <span>LONG</span></button>
-              <button class="side-btn short" data-side="short" aria-pressed="false">숏 <span>SHORT</span></button>
+              <button class="side-btn long" data-side="long" aria-pressed="true">롱 <span>상승</span></button>
+              <button class="side-btn short" data-side="short" aria-pressed="false">숏 <span>하락</span></button>
             </div>
             <div class="seg" id="ordTypeSeg" role="group" aria-label="주문 방식">
               <button data-ord="market" aria-pressed="true">시장가</button>
@@ -2497,13 +2560,13 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
             <div class="advo" id="advBox">
               <button class="advo-hd" id="advToggle" type="button" aria-expanded="false" aria-controls="advBody">
                 <span class="ic" aria-hidden="true">⚙️</span><span class="tx">고급 주문</span>
-                <span class="sum" id="advSum"><i id="advTagRo" class="gold">RO</i><i id="advTagTr" class="gold">TS</i></span>
+                <span class="sum" id="advSum"><i id="advTagRo" class="gold">청산 전용</i><i id="advTagTr" class="gold">추적 손절</i></span>
                 <span class="cv" aria-hidden="true">▼</span>
               </button>
               <div class="advo-bd" id="advBody">
-                <label class="adv-chk"><input type="checkbox" id="advRoChk"><span>Reduce-Only · 청산 전용</span><em>신규 진입 차단</em></label>
+                <label class="adv-chk"><input type="checkbox" id="advRoChk"><span>청산 전용</span><em>신규 진입 차단</em></label>
                 <div class="adv-note" id="advRoNote">반대 포지션을 줄이거나 청산하는 주문만 나갑니다.</div>
-                <label class="adv-chk"><input type="checkbox" id="advTrChk"><span>트레일링 스탑</span><em>고점 대비 콜백</em></label>
+                <label class="adv-chk"><input type="checkbox" id="advTrChk"><span>추적 손절</span><em>고점 대비 되돌림</em></label>
                 <div class="adv-sub" id="advTrSub">
                   <div class="adv-row">
                     <div class="adv-in"><span class="lab">콜백</span><input id="trInput" type="text" inputmode="decimal" value="0.5" autocomplete="off"><u>%</u></div>
@@ -2530,6 +2593,10 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
             <div class="slip-prev" id="slipPrev" hidden><span>예상 슬리피지</span><b id="slipVal">—</b><span>· 체결가</span><b id="slipPx">—</b></div>
             <p id="arExactCost">—</p>
             <p class="ar-status" id="arOrderStatus" role="status">시세 수신 대기</p>
+            <div class="ar-mobile-dual" id="arMobileDual" aria-label="모의 진입 방향">
+              <button type="button" id="arMobileLong" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>롱 진입</button>
+              <button type="button" id="arMobileShort" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>숏 진입</button>
+            </div>
             <button class="submit long" id="submitBtn" aria-describedby="arOrderStatus arExactCost arStopRisk">롱 진입</button>
           </div>
         </div>
@@ -4705,7 +4772,7 @@ function advPaint(){
   }
   if(tags.ro) tags.ro.classList.toggle("on", !!ADV.ro);
   if(tags.tr) tags.tr.classList.toggle("on", !!ADV.tr);
-  if(tags.tr) tags.tr.textContent=ADV.tr?("TS "+(advNum($("#trInput").value)||"-")+"%"):"TS";
+  if(tags.tr) tags.tr.textContent=ADV.tr?("추적 "+(advNum($("#trInput").value)||"-")+"%"):"추적 손절";
   var rn=$("#advRoNote");
   if(rn){
     var list=ST?roTargets(selected, SIDE==="long"?1:-1):[];
@@ -4931,6 +4998,7 @@ function arenaMobileRoute(id){
 }
 function arenaMobilePaint(){
   if(!arenaMobileActive()) return;
+  arenaMobilePaintActions();
   var a=BY[selected],q=Q[selected],sym=$("#arMobileSymbol"),quote=$("#arMobileQuote");
   if(sym&&a&&sym.value!==selected) sym.value=selected;
   if(quote&&a){
@@ -4939,7 +5007,7 @@ function arenaMobilePaint(){
   }
   var p=$('[data-mobile-panel="positions"]'),o=$('[data-mobile-panel="orders"]'),adv=$("#arMobileAdvancedState");
   if(adv&&typeof ADV!=="undefined"){
-    var atxt=[ADV.ro?"청산 전용":null,ADV.tr?"트레일링 켜짐":null].filter(Boolean).join(" · ");
+    var atxt=[ADV.ro?"청산 전용":null,ADV.tr?"추적 손절 켜짐":null].filter(Boolean).join(" · ");
     if(adv.textContent!==atxt)adv.textContent=atxt;
   }
   if(ST){
@@ -4953,6 +5021,7 @@ function arenaMobileSync(){
   body.classList.toggle("arena-mobile-terminal",on);
   body.classList.toggle("arena-terminal-book",on&&m.book);
   body.classList.toggle("arena-terminal-details",on&&m.detail);
+  if(!on) body.classList.remove("arena-mobile-ro");
   body.dataset.arMobileView=m.view;
   body.dataset.arMobilePanel=m.panel;
   var re=$("#arMobileRestore"),ch=$("#arMobileChart"),bo=$("#arMobileBook"),de=$("#arMobileDetail");
@@ -4963,6 +5032,24 @@ function arenaMobileSync(){
   $$("[data-mobile-panel]").forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.mobilePanel===m.panel)); });
   arenaMobilePaint();
   if((!on||m.view==="chart")&&typeof requestAnimationFrame==="function") requestAnimationFrame(function(){ if(ST) drawMain(); });
+}
+function arenaMobilePaintActions(){
+  if(!arenaMobileActive()) return;
+  var main=$("#submitBtn"), dual=$("#arMobileDual"), l=$("#arMobileLong"), r=$("#arMobileShort");
+  var spot=STYLE==="spot",reduce=!!ADV.ro,mode=ORDTYPE==="limit"?" 지정가":"";
+  document.body.classList.toggle("arena-mobile-ro",reduce);
+  if(dual) dual.hidden=reduce;
+  if(l){l.disabled=reduce||!main||main.disabled;l.textContent=spot?"모의 매수"+mode:"롱"+mode+" 진입";}
+  if(r){r.hidden=spot;r.disabled=spot||reduce||!main||main.disabled;r.textContent="숏"+mode+" 진입";}
+  var meta=$("#arMobileFunding"),fund=$("#fundPill");
+  if(meta&&fund){var value=spot?"":fund.textContent.replace(/^펀딩/,"모의 펀딩").replace(/\bOFF\b/,"꺼짐");if(meta.textContent!==value)meta.textContent=value;}
+}
+function arenaMobileSend(side){
+  if(!arenaMobileActive()||ADV.ro||(side!=="long"&&side!=="short")||(STYLE==="spot"&&side==="short")) return;
+  var selector=$('.side-btn[data-side="'+side+'"]'), main=$("#submitBtn");
+  if(!selector||!main||main.disabled) return;
+  selector.click();
+  if(!main.disabled&&SIDE===side) main.click();
 }
 function arenaMobileSetCompact(on){
   ARENA_MOBILE.compact=on;
@@ -4987,6 +5074,11 @@ function arenaMobileBind(){
   if(ch) ch.addEventListener("click",function(){ m.view=m.view==="chart"?"order":"chart"; arenaMobileSync(); });
   if(bo) bo.addEventListener("click",function(){m.book=!m.book;arenaMobileSync();});
   if(de) de.addEventListener("click",function(){m.detail=!m.detail;arenaMobileSync();});
+  var longBtn=$("#arMobileLong"),shortBtn=$("#arMobileShort"),op=$("#arMobileOpen"),clp=$("#arMobileClose");
+  if(longBtn) longBtn.addEventListener("click",function(){arenaMobileSend("long");});
+  if(shortBtn) shortBtn.addEventListener("click",function(){arenaMobileSend("short");});
+  if(op) op.addEventListener("click",function(){var inp=$("#amtInput");if(inp) inp.focus();});
+  if(clp) clp.addEventListener("click",function(){qbGo("posCard");});
   $$("[data-mobile-panel]").forEach(function(b){ b.addEventListener("click",function(){
     if(["positions","orders","assets"].indexOf(b.dataset.mobilePanel)<0)return;
     m.panel=b.dataset.mobilePanel; arenaMobileSync();
@@ -5721,6 +5813,7 @@ function renderTicket(){
   renderSlipPreview();
   try{ advPaint(); }catch(e){}
   try{ qbPaint(); }catch(e){}
+  try{ arenaMobilePaintActions(); }catch(e){}
 }
 
 /* ---------- 레버리지 게이지 (1x~200x) ---------- */
@@ -5853,7 +5946,7 @@ function renderPositions(){
       '</div>'+
       '<div class="pos-pnl"><div><div class="dim" style="font-size:9px;font-weight:700">평가손익</div>'+
         '<div class="v '+pctCls+'">'+(r.pnl>=0?"+":"")+fmtInt(r.pnl)+'원</div></div>'+
-        '<div style="text-align:right"><div class="dim" style="font-size:9px;font-weight:700">수익률 (ROI)</div>'+
+        '<div style="text-align:right"><div class="dim" style="font-size:9px;font-weight:700">수익률</div>'+
         '<div class="v '+pctCls+'">'+fmtPct(r.roi)+'</div></div></div>'+
       '<div class="pos-acts part">'+
         '<button data-act="c25" data-id="'+p.id+'">25% 부분청산</button>'+
@@ -13461,6 +13554,7 @@ function setHeadH(){
   var h=$(".app-head");
   var v=h?h.offsetHeight:52;
   document.documentElement.style.setProperty("--head-h", v+"px");
+  var tabs=$(".tabs"); if(tabs) document.documentElement.style.setProperty("--ar-tabs-h", tabs.offsetHeight+"px");
 }
 var ticking=false;
 function tick(first){
