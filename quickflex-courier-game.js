@@ -3140,16 +3140,27 @@ function tmBench(){ var z=tmS(); return TM_P.map(function(p){ return p.id; }).fi
 function tmHireHTML(){
   var z=tmS(); T.tmSeenAp=kstDay();
   var h='<div class="tm-hd"><div><b>📝 오늘의 지원자</b><i>매일 새 지원자가 와요 · 다음 지원자까지 '+hms(lkLeftDay())+'<br>'+(tmRk()<6?'전설 동료는 지점장(직급)부터 지원해요':'전설 동료가 지원할 수도 있어요')+'</i></div>'+
-    '<button type="button" class="cg-btn" data-cg="tmre"'+(z.r>=5?' aria-disabled="true"':'')+'>🔄 다시 부르기<small>'+(z.r>=5?'오늘 끝':(tmRerollC()?won(tmRerollC()):'무료 1번'))+'</small></button></div>';
+    tmReBtn()+'</div>';
   if(!z.ap.length) h+='<div class="tm-lock">'+(Object.keys(z.own).length>=TM_P.filter(function(p){ return tmRk()>=p.st; }).length?'지금 만날 수 있는 동료를 모두 뽑았어요. 직급이 오르면 새 얼굴이 와요.':'오늘 지원자를 모두 만났어요. 내일 또 와요.')+'</div>';
   z.ap.forEach(function(id){
     var p=TM_BY[id], G=TM_GR[p.g], c=tmHireC(p);
     h+='<div class="tm-ap g'+p.g+'" style="--gc:'+G.c+'"><span class="tm-f">'+tmFace(p,null)+'</span><div><em class="tm-g">'+G.n+'</em><b>'+esc(tmName(p))+'</b><i>"'+esc(p.say)+'"</i>'+
       '<u>'+TM_SH[p.sh]+' · '+esc(p.sk)+': '+esc(tmTxt(p,TM_K[p.k].v[p.g]))+'</u></div>'+
-      '<button type="button" class="cg-btn'+(S.m>=c?' go':'')+'" data-cg="tmhire" data-k="'+id+'"'+(S.m>=c?'':' aria-disabled="true"')+'>뽑기<small>'+won(c)+'</small></button></div>';
+      tmHireBtn(id,c)+'</div>';
   });
   h+='<p class="cg-note">계약금은 게임 안 정산금으로만 내요 · 뽑은 동료는 새 출발해도 그대로예요</p>';
   return h;
+}
+function tmReBtn(){ var z=tmS(), c=tmRerollC(), end=z.r>=5, ok=!end&&S.m>=c; return '<button type="button" class="cg-btn tm-hb'+(ok?' go':' poor')+'" data-cg="tmre"'+(ok?'':' aria-disabled="true"')+'>🔄 다시 부르기<small>'+(end?'오늘은 끝 · 내일 또':(c?won(c):'무료 1번'))+'</small>'+(!end&&!ok?'<em>'+won(c-S.m)+' 부족</em>':'')+'</button>'; }
+function tmHireBtn(id,c){ var ok=S.m>=c; return '<button type="button" class="cg-btn tm-hb'+(ok?' go':' poor')+'" data-cg="tmhire" data-k="'+id+'" data-c="'+c+'"'+(ok?'':' aria-disabled="true"')+'>뽑기<small>'+won(c)+'</small>'+(ok?'':'<em>'+won(c-S.m)+' 부족</em>')+'</button>'; }
+/* 동료 탭은 통째로 다시 그리지 않으니, 면접 버튼만 돈에 맞춰 0.5초마다 고쳐요 */
+function tmLive(){
+  if(T.tab!=='card'||T.tmv!=='hire') return;
+  var rb=document.querySelector('#cgList [data-cg="tmre"]');
+  if(rb){ var d0=document.createElement('div'); d0.innerHTML=tmReBtn(); if(rb.outerHTML!==d0.firstChild.outerHTML) rb.replaceWith(d0.firstChild); }
+  var bs=document.querySelectorAll('#cgList [data-cg="tmhire"][data-c]');
+  for(var i=0;i<bs.length;i++){ var b=bs[i], c=+b.getAttribute('data-c'), ok=S.m>=c, was=b.classList.contains('go');
+    if(ok!==was||!ok){ var h=tmHireBtn(b.getAttribute('data-k'),c), d=document.createElement('div'); d.innerHTML=h; var nb=d.firstChild; if(b.outerHTML!==nb.outerHTML) b.replaceWith(nb); if(ok&&!was) mo(nb,{scale:[1,1.08,1]},{duration:0.3}); } }
 }
 function tmBrRate(){ var z=tmS(), f=0; z.br.forEach(function(id){ var p=TM_BY[id]; if(p) f+=TM_BRF[p.g]; }); return f; }
 function tmBrAcc(){ var z=tmS(); if(!z.br.length||!z.bt) return 0; var sec=Math.min(12*3600,Math.max(0,(Date.now()-z.bt)/1000)); return C().cps*tmBrRate()*sec; }
@@ -3310,6 +3321,9 @@ var TM_CSS=[
 '.tm-scl{display:flex;flex-direction:column;gap:8px}.tm-bb{display:flex;align-items:flex-end;gap:6px}.tm-bb.me{justify-content:flex-end}',
 '.tm-bf{font-size:36px;line-height:0;height:36px;flex:none}.tm-bb p{margin:0;max-width:78%;padding:8px 11px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.1);font-size:13px;line-height:1.45}',
 '.tm-bb.me p{border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,#ffb35c,#ff7a45);color:#2b1607;font-weight:600}',
+'.tm-ap .cg-btn.tm-hb{min-width:92px}.tm-hd .cg-btn.tm-hb{display:flex;flex-direction:column;align-items:center;gap:1px}.tm-hd .cg-btn.poor,.tm-ap .cg-btn.poor{opacity:1!important;background:#f4ede2;color:#6b4f3a;border:2px dashed rgba(43,29,22,.32);box-shadow:none}.tm-hd .cg-btn.poor small,.tm-ap .cg-btn.poor small{color:#6b4f3a;opacity:1}',
+'.tm-hd .cg-btn:not(.go){opacity:1!important;background:#f4ede2;color:#6b4f3a;border:2px dashed rgba(43,29,22,.32);box-shadow:none}.tm-hd .cg-btn:not(.go) small{color:#6b4f3a;opacity:1}',
+'.tm-hb em{font-style:normal;font-size:10px;font-weight:900;color:#c2253a;white-space:nowrap;margin-top:1px}',
 '.tm-sc .cg-mo-row{margin-top:14px}.tm-acts .cg-btn.go small,.tm-hd .cg-btn.go small,.tm-ap .cg-btn.go small{color:#5a3412;opacity:1}',
 '.tm-scn{margin:10px 0 0;text-align:center;font-size:12px;color:#ffd27a;font-weight:700}',
 '.tm-rv{--gc:#9aa7b8;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.tm-rvf{font-size:110px;line-height:0;height:110px;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--gc) 70%,transparent))}',
@@ -4316,6 +4330,7 @@ function loop(){
   paintGoal();
   if(T.msDirty) paintMs();
   if(now-T.listAt>500&&T.tab!=='rec'&&T.tab!=='card') renderList(false);
+  else if(T.tab==='card'&&now-(T.tmLiveAt||0)>500){ T.tmLiveAt=now; tmLive(); }
   if(now-T.achAt>2000){ T.achAt=now; checkAch(); }
   if(now-T.saveAt>4000) save();
   touch(false);
