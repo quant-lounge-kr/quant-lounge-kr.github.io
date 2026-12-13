@@ -663,6 +663,46 @@ var CS_SHOP=[
  {ic:'🎖️',n:'골드 오너 배지',cost:255,txt:'메인 상단의 카지노 버튼 옆에 골드 배지가 붙어요.'}
 ];
 var CS={tab:'home',bet:5,note:'',tone:'',reels:[0,1,2],wheel:null,pick:'red',mem:null,park:null,timer:0,tick:0,token:0};
+var CS_SUMMONS=[
+  {n:'흑요성룡 아르크',kind:'용 · 잿불',cost:650,c:'#ff9b63',bg:'#472632',fx:'잿불 비행',txt:'날개를 펼쳐 불씨를 흩뿌려요.'},
+  {n:'오로라 유니콘 루미',kind:'유니콘 · 별빛',cost:500,c:'#a1fff4',bg:'#274454',fx:'별빛 도약',txt:'도약할 때 발밑에 오로라 고리가 번져요.'},
+  {n:'화석왕 크라그',kind:'티라노 · 황금 화석',cost:750,c:'#ffd390',bg:'#553428',fx:'화석 발구름',txt:'발을 구를 때 황금빛 지진파가 퍼져요.'},
+  {n:'택배기갑 오메가',kind:'장갑 로봇 · 플라스마',cost:950,c:'#8cddff',bg:'#242c53',fx:'추진기 점화',txt:'추진기를 켜고 푸른 불꽃을 내며 떠올라요.'},
+  {n:'네온 거인 브릭',kind:'괴력 거인 · 에너지',cost:1100,c:'#d0ff86',bg:'#35452c',fx:'지면 강타',txt:'주먹을 내리치면 초록빛 파동이 터져요.'}
+];
+var CS_SUMMON_ART=[
+  '<path fill="#632849" d="M66 61 21 20 9 70l22-14 4 22 32-6 35-47 4 50-18-12-2 18z"/><path fill="#db6051" d="M22 26l33 38-20-11-10-13-8 23zm77 7L77 68l11-13 11 8z"/><path fill="none" stroke="#8b3d61" stroke-width="9" d="M84 81q26 9 26-14"/><path fill="#ffb36b" d="m109 65 1-12 7 8-5 11z"/><path fill="#45314e" d="M69 49q34 27 16 39l-10 6-1 6H58l4-8-12-10-7 14H30l6-9 9-20z"/><path fill="#aa565e" d="M47 67q20 8 27-3l5 13-19 12-16-9z"/><path fill="#482945" d="m40 40 11-13 18 5 11 13-9 16-21 3-13-6-11 1-5-9z"/><path fill="#ffd6a0" d="m48 39-8-19 13 11m11 6 12-14-1 17M27 57l5 7 3-7 5 4 3-5"/><path fill="#ffcb77" d="m36 47 15-6-4 7-8 3z"/><path fill="none" stroke="#f88768" stroke-width="2" d="m46 70 13 5 10-3m-18 7 11 4 7-3m11-25 12-9"/>',
+  '<path fill="#9d89e9" d="M86 61q24 0 20 15-5 14 7 14-31 9-24-11l-11-8z"/><path fill="#b9bdec" d="m52 71-5 22 9 1 7-23m14-5 6 25 10-1-5-25"/><path fill="#f5ebff" d="M37 48q18 5 24 11l23-1q15 16-2 24l-1 17-12 2 2-21-21-3-9 20-14 1 11-25q-11-9-8-17z"/><path fill="#8aeae5" d="M41 37q17-3 24 19 4 18 20 15-14 19-26 3L45 53l-10-1z"/><path fill="#ce9aed" stroke="none" d="M48 41q16 12 12 25 9 11 19 8-15 6-22-3L42 54z"/><path fill="#fff1fb" d="m28 43 4-15 11 11 10 1-2 16-13 11-18-5-2-9z"/><path fill="#ffe6a2" d="m30 43-10-25 17 22z"/><path fill="none" stroke="#d994ab" stroke-width="1.4" d="m24 27 4 2m-2 3 5 3"/><path stroke="#6f5c93" fill="none" stroke-width="2.5" d="m35 51 3 1m-15 8 4 0"/><path fill="#d5ffee" d="m67 24 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
+  '<path fill="#a16439" d="M62 71q34 0 51-27-5 37-35 41l-19-3z"/><path fill="#6c4738" d="m71 76 12 11-1 10 10-2 3 5H73l-6-15z"/><path fill="#ce8b41" d="M45 46q24 0 43 25-4 14-23 15l-8 10 8-1 4 6H47l-4-10 6-13-11-12z"/><path fill="#f1ca7f" d="m48 53 23 12q-2 14-18 14l-13-6z"/><path fill="#d2924d" d="M12 41l13-9 27-5 17 11-2 17-16 10-34-4-5-7 27 1 5-6-30 1z"/><path fill="#fff2c3" d="m16 48 5 9 5-8 4 7 5-9 5 5 5-6"/><path fill="#ffeca0" d="m44 39 12-3-6 9-5 1z"/><path fill="none" stroke="#775343" stroke-width="3" d="m37 68-5 7 10 4m17 4 4 7m6-50 4 6 2 9m2 2 8 5"/><path fill="none" stroke="#ffd177" stroke-width="2" d="m67 49-7 3m6 17 10 4-3 5m15-2 9-5"/>',
+  '<path fill="#34526a" d="m36 53-13 6-7 20 7 10 13-2 7-17m39-18 13 5 10 18-5 13-17-1-5-16"/><path fill="#374369" d="m50 70-9 17-2 11 17 1 7-12 5 12 16-1-2-16-12-11z"/><path fill="#648ca7" d="M42 50l13-8h18l12 11-6 24-21 8-16-9z"/><path fill="#a7b5cf" d="m39 35 12-13 20-3 16 13-2 16-15 10-26-5z"/><path fill="#243850" d="m45 37 31-5 5 5-3 9-23 3-8-5z"/><path fill="#a5f8ff" stroke="none" d="m50 39 10-2 1 5-9 2zm16-3 10-2-3 5-8 2z"/><path fill="#83ecff" d="m61 54 12 4-1 11-10 7-10-8 1-9z"/><path fill="none" stroke="#81e8ff" stroke-width="2" d="m22 73 8 1 3-7m59 0 4 7 5 1m-52 17 6-2m19-1 6 3"/><path fill="#57c5ec" d="m44 97-1 11 9-10m22 0 4 10 6-11"/>',
+  '<path fill="#43543c" d="M43 75l-10 12 1 13 15 1 9-15 9 1 5 14 18-2-1-16-12-9z"/><path fill="#466351" d="M38 50q-23 1-25 19l-2 14q7 9 24 3l14-17m33-19q20-4 24 17l5 16q-11 9-27 4L72 67"/><path fill="#879c50" d="M35 62q19-13 48-10l12 17-13 12-20 5-18-6z"/><path fill="#a1af65" d="M41 34l8-8h25l13 8-2 18-9 11-24-1-12-9z"/><path fill="#374736" d="m41 35 10-13 18-3 18 10v10l-11-5-14 3-10-5-12 9z"/><path fill="#dfed91" stroke="none" d="m47 43 13 3-10 3zm18 3 13-3-2 6z"/><path fill="none" d="m51 55 9-4 12 3m-51 21 9 2m60-3 10-1"/><path stroke="#d8ff80" stroke-width="2" fill="none" d="m26 64-3 6 5 3-4 9m46-12 9-4 4 4 13-4m-61 22 7 4-2 6"/><path fill="#a5ea70" d="m8 48 10 6-5 4 4 8-9-5 3-4z"/>'
+];
+function csSummonArt(i){
+  return '<svg class="cs-summon-art" viewBox="0 0 120 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#201c31" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+CS_SUMMON_ART[i]+'</g></svg>';
+}
+function csSummonHTML(o){
+  return '<section class="cs-summon-shop"><header><small>◆ 전설 소환소</small><h4>배달길에 전설이 따라온다</h4><p>종마다 다른 전신, 피버·무지개 효과. 정해진 칩으로 원하는 소환수를 데려와요.</p></header><div class="cs-summon-list">'+CS_SUMMONS.map(function(s,i){
+    var owns=!!(o.summons&(1<<i)),on=o.summonOn===i,ready=CS.summonConfirm===i;
+    return '<article style="--summon:'+s.c+';--summon-bg:'+s.bg+'"><div class="cs-summon-portrait'+(CS.summonPreview===i?' preview':'')+'">'+csSummonArt(i)+'<i></i></div><div class="cs-summon-copy"><small>전설 · '+s.kind+'</small><b>'+s.n+'</b><p><strong>'+s.fx+'</strong> · '+s.txt+'</p><div class="cs-summon-actions">'+
+      csButton('summonpreview',CS.summonPreview===i?'연출 끄기':'연출 보기',i,false,'','aria-pressed="'+(CS.summonPreview===i)+'"')+
+      (owns?csButton('summonwear',on?'동행 해제':'동행하기',i,false,on?'':'hot'):
+      csButton(ready?'summonbuy':'summonask',o.chips<s.cost?s.cost+'칩 필요':ready?s.cost+'칩으로 확정':s.cost+'칩',i,o.chips<s.cost,'hot'))+
+      '</div></div></article>';
+  }).join('')+'</div><p>기존 배송 짝꿍과 함께 등장해요. 배송 수익과 미니게임 확률은 바뀌지 않아요.</p></section>';
+}
+function csSummonPaint(){
+  var spr=$('#cgSummon'),o=csRead();if(!spr)return;
+  var i=o.summonOn;
+  if(spr.hidden!==(i<0))spr.hidden=i<0;
+  if(i<0){if(spr.hasAttribute('data-summon')){spr.removeAttribute('data-summon');spr.innerHTML='';}return;}
+  if(spr.getAttribute('data-summon')===String(i))return;
+  spr.setAttribute('data-summon',i);
+  spr.style.setProperty('--summon',CS_SUMMONS[i].c);
+  spr.innerHTML=csSummonArt(i)+'<i></i>';
+  petMood();
+}
+
+var CS_SUMMON_CSS=".cg .cs-summon-shop>header{padding:14px;border-radius:13px;border:1px solid #c19d666b;background:radial-gradient(ellipse at 90% 5%,#684158,#2d223a 60%,#201a30);margin-bottom:8px}\n.cg .cs-summon-shop>header h4{margin:4px 0;color:#fff5db;font-size:19px}\n.cg .cs-summon-shop>header small{color:#ffdb9b;font-weight:800}\n.cg .cs-summon-shop p{font-size:11px;line-height:1.4;margin:4px 0;color:#ddd4ec}\n.cg .cs-summon-list{display:grid;gap:7px}\n.cg .cs-summon-list article{display:grid;grid-template-columns:minmax(60px,28%) minmax(0,1fr);gap:8px;padding:6px;align-items:center;border:1px solid #a4a1b64c;border-radius:11px;background:#282239}\n.cg .cs-summon-portrait{margin:0;display:grid;place-items:center;position:relative;aspect-ratio:1;border:1px solid var(--summon);border-radius:9px;background:radial-gradient(ellipse,var(--summon-bg),#171624);isolation:isolate;overflow:hidden}\n.cg .cs-summon-art{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px #10101da0);z-index:1}\n.cg .cs-summon-copy{display:grid;min-width:0;gap:1px}\n.cg .cs-summon-copy small,.cg .cs-summon-copy strong{color:var(--summon);font-size:10px}\n.cg .cs-summon-copy b{color:#fff7e9;font-size:14px}\n.cg .cs-summon-actions{display:flex;flex-wrap:wrap;gap:3px}\n.cg .cs-summon-actions .cs-btn{flex:1;padding:3px 4px;min-height:35px;font-size:10px;white-space:nowrap}\n.cg .cg-summon{position:absolute;left:25%;bottom:26px;width:clamp(44px,15vw,64px);z-index:4;pointer-events:none;isolation:isolate;transform:translateX(-50%);line-height:0}\n.cg.imm .cg-summon{bottom:calc(var(--hb,170px) + 27px)}\n.cg .cg-summon[hidden]{display:none!important}\n.cg-summon:before{content:\"\";position:absolute;z-index:-1;left:21%;right:19%;bottom:6px;height:6px;background:#11152478;border-radius:50%}\n.cg-summon i,.cs-summon-portrait i{position:absolute;pointer-events:none;left:18%;right:18%;bottom:5%;height:19%;border:2px solid var(--summon);border-radius:50%;opacity:0;box-shadow:0 0 7px var(--summon)}\n.cg .cs-summon-portrait.preview i,.cg-scene:is([data-summon-move=peak],[data-summon-move=rainbow]) .cg-summon i{animation:csSummonRing 1.2s ease-out infinite}\n.cg .cs-summon-portrait.preview .cs-summon-art,.cg-scene:is([data-summon-move=peak],[data-summon-move=rainbow]) .cg-summon .cs-summon-art{animation:csSummonJump 1.2s ease-in-out infinite}\n.cg .cg-summon[data-summon=\"0\"],.cg .cs-summon-list article:nth-child(1){--jump:-14px;--angle:-10deg;--pulse:1.7}\n.cg .cg-summon[data-summon=\"1\"],.cg .cs-summon-list article:nth-child(2){--jump:-11px;--angle:9deg;--pulse:1.5}\n.cg .cg-summon[data-summon=\"2\"],.cg .cs-summon-list article:nth-child(3){--jump:-4px;--angle:7deg;--pulse:2}\n.cg .cg-summon[data-summon=\"3\"],.cg .cs-summon-list article:nth-child(4){--jump:-16px;--angle:-2deg;--pulse:1.3}\n.cg .cg-summon[data-summon=\"4\"],.cg .cs-summon-list article:nth-child(5){--jump:-6px;--angle:12deg;--pulse:2.3}\n.cg-scene[data-summon-move=idle] .cg-summon .cs-summon-art{animation:csSummonIdle 3s ease-in-out infinite}\n.cg-scene[data-summon-move=rainbow] .cg-summon i{border-style:dashed;animation-duration:.8s}\n@keyframes csSummonIdle{50%{transform:translateY(-3px) rotate(-3deg)}}\n@keyframes csSummonJump{0%,100%{transform:translateY(0)}40%{transform:translateY(var(--jump,-8px)) rotate(var(--angle,0deg));filter:drop-shadow(0 0 4px var(--summon))}}\n@keyframes csSummonRing{0%,39%{opacity:0;transform:scale(.55)}52%{opacity:.95}95%,100%{opacity:0;transform:scale(var(--pulse,1.8))}}\n@media(prefers-reduced-motion:reduce){.cg-summon *, .cs-summon-portrait *{animation:none!important}.cg .cs-summon-portrait.preview i{opacity:.85}}\n.cg .cs-summon-portrait::after,.cg .cg-summon::after{content:var(--summon-fx);position:absolute;left:8%;right:8%;top:18%;z-index:2;color:var(--summon);font-weight:900;font-size:12px;white-space:pre;text-align:center;letter-spacing:.08em;opacity:0;pointer-events:none;text-shadow:0 0 5px var(--summon)}\n.cg .cs-summon-portrait.preview::after,.cg-scene:is([data-summon-move=peak],[data-summon-move=rainbow]) .cg-summon::after{animation:csSummonMarks 1.2s ease-out infinite}\n.cg .cg-summon[data-summon=\"0\"],.cg .cs-summon-list article:nth-child(1){--summon-fx:\"\u2726   \u2022   \u2727\";--mark-y:-15px;--mark-spin:-15deg}\n.cg .cg-summon[data-summon=\"1\"],.cg .cs-summon-list article:nth-child(2){--summon-fx:\"\u2727   \u2606   \u2727\";--mark-y:-19px;--mark-spin:10deg}\n.cg .cg-summon[data-summon=\"2\"],.cg .cs-summon-list article:nth-child(3){--summon-fx:\"\u25c6   \u25aa   \u25c6\";--mark-y:22px;--mark-spin:-10deg}\n.cg .cg-summon[data-summon=\"3\"],.cg .cs-summon-list article:nth-child(4){--summon-fx:\"\u224b       \u224b\";--mark-y:28px;--mark-spin:0deg}\n.cg .cg-summon[data-summon=\"4\"],.cg .cs-summon-list article:nth-child(5){--summon-fx:\"\u03df       \u03df\";--mark-y:10px;--mark-spin:9deg}\n@keyframes csSummonMarks{0%,30%,100%{opacity:0;transform:translateY(0) scale(.65)}45%{opacity:.95}88%{opacity:0;transform:translateY(var(--mark-y)) rotate(var(--mark-spin)) scale(1.6)}}\n@media(prefers-reduced-motion:reduce){.cg .cg-summon::after,.cg .cs-summon-portrait::after{animation:none!important}}\n";
 var CS_BACC_LABEL={player:'플레이어',banker:'뱅커',tie:'타이'};
 function csBaccPoint(c){var v=c%13+1;return v<10?v:0;}
 function csBaccScore(hand){return hand.reduce(function(sum,c){return sum+csBaccPoint(c);},0)%10;}
@@ -683,7 +723,7 @@ function csBaccRound(draw){
     if(csBaccBankDraw(bs,n))b.push(draw());
   }
   ps=csBaccScore(p);bs=csBaccScore(b);
-  return {p:p,b:b,ps:ps,bs:bs,result:ps===bs?'tie':ps>bs?'player':'banker'};
+  return {p:p,b:b,ps:ps,bs:bs,natural:p.length===2&&b.length===2&&(ps>=8||bs>=8),result:ps===bs?'tie':ps>bs?'player':'banker'};
 }
 function csBaccPayout(pick,result,bet){
   if(pick===result)return result==='banker'?bet+Math.floor(bet*95/100):result==='tie'?bet*9:bet*2;
@@ -698,21 +738,51 @@ function csBaccDraw(){
   };
 }
 function csBaccHTML(){
-  var hand=CS.bacc,spin=CS.fx&&CS.fx.kind==='bacc',pick=CS.baccPick||'player';
-  function seat(key,cards,n,k){
-    return '<div class="cs-bacc-seat '+(hand&&!spin&&hand.result===key?'leader':'')+'"><b>'+CS_BACC_LABEL[key]+' <span>'+(spin?'·':hand?n:'—')+'</span></b><div class="cs-hand">'+
-      (cards?cards.map(function(c,i){return csCard(c,spin?2*i+k:-1);}).join(''):'<span class="cs-card back">✦</span><span class="cs-card back">✦</span>')+'</div></div>';
+  var hand=CS.bacc,spin=CS.fx&&CS.fx.kind==='bacc',pick=CS.baccPick||'player',last=hand&&hand.result;
+  var sides=['player','banker'];
+  function seat(key,k){
+    var cards=hand&&(k?hand.b:hand.p);
+    return '<div class="cs-bacc-seat '+key+(last&&!spin&&(last===key||last==='tie')?' leader':'')+'"><header><b>'+CS_BACC_LABEL[key]+'</b><span data-bscore="'+k+'">'+(!spin&&hand?(k?hand.bs:hand.ps):'—')+'</span></header><div class="cs-hand">'+
+      [0,1,2].map(function(i){return '<span class="cs-bacc-pocket" data-bcard="'+k+'-'+i+'">'+
+        (!spin&&cards&&i<cards.length?csBaccFace(cards[i]):spin&&cards&&i<cards.length?'<span class="cs-card back" aria-label="뒤집힌 카드">◆</span>':'<i aria-hidden="true">'+(i+1)+'</i>')+'</span>';}).join('')+'</div></div>';
   }
-  var table='<div class="cs-bacc-table">'+seat('player',hand&&hand.p,hand&&hand.ps,0)+seat('banker',hand&&hand.b,hand&&hand.bs,1)+'</div>';
-  return csStage('cs-bacc-stage',table,spin?'카드 공개 중…':hand?(hand.result==='tie'?'동점 · 타이':CS_BACC_LABEL[hand.result]+' 승리'):'두 편 중 9에 가까운 쪽이 이겨요')+
+  var table='<div class="cs-tabletag"><span>◆ 바카라 테이블</span><small>'+(hand?'제 '+CS.baccRound+'판':'9에 가까운 쪽이 승리')+'</small></div>'+
+    '<div class="cs-bacc-table">'+sides.map(seat).join('')+'</div><div class="cs-bacc-status" data-bstage><b>'+
+    (spin?'카드 공개 준비':hand?(last==='tie'?'타이 · 무승부':CS_BACC_LABEL[last]+' 승리'):'어느 쪽이 9에 더 가까울까요?')+'</b>'+
+    (hand&&!spin?'<small>'+hand.ps+' : '+hand.bs+(hand.natural?' · 첫 두 장으로 결정':'')+'</small>':'')+'</div>';
+  return csStage('cs-bacc-stage cs-live-felt'+(spin?' dealing':''),table,'')+
     '<div class="cs-colors cs-bacc-picks">'+['player','banker','tie'].map(function(k){
-      return csButton('baccpick',CS_BACC_LABEL[k],k,false,(pick===k?'hot':'')+' pick-'+k,'aria-pressed="'+(pick===k)+'"');
+      return csButton('baccpick','<b>'+CS_BACC_LABEL[k]+'</b><small>'+({player:'2배',banker:'1.95배',tie:'9배'})[k]+'</small>',k,false,(pick===k?'hot':'')+' pick-'+k,'aria-pressed="'+(pick===k)+'"');
     }).join('')+'</div>'+
-    csBets()+csButton('baccdeal',spin?'카드 공개 중…':'카드 공개',null,csRead().chips<CS.bet,'hot wide')+
-    csRules('규칙과 배당','공개 점수는 합의 일의 자리예요. A는 1, 10·J·Q·K는 0. 세 번째 카드는 바카라 규칙에 따라 자동으로 나와요. 플레이어 적중 2배, 뱅커 적중 1.95배(칩 단위 내림), 타이 적중 9배. 타이에 플레이어·뱅커를 골랐다면 참가 칩을 돌려받아요.');
+    csBets()+csButton('baccdeal',spin?'카드 공개 중…':hand?'다음 판 · 카드 받기':'카드 받기',null,csRead().chips<CS.bet,'hot wide')+
+    csButton('tab','◆ 전설 소환소','summon',false,'wide')+
+    csRules('규칙과 배당','카드 합계의 일의 자리가 점수예요. A는 1점, 10·J·Q·K는 0점이에요. 첫 두 장으로 어느 한쪽이 8점 또는 9점을 내면 추가 카드 없이 끝나요. 뱅커 적중 배당은 칩 단위로 내림하며, 타이에 플레이어·뱅커를 골랐다면 참가 칩이 반환돼요.');
 }
-
+function csBaccFace(c){
+  var suit=['♠','♥','♣','♦'][Math.floor(c/13)], name=['A','2','3','4','5','6','7','8','9','10','J','Q','K'][c%13];
+  return '<span class="cs-card cs-bacc-face'+(/[♥♦]/.test(suit)?' red':'')+'" aria-label="'+name+' '+suit+'"><b>'+name+'</b><span>'+suit+'</span><i aria-hidden="true">'+name+'</i></span>';
+}
+function csBaccAnimate(hand,before){
+  var order=[[0,0],[1,0],[0,1],[1,1]];
+  if(hand.p.length===3)order.push([0,2]);
+  if(hand.b.length===3)order.push([1,2]);
+  csFx('bacc',320+order.length*285+500,before);
+  if(!CS.fx)return;
+  if(sndOn()&&SND.sv&&!document.hidden)auUnlock();
+  order.forEach(function(pair,i){
+    csDetailAfter('bacc',320+i*285,function(panel){
+      var k=pair[0],j=pair[1],cards=k?hand.b:hand.p, box=panel.querySelector('[data-bcard="'+k+'-'+j+'"]');
+      if(!box)return;
+      box.innerHTML=csBaccFace(cards[j]);
+      box.classList.add('shown');
+      panel.querySelector('[data-bscore="'+k+'"]').textContent=csBaccScore(cards.slice(0,j+1));
+      panel.querySelector('[data-bstage] b').textContent=(k?'뱅커':'플레이어')+' · '+(j===2?'추가 카드':(j+1)+'번째 카드');
+      if(sndOn()&&SND.sv)noise(.055,{ft:'bandpass',fq:1720+k*570,q:.7,v:.13});
+    });
+  });
+}
 var CS_BACC_CSS=".cg .cs-panel .cs-bacc-stage{background:radial-gradient(ellipse at 50% 3%,#603975,#281a41 68%);border-color:#926aa3}\n.cg .cs-bacc-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px}\n.cg .cs-bacc-seat{min-width:0;padding:7px 2px;background:#10132791;border:1px solid #68517d;border-radius:11px;text-align:center}\n.cg .cs-bacc-seat.leader{border-color:#ffdc90;background:#75563b55}\n.cg .cs-bacc-seat>b{display:block;color:#f4e4ff;font-size:12px}\n.cg .cs-bacc-seat>b span{color:#ffde98;font-size:16px}\n.cg .cs-bacc-seat .cs-hand{display:flex;justify-content:center;gap:2px;margin:6px 0 0;flex-wrap:nowrap}\n.cg .cs-bacc-seat .cs-card{width:31px;min-width:0;height:45px;text-align:center;flex:0 1 31px;padding:1px}\n.cg .cs-bacc-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}\n.cg .cs-bacc-picks button{white-space:nowrap;padding-inline:3px}\n";
+var CS_DETAIL_CSS=".cg .cs-panel .cs-live-felt,.cg .cs-panel .cs-garage{position:relative;margin:0;padding:12px 9px 10px;border:1px solid #947749;border-radius:18px;background:radial-gradient(ellipse at 50% 5%,#245e4d,#102e29 60%,#101e24);box-shadow:inset 0 0 0 3px #0b2420,inset 0 0 0 4px #d4af673e,0 5px 18px #0004;overflow:hidden}\n.cg .cs-panel .cs-garage{background:radial-gradient(ellipse at 50% 36%,#3d364b 2%,#221c30 58%,#151824);box-shadow:inset 0 0 0 3px #221c29,inset 0 0 0 4px #d4af673e}\n.cg .cs-tabletag{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:1px 5px 6px;color:#ffe1a5;font-size:11px;font-weight:800;letter-spacing:.025em}\n.cg .cs-stage .cs-tabletag small{font-size:10px;color:#d5dedc;text-align:right}\n.cg .cs-live-felt .cs-bacc-table{padding:3px 3px 8px;gap:6px}\n.cg .cs-live-felt .cs-bacc-seat{padding:6px 4px 8px;background:#081f2290;border:1px solid #7cbfc37c}\n.cg .cs-live-felt .cs-bacc-seat.banker{border-color:#ed99966b}\n.cg .cs-live-felt .cs-bacc-seat.leader{background:#434936a5;border-color:#ffe5a5;box-shadow:0 0 12px #fbd3812f}\n.cg .cs-bacc-seat header{display:flex;align-items:center;justify-content:space-between;gap:3px;margin:0 3px;color:#aee7fa;font-size:clamp(10px,3vw,15px)}\n.cg .cs-bacc-seat.banker header{color:#ffc0bb}\n.cg .cs-bacc-seat header span{font-size:18px;font-variant-numeric:tabular-nums;color:#fff5d9}\n.cg .cs-bacc-seat .cs-hand{gap:3px}\n.cg .cs-bacc-pocket{display:grid;place-items:center;width:clamp(21px,9vw,42px);min-width:0;flex:0 1 42px;height:clamp(34px,12vw,60px);border:1px dashed #cae0d05c;background:#0b1c2263;border-radius:5px;color:#bbcfbe;font-size:10px}\n.cg .cs-live-felt .cs-bacc-pocket .cs-card{display:grid;place-items:center;width:100%;height:100%;min-width:0;padding:0;border-radius:4px;box-sizing:border-box}\n.cg .cs-live-felt .cs-bacc-pocket .back{background:repeating-linear-gradient(135deg,#224c4d 0 2px,#1a363e 2px 5px);border:1px solid #a19e72;color:#ebce84}\n.cg .cs-bacc-pocket .cs-bacc-face{position:relative;grid-template-rows:1fr;background:linear-gradient(145deg,#fffdfa,#f2e5d2);font-size:clamp(13px,5vw,22px);line-height:1;box-shadow:0 2px 5px #0007}\n.cg .cs-bacc-face b,.cg .cs-bacc-face i{position:absolute;font-size:clamp(8px,2.8vw,12px);font-style:normal;line-height:1}\n.cg .cs-bacc-face b{top:3px;left:3px}.cg .cs-bacc-face i{bottom:3px;right:3px;transform:rotate(180deg)}\n.cg .cs-bacc-pocket.shown .cs-card{animation:csBaccFlip .21s ease-out both}\n@keyframes csBaccFlip{from{transform:perspective(160px) rotateY(86deg) translateY(-2px)}to{transform:perspective(160px) rotateY(0)}}\n.cg .cs-bacc-status,.cg .cs-wheel-status{display:grid;place-content:center;min-height:35px;line-height:1.2;color:#ffe9bb;font-size:13px;font-weight:800}\n.cg .cs-bacc-status small{color:#dce8db;font-size:10px;font-variant-numeric:tabular-nums}\n.cg .cs-bacc-picks .cs-btn{min-height:43px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}\n.cg .cs-bacc-picks .cs-btn small{font-size:10px;color:inherit;opacity:.8}\n.cg .cs-garage .cs-real-wheel{width:clamp(145px,53vw,212px);margin:5px auto 0;box-shadow:0 8px 20px #0007}\n.cg .cs-garage .cs-rim{background:repeating-conic-gradient(#ae794d 0deg 2deg,#362d3f 2deg 12deg);border:2px solid #c38c54;box-shadow:inset 0 0 0 3px #211824}\n.cg .cs-garage .cs-number-wheel{border-color:#ead09f}\n.cg .cs-garage .cs-number-wheel i.landed{background:#fff1bb;color:#3c2719;border-radius:50%;box-shadow:0 0 8px #ffe088;line-height:13px}\n.cg .cs-garage .cs-ball-orbit i{box-shadow:0 0 6px 1px #fff4b5;background:radial-gradient(circle at 33% 30%,white 20%,#ffe2a3 60%,#a27d50)}\n.cg .cs-garage .cs-wheel-dial{border-color:#f5d498;background:radial-gradient(circle at 48% 36%,#384356,#1a1c26 66%);box-shadow:0 0 0 3px #141422,inset 0 0 0 3px #b78a614d}\n.cg .cs-garage .cs-wheel-status.red{color:#ffc3c7}.cg .cs-garage .cs-wheel-status.green{color:#8ff5c8}.cg .cs-garage .cs-wheel-status.black{color:#f0e8ff}\n.cg .cs-garage .spinning .cs-number-wheel{animation:csGarageWheel 2.2s cubic-bezier(.12,.61,.26,1) both}\n.cg .cs-garage .spinning .cs-ball-orbit{animation:csGarageBall 2.2s cubic-bezier(.12,.55,.32,1) both}\n.cg .cs-garage .cs-real-wheel:not(.spinning) .cs-ball-orbit:not(.parked){transform:scale(.91)}\n@keyframes csGarageWheel{from{transform:rotate(var(--start))}to{transform:rotate(calc(1080deg + var(--settle)))}}\n@keyframes csGarageBall{0%{transform:rotate(-65deg) scale(1)}78%{transform:rotate(-1360deg) scale(1)}100%{transform:rotate(-1440deg) scale(.91)}}\n@media(prefers-reduced-motion:reduce){.cg .cs-bacc-pocket.shown .cs-card,.cg .cs-garage .spinning .cs-number-wheel,.cg .cs-garage .spinning .cs-ball-orbit{animation:none}}\n";
 var CS_SIGNS=['📦','⭐','🚚','🏅','🌙','👑'];
 var CS_TRACK=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 /* A turn settles and saves before the scene animates. Closing the panel can never cancel a payout. */
@@ -757,6 +827,35 @@ function csSlotSound(){
     });
   })(j);
 }
+function csDetailAfter(tab,ms,fn){
+  var ticket=CS.token, list=CS.detailTimers||(CS.detailTimers=[]);
+  var id=setTimeout(function(){
+    var at=list.indexOf(id);if(at>=0)list.splice(at,1);
+    if(CS.token!==ticket||CS.tab!==tab||document.hidden||!T.modalOpen)return;
+    var panel=$('#cgModalBox .cs-panel');if(panel)fn(panel);
+  },ms);list.push(id);
+}
+function csWheelAnimate(before,old){
+  var calm=reduced();
+  csFx('wheel',2330,before,{old:old});
+  if(sndOn()&&SND.sv&&!document.hidden){
+    auUnlock();
+    var ticks=calm?[35,130,280]:[30,84,140,198,257,318,383,453,526,607,693,787,888,1001,1128,1270,1435,1620,1835,2080];
+    ticks.forEach(function(ms,i){csDetailAfter('wheel',ms,function(){
+      if(!sndOn()||!SND.sv)return;
+      noise(.039,{ft:'bandpass',fq:3000-i*51,q:1.6,v:.105+(i%3)*.018});
+      tone(576-i*13,.026,{w:'triangle',v:.065,to:400-i*10});
+    });});
+    csDetailAfter('wheel',calm?420:2230,function(){
+      if(!sndOn()||!SND.sv)return;
+      noise(.08,{ft:'bandpass',fq:1710,q:1.3,v:.16});
+      tone(389,.14,{w:'triangle',v:.095,to:185});
+    });
+  }
+  if(!calm)csDetailAfter('wheel',1390,function(panel){
+    var a=panel.querySelector('[data-wstage]');if(a)a.textContent='공이 느려지는 중…';
+  });
+}
 function csBusy(){return !!CS.fx;}
 function csStage(cl,inner,legend){
   return '<div class="cs-stage '+cl+'">'+inner+(legend?'<div class="cs-stage-label">'+legend+'</div>':'')+'</div>';
@@ -770,14 +869,16 @@ function csReel(n,j,spin){
   return '<span class="cs-reel"><span class="cs-strip'+(spin?' running':'')+'" style="--steps:'+steps+';--duration:'+csSlotStopMs(j)+'ms">'+cells.join('')+'</span></span>';
 }
 function csDial(n,spin){
-  var deg=360/37, idx=CS_TRACK.indexOf(n), stop=idx<0?0:360-idx*deg;
+  var deg=360/37, idx=CS_TRACK.indexOf(n), stop=idx<0?0:(360-idx*deg)%360;
+  var start=spin?CS_TRACK.indexOf(CS.fx.meta.old):-1;
+  start=start<0?0:(360-start*deg)%360;
   var stripe=[], labels=[];
   CS_TRACK.forEach(function(v,i){
     var k=csWheelColor(v),t=i*deg;
     stripe.push((k==='red'?'#aa2949':k==='black'?'#161a38':'#127952')+' '+t.toFixed(2)+'deg '+((i+1)*deg).toFixed(2)+'deg');
-    labels.push('<i style="--ct:'+t.toFixed(3)+'deg;--ctn:'+(-t).toFixed(3)+'deg">'+v+'</i>');
+    labels.push('<i'+(!spin&&v===n?' class="landed"':'')+' style="--ct:'+t.toFixed(3)+'deg;--ctn:'+(-t).toFixed(3)+'deg">'+v+'</i>');
   });
-  return '<div class="cs-wheel cs-real-wheel'+(spin?' spinning':'')+'" style="--settle:'+stop.toFixed(3)+'deg;--arcs:conic-gradient(from -4.865deg,'+stripe.join(',')+')">'+
+  return '<div class="cs-wheel cs-real-wheel'+(spin?' spinning':'')+'" style="--settle:'+stop.toFixed(3)+'deg;--start:'+start.toFixed(3)+'deg;--arcs:conic-gradient(from -4.865deg,'+stripe.join(',')+')">'+
     '<div class="cs-rim"></div><div class="cs-number-wheel">'+labels.join('')+'</div>'+
     '<div class="cs-ball-orbit'+(n==null?' parked':'')+'"><i></i></div><i class="cs-wheel-pointer"></i>'+
     '<div class="cs-wheel-dial"><b class="'+(n==null||spin?'':csWheelColor(n))+'">'+(spin?'•':n==null?'–':n)+'</b></div></div>';
@@ -795,7 +896,8 @@ function csNorm(o){
     var phase=['play','win','loss','push','natural'].indexOf(b.phase)>=0?b.phase:'';
     if(p.length>=2&&d.length>=2&&new Set(all).size===all.length&&phase)a={bet:b.bet,p:p,d:d,phase:phase};
   }
-  return {chips:csInt(o.chips,CS_CAP),own:own,on:csInt(o.on,15)&own,free:day(o.free),skillDay:day(o.skillDay),
+  var summons=Number.isInteger(o.summons)?o.summons&31:0, son=o.summonOn;
+  return {summons:summons,summonOn:Number.isInteger(son)&&son>=0&&son<CS_SUMMONS.length&&(summons&(1<<son))?son:-1,chips:csInt(o.chips,CS_CAP),own:own,on:csInt(o.on,15)&own,free:day(o.free),skillDay:day(o.skillDay),
     memory:csInt(o.memory,2),park:csInt(o.park,2),at:Math.max(0,fin(o.at,0)),black:a};
 }
 function csRead(){if(!S.casino)S.casino=csNorm(null);return S.casino;}
@@ -846,6 +948,7 @@ function csParkingTick(){
 }
 function csPause(){
   csSlotSoundStop();
+  (CS.detailTimers||[]).forEach(clearTimeout);CS.detailTimers=[];
   CS.token++;clearTimeout(CS.timer);clearTimeout(CS.tick);clearTimeout(CS.fxTimer);CS.timer=CS.tick=CS.fxTimer=0;CS.fx=null;
   if(CS.mem&&CS.mem.look.length===2)CS.mem.look=[];
   if(CS.park&&CS.park.on)CS.park.on=false;
@@ -903,7 +1006,10 @@ function csWheelColor(n){
 }
 function csWheelHTML(){
   var d=CS.wheel,spin=CS.fx&&CS.fx.kind==='wheel';
-  return csStage('cs-wheel-stage',csDial(d,spin),spin?'공이 굴러가는 중…':d==null?'칩을 놓을 색을 고르세요':'멈춘 숫자 · '+d)+
+  var label=d==null?'칩을 놓을 색을 고르세요':({'red':'빨강','black':'검정','green':'초록'})[csWheelColor(d)]+' · '+d+'번';
+  return csStage('cs-wheel-stage cs-garage'+(spin?' rolling':''),
+    '<div class="cs-tabletag"><span>✦ 차고 룰렛</span><small>0–36</small></div>'+csDial(d,spin)+
+    '<div data-wstage class="cs-wheel-status'+(!spin&&d!=null?' '+csWheelColor(d):'')+'">'+(spin?'공이 굴러가는 중…':label)+'</div>','')+
     '<div class="cs-colors">'+[['red','빨강'],['black','검정'],['green','초록 0']].map(function(a){return csButton('color',a[1],a[0],false,'color '+a[0]+(CS.pick===a[0]?' active':''),'aria-pressed="'+(CS.pick===a[0])+'"');}).join('')+'</div>'+
     csBets()+csButton('wheel',spin?'룰렛 회전 중…':'룰렛 돌리기',null,csRead().chips<CS.bet,'hot wide')+
     csRules('확률과 배당','0~36의 숫자가 같은 확률로 나와요. 빨강 18/37, 검정 18/37(적중 2배), 초록 0 1/37(적중 36배). 배당에는 참가 칩이 포함돼요.');
@@ -941,7 +1047,7 @@ function csShopHTML(){
     return '<article><span class="cs-shop-art cs-art-'+i+'">'+g.ic+'</span><div><b>'+g.n+'</b><small>이전에 획득한 장식</small></div>'+
       csButton('equip',on?'사용 중 · 끄기':'착용하기',i,false,on?'hot':'')+'</article>';
   }).join('');
-  return '<div class="cs-shop"><div class="cs-shop-lock"><b>🔒 상품 미구현</b><small>새 상품을 준비 중이에요. 지금은 칩을 쓰지 않고 모아둘 수 있어요.</small></div>'+
+  return csButton('tab','◆ 전설 소환소','summon',false,'hot wide')+'<div class="cs-shop"><div class="cs-shop-lock"><b>🔒 상품 미구현</b><small>새 상품을 준비 중이에요. 지금은 칩을 쓰지 않고 모아둘 수 있어요.</small></div>'+
     (existing?'<b>내 보관함</b>'+existing:'')+'</div>';
 }
 function csHTML(){
@@ -953,12 +1059,12 @@ function csHTML(){
     (g?'<h4>'+g[1]+' '+g[2]+'</h4><p>'+g[3]+'</p>':'')+
     (tab==='home'?'<div class="cs-daily"><div><b>매일 무료 칩</b><small>한국 시간 자정 갱신 · 80칩</small></div>'+csButton('daily',o.free===day?'오늘 받음':'80칩 받기',null,o.free===day,'hot')+'</div><div class="cs-games">'+CS_GAMES.map(function(x){
       return csButton('tab','<span>'+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small>',x[0],false,'game');}).join('')+'</div>':
-      tab==='shop'?csShopHTML():tab==='slot'?csSlotHTML():tab==='black'?csBlackHTML():tab==='wheel'?csWheelHTML():tab==='bacc'?csBaccHTML():csParkHTML())+
+      tab==='shop'?csShopHTML():tab==='summon'?csSummonHTML(o):tab==='slot'?csSlotHTML():tab==='black'?csBlackHTML():tab==='wheel'?csWheelHTML():tab==='bacc'?csBaccHTML():csParkHTML())+
     '<div class="cs-result '+(CS.fx?'pending':CS.tone)+'" role="status" aria-live="polite">'+(CS.fx?'진행 중…':CS.note?esc(CS.note):'')+'</div>'+
     '<footer>칩은 게임 안에서만 쓰는 무료 포인트예요. 구매·양도·환전하거나 EXP, 정산금과 교환할 수 없어요.</footer></section>';
 }
 function csPaint(){
-  if(!S)return;var o=csRead(), sc=$('#cgScene'), b=$('#cgFieldLaunch');
+  if(!S)return;csSummonPaint();var o=csRead(), sc=$('#cgScene'), b=$('#cgFieldLaunch');
   if(sc&&sc.getAttribute('data-casino')!==String(o.on))sc.setAttribute('data-casino',String(o.on));
   if(b)b.classList.toggle('cs-owner',!!(o.on&8));
   if(sc){
@@ -977,8 +1083,8 @@ function csAct(a,i){
   var o=csRead(), d=csDaily(), n=Number(i), b, r, v,before=o.chips;
   if(a==='csopen'){if(T.modalOpen)return false;csPause();CS.tab='home';csNotice('');queueModal(csHTML);return true;}
   var pane=$('#cgModalBox .cs-panel');if(!pane||!T.modalOpen)return false;
-  if(a==='cstab'&&(['home','shop'].indexOf(i)>=0||CS_GAMES.some(function(g){return g[0]===i;}))){
-    csPause();CS.tab=i;csNotice('');csRefresh(a,i,true);return true;
+  if(a==='cstab'&&(['home','shop','summon'].indexOf(i)>=0||CS_GAMES.some(function(g){return g[0]===i;}))){
+    csPause();CS.summonConfirm=-1;CS.summonPreview=-1;CS.tab=i;csNotice('');csRefresh(a,i,true);return true;
   }
   if(csBusy())return false;
   if(a==='csdaily'&&CS.tab==='home'&&o.free!==d){o.free=d;csGain(80);csSave();csNotice('무료 칩 +80','win');}
@@ -1003,16 +1109,16 @@ function csAct(a,i){
   }
   else if(a==='cscolor'&&CS.tab==='wheel'&&['red','black','green'].indexOf(i)>=0){CS.pick=i;csNotice('');}
   else if(a==='cswheel'&&CS.tab==='wheel'&&o.chips>=CS.bet&&csTurn()){
-    csGain(-CS.bet);var w=CS.wheel=Math.floor(Math.random()*37),hit=csWheelColor(w)===CS.pick;r=hit?CS.bet*(w===0?36:2):0;csGain(r);csSave();
+    var oldWheel=CS.wheel;csGain(-CS.bet);var w=CS.wheel=Math.floor(Math.random()*37),hit=csWheelColor(w)===CS.pick;r=hit?CS.bet*(w===0?36:2):0;csGain(r);csSave();
     csNotice(w+' · '+(hit?'적중! '+r+'칩 받음':'적중하지 않았어요 · 참가 칩 소모'),hit?'win':'loss');
-    csFx('wheel',1390,before);
+    csWheelAnimate(before,oldWheel);
   }
   else if(a==='csbaccpick'&&CS.tab==='bacc'&&Object.prototype.hasOwnProperty.call(CS_BACC_LABEL,i)){CS.baccPick=i;csNotice('');}
   else if(a==='csbaccdeal'&&CS.tab==='bacc'&&o.chips>=CS.bet&&csTurn()){
     var wj=CS.bacc=csBaccRound(csBaccDraw()), pick=CS.baccPick||'player',same=pick===wj.result;
     var paid=csBaccPayout(pick,wj.result,CS.bet);csGain(paid-CS.bet);csSave();
     csNotice(CS_BACC_LABEL[wj.result]+' · '+(same?'적중! '+paid+'칩 받음':paid?'동점 · 참가 칩 반환':'적중하지 않았어요'),same?'win':paid?'':'loss');
-    csFx('bacc',900,before);
+    CS.baccRound=(CS.baccRound||0)+1;csBaccAnimate(wj,before);
   }
   else if(a==='csmem'&&CS.tab==='memory'&&(!CS.mem||CS.mem.look.length===0||CS.mem.end)){csPause();csMemStart();}
   else if(a==='csflip'&&CS.tab==='memory'){
@@ -1030,6 +1136,15 @@ function csAct(a,i){
   else if(a==='csbrake'&&CS.tab==='park'&&CS.park&&CS.park.on){
     b=CS.park;b.stop=csPos(b);b.on=false;var e=Math.abs(b.stop-b.target),rw=e<=3?24:e<=7?15:e<=12?6:0;
     csNotice((e<=3?'완벽 정차':rw?'정차 성공':'정차선을 벗어났어요')+' · 목표 차이 '+e+csSkill('park',rw),rw?'win':'loss');
+  }
+  else if(a.indexOf('cssummon')===0&&CS.tab==='summon'&&Number.isInteger(n)&&CS_SUMMONS[n]){
+    var summon=CS_SUMMONS[n], bit=1<<n, own=!!(o.summons&bit);
+    if(a==='cssummonpreview'){CS.summonPreview=CS.summonPreview===n?-1:n;CS.summonConfirm=-1;csNotice('');}
+    else if(a==='cssummonask'&&!own&&o.chips>=summon.cost){CS.summonConfirm=n;csNotice(summon.n+' · 확정 버튼을 한 번 더 누르면 '+summon.cost+'칩을 사용해요.');}
+    else if(a==='cssummonbuy'&&CS.summonConfirm===n&&!own&&o.chips>=summon.cost){
+      csGain(-summon.cost);o.summons|=bit;o.summonOn=n;CS.summonConfirm=-1;csSave();csSummonPaint();csNotice(summon.n+' · 동행을 시작했어요.','win');
+    }else if(a==='cssummonwear'&&own){o.summonOn=o.summonOn===n?-1:n;CS.summonConfirm=-1;csSave();csSummonPaint();csNotice(o.summonOn<0?'전설 소환수 동행 해제':summon.n+' 동행 중');}
+    else return false;
   }
   else if(a==='csequip'&&CS.tab==='shop'&&Number.isInteger(n)&&CS_SHOP[n]&&(o.own&(1<<n))){
     v=1<<n;o.on^=v;csNotice(o.on&v?'장착 완료':'장착 해제');csSave();csPaint();
@@ -1844,6 +1959,7 @@ function petMood(spr){
   }
   paintMode('data-pet-move',spr&&!spr.hidden);
   paintMode('data-team-move',stage&&!stage.hidden);
+  var summon=$('#cgSummon');paintMode('data-summon-move',summon&&!summon.hidden);
 }
 function petReady(){ return S&&S.pet&&(S.pet.own>0||S.sp.total>0); }
 function petProgress(){ return Math.max(0,S.st.dels-S.pet.base); }
@@ -7824,7 +7940,7 @@ function html(){
       '<div class="cg-pcb"><i id="cgPcBar"></i></div>'+
     '<div class="cg-rush" id="cgRushWrap"><i id="cgRushBar"></i><span id="cgRushTx">피크 게이지 0%</span></div>'+
       '<div class="cg-hint" id="cgHint">상자를 톡톡 눌러 배송해요 · 연타하면 콤보!</div>'+
-      '<div class="cg-fx" id="cgFx"></div><div class="cg-pet-sprite" id="cgPetSprite" aria-hidden="true" hidden></div>'+
+      '<div class="cg-fx" id="cgFx"></div><div class="cg-pet-sprite" id="cgPetSprite" aria-hidden="true" hidden></div><div class="cg-summon" id="cgSummon" aria-hidden="true" hidden></div>'+
       '<button type="button" class="cg-call" id="cgCall" data-cg="call" hidden>📞<b>급한 콜!</b></button>'+
       '<button type="button" class="cg-ev" id="cgEv" data-cg="ev" hidden></button>'+
       '<div class="cg-ban" id="cgBan" hidden></div>'+dkSkHTML()+
@@ -7941,7 +8057,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS+CS_DETAIL_CSS+CS_SUMMON_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
