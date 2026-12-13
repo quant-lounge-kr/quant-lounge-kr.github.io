@@ -4126,7 +4126,7 @@ function fresh(){
   var now=Date.now();
   return {v:VER,at:now,seen:now,rb:0,m:0,fame:0,star:0,eq:[],hp:[],veh:0,perk:{},ach:{},
     st:{taps:0,earnAll:0,earnRun:0,calls:0,peaks:0,buys:0,play:0,bestCps:0,days:0,hire:0,combo:0,dels:0,rushBest:0,events:0,boxes:0,golds:0,invWin:0,invNet:0,invNetAt:0},
-    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),pet:petNorm(null),rt:rtNorm(null),ev:EC_VER};
+    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),pet:petNorm(null),rt:rtNorm(null),alley:alNorm(null),ev:EC_VER};
 }
 function fin(v,d){ v=Number(v); return isFinite(v)?v:d; }
 function norm(o){
@@ -4187,6 +4187,7 @@ function norm(o){
   r.sp=spNorm(o.sp);
   r.pet=petNorm(o.pet);
   r.rt=rtNorm(o.rt);
+  r.alley=alNorm(o.alley);
   ecMigrate(r,o);
   return r;
 }
@@ -5671,6 +5672,127 @@ function lovTick(now){
   sTalk(); save();
 }
 
+/* Alley anthology, canonical chapters and independent memory replays. */
+var AL_DATA={"harin":[["비에 젖은 마지막 꽃다발","마감 10분 전, 마지막 배송 꽃다발이 빗물에 젖었다. 하린이 젖은 포장지를 들고 묻는다. “이대로 보내면 받는 분이 먼저 울겠죠?”",["남은 꽃으로 같이 다시 묶는다","수령인에게 먼저 연락한다","오늘은 하린에게 맡기고 먼저 퇴근한다"],["둘이 남은 프리지어를 묶었다. 하린은 제일 짧은 줄기를 배송차 컵홀더에 꽂아 줬다.","받는 분은 늦어도 괜찮다고 했다. 하린은 “제가 사과할 줄만 알았지, 기다려 달라는 말은 못 했거든요” 하고 웃었다.","밤이 깊어 꽃다발 사진 한 장이 왔다. ‘기사님 없는 동안 제 손가락까지 리본으로 묶었어요.’"],"빗물 자국이 남은 리본","내일은 카드에 적힌 이름을 찾게 된다."],["이름 없는 꽃 주문","며칠째 이름 없이 놓이는 주문 카드. 꽃은 한 송이, 받는 이는 늘 ‘그 사람’. 하린은 카드 뒷면에 연필 자국이 있다고 한다.",["오래된 단골 수첩을 살핀다","주문하러 온 사람에게 직접 물어본다","이름 대신 새 카드를 끼워 준다"],["수첩의 같은 글씨 아래 ‘자기한테 보내는 꽃’이라고 적혀 있었다. 하린은 앨범에 제목을 써 둔다.","손님은 생각보다 쉽게 대답했다. “잘 버틴 내 이름을 쓰기가 부끄러워서요.” 돌아오는 길, 하린은 네가 먼저 물어본 덕이라고 했다.","카드가 돌아왔다. 새 종이에 ‘월요일을 버틴 나에게’라고 쓰여 있었다. 이번엔 이름 대신 날짜를 기억하기로 했다."],"이름 대신 적힌 월요일","꽃집이 닫힌 뒤에도 켜져 있던 불."],["꽃집 불은 아직 켜져 있어","배송이 끝났는데 꽃집 불이 켜져 있다. 하린이 머그컵 두 개를 내놓는다. “오늘은 배달 아니어도 와도 돼요.”",["“일이 없어도 같이 있고 싶어요.”","“오래 볼 좋은 친구가 되고 싶어요.”","“오늘은 그냥 여기서 차 한 잔만 해요.”"],["하린이 ‘배송 아님’이라고 쓴 손팻말을 뒤집었다. 다음 약속엔 송장 대신 네 이름이 적혔다.","두 사람은 서로에게 구하기 어려운 꽃과 늦은 밤 간식을 부탁할 수 있는 제일 편한 단골이 됐다.","둘은 식어 가는 차를 마시며 창밖을 봤다. 뭐라 이름 붙이지 않아도 이 밤은 좋았다."],"송장 없는 밤",""]],"seojun":[["새벽 두 시의 분실물","편의점 계산대 아래에서 왼쪽 작업장갑과 2:07 영수증이 나온다. 서준이 말했다. “잃어버린 것도 배달 되나요?”",["영수증으로 마지막 손님을 떠올린다","문 앞에 분실물 상자를 만든다","장갑에 붙은 파란 실을 살핀다"],["2:07에는 컵라면 세 개를 사는 경비 아저씨가 온다. 서준은 영수증을 반듯하게 접어 힌트를 표시한다.","분실물 상자에 장갑 대신 오른쪽 양말이 하나 더 생겼다. 서준은 ‘보관료: 웃긴 이야기 한 개’라며 팻말을 만든다.","파란 실은 새벽 경비 조끼에 붙은 실과 닮아 있었다. 그날부터 서준은 네 옷 단추가 어디로 가는지도 궁금해했다."],"왼쪽 장갑과 2:07","내일 누군가 장갑 대신 오래된 열쇠를 찾는다."],["열리지 않는 서랍","경비 아저씨가 열쇠를 찾으러 왔다. 집 열쇠는 아니고 오래된 사물함 열쇠란다. 서준이 계산대 옆 스크래치를 가리킨다.",["사물함이 어디인지 직접 확인한다","아저씨와 앉아 쓰임새부터 듣는다","편의점 지도에 열쇠의 이동 경로를 그린다"],["열쇠는 전 직장 사물함 것이었다. 사물함은 없어졌지만, 아저씨는 네 덕에 그때 일하던 사람들 이름을 다시 떠올렸다.","사물함 열쇠는 지난날을 버리지 못해서 남겨둔 물건이었다. 서준은 봉투에 ‘가져가도, 여기 두고 가도 됨’이라고 적었다.","지도엔 편의점과 경비실, 네 배송차가 그려졌다. 빈 쪽엔 아저씨가 다니던 오래된 공장이 새로 들어섰다."],"열쇠가 돌아온 자리","폐점 음악이 흐르기 전에 서준이 말을 건다."],["불 끄기 5분 전","편의점 유리창에 새벽이 비친다. 서준이 컵라면 뚜껑을 누르며 말한다. “이제 일 말고도 같이 아침 먹을까요?”",["“이번엔 손님 말고 데이트하러 올게요.”","“새벽 단골 자리 하나만 비워줘요.”","“오늘은 컵라면 다 익을 때까지만요.”"],["서준이 전자레인지 타이머를 껐다. “좋아요. 이번엔 교대표에 먼저 써둘게요.”","계산대 앞에 새 자리가 생겼다. 둘은 이야기 한 개만 있으면 앉을 수 있는 오래가는 단골이 됐다.","컵라면이 다 익어도 아무도 자리를 뜨지 않았다. 편의점 밖 첫 버스가 지나갔다."],"두 개의 컵라면",""]],"yuna":[["아이스 아메리카노 12잔","유나가 말한다. “분명 12잔인데 하나는 따뜻해요. 그 한 잔 주인이 아까부터 기다린대요.”",["컵 라벨의 손글씨를 비교한다","주문 메모를 시간 순서로 펼친다","기다리는 사람에게 먼저 물어본다"],["유난히 큰 글씨로 ‘얼음 X’라고 쓴 라벨을 찾았다. 유나는 네 이름도 그 글씨체로 써 보며 웃었다.","따뜻한 잔은 제일 늦게 추가된 주문이었다. 유나가 네 배송 순서표에 커피 점을 하나 찍었다.","손님은 얼음 없는 걸 부탁한 사람의 동료였다. 유나는 다음날부터 주문서에 ‘직접 확인한 것’에만 동그라미를 친다."],"얼음 없는 한 잔","유나가 메뉴 이름을 지어 달라고 한다."],["이름 없는 새벽 메뉴","유나가 달지 않은 커피를 하나 만들어 내놓는다. “매일 배송차 세우는 곳이 여기잖아요. 이름 하나 붙여줘요.”",["‘첫차 전 한 잔’이라 짓는다","‘분실물 영수증’이라 짓는다","이름 대신 둘만 아는 표시를 그린다"],["첫차 손님들이 그 메뉴를 묻기 시작했다. 유나는 네 출근보다 한 발 빨리 칠판을 돌려놓는다.","메뉴 이름을 본 첫 손님이 “제가 잃어버렸나요?” 하고 물었다. 유나는 웃음을 참느라 뒤돌아섰다.","메뉴판에는 이름 대신 작은 상자가 생겼다. 둘은 간판에 숨어 있는 그림을 발견할 때마다 서로 눈을 마주쳤다."],"첫 메뉴판","닫힌 문 뒤에서 새 메뉴 시음회가 열린다."],["휴무일의 시음회","카페는 휴무인데 문이 열려 있다. 유나는 주문 번호 없이 컵을 내민다. “오늘은 정산 안 해요. 당신 취향만 볼 거예요.”",["“다음 시음회는 데이트라고 써 둘까요?”","“이 메뉴는 제일 친한 친구 전용이에요.”","“아직 이름 붙이기엔 아까워요.”"],["메뉴판 맨 아래 아주 작게 ‘예약: 두 사람’이 생겼다. 유나는 그걸 비밀이라고 하지 않았다.","새벽 메뉴는 친구끼리 한 주씩 번갈아 고르기로 했다. 이날의 첫 손님은 둘뿐이었다.","둘은 이름 없는 컵에 각자 한 모금씩 남겨뒀다. 다음에 와서 맛을 비교하자는 약속만 했다."],"주문 번호 없는 컵",""]],"taeo":[["빗길 릴레이","골목 운동회가 비 때문에 멈췄다. 태오가 상자를 내려놓으며 묻는다. “오늘 완주라는 게 꼭 결승선 밟는 걸까요?”",["비 안 맞는 복도에 작은 코스를 만든다","경기 대신 응원 현수막을 같이 만든다","다 같이 편의점에 들르자고 제안한다"],["복도 코스에는 10미터뿐이었지만 아이들 이름을 전부 불러줄 수 있었다. 태오는 가장 늦게 온 아이에게 먼저 축하했다.","반쯤 젖은 현수막에 ‘당신 속도로’가 남았다. 태오는 씻어 말린 종이를 체육관에 붙인다.","편의점 컵라면 보관대가 시상대가 됐다. 태오는 기록표 뒷면에 사람별로 먹은 맛을 적었다."],"젖은 릴레이 기록표","다음번엔 태오가 경기를 못 끝낸 이유를 말한다."],["멈춘 스톱워치","태오의 오래된 스톱워치가 00:19에 멈춰 있다. “고장 난 건 아닌데 안 돌려요. 아직 그날에 잠깐 남아 있거든요.”",["뛰지 말고 한 바퀴만 걷자고 한다","그날 무슨 일이 있었는지 들어 본다","스톱워치에 오늘 날짜 스티커를 붙인다"],["둘은 폐타이어 옆에서 돌아왔다. 기록은 없었지만 태오는 “끝까지 걸었네요” 하고 말한다.","태오는 한때 제일 늦게 온 사람을 기억 못 했다고 했다. 그 뒤로 마지막 사람 이름부터 적는다고 털어놨다.","날짜 스티커를 붙였는데 시간은 그대로다. 태오는 괜히 멈춰 있던 시계가 달라 보인다고 했다."],"19초에서 멈춘 시계","아침 운동이 끝나면 새 코스 하나를 건넨다."],["출발선 없는 코스","태오가 지도에 선을 그린다. 집결지도 규칙도 없다. “오늘은 제 코스 말고, 같이 정해 줄래요?”",["“다음 코스는 둘이 데이트할 곳으로.”","“같이 걷는 좋은 친구로 남고 싶어요.”","“오늘은 목적지 없이 한 바퀴만.”"],["태오는 결승선을 지우고 아침 식사 장소를 동그라미 쳤다. 첫 데이트 코스는 아주 느렸다.","체육관 뒤문에는 반쯤 지워진 코스가 남았다. 둘은 바쁜 날에도 한 바퀴 걸을 수 있는 친구가 됐다.","지도는 아직 빈칸이 많다. 둘은 다음에 만나면 거기에 선을 하나씩 더 그리기로 했다."],"빈칸이 남은 둘의 지도",""]],"home":[["둘의 퇴근 시간","식탁에 접시가 두 개. 배우자가 묻는다. “오늘 식은 밥 데워 먹을까요, 아니면 내일은 진짜 같이 먹을 시간을 정할까요?”",["퇴근 직후 10분을 같이 쓰기로 한다","쉬는 날 느린 아침을 약속한다","오늘은 피곤하니 밥 대신 이야기만 한다"],["달력엔 ‘퇴근하고 10분’만 남았다. 그날부터 누가 먼저 와도 식탁 불 하나를 남겨둔다.","냉장고에 ‘느린 아침’ 쪽지가 붙었다. 메뉴보다 늦잠이 먼저라고 적혀 있다.","젓가락은 그대로였지만 오늘 힘들었다는 얘기를 끝까지 했다. 그게 저녁 대신 남았다."],"식탁에 남은 불 하나","다음날 집으로 배송 오류 한 건이 찾아온다."],["우리 집에 온 엉뚱한 상자","아침에 이상한 상자 하나. 아이가 있으면 먼저 다가와 이름표를 들여다보고, 둘만 사는 집이라면 배우자가 상자를 이리저리 돌린다.",["이웃에게 돌려주며 인사를 건넨다","비슷한 동·호수부터 다시 확인한다","열지 않고 보낸 사람에게 메모를 남긴다"],["이웃은 받자마자 귤 두 개를 건넸다. 그날부터 문 앞을 지날 때 작은 인사가 하나 늘었다.","동이 아니라 건물 입구가 달랐다. 집에 돌아오니 문패에 새 야광 스티커가 붙어 있었다.","저녁에 짧은 답장이 왔다. ‘설명 다 안 했는데 기다려주셔서 고마워요.’ 메모 옆에 작은 귤 그림이 그려졌다."],"우리 집 야광 문패","다음 쉬는 날에는 아무 일정도 없다."],["아무것도 안 하는 휴일","배우자가 빈 달력을 가리킨다. “여길 일정으로 채우지 말고, 우리 이야기 하나만 넣으면 어때요?”",["동네에서 우리 집까지 사진을 찍으며 걷는다","주방에서 각자 엉뚱한 메뉴를 만든다","소파에 둘러앉아 지나간 장면을 다시 본다"],["사진 가장자리에 날짜와 손 그림자가 남았다. 눈에 잘 띄지 않는 구석부터 기억하기로 했다.","맛은 둘째 치고 그릇 이름만은 근사했다. 레시피 옆에 ‘다시 할지는 나중에’라고 써 뒀다.","일도 출석도 없는 날이라 앨범을 천천히 넘겼다. 내일도 즐거울 순 있지만 오늘을 다시 만들 필요는 없었다."],"아무 일정도 없던 날",""]],"minji":[["새벽 네 시의 오분류","벨트가 멈춘 뒤에도 상자 하나가 남았다. 민지가 뒤집어 읽는다. “A-8이 아니라 B-8이네. 오늘도 마지막 한 개가 제일 중요하죠.”",["끝 조부터 차례로 되짚는다","민지와 송장을 다시 소리 내 읽는다","잘못 실린 차에 먼저 연락한다"],["끝 조 종이컵 옆에서 빠진 스티커를 찾았다. 민지는 그 자리를 조용히 색칠해 둔다.","둘이 동시에 B를 읽고 피식 웃었다. 다음번부터 헷갈리는 코드엔 네가 읽던 억양으로 표시한다.","차가 나오기 직전에 전화를 받았다. 민지는 ‘빠른 사람’ 대신 ‘전화 받는 사람’이 해결했다고 기록했다."],"뒤집힌 B-8 송장","다음 새벽, 알림이 모두 꺼진다."],["조용한 컨베이어","잠깐 정전. 벨트 소리가 사라지자 민지가 다른 사람들은 집에 보내고 둘이 막바지 상자만 정리하자고 한다.",["휴대폰 불빛으로 송장을 비춘다","우선 긴급 배송 카드만 따로 뺀다","손을 놓고 따뜻한 차부터 따른다"],["송장 위에 동그란 빛만 움직였다. 민지는 “벨트 소리 없으니 내가 일하는 사람인 게 좀 낯설다”고 했다.","긴급 상자와 내일 상자를 처음으로 나눠 놨다. 민지는 네가 놓아둔 컵 쪽에도 ‘오늘 처리’ 스티커를 붙였다.","종이컵이 미지근해질 무렵 불이 돌아왔다. 민지는 전원을 켜기 전에 컵부터 비웠다."],"벨트가 조용했던 새벽","마지막 상자에 민지가 직접 주소를 적는다."],["송장 없는 약속","민지가 주소 대신 ‘퇴근 뒤, 강 건너’가 적힌 종이를 건넨다. “여기 가려면 차 안 타도 되는데, 같이 갈래요?”",["“이번 배차는 데이트로 적어요.”","“친구랑 아무 말 없이 걸어도 좋죠.”","“일단 강까지 가 보고 정할래요.”"],["민지가 약속 옆에 출고 완료 도장을 찍었다. 둘은 막차 시간이 지나도록 천천히 걸었다.","둘만의 퇴근 코스에는 차 번호도, 물량도 없다. 그게 오래갈 수 있는 친구 약속이 됐다.","강 앞에서 한참 서 있었다. 오늘은 목적지까지 왔다는 것만으로 충분했다."],"강 건너로 적힌 송장",""]]}, AL_LINK={"harin":[["차량 컵홀더에서 짧은 프리지어가 흔들린다.","하린이 가게 문에 ‘늦어도 먼저 연락’이라고 써 붙였다.","꽃다발 사진 아래에 밤새 남았던 리본이 걸려 있다."],["하린이 단골 수첩에서 ‘자기한테 보내는 꽃’에 밑줄을 그었다.","아까 그 손님은 제 이름을 넣은 첫 카드를 다시 주문했다.","하린이 ‘월요일을 버틴 나에게’라고 새 컵에 써 줬다."]],"seojun":[["서준은 2:07 영수증을 아직 책갈피로 쓴다.","분실물 상자는 이제 계산대에서 제일 붐비는 자리다.","파란 실을 묶어 둔 못 아래로 열쇠 자국이 보인다."],["아저씨가 사물함 대신 편의점 옆 의자에 앉아 아침을 기다린다.","서준이 ‘두고 가도 됨’ 봉투를 새것으로 갈아 끼웠다.","지도에 표시된 공장 옆에 서준이 우리 둘 자리를 그려 놨다."]],"yuna":[["라벨 글씨가 웃기게 크다. 유나가 네 이름도 그만하게 써 줬다.","메모 옆에 찍어 둔 커피 점이 오늘 주문서에도 이어진다.","유나가 오늘의 첫 동그라미를 네 빈 컵에 그린다."],["첫차가 지나자 유나가 칠판의 메뉴를 창밖으로 돌려놓는다.","새 손님은 메뉴를 찾고 있는지 영수증을 찾고 있는지 아직 모른다.","칠판 귀퉁이 작은 상자에 유나가 바퀴 두 개를 더 그렸다."]],"taeo":[["복도 코스 마지막 점 위로 아주 작은 박수가 그려져 있다.","말려 둔 ‘당신 속도로’ 글씨가 벽 가장 잘 보이는 데로 올라왔다.","편의점 사장님이 그날의 컵라면 명단을 테이프로 붙였다."],["지난번 천천히 걸은 길에 태오가 쉬어갈 점을 찍어 뒀다.","태오의 새 기록표엔 마지막 사람 이름이 맨 위에 적혀 있다.","스톱워치 날짜 스티커 옆에 오늘 날짜가 하나 더 붙었다."]],"minji":[["민지가 끝 조 컵 옆 색칠을 보며 B-8을 다시 읽었다.","벨트 옆의 ‘비’ 글자 밑에 말풍선이 그려져 있다.","오늘 기록표에도 ‘전화 받은 기사님’이 가장 먼저 적혀 있다."],["민지가 손전등에 지난번 송장 번호를 붙여 두었다.","‘오늘 처리’ 스티커가 새 종이컵에 먼저 붙어 있다.","둘의 종이컵은 전원을 켜기 전에 오늘도 비어 있다."]],"home":[["식탁 불은 오늘도 하나 켜져 있다.","냉장고의 ‘느린 아침’ 쪽지는 아직 떼지 않았다.","젓가락 대신 어젯밤 못 끝낸 얘기를 먼저 꺼낸다."],["이웃이 오늘도 문고리에 귤 봉지를 하나 걸어 두었다.","새 야광 문패가 오후 해를 받아 반짝인다.","냉장고 귤 그림 밑에 새 감사 메모가 생겼다."]]};
+var AL_CSS='.al-veil{position:absolute;inset:0;z-index:59;background:#141124d9;display:flex;align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 7px calc(env(safe-area-inset-bottom,0px) + 7px);box-sizing:border-box}.al-sheet{color:#f8e9e6;background:#281e36;border:2px solid #a0759c;border-radius:20px;box-sizing:border-box;width:100%;max-width:520px;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:13px 13px 16px}.al-sheet h2{margin:4px 0;font-size:20px;line-height:1.25}.al-sheet p{font-size:13px;line-height:1.57;margin:8px 0}.al-sheet .al-small{color:#f2bada;font-size:11px;font-weight:800}.al-head{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.al-head .al-btn{flex:none;width:auto}.al-stack{display:grid;gap:7px;margin-top:9px}.al-btn{border-radius:10px;border:1px solid #b88aab;background:#493550;color:#fcf2e9;min-height:44px;padding:8px;width:100%;font:inherit;font-size:13px;text-align:left;line-height:1.3;box-sizing:border-box}.al-btn small{display:block;margin-top:2px;color:#efd4e1;font-size:11px}.al-btn:disabled{opacity:.57}.al-btn.hot{background:#f4c0d9;color:#352232;font-weight:900}.al-btn:focus-visible{outline:2px solid #ffdd91;outline-offset:2px}.al-note{background:#3d2d45;border-radius:10px;padding:8px}.al-hero{display:flex;gap:10px;align-items:center}.al-face{font-size:48px;line-height:1;display:block;flex:none}.al-face svg{height:1em!important;width:1em!important}.al-gate{margin:3px 0 6px}.al-gate>.al-btn{background:#663d69;color:#fff5e7}.al-gate>.al-btn small{color:#ffe1ed}.al-gate>.al-btn+.al-btn{margin-top:5px;background:#362b40;color:white}.al-gate>.al-btn.alt{min-height:44px}.al-episode{padding:8px;border:1px solid #745675;border-radius:10px}.al-episode b{display:block;margin-bottom:5px}.al-opts{display:flex;flex-wrap:wrap;gap:4px}.al-opts span{font-size:10px;color:#f0c8df}';
+var AL_KEYS=['harin','seojun','yuna','taeo','minji','home'];
+function alNorm(o){
+  var out={};o=o&&typeof o==='object'?o:{};
+  AL_KEYS.forEach(function(k){
+    var v=o[k]||{}, seq=[];
+    if(Array.isArray(v.p))for(var i=0;i<3&&i<v.p.length;i++){
+      var n=v.p[i]; if(!Number.isInteger(n)||n<0||n>8)break;seq.push(n);
+    }
+    out[k]={p:seq,m:((Number(v.m)||0)|0)&511,at:Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,fin(v.at,0)))};
+  });
+  return out;
+}
+function alBond(k){var p=S.fam&&S.fam.sp;return p?(p===k?1:2):0;}
+function alTitle(k){return k==='home'?'둘의 집, 우리 가족':lovCh(k).n;}
+function alAllowed(k){if(k==='home')return !!(S.fam&&S.fam.sp);var ch=lovCh(k);return !!(ch&&lovOpen(ch));}
+function alBtn(a,txt,i,cls,sub,off){return '<button type="button" class="al-btn '+(cls||'')+'" data-cg="al'+a+'"'+(i!=null?' data-i="'+i+'"':'')+(off?' disabled':'')+'>'+txt+(sub?'<small>'+sub+'</small>':'')+'</button>';}
+function alGate(kind,k){
+  if(!alAllowed(k))return '';
+  var c=S.alley[k], p=c.p.length, legacy=kind==='home'?T.alHomeOld:T.alLoveOld;
+  return '<div class="al-gate">'+alBtn('open',k==='home'?'🏠 우리 집 이야기':'🌙 막차 전 10분',null,'hot',(p<3?'다음 화 · '+AL_DATA[k][p][0]:'완결 · 다른 선택은 회상에서'))+alBtn('legacy',legacy?'기존 메뉴 접기':(k==='home'?'가족 돌보기·꾸미기':'인사·선물·기존 데이트'),null,'alt')+'</div>';
+}
+function alEnding(n){
+  var bond=Math.floor(n/3),ch=n%3;
+  if(bond===1)return ['같이 맞는 내일','오래된 친구 같은 우리','아직 뜨거운 찻잔'][ch];
+  if(bond===2)return ['서로를 응원하는 사이','이 골목의 가장 편한 친구','다음에 또 볼 사이'][ch];
+  return ['연인 · 다음에도 같이','친구 · 오래 보자','열린 결말 · 또 만나요'][ch];
+}
+function alChoice(k,e,j,b){
+  if(k==='home'||e!==2||b===0)return AL_DATA[k][e][2][j];
+  return (b===1?['“우리 다음 쉬는 날도 같이 보내요.”','“친구처럼 웃을 때가 참 좋아요.”','“오늘은 둘이 이대로 좀 더 있어요.”']:['“서로 하는 일을 응원해요.”','“앞으로도 좋은 친구로 지내요.”','“오늘은 이대로 함께 쉬어요.”'])[j];
+}
+function alResult(k,e,j,b){
+  if(k==='home'||e!==2||b===0)return AL_DATA[k][e][3][j];
+  if(b===1)return ['배우자가 다음 쉬는 날을 달력에 같이 표시했다. 돌아가는 길, 어느 쪽이 먼저랄 것도 없이 걷는 속도를 맞췄다.','“그때도 그렇게 웃었잖아요.” 배우자가 처음 알던 날 이야기를 꺼냈다. 집까지 두어 번 더 웃었다.','조금 더 있다가 가기로 했다. 나중에 생각해도 그날 떠오르는 건 말이 아니라 나란히 있던 시간이었다.'][j];
+  return ['“우리 각자 가는 길에 응원이 필요하면 말해요.” 그 약속 덕분에 골목은 전보다 편한 곳이 됐다.','둘은 앞으로도 새벽에 마주치면 따뜻한 걸 나눠 먹는 친구가 되기로 했다.','서두르지 않고 앉아 있었다. 집으로 돌아갈 때는 각자의 내일을 안부처럼 물었다.'][j];
+}
+function alCanPropose(k){
+  var o=S.alley[k];return k!=='home'&&alBond(k)===0&&o.p.length===3&&o.p[2]===0;
+}
+function alPanel(v){
+  var k=v.k,o=S.alley[k], tracks=AL_DATA[k], p=o.p.length;
+  if(!alAllowed(k))return '<div class="al-head"><h2 tabindex="-1">지금은 돌아갈 시간</h2>'+alBtn('close','닫기')+'</div>';
+  var ch=k==='home'?lovCh(S.fam.sp):lovCh(k), fam=k==='home';
+  var h='<div class="al-head"><div><span class="al-small">'+(fam?'가족 앨범':'데이트 골목 · 막차 전 10분')+'</span><h2 tabindex="-1">'+esc(alTitle(k))+'</h2></div>'+alBtn('close','닫기')+'</div>';
+  if(v.view==='menu'){
+    h+='<div class="al-hero"><span class="al-face" aria-hidden="true">'+lovArt(ch)+'</span><p>'+esc(fam?(ch.n+'와(과) 보내는 집에서의 세 편'+(S.fam.kids.length?' · '+S.fam.kids.map(function(x){return x.n;}).join(', ')+'의 가족 앨범':'')):ch.job)+'<br>'+p+'/3편 · 시간 제한 없음</p></div>';
+    if(p<3)h+=alBtn('next',(p+1)+'화 · '+tracks[p][0],p,'hot','무료 · 선택은 중간에 나가도 기억해요');
+    else h+='<p class="al-note"><b>'+esc(fam?'우리 집 이야기 완결':alEnding(o.p[2]))+'</b></p>';
+    if(alCanPropose(k))h+='<div class="al-stack">'+alBtn('proposal','💍 함께 살자고 말하기',null,'','실제 결혼은 다음 화면에서 확인해요.')+'</div>';
+    else if(!fam&&alBond(k)===1)h+='<div class="al-stack">'+alBtn('house','🏠 우리 집 이야기')+'</div>';
+    if(p)h+='<div class="al-stack">'+alBtn('album','📸 앨범과 다른 선택',null,'','회상은 본편·호감도·결혼을 바꾸지 않아요.')+'</div>';
+  }else if(v.view==='album'){
+    h+='<p>본편에서 남긴 사진과 가능한 다른 장면이에요.</p><div class="al-stack">';
+    tracks.forEach(function(ep,i){
+      if(i>=p){h+='<div class="al-episode"><b>🔒 '+(i+1)+'화 사진</b><span class="al-small">본편을 끝내면 열려요</span></div>';return;}
+      var n=0;for(var j=0;j<3;j++)if(o.m&(1<<(i*3+j)))n++;
+      h+='<div class="al-episode"><b>📷 '+ep[4]+'</b>'+alBtn('replay','다른 선택 보기',i,'',n+'/3 장면 발견')+'</div>';
+    });
+    h+='</div><div class="al-stack">'+alBtn('menu','이야기 목록')+'</div>';
+  }else if(v.view==='proposal'){
+    h+='<p class="al-note">'+esc(ch.n)+'에게 “오늘이 특별해서가 아니라, 평범한 날도 같이 보내고 싶어요”라고 말해요.</p><p>확인하면 게임에서 결혼하고 지도에 우리 집이 열려요. 기존 가족이나 저장 기록을 덮어쓰지 않아요.</p><div class="al-stack">'+alBtn('wed','결혼하기',null,'hot',null,!alCanPropose(k))+alBtn('menu','아직은 지금대로')+'</div>';
+  }else{
+    var i=v.ep, ep=tracks[i], b=v.replay?Math.floor(o.p[i]/3):alBond(k), cb=i?AL_LINK[k][i-1][o.p[i-1]%3]:'';
+    h+='<p class="al-small">'+(v.replay?'회상 · 본편은 그대로':'본편')+' · '+(i+1)+'화</p><p><b>'+ep[0]+'</b></p>';
+    if(cb)h+='<p class="al-note">'+esc(cb)+'</p>';
+    if(v.view==='answer'){
+      h+='<p class="al-note">'+esc(alResult(k,i,v.val,v.bond))+'</p><p class="al-small">📷 '+ep[4]+'</p>';
+      if(!v.replay&&ep[5])h+='<p><b>다음 화</b> · '+ep[5]+'</p>';
+      h+='<div class="al-stack">'+(v.replay?alBtn('replay','이 장면의 다른 선택',i,'hot')+alBtn('album','앨범으로'):p<3?alBtn('next','다음 화 이어 보기',p,'hot')+alBtn('menu','오늘은 여기까지'):alBtn('menu','엔딩과 다음 이야기',null,'hot'))+'</div>';
+    }else{
+      h+='<p>'+ep[1]+'</p><div class="al-stack">';
+      for(var j=0;j<3;j++)h+=alBtn('choose',esc(alChoice(k,i,j,b)),j);
+      h+=(v.replay?alBtn('album','앨범으로'):alBtn('menu','잠깐 나가기'))+'</div>';
+    }
+  }
+  return h;
+}
+function alDraw(){
+  var w=$('#cgAlley'),a=w&&w.querySelector('.al-sheet');if(!a||!T.al)return;
+  a.innerHTML=alPanel(T.al);a.scrollTop=0;var h=a.querySelector('h2');if(h)h.focus({preventScroll:true});
+}
+function alClose(){var w=$('#cgAlley');if(w)w.remove();T.al=null;}
+function alOpen(k){
+  if(!alAllowed(k))return false;
+  var w=$('#cgAlley');if(!w){w=document.createElement('div');w.id='cgAlley';w.className='al-veil';w.innerHTML='<section class="al-sheet" role="dialog" aria-modal="true" aria-label="막차 전 10분"></section>';ROOT.appendChild(w);}
+  T.al={k:k,view:'menu'};alDraw();return true;
+}
+function alAct(a,raw){
+  var v=T.al,k=T.zn==='fam'?'home':T.loSel;
+  if(a==='alopen')return alOpen(k);
+  if(a==='allegacy'){if(T.zn==='fam')T.alHomeOld=!T.alHomeOld;else if(T.zn==='love')T.alLoveOld=!T.alLoveOld;else return false;znPanel(true);return true;}
+  if(!v||!$('#cgAlley'))return false;
+  k=v.k;var o=S.alley[k],i=raw==null?-1:Number(raw),ep=o.p.length;
+  if(a==='alclose'){alClose();znPanel(true);return true;}
+  if(!alAllowed(k))return false;
+  if(a==='alhouse'){if(alBond(k)!==1)return false;alClose();znGo('fam');return alOpen('home');}
+  if(a==='almenu'||a==='alalbum'){v.view=a==='almenu'?'menu':'album';}
+  else if(a==='alproposal'&&alCanPropose(k))v.view='proposal';
+  else if(a==='alwed'&&v.view==='proposal'&&alCanPropose(k)){fmWed(k);touch(true);alClose();znGo('fam');return alOpen('home');}
+  else if((a==='alnext'&&Number.isInteger(i)&&i===ep&&i<3)||(a==='alreplay'&&Number.isInteger(i)&&i>=0&&i<ep)){
+    v.ep=i;v.view='scene';v.replay=a==='alreplay';
+  }else if(a==='alchoose'&&v.view==='scene'&&Number.isInteger(i)&&i>=0&&i<3&&(v.replay?v.ep<ep:v.ep===ep)){
+    var b=v.replay?Math.floor(o.p[v.ep]/3):alBond(k);
+    o.m|=1<<(v.ep*3+i);
+    if(!v.replay){
+      o.p.push(i+b*3);
+      if(k!=='home'){
+        var c=LV().c[k];
+        c.m=1;c.dn++;msProg('date',1);
+        c.a=Math.max(c.a,v.ep===0?15:v.ep===1?35:b===0&&i===0?100:35);
+        T.calcDirty=true;calc();paintTop(true);checkAch();
+      }
+    }
+    if(!v.replay)o.at=Date.now();v.val=i;v.bond=b;v.view='answer';touch(true);sWin();
+  }else return false;
+  alDraw();return true;
+}
+
 ZN_IMPL.love={
   open:function(){
     var z=LV();
@@ -5749,7 +5871,9 @@ ZN_IMPL.love={
     var ch=lovCh(T.loSel); if(!ch) return '';
     var c=LV().c[ch.k], now=Date.now(), h='';
     if(!lovOpen(ch)) return '<div class="zr-tip">'+esc(CAREER[ch.st].n)+'(으)로 승진하면 이 동네에서 새 사람을 만나요.</div>';
-    if(!c.m) return '<div class="zr-tip">위에서 <b>누구지?</b>를 눌러 먼저 인사해 봐요.</div>'+this.row('👋','처음 만나기',esc(ch.job)+'에게 말을 걸어요','meet','만나기','무료',true);
+    h+=alGate('love',ch.k);
+    if(!T.alLoveOld) return h;
+    if(!c.m) return h+'<div class="zr-tip">위에서 <b>누구지?</b>를 눌러 먼저 인사해 봐요.</div>'+this.row('👋','처음 만나기',esc(ch.job)+'에게 말을 걸어요','meet','만나기','무료',true);
     var l=lovLv(c.a), nx=l<4?LOV_LV[l+1]:100, pv=LOV_LV[l], pc=l<4?Math.round((c.a-pv)/(nx-pv)*100):100;
     h+='<div class="lo-hd" style="--lc:'+ch.c+'"><span class="lo-pt">'+lovArt(ch)+'</span><div><b>'+esc(ch.n)+' <small>'+esc(ch.job)+'</small></b><span class="lo-lvn">'+(S.fam&&S.fam.sp===ch.k?'💍 배우자':LOV_LN[l])+' <span class="lo-hs">'+lovHearts(c.a)+'</span></span>'+
       '<span class="lo-bar"><i style="width:'+pc+'%"></i></span><em>'+(l<4?('다음 단계까지 💕 '+Math.ceil(nx-c.a)):'최고 단계예요')+' · 지금 보너스 '+lovBonusTxt(ch,l)+'</em></div></div>';
@@ -6213,6 +6337,8 @@ ZN_IMPL.fam={
   panel:function(){
     var f=FM(), sp=lovCh(f.sp), now=Date.now(), R=ZN_IMPL.love.row, h='';
     if(!sp) return '<div class="zr-tip">데이트 골목에서 연인이 되고 프러포즈하면 우리 집이 생겨요.</div>';
+    h+=alGate('home','home');
+    if(!T.alHomeOld) return h;
     h+='<div class="fm-hp"><b>가족 행복</b><span class="lo-bar"><i style="width:'+Math.round(f.hp)+'%"></i></span><em>'+(f.kids.length<2?(f.hp>=100?'아기를 맞을 준비가 됐어요!':'100이 되면 아기가 찾아와요'):'아이 둘과 함께 행복해요')+'</em></div>';
     if(f.hp>=100&&f.kids.length<2&&f.hm>=1) h+=R('👶','아기 맞이하기','우리 가족에게 새 식구가 와요','baby','맞이하기','무료',true);
     else if(f.hp>=100&&f.kids.length<2) h+='<div class="zr-tip">집 꾸미기를 하나 이상 하면 아기를 맞을 수 있어요.</div>';
@@ -7167,6 +7293,7 @@ function bind(){
     else if(a==='cmnext') cmNext();
     else if(a==='cmall') cmNext(true);
     else if(a==='cmplay') cmPlay(t.getAttribute('data-i'));
+    else if(a.slice(0,2)==='al') ok=alAct(a,i);
     else if(a.slice(0,2)==='rt') ok=rtAct(a,i);
     else if(a==='znmap') znMap();
     else if(a==='look') lkOpen();
@@ -7198,7 +7325,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+'\n'+AL_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
@@ -7229,7 +7356,7 @@ function enter(){
 }
 function leave(){
   T.entered=false;
-  try{ rtClose(); znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
+  try{ alClose(); rtClose(); znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
   if(T.rg){ clearInterval(T.rg.iv); T.rg=null; var rg=$('#cgRg'); if(rg){ rg.hidden=true; rg.innerHTML=''; } }
   if(T.st){ clearInterval(T.st.typing); T.st=null; }
   hideEv(); T.ev=null;
