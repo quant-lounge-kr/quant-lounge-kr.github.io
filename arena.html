@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-2">
+<meta name="arena-ver" content="2026.12.13-3">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -1995,6 +1995,33 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
 #arStopRisk{margin:3px 0 0;font-weight:700}
 #arExactCost{margin:7px 0;font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #submitBtn:disabled,#qbLong:disabled,#qbShort:disabled{opacity:.52;cursor:not-allowed}
+
+/* 거래 화면에만 적용하는, 되돌릴 수 있는 집중 설정 */
+.ar-workspace{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;margin:0 0 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);color:var(--txt)}
+.ar-workspace-copy{min-width:0}
+.ar-workspace-title{display:block;font-size:12px;font-weight:850}
+.ar-workspace p{font-size:11px;color:var(--mut);margin:3px 0 0;line-height:1.45}
+.ar-workspace-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ar-workspace button{background:var(--bg-2);color:var(--txt);border:1px solid var(--line-2);border-radius:8px;padding:0 10px;font:inherit;font-size:12px;font-weight:800;min-height:44px;white-space:nowrap;cursor:pointer}
+.ar-workspace button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.ar-workspace button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ar-workspace button[hidden]{display:none}
+body.arena-focus #pane-trade #apexSig,body.arena-focus #pane-trade #radarCard{display:none}
+body.arena-focus:not(.arena-focus-book) #pane-trade #obCard{display:none}
+body.arena-focus #pane-trade .card{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.arena-focus #pane-trade .hero{padding:12px}
+body.arena-focus #pane-trade .hero-spark{display:none}
+body.arena-focus #pane-trade .hero-val{font-size:clamp(24px,5vw,34px)}
+body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important;transition:none!important}
+@media(min-width:900px){
+  body.arena-focus #pane-trade .trade-grid{grid-template-areas:"hero hero" "assets assets" "chart ticket" "pos ord"}
+  body.arena-focus.arena-focus-book #pane-trade .trade-grid{grid-template-areas:"hero hero" "assets assets" "chart ticket" "book ticket" "pos ord"}
+}
+@media(max-width:380px){
+  #qbar{gap:4px;padding-left:max(5px,env(safe-area-inset-left,0px));padding-right:max(5px,env(safe-area-inset-right,0px))}
+  #qbar button{font-size:11px}
+  #qbar #qbAsset{flex-basis:55px}
+}
 </style>
 </head>
 <body>
@@ -2125,6 +2152,13 @@ html[data-theme="light"] .hp-title{background:linear-gradient(180deg,#E8A21E,#B9
   <main>
     <!-- ================= TRADE ================= -->
     <section id="pane-trade" class="pane">
+      <div class="ar-workspace" aria-label="모의투자 화면 설정">
+        <div class="ar-workspace-copy"><span class="ar-workspace-title">모의투자 · 실주문 없음</span><p id="arFocusHint">집중 모드에서 신호, 레이더, 호가를 접을 수 있어요.</p></div>
+        <div class="ar-workspace-actions">
+          <button type="button" id="arFocusBtn" aria-describedby="arFocusHint" aria-pressed="false">집중 모드</button>
+          <button type="button" id="arFocusBook" aria-controls="obCard" aria-pressed="false" hidden>호가 보기</button>
+        </div>
+      </div>
       <div class="trade-grid">
         <div class="card hero" id="heroCard">
           <div class="hero-top">
@@ -3604,6 +3638,7 @@ if __name__ == "__main__":
 <!-- 모바일 바로가기: 이동 전용, 주문/청산하지 않음 -->
 <nav class="qbar" id="qbar" aria-label="거래 화면 바로가기">
   <button id="qbAsset" type="button" data-jump="assetGrid" aria-controls="assetGrid" aria-label="종목 선택"><small>종목</small><b id="qbSymMain">BTC</b></button>
+  <button type="button" data-jump="chartCard" aria-controls="chartCard">차트</button>
   <button type="button" data-jump="ticketCard" aria-controls="ticketCard">주문</button>
   <button type="button" data-jump="posCard" aria-controls="posCard">포지션</button>
   <button type="button" data-jump="ordCard" aria-controls="ordCard" aria-label="대기 주문">대기</button>
@@ -4727,11 +4762,48 @@ function qbGo(id){
   var head=$(".app-head"), tabs=$(".tabs");
   var offset=(head?head.offsetHeight:0)+(tabs?tabs.offsetHeight:0)+10;
   var y=window.scrollY+target.getBoundingClientRect().top-offset;
-  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduced=ARENA_FOCUS.on||(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var focusTarget=id==="assetGrid"?(target.querySelector('[aria-pressed="true"]')||target):target;
   if(focusTarget===target&&!target.hasAttribute("tabindex")) target.setAttribute("tabindex","-1");
   focusTarget.focus({preventScroll:true});
   window.scrollTo({top:Math.max(0,y),behavior:reduced?"auto":"smooth"});
+}
+/* 로컬 화면 설정: 거래 데이터, 주문 엔진, 시세 연결은 변경하지 않는다. */
+var ARENA_FOCUS={on:false,book:false};
+var ARENA_FOCUS_KEY="arena.focus.layout.v1";
+function arenaFocusRead(){
+  try{
+    var d=JSON.parse(localStorage.getItem(ARENA_FOCUS_KEY)||"null");
+    return {on:!!(d&&d.on===true),book:!!(d&&d.book===true)};
+  }catch(e){ return {on:false,book:false}; }
+}
+function arenaFocusSync(){
+  document.body.classList.toggle("arena-focus",ARENA_FOCUS.on);
+  document.body.classList.toggle("arena-focus-book",ARENA_FOCUS.on&&ARENA_FOCUS.book);
+  var btn=$("#arFocusBtn"), book=$("#arFocusBook"), hint=$("#arFocusHint");
+  if(btn) btn.setAttribute("aria-pressed",ARENA_FOCUS.on?"true":"false");
+  if(book){
+    book.hidden=!ARENA_FOCUS.on;
+    book.setAttribute("aria-pressed",ARENA_FOCUS.book?"true":"false");
+    book.textContent=ARENA_FOCUS.book?"호가 접기":"호가 보기";
+  }
+  if(hint) hint.textContent=ARENA_FOCUS.on?"차트, 주문, 포지션과 대기 주문에 집중해요.":"집중 모드에서 신호, 레이더, 호가를 접을 수 있어요.";
+}
+function arenaFocusSet(key){
+  if(key!=="on"&&key!=="book") return;
+  ARENA_FOCUS[key]=!ARENA_FOCUS[key];
+  try{ localStorage.setItem(ARENA_FOCUS_KEY,JSON.stringify(ARENA_FOCUS)); }catch(e){}
+  arenaFocusSync();
+  // 되돌아왔을 때 새로 보이는 화면만 갱신한다. 주문이나 사용자 설정은 건드리지 않는다.
+  if(!ARENA_FOCUS.on) renderRadar();
+  if((!ARENA_FOCUS.on||ARENA_FOCUS.book)&&OB.k) obPaint();
+}
+function arenaFocusBind(){
+  ARENA_FOCUS=arenaFocusRead();
+  var btn=$("#arFocusBtn"), book=$("#arFocusBook");
+  if(btn) btn.addEventListener("click",function(){ arenaFocusSet("on"); });
+  if(book) book.addEventListener("click",function(){ arenaFocusSet("book"); });
+  arenaFocusSync();
 }
 function qbBind(){
   var bar=$("#qbar");
@@ -9262,7 +9334,7 @@ function paintAll(){
   if(!ST) return;
   readColors();
   updateTicker(); updateAssets(); renderHero(); renderChartHead(); renderTicket(); renderOrders();
-  renderPositions(); renderRadar(); drawMain();
+  renderPositions(); if(!ARENA_FOCUS.on) renderRadar(); drawMain();
   if($("#pane-analytics").classList.contains("hide")===false) renderAnalytics();
   renderRank();
   renderSeedUi();
@@ -13136,6 +13208,7 @@ function boot(){
   sel.addEventListener("change",renderBH);
   bindUi();
   try{ advBind(); }catch(e){}
+  try{ arenaFocusBind(); }catch(e){}
   try{ qbBind(); }catch(e){}
   try{ apexInit(); }catch(e){}
   v18Bind();
