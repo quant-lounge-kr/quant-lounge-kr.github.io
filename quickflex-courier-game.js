@@ -1301,7 +1301,7 @@ var PETS=[
   {n:'상자 천산갑',ic:'🛡️',line:'새벽 배달부',color:'#d4b58b',clue:'동그란 게 들어갈 상자 하나. 흔들려도 괜찮습니다.',task:'둥근 상자 배달하기',need:4,special:1,scene:'모래 포대가 쓰러지자 몸을 말고 굴러서 마지막 포대 밑을 받쳤어요.'},
   {n:'낮잠 레서판다',ic:'🦊',line:'산동네 원정대',color:'#f4987b',clue:'제일 작은 빈 박스로 부탁드려요. 침대 대신 씁니다.',task:'낮잠용 빈 박스 배달하기',need:4,special:1,scene:'고양이 모래는 무사히 도착했는데, 짝꿍은 빈 상자에서 코를 골고 있었어요.'}
 ];
-var PET_CSS='.cg-pet-open{min-height:44px;width:100%;border-radius:10px;border:1px solid #826696;background:#261d35;color:#f3dcff;padding:6px 8px;text-align:left;font:inherit;font-size:12px;font-weight:750;line-height:1.2}.cg-pet-open[hidden],.cg-pet-sprite[hidden]{display:none!important}.cg-pet-open:focus-visible,.cg-pet-book button:focus-visible{outline:2px solid #eaaefa;outline-offset:2px}.cg-pet-sprite{position:absolute;bottom:17%;left:9%;width:clamp(38px,12vw,65px);height:auto;z-index:4;filter:drop-shadow(0 3px 4px #17101b88);pointer-events:none;transform-origin:bottom}.cg-pet-sprite svg,.cg-pet-icon svg{display:block;width:100%;height:auto}.cg-pet-sprite.pet-wave{animation:cgPetWave .72s ease-out}.cg-pet-sprite[data-p="1"].pet-wave,.cg-pet-sprite[data-p="5"].pet-wave{animation-name:cgPetDuck}.cg-pet-sprite[data-p="2"].pet-wave,.cg-pet-sprite[data-p="4"].pet-wave{animation-name:cgPetRoll}.cg-pet-sprite[data-p="3"].pet-wave{animation-name:cgPetFlash}@keyframes cgPetWave{30%{transform:translateY(-9px) rotate(-10deg)}60%{transform:translateY(-3px) rotate(6deg)}}@keyframes cgPetDuck{36%{transform:scaleY(.67) translateX(-6px)}72%{transform:translateY(-3px)}}@keyframes cgPetRoll{48%{transform:translateX(14px) rotate(22deg)}78%{transform:rotate(-13deg)}}@keyframes cgPetFlash{38%{filter:drop-shadow(0 0 14px #ffec9c);transform:scale(1.05)}}.cg-pet-book{text-align:left;max-height:min(66vh,560px);overflow:auto;overscroll-behavior:contain;padding:2px}.cg-pet-book h3{margin:4px 0}.cg-pet-book p{margin:6px 0 9px;line-height:1.4}.cg-pet-book .pet-detail{border:1px solid #725a82;background:#211a2e;padding:9px;border-radius:11px;margin:8px 0}.cg-pet-book .pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.cg-pet-book button{min-height:44px;min-width:0}.cg-pet-book .pet-tile{background:#1c1b31;border:1px solid #4d4164;color:#fff;border-radius:9px;padding:5px;line-height:1.2;font:inherit;font-size:12px;text-align:left}.cg-pet-book .pet-tile[aria-pressed="true"]{border-color:#f1b3ff;background:#47315c}.cg-pet-icon{display:block;width:33px}.cg-pet-icon.empty{font-size:24px;line-height:1.2}.cg-pet-book .pet-tile small{display:block;color:#e2c9ec;font-size:10px;margin-top:3px}.cg-pet-book .pet-actions{display:flex;flex-wrap:wrap;gap:6px}.cg-pet-book .pet-actions>.cg-btn{flex:1 1 95px}.cg-pet-book .pet-hint{font-size:12px;color:#e6c5ff}@media(prefers-reduced-motion:reduce){.cg-pet-sprite.pet-wave{animation:none!important}}';
+var PET_CSS='.cg-activities{display:flex;gap:6px;min-width:0}.cg-activities[hidden]{display:none!important}.cg-activities>button{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cg-activities>.cg-pet-open{flex:0 1 43%;text-align:center}.cg-activities>.cg-pet-open:only-child,.cg-activities>.cg-sp[hidden]+.cg-pet-open{flex:1} .cg-pet-open{min-height:44px;width:100%;border-radius:10px;border:1px solid #826696;background:#261d35;color:#f3dcff;padding:6px 8px;text-align:left;font:inherit;font-size:12px;font-weight:750;line-height:1.2}.cg-pet-open[hidden],.cg-pet-sprite[hidden]{display:none!important}.cg-pet-open:focus-visible,.cg-pet-book button:focus-visible{outline:2px solid #eaaefa;outline-offset:2px}.cg-pet-sprite{position:absolute;bottom:calc(var(--hb,190px) + 22px);left:9%;width:clamp(38px,12vw,65px);height:auto;z-index:4;filter:drop-shadow(0 3px 4px #17101b88);pointer-events:none;transform-origin:bottom}.cg-pet-sprite svg,.cg-pet-icon svg{display:block;width:100%;height:auto}.cg-pet-sprite.pet-wave{animation:cgPetWave .72s ease-out}.cg-pet-sprite[data-p="1"].pet-wave,.cg-pet-sprite[data-p="5"].pet-wave{animation-name:cgPetDuck}.cg-pet-sprite[data-p="2"].pet-wave,.cg-pet-sprite[data-p="4"].pet-wave{animation-name:cgPetRoll}.cg-pet-sprite[data-p="3"].pet-wave{animation-name:cgPetFlash}@keyframes cgPetWave{30%{transform:translateY(-9px) rotate(-10deg)}60%{transform:translateY(-3px) rotate(6deg)}}@keyframes cgPetDuck{36%{transform:scaleY(.67) translateX(-6px)}72%{transform:translateY(-3px)}}@keyframes cgPetRoll{48%{transform:translateX(14px) rotate(22deg)}78%{transform:rotate(-13deg)}}@keyframes cgPetFlash{38%{filter:drop-shadow(0 0 14px #ffec9c);transform:scale(1.05)}}.cg-pet-book{text-align:left;max-height:min(66vh,560px);overflow:auto;overscroll-behavior:contain;padding:2px}.cg-pet-book h3{margin:4px 0}.cg-pet-book p{margin:6px 0 9px;line-height:1.4}.cg-pet-book .pet-detail{border:1px solid #725a82;background:#211a2e;padding:9px;border-radius:11px;margin:8px 0}.cg-pet-book .pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.cg-pet-book button{min-height:44px;min-width:0}.cg-pet-book .pet-tile{background:#1c1b31;border:1px solid #4d4164;color:#fff;border-radius:9px;padding:5px;line-height:1.2;font:inherit;font-size:12px;text-align:left}.cg-pet-book .pet-tile[aria-pressed="true"]{border-color:#f1b3ff;background:#47315c}.cg-pet-icon{display:block;width:33px}.cg-pet-icon.empty{font-size:24px;line-height:1.2}.cg-pet-book .pet-tile small{display:block;color:#e2c9ec;font-size:10px;margin-top:3px}.cg-pet-book .pet-actions{display:flex;flex-wrap:wrap;gap:6px}.cg-pet-book .pet-actions>.cg-btn{flex:1 1 95px}.cg-pet-book .pet-hint{font-size:12px;color:#e6c5ff}@media(prefers-reduced-motion:reduce){.cg-pet-sprite.pet-wave{animation:none!important}}';
 function petCount(m){ var n=0; for(var j=0;j<PETS.length;j++) if(m&(1<<j)) n++; return n; }
 function petNorm(o){
   o=o&&typeof o==='object'?o:{};
@@ -1323,6 +1323,10 @@ function petArt(i){
 }
 function petReady(){ return S&&S.pet&&(S.pet.own>0||S.sp.total>0); }
 function petProgress(){ return Math.max(0,S.st.dels-S.pet.base); }
+function activityRow(){
+  var row=$('#cgActivities'),a=$('#cgSpecial'),b=$('#cgPetOpen');
+  if(row&&a&&b){ var h=a.hidden&&b.hidden; if(row.hidden!==h) row.hidden=h; }
+}
 function petPaint(){
   var btn=$('#cgPetOpen'), spr=$('#cgPetSprite'); if(!btn||!spr||!S) return;
   var show=petReady(), o=S.pet, id=o.on;
@@ -1330,6 +1334,7 @@ function petPaint(){
   var title='🐾 배송 짝꿍';
   if(show) title=!o.own?'🐾 첫 배송 짝꿍 고르기':o.q>=0?('📦 수상한 의뢰 '+Math.min(petProgress(),PETS[o.q].need)+'/'+PETS[o.q].need+(petProgress()>=PETS[o.q].need?' · 만나기':'')):'🐾 배송 짝꿍 '+petCount(o.own)+'/'+PETS.length;
   if(btn.textContent!==title) btn.textContent=title;
+  activityRow();
   if(spr.hidden!==(id<0)) spr.hidden=id<0;
   if(id>=0&&spr.getAttribute('data-p')!==String(id)){ spr.setAttribute('data-p',String(id)); spr.innerHTML=petArt(id); }
 }
@@ -1468,7 +1473,7 @@ function spTally(now){
 }
 function spPaint(now){
   var el=$('#cgSpecial'); if(!el||!S) return;
-  if(S.st.dels<8){ if(!el.hidden) el.hidden=true; return; }
+  if(S.st.dels<8){ if(!el.hidden) el.hidden=true; activityRow(); return; }
   var o=spSyncDay(), a=o.active, t='';
   if(a&&a.mode!=='staff'&&now>a.end){
     o.active=null; o.gate=S.st.dels; o.updated=now; a=null; touch(true);
@@ -1482,6 +1487,7 @@ function spPaint(now){
   }
   if(el.hidden!==!t) el.hidden=!t;
   if(t&&el.textContent!==t) el.textContent=t;
+  activityRow();
 }
 function spOpen(){
   var now=Date.now(); spPaint(now);
@@ -6923,8 +6929,8 @@ function html(){
       '<button type="button" class="cg-ibtn" data-cg="set" aria-label="소리 설정">'+((SND.sfx||SND.bgm)?'⚙️':'🔇')+'</button></div>'+
     '<div class="cg-hud" id="cgHud"><div class="hd-rk"><span class="vic" id="cgVehTop" hidden></span><span class="rk"><b id="cgRank">수습 기사</b><i id="cgRankSub"></i><u><s id="cgCarBar"></s></u></span><span class="cg-zone" id="cgZone"></span></div>'+
       '<button type="button" class="cg-goal" id="cgGoal" data-cg="goal" hidden><i></i><span></span></button>'+
-      '<button type="button" class="cg-sp" id="cgSpecial" data-cg="spopen" hidden></button>'+
-      '<button type="button" class="cg-pet-open" id="cgPetOpen" data-cg="petopen" hidden></button>'+
+      '<div class="cg-activities" id="cgActivities" hidden><button type="button" class="cg-sp" id="cgSpecial" data-cg="spopen" hidden></button>'+
+      '<button type="button" class="cg-pet-open" id="cgPetOpen" data-cg="petopen" hidden></button></div>'+
       '<div class="cg-buffs" id="cgBuffs"></div></div>'+
     '<div class="cg-scene" id="cgScene" data-sc="0" role="button" tabindex="0" aria-label="택배 상자를 눌러 배송하기">'+
       lvSky()+'<div class="cg-stars"></div><div class="cg-city"></div><div class="cg-deco" id="cgDeco"></div><div class="cg-town" id="cgTown" aria-hidden="true"></div><div class="cg-road"><i></i></div>'+lvLayers()+
