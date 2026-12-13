@@ -5177,7 +5177,7 @@ function paintVeh(anim){
 }
 function paintTop(force){
   var cps=cpsNow(), tap=tapNow()*csSummonTapX();
-  var rk=careerOf(S.st.earnAll);rtCloseHUD();cpPaint();
+  var rk=careerOf(S.st.earnAll);
   var set=function(id,t){ var e=$(id); if(e&&e.textContent!==t) e.textContent=t; };
   set('#cgMoney',won(S.m));
   set('#cgCps',won(cps));
@@ -5470,6 +5470,28 @@ var RT_GEAR=[
 ];
 var RT_CSS='.zn-mbox{max-height:100%;overflow:auto}.rt-map-wrap{padding:0 9px 2px}.zn-map .zn-x{min-width:44px;min-height:44px} .rt-veil{position:absolute;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 7px calc(env(safe-area-inset-bottom,0px) + 7px);background:#0a1021c7;box-sizing:border-box}.rt-board{width:100%;max-width:520px;max-height:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:13px;border:2px solid #e1cba7;border-radius:20px;background:#141f2e;color:#fdf1d7;box-shadow:0 15px 45px #0008;font:inherit}.rt-board:focus{outline:none}.rt-board h2{margin:3px 0 6px;font-size:21px;letter-spacing:-.04em}.rt-board p{margin:6px 0 10px;font-size:13px;line-height:1.47}.rt-board .rt-sub{font-size:11px;color:#aaceec;font-weight:800;letter-spacing:.02em}.rt-head{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}.rt-head .rt-btn{flex:none;width:auto}.rt-btn{box-sizing:border-box;padding:8px;min-height:44px;width:100%;background:#25384a;border:1px solid #718891;color:#fff6e6;border-radius:11px;text-align:left;font:inherit;font-size:13px;font-weight:800;margin:0;line-height:1.23}.rt-btn small{display:block;font-weight:600;color:#d0dfec;margin-top:3px;font-size:11px}.rt-btn:focus-visible{outline:2px solid #ffdc78;outline-offset:2px}.rt-btn.hit{background:#ffdc78;border-color:#ffe9a8;color:#262215}.rt-btn.hit small{color:#4b4027}.rt-btn:disabled{opacity:.55}.rt-actions{display:grid;gap:6px;margin-top:7px}.rt-chip{padding:3px 6px;display:inline-block;color:#f8e0a4;background:#364258;border-radius:8px;font-size:11px}.rt-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 10px}.rt-steps span{font-size:11px;text-align:center;line-height:24px;border-radius:9px;background:#243344;color:#c0c9db}.rt-steps .on{background:#fada78;color:#302819;font-weight:800}.rt-note{background:#233549;border-radius:10px;padding:8px}.rt-list{padding-left:18px;font-size:13px;line-height:1.5}.rt-map-btn{width:100%;min-height:44px;display:block;text-align:left;border:2px solid #563f2b;background:#ffe191;color:#392e24;border-radius:10px;padding:6px 10px;margin:4px 0;font:inherit;font-weight:900;font-size:13px}.rt-map-btn:focus-visible{outline:2px solid #2b5b8a;outline-offset:1px}';
 var RT_DETAIL_CSS="\n.cg .cg-dispatch-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}\n.cg #cgDispatch{appearance:none;cursor:pointer;min-height:44px;min-width:70px;padding:5px 9px;border:1px solid #bc7e25;border-radius:10px;background:linear-gradient(#fff1bb,#ffce71);box-shadow:inset 0 -2px 0 #be802d45;color:#392819;font:inherit;font-size:12px;font-weight:900}\n.cg #cgDispatch:focus-visible,.cg .rt-board button:focus-visible{outline:2px solid #ab5c19;outline-offset:2px}\n.cg .cg-pc-count{font-variant-numeric:tabular-nums;margin-left:3px;padding:1px 5px;border-radius:8px;background:#fff0b5;color:#332421}\n.cg .cg-pcb i{transition:transform .14s ease-out}\n.cg .cg-ship-mark{position:absolute;z-index:4;pointer-events:none;font-size:39px;line-height:0;animation:cgShipArc .48s cubic-bezier(.26,.62,.35,1) both}\n.cg .cg-ship-stamp{position:absolute;z-index:5;pointer-events:none;white-space:nowrap;font-size:9px;font-weight:950;letter-spacing:.03em;color:#11422c;background:#ddffda;border:1px solid #3b804b;border-radius:6px;padding:3px 5px;animation:cgShipStamp .68s ease-out both}\n@keyframes cgShipArc{0%{opacity:1;transform:translate(-50%,-50%) scale(.9)}44%{opacity:1;transform:translate(calc(var(--ship-dx)*.56 - 50%),calc(-50% - 25px)) rotate(6deg) scale(.87)}88%,100%{opacity:0;transform:translate(calc(var(--ship-dx) - 50%),-43%) rotate(13deg) scale(.38)}}\n@keyframes cgShipStamp{0%,54%{opacity:0;transform:translate(-50%,-35%) rotate(-9deg) scale(1.18)}65%,88%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}100%{opacity:0;transform:translate(-50%,-63%) rotate(-9deg) scale(.95)}}\n.cg .rt-veil{background:#100b22b8}\n.cg .rt-board{max-width:500px;background:#fff5de;color:#32243b;border:2px solid #51374d;border-radius:19px;overscroll-behavior:contain;box-shadow:0 12px 32px #131122a3}\n.cg .rt-head .rt-sub{color:#765331}.cg .rt-head{gap:5px;margin:1px 0 9px;align-items:flex-start}\n.cg .rt-head h2{font-size:clamp(16px,5vw,23px);letter-spacing:-.05em;margin:3px 0 0;line-height:1.1}\n.cg .rt-head-actions{flex:none;display:flex;gap:4px}\n.cg .rt-head .rt-btn{min-height:44px;min-width:44px;padding:3px 5px;font-weight:850;text-align:center}\n.cg .rt-intro{display:grid;gap:3px;background:#2b2341;color:#fff2d1;border-radius:11px;padding:10px 11px;margin:0 0 7px}\n.cg .rt-intro small{color:#f4dcad;line-height:1.35}\n.cg .rt-route-grid{display:grid;gap:6px;margin-bottom:6px}\n.cg .rt-route-card{appearance:none;cursor:pointer;min-width:0;display:grid;grid-template-columns:clamp(52px,18vw,78px) minmax(0,1fr) auto;align-items:center;gap:7px;padding:5px;background:#fffdf1;border:1px solid #806478;border-left:4px solid var(--rt-accent);border-radius:10px;color:#342542;text-align:left;font:inherit;min-height:65px;transition:transform .13s ease-out}\n.cg .rt-route-card:active,.cg .rt-final-work button:active{transform:translateY(1px)}\n.cg .rt-art{height:58px;overflow:hidden;border-radius:7px;background:#ab82a0}\n.cg .rt-art svg{display:block;width:100%;height:100%}\n.cg .rt-route-card .rt-art{height:48px}\n.cg .rt-card-copy{min-width:0;display:grid;gap:1px}\n.cg .rt-card-copy small,.cg .rt-card-copy span,.cg .rt-foot{font-size:10px;color:#63485c;line-height:1.24}\n.cg .rt-card-copy b{color:#2b2341;font-size:clamp(12px,3.9vw,15px);line-height:1.18}\n.cg .rt-card-cta{padding:4px 5px;border:1px solid var(--rt-accent);border-radius:7px;color:#423045;background:#fbecd1;font-size:10px;font-weight:900}\n.cg .rt-board .rt-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}\n.cg .rt-board .rt-steps span{min-width:0;padding:4px 1px;white-space:nowrap;font-size:10px}\n.cg .rt-steps .done{background:#dcebd2;color:#245334}\n.cg .rt-load-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;background:#332a44;border-radius:10px;margin-bottom:8px}\n.cg .rt-load-tray span{display:grid;gap:2px;padding:6px 3px;min-width:0;background:#4e415c;border:1px dashed #baacbd;color:#f0e2ec;text-align:center;border-radius:5px;font-size:11px}\n.cg .rt-load-tray span.filled{background:#ffe5ab;color:#3c303b;border:1px solid #e4af62}\n.cg .rt-load-tray small{font-size:9px}\n.cg .rt-verify{padding:8px;border:1px solid #bf9c73;background:#ffedcb;border-radius:10px}\n.cg .rt-verify>p{background:#fff8e6;color:#783828;border-radius:7px;padding:6px;line-height:1.3}\n.cg .rt-progress{display:flex;gap:3px;min-height:8px;margin:3px 0}\n.cg .rt-progress i{flex:1;background:#e3d3cd;border-radius:4px}\n.cg .rt-progress i.done{background:#45a078}\n.cg .rt-final-work button{min-height:54px;font-size:15px;color:#362649}\n.cg .rt-final-work button small{line-height:1.3}\n.cg .rt-foot{margin:10px 0 5px}\n.cg .rt-receipt{border:1px solid #b38e73;border-radius:11px;background:#fffdf0;padding:10px;margin-bottom:8px;box-shadow:0 3px 0 #6e4c3321}\n.cg .rt-receipt header{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px dashed #b79377;padding-bottom:7px}\n.cg .rt-receipt header div,.cg .rt-receipt .rt-totals>div{display:grid;gap:1px}\n.cg .rt-receipt header small,.cg .rt-receipt header span,.cg .rt-receipt .rt-totals small{font-size:10px;color:#684c60}\n.cg .rt-receipt header b{font-size:16px}\n.cg .rt-receipt mark{display:grid;place-items:center;width:39px;height:39px;flex:none;border:2px solid #8b4624;border-radius:50%;background:#ffebc1;color:#8b4624;font-size:22px;font-weight:950;transform:rotate(-8deg)}\n.cg .rt-totals{display:grid;grid-template-columns:3fr 2fr;gap:8px;padding:8px 0;font-size:11px}\n.cg .rt-totals b{color:#235b4a;font-size:15px;word-break:break-word}\n.cg .rt-receipt p{margin:8px 0 0;font-size:11px;color:#684a50}\n@media(prefers-reduced-motion:reduce){.cg .cg-ship-mark,.cg .cg-ship-stamp{display:none}.cg .cg-pcb i,.cg .rt-route-card{transition:none}}\n";
+// Preserve retired campaign save data without exposing it in the game.
+function cpNorm(v){
+  v=v&&typeof v==='object'?v:{};
+  function n(k,m){return Math.min(m,Math.max(0,Math.floor(fin(k,0))));}
+  var done=n(v.done,6), a=v.a,r=null,last=null;
+  if(a&&Number.isInteger(a.i)&&a.i>=0&&a.i<6&&(a.i===done||a.i<done&&a.replay===true)){
+    var order=Array.isArray(a.order)?a.order.filter(function(j,i,ar){return Number.isInteger(j)&&j>=0&&j<3&&ar.indexOf(j)===i;}).slice(0,3):[];
+    var stage=n(a.stage,2), cur=Number.isInteger(a.cur)&&a.cur>=0&&a.cur<3&&order.indexOf(a.cur)<0?a.cur:-1;
+    if(stage===2&&order.length!==3)stage=1;
+    if(stage===0){order=[];cur=-1;}
+    r={i:a.i,stage:stage,g:n(a.g,2),mate:n(a.mate,2),order:order,cur:cur,solved:cur>=0&&a.solved===true,
+      misses:[0,1,2].map(function(k){return n(a.misses&&a.misses[k],12);}),
+      papers:[0,1,2].map(function(k){return n(a.papers&&a.papers[k],12);}),
+      base:n(a.base,Number.MAX_SAFE_INTEGER),rb:n(a.rb,1e9),knocks:n(a.knocks,3),replay:a.i<done};
+  }
+  var q=v.last;
+  if(q&&Number.isInteger(q.i)&&q.i>=0&&q.i<done){
+    last={i:q.i,score:n(q.score,100),job:n(q.job,60),gear:n(q.gear,15),order:n(q.order,10),docs:n(q.docs,15),cash:n(q.cash,Number.MAX_SAFE_INTEGER),replay:q.replay===true};
+  }
+  return {done:done,a:r,last:last,at:n(v.at,Number.MAX_SAFE_INTEGER),
+    best:[0,1,2,3,4,5].map(function(i){return n(v.best&&v.best[i],100);})};
+}
 function rtNorm(v){
   v=v&&typeof v==='object'?v:{};
   function int(n,max){ return Math.max(0,Math.min(max,Math.floor(fin(n,0)))); }
@@ -5487,13 +5509,13 @@ function rtNorm(v){
   if(l&&id(l.i,RT_PACK.length-1)>=0){
     last={i:l.i,score:int(l.score,100),pack:int(l.pack,28),door:int(l.door,20),gear:int(l.gear,10),check:int(l.check,3),reward:int(l.reward,Number.MAX_SAFE_INTEGER),pet:id(l.pet,5),record:!!l.record,stamp:!!l.stamp,base:int(l.base,Number.MAX_SAFE_INTEGER),bonus:int(l.bonus,Number.MAX_SAFE_INTEGER)};
   }
-  return {a:active,last:last,best:RT_PACK.map(function(_,i){return int(v.best&&v.best[i],100); }),vis:((Number(v.vis)||0)|0)&15,
+  return {a:active&&active.i===3?active:null,parked:active&&active.i!==3?active:(v.parked&&typeof v.parked==='object'?v.parked:null),last:last,best:RT_PACK.map(function(_,i){return int(v.best&&v.best[i],100); }),vis:((Number(v.vis)||0)|0)&15,
     shots:((Number(v.shots)||0)|0)&15,runs:int(v.runs,1e9),updated:int(v.updated,Number.MAX_SAFE_INTEGER)};
 }
 function rtRoutes(){ return S&&S.rt; }
 function rtFlower(){ var p=S&&S.alley&&S.alley.harin&&S.alley.harin.p; return !!(p&&p.length&&p[0]%3===0); }
 function rtFlowerDone(){return !!(S&&S.rt&&(S.rt.vis&8));}
-function rtEntry(i){return i!==3||rtFlower();}
+function rtEntry(i){return i===3&&rtFlower();}
 function rtToHarin(){rtClose();znGo('love');T.loSel='harin';ZN_IMPL.love.draw();znPanel(true);return alOpen('harin');}
 function rtRank(n){ return n>=94?'S':n>=82?'A':n>=72?'B':'C'; }
 function rtQuote(){ var c=C(); return Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Math.max(15,c.cps*8,c.tap*7))); }
@@ -5501,10 +5523,6 @@ function rtBase(i){return Math.min(Number.MAX_SAFE_INTEGER,Math.floor(rtQuote()*
 function rtPay(a,score){
   var base=a.seed, bonus=a.v===2?Math.floor(base*(score>=94?.2:score>=82?.1:0)):0;
   return {base:base,bonus:Math.min(Number.MAX_SAFE_INTEGER-base,bonus)};
-}
-function rtCloseHUD(){
-  var b=$('#cgDispatch'), r=S&&S.rt;
-  if(b&&r){var t=r.a?'이어하기':'배차판';if(b.textContent!==t)b.textContent=t;}
 }
 function rtWork(a){
   var p=RT_PACK[a.i], n=5+(a.order[2]!==p.first?2:0)+(a.w!==p.good?2:0)-(a.e===p.gear?2:0);
@@ -5516,14 +5534,9 @@ function rtPreview(a){
   f.score=39+f.pack+f.door+f.gear+f.check;
   return f;
 }
-function rtSave(sync){ S.rt.updated=Date.now(); rtCloseHUD(); if(sync)touch(true); else save(); }
+function rtSave(sync){ S.rt.updated=Date.now(); if(sync)touch(true); else save(); }
 function rtBtn(a,txt,n,cls,note){
   return '<button type="button" class="rt-btn '+(cls||'')+'" data-cg="rt'+a+'"'+(n!=null?' data-i="'+n+'"':'')+'>'+txt+(note?'<small>'+note+'</small>':'')+'</button>';
-}
-function rtMapCard(){
-  if(!rtRoutes()) return '';
-  var o=S.rt;
-  return '<button type="button" class="rt-map-btn" data-cg="rtopen">🚚 오늘의 배차판 · '+(o.a?'이어서 배송':'아파트 묶음 배송')+' →</button>';
 }
 function rtStreet(i,step){
   var d=RT_ROUTE[i], art=[
@@ -5548,24 +5561,24 @@ function rtProgressMarkup(a){
 }
 function rtPanel(){
   var o=rtRoutes(), a=o.a, r=o.last, p=a&&RT_PACK[a.i], d=a&&RT_ROUTE[a.i];
-  var h='<div class="rt-head"><div><span class="rt-sub">퀵플렉스 · '+(a?d.tag:'현장 배차')+'</span><h2 tabindex="-1">'+(a?p.n:T.rtReport&&r?'배송 완료 운송장':'오늘의 배차판')+'</h2></div><div class="rt-head-actions">'+rtBtn('map','지도')+rtBtn('exit','닫기')+'</div></div>';
+  var h='<div class="rt-head"><div><span class="rt-sub">퀵플렉스 · '+(a?d.tag:'현장 배차')+'</span><h2 tabindex="-1">'+(a?p.n:T.rtReport&&r&&r.i===3?'배송 완료 운송장':'꽃다발 배달')+'</h2></div><div class="rt-head-actions">'+rtBtn('map','지도')+rtBtn('exit','닫기')+'</div></div>';
   if(!a){
-    if(r&&T.rtReport){
+    if(r&&r.i===3&&T.rtReport){
       var stamp=rtRank(r.score), record=r.record?'새 개인 최고 기록':(r.stamp?'첫 배송 도장':'배송 완료');
       h+='<article class="rt-receipt"><header><div><small>인계 완료 · '+RT_ROUTE[r.i].code+'</small><b>'+RT_PACK[r.i].n+'</b><span>'+record+'</span></div><mark aria-label="'+stamp+' 등급">'+stamp+'</mark></header>'+
         '<div class="rt-totals"><div>정산금<b>+'+won(r.reward)+'</b>'+(r.bonus?'<small>등급 보너스 +'+won(r.bonus)+'</small>':'')+'</div><div>배송 점수<b>'+r.score+'점</b><small>최고 '+o.best[r.i]+'점</small></div></div>'+
         '<ul class="rt-list"><li>기본 완료 39점</li><li>적재 '+r.pack+'/28 · '+(r.pack===28?'첫 상자를 맨 위에 실었어요':'첫 상자는 마지막에 실어 보세요')+'</li><li>인계 '+r.door+'/20 · '+(r.door===20?'고객 요청과 일치했어요':'현장 안내의 인계 장소를 확인해요')+'</li><li>장비 '+r.gear+'/10 · '+(r.gear?'맞는 장비를 골랐어요':RT_GEAR[RT_PACK[r.i].gear].n+'을 시험해 보세요')+' · 현장 확인 '+r.check+'/3</li></ul><p>'+RT_PACK[r.i].end+'</p></article>';
       if(r.pet>=0)h+='<p class="rt-note">📸 짝꿍 사진 · '+PETS[r.pet].n+'<br>'+PETS[r.pet].scene+'</p>';
-      h+='<div class="rt-actions rt-report-actions">'+rtBtn('start','같은 배차 다시 하기',r.i,'hit')+rtBtn('list','다른 배차 보기')+(r.i===3?rtBtn('story','하린 이야기로 돌아가기'):'')+'</div>';
+      h+='<div class="rt-actions rt-report-actions">'+rtBtn('story','하린 이야기로 돌아가기',null,'hit')+'</div>';
     }else{
-      h+=cpCallout()+'<div class="rt-intro"><b>차고에서 현관까지, 내 손으로.</b><small>장비 하나를 고르고 출발하세요. 입장료 없음 · 중간 저장</small></div><div class="rt-route-grid">';
+      h+='<div class="rt-intro"><b>하린의 꽃다발 배달</b><small>장비 하나를 고르고 출발하세요. 입장료 없음 · 중간 저장</small></div><div class="rt-route-grid">';
       RT_PACK.forEach(function(pack,i){
         if(!rtEntry(i))return;
         var q=RT_ROUTE[i],b=o.best[i];
         h+='<button type="button" class="rt-route-card" data-cg="rtstart" data-i="'+i+'" style="--rt-accent:'+q.accent+'">'+
           rtStreet(i,0)+'<div class="rt-card-copy"><small>'+q.tag+' · '+q.time+'</small><b>'+pack.n+'</b><span>기본 '+won(rtBase(i))+' · '+(b?'최고 '+rtRank(b)+' '+b+'점':'첫 배송')+'</span></div><span class="rt-card-cta">출발</span></button>';
       });
-      h+='</div>'+(r?'<div class="rt-actions">'+rtBtn('last','최근 운송장 다시 보기')+'</div>':'');
+      h+='</div>'+(r&&r.i===3?'<div class="rt-actions">'+rtBtn('last','최근 운송장 다시 보기')+'</div>':'');
     }
     return h;
   }
@@ -5614,7 +5627,7 @@ function rtClose(){
   var w=$('#cgRoute');if(w){w.remove();T.rtReport=false;}
 }
 function rtOpen(){
-  if(!rtRoutes())return false;
+  if(!rtRoutes()||!rtFlower())return false;
   var old=$('#cgZnMap');if(old)old.remove();
   if(T.zn) znClose();
   var w=$('#cgRoute');
@@ -5642,10 +5655,9 @@ function rtFinish(a){
   earn(o.last.reward);rtSave(true);paintTop(true);sDeliveryScan(true);rtDraw();
 }
 function rtAct(action,raw){
-  if(action==='rtopen')return rtOpen();
   var o=rtRoutes(), a=o&&o.a,i=raw==null?-1:Number(raw);
   if(!o||!$('#cgRoute'))return false;
-  if(action==='rtexit'){if(a)rtSave(true);rtClose();var b=$('#cgDispatch');if(b)b.focus({preventScroll:true});return true;}
+  if(action==='rtexit'){if(a)rtSave(true);rtClose();return true;}
   if(action==='rtmap'){ if(a)rtSave(true); rtClose();znMap();return true;}
   if(action==='rtstory'&&!a&&rtFlower())return rtToHarin();
   if(action==='rtlist'||action==='rtlast'){if(a||(!o.last&&action==='rtlast'))return false;T.rtReport=action==='rtlast';rtDraw();return true;}
@@ -5672,592 +5684,13 @@ function rtAct(action,raw){
   T.rtAbandon=false;sClick();rtSave(action==='rtstart');rtDraw();return true;
 }
 
-var CAMP_CSS="\n.cg .cp-entry{appearance:none;width:100%;display:grid;grid-template-columns:37px minmax(0,1fr) 12px;align-items:center;gap:8px;min-height:64px;padding:6px 9px;margin:0 0 8px;border:1px solid #ba9160;border-radius:11px;background:linear-gradient(110deg,#261f38,#3b303a);color:#fff1cd;font:inherit;text-align:left;cursor:pointer}\n.cg .cp-entry span:nth-child(2){min-width:0;display:grid;gap:1px}\n.cg .cp-emblem{border:1px solid #e7be77;color:#ffda91;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;font:bold 22px system-ui;background:#342c44}\n.cg .cp-entry small,.cg .cp-entry em{font-style:normal;color:#f2d7aa;font-size:10px;line-height:1.3}\n.cg .cp-entry i{font-size:20px;color:#ffda91;font-style:normal}\n.cg .cp-board{background:#ffefcf}\n.cg .cp-kicker{font-size:10px;font-weight:850;letter-spacing:.02em;color:#6b4b48}\n.cg .cp-art{height:94px;position:relative;border-radius:9px;overflow:hidden;margin:0 0 8px;background:#241f37}\n.cg .cp-art svg{display:block;width:100%;height:100%}\n.cg .cp-art span{position:absolute;left:8px;top:7px;border:1px solid var(--cp-accent);border-radius:5px;padding:2px 5px;background:#262137;color:#fff1cf;font-size:10px;font-weight:800}\n.cg .cp-story,.cg .cp-prep,.cg .cp-talk{padding:9px 10px;margin:0 0 8px;border:1px solid #d6b899;border-radius:9px;background:#fffaf0;display:grid;gap:5px}\n.cg .cp-story p,.cg .cp-talk p,.cg .cp-hint,.cg .cp-confirm{margin:0;font-size:13px;line-height:1.5;color:#43314a;overflow-wrap:anywhere}\n.cg .cp-story small,.cg .cp-prep small,.cg .cp-talk small,.cg .cp-footer,.cg .cp-contracts small,.cg .cp-contracts span{font-size:10px;color:#714d55;line-height:1.35}\n.cg .cp-talk{border-left:3px solid #7c637f;margin-inline:0;background:#f5e9ef}\n.cg .cp-talk small{font-weight:900}\n.cg .cp-mile{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}\n.cg .cp-mile i{display:grid;place-items:center;min-height:20px;border-radius:4px;font-size:10px;font-style:normal;background:#eee0d4;color:#684754}\n.cg .cp-mile i.done{background:#d9ead0;color:#235940;font-weight:900}\n.cg .cp-contracts button{display:grid;gap:2px}\n.cg .cp-contracts button:not(.hit) small,.cg .cp-contracts button:not(.hit) span{color:#ffebcd}\n.cg .cp-locked{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 8px;font-size:11px;color:#5f485e;background:#f0e1cc;border:1px dashed #b8a0a4;border-radius:7px}\n.cg .cp-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}\n.cg .cp-buttons .rt-btn{min-height:44px;padding:4px 2px;text-align:center;font-size:11px;min-width:0}\n.cg .cp-board .cp-support .rt-btn:not(.hit) small{color:#f9e6ca}\n.cg .cp-board button:disabled{opacity:.59;cursor:default}\n.cg .cp-trip{display:flex;justify-content:space-between;gap:5px;margin-bottom:8px;padding:7px 8px;border-radius:7px;color:#fff4d3;background:#302940;font-size:11px;font-weight:800}\n.cg .cp-board .cp-stops button b,.cg .cp-board .cp-choices button{font-size:13px}\n.cg .cp-board .cp-choices button{min-height:45px;line-height:1.3}\n.cg .cp-question{display:block;margin:8px 0 4px}\n.cg .cp-board .cp-hint,.cg .cp-board .cp-confirm,.cg .cp-reopened{margin:0 0 7px;border-radius:7px;padding:6px 8px;background:#ffe3b7;color:#634025;font-size:12px;line-height:1.4}\n.cg .cp-board .cp-confirm,.cg .cp-reopened{background:#dcecd5;color:#19513e}\n.cg .cp-receipt .cp-metrics{display:grid;grid-template-columns:1fr 1fr;padding:8px 0 0;font-size:11px;color:#564150}\n.cg .cp-metrics b{display:block;color:#265946;font-size:17px;overflow-wrap:anywhere}\n.cg .cp-door{margin:3px auto 7px;width:55px;height:66px;border:3px solid #513c58;border-radius:9px 9px 3px 3px;background:linear-gradient(90deg,#8d6470,#b87e73);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;box-shadow:0 -4px 19px #faca846b}.cg .cp-door i{width:7px;height:7px;border-radius:50%;background:#ffe3a6;border:1px solid #5b3d51}.cg .cp-footer{margin:8px 0}\n.cg .cg-camp-sign{position:absolute;left:9%;bottom:24px;z-index:2;pointer-events:none;transform:rotate(-3deg);background:#332947;color:#ffe6a4;border:1px solid #e8be70;box-shadow:0 2px 0 #1c152d;border-radius:5px;padding:3px 5px;font-size:9px;font-weight:950;white-space:nowrap}\n.cg .cg-camp-sign[hidden]{display:none!important}\n.cg.imm .cg-camp-sign{bottom:calc(var(--hb,170px) + 35px)}\n";
-
-var CAMP_JOBS=[
- {
-  "title": "반품 롤테이너의 0번 송장",
-  "loc": "새벽 차고 · 101동 계단",
-  "tone": "amber",
-  "focus": "짐 분리와 적재",
-  "lead": "새벽 4시 12분. 반품 롤테이너 바닥에서 날짜가 20년 전인 운송장이 나왔다. 수취인은 박 반장. 배차 지도에는 없는 0번 노선이었다.",
-  "brief": [
-   "수습 기사",
-   "반장님 이름인데요. 반품 찍기 전에 한 바퀴만 돌아볼게요."
-  ],
-  "end": [
-   "박 반장",
-   "이 글씨는 내 거야. 101동 경비실로 가 봐. 아직 서랍에 옛날 일지가 있을 거다."
-  ],
-  "tail": "발견한 단서 · 0번 송장",
-  "stops": [
-   [
-    "A",
-    "차고 반품대",
-    "롤테이너 아래 젖은 종이에서 0번과 박 반장 이름만 남았어요.",
-    [
-     "내용을 따로 기록한다",
-     "일반 반품 더미에 넣는다",
-     "빈 송장으로 폐기한다"
-    ],
-    0,
-    1,
-    "바코드는 지워졌지만 이름과 번호를 옮겨 적으면 경비 일지와 대조할 수 있어요.",
-    "0번 송장을 봉투에 보관했어요."
-   ],
-   [
-    "B",
-    "101동 계단실",
-    "엘리베이터 점검 중이에요. 생수와 서류 상자를 함께 싣고 왔어요.",
-    [
-     "높게 쌓아 한 번에 든다",
-     "생수부터 나눠 옮기고 서류는 분리한다",
-     "생수를 계단 중간에 쌓아 둔다"
-    ],
-    1,
-    0,
-    "무거운 짐을 나누고, 젖으면 안 되는 서류를 따로 두면 다시 옮길 일이 없어요.",
-    "생수를 문 앞까지 안전하게 넘겼어요."
-   ],
-   [
-    "C",
-    "경비실 야간 창구",
-    "작은 나무 서랍에 0번 노선 기사가 남긴 메모가 있어요. 경비원이 수령 여부를 물어요.",
-    [
-     "고객이 받기 전에 완료 처리한다",
-     "다음 근무자에게 말만 남긴다",
-     "받는 사람과 확인하고 일지 사본을 챙긴다"
-    ],
-    2,
-    1,
-    "완료는 받을 사람이 확인한 뒤에 남겨요.",
-    "일지에 102동 냉장 건과 05:58이 적혀 있었어요."
-   ]
-  ]
- },
- {
-  "title": "냉장고의 05:58",
-  "loc": "102동 · 지정 냉장함",
-  "tone": "mint",
-  "focus": "냉장 우선순위",
-  "priority": 1,
-  "lead": "05:58에 도착했어야 할 상자가 뒤늦게 반송됐다는 일지. 같은 집에서 오늘도 우유를 주문했다. 현관 메모엔 ‘아침 전에’ 네 글자만 남아 있다.",
-  "brief": [
-   "102동 고객",
-   "우유는 그냥 오늘 먹을 거예요. 할머니는 예전엔 새벽 택배를 기다리셨죠."
-  ],
-  "end": [
-   "민지",
-   "일지엔 ‘완료’, 냉장함엔 기록 없음. 시각이 틀린 게 아니라 받는 사람이 없었던 거예요."
-  ],
-  "tail": "발견한 단서 · 05:58 냉장함 기록",
-  "stops": [
-   [
-    "A",
-    "102동 일반 보관함",
-    "먼저 도착한 책 상자가 있어요. 우유도 같은 동이라 한 번에 넣으면 빠를 것 같아요.",
-    [
-     "우유와 책을 일반함에 넣는다",
-     "우유만 따로 가져간다",
-     "두 상자를 보관함 옆에 둔다"
-    ],
-    1,
-    2,
-    "냉장 표시가 붙은 상자는 일반함과 분리해요.",
-    "책은 일반 보관함 기록에, 우유는 냉장 인계표에 남겼어요."
-   ],
-   [
-    "B",
-    "지정 냉장함",
-    "파란 송장의 번호는 B-02예요. 옆에 불이 들어온 B-20도 있어요.",
-    [
-     "B-20",
-     "일반 02",
-     "파란 냉장 B-02"
-    ],
-    2,
-    2,
-    "같은 숫자가 있어도 차례와 냉장 표시까지 확인해요.",
-    "우유가 지정 칸에 들어가고 실제 인계 시각이 찍혔어요."
-   ],
-   [
-    "C",
-    "102동 수취인 현관",
-    "지난 일지를 누가 남겼는지 묻자 고객이 옛날 택배 문자를 보여줘요.",
-    [
-     "고객과 오늘 인계 기록을 확인한다",
-     "옛날 기록을 오늘 받은 걸로 바꾼다",
-     "내용을 보지 않고 돌아간다"
-    ],
-    0,
-    1,
-    "오늘 건은 오늘대로 남겨야 예전 기록과의 차이가 보여요.",
-    "‘배송 완료’ 문자 아래 배달원이 지나간 시각이 달랐어요."
-   ]
-  ]
- },
- {
-  "title": "103동이냐 108동이냐",
-  "loc": "푸른마을 · 유리컵 회수",
-  "tone": "violet",
-  "focus": "송장과 실제 주소 대조",
-  "lead": "두 동의 현관 타일과 호수가 똑같다. 유리컵 상자 하나가 엉뚱한 동으로 갔다. 그 문 앞에 오래된 0번 노선 스티커가 붙어 있다.",
-  "brief": [
-   "민지",
-   "동 번호만 맞추고 끝내지 마요. 동이랑 호수, 고객 메모까지 한 줄이에요."
-  ],
-  "end": [
-   "103동 고객",
-   "그 집이 0번 노선 마지막 집이었어요. 멀어서 뺀 게 아니라 지도에서 사라졌죠."
-  ],
-  "tail": "발견한 단서 · 옛 구역 스티커",
-  "stops": [
-   [
-    "A",
-    "103동 분류 테이블",
-    "유리컵 송장은 ‘103동 804호 / 직접 수령’이에요. 같은 804호 상자가 둘이에요.",
-    [
-     "108동 804호 문앞",
-     "103동 840호 직접 수령",
-     "103동 804호 직접 수령"
-    ],
-    2,
-    1,
-    "동·호수·수령 방법이 전부 같은 걸 고르세요.",
-    "정확한 상자에 재인계 표식을 달았어요."
-   ],
-   [
-    "B",
-    "108동 804호",
-    "원래 상자가 현관에 남아 있어요. 이 집의 수취인도 같은 성씨예요.",
-    [
-     "기존 오배송 기록을 취소하고 상자를 회수한다",
-     "성씨가 같으니 두고 간다",
-     "두 집 모두 완료로 올린다"
-    ],
-    0,
-    1,
-    "성씨가 같아도 주소가 다르면 다른 고객이에요.",
-    "잘못 붙은 인계 기록을 닫고 유리컵을 회수했어요."
-   ],
-   [
-    "C",
-    "103동 804호",
-    "고객이 집에 있다고 답했어요. 유리컵 손잡이 쪽이 눌린 흔적이 있어요.",
-    [
-     "문 앞에 놓고 사진만 남긴다",
-     "상태를 고객과 함께 확인한 뒤 건넨다",
-     "보관함에 넣고 퇴근한다"
-    ],
-    1,
-    0,
-    "파손 우려가 있는 건 직접 상태를 보여주고 합의한 방식으로 넘겨요.",
-    "유리컵은 무사했어요. 고객이 폐쇄된 뒷골목을 가리켰어요."
-   ]
-  ],
-  "must": true
- },
- {
-  "title": "우산 아래 공동현관",
-  "loc": "서문 골목 · 빗길 인계",
-  "tone": "mint",
-  "focus": "우천 우회와 두 팀의 협업",
-  "priority": 0,
-  "lead": "빗물이 불어나 차가 못 들어가는 골목. 길게 돌아가면 마지막 집을 놓친다. 민지는 차에 남아 연락을 받고, 기사는 앞으로 나선다.",
-  "brief": [
-   "민지",
-   "내가 경비실에 연락할게요. 서문이 열리면 상자는 안 젖게 나눠서 와요."
-  ],
-  "end": [
-   "경비원",
-   "예전에는 서문으로 다들 다녔어. 비가 오면 반장이 직접 열쇠를 들고 내려왔지."
-  ],
-  "tail": "발견한 단서 · 서문 공동현관 열쇠",
-  "stops": [
-   [
-    "A",
-    "시장 입구 빗물 구간",
-    "우비 상자와 종이 문구 상자가 있어요. 낮은 길은 물이 차고 위쪽 길은 돌아가요.",
-    [
-     "위쪽 마른 길로 문구를 먼저 옮긴다",
-     "문구를 낮은 길 바닥에 두고 간다",
-     "물이 찬 길로 차량을 밀어 넣는다"
-    ],
-    0,
-    0,
-    "수침 위험이 있는 길은 우회하고 젖기 쉬운 화물부터 보호해요.",
-    "문구 상자에 빗물이 닿지 않았어요."
-   ],
-   [
-    "B",
-    "서문 공동현관",
-    "공동현관 비밀번호가 바뀌었어요. 마침 민지가 경비실에서 회신을 받았어요.",
-    [
-     "아무 세대 버튼이나 연달아 누른다",
-     "경비원에게 현재 안내를 확인한다",
-     "공용 출입 정보를 공개 메모에 붙인다"
-    ],
-    1,
-    1,
-    "변경된 안내는 공식 창구에서 확인해야 해요.",
-    "경비원 안내로 가장 가까운 인계 지점을 찾았어요."
-   ],
-   [
-    "C",
-    "우산 수리점 앞",
-    "주인이 우산 수리하다 다친 손으로 상자 받으러 나와요. 원래 인계 위치는 안쪽 선반이에요.",
-    [
-     "비 맞는 길가에 내려 놓는다",
-     "주인에게 무거운 상자를 들게 한다",
-     "부탁한 안쪽 선반까지 같이 확인한다"
-    ],
-    2,
-    2,
-    "고객이 정한 곳까지 가면 젖지도 않고 무리하게 들 필요도 없어요.",
-    "우산 수리점 주인이 예전 서문 열쇠를 건넸어요."
-   ]
-  ]
- },
- {
-  "title": "차고에 남은 일지",
-  "loc": "옛 분류장 · 근무 기록",
-  "tone": "amber",
-  "focus": "증거 순서와 기록 정정",
-  "lead": "서문 열쇠로 연 옛 차고엔 밤마다 적어 온 기사들의 일지가 그대로 있다. 박 반장이 자신이 찍은 완료 도장을 들고 기다리고 있다.",
-  "brief": [
-   "박 반장",
-   "그날 차부터 반납하라고 해서, 받는 사람도 못 보고 완료부터 눌렀어. 그 뒤로 내가 저 골목을 못 갔다."
-  ],
-  "end": [
-   "수습 기사",
-   "반장님 이름 지우러 온 게 아니에요. 이번에는 받을 사람한테 갈 때까지 같이 가요."
-  ],
-  "tail": "복구 준비 · 빈 주소 다시 등록",
-  "stops": [
-   [
-    "A",
-    "옛 차고 일지 선반",
-    "일지의 완료 시각과 경비실 수취 시각이 달라요. 둘 중 하나를 지우면 깨끗해 보이지만 사실은 사라져요.",
-    [
-     "완료 숫자만 남긴다",
-     "두 기록을 나란히 두고 차이를 표시한다",
-     "불일치 페이지를 버린다"
-    ],
-    1,
-    1,
-    "기록의 차이를 남겨야 어디에서 인계가 끊겼는지 알 수 있어요.",
-    "원본을 그대로 보존하고 차이를 정리했어요."
-   ],
-   [
-    "B",
-    "분류장 오래된 서랍",
-    "발송처는 ‘우리 동네 책방’. 반송 상자에는 ‘서문 뒤쪽 작은 문’이라고 손으로 쓰여 있어요.",
-    [
-     "현재 지도에 없으니 반송",
-     "첫 동 번호로 임의 배송",
-     "책방 기록과 서문 지도를 대조"
-    ],
-    2,
-    1,
-    "현재 코드가 없을 땐 옛 주소와 도착 지점을 함께 맞춰 봐요.",
-    "빠졌던 골목이 실제 주소와 이어졌어요."
-   ],
-   [
-    "C",
-    "박 반장의 작업대",
-    "어떤 방식으로 새 노선을 열지 적는 칸이 있어요.",
-    [
-     "받는 사람 확인 후 완료를 원칙으로 남긴다",
-     "일단 완료 숫자부터 맞춘다",
-     "주소가 어려운 집을 제외한다"
-    ],
-    0,
-    0,
-    "처음의 문제를 반복하지 않으려면 완료 기준부터 바꿔야 해요.",
-    "차고 벽에 ‘확인하고, 끝낸다’가 붙었어요."
-   ]
-  ],
-  "must": true
- },
- {
-  "title": "새벽 6시, 마지막 문",
-  "loc": "0번 노선 · 서문 골목",
-  "tone": "violet",
-  "focus": "팀 합류와 첫 노선 재개통",
-  "lead": "새벽 5시 47분. 0번 노선의 비어 있던 세 주소가 다시 잡혔다. 마지막 상자는 책방에서 보낸 작은 수첩. 오늘은 박 반장이 조수석에 탄다.",
-  "brief": [
-   "박 반장",
-   "예전엔 내가 앞에서 재촉했지. 이번엔 네가 순서를 잡아. 나는 문을 열어 줄게."
-  ],
-  "end": [
-   "서문 골목 고객",
-   "이제 새벽 배달차 소리가 다시 들리겠네요. 다음부터는 우리 집도 지도에 있는 거죠?"
-  ],
-  "tail": "재개통 완료 · 0번 노선",
-  "stops": [
-   [
-    "A",
-    "서문 경비실",
-    "노선이 열린 걸 확인하려면 옛 열쇠와 새 구역 번호를 맞춰야 해요.",
-    [
-     "예전 번호만 적고 떠난다",
-     "새 번호만 먼저 완료한다",
-     "열쇠 인계 기록과 새 구역 번호를 함께 남긴다"
-    ],
-    2,
-    1,
-    "예전 노선이 새 주소에 어떻게 이어지는지 기록해야 다음 기사도 찾아와요.",
-    "서문 경비실에 새 노선표가 붙었어요."
-   ],
-   [
-    "B",
-    "비어 있던 첫 주소",
-    "두 집의 상자가 남았어요. 민지가 가까운 집 인계를 맡겠다고 해요.",
-    [
-     "민지에게 가까운 집을 맡기고 나는 마지막 집으로 간다",
-     "둘 다 혼자 가면서 완료부터 찍는다",
-     "쉬운 집만 처리하고 끝낸다"
-    ],
-    0,
-    0,
-    "동료에게 가까운 인계를 맡기면 마지막 집도 지키고 빠진 집도 없어요.",
-    "민지에게서 ‘인계 확인’ 회신이 도착했어요."
-   ],
-   [
-    "C",
-    "책방 수첩의 마지막 문",
-    "초인종 아래 손글씨가 적혀 있어요. ‘초인종 대신 세 번 두드려 주세요.’ 박 반장이 잠깐 숨을 고른다.",
-    [
-     "초인종부터 누른다",
-     "박 반장과 함께 세 번 두드리고 직접 건넨다",
-     "문 앞에 놓고 바로 완료한다"
-    ],
-    1,
-    2,
-    "처음 못 만났던 그 집이에요. 요청한 방식으로 만나고, 받는 걸 확인해요.",
-    "박 반장이 수첩을 두 손으로 건넸어요. 이번엔 받고 난 뒤에 도장을 찍었어요."
-   ]
-  ],
-  "must": true
- }
-];
-var CAMP_PARTNERS=[
- {n:'혼자 운행',d:'원하는 순서로 직접 처리. 별도 지원은 없어요.'},
- {n:'민지 · 분류 지원',d:'스캐너 작업 한 곳을 도와요.'},
- {n:'경비실 · 현장 지원',d:'운반 작업 한 곳을 도와요.'}
-];
-var CAMP_PAPERS=[
- ['자료 대조표','실물 번호와 확인한 출처 기록','확인하지 않은 예상 번호만 기록','기록 없이 다음 주소로 이동'],
- ['냉장 인계표','실제로 넘긴 위치와 인계 시각 기록','예상 도착 시각을 인계 시각으로 기록','보관함 번호만 외우고 돌아가기'],
- ['오배송 정정표','원래 주소와 실제 인계 장소를 함께 기록','기존 주소를 덮어쓰고 원본 삭제','잘못 받은 사람도 완료로 표시'],
- ['우천 인계표','우회 경로와 안전하게 인계한 위치 기록','지나가지 않은 지름길로 기록','날씨만 써 두고 인계 기록은 생략'],
- ['기록 복원표','대조한 두 기록과 실제 확인 내역 보존','맞는 수치 하나만 남기고 이전 내역 삭제','추측한 한 줄로 일지 교체'],
- ['개통 운송장','수취 확인 후 실제 인계 장소에 도장','문 열기 전에 완료 도장','첫 수취인 이름을 비워 두고 마감']
-];
-function cpNorm(v){
-  v=v&&typeof v==='object'?v:{};
-  function n(k,m){return Math.min(m,Math.max(0,Math.floor(fin(k,0))));}
-  var done=n(v.done,CAMP_JOBS.length), a=v.a,r=null,last=null;
-  if(a&&Number.isInteger(a.i)&&a.i>=0&&a.i<CAMP_JOBS.length&&(a.i===done||a.i<done&&a.replay===true)){
-    var order=Array.isArray(a.order)?a.order.filter(function(j,i,ar){return Number.isInteger(j)&&j>=0&&j<3&&ar.indexOf(j)===i;}).slice(0,3):[];
-    var stage=n(a.stage,2), cur=Number.isInteger(a.cur)&&a.cur>=0&&a.cur<3&&order.indexOf(a.cur)<0?a.cur:-1;
-    if(stage===2&&order.length!==3)stage=1;
-    if(stage===0){order=[];cur=-1;}
-    r={i:a.i,stage:stage,g:n(a.g,2),mate:n(a.mate,2),order:order,cur:cur,solved:cur>=0&&a.solved===true,
-      misses:[0,1,2].map(function(k){return n(a.misses&&a.misses[k],12);}),
-      papers:[0,1,2].map(function(k){return n(a.papers&&a.papers[k],12);}),
-      base:n(a.base,Number.MAX_SAFE_INTEGER),rb:n(a.rb,1e9),knocks:n(a.knocks,3),replay:a.i<done};
-  }
-  var q=v.last;
-  if(q&&Number.isInteger(q.i)&&q.i>=0&&q.i<done){
-    last={i:q.i,score:n(q.score,100),job:n(q.job,60),gear:n(q.gear,15),order:n(q.order,10),docs:n(q.docs,15),cash:n(q.cash,Number.MAX_SAFE_INTEGER),replay:q.replay===true};
-  }
-  return {done:done,a:r,last:last,at:n(v.at,Number.MAX_SAFE_INTEGER),
-    best:CAMP_JOBS.map(function(_,i){return n(v.best&&v.best[i],100);})};
-}
-function cpState(){return S&&S.camp;}
-function cpSaved(sync){
-  var o=cpState();o.at=Date.now();
-  if(sync)touch(true);else save();
-  cpPaint();
-}
-function cpPaint(){
-  var o=cpState(), sign=$('#cgCampSign');if(!o||!sign)return;
-  var on=o.done>=CAMP_JOBS.length;
-  if(sign.hidden===on)sign.hidden=!on;
-}
-function cpCallout(){
-  var o=cpState(),n=o?o.done:0;
-  return '<button type="button" class="cp-entry" data-cg="cpopen"><span class="cp-emblem" aria-hidden="true">0</span><span><small>장기 캠페인 · 1장</small><b>마지막 노선</b><em>'+
-    (n>=6?'0번 노선 재개통 · 운송장 보관함':o&&o.a?'중간 저장됨 · 이어서 운행':n+' / 6 의뢰 · 박 반장의 미배송')+'</em></span><i aria-hidden="true">›</i></button>';
-}
-function cpBtn(a,txt,i,c,disabled,extra){
-  return '<button type="button" class="rt-btn '+(c||'')+'" data-cg="cp'+a+'"'+(i==null?'':' data-i="'+i+'"')+(disabled?' disabled':'')+(extra?' '+extra:'')+'>'+txt+'</button>';
-}
-function cpTalk(s){
-  return '<blockquote class="cp-talk"><small>'+esc(s[0])+'</small><p>“'+esc(s[1])+'”</p></blockquote>';
-}
-function cpArt(j,lit){
-  var tint=j.tone==='mint'?'#5abfb2':j.tone==='violet'?'#ad91df':'#f7bb70';
-  return '<div class="cp-art" style="--cp-accent:'+tint+'" aria-hidden="true"><svg viewBox="0 0 320 94" preserveAspectRatio="xMidYMid slice">'+
-    '<path fill="#241f37" d="M0 0h320v94H0z"/><circle cx="258" cy="27" r="14" fill="'+tint+'"/><path d="M0 49h38v-9h22v18h18V30h25v22h16V39h24v17h20V33h25v22h18V44h31v16h18V39h25v21h41v34H0z" fill="#3b3855"/>'+
-    '<path d="M0 73h320v21H0z" fill="#171927"/><path d="M0 83h320" stroke="'+tint+'" stroke-width="1.5" stroke-dasharray="15 10"/><path d="M36 69h50V45H36zM82 69h27l-5-12H86" fill="'+tint+'" stroke="#1c2031" stroke-width="2"/><circle cx="52" cy="71" r="6" fill="#191b2d"/><circle cx="97" cy="71" r="6" fill="#191b2d"/>'+
-    '<path d="M216 70V47h76v23" fill="#292b42" stroke="'+tint+'"/><path d="M225 52h11v9h-11zm19 0h11v9h-11zm19 0h11v9h-11z" fill="'+(lit?'#ffdc86':'#544964')+'"/><path d="M287 70V44m-9 0h18" stroke="'+tint+'" stroke-width="2"/></svg><span>'+ (lit?'0번 노선 · 개통':'0번 노선 · 조사 기록')+'</span></div>';
-}
-function cpPaper(a){
-  var p=CAMP_PAPERS[a.i], shift=(a.i+a.cur)%3;
-  return {n:p[0],correct:shift,choices:[0,1,2].map(function(i){return p[1+(i-shift+3)%3];})};
-}
-function cpAllowed(a,i){
-  if(a.order.indexOf(i)>=0)return false;
-  var j=CAMP_JOBS[a.i];
-  return !j.must||i===a.order.length;
-}
-function cpDoor(a){return a.i===5&&a.cur===2&&a.solved;}
-function cpPrepared(a){
-  var j=CAMP_JOBS[a.i], score=0,used=false,r=[];
-  j.stops.forEach(function(s,i){
-    if(s[5]===a.g){score+=5;r[i]='준비한 '+RT_GEAR[a.g].n+'로 처리';}
-    else if(!used&&((a.mate===1&&s[5]===1)||(a.mate===2&&s[5]===0))){used=true;score+=5;r[i]=CAMP_PARTNERS[a.mate].n;}
-    else r[i]='기본 장비로 처리'; 
-  });
-  return {score:score,labels:r};
-}
-function cpScore(a){
-  var j=CAMP_JOBS[a.i], f={job:0,gear:cpPrepared(a).score,order:j.priority==null||a.order[0]===j.priority?10:4,docs:0};
-  a.order.forEach(function(i){f.job+=Math.max(10,20-a.misses[i]*5);f.docs+=Math.max(1,5-a.papers[i]*2);});
-  f.score=f.job+f.gear+f.order+f.docs;return f;
-}
-function cpQuote(i){
-  return Math.min(Math.floor(Number.MAX_SAFE_INTEGER/2),Math.floor(rtQuote()*(2.8+i*.3)));
-}
-function cpDraw(){
-  var o=cpState(), a=o.a, view=T.cpView,w=$('#cgCampaign'), b=w&&w.querySelector('.cp-board');
-  if(!b)return;
-  var j=CAMP_JOBS[a?a.i:Math.min(o.done,5)], h='<header class="rt-head"><div><small class="cp-kicker">새벽 배송 기록 · 제1장</small><h2 tabindex="-1">'+(a?esc(j.title):'마지막 노선')+'</h2></div>'+cpBtn('x','닫기')+'</header>';
-  if(!a&&view==='receipt'&&o.last){
-    var r=o.last, m=CAMP_JOBS[r.i], medal=rtRank(r.score);
-    h+=cpArt(m,o.done===6)+'<article class="rt-receipt cp-receipt"><header><div><small>'+esc(m.tail)+'</small><b>'+esc(m.title)+'</b><span>'+(r.replay?'복습 운행 · 보상 재지급 없음':'운송장에 저장 완료')+'</span></div><mark>'+medal+'</mark></header>'+
-      '<div class="cp-metrics"><div>정산<b>'+(r.replay?'복습':('+'+won(r.cash)))+'</b></div><div>운행 점수<b>'+r.score+'점</b></div></div><p>현장 '+r.job+'/60 · 장비 '+r.gear+'/15 · 동선 '+r.order+'/10 · 기록 '+r.docs+'/15</p></article>'+
-      cpTalk(m.end)+(o.done===6?'<p class="cp-reopened">0번 노선 재개통! 지도에 서문 복구 구간이 표시되고 메인 차고에 개통 간판이 생겼어요.</p>':'')+
-      '<div class="rt-actions">'+cpBtn('list',r.replay||o.done===6?'운송장 보관함':'다음 의뢰 보기',null,'hit')+'</div>';
-  }else if(!a){
-    h+=cpArt(j,o.done===6)+'<div class="cp-story"><b>'+(o.done===6?'박 반장의 미배송 · 1장 완료':'박 반장의 미배송')+'</b><p>'+
-      (o.done===6?'0번 노선은 지금도 운행 중이에요. 지난 의뢰를 복습해 최고 기록에 도전할 수 있어요.':'박 반장 앞으로 온 오래된 송장 한 장. 세 사람이 도착을 확인할 때까지, 이 노선은 끝난 게 아니에요.')+'</p>'+
-      '<div class="cp-mile">'+CAMP_JOBS.map(function(_,i){return '<i'+(i<o.done?' class="done"':'')+'>'+(i+1)+'</i>';}).join('')+'</div><small>'+o.done+'/6 의뢰 완료 · 출석이나 입장료 없음</small></div><div class="rt-actions cp-contracts">';
-    CAMP_JOBS.forEach(function(m,i){
-      if(i>o.done){h+='<div class="cp-locked"><b>의뢰 '+(i+1)+'</b><small>앞 의뢰를 마치면 열려요</small></div>';return;}
-      h+=cpBtn('start','<small>'+esc(m.loc)+' · '+esc(m.focus)+'</small><b>'+esc(m.title)+'</b><span>'+
-        (i<o.done?'복습 · 최고 '+o.best[i]+'점':'새 의뢰 · 인계 3곳')+'</span>',i,i===o.done?'hit':'');
-    });
-    h+='</div>'+(o.last?'<div class="rt-actions">'+cpBtn('receipt','최근 운송장 다시 보기')+'</div>':'');
-  }else if(a.stage===0){
-    h+=cpArt(j,false)+'<div class="cp-story"><small>의뢰 '+(a.i+1)+' / 6 · '+esc(j.loc)+'</small><p>'+esc(j.lead)+'</p></div>'+cpTalk(j.brief)+
-      '<section class="cp-prep"><b>장비 1개 대여 <small>게임 장비는 그대로예요</small></b><div class="cp-buttons">'+RT_GEAR.map(function(g,i){return cpBtn('gear',g.ic+' '+esc(g.n),i,a.g===i?'hit':'',false,'aria-pressed="'+(a.g===i)+'"');}).join('')+
-      '</div><b>현장 지원 <small>준비가 부족한 운반 또는 분류 1곳을 보완</small></b><div class="rt-actions cp-support">'+CAMP_PARTNERS.map(function(m,i){return cpBtn('mate','<b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small>',i,a.mate===i?'hit':'',false,'aria-pressed="'+(a.mate===i)+'"');}).join('')+
-      '</div><div class="rt-actions">'+cpBtn('go',a.replay?'복습 운행 시작':'출발 · 기본 '+won(a.base),null,'hit')+'</div></section>';
-  }else if(a.stage===2){
-    h+='<div class="cp-story"><b>세 곳 모두 인계했어요</b><p>'+esc(j.tail)+'</p><small>점수는 운송장에 남아요. 고친 실수가 있어도 다음 이야기가 열려요.</small></div>'+
-      '<div class="rt-actions">'+cpBtn('finish','완료 도장 찍기',null,'hit')+'</div>';
-  }else{
-    h+='<div class="cp-trip"><span>'+a.order.length+' / 3 인계 완료</span><span>'+esc(j.loc)+'</span></div>';
-    if(a.cur<0){
-      h+='<p class="rt-note">'+(j.priority!=null&&!a.order.length?'급한 곳부터 들르면 동선 점수가 올라가요.':'다음 인계 지점을 선택하세요.')+'</p><div class="rt-actions cp-stops">';
-      j.stops.forEach(function(st,i){var passed=a.order.indexOf(i)>=0,ok=cpAllowed(a,i);
-        h+=cpBtn('visit','<b>'+st[0]+' · '+esc(st[1])+'</b><small>'+(passed?'인계 완료':!ok?'앞 지점 기록 후 열림':i===j.priority?'우선 인계 지점':'현장에 도착')+'</small>',i,'',!ok);});
-      h+='</div>';
-    }else{
-      var st=j.stops[a.cur], paper=cpPaper(a);
-      h+='<div class="cp-story"><small>'+st[0]+' 지점 · '+esc(cpPrepared(a).labels[a.cur])+'</small><b>'+esc(st[1])+'</b><p>'+esc(st[2])+'</p></div>';
-      if(!a.solved){
-        if(T.cpHint)h+='<p class="cp-hint" role="status">'+esc(st[6])+'</p>';
-        h+='<div class="rt-actions cp-choices">'+st[3].map(function(n,i){return cpBtn('answer',esc(n),i);}).join('')+'</div>';
-      }else if(cpDoor(a)&&a.knocks<3){
-        h+=cpTalk(['박 반장','그래. 같이 왔으니까, 너랑 나랑 한 번씩. 마지막은 받는 분한테 들리게.'])+
-          '<div class="cp-door" aria-hidden="true"><i></i></div><div class="rt-actions">'+cpBtn('knock','문 두드리기 · '+a.knocks+'/3',null,'hit')+'</div>';
-      }else{
-        h+='<p class="cp-confirm">✓ '+esc(st[7])+'</p><b class="cp-question">'+esc(paper.n)+'에 무엇을 남길까요?</b>'+
-          (T.cpHint?'<p class="cp-hint" role="status">실제로 확인하고 전달한 내용을 기록해요.</p>':'')+
-          '<div class="rt-actions cp-choices">'+paper.choices.map(function(n,i){return cpBtn('paper',esc(n),i,'');}).join('')+'</div>';
-      }
-    }
-  }
-  if(a)h+='<footer class="cp-footer">닫아도 선택과 인계 기록이 저장돼요.</footer>'+(a.replay?'<div class="rt-actions">'+cpBtn('endpractice','복습 종료',null,'')+'</div>':'');
-  var el=document.activeElement, last=el&&b.contains(el)?el.getAttribute('data-cg'):null, n=el&&el.getAttribute('data-i'), y=b.scrollTop;
-  b.innerHTML=h;
-  var keep=last&&Array.from(b.querySelectorAll('[data-cg]')).find(function(x){return !x.disabled&&x.getAttribute('data-cg')===last&&x.getAttribute('data-i')===n;});
-  if(keep){b.scrollTop=y;keep.focus({preventScroll:true});}
-  else{b.scrollTop=0;b.querySelector('h2').focus({preventScroll:true});}
-}
-function cpClose(restore){
-  var w=$('#cgCampaign');if(!w)return;
-  w.remove();T.cpHint=false;
-  if(!restore)return;
-  if(T.cpBack==='map')znMap();else rtOpen();
-  var source=$('.cp-entry');if(source)source.focus({preventScroll:true});
-}
-function cpOpen(){
-  if(!cpState()||T.modalOpen)return false;
-  T.cpBack=$('#cgZnMap')?'map':'dispatch';
-  if($('#cgRoute'))rtClose();
-  var map=$('#cgZnMap');if(map)map.remove();
-  if(!$('#cgCampaign')){
-    var w=document.createElement('div');w.className='rt-veil cp-veil';w.id='cgCampaign';
-    w.innerHTML='<section class="rt-board cp-board" role="dialog" aria-modal="true" aria-label="마지막 노선"></section>';
-    w.addEventListener('keydown',function(e){
-      if(e.key==='Escape'){e.preventDefault();cpClose(true);return;}
-      if(e.key!=='Tab')return;
-      var b=w.querySelectorAll('button:not([disabled])'),a=document.activeElement;
-      if(e.shiftKey&&(a===b[0]||a===w.querySelector('h2'))){e.preventDefault();b[b.length-1].focus();}
-      else if(!e.shiftKey&&a===b[b.length-1]){e.preventDefault();b[0].focus();}
-    });
-    ROOT.appendChild(w);
-  }
-  T.cpView='list';T.cpHint=false;cpDraw();return true;
-}
-function cpAct(key,raw){
-  if(key==='cpopen')return cpOpen();
-  var o=cpState(),a=o&&o.a,i=raw==null?-1:Number(raw);
-  if(!o||!$('#cgCampaign'))return false;
-  if(key==='cpx'){cpClose(true);return true;}
-  if(key==='cpendpractice'&&a&&a.replay){o.a=null;T.cpHint=false;T.cpView='list';cpSaved(true);cpDraw();return true;}
-  if(!a&&(key==='cplist'||key==='cpreceipt')){T.cpView=key==='cpreceipt'?'receipt':'list';cpDraw();return true;}
-  var valid=Number.isInteger(i)&&i>=0&&i<3;
-  if(key==='cpstart'&&!a&&Number.isInteger(i)&&i>=0&&i<CAMP_JOBS.length&&i<=o.done){
-    o.a={i:i,stage:0,g:0,mate:0,order:[],cur:-1,solved:false,misses:[0,0,0],papers:[0,0,0],base:i<o.done?0:cpQuote(i),rb:S.rb,knocks:0,replay:i<o.done};
-  }else if(!a)return false;
-  else if(key==='cpgear'&&a.stage===0&&valid)a.g=i;
-  else if(key==='cpmate'&&a.stage===0&&valid)a.mate=i;
-  else if(key==='cpgo'&&a.stage===0)a.stage=1;
-  else if(key==='cpvisit'&&a.stage===1&&a.cur<0&&valid&&cpAllowed(a,i)){a.cur=i;a.solved=false;}
-  else if(key==='cpanswer'&&a.stage===1&&a.cur>=0&&!a.solved&&valid){
-    if(i===CAMP_JOBS[a.i].stops[a.cur][4]){a.solved=true;T.cpHint=false;}
-    else{a.misses[a.cur]=Math.min(12,a.misses[a.cur]+1);T.cpHint=true;cpSaved(false);cpDraw();return true;}
-  }else if(key==='cpknock'&&a.stage===1&&cpDoor(a)&&a.knocks<3){
-    a.knocks++;noise(.06,{ft:'lowpass',fq:580,v:.085});tone(134,.09,{w:'sine',v:.11,to:67});
-  }else if(key==='cppaper'&&a.stage===1&&a.cur>=0&&a.solved&&valid&&(!cpDoor(a)||a.knocks===3)){
-    if(i!==cpPaper(a).correct){a.papers[a.cur]=Math.min(12,a.papers[a.cur]+1);T.cpHint=true;cpSaved(false);cpDraw();return true;}
-    a.order.push(a.cur);a.cur=-1;a.solved=false;T.cpHint=false;
-    if(a.order.length===3)a.stage=2;
-    sDeliveryScan(false);
-  }else if(key==='cpfinish'&&a.stage===2&&a.order.length===3){
-    var f=cpScore(a), first=!a.replay&&a.i===o.done, cash=first?Math.floor((a.rb===S.rb?a.base:Math.min(a.base,cpQuote(a.i)))*(1+(f.score>=94?.2:f.score>=82?.1:0))):0;
-    if(first)o.done++;
-    o.best[a.i]=Math.max(f.score,o.best[a.i]);
-    o.last={i:a.i,score:f.score,job:f.job,gear:f.gear,order:f.order,docs:f.docs,cash:cash,replay:!first};
-    o.a=null;T.cpView='receipt';if(cash)earn(cash);
-    cpSaved(true);paintTop(true);sDeliveryScan(true);cpDraw();return true;
-  }else return false;
-  T.cpHint=false;cpSaved(key==='cpstart'||key==='cppaper');cpDraw();return true;
-}
-
 function znMap(){
   var z=ZS(), old=$('#cgZnMap'); if(old) old.parentNode.removeChild(old);
   var w=document.createElement('div'); w.className='zn-map'; w.id='cgZnMap';
   var roads='<path d="M50 72 L17 74 L17 47 L17 20 L50 10 L83 20 L83 47 L83 74 Z M17 47 L83 47 M50 72 L50 10" fill="none" stroke="#c9b48a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 72 L17 74 L17 47 L17 20 L50 10 L83 20 L83 47 L83 74 Z M17 47 L83 47 M50 72 L50 10" fill="none" stroke="#fff6e0" stroke-width="1.2" stroke-dasharray="2 2.5"/>';
   var deco='<path d="M0 44 Q20 40 34 46 T70 44 T100 40 V48 Q80 52 66 50 T30 54 T0 52Z" fill="#8fd0ff" stroke="'+AO+'" stroke-width=".6"/>';
   var h='<div class="zn-mbox"><div class="zn-mhd"><b>🗺️ 택배 지도</b><small>가고 싶은 곳을 눌러요</small><button type="button" class="zn-x" data-cg="znmapx" aria-label="지도 닫기">✕</button></div>'+
-    '<div class="rt-map-wrap">'+rtMapCard()+cpCallout()+'</div><div class="zn-mart"><svg class="zn-mbg" viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true">'+deco+roads+(cpState()&&cpState().done>=6?'<path d="M17 47Q34 59 50 72" fill="none" stroke="#a45428" stroke-width="4"/><path d="M17 47Q34 59 50 72" fill="none" stroke="#ffd26b" stroke-width="2" stroke-dasharray="3 2"/>':'')+'</svg>';
+    '<div class="zn-mart"><svg class="zn-mbg" viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true">'+deco+roads+'</svg>';
   ZN_LIST.forEach(function(d){
     var on=d.un(), cur=(T.zn||'main')===d.k, nw=on&&d.k!=='main'&&!z.seen[d.k];
     h+='<button type="button" class="zn-pin'+(on?'':' lk')+(cur?' cur':'')+'" style="left:clamp(50px,'+d.x+'%,calc(100% - 50px));top:'+d.y+'%" data-cg="zngo" data-k="'+d.k+'"'+(on?'':' aria-disabled="true"')+'>'+
@@ -8601,11 +8034,11 @@ function html(){
     '<div class="cg-hud" id="cgHud"><button type="button" class="hd-rk cg-goal-card" id="cgGoal" data-cg="goal"><span class="vic" id="cgVehTop" hidden></span><span class="rk"><b id="cgRank">수습 기사</b><i class="goal-text"></i><u><s class="goal-fill"></s></u></span><span class="cg-zone" id="cgZone"></span></button>'+
       '<div class="cg-activities" id="cgActivities" hidden><button type="button" class="cg-sp" id="cgSpecial" data-cg="spopen" hidden></button>'+
       '<button type="button" class="cg-pet-open" id="cgPetOpen" data-cg="petopen" hidden></button></div>'+
-      '<div class="cg-dispatch-row"><button type="button" class="cg-legacy-hud" id="cgLegacy" data-cg="legacy"><b>🌅 전설 운송장</b><small>조건과 보상 보기</small></button><button type="button" id="cgDispatch" data-cg="rtopen" aria-haspopup="dialog">배차판</button></div>'+
+      '<button type="button" class="cg-legacy-hud" id="cgLegacy" data-cg="legacy"><b>🌅 전설 운송장</b><small>조건과 보상 보기</small></button>'+
       '<div class="cg-buffs" id="cgBuffs"></div></div>'+
     '<div class="cg-scene" id="cgScene" data-sc="0" role="button" tabindex="0" aria-label="택배 상자를 눌러 배송하기">'+
       lvSky()+'<div class="cg-stars"></div><div class="cg-city"></div><div class="cg-deco" id="cgDeco"></div><div class="cg-town" id="cgTown" aria-hidden="true"></div><div class="cg-road"><i></i></div>'+lvLayers()+
-      '<span class="cg-camp-sign" id="cgCampSign" hidden>◆ 0번 노선 개통</span><span class="cg-legacy-place" id="cgLegacyPlace" aria-hidden="true"></span><div class="cg-veh" id="cgVeh"><span class="cg-veh-in">🚶</span></div><div class="cg-team-scene" id="cgTeamStage" aria-hidden="true" hidden></div>'+manHTML()+'<div class="cg-fever">FEVER</div>'+
+      '<span class="cg-legacy-place" id="cgLegacyPlace" aria-hidden="true"></span><div class="cg-veh" id="cgVeh"><span class="cg-veh-in">🚶</span></div><div class="cg-team-scene" id="cgTeamStage" aria-hidden="true" hidden></div>'+manHTML()+'<div class="cg-fever">FEVER</div>'+
       lvTop()+
       '<div class="cg-combo" id="cgCombo" hidden></div>'+
       '<div class="cg-pctag" id="cgPcTag"></div>'+
@@ -8700,7 +8133,6 @@ function bind(){
     else if(a==='cmplay') cmPlay(t.getAttribute('data-i'));
     else if(a.slice(0,2)==='al') ok=alAct(a,i);
     else if(a.slice(0,2)==='rt') ok=rtAct(a,i);
-    else if(a.slice(0,2)==='cp') ok=cpAct(a,i);
     else if(a==='znmap') znMap();
     else if(a==='look') lkOpen();
     else if(a.slice(0,2)==='lk') ok=lkAct(a,t);
@@ -8731,7 +8163,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+RT_DETAIL_CSS+CAMP_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS+CS_DETAIL_CSS+CS_SUMMON_CSS+'\n.cg .cs-summon-stat{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding:4px 6px;margin:2px 0 4px;border-left:2px solid var(--summon);border-radius:3px;background:#171524;color:#f6edff;font-size:10px}.cg .cs-summon-stat strong{font-size:12px;color:var(--summon);white-space:nowrap}'; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+(PET_CSS+'\n'+PET_WALK_CSS)+'\n'+TEAM_STAGE_CSS+'\n'+LEGACY_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS+RT_DETAIL_CSS+'\n'+AL_CSS+'\n'+FD_CSS+'\n'+CS_CSS+'\n'+CS_FX_CSS+'\n'+CS_BACC_CSS+CS_DETAIL_CSS+CS_SUMMON_CSS+'\n.cg .cs-summon-stat{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding:4px 6px;margin:2px 0 4px;border-left:2px solid var(--summon);border-radius:3px;background:#171524;color:#f6edff;font-size:10px}.cg .cs-summon-stat strong{font-size:12px;color:var(--summon);white-space:nowrap}'; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
@@ -8762,7 +8194,7 @@ function enter(){
 }
 function leave(){
   T.entered=false;
-  try{ cpClose(false); alClose(); rtClose(); znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
+  try{ alClose(); rtClose(); znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
   if(T.rg){ clearInterval(T.rg.iv); T.rg=null; var rg=$('#cgRg'); if(rg){ rg.hidden=true; rg.innerHTML=''; } }
   if(T.st){ clearInterval(T.st.typing); T.st=null; }
   hideEv(); T.ev=null;
@@ -8779,7 +8211,7 @@ function flush(){ if(S&&T.mounted){ if(T.on) S.seen=Date.now(); save(); } }
 function reload(){
   if(!T.mounted) return;
   S=load(); T.rank=careerOf(S.st.earnAll); calc();
-  if(T.entered){ paintAll(); if($('#cgRoute'))rtDraw(); if($('#cgCampaign'))cpDraw(); }
+  if(T.entered){ paintAll(); if($('#cgRoute'))rtDraw(); }
 }
 window.QFCourier={mount:mount,enter:enter,leave:leave,flush:flush,reload:reload,_t:{S:function(){ return S; },T:T,calc:calc,fmt:fmt,costN:costN,maxN:maxN,EQUIP:EQUIP,HELP:HELP,VEH:VEH,CAREER:CAREER,norm:norm,cm:function(k,i){ if(k==='s') storyModal(i); else cmOpen(k,i); },cardB:cardB,has:has,lv:function(k){ var B=lvBounds(); if(B&&LV_EVS[k]) LV_EVS[k](B); },wx:function(w){ T.wx=w==='clear'?'rain':'clear'; T.wxNext=0; var o=Math.random; Math.random=function(){ return w==='rain'?0.9:(w==='snow'?0.6:0.1); }; try{ lvWeather(Date.now(),false); }finally{ Math.random=o; } },tod:function(t){ T.todF=t||null; },ev:function(){ spawnEv(); openEv(); },evc:function(k){ var b=document.querySelector('#cgModalBox [data-cg="evc"][data-i="'+(k||'b')+'"]'); if(b) b.click(); },box:function(){ S.box=(S.box||0)+1; openBox(); }}};
 })();

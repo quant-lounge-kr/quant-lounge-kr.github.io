@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-33">
+<meta name="qf-ver" content="2026.12.13-34">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5256,7 +5256,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .evd-view img{max-width:100%;max-height:60vh;display:block;object-fit:contain}
 #evdDel.arm{color:var(--rose);border-color:rgba(var(--rose-rgb),.5);background:rgba(var(--rose-rgb),.08)}
 @media (max-width:359px){.txe-grid{grid-template-columns:1fr}.txe-iw input{width:88px}}
-/* Entertainment lobby: content edition, 2026.12.13-33 */
+/* Entertainment lobby: content edition, 2026.12.13-34 */
 .ent{background:radial-gradient(ellipse at 79% 0%,#30284b 0%,transparent 42%),#101625}
 .ent-hub{max-width:640px;margin-inline:auto}
 .ent-hub .ent-top{margin-bottom:23px}
@@ -7655,7 +7655,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-33';
+const QF_VER = '2026.12.13-34';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15737,6 +15737,7 @@ function cgMerge(L,R){
   var rtp=lrtAt===rrtAt?(newer===R?rrt:lrt):(rrtAt>lrtAt?rrt:lrt);
   o.rt=JSON.parse(JSON.stringify(rtp));
   o.rt.best=[0,1,2,3].map(function(i){ return cgMx(lrt.best&&lrt.best[i],rrt.best&&rrt.best[i]); });
+  o.rt.parked=rtp.parked||(lrt.parked||rrt.parked||null);
   o.rt.vis=(cgN(lrt.vis)|cgN(rrt.vis))&15; o.rt.shots=(cgN(lrt.shots)|cgN(rrt.shots))&15; o.rt.runs=cgMx(lrt.runs,rrt.runs);
   var cl=L.camp||{},cr=R.camp||{},cdl=cgN(cl.done),cdr=cgN(cr.done),catl=cgN(cl.at),catr=cgN(cr.at);
   if(catl||catr||cdl||cdr){
