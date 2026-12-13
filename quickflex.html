@@ -15648,6 +15648,11 @@ function cgMerge(L,R){
   for(k in ra) if(cgN(ra[k])) ach[k]=ach[k]?Math.min(ach[k],cgN(ra[k])):cgN(ra[k]);
   o.ach=ach;
   var st=cgObjMx(L.st,R.st);
+  /* Signed investment totals travel with the last result; do not merge them as positive records. */
+  var il=L.st||{}, ir=R.st||{}, itL=cgN(il.invNetAt), itR=cgN(ir.invNetAt);
+  var it=(itL===itR)?(newer===R?ir:il):(itR>itL?ir:il), invNet=Number(it.invNet);
+  st.invNet=Number.isFinite(invNet)?invNet:0;
+  st.invNetAt=Math.max(itL,itR);
   if(lr!==rr) st.earnRun=cgN(base.st&&base.st.earnRun);
   o.st=st;
   var ld=(L.day&&typeof L.day==='object')?L.day:null, rd=(R.day&&typeof R.day==='object')?R.day:null;
