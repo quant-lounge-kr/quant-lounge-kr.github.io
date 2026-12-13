@@ -1236,7 +1236,7 @@ function setImm(on){
     T.imm=true;
     fsReq();
     ROOT.scrollTop=0;
-    T.dkOk=0; dkEnsure();
+    closeSheetNow();
     T.layHt=T.layHb=null; layoutImm(); setTimeout(layoutImm,60); setTimeout(layoutImm,400);
     bindImmLayout();
     if(!T.resz){ T.resz=1; window.addEventListener('resize',function(){ T.layHt=T.layHb=null; layoutImm(); }); }
@@ -1292,6 +1292,132 @@ function paintParcel(anim){
   var bar=$('#cgPcBar'); if(bar) bar.style.transform='scaleX('+Math.min(1,pc.got/pc.need).toFixed(3)+')';
   if(anim&&inn){ if(!mo(inn,{y:[-70,0],scale:[0.5,1.12,1],opacity:[0,1]},{type:'spring',stiffness:420,damping:20})) cssPop(bx,'drop'); }
 }
+/* Delivery companions: cosmetic-only, quest unlocks and photo collection. */
+var PETS=[
+  {n:'박스 코끼리',ic:'🐘',line:'생수 특송대',color:'#9ac2f0',clue:'생수 주문 12개. 받을 분 키가 박스 3개보다 큽니다.',task:'생수 보관함까지 배달하기',need:2,special:0,scene:'코로 생수를 쌓다가 굴러가는 마지막 병까지 슬쩍 잡았어요.'},
+  {n:'새벽 호랑이',ic:'🐯',line:'야간조 반장',color:'#ffaa55',clue:'초인종은 누르지 말아 주세요. 반장님이 놀라요.',task:'공동현관 앞에 배달하기',need:2,special:2,scene:'초인종에 기사 뒤로 숨었는데, 꼬리만 내밀고 용감한 척했어요.'},
+  {n:'포장 문어',ic:'🐙',line:'물류센터 잠수부',color:'#e99bdb',clue:'테이프 8개 주문. 손이 부족하다고 적혀 있어요.',task:'포장 테이프 주문 배달하기',need:3,special:0,scene:'생수 8박스를 번쩍! 9번째 박스 앞에서 자기 팔부터 세어 봤어요.'},
+  {n:'손전등 아귀',ic:'🐟',line:'생긴 게 반칙',color:'#88dbba',clue:'반짝이는 주소표가 필요합니다. 수령 위치는 어두운 골목.',task:'반사 주소표 배달하기',need:3,special:2,scene:'이마 전등으로 동·호수를 찾고, 마지막엔 자기 이름표를 비추며 뿌듯해했어요.'},
+  {n:'상자 천산갑',ic:'🛡️',line:'새벽 배달부',color:'#d4b58b',clue:'동그란 게 들어갈 상자 하나. 흔들려도 괜찮습니다.',task:'둥근 상자 배달하기',need:4,special:1,scene:'모래 포대가 쓰러지자 몸을 말고 굴러서 마지막 포대 밑을 받쳤어요.'},
+  {n:'낮잠 레서판다',ic:'🦊',line:'산동네 원정대',color:'#f4987b',clue:'제일 작은 빈 박스로 부탁드려요. 침대 대신 씁니다.',task:'낮잠용 빈 박스 배달하기',need:4,special:1,scene:'고양이 모래는 무사히 도착했는데, 짝꿍은 빈 상자에서 코를 골고 있었어요.'}
+];
+var CG_LAYOUT_CSS='.cg.imm>#cgTabs{margin-top:auto;flex:none} .cg-hud .cg-goal-card{width:100%;min-height:44px;font:inherit;text-align:left}.cg-hud .cg-goal-card:focus-visible{outline:2px solid #f2b92d;outline-offset:2px}.cg-hud .goal-text{line-height:1.18}.cg-hud .cg-goal-card.ready .goal-text{color:#245f31}.cg.imm .cg-scene{--box-y:clamp(calc(var(--ht,110px) + 77px),calc((var(--ht,110px) + 100% - var(--hb,170px))/2 - 10px),calc(100% - var(--tbh,60px) - 101px))}.cg.imm .cg-scene .cg-box{top:var(--box-y)}.cg.imm .cg-scene .cg-pctag{top:calc(var(--box-y) - 66px)}.cg.imm .cg-scene .cg-pcb{top:calc(var(--box-y) + 50px)}.cg .cg-scene>.cg-rush{position:absolute;z-index:5;top:calc(var(--box-y,47%) + 72px);left:50%;width:min(58%,210px);transform:translateX(-50%);height:16px;pointer-events:none;margin:0;background:#181d2bcc}.cg .cg-scene>.cg-rush span{font-size:10px;line-height:14px;white-space:nowrap}.cg .cg-scene>.cg-rush.cg-hl{position:absolute}.cg.imm>.cg-sheet:not([hidden]){position:absolute;inset:auto 0 var(--tbh,60px);max-height:min(60dvh,560px);width:100%;box-sizing:border-box;flex:none}.cg.imm>.cg-sheet:not([hidden]) .cg-sh-hd{display:flex}.cg-sheet[data-k=tab]>.cg-sh-bd>.cg-quick,.cg-sheet .cg-quick[hidden]{display:none!important}.cg-sheet[data-k=ms] .cg-quick:not([hidden]){display:flex;flex-wrap:wrap;overflow:visible}.cg-sheet[data-k=ms] .cg-quick .cg-chip{min-height:44px;max-width:100%}';
+var PET_CSS='.cg-activities{display:flex;gap:6px;min-width:0}.cg-activities[hidden]{display:none!important}.cg-activities>button{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cg-activities>.cg-pet-open{flex:0 1 43%;text-align:center}.cg-activities>.cg-pet-open:only-child,.cg-activities>.cg-sp[hidden]+.cg-pet-open{flex:1} .cg-pet-open{min-height:44px;width:100%;border-radius:10px;border:1px solid #826696;background:#261d35;color:#f3dcff;padding:6px 8px;text-align:left;font:inherit;font-size:12px;font-weight:750;line-height:1.2}.cg-pet-open[hidden],.cg-pet-sprite[hidden]{display:none!important}.cg-pet-open:focus-visible,.cg-pet-book button:focus-visible{outline:2px solid #eaaefa;outline-offset:2px}.cg-pet-sprite{position:absolute;bottom:calc(var(--hb,190px) + 22px);left:9%;width:clamp(38px,12vw,65px);height:auto;z-index:4;filter:drop-shadow(0 3px 4px #17101b88);pointer-events:none;transform-origin:bottom}.cg-pet-sprite svg,.cg-pet-icon svg{display:block;width:100%;height:auto}.cg-pet-sprite.pet-wave{animation:cgPetWave .72s ease-out}.cg-pet-sprite[data-p="1"].pet-wave,.cg-pet-sprite[data-p="5"].pet-wave{animation-name:cgPetDuck}.cg-pet-sprite[data-p="2"].pet-wave,.cg-pet-sprite[data-p="4"].pet-wave{animation-name:cgPetRoll}.cg-pet-sprite[data-p="3"].pet-wave{animation-name:cgPetFlash}@keyframes cgPetWave{30%{transform:translateY(-9px) rotate(-10deg)}60%{transform:translateY(-3px) rotate(6deg)}}@keyframes cgPetDuck{36%{transform:scaleY(.67) translateX(-6px)}72%{transform:translateY(-3px)}}@keyframes cgPetRoll{48%{transform:translateX(14px) rotate(22deg)}78%{transform:rotate(-13deg)}}@keyframes cgPetFlash{38%{filter:drop-shadow(0 0 14px #ffec9c);transform:scale(1.05)}}.cg-pet-book{text-align:left;max-height:min(66vh,560px);overflow:auto;overscroll-behavior:contain;padding:2px}.cg-pet-book h3{margin:4px 0}.cg-pet-book p{margin:6px 0 9px;line-height:1.4}.cg-pet-book .pet-detail{border:1px solid #725a82;background:#211a2e;padding:9px;border-radius:11px;margin:8px 0}.cg-pet-book .pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.cg-pet-book button{min-height:44px;min-width:0}.cg-pet-book .pet-tile{background:#1c1b31;border:1px solid #4d4164;color:#fff;border-radius:9px;padding:5px;line-height:1.2;font:inherit;font-size:12px;text-align:left}.cg-pet-book .pet-tile[aria-pressed="true"]{border-color:#f1b3ff;background:#47315c}.cg-pet-icon{display:block;width:33px}.cg-pet-icon.empty{font-size:24px;line-height:1.2}.cg-pet-book .pet-tile small{display:block;color:#e2c9ec;font-size:10px;margin-top:3px}.cg-pet-book .pet-actions{display:flex;flex-wrap:wrap;gap:6px}.cg-pet-book .pet-actions>.cg-btn{flex:1 1 95px}.cg-pet-book .pet-hint{font-size:12px;color:#e6c5ff}@media(prefers-reduced-motion:reduce){.cg-pet-sprite.pet-wave{animation:none!important}}';
+function petCount(m){ var n=0; for(var j=0;j<PETS.length;j++) if(m&(1<<j)) n++; return n; }
+function petNorm(o){
+  o=o&&typeof o==='object'?o:{};
+  function id(n){ return Number.isInteger(n)&&n>=0&&n<PETS.length?n:-1; }
+  var own=((Number(o.own)||0)|0)&63, on=id(o.on), q=id(o.q);
+  return {own:own,on:on>=0&&(own&(1<<on))?on:-1,q:q>=0&&!(own&(1<<q))?q:-1,
+    photo:(((Number(o.photo)||0)|0)&own),base:Math.max(0,Math.floor(fin(o.base,0))),updated:Math.max(0,fin(o.updated,0))};
+}
+function petArt(i){
+  var p=PETS[i], d=[
+   '<path fill="#6e9fd5" d="M13 17C1 10 0 32 11 37l9-4m18-16c13-7 17 14 7 20l-10-4"/><path d="M14 22C14 9 41 9 42 24l-1 8c-1 6-8 7-10 4l-1-9c-1-2-4-2-5 0l1 10c-8 1-12-4-12-10z"/><path fill="none" d="M30 28v13c2 4 8 2 9-1"/><circle cx="23" cy="23" r="1.5"/><circle cx="35" cy="23" r="1.5"/>',
+   '<circle cx="15" cy="16" r="7"/><circle cx="42" cy="16" r="7"/><path d="M12 25c0-15 32-15 34 0v7c-3 13-32 13-34 0z"/><path fill="#ffe6ae" d="M18 31c4-4 18-4 22 0v3c-3 7-19 7-22 0z"/><path fill="none" d="M24 14l3 5m7-5-3 5M14 24l6 2m-6 4 5 1m26-7-6 2m6 4-5 1"/><circle cx="23" cy="25" r="1.6"/><circle cx="35" cy="25" r="1.6"/><path d="M26 31h6l-3 3z"/>',
+   '<path d="M9 30c3-1 4-5 4-8C13 6 44 5 44 22c0 6 4 7 6 10 2 4-4 9-8 5-2 8-7 6-10 1-3 6-8 6-10 0-4 5-9 5-10-1-7 1-8-6-3-7z"/><path fill="none" d="M21 32c0 3-2 4-3 5m18-4c1 3 3 4 4 4"/><circle cx="23" cy="24" r="2"/><circle cx="35" cy="24" r="2"/><path fill="none" d="M27 30q2 3 4 0"/>',
+   '<path fill="none" d="M27 15C26 4 35 4 42 10"/><circle fill="#ffe68f" cx="44" cy="11" r="5"/><path d="M17 23L5 16l1 19 12-3c6 13 35 10 34-4-1-15-27-18-35-5z"/><circle fill="#ebfff0" cx="36" cy="23" r="5"/><circle cx="38" cy="24" r="1.4"/><path fill="none" d="M38 33l11-3m-8 3 1 2 2-3"/>',
+   '<path d="M9 32c-8-1-9 7 0 7l11-3c12 6 27 2 30-9l4-1-5-4-7 1C35 8 11 13 9 32z"/><path fill="none" d="M13 24l6 4 4-9 6 5 4-8 7 7m-22 6 4 5 6-10 7 8 5-9"/><circle cx="47" cy="26" r="1.3"/><path fill="none" d="M22 37l-2 4m16-4 1 4"/>',
+   '<path d="M10 20C4 4 14 8 22 14l12 0c9-8 16-8 12 6 6 5 4 17-4 18-7 7-21 6-28 0-9-1-11-13-4-18z"/><path fill="#fff0d8" d="M13 28l10-5 5 4 4-4 12 5-1 6-13 5-15-5z"/><path fill="none" d="M18 15l-5-3m26 3 5-3m-25 17h4m12 0h4"/><path d="M26 32h6l-3 3z"/>'
+  ][i];
+  return '<svg viewBox="0 0 56 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="'+p.color+'" stroke="#271d30" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</g></svg>';
+}
+function petReady(){ return S&&S.pet&&(S.pet.own>0||S.sp.total>0); }
+function petProgress(){ return Math.max(0,S.st.dels-S.pet.base); }
+function activityRow(){
+  var row=$('#cgActivities'),a=$('#cgSpecial'),b=$('#cgPetOpen');
+  if(row&&a&&b){ var h=a.hidden&&b.hidden; if(row.hidden!==h) row.hidden=h; }
+}
+function petPaint(){
+  var btn=$('#cgPetOpen'), spr=$('#cgPetSprite'); if(!btn||!spr||!S) return;
+  var show=petReady(), o=S.pet, id=o.on;
+  if(btn.hidden===!!show) btn.hidden=!show;
+  var title='🐾 배송 짝꿍';
+  if(show) title=!o.own?'🐾 첫 배송 짝꿍 고르기':o.q>=0?('📦 수상한 의뢰 '+Math.min(petProgress(),PETS[o.q].need)+'/'+PETS[o.q].need+(petProgress()>=PETS[o.q].need?' · 만나기':'')):'🐾 배송 짝꿍 '+petCount(o.own)+'/'+PETS.length;
+  if(btn.textContent!==title) btn.textContent=title;
+  activityRow();
+  if(spr.hidden!==(id<0)) spr.hidden=id<0;
+  if(id>=0&&spr.getAttribute('data-p')!==String(id)){ spr.setAttribute('data-p',String(id)); spr.innerHTML=petArt(id); }
+}
+function petNudge(){
+  petPaint();
+  var spr=$('#cgPetSprite');
+  if(spr&&!spr.hidden&&!reduced()&&!spr.classList.contains('pet-wave')){
+    spr.classList.add('pet-wave');setTimeout(function(){spr.classList.remove('pet-wave');},760);
+  }
+}
+function petOnSpecial(id){
+  if(!petReady()) return '';
+  var o=S.pet, p=PETS[o.on]; petNudge();
+  if(!p||p.special!==id) return '';
+  var bit=1<<o.on, fresh=!(o.photo&bit);
+  if(fresh){ o.photo|=bit; o.updated=Date.now(); }
+  return (fresh?'📸 사진첩 추가! ':'')+p.scene;
+}
+function petTile(i,n,tail,action,on){
+  return '<button type="button" class="pet-tile" data-cg="'+action+'" data-i="'+i+'" aria-pressed="'+(on?'true':'false')+'">'+
+    (n?'<span class="cg-pet-icon">'+petArt(i)+'</span>':'<span class="cg-pet-icon empty">📦</span>')+'<b>'+(n?PETS[i].n:'수상한 상자 '+(i+1))+'</b><small>'+tail+'</small></button>';
+}
+function petRegion(){
+  if(!petReady()) return '<div class="cg-pet-book"><h3>배송 짝꿍</h3><p>첫 특수 배송을 완료하면 만날 수 있어요.</p><button class="cg-btn" type="button" data-cg="close">닫기</button></div>';
+  var o=S.pet, tiles='', detail='', view=T.petView;
+  if(!o.own){
+    for(var i=0;i<3;i++) tiles+=petTile(i,true,PETS[i].line,'petfirst',false);
+    detail='<p>첫 짝꿍을 한 마리 골라요. 나머지는 수상한 배송 의뢰로 만날 수 있어요.</p>';
+  }else{
+    if(!Number.isInteger(view)||view<0||view>=PETS.length) view=o.on>=0?o.on:0;
+    for(var j=0;j<PETS.length;j++){
+      var owned=!!(o.own&(1<<j));
+      tiles+=petTile(j,owned,owned?(o.on===j?'동행 중':(o.photo&(1<<j)?'사진 2/2':'사진 1/2')):(o.q===j?'배송 진행 중':'의뢰 확인'),'petview',view===j);
+    }
+    var p=PETS[view], vBit=1<<view, q=o.q, qP=PETS[q], vOwned=!!(o.own&vBit), prog=qP?Math.min(qP.need,petProgress()):0;
+    if(qP){
+      detail+='<div class="pet-detail"><b>📦 '+qP.task+'</b><p>일반 배송 '+prog+'/'+qP.need+'건 · 평소대로 상자를 누르면 돼요.</p>'+
+        (prog===qP.need?'<button type="button" class="cg-btn go" data-cg="petclaim" data-i="'+q+'">짝꿍 만나기</button>':'')+'</div>';
+    }
+    if(vOwned){
+      if(T.petArrival===view){ detail+='<div class="pet-detail" role="status"><span class="cg-pet-icon">'+petArt(view)+'</span><b>🎉 수상한 상자에서 '+p.n+' 등장!</b></div>'; }
+      detail+='<div class="pet-detail"><b>'+p.ic+' '+p.n+' · '+p.line+'</b><p>✅ 첫 출근 사진<br>'+(o.photo&vBit?'✅ '+p.scene:('📷 사진 힌트: '+SP_CASES[p.special].n+' 특수 배송에 함께 가 보세요.'))+'</p><div class="pet-actions">'+
+        (o.on===view?'<button type="button" class="cg-btn" data-cg="petrest">캠프에서 쉬기</button>':'<button type="button" class="cg-btn go" data-cg="petequip" data-i="'+view+'">같이 배송하기</button>')+'</div></div>';
+    }else{
+      detail+='<div class="pet-detail"><b>📦 수상한 배송 의뢰</b><p>'+p.clue+'</p><p class="pet-hint">일반 배송 '+p.need+'건을 마치면 짝꿍이 합류해요. 의뢰를 바꿔도 이미 한 배송은 남아요.</p>'+
+        (q===view?'':('<button type="button" class="cg-btn go" data-cg="petpick" data-i="'+view+'">'+(q<0?'이 의뢰 추적':'이 의뢰로 바꾸기')+'</button>'))+'</div>';
+    }
+  }
+  return '<div class="cg-pet-book"><h3 tabindex="-1">배송 짝꿍 · '+petCount(o.own)+'/'+PETS.length+'</h3>'+detail+'<div class="pet-grid">'+tiles+'</div><button type="button" class="cg-btn" data-cg="close">닫기</button></div>';
+}
+function petOpen(){
+  if(!petReady()||T.modalOpen) return false;
+  var o=S.pet; T.petArrival=-1;
+  if(o.q>=0) T.petView=o.q;
+  else if(o.on>=0) T.petView=o.on;
+  queueModal(petRegion); return true;
+}
+function petRefresh(){
+  petPaint();
+  var pane=$('#cgModalBox'), book=pane&&pane.querySelector('.cg-pet-book');
+  if(!book) return;
+  var y=book.scrollTop;
+  pane.innerHTML=petRegion();
+  book=pane.querySelector('.cg-pet-book');
+  if(book){ book.scrollTop=y; var h=book.querySelector('h3'); if(h) h.focus({preventScroll:true}); }
+}
+function petAct(a,i){
+  if(a==='petopen') return petOpen();
+  if(!petReady()) return false;
+  var o=S.pet, valid=Number.isInteger(i)&&i>=0&&i<PETS.length, owned=valid&&!!(o.own&(1<<i));
+  if(a==='petview'&&valid){ T.petView=i; petRefresh(); return true; }
+  if(a==='petfirst'&&valid&&i<3&&!o.own){ o.own|=1<<i; o.on=i; T.petView=i; T.petArrival=i; }
+  else if(a==='petpick'&&valid&&o.own&&!owned&&o.q!==i){ if(o.q<0) o.base=S.st.dels; o.q=i; T.petView=i; }
+  else if(a==='petclaim'&&valid&&!owned&&o.q===i&&petProgress()>=PETS[i].need){
+    o.own|=1<<i; o.on=i; o.q=-1; o.base=0; T.petView=i; T.petArrival=i;
+    toast(PETS[i].ic+' '+PETS[i].n+' 합류! 첫 출근 사진을 찍었어요.');
+  }else if(a==='petequip'&&owned){ o.on=i; }
+  else if(a==='petrest'&&o.on>=0){ o.on=-1; }
+  else return false;
+  o.updated=Date.now(); touch(true); petRefresh(); return true;
+}
+
 /* Optional courier jobs use ordinary taps without replacing normal parcels. */
 var SP_CASES=[
   {ic:'💧',n:'생수 12박스',d:'엘리베이터가 고장 났대요. 물은 한 병도 빠지면 안 됩니다.',nTap:36,time:60,note:'엘리베이터는 마지막 박스를 올리자마자 고쳐졌습니다.'},
@@ -1334,8 +1460,9 @@ function spFinish(at){
   if(staff?now<a.end:(now>a.end||a.got<spNeed(a))) return false;
   var z=SP_CASES[a.id];
   o.active=null; o.done++; o.total++; o.mask|=1<<a.id; o.gate=S.st.dels+4; o.updated=now;
+  var petNote=petOnSpecial(a.id);
   earn(a.reward); touch(true); spPaint(now); paintTop(true);
-  banner('<b>'+z.ic+' 특수 배송 완료 · '+won(a.reward)+'</b><i>'+esc(z.note)+'</i>','ach',4200); sWin();
+  banner('<b>'+z.ic+' 특수 배송 완료 · '+won(a.reward)+'</b><i>'+esc(petNote||z.note)+'</i>','ach',petNote?5200:4200); sWin();
   return true;
 }
 function spTally(now){
@@ -1347,7 +1474,7 @@ function spTally(now){
 }
 function spPaint(now){
   var el=$('#cgSpecial'); if(!el||!S) return;
-  if(S.st.dels<8){ if(!el.hidden) el.hidden=true; return; }
+  if(S.st.dels<8){ if(!el.hidden) el.hidden=true; activityRow(); return; }
   var o=spSyncDay(), a=o.active, t='';
   if(a&&a.mode!=='staff'&&now>a.end){
     o.active=null; o.gate=S.st.dels; o.updated=now; a=null; touch(true);
@@ -1361,6 +1488,7 @@ function spPaint(now){
   }
   if(el.hidden!==!t) el.hidden=!t;
   if(t&&el.textContent!==t) el.textContent=t;
+  activityRow();
 }
 function spOpen(){
   var now=Date.now(); spPaint(now);
@@ -1394,7 +1522,7 @@ function deliver(){
   var v=tapNow()*pc.need*0.35*p.x*(1+cardB('del'))*comboMult()*znPcX(), extra='';
   if(p.fresh&&now-pc.t0<=p.fresh*1000){ v*=1.5; extra='신선 보너스 ×1.5'; }
   earn(v);
-  S.st.dels++; msProg('del',1); tmDel();
+  S.st.dels++; msProg('del',1); tmDel(); petNudge();
   if(p.star){ S.star+=p.star; extra='💎 VIP 고객 · ⭐ 별점 +'+p.star; }
   if(p.box){ S.box+=1; S.st.golds++; extra='🎁 선물상자 +1'; }
   var sc=$('#cgScene'), r=sc?sc.getBoundingClientRect():{width:300,height:220};
@@ -1910,7 +2038,7 @@ function onSet(el){
 
 /* ---------- 빠른 줄 · 다음 목표 · 탭 ---------- */
 function paintQuick(force){
-  var el=$('#cgQuick'); if(!el) return;
+  var el=$('#cgQuick'); if(!el||T.sheet!=='ms') return;
   var now=Date.now(); if(!force&&now-T.qAt<450) return; T.qAt=now;
   var h=quickChip();
   if(has('rush')){ var l=rushLeft(); h+='<button type="button" class="cg-chip'+(l?'':' hot')+'" data-cg="rush">🎯 '+(l?'러시 '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2):'러시 준비!')+'</button>'; }
@@ -1932,15 +2060,14 @@ function paintGoal(){
     t=p>=1?'✅ 베테랑 기사를 처음 고용할 수 있어요':'🎯 첫 베테랑 기사까지 '+won(Math.ceil(hc-S.m));
   }else if(!has('veh')){
     var r=careerOf(S.st.earnAll), nx=CAREER[r+1];
-    if(nx){ t='🎯 다음 승진 · '+nx.n+' ('+won(nx.t)+'까지 벌기)'; p=(S.st.earnAll-CAREER[r].t)/(nx.t-CAREER[r].t); act='rec'; }
+    if(nx){ t='목표: '+nx.n+'까지 '+won(Math.max(0,Math.ceil(nx.t-S.st.earnAll))); p=(S.st.earnAll-CAREER[r].t)/(nx.t-CAREER[r].t); act='rec'; }
   }else if(S.veh<VEH.length-1){
     var v=VEH[S.veh+1]; t='🎯 '+v.ic+' '+v.n+'까지 '+won(Math.max(0,Math.ceil(v.c-S.m)))+' 더'; p=S.m/v.c; act='veh';
     if(p>=1) t='✅ '+v.ic+' '+v.n+' 살 수 있어요! 눌러서 차량 탭으로';
   }else if(canRebirth()){ t='🌅 새 출발로 명성 +'+fameGain()+' 받을 수 있어요'; p=1; act='rec'; }
-  if(!t){ if(!el.hidden) el.hidden=true; return; }
-  if(el.hidden) el.hidden=false;
+  if(!t){ t='성장 기록 보기'; act='rec'; }
   if(el.getAttribute('data-go')!==act) el.setAttribute('data-go',act);
-  var tx=el.querySelector('span'), bar=el.querySelector('i');
+  var tx=el.querySelector('.goal-text'), bar=el.querySelector('.goal-fill');
   if(tx&&tx.textContent!==t) tx.textContent=t;
   paintProgress(bar,Math.max(0,Math.min(1,p)));
   if(el.classList.contains('ready')!==(p>=1)) el.classList.toggle('ready',p>=1);
@@ -1993,20 +2120,18 @@ function sheetTitle(k){
 }
 function sheetOpen(k,quiet){
   var s=$('#cgSheet'), b=$('#cgShBg'); if(!s) return;
-  var dk=dkDocked(); s.classList.toggle('dock',dk);
-  if(dk){ T.sheet=k; s.setAttribute('data-k',k); var t2=$('#cgShT'); if(t2) t2.textContent=sheetTitle(k); s.hidden=false; if(b) b.hidden=true; renderTabs(); if(k==='tab') renderList(true); else paintMs(); var b2=$('#cgShBd'); if(b2) b2.scrollTop=0; if(!quiet) sClick(); if(T.layHb!=null){ T.layHb=null; setTimeout(layoutImm,0); } return; }
+  s.classList.remove('dock');
   var was=!s.hidden;
   T.sheet=k; s.setAttribute('data-k',k);
   var tt=$('#cgShT'); if(tt) tt.textContent=sheetTitle(k);
   s.hidden=false; if(b) b.hidden=false;
-  renderTabs(); if(k==='tab') renderList(true); else paintMs();
+  renderTabs(); if(k==='tab') renderList(true); else { paintMs(); paintQuick(true); }
   var bd=$('#cgShBd'); if(bd&&!was) bd.scrollTop=0;
   if(!was){ if(!mo(s,{y:['100%','0%']},{type:'spring',stiffness:420,damping:36})) cssPop(s,'up'); if(b) mo(b,{opacity:[0,1]},{duration:0.2}); }
   sClick();
 }
 function sheetClose(){
   var s=$('#cgSheet'), b=$('#cgShBg');
-  if(dkDocked()){ if(T.sheet!=='tab') sheetOpen('tab'); return; }
   if(!s||s.hidden){ T.sheet=null; return; }
   T.sheet=null; renderTabs();
   var done=function(){ if(!T.sheet){ s.hidden=true; if(b) b.hidden=true; } };
@@ -2027,9 +2152,10 @@ function bindImmLayout(){
 }
 function layoutImm(){
   if(!T.imm||!ROOT) return;
-  var r=ROOT.getBoundingClientRect(), mn=$('.cg-money'), ru=$('#cgRushWrap');
-  var hud=$('#cgHud'), tb=(hud&&hud.offsetParent)?hud:mn, ht=tb?Math.round(tb.getBoundingClientRect().bottom-r.top):160, hb=ru?Math.round(r.bottom-ru.getBoundingClientRect().top+6):200;
-  var tbs=$('#cgTabs'), tbh=tbs?Math.round(r.bottom-tbs.getBoundingClientRect().top):0;
+  var r=ROOT.getBoundingClientRect(), hud=$('#cgHud'), tb=(hud&&hud.offsetParent)?hud:$('.cg-money');
+  var ht=tb?Math.round(tb.getBoundingClientRect().bottom-r.top):160, tabs=$('#cgTabs');
+  var tbh=tabs?Math.round(r.bottom-tabs.getBoundingClientRect().top):60;
+  var hb=Math.max(tbh+48,Math.round(r.height*0.23));
   if(T.layHt!==ht){ T.layHt=ht; ROOT.style.setProperty('--ht',ht+'px'); }
   if(T.layHb!==hb){ T.layHb=hb; ROOT.style.setProperty('--hb',hb+'px'); }
 
@@ -3884,17 +4010,8 @@ function dkPulse(){
   var mv=$('#cgMoney'); if(!mv) return;
   if(!mo(mv,{scale:[1.13,1]},{duration:0.22})) cssPop(mv,'pop');
 }
-/* 바닥 구매판: 몰입 모드에선 시트를 화면 아래에 늘 붙여 둬요 */
-function dkDocked(){ return !!(T.imm&&ROOT&&ROOT.classList.contains('imm')); }
-function dkEnsure(){
-  if(!dkDocked()) return;
-  var s=$('#cgSheet'); if(!s) return;
-  if(!s.classList.contains('dock')) s.classList.add('dock');
-  if(!T.sheet||s.hidden) sheetOpen('tab',true);
-}
 function dkTick(now){
   if(!S) return;
-  if(dkDocked()&&(!T.sheet||!T.dkOk)){ T.dkOk=1; dkEnsure(); }
   dkPaintSk(now,false); dkCrewTick(now);
   if(T.skAct&&(T.skAct.rush||0)>now&&!T.modalOpen){
     if(!T.skRushAt||now-T.skRushAt>=83){
@@ -4009,7 +4126,7 @@ function fresh(){
   var now=Date.now();
   return {v:VER,at:now,seen:now,rb:0,m:0,fame:0,star:0,eq:[],hp:[],veh:0,perk:{},ach:{},
     st:{taps:0,earnAll:0,earnRun:0,calls:0,peaks:0,buys:0,play:0,bestCps:0,days:0,hire:0,combo:0,dels:0,rushBest:0,events:0,boxes:0,golds:0,invWin:0,invNet:0,invNetAt:0},
-    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),ev:EC_VER};
+    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),pet:petNorm(null),ev:EC_VER};
 }
 function fin(v,d){ v=Number(v); return isFinite(v)?v:d; }
 function norm(o){
@@ -4068,6 +4185,7 @@ function norm(o){
   r.look=lkNorm(o&&o.look);
   r.tm=tmNorm(o&&o.tm);
   r.sp=spNorm(o.sp);
+  r.pet=petNorm(o.pet);
   ecMigrate(r,o);
   return r;
 }
@@ -4351,11 +4469,8 @@ function paintTop(force){
   set('#cgFame',fmt(S.fame));
   set('#cgBoxN',fmt(S.box));
   set('#cgRank',(S.co&&rk>=unlockAt('ceo')?S.co+' ':'')+CAREER[rk].n);
-  var nx=CAREER[rk+1];
-  set('#cgRankSub',(S.att.mo?'🏅 개근왕'+(S.att.mo>1?'×'+S.att.mo:'')+' · ':'')+(nx?('다음 '+nx.n+'까지 '+won(Math.max(0,nx.t-S.st.earnAll))):'최고 자리에 올랐어요'));
   var dt=$('#cgAttDot'); if(dt){ var un=!attToday(); if(dt.hidden===un) dt.hidden=!un; }
   manDress(false);
-  var cb=$('#cgCarBar'); paintProgress(cb,nx?Math.max(0,Math.min(1,(S.st.earnAll-CAREER[rk].t)/(nx.t-CAREER[rk].t))):1);
   var rb=$('#cgRushBar'); paintProgress(rb,peakOn()?Math.max(0,(T.peakUntil-Date.now())/(peakLen()*1000)):T.rush);
   var rt=$('#cgRushTx'); if(rt){ var tt=peakOn()?('⚡ 피크 타임 '+Math.ceil((T.peakUntil-Date.now())/1000)+'초'):('피크 게이지 '+Math.floor(T.rush*100)+'% · 연타로 채워요'); if(rt.textContent!==tt) rt.textContent=tt; }
   var bf=$('#cgBuffs');
@@ -4466,7 +4581,7 @@ function setTab(t){
   sClick();
   renderList(true);
 }
-function paintAll(){ calc(); paintVeh(false); paintTop(true); paintMs(); renderTabs(); renderList(true); paintQuick(true); paintGoal(); spPaint(Date.now()); paintCombo(); if(T.pc) paintParcel(false); }
+function paintAll(){ calc(); paintVeh(false); paintTop(true); paintMs(); renderTabs(); renderList(true); paintQuick(true); paintGoal(); spPaint(Date.now()); petPaint(); paintCombo(); if(T.pc) paintParcel(false); }
 
 function loop(){
   if(!T.on||!S) return;
@@ -6799,9 +6914,9 @@ function html(){
       '<div class="cg-pills"><span title="별점">⭐<b id="cgStar">0</b></span><span title="명성">🏅<b id="cgFame">0</b></span><span title="선물상자">🎁<b id="cgBoxN">0</b></span></div>'+
       '<button type="button" class="cg-ibtn cg-attb" data-cg="attopen" aria-label="출석체크">📅<i id="cgAttDot" hidden></i></button>'+
       '<button type="button" class="cg-ibtn" data-cg="set" aria-label="소리 설정">'+((SND.sfx||SND.bgm)?'⚙️':'🔇')+'</button></div>'+
-    '<div class="cg-hud" id="cgHud"><div class="hd-rk"><span class="vic" id="cgVehTop" hidden></span><span class="rk"><b id="cgRank">수습 기사</b><i id="cgRankSub"></i><u><s id="cgCarBar"></s></u></span><span class="cg-zone" id="cgZone"></span></div>'+
-      '<button type="button" class="cg-goal" id="cgGoal" data-cg="goal" hidden><i></i><span></span></button>'+
-      '<button type="button" class="cg-sp" id="cgSpecial" data-cg="spopen" hidden></button>'+
+    '<div class="cg-hud" id="cgHud"><button type="button" class="hd-rk cg-goal-card" id="cgGoal" data-cg="goal"><span class="vic" id="cgVehTop" hidden></span><span class="rk"><b id="cgRank">수습 기사</b><i class="goal-text"></i><u><s class="goal-fill"></s></u></span><span class="cg-zone" id="cgZone"></span></button>'+
+      '<div class="cg-activities" id="cgActivities" hidden><button type="button" class="cg-sp" id="cgSpecial" data-cg="spopen" hidden></button>'+
+      '<button type="button" class="cg-pet-open" id="cgPetOpen" data-cg="petopen" hidden></button></div>'+
       '<div class="cg-buffs" id="cgBuffs"></div></div>'+
     '<div class="cg-scene" id="cgScene" data-sc="0" role="button" tabindex="0" aria-label="택배 상자를 눌러 배송하기">'+
       lvSky()+'<div class="cg-stars"></div><div class="cg-city"></div><div class="cg-deco" id="cgDeco"></div><div class="cg-town" id="cgTown" aria-hidden="true"></div><div class="cg-road"><i></i></div>'+lvLayers()+
@@ -6811,18 +6926,17 @@ function html(){
       '<div class="cg-pctag" id="cgPcTag"></div>'+
       '<div class="cg-box" id="cgBox"><span class="cg-box-in">📦</span></div>'+
       '<div class="cg-pcb"><i id="cgPcBar"></i></div>'+
+    '<div class="cg-rush" id="cgRushWrap"><i id="cgRushBar"></i><span id="cgRushTx">피크 게이지 0%</span></div>'+
       '<div class="cg-hint" id="cgHint">상자를 톡톡 눌러 배송해요 · 연타하면 콤보!</div>'+
-      '<div class="cg-fx" id="cgFx"></div>'+
+      '<div class="cg-fx" id="cgFx"></div><div class="cg-pet-sprite" id="cgPetSprite" aria-hidden="true" hidden></div>'+
       '<button type="button" class="cg-call" id="cgCall" data-cg="call" hidden>📞<b>급한 콜!</b></button>'+
       '<button type="button" class="cg-ev" id="cgEv" data-cg="ev" hidden></button>'+
       '<div class="cg-ban" id="cgBan" hidden></div>'+dkSkHTML()+
     '</div>'+
-    '<div class="cg-rush" id="cgRushWrap"><i id="cgRushBar"></i><span id="cgRushTx">피크 게이지 0%</span></div>'+
-    '<div class="cg-quick" id="cgQuick" hidden></div>'+
     '<div class="cg-tabs" id="cgTabs" role="tablist" aria-label="성장 메뉴"></div>'+
     '<div class="cg-shbg" id="cgShBg" data-cg="shclose" hidden></div>'+
     '<div class="cg-sheet" id="cgSheet" hidden><div class="cg-sh-hd"><i class="hd"></i><b id="cgShT"></b><button type="button" class="cg-ibtn" data-cg="shclose" aria-label="닫기">✕</button></div><div class="cg-sh-bd" id="cgShBd">'+
-    '<div class="cg-ms" id="cgMs"></div>'+
+    '<div class="cg-quick" id="cgQuick" aria-label="분류 러시 및 바로가기" hidden></div><div class="cg-ms" id="cgMs"></div>'+
     '<div class="cg-qty" id="cgQty"><button type="button" class="cg-q on" data-q="1">×1</button><button type="button" class="cg-q" data-q="10">×10</button><button type="button" class="cg-q" data-q="100">×100</button><button type="button" class="cg-q" data-q="max">MAX</button></div>'+
     '<div class="cg-list" id="cgList"></div>'+
     '<p class="cg-note">게임 정산금·별점·명성·투자는 이 게임 안에서만 쓰는 점수예요. 퀵플렉스 EXP나 실제 돈과는 관계없어요.</p>'+
@@ -6885,6 +6999,7 @@ function bind(){
     else if(a==='gobox'){ setTab('card'); sheetOpen('tab'); }
     else if(a==='goinv'){ setTab('asset'); sheetOpen('tab'); }
     else if(a==='goal'){ var g=t.getAttribute('data-go'); if(g){ setTab(g); if(T.tab===g) sheetOpen('tab'); } }
+    else if(a.slice(0,3)==='pet') ok=petAct(a,Number(i));
     else if(a==='spopen') ok=spOpen();
     else if(a==='spstart') ok=spStart(Number(i),t.getAttribute('data-mode'));
     else if(a==='shclose') sheetClose();
@@ -6925,7 +7040,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);

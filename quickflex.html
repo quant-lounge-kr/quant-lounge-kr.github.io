@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-6">
+<meta name="qf-ver" content="2026.12.13-7">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7598,7 +7598,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-6';
+const QF_VER = '2026.12.13-7';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15657,6 +15657,10 @@ function cgMerge(L,R){
   o.st=st;
   var sl=L.sp||{}, sr=R.sp||{}, other=cgN(sr.updated)>cgN(sl.updated)?sr:(cgN(sr.updated)<cgN(sl.updated)?sl:(newer===R?sr:sl));
   o.sp=JSON.parse(JSON.stringify(other)); o.sp.mask=(cgN(sl.mask)|cgN(sr.mask))&7; o.sp.total=cgMx(sl.total,sr.total);
+  var pl=L.pet||{}, pr=R.pet||{}, ptL=cgN(pl.updated), ptR=cgN(pr.updated);
+  var pp=ptL===ptR?(newer===R?pr:pl):(ptR>ptL?pr:pl);
+  o.pet=JSON.parse(JSON.stringify(pp));
+  o.pet.own=(cgN(pl.own)|cgN(pr.own))&63; o.pet.photo=(cgN(pl.photo)|cgN(pr.photo))&o.pet.own;
   var ld=(L.day&&typeof L.day==='object')?L.day:null, rd=(R.day&&typeof R.day==='object')?R.day:null;
   if(ld&&rd&&ld.d===rd.d){
     var lm=Array.isArray(ld.ms)?ld.ms:[], rm=Array.isArray(rd.ms)?rd.ms:[], ms=[];
