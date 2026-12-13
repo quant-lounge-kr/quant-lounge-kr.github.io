@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-20">
+<meta name="qf-ver" content="2026.12.13-22">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6586,6 +6586,127 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 </main>
 
 <!-- ===== 🎪 v2026.12.11-8 · 독립 풀스크린 다크 엔터 라운지 ===== -->
+<style id="qfEntLoungeSkin">
+/* Entertainment lobby only. Game screens, home, wallet behavior and rankings are untouched. */
+#entView:has(#mgHub:not([hidden])){background:#101318}
+#mgHub{--lobby-paper:#f6f1e8;--lobby-muted:#b0b4bc;--lobby-line:#30343d;--lobby-fill:#1a1e25;--lobby-gold:#e8c995;max-width:1040px;margin:auto;color:var(--lobby-paper)}
+#mgHub .ent-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:2px 0 28px}
+#mgHub .ent-wallet{min-width:0;width:100%;display:flex;justify-content:flex-end;gap:8px}
+#mgHub .ent-w{min-width:0;flex:0 1 auto}
+#mgHub .ent-w-l1{gap:4px;flex-wrap:wrap;row-gap:3px}
+#mgHub .ent-w-l1 u{display:none}
+#mgHub .ent-exp{font-size:calc(14px * var(--fs-scale,1));font-weight:850;color:var(--lobby-paper);letter-spacing:-.018em;white-space:nowrap}
+#mgHub .ent-exp i{color:var(--lobby-muted);font-size:calc(8.5px * var(--fs-scale,1))}
+#mgHub .ent-lv{color:var(--lobby-gold);font-size:calc(10px * var(--fs-scale,1));background:#2b251f;padding:3px 5px;border-radius:5px}
+#mgHub .ent-tier{display:none}
+#mgHub .ent-back,#mgHub .ent-gift{min-height:44px;border:1px solid var(--lobby-line);border-radius:12px;padding:8px 10px;background:#1b1e25;color:var(--lobby-paper);font-size:calc(11px * var(--fs-scale,1));box-shadow:none;justify-content:center}
+#mgHub .ent-gift{color:var(--lobby-gold);border-color:#594735;background:#2a241c;font-weight:800}
+#mgHub .ent-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#mgHub .ent-icon svg{width:100%;height:100%;display:block}
+#mgHub .ent-gift .ent-icon{width:15px;height:15px}
+#mgHub .ent-head{margin:0 0 22px;padding:0 2px}
+#mgHub .ent-kicker{display:block;color:var(--lobby-gold);font-size:10px;font-weight:850;letter-spacing:.22em;line-height:1.4;margin-bottom:7px}
+#mgHub .ent-head h1{font-size:clamp(28px,8vw,43px);font-weight:830;line-height:1.2;letter-spacing:-.05em;color:var(--lobby-paper);text-shadow:none}
+#mgHub .ent-head p{color:var(--lobby-muted);font-size:calc(12px * var(--fs-scale,1));font-weight:530;line-height:1.55;margin:7px 0 0}
+#mgHub .ent-split{display:flex;gap:12px;align-items:center;margin:0 0 9px}
+#mgHub .ent-split h2{color:#e9e4dc;font-size:calc(14px * var(--fs-scale,1));font-weight:820;margin:0;letter-spacing:-.025em}
+#mgHub .ent-split::after{height:1px;background:#32353b;content:"";flex:1}
+#mgHub .ent-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 20px}
+#mgHub .ent-card,#mgHub .ent-banner{box-sizing:border-box;isolation:isolate;border-radius:15px;border:1px solid var(--lobby-line);background:var(--lobby-fill);box-shadow:none;min-width:0;transition:background-color .14s,border-color .14s;touch-action:manipulation}
+#mgHub .ent-card::after,#mgHub .ent-banner::after{display:none}
+#mgHub .ent-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:105px;padding:11px;position:relative}
+#mgHub .ent-card[data-g="courier"]{grid-column:1/-1;grid-row:1;min-height:153px;padding:14px;gap:11px;border-color:#544837;background:linear-gradient(109deg,#2b2721 0%,#211f1d 50%,#1b2027 100%);box-shadow:inset 0 1px 0 #f2d9ae14}
+#mgHub .ent-card .ent-card-ic,#mgHub .ent-banner .ent-bn-ic{box-sizing:border-box;width:34px;height:34px;border:1px solid #464039;border-radius:10px;display:grid;place-items:center;color:#e8ca98;background:#292722;filter:none;box-shadow:none}
+#mgHub .ent-card[data-g="dash"] .ent-card-ic{background:#26322f;border-color:#3c534e;color:#a7cbbd}
+#mgHub .ent-card[data-g="lotto"] .ent-card-ic{background:#2b2a34;border-color:#444155;color:#c2b8d8}
+#mgHub .ent-card-bd{margin:0;flex:initial;gap:4px;position:relative;z-index:1}
+#mgHub .ent-card[data-g="courier"] .ent-card-bd{width:min(74%,450px);gap:6px}
+#mgHub .ent-card-t{color:var(--lobby-paper);font-size:calc(14px * var(--fs-scale,1));font-weight:820;line-height:1.22;letter-spacing:-.03em;overflow-wrap:anywhere}
+#mgHub .ent-card[data-g="courier"] .ent-card-t{font-size:calc(19px * var(--fs-scale,1))}
+#mgHub .ent-card-d,#mgHub .ent-card:nth-child(3) .ent-card-d{font-style:normal;color:var(--lobby-muted);font-weight:540;font-size:calc(10.75px * var(--fs-scale,1));line-height:1.45;display:block;overflow:visible}
+#mgHub .ent-card-go,#mgHub .ent-card:nth-child(3) .ent-card-go{display:grid;place-items:center;position:absolute;top:10px;right:10px;width:28px;height:28px;box-sizing:border-box;padding:0;border-radius:9px;background:#242831;border:1px solid #3c414b;color:#d7d9de;font-size:15px;z-index:1}
+#mgHub .ent-card[data-g="courier"] .ent-card-go{background:#e9c995;color:#221a12;border-color:#ebce9b;right:13px;top:13px}
+#mgHub .ent-card:nth-child(3):not([data-g="courier"]){grid-column:auto}
+#mgHub .ent-courier-art{position:absolute;right:-6px;bottom:0;width:min(47%,235px);height:auto;pointer-events:none;z-index:0;opacity:.86}
+#mgHub .ent-card[data-g="courier"] .ent-card-bd{padding-right:20px}
+#mgHub .ent-card.slot{border-style:dashed;opacity:.75}
+#mgHub .ent-insight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 20px}
+#mgHub .ent-banner,#mgHub .ent-banner.saju{display:flex;align-items:center;text-align:left;min-height:66px;gap:8px;padding:9px;margin:0;background:#1a1e25;color:var(--lobby-paper)}
+#mgHub .ent-banner .ent-bn-ic{width:29px;height:29px;border-radius:8px;color:#cfc0e2;background:#2c2639;border-color:#4a4159}
+#mgHub .ent-banner.saju .ent-bn-ic{background:#2a2d36;color:#abbeca;border-color:#414b56}
+#mgHub .ent-bn-ic .ent-icon{width:16px;height:16px}
+#mgHub .ent-bn-tx b{color:var(--lobby-paper);font-size:calc(13px * var(--fs-scale,1));line-height:1.24;overflow-wrap:anywhere}
+#mgHub .ent-bn-tx i,#mgHub .ent-banner.saju .ent-bn-tx i{color:var(--lobby-muted);font-weight:540;font-size:calc(10px * var(--fs-scale,1));line-height:1.38}
+#mgHub .ent-bn-go{width:14px;padding:0;border:0;box-shadow:none;background:transparent;color:#dad5cb;justify-content:center}
+#mgHub .ent-bn-go svg{width:14px;height:14px}
+#mgHub .ent-rank{background:#191d24;box-shadow:none;border:1px solid var(--lobby-line);border-radius:15px;padding:12px;margin:0 0 12px}
+#mgHub .ent-rk-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center}
+#mgHub .ent-rk-t{color:var(--lobby-paper);font-weight:820;font-size:calc(14px * var(--fs-scale,1));gap:7px}
+#mgHub .ent-rk-t .ent-icon{width:16px;height:16px;color:var(--lobby-gold)}
+#mgHub .ent-rk-note{grid-column:2;grid-row:1;white-space:normal;color:var(--lobby-muted)}
+#mgHub .ent-rk-pills{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible}
+#mgHub .ent-rk-p{min-height:44px;padding:4px 2px;border-radius:8px;border:1px solid #3b414b;background:#232831;color:#b8beca;white-space:normal;word-break:keep-all;font-size:calc(10.5px * var(--fs-scale,1));box-shadow:none}
+#mgHub .ent-rk-p.on{background:#342c21;color:#f0d7ad;border:1px solid #765e3d}
+#mgHub .ent-rk-list .rk-empty{padding:13px 8px;color:#aab0bc;line-height:1.5}
+#mgHub .ent-rk-more{margin:5px 0 0;min-height:44px;color:var(--lobby-gold);border:1px solid #3a3f49;background:#232831;font-size:calc(11px * var(--fs-scale,1))}
+#mgHub .ent-legal{color:#979ea9;font-size:calc(9.5px * var(--fs-scale,1));line-height:1.65}
+#mgHub button:focus-visible{outline:2px solid #f4d59b;outline-offset:2px}
+@media(hover:hover){#mgHub .ent-card:hover,#mgHub .ent-banner:hover{border-color:#998366}#mgHub .ent-back:hover,#mgHub .ent-gift:hover{border-color:#998366}}
+@media(max-width:360px){#mgHub .ent-top{margin-bottom:22px;gap:5px}#mgHub .ent-wallet{gap:5px}#mgHub .ent-back,#mgHub .ent-gift{padding-inline:7px}#mgHub .ent-gift .ent-icon{display:none}#mgHub .ent-banner,#mgHub .ent-banner.saju{padding:8px;gap:6px}#mgHub .ent-bn-go{display:none}#mgHub .ent-card[data-g="courier"] .ent-card-bd{padding-right:7px}}
+@media(min-width:720px){#mgHub .ent-top{margin-bottom:32px}#mgHub .ent-games{gap:12px}#mgHub .ent-card[data-g="courier"]{min-height:188px;padding:18px}#mgHub .ent-card[data-g="courier"] .ent-card-t{font-size:calc(25px * var(--fs-scale,1))}#mgHub .ent-card{min-height:120px;padding:14px}#mgHub .ent-card-t{font-size:calc(16px * var(--fs-scale,1))}#mgHub .ent-card-d{font-size:calc(12px * var(--fs-scale,1))}#mgHub .ent-insight{gap:12px}}
+@media(prefers-reduced-motion:reduce){#mgHub button{transition:none}#mgHub button:active{transform:none}}
+
+/* Five hand-drawn moods in a shared late-shift lounge. */
+#entView:has(#mgHub:not([hidden])){background:radial-gradient(ellipse at 70% -6%,#2a2340 0%,#191c2a 27%,#10141d 61%);}
+#mgHub{--lobby-paper:#faf2e5;--lobby-muted:#c2bac6;--lobby-gold:#f4d299;--lobby-line:#3c394a}
+#mgHub .ent-head{position:relative;margin-bottom:21px}
+#mgHub .ent-kicker{color:#f6d6a6;letter-spacing:.19em}
+#mgHub .ent-head h1{color:#fff0e4}
+#mgHub .ent-head p{color:#c9bed0}
+#mgHub .ent-split::after{background:linear-gradient(90deg,#5a4c56,transparent)}
+#mgHub .ent-insight{margin-bottom:21px;gap:10px}
+#mgHub .ent-banner,#mgHub .ent-banner.saju{position:relative;isolation:isolate;min-height:127px;padding:11px 10px 11px 11px;align-items:stretch;gap:0;flex-direction:column;justify-content:space-between}
+#mgHub #mgFortune{background:linear-gradient(133deg,#372449,#21192e 83%);border-color:#695080;--card-fg:#fff1ed;--card-copy:#e2c4e6;--card-chip:#f4d5ee}
+#mgHub #mgSaju{background:linear-gradient(126deg,#e9d8b4,#cbb184);border-color:#ebd7ac;--card-fg:#30291f;--card-copy:#594c3c;--card-chip:#654737}
+#mgHub .ent-banner .ent-bn-ic{width:28px;height:28px;margin-bottom:11px;z-index:1}
+#mgHub #mgFortune .ent-bn-ic{color:#f5d4ef;border-color:#936fa3;background:#503459}
+#mgHub #mgSaju .ent-bn-ic{color:#474f3d;border-color:#a48a63;background:#dec799}
+#mgHub .ent-bn-tx{position:relative;z-index:1;justify-content:flex-end;flex:initial;width:100%;min-height:37px}
+#mgHub .ent-banner .ent-bn-tx b{color:var(--card-fg);font-weight:860;font-size:calc(14.5px * var(--fs-scale,1))}
+#mgHub .ent-banner .ent-bn-tx i,#mgHub .ent-banner.saju .ent-bn-tx i{color:var(--card-copy);font-weight:640;font-size:calc(10px * var(--fs-scale,1))}
+#mgHub .ent-banner .ent-bn-go{position:absolute;top:10px;right:9px;width:23px;height:23px;display:grid;place-items:center;border:1px solid #b5a0b56c;border-radius:7px;color:var(--card-chip);z-index:2}
+#mgHub #mgSaju .ent-bn-go{border-color:#7b5f4555}
+#mgHub .scene-art{position:absolute;bottom:0;right:0;width:72%;height:auto;pointer-events:none;z-index:0}
+#mgHub .ent-banner .scene-art{right:-13%;bottom:5%;width:92%;opacity:.72}
+#mgHub #mgSaju .scene-art{right:-20%;bottom:-2%;width:96%;opacity:.75}
+#mgHub #mgFortune .ent-bn-tx{padding:3px 0;background:linear-gradient(90deg,#291c3be6,#291c3b22 86%,transparent)}
+#mgHub #mgSaju .ent-bn-tx{padding:3px 0;background:linear-gradient(90deg,#e4d0aee6,#e4d0ae33 85%,transparent)}
+#mgHub .ent-card[data-g="courier"]{background:linear-gradient(112deg,#2a2635 0%,#392e43 50%,#2d3b53 100%);border-color:#786070;min-height:169px}
+#mgHub .ent-card[data-g="courier"] .ent-card-ic{background:#634345;color:#ffddb1;border-color:#976b68}
+#mgHub .ent-card[data-g="courier"] .ent-card-go{background:#ffd6a0;color:#33222a;border-color:#f0c387}
+#mgHub .ent-card[data-g="courier"] .scene-art{width:min(65%,365px);right:-1%;bottom:-1px;opacity:1}
+#mgHub .ent-card[data-g="courier"] .ent-card-bd{width:69%;padding:5px 0 4px;background:linear-gradient(90deg,#2c2738ee,#2c27389c 71%,transparent);border-radius:5px}
+#mgHub .ent-card[data-g="courier"] .ent-card-t{color:#fff1df}
+#mgHub .ent-card[data-g="courier"] .ent-card-d{color:#eed5c4}
+#mgHub .ent-card[data-g="dash"],#mgHub .ent-card[data-g="lotto"]{min-height:130px;justify-content:space-between}
+#mgHub .ent-card[data-g="dash"]{background:linear-gradient(132deg,#214341,#176160);border-color:#3c837a}
+#mgHub .ent-card[data-g="lotto"]{background:linear-gradient(132deg,#362438,#603956);border-color:#865c79}
+#mgHub .ent-card[data-g="dash"] .ent-card-ic{color:#a6f0c9;background:#2e534b;border-color:#638877}
+#mgHub .ent-card[data-g="lotto"] .ent-card-ic{color:#f7bacc;background:#4e304d;border-color:#8d627c}
+#mgHub .ent-card[data-g="dash"] .ent-card-go,#mgHub .ent-card[data-g="lotto"] .ent-card-go{background:#1414265c;border-color:#ffffff4b;color:#fff3e8}
+#mgHub .ent-card[data-g="dash"] .ent-card-bd{background:linear-gradient(90deg,#1f4743e8,#1f474371 72%,transparent)}
+#mgHub .ent-card[data-g="lotto"] .ent-card-bd{background:linear-gradient(90deg,#462944e8,#46294470 75%,transparent)}
+#mgHub .ent-card[data-g="dash"] .ent-card-d{color:#c9ece4}
+#mgHub .ent-card[data-g="lotto"] .ent-card-d{color:#f1d5e3}
+#mgHub .ent-card[data-g="lotto"] .scene-art,#mgHub .ent-card[data-g="dash"] .scene-art{bottom:8px;right:-9%;width:74%;opacity:.9}
+#mgHub .ent-card .ent-card-bd{min-height:42px;border-radius:4px;padding-block:2px}
+#mgHub .ent-rank{background:#1b1e2c;border-color:#3e3c50}
+#mgHub .ent-rk-p.on{background:#433447;color:#ffd8a2;border-color:#9a715f}
+@media(min-width:720px){#mgHub .ent-banner,#mgHub .ent-banner.saju{min-height:145px;padding:14px}#mgHub .ent-banner .scene-art,#mgHub #mgSaju .scene-art{width:45%;right:0;bottom:0}#mgHub .ent-card[data-g="courier"]{min-height:200px}#mgHub .ent-card[data-g="lotto"] .scene-art,#mgHub .ent-card[data-g="dash"] .scene-art{width:42%;bottom:0;right:0}}
+@media(max-width:719px){#mgHub .ent-card[data-g="dash"] .scene-art,#mgHub .ent-card[data-g="lotto"] .scene-art{bottom:24px;right:-8%;width:69%;opacity:.84}}
+#mgHub .ent-card[data-g="dash"] .ent-card-bd{background:linear-gradient(90deg,#1f4743,#1f4743d8 77%,#1f47434a)}
+#mgHub .ent-card[data-g="lotto"] .ent-card-bd{background:linear-gradient(90deg,#462944,#462944d8 77%,#4629444a)}
+</style>
 <div class="ent" id="entView" hidden>
   <div class="ent-scroll" id="entScroll">
     <div class="ent-shell">
@@ -6595,48 +6716,52 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <div class="ent-top mg-wallet">
           <button class="ent-back" id="mgHubBack" type="button" aria-label="홈으로 돌아가기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
-            <b>홈으로</b>
+            <b>홈</b>
           </button>
           <div class="ent-wallet">
             <span class="ent-w">
               <span class="ent-w-l1"><b class="ent-exp" id="mgExp">0<i>EXP</i></b><u>·</u><em class="ent-lv" id="mgLv">Lv.1</em></span>
               <i class="ent-tier" id="mgTier">새내기 퀵플렉서</i>
             </span>
-            <button class="ent-gift" id="mgGiftTop" type="button" aria-label="EXP 선물 보내기">🎁 <b>EXP 선물</b></button>
+            <button class="ent-gift" id="mgGiftTop" type="button" aria-label="EXP 선물 보내기"><span class="ent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C8 9 6.7 7.1 8.1 5.6 9.5 4 12 6.3 12 9Zm0 0c4 0 5.3-1.9 3.9-3.4C14.5 4 12 6.3 12 9Z"/></svg></span> <b>EXP 선물</b></button>
           </div>
         </div>
 
         <header class="ent-head">
-          <h1>🎪 엔터테인먼트</h1>
-          <p>잠깐 쉬어 가는 곳. 기록은 닉네임·레벨로 순위표에 올라가요.</p>
+          <span class="ent-kicker">QUICKFLEX · AFTER HOURS</span>
+          <h1>엔터테인먼트</h1>
+          <p>오늘의 운세부터 새벽 배송까지, 잠깐 쉬어 가요.</p>
         </header>
 
+        <section aria-labelledby="entInsightTitle"><div class="ent-split"><h2 id="entInsightTitle">운세와 사주</h2></div><div class="ent-insight">
         <button class="ent-banner" id="mgFortune" type="button" aria-haspopup="dialog" aria-label="오늘의 운세 보러 가기">
-          <span class="ent-bn-ic" aria-hidden="true">🔮</span>
-          <span class="ent-bn-tx"><b>오늘의 운세</b><i>생년월일로 보는 사주 일진 · 매일 새로 바뀌어요</i></span>
-          <span class="ent-bn-go">보러 가기
+          <svg class="scene-art" viewBox="0 0 160 112" fill="none" aria-hidden="true"><defs><radialGradient id="fortuneMoon"><stop stop-color="#fff1d4"/><stop offset="1" stop-color="#e7a7bb"/></radialGradient></defs><circle cx="103" cy="54" r="46" stroke="#d4a8ed" stroke-opacity=".35"/><ellipse cx="103" cy="54" rx="54" ry="21" transform="rotate(-27 103 54)" stroke="#e9b9fa" stroke-opacity=".65" stroke-dasharray="2 5"/><circle cx="104" cy="54" r="52" stroke="#d4a8ed" stroke-opacity=".18"/><path d="M115 23c-22 0-37 21-28 42 6 13 15 18 28 17-8 5-20 6-30 1a34 34 0 0 1 30-60Z" fill="url(#fortuneMoon)"/><path d="M125 29v12m-6-6h12m9 35v8m-4-4h8M66 26v10m-5-5h10m61 20v8m-4-4h8" stroke="#fff0d9" stroke-linecap="round"/><circle cx="59" cy="61" r="2" fill="#dcbdfd"/><circle cx="87" cy="16" r="1.5" fill="#fce7ba"/><circle cx="149" cy="48" r="1.5" fill="#dcbdfd"/><path d="m55 84 21-13 15 12 29 11 31-8" stroke="#d2a8f3" stroke-opacity=".65"/><path d="M55 83h.01m21-12h.01m15 12h.01m29 11h.01m31-8h.01" stroke="#f6e2ff" stroke-width="3" stroke-linecap="round"/></svg><span class="ent-bn-ic" aria-hidden="true"><span class="ent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.5" r="5.8"/><path d="M8 15.5h8l2 4H6zM14 7l1 .8.8 1.2"/></svg></span></span>
+          <span class="ent-bn-tx"><b>오늘의 운세</b><i>오늘의 기운 한 장</i></span>
+          <span class="ent-bn-go" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
           </span>
         </button>
 
         <button class="ent-banner saju" id="mgSaju" type="button" aria-haspopup="dialog" aria-label="사주풀이 보러 가기">
-          <span class="ent-bn-ic" aria-hidden="true">📜</span>
-          <span class="ent-bn-tx"><b>사주풀이</b><i>타고난 성향·재물운·올해 흐름까지 한 번에</i></span>
-          <span class="ent-bn-go">풀이 보기
+          <svg class="scene-art" viewBox="0 0 160 112" fill="none" aria-hidden="true"><defs><linearGradient id="sajuPaper"><stop stop-color="#fff0cb"/><stop offset="1" stop-color="#d4b17b"/></linearGradient></defs><circle cx="119" cy="37" r="23" fill="#b94c40" opacity=".85"/><path d="M53 89 75 59l11 8 15-23 12 15 12-9 29 34M51 99l33-21 15 5 21-18 39 28" stroke="#647d70" stroke-opacity=".6" stroke-width="1.4"/><path d="M130 90c-6 5-17 8-40 8-11 0-15-5-15-10V34c0-5 6-8 12-8h42c-7 1-10 6-10 12v44c0 5 5 8 11 8Z" fill="url(#sajuPaper)" stroke="#856443"/><path d="M81 26h52c6 0 8 7 4 12H83c-7 0-10-10-2-12Z" fill="#f4d9a4" stroke="#856443"/><path d="M77 84h44c-2 4 0 8 9 7H87c-7 0-12-3-10-7Z" fill="#eac991" stroke="#856443"/><path d="m92 48 13 0m-13 6 18-1m-18 7 17 0m-17 7 14-1m-15 7 12 0" stroke="#6e5c45" stroke-linecap="round"/><rect x="106" y="71" width="7" height="7" rx="1" fill="#b54c40"/><path d="M141 88q7-27 16-38m-14 28q-8-10-10-13m12 9q10-5 15-5m-11-5 3-13" stroke="#40594f" stroke-width="1.4" stroke-linecap="round"/></svg><span class="ent-bn-ic" aria-hidden="true"><span class="ent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h11a2 2 0 1 1 0 4h-2m0 0v10H5a2 2 0 0 1 0-4h1V7a2 2 0 1 1 4 0v2H7m4 4h3m-3 3h3"/></svg></span></span>
+          <span class="ent-bn-tx"><b>사주풀이</b><i>내 성향과 올해 흐름</i></span>
+          <span class="ent-bn-go" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
           </span>
         </button>
 
-        <div class="ent-games" id="mgLobby" role="tablist" aria-label="미니게임 선택"></div>
+        </div></section>
+
+        <section aria-labelledby="entGamesTitle"><div class="ent-split"><h2 id="entGamesTitle">미니게임</h2></div><div class="ent-games" id="mgLobby" role="tablist" aria-label="미니게임 선택"></div></section>
 
         <section class="ent-rank" aria-label="순위표">
           <div class="ent-rk-bar">
-            <span class="ent-rk-t">🏆 순위표</span>
+            <span class="ent-rk-t"><span class="ent-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M5 20v-6h4v6m2 0V6h4v14m2 0v-9h3v9"/></svg></span> 순위표</span>
             <div class="ent-rk-pills" id="entRkPills" role="tablist" aria-label="순위 종류">
-              <button class="ent-rk-p on" type="button" data-rk-tab="lotto" role="tab" aria-selected="true">🎱 로또</button>
-              <button class="ent-rk-p" type="button" data-rk-tab="dash" role="tab" aria-selected="false">🌅 새벽 질주</button>
-              <button class="ent-rk-p" type="button" data-rk-tab="cg" role="tab" aria-selected="false">🚚 택배기사</button>
-              <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
+              <button class="ent-rk-p on" type="button" data-rk-tab="lotto" role="tab" aria-selected="true">로또</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="dash" role="tab" aria-selected="false">새벽 질주</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="cg" role="tab" aria-selected="false">택배기사</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">성실왕</button>
             </div>
             <span class="ent-rk-note" id="entRkNote">불러오는 중…</span>
           </div>
@@ -7598,7 +7723,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-20';
+const QF_VER = '2026.12.13-22';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14008,20 +14133,22 @@ function mgAdminRefresh(){
 
 /* ---- 프레임워크: 로비 · 스테이지 · 게임 열기 ---- */
 var MG_CARD={ lotto:{tone:'gold',desc:'번호 뽑기 무료 · 응모 1게임 1,000 EXP.'},
-  courier:{tone:'blue',desc:'배송하고 승진해서 회사 대표까지. 집·건물·투자도 키워요.'},
-  dash:{tone:'mint',desc:'새벽 골목을 달리며 택배 배송. 잘 달리면 최대 2배.'} };
+  courier:{tone:'blue',desc:'배송부터 회사 대표까지. 내 배송팀을 키워요.'},
+  dash:{tone:'mint',desc:'새벽 골목을 달리는 택배 배송.'} };
 function mgBuildLobby(){
   var box=$('#mgLobby'); if(!box) return;
   var sub=$('#mgBarSub');
   if(sub) sub.textContent=MINIGAMES.map(function(g){ return g.name||g.id; }).join(' · ');
   var tag=$('#mgBarTag'); if(tag) tag.textContent=MINIGAMES.length+'종 OPEN';
-  var cards=MINIGAMES.map(function(g){
+  var lobbyOrder={courier:0,dash:1,lotto:2};
+  var lobbyIcons={"courier":"<span class=\"ent-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7M15 10v4h6\"/><circle cx=\"7\" cy=\"17.5\" r=\"2\"/><circle cx=\"17\" cy=\"17.5\" r=\"2\"/></svg></span>","dash":"<span class=\"ent-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 17h16M6 11l2-2m8 2 2-2M12 5v2m-4 10a4 4 0 0 1 8 0M5 20h14\"/></svg></span>","lotto":"<span class=\"ent-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.45\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M8 8h.01m8 0h.01m-4 4h.01m-4 4h.01m8 0h.01\" stroke-width=\"2.2\"/></svg></span>"}, cardScenes={"courier":"<svg class=\"scene-art scene-art-courier\" viewBox=\"0 0 246 154\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"sunCour\" x2=\"0\" y2=\"1\"><stop stop-color=\"#ffd697\"/><stop offset=\"1\" stop-color=\"#f0846f\"/></linearGradient><linearGradient id=\"roadCour\" x2=\"1\" y2=\"1\"><stop stop-color=\"#2d5665\"/><stop offset=\"1\" stop-color=\"#192c43\"/></linearGradient></defs><circle cx=\"177\" cy=\"52\" r=\"46\" fill=\"#ffbb7e\" fill-opacity=\".16\"/><circle cx=\"177\" cy=\"52\" r=\"34\" fill=\"url(#sunCour)\"/><path d=\"M108 89V54h31v14h13V51h16v28h15V65h13V46h19v19h8V55h23v56H106Z\" fill=\"#30485f\"/><path d=\"M144 87V67h31v16h8V70h19v33h15V67h14v12h15v31H132Z\" fill=\"#25394f\"/><path d=\"m95 120 61-33 90 16v51H53L95 120Z\" fill=\"url(#roadCour)\"/><path d=\"m141 131 26-13m13-6 17-8m-93 47 22-12\" stroke=\"#efd29e\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".65\"/><path d=\"M132 67h5v8h-5zm21-10h4v9h-4zm50-5h4v9h-4zm25 9h5v8h-5zm-16 17h4v7h-4zm-46-4h6v7h-6z\" fill=\"#ffce8b\" fill-opacity=\".71\"/><path d=\"M134 127h-5c-4 0-6-4-6-8v-20l36-16 26 8v23l-44 17\" fill=\"#dea770\" stroke=\"#302d3b\" stroke-width=\"1.5\"/><path d=\"M123 99l24 7 38-15M147 106v25\" stroke=\"#765542\" stroke-width=\"1.5\"/><path d=\"M147 131v-15l27-12 15 3 10 12v10l-34 13-18-5v-6Z\" fill=\"#f4d298\" stroke=\"#302d3b\" stroke-width=\"1.5\"/><path d=\"m174 107 14 3 7 9-17 6-9-12Z\" fill=\"#497187\"/><path d=\"M149 119l15 5v18\" stroke=\"#a97f60\" stroke-width=\"1.2\"/><ellipse cx=\"152\" cy=\"136\" rx=\"5.2\" ry=\"6.1\" fill=\"#242634\"/><ellipse cx=\"185\" cy=\"134\" rx=\"5.2\" ry=\"6.1\" fill=\"#242634\"/><path d=\"M200 128v-5l6-2m-13 10 3-1\" stroke=\"#fff0bc\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M110 87q-3-11-9-11-5 0-5 5-7-4-10 0\" stroke=\"#fac0a1\" stroke-width=\"1.2\" opacity=\".6\"/></svg>","dash":"<svg class=\"scene-art\" viewBox=\"0 0 160 105\" fill=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"dashGlow\" x2=\"1\" y2=\"1\"><stop stop-color=\"#cae7a4\"/><stop offset=\"1\" stop-color=\"#6ed0be\"/></linearGradient></defs><path d=\"m44 86 41-52 10 22 27-36 7 21h31v64H38z\" fill=\"#265654\" opacity=\".55\"/><path d=\"m51 88 25-14m-9 18 20-7m11 12 37-20m-18 23 32-15\" stroke=\"#bcebd7\" stroke-opacity=\".46\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M112 34 86 66h19l-9 27 35-38h-22l11-21h-8Z\" fill=\"url(#dashGlow)\" stroke=\"#dbf3bd\" stroke-width=\"1.4\"/><path d=\"m85 43-19 12m70-10 15-10m-12 21 21-7\" stroke=\"#6bc7b9\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"136\" cy=\"28\" r=\"3\" fill=\"#e7f1ad\"/></svg>","lotto":"<svg class=\"scene-art\" viewBox=\"0 0 160 105\" fill=\"none\" aria-hidden=\"true\"><defs><radialGradient id=\"lpA\" cx=\".29\" cy=\".27\" r=\".82\"><stop stop-color=\"#fbd991\"/><stop offset=\"1\" stop-color=\"#cb7440\"/></radialGradient><radialGradient id=\"lpB\" cx=\".26\" cy=\".24\" r=\".82\"><stop stop-color=\"#d6ebbb\"/><stop offset=\"1\" stop-color=\"#59886d\"/></radialGradient><radialGradient id=\"lpC\" cx=\".28\" cy=\".23\" r=\".82\"><stop stop-color=\"#f7b6af\"/><stop offset=\"1\" stop-color=\"#b54d76\"/></radialGradient></defs><path d=\"M51 73q-2-24 30-43 42-24 79-5m-116 66q20-3 30-7\" stroke=\"#edb6d4\" stroke-opacity=\".48\" stroke-width=\"1.5\" stroke-dasharray=\"3 5\"/><circle cx=\"111\" cy=\"31\" r=\"22\" fill=\"url(#lpC)\"/><circle cx=\"80\" cy=\"75\" r=\"19\" fill=\"url(#lpB)\"/><circle cx=\"131\" cy=\"73\" r=\"29\" fill=\"url(#lpA)\"/><circle cx=\"128\" cy=\"70\" r=\"15\" fill=\"#fff1d5\"/><circle cx=\"79\" cy=\"73\" r=\"10\" fill=\"#eff7dc\"/><circle cx=\"109\" cy=\"30\" r=\"10\" fill=\"#fff0ed\"/><g font-family=\"system-ui,sans-serif\" font-weight=\"800\" text-anchor=\"middle\" fill=\"#38293b\"><text x=\"109\" y=\"35\" font-size=\"12\">7</text><text x=\"79\" y=\"77\" font-size=\"11\">14</text><text x=\"128\" y=\"76\" font-size=\"17\">28</text></g><path d=\"M72 21v8m-4-4h8m76 17v8m-4-4h8\" stroke=\"#ffe6ac\" stroke-linecap=\"round\"/></svg>"};
+  var cards=MINIGAMES.slice().sort(function(a,b){return (lobbyOrder[a.id]??9)-(lobbyOrder[b.id]??9);}).map(function(g){
     var c=MG_CARD[g.id]||{};
     return '<button class="ent-card" type="button" data-g="'+esc(g.id)+'" data-tone="'+(c.tone||'violet')+'" role="tab" aria-selected="false">'+
-      '<span class="ent-card-ic" aria-hidden="true">'+(g.icon||'🎮')+'</span>'+
+      (cardScenes[g.id]||'')+'<span class="ent-card-ic" aria-hidden="true">'+(lobbyIcons[g.id]||g.icon||'🎮')+'</span>'+
       '<span class="ent-card-bd"><b class="ent-card-t">'+esc(g.name||g.id)+'</b>'+
       '<i class="ent-card-d">'+esc(c.desc||g.tag||'')+'</i></span>'+
-      '<span class="ent-card-go">플레이 →</span></button>';
+      '<span class="ent-card-go" aria-hidden="true">↗</span></button>';
   });
   /* v2026.12.12-4 · 모의투자를 뺀 2번째 자리는 새 게임이 들어올 빈칸으로 남겨 둔다 */
   /* v2026.12.12-15 · 2번째 자리는 🚚 택배기사 키우기가 채운다 (게임이 3개 미만일 때만 빈칸) */
