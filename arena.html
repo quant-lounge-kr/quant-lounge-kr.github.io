@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-8">
+<meta name="arena-ver" content="2026.12.13-9">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2186,6 +2186,110 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
  body.arena-mobile-terminal :is(#tpslModal,#closeModal,#arReverseDialog) .primary{background:#0954ed;color:#fff;border-color:#0954ed;min-height:44px}
  body.arena-mobile-terminal :is(.cls-ratio,.cls-btns,.tpsl-btns) button{min-height:44px}
 }
+
+/* Phone order screen. Share the exact same order controls and execution path. */
+.ar-compact-menu,.ar-compact-select,.ar-compact-price{display:none}
+@media(max-width:600px){
+ body.arena-mobile-terminal{--bg:#000;--bg-2:#202123;--line:#222326;--mut:#a2a2a6;--txt:#f5f5f5;--up:#0cba8b;--down:#ff4765;--phone-pad:clamp(8px,4vw,18px);--phone-gap:clamp(8px,4vw,17px);background:#000}
+ body.arena-mobile-terminal:not(.ar-compact-menu-open) .app-head{display:none}
+ body.arena-mobile-terminal .tabs{display:flex;align-items:center;gap:4px;padding:0 var(--phone-pad);margin:0 -14px 0;border-bottom:1px solid #222;background:#000;top:0;min-height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+ body.arena-mobile-terminal.ar-compact-menu-open .tabs{top:var(--head-h);min-height:44px;padding-top:0}
+ body.arena-mobile-terminal .tabs-in{flex:1;min-width:0;justify-content:space-between;padding:0;gap:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none}
+ body.arena-mobile-terminal .tabs-in .tab{flex:0 0 auto;padding:0 4px;min-height:44px;border:0;border-radius:0;background:none;box-shadow:none;font:650 clamp(12px,3.45vw,15px)/1.1 system-ui;color:#999}
+ body.arena-mobile-terminal .tabs-in .tab[aria-selected=true]{color:#fff}
+ body.arena-mobile-terminal .tabs-in .tab svg{display:none}
+ body.arena-mobile-terminal .ar-compact-menu{display:grid;place-items:center;flex:0 0 42px;height:44px;padding:0;border:0;color:#fff;background:none}
+ body.arena-mobile-terminal .ar-compact-menu svg{width:21px;height:21px}
+ body.arena-mobile-terminal #pane-trade .trade-grid{margin:0 calc(var(--phone-pad) - 14px);grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);gap:8px var(--phone-gap)}
+ body.arena-mobile-terminal #pane-trade .trade-grid>.ar-terminal-head{top:var(--ar-tabs-h,44px);border:0;padding:8px 0 3px;flex-wrap:nowrap;gap:4px;background:#000}
+ body.arena-mobile-terminal.ar-compact-menu-open #pane-trade .trade-grid>.ar-terminal-head{top:calc(var(--head-h) + var(--ar-tabs-h))}
+ .arena-mobile-terminal .ar-terminal-symbol{flex:1;min-width:0}
+ .arena-mobile-terminal .ar-terminal-symbol select{appearance:none;min-height:28px;color:#fff;font:700 clamp(16px,5.2vw,23px)/1.1 system-ui;padding:0 19px 0 0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1h10L6 7z' fill='white'/%3E%3C/svg%3E") right 4px center/8px no-repeat}
+ .arena-mobile-terminal .ar-terminal-head button{min-height:42px;border:0;background:none;font:550 12px/1 system-ui;padding:0 6px}
+ .arena-mobile-terminal .ar-terminal-head .ar-terminal-quote{font:450 10px/1.35 system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .arena-mobile-terminal #ticketCard{display:flex;flex-direction:column}
+ .arena-mobile-terminal #ticketCard .tk-head{order:2;margin:9px 0 0}
+ body.arena-mobile-terminal:not(.arena-terminal-details) #ticketCard :is(.tk-head,#ordTypeSeg,#amtMode,#limitChips,#limitBox>.row,.lev-hd>.row-l,#futOpts .row>.row-l,#advBox){display:none}
+ .arena-mobile-terminal #ticketCard .tk-body{gap:7px}
+ .arena-mobile-terminal #ticketCard .ar-mobile-intent{padding:1px;border-color:#454545;gap:0}
+ .arena-mobile-terminal #ticketCard .ar-mobile-intent button{min-height:27px;font:650 13px/1 system-ui}
+ .arena-mobile-terminal #ticketCard #futOpts{gap:5px}
+ .arena-mobile-terminal #ticketCard #futOpts :is(.levbox,.row){padding:0 2px;background:#202123;border:0;border-radius:6px;min-height:32px}
+ .arena-mobile-terminal #ticketCard #futOpts .row .mode2{height:100%;align-items:center}
+ .arena-mobile-terminal #ticketCard #futOpts .mode2 button{padding:0 2px;min-height:29px;font:550 11px/1 system-ui;border-radius:5px}
+ .arena-mobile-terminal #ticketCard #futOpts .mode2 button[aria-pressed=true]{color:#fff;background:#37383a;border-color:transparent}
+ .arena-mobile-terminal #ticketCard #futOpts .lev-step{gap:0;border:0;background:none}
+ .arena-mobile-terminal #ticketCard #futOpts .lev-hd{height:100%;align-items:center}
+ .arena-mobile-terminal #ticketCard #futOpts .lev-step button{width:19px;min-height:29px;color:#aaa}
+ .arena-mobile-terminal #ticketCard #futOpts .lev-val input{width:32px;color:#fff;font:650 14px/1 system-ui}
+ .arena-mobile-terminal #ticketCard #futOpts .lev-val u{color:#fff;font-size:11px}
+ .arena-mobile-terminal #ticketCard .ar-compact-select{display:block;width:100%;min-width:0;border:0;color:var(--txt);background:#202123;border-radius:6px;font:550 13px/1 system-ui;padding:0 9px;height:33px;order:1}
+ .arena-mobile-terminal.arena-terminal-details #ticketCard .ar-compact-select{display:none}
+ .arena-mobile-terminal #ticketCard #limitBox.on{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:0;margin:0;border:0;background:none}
+ .arena-mobile-terminal #ticketCard #limitBox :is(.row,.pcts){grid-column:1/-1}
+ .arena-mobile-terminal #ticketCard #limitBox .lpx{padding:0 7px;min-height:41px;margin:0}
+ .arena-mobile-terminal #ticketCard #limitBox .ar-compact-price{display:block;border:0;border-radius:6px;color:#fff;background:#202123;padding:0 6px;font:550 10px/1 system-ui;min-width:37px}
+ .arena-mobile-terminal #ticketCard .tk-amount{display:flex;flex-direction:column;gap:4px;padding:0;margin:0}
+ .arena-mobile-terminal #ticketCard .tk-amount .pow-hd{order:4;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:2px 4px;font:450 10px/1.3 system-ui}
+ .arena-mobile-terminal #ticketCard .tk-amount .pow-hd b{font:550 10px/1.3 system-ui}
+ .arena-mobile-terminal #ticketCard .tk-amount .pow-hd .r{margin-left:auto;justify-content:flex-end;flex-wrap:wrap;gap:2px 3px}
+ .arena-mobile-terminal #ticketCard .tk-amount .pow-warn:not(.on){display:none}
+ .arena-mobile-terminal #ticketCard .tk-amount .pow-warn{order:5}
+ .arena-mobile-terminal #ticketCard .amt{padding:0 6px;min-height:43px;margin:0}
+ .arena-mobile-terminal #ticketCard .amt #arCompactAmount{flex:0 1 auto;width:auto;max-width:50%;height:32px;padding:0 1px;background:transparent;font-size:10px}
+ .arena-mobile-terminal #ticketCard :is(.lpx,.amt){border:0;background:#202123;border-radius:7px}
+ .arena-mobile-terminal #ticketCard :is(.lpx,.amt) input{min-width:0;max-width:100%;height:40px;padding:0;font:550 16px/1 system-ui;letter-spacing:-.04em}
+ .arena-mobile-terminal #ticketCard :is(.lpx,.amt) u{font:550 9px/1 system-ui}
+ .arena-mobile-terminal #ticketCard .pctbar{padding:0;margin:0}
+ .arena-mobile-terminal #ticketCard .pct-head{margin:0;height:15px;font:450 9px/1 system-ui}
+ .arena-mobile-terminal #ticketCard .pct-badge{padding:0;font:600 10px/1 system-ui;background:none;color:#bbb}
+ .arena-mobile-terminal #ticketCard .pct-track{height:16px;background:transparent}
+ .arena-mobile-terminal #ticketCard .pct-track::before{content:"";height:2px;position:absolute;left:0;right:0;top:7px;background:#363638;border-radius:9px}
+ .arena-mobile-terminal #ticketCard .pct-fill{top:7px;bottom:auto;height:2px;background:#e5e5e5}
+ .arena-mobile-terminal #ticketCard .pct-track input::-webkit-slider-thumb{width:12px;height:12px;border:2px solid #eee;background:#000;box-shadow:none}
+ .arena-mobile-terminal #ticketCard .ar-protect{order:4;padding:0;margin:0;border:0;background:none}
+ .arena-mobile-terminal #ticketCard .ar-protect label{padding:0;min-height:23px;font:500 11px/1.2 system-ui}
+ .arena-mobile-terminal #ticketCard .ar-protect label em{display:none}
+ .arena-mobile-terminal #ticketCard .ar-protect #arStopRisk{margin:1px 0;font:500 9px/1.2 system-ui}
+ .arena-mobile-terminal #ticketCard .ar-mobile-dual{order:5;gap:7px}
+ .arena-mobile-terminal #ticketCard #submitBtn{order:5}
+ .arena-mobile-terminal #ticketCard .ar-mobile-dual button{min-height:39px;border-radius:11px;font:650 clamp(13px,3.7vw,16px)/1 system-ui}
+ .arena-mobile-terminal #arMobileLong{background:#08ac82}
+ .arena-mobile-terminal #arMobileShort{background:#fb4564}
+ .arena-mobile-terminal #ticketCard :is(.ar-terminal-detail,#advBox,.osum,#feePrev,#slipPrev,#arExactCost,#arOrderStatus){order:6}
+ .arena-mobile-terminal #ticketCard #arOrderStatus{order:6;margin:0;padding:2px 0}
+ .arena-mobile-terminal #ticketCard :is(#arExactCost,#arOrderStatus,#feePrev,.slip-prev){font:450 9px/1.3 system-ui;margin:0}
+ .arena-mobile-terminal #ticketCard .ar-terminal-detail button{background:#18191b;font-weight:550;min-height:29px;padding:0 6px}
+ .arena-mobile-terminal #obCard .card-hd{padding:0 0 3px;min-height:33px;justify-content:space-between;gap:1px;flex-wrap:wrap;border:0}
+ .arena-mobile-terminal #obCard .card-hd h2{font:500 10px/1.2 system-ui;color:var(--mut);margin:0}
+ .arena-mobile-terminal #obCard .ar-mobile-book-meta{font:400 clamp(8px,2.45vw,11px)/1.2 system-ui;width:100%;color:#eee}
+ .arena-mobile-terminal #obCard :is(.ob-hd,.ob-row){padding-inline:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font:450 clamp(9px,2.8vw,13px)/1.15 system-ui}
+ .arena-mobile-terminal #obCard .ob-row{height:clamp(17px,5.3vw,23px);border-radius:0}
+ .arena-mobile-terminal #obCard .ob-row :is(.px,.sz){font:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+ .arena-mobile-terminal #obCard .ob-row :is(.bar,.bar2){opacity:.32;border-radius:0}
+ .arena-mobile-terminal #obCard .ob-mid{height:35px;border:0;margin:0;padding:0}
+ .arena-mobile-terminal #obCard .ob-mid b{font:680 clamp(13px,4.2vw,21px)/1.05 system-ui}
+ .arena-mobile-terminal #obCard .ob-press{margin:5px 0 0}
+ .arena-mobile-terminal #obCard .ob-press-top{font:450 9px/1 system-ui}
+ .arena-mobile-terminal #obCard .ob-press-bar{height:4px}
+ .arena-mobile-terminal #obCard #obUnit{display:block;min-height:26px;border:0;background:#202123;margin:0 0 2px;padding:0 6px;font:500 10px system-ui}
+ .arena-mobile-terminal .ar-terminal-tabs button{padding:0 2px;font:600 12px system-ui}
+ body.arena-mobile-terminal #qbar{padding-top:4px;gap:2px;background:#141517}
+ body.arena-mobile-terminal #qbar button{background:transparent;border:0;box-shadow:none;border-radius:0;min-height:40px;font:550 11px system-ui}
+ body.arena-mobile-terminal #qbar button[data-jump=ticketCard]{color:#fff;background:#0859f7;border-radius:19px}
+}
+
+@media(max-width:600px){
+ body.arena-mobile-terminal[data-ar-mobile-view="order"] #pane-trade #obCard{display:flex;flex-direction:column}
+ .arena-mobile-terminal #obCard .ob-tools{display:flex;order:4;padding:5px 0 0}
+ .arena-mobile-terminal #obCard #obGrp{display:none}
+}
+@media(max-width:359px){
+ body.arena-mobile-terminal #pane-trade .trade-grid{grid-template-columns:minmax(0,1fr)}
+ body.arena-mobile-terminal:not(.arena-terminal-book)[data-ar-mobile-view="order"] #pane-trade #obCard{display:none}
+}
+@media(max-width:600px){body.arena-mobile-terminal #pane-trade #obCard .ob-tools{display:flex} body.arena-mobile-terminal #pane-trade #obCard #obUnit{display:block}}
+@media(max-width:359px){body.arena-mobile-terminal #ticketCard .tk-body{gap:5px}}
 </style>
 </head>
 <body>
@@ -2193,7 +2297,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';s.onerror=function(){window.__LWC_FAIL=true;console.warn('lightweight-charts CDN unavailable — falling back to canvas chart');};document.head.appendChild(s);})()"></script>
 <div class="bg-fx"></div><div class="bg-grid"></div>
 
-<header class="app-head">
+<header class="app-head" id="arenaAppHead">
   <div class="app-head-in">
     <div class="brand">
       <div class="brand-mark">
@@ -2311,6 +2415,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.2-.6L3 21l1.7-4.6A8.4 8.4 0 1 1 21 11.5Z"/></svg>수다
       </button>
     </div>
+    <button type="button" class="ar-compact-menu" id="arCompactMenu" aria-label="아레나 메뉴" aria-controls="arenaAppHead" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </nav>
 
   <main>
@@ -2485,6 +2590,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
               <button class="side-btn long" data-side="long" aria-pressed="true">롱 <span>상승</span></button>
               <button class="side-btn short" data-side="short" aria-pressed="false">숏 <span>하락</span></button>
             </div>
+            <select class="ar-compact-select" id="arCompactOrd" aria-label="주문 방식"><option value="market">시장가</option><option value="limit">지정가</option></select>
             <div class="seg" id="ordTypeSeg" role="group" aria-label="주문 방식">
               <button data-ord="market" aria-pressed="true">시장가</button>
               <button data-ord="limit" aria-pressed="false">지정가</button>
@@ -2531,7 +2637,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
                 <button type="button" data-am="notional" aria-pressed="false">총 주문액</button>
                 <button type="button" data-am="qty" aria-pressed="false">수량</button>
               </div>
-              <div class="amt"><input id="amtInput" type="text" inputmode="decimal" value="1,000,000" aria-label="주문 금액"><u id="amtUnit">원</u></div>
+              <div class="amt"><input id="amtInput" type="text" inputmode="decimal" value="1,000,000" aria-label="주문 금액"><u id="amtUnit">원</u><select class="ar-compact-select" id="arCompactAmount" aria-label="주문 입력 기준"><option value="margin">증거금</option><option value="notional">총 주문액</option><option value="qty">수량</option></select></div>
               <div class="pctbar">
                 <div class="pct-head"><span>주문 비율</span><b class="pct-badge num" id="pctBadge">10%</b></div>
                 <div class="pct-track">
@@ -2549,6 +2655,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
             <div class="ordbox" id="limitBox">
               <div class="row"><span class="row-l">지정가 가격</span><span style="flex:1"></span><span class="ord-hint" id="limitHint">현재가 —</span></div>
               <div class="lpx"><input id="limitInput" type="text" inputmode="decimal" placeholder="지정가" aria-label="지정가 가격"><u id="limitUnit">원</u></div>
+              <button type="button" class="ar-compact-price" id="arCompactPrice" disabled aria-label="현재가를 지정가에 입력">현재가</button>
               <div class="pcts" id="limitChips">
                 <button data-lp="-1">-1%</button><button data-lp="-0.5">-0.5%</button>
                 <button data-lp="0.5">+0.5%</button><button data-lp="1">+1%</button>
@@ -5056,7 +5163,7 @@ function arenaMobilePaint(){
   var a=BY[selected],q=Q[selected],sym=$("#arMobileSymbol"),quote=$("#arMobileQuote");
   if(sym&&a&&sym.value!==selected) sym.value=selected;
   if(quote&&a){
-    var txt="모의매매 · "+(q&&q.px>0?fmtPrice(q.px,a)+" "+a.cur+" · ":"")+arenaOrderState(selected).text;
+    var txt=(STYLE==="spot"?"현물":"선물")+" 모의매매 · "+(q&&q.px>0?fmtPrice(q.px,a)+" "+a.cur:arenaOrderState(selected).text);
     if(quote.textContent!==txt) quote.textContent=txt;
   }
   var p=$('[data-mobile-panel="positions"]'),o=$('[data-mobile-panel="orders"]'),adv=$("#arMobileAdvancedState");
@@ -5078,6 +5185,7 @@ function arenaMobileSync(){
   if(!on) body.classList.remove("arena-mobile-ro");
   body.dataset.arMobileView=m.view;
   body.dataset.arMobilePanel=m.panel;
+  setHeadH();
   var re=$("#arMobileRestore"),ch=$("#arMobileChart"),bo=$("#arMobileBook"),de=$("#arMobileDetail");
   if(re) re.hidden=!(m.normal&&m.normal.matches&&!on);
   if(ch){ ch.textContent=m.view==="chart"?"주문":"차트"; ch.setAttribute("aria-pressed",String(m.view==="chart")); }
@@ -5089,6 +5197,10 @@ function arenaMobileSync(){
 }
 function arenaMobilePaintActions(){
   if(!arenaMobileActive()) return;
+  var co=$("#arCompactOrd"), ca=$("#arCompactAmount"), cp=$("#arCompactPrice");
+  if(co&&co.value!==ORDTYPE) co.value=ORDTYPE;
+  if(ca&&ca.value!==AMODE) ca.value=AMODE;
+  if(cp){var cq=Q[selected];cp.disabled=!(cq&&cq.px>0);}
   var main=$("#submitBtn"), dual=$("#arMobileDual"), l=$("#arMobileLong"), r=$("#arMobileShort");
   var spot=STYLE==="spot",reduce=!!ADV.ro,mode=ORDTYPE==="limit"?" 지정가":"";
   document.body.classList.toggle("arena-mobile-ro",reduce);
@@ -5128,6 +5240,11 @@ function arenaMobileBind(){
   if(ch) ch.addEventListener("click",function(){ m.view=m.view==="chart"?"order":"chart"; arenaMobileSync(); });
   if(bo) bo.addEventListener("click",function(){m.book=!m.book;arenaMobileSync();});
   if(de) de.addEventListener("click",function(){m.detail=!m.detail;arenaMobileSync();});
+  var menu=$("#arCompactMenu"),co=$("#arCompactOrd"),ca=$("#arCompactAmount"),cp=$("#arCompactPrice");
+  if(menu)menu.addEventListener("click",function(){var open=document.body.classList.toggle("ar-compact-menu-open");menu.setAttribute("aria-expanded",String(open));setHeadH();});
+  if(co)co.addEventListener("change",function(){var b=$('#ordTypeSeg [data-ord="'+co.value+'"]');if(b)b.click();});
+  if(ca)ca.addEventListener("change",function(){var b=$('#amtMode [data-am="'+ca.value+'"]');if(b)b.click();});
+  if(cp)cp.addEventListener("click",function(){var q=Q[selected],a=BY[selected],input=$("#limitInput");if(!q||!(q.px>0)||!a||!input||ORDTYPE!=="limit")return;input.value=fmtPrice(q.px,a);input.dispatchEvent(new Event("input",{bubbles:true}));});
   var longBtn=$("#arMobileLong"),shortBtn=$("#arMobileShort"),op=$("#arMobileOpen"),clp=$("#arMobileClose");
   if(longBtn) longBtn.addEventListener("click",function(){arenaMobileSend("long");});
   if(shortBtn) shortBtn.addEventListener("click",function(){arenaMobileSend("short");});
