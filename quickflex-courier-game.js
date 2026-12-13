@@ -4711,6 +4711,8 @@ var RT_PACK=[
   {n:'101동 생수 12박스',area:'푸른마을 · 계단동',ic:'💧',sub:'엘리베이터 점검일. 먼저 내릴 상자부터 생각해요.',cargo:['생수','문구 세트','의류'],first:0,gear:0,good:0,rule:'101동은 경비실 보관이 안 돼요. 세대 앞으로 직접 가져가야 해요.',pet:[0,4],end:'생수가 새는 줄 알았더니 신발이 울고 있었어요.'},
   {n:'102동 냉장 묶음',area:'푸른마을 · 무인함동',ic:'❄️',sub:'냉장 건 세 상자. 먼저 전달할 건 우유예요.',cargo:['냉장 우유','두부','의류'],first:0,gear:2,good:1,rule:'102동은 고객이 냉장 무인함을 지정했어요. 일반 보관함은 안 돼요.',pet:[2,3],end:'우유가 무사히 왔다는 메시지에 기사도 한숨 돌렸어요.'},
   {n:'103동 파손 주의',area:'푸른마을 · 송장 헷갈림 구역',ic:'🍷',sub:'103동과 108동 송장이 비슷해요. 유리컵을 먼저 내려요.',cargo:['유리컵','수건','세제'],first:0,gear:1,good:0,rule:'유리컵은 고객이 직접 수령하기로 했어요. 보관함에 맡기면 다시 전달해야 해요.',pet:[1,5],end:'컵은 무사했는데 고객이 내어 준 차가 벌써 식었어요.'}
+,
+  {n:'하린의 마지막 꽃다발',area:'모퉁이 꽃집 → 골목집 현관',ic:'💐',sub:'하린과 다시 묶은 꽃다발이에요. 첫 방문지에서 꽃다발부터 전달해요.',cargo:['다시 묶은 꽃다발','화분 받침','축하 카드'],first:0,gear:0,good:0,rule:'고객이 직접 받기로 했어요. 문 앞에 두지 말고 건네주세요.',pet:[],end:'손님이 꽃다발을 들고 사진을 찍었어요. 하린에게도 사진이 전해졌어요.'}
 ];
 var RT_GEAR=[
   {ic:'🛒',n:'핸드카트',d:'생수같이 무거운 짐 직접 배송에 유리'},
@@ -4723,7 +4725,7 @@ function rtNorm(v){
   function int(n,max){ return Math.max(0,Math.min(max,Math.floor(fin(n,0)))); }
   function id(n,max){ return Number.isInteger(n)&&n>=0&&n<=max?n:-1; }
   var a=v.a,l=v.last,active=null,last=null;
-  if(a&&id(a.i,2)>=0&&id(a.step,3)>=0){
+  if(a&&id(a.i,RT_PACK.length-1)>=0&&id(a.step,3)>=0){
     var order=[];
     if(Array.isArray(a.order)) a.order.slice(0,3).forEach(function(i){ if(id(i,2)>=0&&order.indexOf(i)<0) order.push(i); });
     var equip=id(a.e,2),way=id(a.w,1),stage=int(a.step,3);
@@ -4732,13 +4734,17 @@ function rtNorm(v){
     else if(way<0) stage=Math.min(stage,2);
     active={i:a.i,step:stage,e:equip,order:order,w:way,check:!!a.check,work:int(a.work,9),seed:Math.max(1,int(a.seed,Number.MAX_SAFE_INTEGER)),pet:id(a.pet,5)};
   }
-  if(l&&id(l.i,2)>=0){
+  if(l&&id(l.i,RT_PACK.length-1)>=0){
     last={i:l.i,score:int(l.score,100),pack:int(l.pack,28),door:int(l.door,20),gear:int(l.gear,10),check:int(l.check,3),reward:int(l.reward,Number.MAX_SAFE_INTEGER),pet:id(l.pet,5),record:!!l.record,stamp:!!l.stamp};
   }
-  return {a:active,last:last,best:RT_PACK.map(function(_,i){return int(v.best&&v.best[i],100); }),vis:((Number(v.vis)||0)|0)&7,
-    shots:((Number(v.shots)||0)|0)&7,runs:int(v.runs,1e9),updated:int(v.updated,Number.MAX_SAFE_INTEGER)};
+  return {a:active,last:last,best:RT_PACK.map(function(_,i){return int(v.best&&v.best[i],100); }),vis:((Number(v.vis)||0)|0)&15,
+    shots:((Number(v.shots)||0)|0)&15,runs:int(v.runs,1e9),updated:int(v.updated,Number.MAX_SAFE_INTEGER)};
 }
 function rtRoutes(){ return S&&S.rt; }
+function rtFlower(){ var p=S&&S.alley&&S.alley.harin&&S.alley.harin.p; return !!(p&&p.length&&p[0]%3===0); }
+function rtFlowerDone(){return !!(S&&S.rt&&(S.rt.vis&8));}
+function rtEntry(i){return i!==3||rtFlower();}
+function rtToHarin(){rtClose();znGo('love');T.loSel='harin';ZN_IMPL.love.draw();znPanel(true);return alOpen('harin');}
 function rtRank(n){ return n>=94?'S':n>=82?'A':n>=72?'B':'C'; }
 function rtQuote(){ var c=C(); return Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Math.max(15,c.cps*8,c.tap*7))); }
 function rtWork(a){
@@ -4768,10 +4774,11 @@ function rtPanel(){
       h+='<p class="rt-note"><b>🏁 '+RT_PACK[r.i].n+' · '+rtRank(r.score)+' '+r.score+'점</b><br>'+ (r.record?'개인 최고 기록! ':'')+(r.stamp?'첫 완료 도장! ':'')+'정산 +'+won(r.reward)+'<br>'+RT_PACK[r.i].end+'</p>'+
         '<ul class="rt-list"><li>적재 '+r.pack+'/28 · '+(r.pack===28?'첫 배송 상자를 맨 위에 실었어요':'첫 배송 상자를 마지막에 실어 보세요')+'</li><li>동선 '+r.door+'/20 · '+(r.door===20?'고객 요청에 맞았어요':'현장 안내를 확인하면 인계가 쉬워져요')+'</li><li>장비 '+r.gear+'/10 · '+(r.gear?'잘 골랐어요':RT_GEAR[RT_PACK[r.i].gear].n+'을 시험해 보세요')+' · 현장 확인 '+r.check+'/3</li></ul>';
       if(r.pet>=0) h+='<p class="rt-note">📸 짝꿍 사진 · '+PETS[r.pet].n+'<br>'+PETS[r.pet].scene+'</p>';
-      h+='<div class="rt-actions">'+rtBtn('start','🔁 같은 배차 다시 하기',r.i,'hit')+rtBtn('list','다른 배차 보기',null)+'</div>';
+      h+='<div class="rt-actions">'+rtBtn('start','🔁 같은 배차 다시 하기',r.i,'hit')+rtBtn('list','다른 배차 보기',null)+(r.i===3?rtBtn('story','🌙 하린 이야기로 돌아가기'):'')+'</div>';
     }else{
       h+='<p>차고 → 분류센터 → 아파트. 준비한 장비와 상자 순서가 마지막 배송을 바꿔요. 티켓이나 입장료는 없어요.</p><div class="rt-actions">';
       RT_PACK.forEach(function(p,i){
+        if(!rtEntry(i))return;
         var b=o.best[i], badge=(o.vis&(1<<i)?'도장 ✓ · ':'첫 배송 · ')+(o.shots&(1<<i)?'📸 · ':'');
         h+=rtBtn('start',p.ic+' '+p.n,i,'',badge+(b?rtRank(b)+' '+b+'점 · ':'')+p.area);
       });
@@ -4841,9 +4848,10 @@ function rtAct(action,raw){
   var o=rtRoutes(), a=o&&o.a,i=raw==null?-1:Number(raw);
   if(!o||!$('#cgRoute'))return false;
   if(action==='rtmap'){ if(a)rtSave(true); rtClose();znMap();return true;}
+  if(action==='rtstory'&&!a&&rtFlower())return rtToHarin();
   if(action==='rtlist'||action==='rtlast'){if(a||(!o.last&&action==='rtlast'))return false;T.rtReport=action==='rtlast';rtDraw();return true;}
   var valid=Number.isInteger(i)&&i>=0&&i<=2;
-  if(action==='rtstart'&&valid&&!a){ o.a={i:i,step:0,e:-1,order:[],w:-1,check:false,work:0,seed:rtQuote(),pet:S.pet.on};T.rtReport=false; }
+  if(action==='rtstart'&&Number.isInteger(i)&&i>=0&&i<RT_PACK.length&&rtEntry(i)&&!a){ o.a={i:i,step:0,e:-1,order:[],w:-1,check:false,work:0,seed:rtQuote(),pet:S.pet.on};T.rtReport=false; }
   else if(!a)return false;
   else if(action==='rtabandon'||action==='rtkeep'){T.rtAbandon=action==='rtabandon';rtDraw();return true;}
   else if(action==='rtdrop'&&T.rtAbandon){o.a=null;T.rtAbandon=false;rtSave(true);rtDraw();return true;}
@@ -5726,6 +5734,7 @@ function alPanel(v){
     else h+='<p class="al-note"><b>'+esc(fam?'우리 집 이야기 완결':alEnding(o.p[2]))+'</b></p>';
     if(alCanPropose(k))h+='<div class="al-stack">'+alBtn('proposal','💍 함께 살자고 말하기',null,'','실제 결혼은 다음 화면에서 확인해요.')+'</div>';
     else if(!fam&&alBond(k)===1)h+='<div class="al-stack">'+alBtn('house','🏠 우리 집 이야기')+'</div>';
+    if(k==='harin'&&rtFlower()&&!rtFlowerDone())h+='<div class="al-stack">'+alBtn('flower','💐 마지막 꽃다발 배달',null,'','선택 배차 · 건너뛰어도 다음 화는 열려요.')+'</div>';
     if(p)h+='<div class="al-stack">'+alBtn('album','📸 앨범과 다른 선택',null,'','회상은 본편·호감도·결혼을 바꾸지 않아요.')+'</div>';
   }else if(v.view==='album'){
     h+='<p>본편에서 남긴 사진과 가능한 다른 장면이에요.</p><div class="al-stack">';
@@ -5739,11 +5748,13 @@ function alPanel(v){
     h+='<p class="al-note">'+esc(ch.n)+'에게 “오늘이 특별해서가 아니라, 평범한 날도 같이 보내고 싶어요”라고 말해요.</p><p>확인하면 게임에서 결혼하고 지도에 우리 집이 열려요. 기존 가족이나 저장 기록을 덮어쓰지 않아요.</p><div class="al-stack">'+alBtn('wed','결혼하기',null,'hot',null,!alCanPropose(k))+alBtn('menu','아직은 지금대로')+'</div>';
   }else{
     var i=v.ep, ep=tracks[i], b=v.replay?Math.floor(o.p[i]/3):alBond(k), cb=i?AL_LINK[k][i-1][o.p[i-1]%3]:'';
+    if(k==='harin'&&i>0&&!v.replay&&rtFlowerDone())cb+=(i===1?' 하린이 손님이 찍은 사진을 꺼냈다. “그날 우리 다시 묶은 꽃, 이렇게 받으셨대요.”':' 꽃다발을 받은 손님 사진이 계산대에 기대 있다. 하린은 신발까지 젖었던 배달 이야기를 하며 웃는다.');
     h+='<p class="al-small">'+(v.replay?'회상 · 본편은 그대로':'본편')+' · '+(i+1)+'화</p><p><b>'+ep[0]+'</b></p>';
     if(cb)h+='<p class="al-note">'+esc(cb)+'</p>';
     if(v.view==='answer'){
       h+='<p class="al-note">'+esc(alResult(k,i,v.val,v.bond))+'</p><p class="al-small">📷 '+ep[4]+'</p>';
       if(!v.replay&&ep[5])h+='<p><b>다음 화</b> · '+ep[5]+'</p>';
+      if(k==='harin'&&i===0&&!v.replay&&v.val===0&&!rtFlowerDone())h+='<div class="al-stack">'+alBtn('flower','💐 이 꽃다발 배달하기',null,'','선택 배차 · 바로 다음 화로 가도 돼요.')+'</div>';
       h+='<div class="al-stack">'+(v.replay?alBtn('replay','이 장면의 다른 선택',i,'hot')+alBtn('album','앨범으로'):p<3?alBtn('next','다음 화 이어 보기',p,'hot')+alBtn('menu','오늘은 여기까지'):alBtn('menu','엔딩과 다음 이야기',null,'hot'))+'</div>';
     }else{
       h+='<p>'+ep[1]+'</p><div class="al-stack">';
@@ -5773,6 +5784,12 @@ function alAct(a,raw){
   if(!alAllowed(k))return false;
   if(a==='alswitch'&&v.view==='menu'&&k!=='home'&&Number.isInteger(i)&&i>=0&&i<5&&alAllowed(AL_KEYS[i])){ T.loSel=AL_KEYS[i];T.loDlg=null;T.loDate=null;T.loPick=null;return alOpen(T.loSel); }
   if(a==='alhouse'){if(alBond(k)!==1)return false;alClose();znGo('fam');return alOpen('home');}
+  if(a==='alflower'&&k==='harin'&&rtFlower()&&!rtFlowerDone()){
+    alClose();rtOpen();
+    if(!S.rt.a)rtAct('rtstart',3);
+    else if(S.rt.a.i!==3)toast('진행 중인 배차를 마치거나 바꾸면 꽃다발 배달을 시작할 수 있어요.');
+    return true;
+  }
   if(a==='almenu'||a==='alalbum'){v.view=a==='almenu'?'menu':'album';}
   else if(a==='alproposal'&&alCanPropose(k))v.view='proposal';
   else if(a==='alwed'&&v.view==='proposal'&&alCanPropose(k)){fmWed(k);touch(true);alClose();znGo('fam');return alOpen('home');}
