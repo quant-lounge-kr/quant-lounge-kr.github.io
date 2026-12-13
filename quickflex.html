@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-4">
+<meta name="qf-ver" content="2026.12.13-6">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5525,6 +5525,11 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
 #bulkApply:disabled{opacity:.42}
 </style>
+<style>
+.rk-privacy{margin:14px 0 7px;padding:12px;border:1px solid currentColor;border-radius:12px}
+.rk-privacy p{margin:0 0 9px;font-size:12px;line-height:1.55}
+.rk-privacy button{min-height:44px;max-width:100%}
+</style>
 </head>
 <body>
 
@@ -7593,7 +7598,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-4';
+const QF_VER = '2026.12.13-6';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -12617,13 +12622,7 @@ function lgAgreeYes(){
   lgAgreeSave();
   lgAgreeClose();
   qipLoad();                 /* 동의한 기기에서만 IP 조회 */
-  if(MG_WANT){               /* 홈 🎮 버튼으로 들어온 경우 채팅 탭을 거치지 않고 라운지를 바로 연다 */
-    MG_WANT=false;
-    try{ mgShow(true); }catch(e){}
-    toast('🎪 엔터테인먼트 라운지에 입장했어요');
-    return;
-  }
-  goTab('lounge');
+   goTab('lounge');
   toast('수다방에 입장했어요');
 }
 function lgAgreeNo(){
@@ -14112,7 +14111,7 @@ function entRankPaint(){
   }
   if(QFR.err){ h='<div class="rk-empty">'+esc(QFR.err)+'</div>'; }
   else if(!sp.norm.length){
-    h='<div class="rk-empty">'+(QFR.busy?'랭킹을 불러오는 중…':('아직 '+esc(rankTabOf(tab).nm)+' 기록이 없어요.<br>게임을 한 번 하면 자동으로 올라가요.'))+'</div>';
+    h='<div class="rk-empty">'+(QFR.busy?'랭킹을 불러오는 중…':('공개 순위는 아래에서 볼 수 있어요.<br>내 기록은 참가를 선택한 뒤에만 올라가요.'))+'</div>';
   }else{
     h='<div class="rk-list">';
     for(i=0;i<sp.norm.length&&i<5;i++) h+=rankRowHTML(sp.norm[i],i+1,tab,sp.norm[i].key===mine);
@@ -14132,8 +14131,10 @@ function entOpen(){
   mgBuildLobby(); mgPaintWallet(); mgPlayMode(false);
   var sc=$('#entScroll'); if(sc) sc.scrollTop=0;
   entRankPaint();
-  try{ rankPublish(); }catch(e){}
-  try{ rankLoad().then(function(){ entRankPaint(); },function(){ entRankPaint(); }); }catch(e){}
+  if(rankConsentOn()){
+    try{ rankPublish(); }catch(e){}
+    try{ rankLoad().then(function(){ entRankPaint(); },function(){ entRankPaint(); }); }catch(e){}
+  }
   mgPaint();
 }
 function entClose(){
@@ -14149,17 +14150,8 @@ function mgShow(on){
   if(on){ mgBuildLobby(); mgPaintWallet(); mgPlayMode(false); entOpen(); }
   else entClose();
 }
-/* 홈 상단 · 수다방 상단 🎮 버튼 → 채팅 탭이 아니라 독립 라운지를 바로 연다 */
-var MG_WANT=false;
-function openMgLobby(){
-  if(!lgAgreed()){ MG_WANT=true; lgAgreeOpen(); return; }
-  mgShow(true);
-}
-function mgWantFlush(){
-  if(!MG_WANT) return;
-  MG_WANT=false;
-  try{ mgShow(true); }catch(e){}
-}
+/* 게임 로비는 수다방 동의와 분리. 채팅은 기존 별도 동의 흐름 유지. */
+function openMgLobby(){ mgShow(true); }
 /* ✨ 홈 미니게임 버튼 반짝이 (v2026.12.11-26): 별 폭죽은 Anime.js, 누름·튕김은 Motion (CDN 지연 로드 · 실패하면 CSS만) */
 var MGX={t:0,on:false};
 function mgxReady(){ return !mgDsReduced() && !!(MG_DS_LIB.anime||MG_DS_LIB.motion) && mgxVisible(); }
@@ -14301,6 +14293,8 @@ function bindMini(){
   var gbx=$('#mgGiftBoxBtn'); if(gbx) gbx.addEventListener('click',function(){ giftBoxOpen(); });
   var rk=$('#lgRankChip'); if(rk) rk.addEventListener('click',function(){ rankOpen(); });
   document.addEventListener('click',function(e){
+    var consent=e.target.closest('#rkBody [data-rank-consent]');
+    if(consent){rankConsentSet(consent.getAttribute('data-rank-consent')==='1');return;}
     var tb=e.target.closest('[data-rk-tab]');
     if(tb){ QFR.tab=rankTabId(tb.getAttribute('data-rk-tab')); rankPaint(); try{ entRankPaint(); }catch(err){} return; }
     var gr=e.target.closest('[data-gift-key]');
@@ -15604,6 +15598,7 @@ function mgDsRankKey(){ try{ return (typeof qfMyRankKey==='function')?String(qfM
 function mgDsRankNick(){ try{ return (typeof qfNickLocal==='function')?String(qfNickLocal()||''):''; }catch(e){ return ''; } }
 function mgDsClean(v){ try{ if(typeof lgCleanNick==='function') return lgCleanNick(v); }catch(e){} return String(v==null?'':v).replace(/[<>]/g,'').trim().slice(0,12); }
 function mgDsRankPublish(){
+  if(!rankConsentOn())return Promise.resolve(false);
   var w=mgDsWkMine(), key=mgDsRankKey(), nick=mgDsRankNick();
   if(!w.n||w.pub||!key||!nick||typeof lgApi!=='function') return Promise.resolve(false);
   var body={nick:nick,n:Math.round(w.n),s:Math.round(w.s),wk:w.wk,at:Date.now()};
@@ -15653,8 +15648,15 @@ function cgMerge(L,R){
   for(k in ra) if(cgN(ra[k])) ach[k]=ach[k]?Math.min(ach[k],cgN(ra[k])):cgN(ra[k]);
   o.ach=ach;
   var st=cgObjMx(L.st,R.st);
+  /* Signed investment totals travel with the last result; do not merge them as positive records. */
+  var il=L.st||{}, ir=R.st||{}, itL=cgN(il.invNetAt), itR=cgN(ir.invNetAt);
+  var it=(itL===itR)?(newer===R?ir:il):(itR>itL?ir:il), invNet=Number(it.invNet);
+  st.invNet=Number.isFinite(invNet)?invNet:0;
+  st.invNetAt=Math.max(itL,itR);
   if(lr!==rr) st.earnRun=cgN(base.st&&base.st.earnRun);
   o.st=st;
+  var sl=L.sp||{}, sr=R.sp||{}, other=cgN(sr.updated)>cgN(sl.updated)?sr:(cgN(sr.updated)<cgN(sl.updated)?sl:(newer===R?sr:sl));
+  o.sp=JSON.parse(JSON.stringify(other)); o.sp.mask=(cgN(sl.mask)|cgN(sr.mask))&7; o.sp.total=cgMx(sl.total,sr.total);
   var ld=(L.day&&typeof L.day==='object')?L.day:null, rd=(R.day&&typeof R.day==='object')?R.day:null;
   if(ld&&rd&&ld.d===rd.d){
     var lm=Array.isArray(ld.ms)?ld.ms:[], rm=Array.isArray(rd.ms)?rd.ms:[], ms=[];
@@ -16496,7 +16498,8 @@ mgDefine({
       if(myi>=10) h+='<div class="mg-ds-rk gap">⋯</div>'+this.rankRow(rows[myi],myi,true);
     }
     var foot='';
-    if(!mgDsRankNick()) foot='라운지 닉네임을 정하면 내 기록이 랭킹에 올라가요.';
+    if(!rankConsentOn()) foot='내 기록은 공개 랭킹에서 참가를 선택한 뒤에만 올라가요.';
+    else if(!mgDsRankNick()) foot='닉네임을 정하면 내 기록이 랭킹에 올라가요.';
     else if(mine.n&&!mine.pub) foot='내 이번 주 기록 '+mine.n+'개를 아직 못 올렸어요. 새로고침을 눌러 주세요.';
     else if(mine.n) foot='내 이번 주 최다 '+mine.n+'개 · 한 판에 배송한 개수로 겨뤄요. 월요일마다 새로 시작해요.';
     else foot='한 판에 배송을 마친 택배 수로 겨뤄요. 월요일마다 새로 시작해요.';
@@ -16627,8 +16630,28 @@ function qfMyRankKey(){
 function qfMyNick(){ try{ return qfNickLocal()||'퀵플렉서'; }catch(e){ return '퀵플렉서'; } }
 function qfCid(){ try{ return String(LGS.cid||''); }catch(e){ return ''; } }
 
-/* ---- 🏆 랭킹: 발행 / 불러오기 ---- */
+/* ---- 🏆 랭킹: 열람과 내 기록 참가를 분리 ---- */
+var QF_RANK_OPT_KEY='qf_rank_opt_in_v1', QF_RANK_OPT_MEM=null;
+function rankConsentOn(){
+  if(QF_RANK_OPT_MEM!=null)return QF_RANK_OPT_MEM;
+  try{return localStorage.getItem(QF_RANK_OPT_KEY)==='1';}catch(e){return false;}
+}
+function rankConsentSet(on){
+  QF_RANK_OPT_MEM=!!on;
+  try{localStorage.setItem(QF_RANK_OPT_KEY,on?'1':'0');}catch(e){}
+  if(on){
+    QFR.pub=0;
+    rankPublish(true).then(function(){if(rankConsentOn())rankLoad();});
+    if(!qfNickLocal())toast('닉네임을 설정한 뒤 내 기록이 올라가요');
+    else toast('내 기록 공개를 켰어요');
+  }else toast('앞으로 내 랭킹 기록을 보내지 않아요');
+  rankPaint();
+  if(ENT_OPEN)entRankPaint();
+  var control=$('#rkBody [data-rank-consent]');
+  if(control)control.focus({preventScroll:true});
+}
 function rankPublish(force){
+  if(!rankConsentOn())return Promise.resolve(null);
   var key=qfMyRankKey(); if(!key) return Promise.resolve(null);
   try{ if(!qfNickLocal()) return Promise.resolve(null); }catch(e){}   /* 닉네임이 없으면 랭킹에 올리지 않는다 */
   var now=Date.now();
@@ -16742,6 +16765,10 @@ function rankPaint(){
   h+='<div class="rk-tabs">';
   for(i=0;i<QFR_TABS.length;i++) h+='<button class="rk-tab'+(tab===QFR_TABS[i].id?' on':'')+'" type="button" data-rk-tab="'+QFR_TABS[i].id+'">'+QFR_TABS[i].ic+' '+QFR_TABS[i].nm+'</button>';
   h+='</div><div class="rk-cap">'+esc(TT.ic+' '+TT.full)+(tab==='lotto'?' · 12월 11일부터 집계':'')+'</div>';
+  var rankOn=rankConsentOn();
+  h+='<section class="rk-privacy" aria-label="내 기록 공개 설정"><p>'+
+    (rankOn?'참가 중이에요. 중지하면 새 기록을 보내지 않아요. 기존 공개 기록은 바로 삭제되지 않아요.':'참가를 선택해야 내 닉네임·레벨·EXP·게임 기록이 순위에 공개돼요. 기록을 구분하는 계정·기기 식별값도 함께 저장돼요. 순위만 보는 데는 참가할 필요가 없어요.')+
+    '</p><button class="rk-tab'+(rankOn?'':' on')+'" type="button" data-rank-consent="'+(rankOn?'0':'1')+'">'+(rankOn?'내 기록 공개 중지':'내 기록 공개하고 참가')+'</button></section>';
   /* 내 순위 */
   if(admMe){
     h+='<div class="rk-me"><span class="rk-me-i">👑</span>'+
@@ -16774,15 +16801,15 @@ function rankPaint(){
   }else{
     h+='<div class="rk-empty">아직 참가자가 없어요.</div>';
   }
-  h+='<p class="rk-foot">랭킹에는 닉네임·레벨·EXP·게임별 기록(새벽 질주 최고 점수·로또 손익·택배기사 키우기 총 자산)만 올라가요. 수입·정산 금액은 서버로 보내지 않아요.<br>'+
-    '닉네임을 누르면 🎁 EXP 선물을 보낼 수 있어요. (선물은 로그인한 사람끼리)</p>';
+  h+=
+    '<p class="rk-foot">실제 수입·정산 금액은 랭킹으로 보내지 않아요.<br>닉네임을 누르면 🎁 EXP 선물을 보낼 수 있어요. (선물은 로그인한 사람끼리)</p>';
   body.innerHTML=h;
 }
 function rankOpen(tab){
   if(tab) QFR.tab=rankTabId(tab);
   openMS('mRankWrap');
   rankPaint();
-  rankPublish(true);
+  if(rankConsentOn())rankPublish(true);
   rankLoad();
 }
 
