@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-12">
+<meta name="arena-ver" content="2026.12.13-13">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2397,6 +2397,74 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
 @media(prefers-reduced-motion:no-preference){
  #arObDialog[open]{animation:ar-mobile-sheet-enter .18s cubic-bezier(.2,.82,.35,1) both}
 }
+
+/* Mobile leverage editor: draft changes stay separate from the order ticket. */
+#arLevOpen{display:none}
+#arLevDialog{
+ position:fixed;inset:auto 0 0;width:100%;max-width:100%;
+ max-height:min(80vh,500px);max-height:min(80dvh,500px);
+ margin:0;padding:0;border:0;border-radius:20px 20px 0 0;
+ color:#f7f7f7;background:#161719;overflow:auto;overscroll-behavior:contain
+}
+#arLevDialog:not([open]){display:none}
+#arLevDialog[open]{display:block}
+#arLevDialog::backdrop{background:#000a}
+#arLevDialog .ar-lev-sheet{
+ padding:12px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))
+}
+#arLevDialog .ar-lev-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#arLevDialog h2{margin:0;font:650 18px/1.2 system-ui}
+#arLevDialog .ar-lev-context{margin:10px 0 12px;color:#e7e7e9;font:600 14px/1.4 system-ui}
+#arLevDialog button{cursor:pointer}
+#arLevDialog button:focus-visible,#arLevDialog input:focus-visible,#arLevOpen:focus-visible{outline:2px solid #78aaff;outline-offset:-2px}
+#arLevDialog #arLevClose{width:44px;height:44px;padding:0;border:0;border-radius:7px;background:none;color:#bbb;font:550 20px/1 system-ui}
+#arLevDialog .ar-lev-step{
+ display:grid;grid-template-columns:44px 1fr 44px;align-items:center;
+ background:#202123;border-radius:8px;text-align:center;
+ font:600 17px/1 system-ui;font-variant-numeric:tabular-nums
+}
+#arLevDialog .ar-lev-step button{width:44px;height:44px;border:0;border-radius:7px;background:none;color:#fff;font:550 22px/1 system-ui}
+#arLevDialog .ar-lev-step button:disabled{color:#707177;cursor:default}
+#arLevDialog .ar-lev-ruler{position:relative;height:37px;margin:7px 0 18px;--arl-p:0%}
+#arLevDialog .ar-lev-rail{position:absolute;inset:15px 8px auto;height:2px;border-radius:2px;background:#3b3c40}
+#arLevDialog .ar-lev-rail::before{content:"";display:block;width:var(--arl-p);height:100%;background:#fff;border-radius:2px}
+#arLevDialog .ar-lev-mark{
+ position:absolute;left:var(--arl-stop);top:0;transform:translateX(-50%);
+ width:8px;height:8px;border:1px solid #6a6b70;border-radius:50%;background:#161719;margin-top:-3px
+}
+#arLevDialog .ar-lev-mark.passed{border-color:#fff}
+#arLevDialog input[type=range]{
+ position:absolute;inset:1px 0 auto;width:100%;height:30px;margin:0;padding:0;
+ appearance:none;-webkit-appearance:none;background:transparent;touch-action:pan-y;cursor:pointer
+}
+#arLevDialog input[type=range]::-webkit-slider-runnable-track{height:30px;background:transparent}
+#arLevDialog input[type=range]::-webkit-slider-thumb{
+ -webkit-appearance:none;box-sizing:border-box;width:16px;height:16px;margin-top:7px;
+ border:2px solid #fff;border-radius:50%;background:#161719
+}
+#arLevDialog input[type=range]::-moz-range-track{height:2px;background:transparent}
+#arLevDialog input[type=range]::-moz-range-thumb{
+ box-sizing:border-box;width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:#161719
+}
+#arLevDialog .ar-lev-labels{display:flex;justify-content:space-between;padding-top:30px;color:#aaa;font:500 10px/1 system-ui}
+#arLevDialog .ar-lev-max{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:0 0 9px;color:#b5b5ba;font:500 12px/1.5 system-ui}
+#arLevDialog .ar-lev-max output{color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+#arLevDialog .ar-lev-warn{margin:0 0 7px;color:#ffc179;font:500 12px/1.4 system-ui}
+#arLevDialog .ar-lev-scope{margin:0 0 13px;color:#aaa;font:450 12px/1.4 system-ui}
+#arLevDialog #arLevApply{width:100%;min-height:44px;border:0;border-radius:9px;background:#055bfd;color:#fff;font:650 15px/1 system-ui}
+@media(max-width:820px){
+ body.arena-mobile-terminal #ticketCard #levBox{padding:0}
+ body.arena-mobile-terminal #ticketCard #levBox>:not(#arLevOpen){display:none}
+ body.arena-mobile-terminal #ticketCard #arLevOpen{
+   display:flex;justify-content:center;align-items:center;width:100%;min-height:32px;
+   margin:0;padding:0 4px;border:0;border-radius:6px;background:#202123;
+   color:#fff;font:650 14px/1 system-ui;font-variant-numeric:tabular-nums
+ }
+ body.arena-mobile-terminal #ticketCard #arLevOpen[data-high=true]{color:#ffc179}
+}
+@media(prefers-reduced-motion:no-preference){
+ #arLevDialog[open]{animation:ar-mobile-sheet-enter .18s cubic-bezier(.2,.82,.35,1) both}
+}
 </style>
 </head>
 <body>
@@ -2698,13 +2766,14 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
               <button class="side-btn long" data-side="long" aria-pressed="true">롱 <span>상승</span></button>
               <button class="side-btn short" data-side="short" aria-pressed="false">숏 <span>하락</span></button>
             </div>
-            <select class="ar-compact-select" id="arCompactOrd" aria-label="주문 방식"><option value="market">시장가</option><option value="limit">지정가</option></select>
+            <select class="ar-compact-select" id="arCompactOrd" aria-label="주문 방식"><option value="market">시장가</option><option value="limit">가격 지정</option></select>
             <div class="seg" id="ordTypeSeg" role="group" aria-label="주문 방식">
               <button data-ord="market" aria-pressed="true">시장가</button>
               <button data-ord="limit" aria-pressed="false">지정가</button>
             </div>
             <div id="futOpts">
               <div class="levbox" id="levBox" data-tier="low">
+                <button type="button" id="arLevOpen" aria-haspopup="dialog" aria-controls="arLevDialog" aria-expanded="false" aria-label="레버리지 조절, 현재 10배">10배</button>
                 <div class="lev-hd">
                   <span class="row-l">배율</span>
                   <div class="lev-step">
@@ -2825,8 +2894,8 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
             <p id="arExactCost">—</p>
             <p class="ar-status" id="arOrderStatus" role="status">시세 수신 대기</p>
             <div class="ar-mobile-dual" id="arMobileDual" aria-describedby="arMobileDirectNote" aria-label="모의 진입 방향">
-              <button type="button" id="arMobileLong" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>롱 진입</button>
-              <button type="button" id="arMobileShort" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>숏 진입</button>
+              <button type="button" id="arMobileLong" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>롱</button>
+              <button type="button" id="arMobileShort" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>숏</button>
             </div>
             <p class="ar-mobile-direct-note" id="arMobileDirectNote">롱·숏 버튼을 누르면 모의 주문이 바로 접수돼요.</p>
             <button class="submit long" id="submitBtn" aria-describedby="arOrderStatus arExactCost arStopRisk">롱 진입</button>
@@ -3699,6 +3768,30 @@ if __name__ == "__main__":
     </div>
   </div>
 </div>
+
+
+<dialog id="arLevDialog" aria-labelledby="arLevTitle" aria-describedby="arLevScope">
+  <div class="ar-lev-sheet">
+    <div class="ar-lev-top"><h2 id="arLevTitle">레버리지 조절</h2><button type="button" id="arLevClose" aria-label="레버리지 조절 닫기">×</button></div>
+    <p class="ar-lev-context" id="arLevContext"></p>
+    <div class="ar-lev-step">
+      <button type="button" id="arLevMinus" aria-label="레버리지 1배 낮추기">−</button>
+      <output id="arLevValue" for="arLevRange">10배</output>
+      <button type="button" id="arLevPlus" aria-label="레버리지 1배 높이기">+</button>
+    </div>
+    <div class="ar-lev-ruler" id="arLevRuler">
+      <div class="ar-lev-rail" aria-hidden="true">
+        <i class="ar-lev-mark" data-value="1" style="--arl-stop:0%"></i><i class="ar-lev-mark" data-value="40" style="--arl-stop:19.60%"></i><i class="ar-lev-mark" data-value="80" style="--arl-stop:39.70%"></i><i class="ar-lev-mark" data-value="120" style="--arl-stop:59.80%"></i><i class="ar-lev-mark" data-value="160" style="--arl-stop:79.90%"></i><i class="ar-lev-mark" data-value="200" style="--arl-stop:100%"></i>
+      </div>
+      <input id="arLevRange" type="range" min="1" max="200" step="1" value="10" aria-label="레버리지 배율 (1~200배)">
+      <div class="ar-lev-labels" aria-hidden="true"><span>1배</span><span>40배</span><span>80배</span><span>120배</span><span>160배</span><span>200배</span></div>
+    </div>
+    <div class="ar-lev-max"><span>최대 포지션 규모</span><output id="arLevMax">—</output></div>
+    <p class="ar-lev-warn" id="arLevWarn" hidden>10배 이상은 작은 가격 움직임에도 청산될 수 있어요.</p>
+    <p class="ar-lev-scope" id="arLevScope">다음 모의 주문에만 적용돼요. 보유 포지션과 대기 주문은 바뀌지 않아요.</p>
+    <button type="button" id="arLevApply">적용</button>
+  </div>
+</dialog>
 
 <dialog id="arObDialog" aria-labelledby="arObTitle" aria-describedby="arObNote">
   <div class="ar-ob-sheet">
@@ -5322,11 +5415,13 @@ function arenaMobilePaintActions(){
   if(ca&&ca.value!==AMODE) ca.value=AMODE;
   if(cp){var cq=Q[selected];cp.disabled=!(cq&&cq.px>0);}
   var main=$("#submitBtn"), dual=$("#arMobileDual"), l=$("#arMobileLong"), r=$("#arMobileShort");
-  var spot=STYLE==="spot",reduce=!!ADV.ro,mode=ORDTYPE==="limit"?" 지정가":"";
+  var spot=STYLE==="spot",reduce=!!ADV.ro;
   document.body.classList.toggle("arena-mobile-ro",reduce);
   if(dual) dual.hidden=reduce;
-  if(l){l.disabled=reduce||!main||main.disabled;l.textContent=spot?"모의 매수"+mode:"롱"+mode+" 진입";}
-  if(r){r.hidden=spot;r.disabled=spot||reduce||!main||main.disabled;r.textContent="숏"+mode+" 진입";}
+  if(l){l.disabled=reduce||!main||main.disabled;l.textContent=spot?"매수":"롱";}
+  if(r){r.hidden=spot;r.disabled=spot||reduce||!main||main.disabled;r.textContent="숏";}
+  var note=$("#arMobileDirectNote"), msg=ORDTYPE==="limit"?"고른 가격 또는 더 유리한 호가에 체결 · 아니면 대기":"시장가 모의 주문 · 체결 가격이 달라질 수 있어요";
+  if(note&&note.textContent!==msg)note.textContent=msg;
   var meta=$("#arMobileFunding"),fund=$("#fundPill");
   if(meta&&fund){var value=spot?"":fund.textContent.replace(/^펀딩/,"모의 펀딩").replace(/\bOFF\b/,"꺼짐");if(meta.textContent!==value)meta.textContent=value;}
 }
@@ -5539,7 +5634,25 @@ function addAlertCheck(k,side){
 
 /* ---------------- 지정가 주문 ---------------- */
 function feeRateOf(style,maker){ return style==="spot"?FEE_SPOT:(maker?FEE_FUT_MAKER:FEE_FUT); }
-function placeLimitOrder(k,side,style,lev,mode,amount,limitPx,tp,sl,trailPct){
+function arenaBookLimitPrice(k,side,limitPx,tick){
+  var c=obBookCenter(k,tick);
+  if(!c)return 0;
+  var px=side===1?c.ask0:c.bid0;
+  return px>0&&(side===1?px<=limitPx:px>=limitPx)?px:0;
+}
+function arenaPlaceAtPrice(k,side,style,lev,mode,amount,limitPx,tp,sl,trailPct,keepSize){
+  var step=obStepOf(k);
+  var match=arenaCanOpen(k,true)?arenaBookLimitPrice(k,side,limitPx,step):0;
+  if(!(match>0))return placeLimitOrder(k,side,style,lev,mode,amount,limitPx,tp,sl,trailPct,step);
+  /* 수량 입력은 기존 증거금 환산에서 사용한 선택 가격에 맞춰 수량을 유지한다. */
+  var fill=keepSize?limitPx:match;
+  var issue=arenaTpSlIssue({tp:tp,sl:sl},fill,side);
+  if(issue){toast(issue+" · 모의 체결가 기준","bad");return false;}
+  var ok=openPosition(k,side,style,lev,mode,amount,tp,sl,fill,true,{trailPct:trailPct});
+  if(ok){toast("모의 즉시 체결 · "+BY[k].name+" "+(side===1?"롱":"숏")+" @ "+fmtPrice(fill,BY[k]),"good");sfx("fill");}
+  return ok;
+}
+function placeLimitOrder(k,side,style,lev,mode,amount,limitPx,tp,sl,trailPct,bookStep){
   var a=BY[k], q=Q[k];
   if(!q||q.px==null){ toast("시세를 받아오는 중입니다. 잠시 후 다시 시도하세요.","bad"); return false; }
   amount=Math.round(amount||0);
@@ -5555,12 +5668,12 @@ function placeLimitOrder(k,side,style,lev,mode,amount,limitPx,tp,sl,trailPct){
     toast("주문 한도 초과 · 수수료 포함 최대 증거금 "+fmtInt(mx)+"원"+(L>1?" (×"+L+"배 최대 "+fmtInt(mx*L)+"원)":""),"bad");
     return false;
   }
-  if(side===1&&limitPx>=q.px){ toast("롱 지정가는 현재가보다 낮아야 합니다.","bad"); return false; }
-  if(side===-1&&limitPx<=q.px){ toast("숏 지정가는 현재가보다 높아야 합니다.","bad"); return false; }
+  if(!bookStep&&side===1&&limitPx>=q.px){ toast("롱 지정가는 현재가보다 낮아야 합니다.","bad"); return false; }
+  if(!bookStep&&side===-1&&limitPx<=q.px){ toast("숏 지정가는 현재가보다 높아야 합니다.","bad"); return false; }
   ST.orders.push({id:"o"+(ST.seq++), k:k, side:side, style:style, lev:L, mode:mode, amount:amount,
-    limitPx:limitPx, tp:tp>0?tp:null, sl:sl>0?sl:null, trailPct:(+trailPct>0?+trailPct:null), fee:fee, reserved:reserve, at:nowMs()});
+    limitPx:limitPx, bookStep:bookStep||0, tp:tp>0?tp:null, sl:sl>0?sl:null, trailPct:(+trailPct>0?+trailPct:null), fee:fee, reserved:reserve, at:nowMs()});
   ST.cash-=reserve; saveState(); paintAll();
-  toast("지정가 접수 · "+a.name+" "+(side===1?"롱":"숏")+" "+fmtPrice(limitPx,a)+" · "+fmtInt(reserve)+"원 예약","good");
+  toast((bookStep?"모의 대기 주문 접수 · ":"지정가 접수 · ")+a.name+" "+(side===1?"롱":"숏")+" "+fmtPrice(limitPx,a)+" · "+fmtInt(reserve)+"원 예약","good");
   sfx("fill");
   return true;
 }
@@ -5599,7 +5712,7 @@ function checkLimitOrders(){
   for(var i=ST.orders.length-1;i>=0;i--){
     var o=ST.orders[i], q=Q[o.k]; if(!q||q.px==null) continue;
     if(!arenaCanOpen(o.k,true)) continue;
-    var hit = o.side===1 ? q.px<=o.limitPx : q.px>=o.limitPx;
+    var hit=o.bookStep ? arenaBookLimitPrice(o.k,o.side,o.limitPx,o.bookStep)>0 : (o.side===1 ? q.px<=o.limitPx : q.px>=o.limitPx);
     if(!hit) continue;
     var a=BY[o.k];
     ST.orders.splice(i,1);
@@ -5988,7 +6101,7 @@ function renderFeePreview(o){
   var box=$("#feePrev"); if(!box) return;
   var feeIn=o?o.fee:0, feeRound=feeIn*2, margin=o?o.margin:0;
   /* v31 · 지정가 진입은 메이커 요율(진입) + 테이커 요율(청산 추정) */
-  if(STYLE!=="spot" && ORDTYPE==="limit" && feeIn>0){ var mk=feeIn*FEE_FUT_MAKER/FEE_FUT; feeRound=mk+feeIn; feeIn=mk; }
+  if(STYLE!=="spot" && ORDTYPE==="limit" && feeIn>0 && !arenaMobileActive()){ var mk=feeIn*FEE_FUT_MAKER/FEE_FUT; feeRound=mk+feeIn; feeIn=mk; }
   var inEl=$("#feeIn"), rdEl=$("#feeRound"), wn=$("#feeWarn");
   if(inEl) inEl.textContent=feeIn>0?(fmtInt(feeIn)+"원"):"—";
   if(rdEl) rdEl.textContent=feeRound>0?(fmtInt(feeRound)+"원"):"—";
@@ -6011,7 +6124,7 @@ function arenaStopLoss(o,px,sl,side,ord,style){
   if(!(o.notional>0)||!(px>0)||!(sl>0)) return null;
   var move=(px-sl)/px*(side>0?1:-1);
   if(!(move>0)) return null;
-  var inFee=o.notional*feeRateOf(style,ord==="limit");
+  var inFee=o.notional*feeRateOf(style,ord==="limit"&&!arenaMobileActive());
   var outFee=o.notional*(sl/px)*feeRateOf(style);
   return o.notional*move+inFee+outFee;
 }
@@ -6115,7 +6228,7 @@ function renderTicket(){
     orderStatus.textContent=m.text+(ADV.ro?" · 청산 전용":m.kind==="closed"?(isLimit?" · 지정가 예약 가능, 장중 평가":" · 시장가 신규 진입 불가"):"");
   }
   var cost=$("#arExactCost"); if(cost){
-    cost.textContent=ADV.ro?"청산 전용 · 신규 증거금 없음":(o.cost>0?("증거금 "+arenaWon(o.margin)+" + "+(isLimit?"예약 수수료 ":"예상 진입 수수료 ")+arenaWon(o.fee)+" = "+arenaWon(o.cost)):"—");
+    cost.textContent=ADV.ro?"청산 전용 · 신규 증거금 없음":(o.cost>0?("증거금 "+arenaWon(o.margin)+" + "+(isLimit&&!arenaMobileActive()?"예약 수수료 ":"예상 진입 수수료 ")+arenaWon(o.fee)+" = "+arenaWon(o.cost)):"—");
   }
   $("#futOpts").style.opacity = STYLE==="spot"?".45":"1";
   renderLev();
@@ -6145,6 +6258,14 @@ function renderLev(){
   var box=$("#levBox"); if(!box) return;
   var spot=STYLE==="spot", v=spot?1:LEV;
   box.dataset.tier=levTier(v);
+  var mb=$("#arLevOpen");
+  if(mb){
+    var ml=v+"배";
+    if(mb.textContent!==ml)mb.textContent=ml;
+    mb.disabled=spot;
+    mb.setAttribute("aria-label","레버리지 조절, 현재 "+ml);
+    mb.dataset.high=String(!spot&&v>=100);
+  }
   var fill=$("#levFill"); if(fill) fill.style.width=(((v-1)/199)*100).toFixed(2)+"%";
   var rg=$("#levRange");
   if(rg){ if(+rg.value!==v) rg.value=v; rg.disabled=spot; rg.setAttribute("aria-valuetext",v+"배"); }
@@ -6168,6 +6289,49 @@ function renderLev(){
       else{ pill.textContent="반대 "+d.toFixed(2)+"% 역행 시 청산"; pill.className="lev-liq on"; }
     }
   }
+}
+
+var AR_LEV_DRAFT=10, AR_LEV_ASSET=null;
+function arLevPaint(){
+  var v=AR_LEV_DRAFT, max=ST?maxMarginFor(ST.cash,v,STYLE)*v:0;
+  $("#arLevValue").textContent=v+"배";
+  var rg=$("#arLevRange"); if(+rg.value!==v) rg.value=v;
+  rg.setAttribute("aria-valuetext",v+"배");
+  $("#arLevMax").textContent=arenaWon(max);
+  $("#arLevMinus").disabled=v<=1; $("#arLevPlus").disabled=v>=200;
+  $("#arLevWarn").hidden=v<10;
+  $("#arLevRuler").style.setProperty("--arl-p",((v-1)/199*100).toFixed(4)+"%");
+  $$("#arLevRuler .ar-lev-mark").forEach(function(i){ i.classList.toggle("passed",+i.dataset.value<=v); });
+}
+function arLevSetDraft(v){
+  v=Math.round(+v);
+  if(!isFinite(v)) return;
+  AR_LEV_DRAFT=Math.max(1,Math.min(200,v));
+  arLevPaint();
+}
+function arLevBind(){
+  var d=$("#arLevDialog"), b=$("#arLevOpen");
+  if(!d||!b) return;
+  b.addEventListener("click",function(){
+    if(!arenaMobileActive()||STYLE==="spot"||d.open) return;
+    if(typeof d.showModal!=="function"){toast("이 브라우저에서는 기존 화면에서 배율을 바꿀 수 있어요.","bad");return;}
+    AR_LEV_ASSET=selected;
+    var a=BY[selected];
+    $("#arLevContext").textContent=a.name+" · "+(MMODE==="cross"?"교차":"격리");
+    arLevSetDraft(LEV);
+    d.showModal();
+    b.setAttribute("aria-expanded","true");
+  });
+  $("#arLevClose").addEventListener("click",function(){ d.close(); });
+  d.addEventListener("click",function(e){ if(e.target===d)d.close(); });
+  d.addEventListener("close",function(){ AR_LEV_ASSET=null; b.setAttribute("aria-expanded","false"); if(b.getClientRects().length)b.focus({preventScroll:true}); });
+  $("#arLevRange").addEventListener("input",function(){ arLevSetDraft(this.value); });
+  $("#arLevMinus").addEventListener("click",function(){ arLevSetDraft(AR_LEV_DRAFT-1); });
+  $("#arLevPlus").addEventListener("click",function(){ arLevSetDraft(AR_LEV_DRAFT+1); });
+  $("#arLevApply").addEventListener("click",function(){
+    if(arenaMobileActive()&&STYLE!=="spot"&&selected===AR_LEV_ASSET)setLev(AR_LEV_DRAFT);
+    d.close();
+  });
 }
 function setLev(v){
   v=Math.round(+v); if(!isFinite(v)) v=LEV;
@@ -11734,6 +11898,7 @@ function bindUi(){
   /* 레버리지 1x~200x 게이지 */
   var levRange=$("#levRange");
   if(levRange) levRange.addEventListener("input",function(){ setLev(this.value); });
+  arLevBind();
   var levMinus=$("#levMinus");
   if(levMinus) levMinus.addEventListener("click",function(){ setLev(LEV-1); });
   var levPlus=$("#levPlus");
@@ -11883,8 +12048,11 @@ function bindUi(){
       }
       var limitState=arenaOrderState(selected);
       if(limitState.kind==="stale"||limitState.kind==="wait"){ toast(limitState.text,"bad"); return; }
-      if(!arenaMobileActive()&&!arenaRiskConfirm(o,SIDE==="long"?1:-1,"limit",selected,STYLE,MMODE,sl)) return;
-      if(placeLimitOrder(selected, SIDE==="long"?1:-1, STYLE, LEV, MMODE, amt, lpx, tp, sl, trailPct)) tkAfterOrder();
+      var side=SIDE==="long"?1:-1, useBook=arenaMobileActive();
+      if(!useBook&&!arenaRiskConfirm(o,side,"limit",selected,STYLE,MMODE,sl)) return;
+      var ok=useBook?arenaPlaceAtPrice(selected,side,STYLE,LEV,MMODE,amt,lpx,tp,sl,trailPct,AMODE==="qty"):
+        placeLimitOrder(selected,side,STYLE,LEV,MMODE,amt,lpx,tp,sl,trailPct);
+      if(ok)tkAfterOrder();
       return;
     }
     if(tp&&q&&q.px){
@@ -12203,9 +12371,10 @@ function obWallMul(price,tick){
   if(a%3===0) return 1.25;
   return 1;
 }
-function obBookCenter(){
-  var q=Q[selected]; if(!q||q.px==null) return null;
-  var tick=obTickOf(selected);
+function obBookCenter(k,step){
+  k=k||selected;
+  var q=Q[k]; if(!q||!(q.px>0)) return null;
+  var tick=step>0?step:obTickOf(k);
   /* 마지막 체결가가 최우선 매수·매도 사이에 오도록 호가를 맞춘다 */
   var bid0=obFixed(Math.floor(q.px/tick)*tick, tick);
   return {mid:q.px, tick:tick, bid0:bid0, ask0:obFixed(bid0+tick, tick)};
@@ -12337,7 +12506,8 @@ function obTapPrice(px,isAsk){
   ORDTYPE="limit";
   $$("#ordTypeSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.ord===ORDTYPE?"true":"false"); });
   var cur=(q&&q.px!=null)?q.px:null;
-  if(cur!=null){
+  var direct=arenaMobileActive()&&!ADV.ro;
+  if(cur!=null&&!direct){
     var want = px<cur ? "long" : "short";
     if(SIDE!==want){
       SIDE=want;
@@ -12349,7 +12519,7 @@ function obTapPrice(px,isAsk){
   renderTicket();
   var wrap=li&&li.closest?li.closest(".lpx"):null;
   if(wrap){ wrap.classList.remove("flash"); void wrap.offsetWidth; wrap.classList.add("flash"); }
-  toast("지정가 "+fmtPrice(px,a)+" · "+(SIDE==="long"?"롱":"숏")+" 주문 준비","good");
+  toast(direct?"모의 주문 가격 "+fmtPrice(px,a):("지정가 "+fmtPrice(px,a)+" · "+(SIDE==="long"?"롱":"숏")+" 주문 준비"),"good");
   if(wrap&&window.innerWidth<900){
     var r=wrap.getBoundingClientRect();
     if(r.top<0||r.bottom>window.innerHeight){ try{ wrap.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} }
