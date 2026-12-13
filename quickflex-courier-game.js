@@ -1331,9 +1331,12 @@ function activityRow(){
 function petPaint(){
   var btn=$('#cgPetOpen'), spr=$('#cgPetSprite'); if(!btn||!spr||!S) return;
   var show=petReady(), o=S.pet, id=o.on;
-  if(btn.hidden===!!show) btn.hidden=!show;
-  var title='🐾 배송 짝꿍';
-  if(show) title=!o.own?'🐾 첫 배송 짝꿍 고르기':o.q>=0?('📦 수상한 의뢰 '+Math.min(petProgress(),PETS[o.q].need)+'/'+PETS[o.q].need+(petProgress()>=PETS[o.q].need?' · 만나기':'')):'🐾 배송 짝꿍 '+petCount(o.own)+'/'+PETS.length;
+  if(btn.hidden) btn.hidden=false;
+  if(!show) btn.setAttribute('aria-label','배송 짝꿍 미리 보기. 첫 특수 배송 완료 후 열려요');
+  else if(id>=0) btn.setAttribute('aria-label','배송 짝꿍. '+PETS[id].n+' 동행 중');
+  else btn.removeAttribute('aria-label');
+  var title='🐾 배송 짝꿍 미리보기';
+  if(show) title=!o.own?'🐾 첫 배송 짝꿍 고르기':o.q>=0?('📦 수상한 의뢰 '+Math.min(petProgress(),PETS[o.q].need)+'/'+PETS[o.q].need+(petProgress()>=PETS[o.q].need?' · 만나기':'')):(id>=0?PETS[id].ic:'🐾')+' 배송 짝꿍 '+petCount(o.own)+'/'+PETS.length;
   if(btn.textContent!==title) btn.textContent=title;
   activityRow();
   if(spr.hidden!==(id<0)) spr.hidden=id<0;
@@ -1359,7 +1362,11 @@ function petTile(i,n,tail,action,on){
     (n?'<span class="cg-pet-icon">'+petArt(i)+'</span>':'<span class="cg-pet-icon empty">📦</span>')+'<b>'+(n?PETS[i].n:'수상한 상자 '+(i+1))+'</b><small>'+tail+'</small></button>';
 }
 function petRegion(){
-  if(!petReady()) return '<div class="cg-pet-book"><h3>배송 짝꿍</h3><p>첫 특수 배송을 완료하면 만날 수 있어요.</p><button class="cg-btn" type="button" data-cg="close">닫기</button></div>';
+  if(!petReady()){
+    var count=Math.min(8,S.st.dels), hint=count<8?'일반 배송 '+count+'/8건':'일반 배송 8건 완료';
+    if(S.tut<2) hint+=' · 수습 안내 초반을 마쳐 주세요';
+    return '<div class="cg-pet-book"><h3 tabindex="-1">배송 짝꿍 미리보기</h3><p>첫 특수 배송을 완료하면 아래 짝꿍 중 한 마리를 고를 수 있어요.</p><p class="pet-hint">'+hint+'</p><div class="pet-grid">'+PETS.slice(0,3).map(function(p,i){return '<div class="pet-tile"><span class="cg-pet-icon">'+petArt(i)+'</span><b>'+p.n+'</b><small>'+p.line+'</small></div>';}).join('')+'</div><button class="cg-btn" type="button" data-cg="close">닫기</button></div>';
+  }
   var o=S.pet, tiles='', detail='', view=T.petView;
   if(!o.own){
     for(var i=0;i<3;i++) tiles+=petTile(i,true,PETS[i].line,'petfirst',false);
@@ -1387,7 +1394,7 @@ function petRegion(){
   return '<div class="cg-pet-book"><h3 tabindex="-1">배송 짝꿍 · '+petCount(o.own)+'/'+PETS.length+'</h3>'+detail+'<div class="pet-grid">'+tiles+'</div><button type="button" class="cg-btn" data-cg="close">닫기</button></div>';
 }
 function petOpen(){
-  if(!petReady()||T.modalOpen) return false;
+  if(!S||!S.pet||T.modalOpen) return false;
   var o=S.pet; T.petArrival=-1;
   if(o.q>=0) T.petView=o.q;
   else if(o.on>=0) T.petView=o.on;
