@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-10">
+<meta name="arena-ver" content="2026.12.13-12">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2347,6 +2347,56 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
  }
 }
 @keyframes ar-mobile-sheet-enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.ar-mobile-direct-note{display:none}
+@media(max-width:820px){
+ body.arena-mobile-terminal:not(.arena-mobile-ro) #ticketCard .ar-mobile-direct-note{display:block;order:5;margin:0;color:var(--mut);font:450 10px/1.3 system-ui}
+}
+
+#arObStep{display:none}
+#arObDialog{
+ position:fixed;inset:auto 0 0;width:100%;max-width:100%;max-height:min(75dvh,470px);
+ margin:0;padding:0;border:0;border-radius:20px 20px 0 0;color:#f7f7f7;background:#161719;
+ overflow:hidden;overscroll-behavior:contain
+}
+#arObDialog:not([open]){display:none}
+#arObDialog[open]{display:block}
+#arObDialog::backdrop{background:#000a}
+#arObDialog .ar-ob-sheet{
+ display:flex;flex-direction:column;max-height:min(75dvh,470px);
+ padding:7px max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))
+}
+#arObDialog .ar-ob-grab{align-self:center;width:39px;height:4px;border-radius:9px;background:#54565b;margin:0 0 5px}
+#arObDialog .ar-ob-top{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#arObDialog h2{margin:0;font:650 17px/1.2 system-ui}
+#arObDialog .ar-ob-top button{width:44px;height:44px;padding:0;border:0;border-radius:7px;background:none;color:#bbb;font:550 19px/1 system-ui}
+#arObDialog #arObNote{margin:0 0 6px;color:#b1b1b6;font:450 12px/1.4 system-ui}
+#arObDialog .ar-ob-options{overflow:auto;overscroll-behavior:contain;padding-bottom:8px}
+#arObDialog .ar-ob-options button{
+ width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:0 4px;border:0;border-radius:6px;color:#f7f7f7;background:none;text-align:left;
+ font:500 15px/1 system-ui;font-variant-numeric:tabular-nums
+}
+#arObDialog button:focus-visible,#arObStep:focus-visible{outline:2px solid #78aaff;outline-offset:-2px}
+#arObDialog .ar-ob-options button:active{background:#28292d}
+#arObDialog .ar-ob-check{display:none;width:17px;height:17px;flex:0 0 17px;border-radius:50%;place-items:center;color:#17181a;background:#f5f5f5;font:750 12px/1 system-ui}
+#arObDialog .ar-ob-options button[aria-pressed=true] .ar-ob-check{display:grid}
+@media(max-width:820px){
+ body.arena-mobile-terminal[data-ar-mobile-view="order"] #pane-trade #obCard{display:flex;flex-direction:column}
+ body.arena-mobile-terminal[data-ar-mobile-view="order"] #pane-trade #obCard .ob-tools{
+  display:flex;order:4;justify-content:space-between;gap:4px;padding:5px 0 0;margin:0
+ }
+ body.arena-mobile-terminal #pane-trade #obCard #obGrp{display:none}
+ body.arena-mobile-terminal #pane-trade #obCard #arObStep{
+  display:flex;align-items:center;justify-content:space-between;flex:1;gap:2px;
+  min-width:0;min-height:31px;background:#202123;border:0;border-radius:6px;padding:0 6px;
+  color:#f5f5f5;font:550 11px/1 system-ui;font-variant-numeric:tabular-nums
+ }
+ body.arena-mobile-terminal #pane-trade #obCard #arObStep span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body.arena-mobile-terminal #pane-trade #obCard #obUnit{min-height:31px;margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #arObDialog[open]{animation:ar-mobile-sheet-enter .18s cubic-bezier(.2,.82,.35,1) both}
+}
 </style>
 </head>
 <body>
@@ -2610,6 +2660,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
           </div>
           <div class="ob-tools">
             <div class="ob-grp" id="obGrp" role="group" aria-label="호가 단위"></div>
+            <button type="button" id="arObStep" aria-haspopup="dialog" aria-controls="arObDialog" aria-expanded="false" aria-label="호가 가격 간격"><span id="arObStepValue">—</span><span aria-hidden="true">▾</span></button>
             <button class="ob-unit on" id="obUnit" type="button" aria-pressed="true" title="호가·금액 표시 전환">총액</button>
           </div>
           <div class="ob-body" id="obBody" data-view="both">
@@ -2773,10 +2824,11 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
             <div class="slip-prev" id="slipPrev" hidden><span>예상 슬리피지</span><b id="slipVal">—</b><span>· 체결가</span><b id="slipPx">—</b></div>
             <p id="arExactCost">—</p>
             <p class="ar-status" id="arOrderStatus" role="status">시세 수신 대기</p>
-            <div class="ar-mobile-dual" id="arMobileDual" aria-label="모의 진입 방향">
+            <div class="ar-mobile-dual" id="arMobileDual" aria-describedby="arMobileDirectNote" aria-label="모의 진입 방향">
               <button type="button" id="arMobileLong" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>롱 진입</button>
               <button type="button" id="arMobileShort" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>숏 진입</button>
             </div>
+            <p class="ar-mobile-direct-note" id="arMobileDirectNote">롱·숏 버튼을 누르면 모의 주문이 바로 접수돼요.</p>
             <button class="submit long" id="submitBtn" aria-describedby="arOrderStatus arExactCost arStopRisk">롱 진입</button>
           </div>
         </div>
@@ -3647,6 +3699,15 @@ if __name__ == "__main__":
     </div>
   </div>
 </div>
+
+<dialog id="arObDialog" aria-labelledby="arObTitle" aria-describedby="arObNote">
+  <div class="ar-ob-sheet">
+    <div class="ar-ob-grab" aria-hidden="true"></div>
+    <div class="ar-ob-top"><h2 id="arObTitle">호가 가격 간격</h2><button type="button" id="arObClose" aria-label="호가 설정 닫기">×</button></div>
+    <p id="arObNote">모의 호가 한 칸의 가격 간격을 고르세요.</p>
+    <div id="arObChoices" class="ar-ob-options" role="group" aria-label="가격 간격 선택"></div>
+  </div>
+</dialog>
 
 <div class="modal" id="arReverseDialog" role="dialog" aria-modal="true" aria-labelledby="arReverseTitle">
   <div class="modal-card cls-card">
@@ -11822,7 +11883,7 @@ function bindUi(){
       }
       var limitState=arenaOrderState(selected);
       if(limitState.kind==="stale"||limitState.kind==="wait"){ toast(limitState.text,"bad"); return; }
-      if(!arenaRiskConfirm(o,SIDE==="long"?1:-1,"limit",selected,STYLE,MMODE,sl)) return;
+      if(!arenaMobileActive()&&!arenaRiskConfirm(o,SIDE==="long"?1:-1,"limit",selected,STYLE,MMODE,sl)) return;
       if(placeLimitOrder(selected, SIDE==="long"?1:-1, STYLE, LEV, MMODE, amt, lpx, tp, sl, trailPct)) tkAfterOrder();
       return;
     }
@@ -11835,7 +11896,7 @@ function bindUi(){
       if(SIDE==="short"&&sl<=q.px){ toast("숏 손절가는 현재가보다 높아야 합니다.","bad"); return; }
     }
     if(!arenaCanOpen(selected,false)) return;
-    if(!arenaRiskConfirm(o,SIDE==="long"?1:-1,"market",selected,STYLE,MMODE,sl)) return;
+    if(!arenaMobileActive()&&!arenaRiskConfirm(o,SIDE==="long"?1:-1,"market",selected,STYLE,MMODE,sl)) return;
     if(openPosition(selected, SIDE==="long"?1:-1, STYLE, LEV, MMODE, amt, tp, sl, 0, false, {trailPct:trailPct})) tkAfterOrder();
   });
   $("#ordList").addEventListener("click",function(e){
@@ -12332,6 +12393,8 @@ function obTradeTick(){
 }
 function obHeader(){
   var a=BY[selected], sub=$("#obSub");
+  var trigger=$("#arObStep"), value=$("#arObStepValue"), label=obTickLabel(selected);
+  if(trigger&&value){value.textContent=label;trigger.setAttribute("aria-label","호가 가격 간격: "+label);}
   if(sub) sub.textContent=a.short+" · "+obTickLabel(selected)+" 단위 · "+OB_LEVELS+"호가 · "+obUnitTxt();
   var hd=$("#obSzHd"); if(hd) hd.textContent=obUnitTxt();
 }
@@ -12366,8 +12429,42 @@ function obLoopTape(){
     obLoopTape();
   }, 350+Math.random()*450);
 }
+var AR_OB_ASSET=null;
+function arObOpen(){
+  var dialog=$("#arObDialog"),list=$("#arObChoices"),trigger=$("#arObStep"),a=BY[selected];
+  if(!dialog||!list||!trigger||!a||dialog.open)return;
+  if(typeof dialog.showModal!=="function"){toast("이 브라우저에서는 기존 화면에서 호가 단위를 바꿀 수 있어요.","bad");return;}
+  AR_OB_ASSET=selected;
+  var current=obStepOf(selected), copy=document.createDocumentFragment();
+  obGroups(selected).forEach(function(step){
+    var b=document.createElement("button"), label=document.createElement("span"),check=document.createElement("i");
+    b.type="button";b.dataset.arObStep=String(step);b.setAttribute("aria-pressed",String(current===step));
+    label.textContent=obStepTxt(selected,step)+(a.cur==="KRW"?"원":"");
+    if(current===step)b.autofocus=true;
+    check.className="ar-ob-check";check.setAttribute("aria-hidden","true");check.textContent="✓";
+    b.appendChild(label);b.appendChild(check);copy.appendChild(b);
+  });
+  $("#arObNote").textContent=a.name+" · 모의 호가 한 칸의 가격 간격 ("+(a.cur==="KRW"?"원":a.cur)+")";
+  list.textContent="";list.appendChild(copy);
+  dialog.showModal();trigger.setAttribute("aria-expanded","true");
+}
+function arObBind(){
+  var d=$("#arObDialog"),trigger=$("#arObStep"),list=$("#arObChoices"),close=$("#arObClose");
+  if(!d||!trigger||!list||!close)return;
+  trigger.addEventListener("click",arObOpen);
+  close.addEventListener("click",function(){d.close();});
+  d.addEventListener("click",function(e){if(e.target===d)d.close();});
+  d.addEventListener("close",function(){AR_OB_ASSET=null;trigger.setAttribute("aria-expanded","false");if(trigger.getClientRects().length)trigger.focus({preventScroll:true});});
+  list.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-ar-ob-step]");
+    if(!b)return;
+    if(AR_OB_ASSET===selected){obSetStep(+b.dataset.arObStep);}
+    d.close();
+  });
+}
 function obBind(){
   if(OB.bound) return; OB.bound=true;
+  arObBind();
   var p=$("#obPause");
   if(p) p.addEventListener("click",function(){
     OB.paused=!OB.paused;
