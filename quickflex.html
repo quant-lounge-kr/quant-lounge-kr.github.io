@@ -15655,6 +15655,8 @@ function cgMerge(L,R){
   st.invNetAt=Math.max(itL,itR);
   if(lr!==rr) st.earnRun=cgN(base.st&&base.st.earnRun);
   o.st=st;
+  var sl=L.sp||{}, sr=R.sp||{}, other=cgN(sr.updated)>cgN(sl.updated)?sr:(cgN(sr.updated)<cgN(sl.updated)?sl:(newer===R?sr:sl));
+  o.sp=JSON.parse(JSON.stringify(other)); o.sp.mask=(cgN(sl.mask)|cgN(sr.mask))&7; o.sp.total=cgMx(sl.total,sr.total);
   var ld=(L.day&&typeof L.day==='object')?L.day:null, rd=(R.day&&typeof R.day==='object')?R.day:null;
   if(ld&&rd&&ld.d===rd.d){
     var lm=Array.isArray(ld.ms)?ld.ms:[], rm=Array.isArray(rd.ms)?rd.ms:[], ms=[];
