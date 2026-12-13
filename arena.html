@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-17">
+<meta name="arena-ver" content="2026.12.13-18">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -4586,7 +4586,7 @@ window.ARENA.v30={
   open:function(side, amt, opts){ opts=opts||{}; var sd=(side==="short")?"short":"long"; var adv=advTpSl(sd);
     var tp=("tp" in opts)?(opts.tp||0):adv.tp, sl=("sl" in opts)?(opts.sl||0):adv.sl;
     var trp=("trailPct" in opts)?(opts.trailPct||0):advTrailPct();
-    return openPosition(selected, sd==="short"?-1:1, STYLE, LEV, MMODE, amt, tp, sl, 0, false, {trailPct:trp}); },
+    return openPosition(selected, sd==="short"?-1:1, STYLE, orderLev(sd==="short"?-1:1), MMODE, amt, tp, sl, 0, false, {trailPct:trp}); },
   reduce:function(side, qty, limitPx){ return reduceOnlyOrder(selected, side==="short"?-1:1, qty, limitPx||0); },
   trailCheck:function(){ return trailCheck(); },
   positions:function(){ return (ST&&ST.positions)||[]; },
@@ -4782,7 +4782,7 @@ function openPosition(k,side,style,lev,mode,amount,tp,sl,fillPx,silent,opts){
   try{ v19OnOpen(k); }catch(e){}
   var msg=(side===1?"롱":"숏")+" "+(style==="spot"?"현물":lev+"x")+(manualNet&&same?" 추가 체결 · ":" 진입 · ")+a.name+" "+fmtInt(amount)+"원";
   if(!silent){ toast(msg,"good"); sfx("fill"); }
-  addAlertCheck(k,side);
+  addAlertCheck(k,L,style);
   paintAll(); return true;
 }
 
@@ -5210,7 +5210,7 @@ function quickTrade(side){
   var q=Q[selected], a=BY[selected];
   if(!a) return false;
   if(!q||q.px==null){ toast("시세를 받아오는 중입니다. 잠시 후 다시 시도하세요.","bad"); return false; }
-  var o=qbCalc(), amt=Math.round(o.margin);
+  var o=tkCalc(parseNum(($("#amtInput")||{}).value||""),orderLev(side)), amt=Math.round(o.margin);
   if(!(amt>0)){ toast("주문 비중을 먼저 정하세요 (0%로 설정되어 있습니다).","bad"); return false; }
   if(o.cost>ST.cash+1){ toast("주문 한도 초과 · 최대 "+shortKrw(maxMarginFor(ST.cash,o.L,STYLE))+"원 (×"+o.L+"배)","bad"); return false; }
   if(ADV.ro) return reduceOnlyOrder(selected, side, o.qty, 0);
@@ -5219,7 +5219,7 @@ function quickTrade(side){
   var note=arenaTpSlIssue(adv,q.px,side);
   if(note){ toast(note,"bad"); return false; }
   if(!arenaRiskConfirm(o,side,"market",selected,STYLE,MMODE,adv.sl)) return false;
-  var ok=openPosition(selected, side, STYLE, LEV, MMODE, amt, adv.tp, adv.sl, 0, false, {trailPct:advTrailPct(),combineManual:true});
+  var ok=openPosition(selected, side, STYLE, o.L, MMODE, amt, adv.tp, adv.sl, 0, false, {trailPct:advTrailPct(),combineManual:true});
   if(ok) tkAfterOrder();
   return ok;
 }
@@ -5551,9 +5551,9 @@ function checkCloseOrders(){
 
 var LOSSES=[];
 function registerLoss(k){ LOSSES.push({k:k,t:nowMs()}); if(LOSSES.length>20) LOSSES.shift(); }
-function addAlertCheck(k,side){
+function addAlertCheck(k,lev,style){
   var rec=LOSSES.filter(function(l){ return l.k===k && nowMs()-l.t<300000; });
-  if(rec.length && LEV>=10 && STYLE!=="spot"){
+  if(rec.length && lev>=10 && style!=="spot"){
     toast("⚠️ 5분 내 손실 종목에 다시 진입했습니다 (복수매매)","bad");
   }
 }
@@ -5935,7 +5935,27 @@ function maxMarginFor(cash,lev,style){
   return m>0?m:0;
 }
 var AMODE="margin", PCT=10, PCT_SRC=false;   /* 입력 기준: margin(증거금) | notional(총 주문액) | qty(수량) · PCT_SRC=값이 비율 슬라이더에서 나옴 */
-function orderLev(){ return STYLE==="spot"?1:LEV; }
+/* Existing manual cross positions own the ticket leverage for their symbol.
+   In hedge mode use the chosen side's position; a sole position also sets the new opposite direction. */
+function arenaTicketCrossPosition(side){
+  if(STYLE!=="fut"||MMODE!=="cross"||!ST||!ST.positions)return null;
+  var dir=(side===1||side===-1)?side:(SIDE==="short"?-1:1);
+  var matching=null, any=null, priority=0, otherPriority=0;
+  for(var i=0;i<ST.positions.length;i++){
+    var p=ST.positions[i], v=+p.lev;
+    if(p.k!==selected||!arLevEditable(p)||!(p.qty>0)||!(p.margin>0)||!(v>=1-1e-9)||!(v<=200+1e-9))continue;
+    var score=p.manualNet?2:1;
+    if(p.side===dir&&score>priority){matching=p;priority=score;}
+    if(score>otherPriority){any=p;otherPriority=score;}
+  }
+  return matching||any;
+}
+function orderLev(side){
+  if(STYLE==="spot")return 1;
+  var p=arenaTicketCrossPosition(side);
+  return p?clamp(+p.lev,1,200):LEV;
+}
+function ticketLevLabel(v){return String(Math.round(v*100)/100);}
 function ticketEntryKrw(){
   var a=BY[selected], q=Q[selected];
   var px=(q&&q.px!=null)?q.px:0;
@@ -6081,7 +6101,7 @@ function renderTicket(){
 
   /* 가용 · 최대 매수(배율 연동) */
   var ah=$("#availHint"); if(ah) ah.textContent=fmtKrwShort(ST.cash);
-  var ml=$("#maxLevTag"); if(ml) ml.textContent=STYLE==="spot"?"현물":"×"+L+"배";
+  var ml=$("#maxLevTag"); if(ml) ml.textContent=STYLE==="spot"?"현물":"×"+ticketLevLabel(L)+"배";
   var mn=$("#maxNotional"); if(mn) mn.textContent=maxNotional>0?fmtKrwShort(maxNotional):"—";
   var mq=$("#maxQtyHint"); if(mq) mq.textContent=maxQty>0?("· "+fmtQty(maxQty,a)+" "+qtyUnit(a)):"";
 
@@ -6150,7 +6170,7 @@ function renderTicket(){
   if(li&&isLimit&&!li.value&&px) li.value=fmtPrice(px,a);
   var btn=$("#submitBtn");
   btn.className="submit "+(SIDE==="long"?"long":"short");
-  btn.textContent=(SIDE==="long"?"롱":"숏")+" "+(STYLE==="spot"?"현물 매수":L+"x ")+(isLimit?"지정가 주문":"진입");
+  btn.textContent=(SIDE==="long"?"롱":"숏")+" "+(STYLE==="spot"?"현물 매수":ticketLevLabel(L)+"x ")+(isLimit?"지정가 주문":"진입");
   var m=arenaOrderState(selected), block=!ADV.ro&&(isLimit?m.kind==="wait"||m.kind==="stale":m.block);
   btn.disabled=block;
   var orderStatus=$("#arOrderStatus"); if(orderStatus){
@@ -6186,26 +6206,28 @@ function levLiqDist(v){
 }
 function renderLev(){
   var box=$("#levBox"); if(!box) return;
-  var spot=STYLE==="spot", v=spot?1:LEV;
+  var spot=STYLE==="spot", linked=arenaTicketCrossPosition(), fixed=!!linked, v=orderLev();
+  box.dataset.linked=String(fixed);
   box.dataset.tier=levTier(v);
   var mb=$("#arLevOpen");
   if(mb){
-    var ml=v+"배";
+    var ml=ticketLevLabel(v)+"배";
     if(mb.textContent!==ml)mb.textContent=ml;
     mb.disabled=spot;
-    mb.setAttribute("aria-label","레버리지 조절, 현재 "+ml);
+    mb.setAttribute("aria-label",fixed?("교차 포지션 레버리지 "+ml+" 적용 중, 포지션에서 변경"):"레버리지 조절, 현재 "+ml);
+    mb.title=fixed?"교차 포지션과 같은 레버리지가 적용돼요.":"레버리지 조절";
     mb.dataset.high=String(!spot&&v>=100);
   }
   var fill=$("#levFill"); if(fill) fill.style.width=(((v-1)/199)*100).toFixed(2)+"%";
   var rg=$("#levRange");
-  if(rg){ if(+rg.value!==v) rg.value=v; rg.disabled=spot; rg.setAttribute("aria-valuetext",v+"배"); }
+  if(rg){ if(+rg.value!==v) rg.value=v; rg.disabled=spot||fixed; rg.setAttribute("aria-valuetext",ticketLevLabel(v)+"배"); }
   var li=$("#levInput");
-  if(li){ if(document.activeElement!==li) li.value=v; li.disabled=spot; }
+  if(li){ if(document.activeElement!==li||fixed) li.value=ticketLevLabel(v); li.disabled=spot||fixed; }
   var mn=$("#levMinus"), pl=$("#levPlus");
-  if(mn) mn.disabled=spot||v<=1;
-  if(pl) pl.disabled=spot||v>=200;
+  if(mn) mn.disabled=spot||fixed||v<=1;
+  if(pl) pl.disabled=spot||fixed||v>=200;
   $$("#levChips button").forEach(function(b){
-    b.disabled=spot;
+    b.disabled=spot||fixed;
     b.setAttribute("aria-pressed",(+b.dataset.lev===v)?"true":"false");
   });
   $$("#levScale span").forEach(function(s){ s.classList.toggle("on",(parseFloat(s.textContent)||0)===v); });
@@ -6264,6 +6286,7 @@ function arLevApplyRecord(kind,id,v){
   if(kind==="position"){p.o.margin=p.next; p.o.mixedLev=false;}
   else{p.o.amount=p.next; p.o.reserved=p.reserve; p.o.fixedNotional=p.notional;}
   saveState(); paintAll();
+  if(kind==="position"&&p.o.k===selected&&PCT_SRC)tkRefresh();
   toast("교차 레버리지 "+v+"배 적용"+(p.delta===0?"":(" · "+arenaWon(Math.abs(p.delta))+(p.delta>0?" 자금 반환":" 추가 배정"))),"good");
   return p;
 }
@@ -6289,7 +6312,7 @@ function arLevPaint(){
     risk.textContent=rec.kind==="position"&&o?("교차 청산가 "+(lq>0?fmtPrice(lq,BY[o.k]):"—")+" · 변화 없음"):
       "대기 예약금은 체결 전까지 교차 담보에서 제외돼요.";
     var error=$("#arLevError"); error.hidden=!p.error; error.textContent=p.error||"";
-    scope.textContent=rec.kind==="position"?"이 포지션만 변경 · 수량·진입가·TP/SL 그대로 · 추가 수수료 없음":
+    scope.textContent=rec.kind==="position"?"이 포지션만 변경 · 같은 종목 교차 주문에도 적용 · 수량·진입가·TP/SL 그대로":
       "이 주문만 변경 · 주문가·명목금액·TP/SL·예정 수수료 그대로";
     apply.disabled=!!p.error||!!p.unchanged;
   } else {
@@ -6324,6 +6347,8 @@ function arLevBind(){
   if(!d||!b) return;
   b.addEventListener("click",function(){
     if(!arenaMobileActive()||STYLE==="spot"||d.open) return;
+    var linked=arenaTicketCrossPosition();
+    if(linked){ arLevOpenRecord("position",linked.id); return; }
     if(typeof d.showModal!=="function"){toast("이 브라우저에서는 기존 화면에서 배율을 바꿀 수 있어요.","bad");return;}
     AR_LEV_ASSET=selected; AR_LEV_RECORD=null; delete d.dataset.existing;
     $("#arLevTitle").textContent="레버리지 조절";
@@ -6355,6 +6380,7 @@ function arLevBind(){
   });
 }
 function setLev(v){
+  if(arenaTicketCrossPosition()){renderLev();return;}
   v=Math.round(+v); if(!isFinite(v)) v=LEV;
   v=Math.max(1,Math.min(200,v));
   LEV=v; if(v>1) LEV_PREV=v;
@@ -11591,7 +11617,7 @@ function bindUi(){
     b.addEventListener("click",function(){
       SIDE=b.dataset.side;
       $$(".side-btn").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
-      renderTicket();
+      tkRefresh();
     });
   });
   /* 레버리지 1x~200x 게이지 */
@@ -11749,8 +11775,8 @@ function bindUi(){
       if(limitState.kind==="stale"||limitState.kind==="wait"){ toast(limitState.text,"bad"); return; }
       var side=SIDE==="long"?1:-1, useBook=arenaMobileActive();
       if(!useBook&&!arenaRiskConfirm(o,side,"limit",selected,STYLE,MMODE,sl)) return;
-      var ok=useBook?arenaPlaceAtPrice(selected,side,STYLE,LEV,MMODE,amt,lpx,tp,sl,trailPct,AMODE==="qty"):
-        placeLimitOrder(selected,side,STYLE,LEV,MMODE,amt,lpx,tp,sl,trailPct);
+      var ok=useBook?arenaPlaceAtPrice(selected,side,STYLE,o.L,MMODE,amt,lpx,tp,sl,trailPct,AMODE==="qty"):
+        placeLimitOrder(selected,side,STYLE,o.L,MMODE,amt,lpx,tp,sl,trailPct);
       if(ok)tkAfterOrder();
       return;
     }
@@ -11764,7 +11790,7 @@ function bindUi(){
     }
     if(!arenaCanOpen(selected,false)) return;
     if(!arenaMobileActive()&&!arenaRiskConfirm(o,SIDE==="long"?1:-1,"market",selected,STYLE,MMODE,sl)) return;
-    if(openPosition(selected, SIDE==="long"?1:-1, STYLE, LEV, MMODE, amt, tp, sl, 0, false, {trailPct:trailPct,combineManual:true})) tkAfterOrder();
+    if(openPosition(selected, SIDE==="long"?1:-1, STYLE, o.L, MMODE, amt, tp, sl, 0, false, {trailPct:trailPct,combineManual:true})) tkAfterOrder();
   });
   $("#ordList").addEventListener("click",function(e){
     var edit=e.target.closest('button[data-lev-kind="order"]'); if(edit){arLevOpenRecord("order",edit.dataset.id);return;}
