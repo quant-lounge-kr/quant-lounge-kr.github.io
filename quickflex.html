@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-12">
+<meta name="qf-ver" content="2026.12.13-13">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7598,7 +7598,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-12';
+const QF_VER = '2026.12.13-13';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15675,6 +15675,7 @@ function cgMerge(L,R){
   var p3=ta===tb?(newer===R?r3:l3):(tb>ta?r3:l3),dl=cgN(l3.done),dr=cgN(r3.done),end3=dl===dr?p3:dr>dl?r3:l3;
   o.f3=JSON.parse(JSON.stringify(p3));o.f3.done=Math.max(dl,dr);o.f3.last=end3.last||null;
   if(cgN(p3.done)<o.f3.done)o.f3.run=null;
+  o.f3.medals=[0,1,2].map(function(i){return Math.min(3,cgMx(l3.medals&&l3.medals[i],r3.medals&&r3.medals[i]));});
 
   o.alley={}; ['harin','seojun','yuna','taeo','minji','home'].forEach(function(k){
     var l=(L.alley&&L.alley[k])||{}, r=(R.alley&&R.alley[k])||{};
