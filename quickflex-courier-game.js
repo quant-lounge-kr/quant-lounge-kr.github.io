@@ -5234,13 +5234,13 @@ function growHubPaint(){
     var ready=S.m+1e-6>=cost;
     put('[data-grow-kicker]',GROW_HUB[t].n+' · 다음 설비');
     put('[data-grow-title]',GROW_HUB[t].brief);
-    put('[data-grow-need]',t===0?need:(HELP[p.i].n+' '+p.lv+'/'+p.need+'명 · '+need));
+    put('[data-grow-need]',t===0?need:(p.lv+'/'+p.need+'명 · '+need));
     put('[data-grow-buy]',n+'명 고용');put('[data-grow-cost]',won(cost));
     if(b.disabled===ready)b.disabled=!ready;
     if(b.hidden)b.hidden=false;
     if(root.dataset.ready!==String(ready))root.dataset.ready=String(ready);
     var plan=[t,p.i,p.lv,n].join(':');if(b.dataset.plan!==plan)b.dataset.plan=plan;
-    var label=HELP[p.i].n+' '+n+'명 고용 · '+won(cost);if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
+    var label=n+'명 고용 · '+won(cost);if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);
   }else{
     put('[data-grow-kicker]','차고 설비');put('[data-grow-title]',GROW_HUB[t].n+' · 가동 중');put('[data-grow-need]','직원이 상자를 자동으로 싣고 있어요.');
     if(!b.hidden)b.hidden=true;
