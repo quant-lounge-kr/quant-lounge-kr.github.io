@@ -4126,7 +4126,7 @@ function fresh(){
   var now=Date.now();
   return {v:VER,at:now,seen:now,rb:0,m:0,fame:0,star:0,eq:[],hp:[],veh:0,perk:{},ach:{},
     st:{taps:0,earnAll:0,earnRun:0,calls:0,peaks:0,buys:0,play:0,bestCps:0,days:0,hire:0,combo:0,dels:0,rushBest:0,events:0,boxes:0,golds:0,invWin:0,invNet:0,invNetAt:0},
-    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),pet:petNorm(null),ev:EC_VER};
+    day:null,intro:0,att:{n:0,last:'',mo:0},box:0,col:{},tut:0,story:-1,co:'',logo:'',pity:0,rushAt:0,u2:1,home:0,bd:[],rentAcc:0,inv:{p:{},x:{},c:{},tr:{},mu:{}},zn:znNorm(null),love:lovNorm(null),look:lkDef(),tm:tmNorm(null),fam:fmNorm(null),trip:tpNorm(null),sp:spNorm(null),pet:petNorm(null),rt:rtNorm(null),ev:EC_VER};
 }
 function fin(v,d){ v=Number(v); return isFinite(v)?v:d; }
 function norm(o){
@@ -4186,6 +4186,7 @@ function norm(o){
   r.tm=tmNorm(o&&o.tm);
   r.sp=spNorm(o.sp);
   r.pet=petNorm(o.pet);
+  r.rt=rtNorm(o.rt);
   ecMigrate(r,o);
   return r;
 }
@@ -4385,6 +4386,7 @@ function rebirth(){
   S.m=0; S.eq=EQUIP.map(function(){ return 0; }); S.hp=HELP.map(function(){ return 0; });
   S.veh=Math.min(VEH.length-1,S.perk.start||0); S.st.earnRun=0;
   S.sp.active=null; S.sp.updated=Date.now();
+  if(S.rt.a){ S.rt.a=null; S.rt.updated=Date.now(); }
   S.home=0; S.bd=BLDG.map(function(){ return 0; }); S.rentAcc=0;
   FUNDS.forEach(function(f){ S.inv.x[f.id]=0; S.inv.c[f.id]=0; });
   T.rush=0; T.peakUntil=0; T.buffs={cps:null,tap:null}; T.combo=0; AU.fever=false;
@@ -4703,13 +4705,168 @@ function znMapBtnHTML(){ return '<button type="button" class="dk-map" data-cg="z
 function znMapIcon(){ return svA(40,36,'<path d="M3 8 L14 3 L26 8 L37 3 V28 L26 33 L14 28 L3 33Z" fill="#fff6c8"/><path d="M14 3 V28 M26 8 V33" stroke-width="1.8"/><path d="M6 22 Q12 14 18 20 T32 12" fill="none" stroke="#ff5d6c" stroke-width="2.4" stroke-dasharray="3 3"/><circle cx="31" cy="12" r="3.4" fill="#ff5d6c"/>'); }
 function znUnlocked(){ return ZN_LIST.filter(function(z){ return z.k!=='main'&&z.un(); }); }
 function znNewCount(){ var z=ZS(); return znUnlocked().filter(function(d){ return !z.seen[d.k]; }).length; }
+/* Optional dispatch pilot: three batches in a single apartment course. */
+var RT_PACK=[
+  {n:'101동 생수 12박스',area:'푸른마을 · 계단동',ic:'💧',sub:'엘리베이터 점검일. 먼저 내릴 상자부터 생각해요.',cargo:['생수','문구 세트','의류'],first:0,gear:0,good:0,rule:'101동은 경비실 보관이 안 돼요. 세대 앞으로 직접 가져가야 해요.',pet:[0,4],end:'생수가 새는 줄 알았더니 신발이 울고 있었어요.'},
+  {n:'102동 냉장 묶음',area:'푸른마을 · 무인함동',ic:'❄️',sub:'냉장 건 세 상자. 먼저 전달할 건 우유예요.',cargo:['냉장 우유','두부','의류'],first:0,gear:2,good:1,rule:'102동은 고객이 냉장 무인함을 지정했어요. 일반 보관함은 안 돼요.',pet:[2,3],end:'우유가 무사히 왔다는 메시지에 기사도 한숨 돌렸어요.'},
+  {n:'103동 파손 주의',area:'푸른마을 · 송장 헷갈림 구역',ic:'🍷',sub:'103동과 108동 송장이 비슷해요. 유리컵을 먼저 내려요.',cargo:['유리컵','수건','세제'],first:0,gear:1,good:0,rule:'유리컵은 고객이 직접 수령하기로 했어요. 보관함에 맡기면 다시 전달해야 해요.',pet:[1,5],end:'컵은 무사했는데 고객이 내어 준 차가 벌써 식었어요.'}
+];
+var RT_GEAR=[
+  {ic:'🛒',n:'핸드카트',d:'생수같이 무거운 짐 직접 배송에 유리'},
+  {ic:'📟',n:'스캐너',d:'유리컵처럼 송장 확인이 필요한 배송에 유리'},
+  {ic:'🧊',n:'보냉함',d:'냉장 물품을 맡기거나 재확인할 때 유리'}
+];
+var RT_CSS='.zn-mbox{max-height:100%;overflow:auto}.rt-map-wrap{padding:0 9px 2px}.zn-map .zn-x{min-width:44px;min-height:44px} .rt-veil{position:absolute;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 7px calc(env(safe-area-inset-bottom,0px) + 7px);background:#0a1021c7;box-sizing:border-box}.rt-board{width:100%;max-width:520px;max-height:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:13px;border:2px solid #e1cba7;border-radius:20px;background:#141f2e;color:#fdf1d7;box-shadow:0 15px 45px #0008;font:inherit}.rt-board:focus{outline:none}.rt-board h2{margin:3px 0 6px;font-size:21px;letter-spacing:-.04em}.rt-board p{margin:6px 0 10px;font-size:13px;line-height:1.47}.rt-board .rt-sub{font-size:11px;color:#aaceec;font-weight:800;letter-spacing:.02em}.rt-head{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}.rt-head .rt-btn{flex:none;width:auto}.rt-btn{box-sizing:border-box;padding:8px;min-height:44px;width:100%;background:#25384a;border:1px solid #718891;color:#fff6e6;border-radius:11px;text-align:left;font:inherit;font-size:13px;font-weight:800;margin:0;line-height:1.23}.rt-btn small{display:block;font-weight:600;color:#d0dfec;margin-top:3px;font-size:11px}.rt-btn:focus-visible{outline:2px solid #ffdc78;outline-offset:2px}.rt-btn.hit{background:#ffdc78;border-color:#ffe9a8;color:#262215}.rt-btn.hit small{color:#4b4027}.rt-btn:disabled{opacity:.55}.rt-actions{display:grid;gap:6px;margin-top:7px}.rt-chip{padding:3px 6px;display:inline-block;color:#f8e0a4;background:#364258;border-radius:8px;font-size:11px}.rt-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 10px}.rt-steps span{font-size:11px;text-align:center;line-height:24px;border-radius:9px;background:#243344;color:#c0c9db}.rt-steps .on{background:#fada78;color:#302819;font-weight:800}.rt-note{background:#233549;border-radius:10px;padding:8px}.rt-list{padding-left:18px;font-size:13px;line-height:1.5}.rt-map-btn{width:100%;min-height:44px;display:block;text-align:left;border:2px solid #563f2b;background:#ffe191;color:#392e24;border-radius:10px;padding:6px 10px;margin:4px 0;font:inherit;font-weight:900;font-size:13px}.rt-map-btn:focus-visible{outline:2px solid #2b5b8a;outline-offset:1px}';
+function rtNorm(v){
+  v=v&&typeof v==='object'?v:{};
+  function int(n,max){ return Math.max(0,Math.min(max,Math.floor(fin(n,0)))); }
+  function id(n,max){ return Number.isInteger(n)&&n>=0&&n<=max?n:-1; }
+  var a=v.a,l=v.last,active=null,last=null;
+  if(a&&id(a.i,2)>=0&&id(a.step,3)>=0){
+    var order=[];
+    if(Array.isArray(a.order)) a.order.slice(0,3).forEach(function(i){ if(id(i,2)>=0&&order.indexOf(i)<0) order.push(i); });
+    var equip=id(a.e,2),way=id(a.w,1),stage=int(a.step,3);
+    if(equip<0) stage=0;
+    else if(order.length!==3) stage=Math.min(stage,1);
+    else if(way<0) stage=Math.min(stage,2);
+    active={i:a.i,step:stage,e:equip,order:order,w:way,check:!!a.check,work:int(a.work,9),seed:Math.max(1,int(a.seed,Number.MAX_SAFE_INTEGER)),pet:id(a.pet,5)};
+  }
+  if(l&&id(l.i,2)>=0){
+    last={i:l.i,score:int(l.score,100),pack:int(l.pack,28),door:int(l.door,20),gear:int(l.gear,10),check:int(l.check,3),reward:int(l.reward,Number.MAX_SAFE_INTEGER),pet:id(l.pet,5),record:!!l.record,stamp:!!l.stamp};
+  }
+  return {a:active,last:last,best:RT_PACK.map(function(_,i){return int(v.best&&v.best[i],100); }),vis:((Number(v.vis)||0)|0)&7,
+    shots:((Number(v.shots)||0)|0)&7,runs:int(v.runs,1e9),updated:int(v.updated,Number.MAX_SAFE_INTEGER)};
+}
+function rtRoutes(){ return S&&S.rt; }
+function rtRank(n){ return n>=94?'S':n>=82?'A':n>=72?'B':'C'; }
+function rtQuote(){ var c=C(); return Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Math.max(15,c.cps*8,c.tap*7))); }
+function rtWork(a){
+  var p=RT_PACK[a.i], n=5+(a.order[2]!==p.first?2:0)+(a.w!==p.good?2:0)-(a.e===p.gear?2:0);
+  return Math.max(3,n);
+}
+function rtPreview(a){
+  var p=RT_PACK[a.i];
+  var f={pack:a.order[2]===p.first?28:12,door:a.w===p.good?20:8,gear:a.e===p.gear?10:0,check:a.check?3:0};
+  f.score=39+f.pack+f.door+f.gear+f.check;
+  return f;
+}
+function rtSave(sync){ S.rt.updated=Date.now(); if(sync)touch(true); else save(); }
+function rtBtn(a,txt,n,cls,note){
+  return '<button type="button" class="rt-btn '+(cls||'')+'" data-cg="rt'+a+'"'+(n!=null?' data-i="'+n+'"':'')+'>'+txt+(note?'<small>'+note+'</small>':'')+'</button>';
+}
+function rtMapCard(){
+  if(!rtRoutes()) return '';
+  var o=S.rt;
+  return '<button type="button" class="rt-map-btn" data-cg="rtopen">🚚 오늘의 배차판 · '+(o.a?'이어서 배송':'아파트 묶음 배송')+' →</button>';
+}
+function rtPanel(){
+  var o=rtRoutes(), a=o.a, r=o.last, badge=a?'배송 중':r?('지난 배송 '+r.score+'점'):'신규 코스';
+  var h='<div class="rt-head"><div><span class="rt-sub">퀵플렉스 배차판 · '+badge+'</span><h2 tabindex="-1">'+(a?RT_PACK[a.i].n:'아파트 묶음 배송')+'</h2></div>'+rtBtn('map','지도',null,'','')+'</div>';
+  if(!a){
+    if(r&&T.rtReport){
+      h+='<p class="rt-note"><b>🏁 '+RT_PACK[r.i].n+' · '+rtRank(r.score)+' '+r.score+'점</b><br>'+ (r.record?'개인 최고 기록! ':'')+(r.stamp?'첫 완료 도장! ':'')+'정산 +'+won(r.reward)+'<br>'+RT_PACK[r.i].end+'</p>'+
+        '<ul class="rt-list"><li>적재 '+r.pack+'/28 · '+(r.pack===28?'첫 배송 상자를 맨 위에 실었어요':'첫 배송 상자를 마지막에 실어 보세요')+'</li><li>동선 '+r.door+'/20 · '+(r.door===20?'고객 요청에 맞았어요':'현장 안내를 확인하면 인계가 쉬워져요')+'</li><li>장비 '+r.gear+'/10 · '+(r.gear?'잘 골랐어요':RT_GEAR[RT_PACK[r.i].gear].n+'을 시험해 보세요')+' · 현장 확인 '+r.check+'/3</li></ul>';
+      if(r.pet>=0) h+='<p class="rt-note">📸 짝꿍 사진 · '+PETS[r.pet].n+'<br>'+PETS[r.pet].scene+'</p>';
+      h+='<div class="rt-actions">'+rtBtn('start','🔁 같은 배차 다시 하기',r.i,'hit')+rtBtn('list','다른 배차 보기',null)+'</div>';
+    }else{
+      h+='<p>차고 → 분류센터 → 아파트. 준비한 장비와 상자 순서가 마지막 배송을 바꿔요. 티켓이나 입장료는 없어요.</p><div class="rt-actions">';
+      RT_PACK.forEach(function(p,i){
+        var b=o.best[i], badge=(o.vis&(1<<i)?'도장 ✓ · ':'첫 배송 · ')+(o.shots&(1<<i)?'📸 · ':'');
+        h+=rtBtn('start',p.ic+' '+p.n,i,'',badge+(b?rtRank(b)+' '+b+'점 · ':'')+p.area);
+      });
+      h+='</div>'+ (r?'<div class="rt-actions">'+rtBtn('last','최근 정산 다시 보기',null)+'</div>':'');
+    }
+  }else{
+    var p=RT_PACK[a.i];
+    h+='<div class="rt-steps">'+['차고','분류센터','아파트'].map(function(n,i){return '<span class="'+(Math.min(2,a.step)===i?'on':'')+'">'+(i+1)+' '+n+'</span>';}).join('')+'</div>';
+    if(a.step===0){
+      h+='<p class="rt-note">'+p.sub+'</p><p>대여 장비 하나를 골라요. 기존 장비와 정산금은 그대로예요.</p><div class="rt-actions">';
+      RT_GEAR.forEach(function(x,i){ h+=rtBtn('gear',x.ic+' '+x.n,i,'',x.d); });
+      if(a.pet>=0)h+='<p>동행: '+PETS[a.pet].ic+' '+PETS[a.pet].n+'</p>';
+      h+='</div>';
+    }else if(a.step===1){
+      h+='<p class="rt-note"><b>첫 전달: '+p.cargo[p.first]+'</b><br>마지막에 실은 상자를 먼저 꺼내요.</p><p>적재 '+a.order.length+'/3 · '+(a.order.length?a.order.map(function(i){return p.cargo[i];}).join(' → '):'아직 비어 있어요')+'</p><div class="rt-actions">';
+      p.cargo.forEach(function(n,i){ if(a.order.indexOf(i)<0) h+=rtBtn('load','📦 '+n,i); });
+      if(a.order.length) h+=rtBtn('undo','마지막 상자 빼기');
+      if(a.order.length===3) h+=rtBtn('arrive','아파트 도착',null,'hit',a.order[2]===p.first?'바로 꺼낼 수 있어요':'필요하면 순서를 고쳐도 돼요.');
+      h+='</div>';
+    }else if(a.step===2){
+      h+='<p class="rt-note">'+(a.order[2]===p.first?'첫 상자가 맨 위에 있어 바로 꺼냈어요.':'첫 상자가 안쪽에 있어 작업이 두 번 늘었어요.')+'</p><div class="rt-actions">';
+      if(a.check)h+='<p class="rt-note">🛎️ '+p.rule+'</p>';
+      else h+=rtBtn('check','🛎️ 현장 안내 확인',null,'','고객이 원하는 인계 방법을 알아봐요.');
+      h+=rtBtn('way','🚪 세대에 직접 전달',0)+rtBtn('way','📥 지정 보관함으로',1)+'</div>';
+    }else{
+      var n=rtWork(a);
+      h+='<p class="rt-note">'+(a.w===p.good?'인계 방법이 맞아요.':'인계 요청을 다시 확인해 한 번 더 전달해요.')+'<br>'+p.cargo[p.first]+'부터 완료해요.</p><div class="rt-actions">'+
+        rtBtn('tap','📦 배송 처리 '+Math.min(n,a.work)+'/'+n,null,'hit',a.work===n-1?'한 번 더 누르면 정산해요':'누를 때마다 한 건씩 처리해요')+'</div>';
+    }
+    h+='<p class="rt-sub">지도로 돌아가도 코스는 저장돼요.</p>'+(T.rtAbandon?'<div class="rt-actions"><p>현재 코스만 포기할까요? 지난 기록과 정산금은 그대로예요.</p>'+rtBtn('drop','현재 코스 포기')+rtBtn('keep','계속 배송')+'</div>':'<div class="rt-actions">'+rtBtn('abandon','다른 배차로 바꾸기')+'</div>');
+  }
+  return h;
+}
+function rtDraw(focus){
+  var w=$('#cgRoute'), pane=w&&w.querySelector('.rt-board'); if(!pane) return;
+  var move=focus!==false,y=pane.scrollTop;
+  pane.innerHTML=rtPanel();
+  if(move){pane.scrollTop=0;var hd=pane.querySelector('h2');if(hd) hd.focus({preventScroll:true});}
+  else { pane.scrollTop=y; var b=pane.querySelector('[data-cg="rttap"]');if(b) b.focus({preventScroll:true}); }
+}
+function rtClose(){
+  var w=$('#cgRoute');if(w){w.remove();T.rtReport=false;}
+}
+function rtOpen(){
+  if(!rtRoutes())return false;
+  var old=$('#cgZnMap');if(old)old.remove();
+  if(T.zn) znClose();
+  var w=$('#cgRoute');
+  if(!w){
+    w=document.createElement('div');w.className='rt-veil';w.id='cgRoute';
+    w.innerHTML='<section class="rt-board" role="dialog" aria-modal="true" aria-label="아파트 배차판" tabindex="-1"></section>';
+    ROOT.appendChild(w);
+  }
+  T.rtReport=false;T.rtAbandon=false;rtDraw();return true;
+}
+function rtFinish(a){
+  var o=S.rt,p=RT_PACK[a.i], f=rtPreview(a), prior=o.best[a.i], bit=1<<a.i;
+  var first=!(o.vis&bit), pet=p.pet.indexOf(a.pet)>=0?a.pet:-1;
+  o.vis|=bit; if(pet>=0)o.shots|=bit;
+  o.best[a.i]=Math.max(prior,f.score);o.runs++;
+  o.last={i:a.i,score:f.score,pack:f.pack,door:f.door,gear:f.gear,check:f.check,stamp:first,record:f.score>prior,reward:a.seed,pet:pet};
+  o.a=null;T.rtReport=true;
+  earn(a.seed);rtSave(true);paintTop(true);sWin();rtDraw();
+}
+function rtAct(action,raw){
+  if(action==='rtopen')return rtOpen();
+  var o=rtRoutes(), a=o&&o.a,i=raw==null?-1:Number(raw);
+  if(!o||!$('#cgRoute'))return false;
+  if(action==='rtmap'){ if(a)rtSave(true); rtClose();znMap();return true;}
+  if(action==='rtlist'||action==='rtlast'){if(a||(!o.last&&action==='rtlast'))return false;T.rtReport=action==='rtlast';rtDraw();return true;}
+  var valid=Number.isInteger(i)&&i>=0&&i<=2;
+  if(action==='rtstart'&&valid&&!a){ o.a={i:i,step:0,e:-1,order:[],w:-1,check:false,work:0,seed:rtQuote(),pet:S.pet.on};T.rtReport=false; }
+  else if(!a)return false;
+  else if(action==='rtabandon'||action==='rtkeep'){T.rtAbandon=action==='rtabandon';rtDraw();return true;}
+  else if(action==='rtdrop'&&T.rtAbandon){o.a=null;T.rtAbandon=false;rtSave(true);rtDraw();return true;}
+  else if(action==='rtgear'&&a.step===0&&valid){a.e=i;a.step=1;}
+  else if(action==='rtload'&&a.step===1&&valid&&a.order.indexOf(i)<0){a.order.push(i);}
+  else if(action==='rtundo'&&a.step===1&&a.order.length){a.order.pop();}
+  else if(action==='rtarrive'&&a.step===1&&a.order.length===3){a.step=2;}
+  else if(action==='rtcheck'&&a.step===2){a.check=true;}
+  else if(action==='rtway'&&a.step===2&&valid&&i<=1){a.w=i;a.step=3;}
+  else if(action==='rttap'&&a.step===3){
+    a.work++;sTap(Math.min(10,a.work));
+    if(a.work>=rtWork(a)){rtFinish(a);return true;}
+    rtSave();rtDraw(false);return true;
+  }else return false;
+  T.rtAbandon=false;sClick();rtSave(action==='rtstart');rtDraw();return true;
+}
+
 function znMap(){
   var z=ZS(), old=$('#cgZnMap'); if(old) old.parentNode.removeChild(old);
   var w=document.createElement('div'); w.className='zn-map'; w.id='cgZnMap';
   var roads='<path d="M50 72 L17 74 L17 47 L17 20 L50 10 L83 20 L83 47 L83 74 Z M17 47 L83 47 M50 72 L50 10" fill="none" stroke="#c9b48a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 72 L17 74 L17 47 L17 20 L50 10 L83 20 L83 47 L83 74 Z M17 47 L83 47 M50 72 L50 10" fill="none" stroke="#fff6e0" stroke-width="1.2" stroke-dasharray="2 2.5"/>';
   var deco='<path d="M0 44 Q20 40 34 46 T70 44 T100 40 V48 Q80 52 66 50 T30 54 T0 52Z" fill="#8fd0ff" stroke="'+AO+'" stroke-width=".6"/>';
   var h='<div class="zn-mbox"><div class="zn-mhd"><b>🗺️ 택배 지도</b><small>가고 싶은 곳을 눌러요</small><button type="button" class="zn-x" data-cg="znmapx" aria-label="지도 닫기">✕</button></div>'+
-    '<div class="zn-mart"><svg class="zn-mbg" viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true">'+deco+roads+'</svg>';
+    '<div class="rt-map-wrap">'+rtMapCard()+'</div><div class="zn-mart"><svg class="zn-mbg" viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true">'+deco+roads+'</svg>';
   ZN_LIST.forEach(function(d){
     var on=d.un(), cur=(T.zn||'main')===d.k, nw=on&&d.k!=='main'&&!z.seen[d.k];
     h+='<button type="button" class="zn-pin'+(on?'':' lk')+(cur?' cur':'')+'" style="left:clamp(50px,'+d.x+'%,calc(100% - 50px));top:'+d.y+'%" data-cg="zngo" data-k="'+d.k+'"'+(on?'':' aria-disabled="true"')+'>'+
@@ -4789,7 +4946,7 @@ function znAct(t){
 }
 function dkMapPaint(force){
   lkBadge(); var b=document.querySelector('.dk-map'); if(!b) return;
-  var on=znUnlocked().length>0;
+  var on=znUnlocked().length>0||(S&&S.st.dels>=8);
   if(b.hidden===on) b.hidden=!on;
   var n=on?znNewCount():0, em=b.querySelector('em');
   if(em){ if(em.hidden!==!n) em.hidden=!n; if(n&&em.textContent!=='NEW') em.textContent='NEW'; }
@@ -7010,6 +7167,7 @@ function bind(){
     else if(a==='cmnext') cmNext();
     else if(a==='cmall') cmNext(true);
     else if(a==='cmplay') cmPlay(t.getAttribute('data-i'));
+    else if(a.slice(0,2)==='rt') ok=rtAct(a,i);
     else if(a==='znmap') znMap();
     else if(a==='look') lkOpen();
     else if(a.slice(0,2)==='lk') ok=lkAct(a,t);
@@ -7040,7 +7198,7 @@ function bind(){
 
 function mount(sec,api){
   API=api||{};
-  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS; document.head.appendChild(st); }
+  if(!document.getElementById('cgStyle')){ var st=document.createElement('style'); st.id='cgStyle'; st.textContent=CSS+'\n'+CSS2+'\n'+LV_CSS+'\n'+DK_CSS+'\n'+AR_CSS+'\n'+AR_CSS2+'\n'+CREW_CSS+'\n'+TOWN_CSS+'\n'+CM_CSS+'\n'+CB_CSS+'\n'+ZN_CSS+'\n'+ZN_CSS2+'\n'+PL_CSS+'\n'+LOV_CSS+'\n'+MO_CSS+'\n'+FM_CSS+'\n'+TP_CSS+'\n'+LK_CSS+'\n'+TM_CSS+'\n'+SP_CSS+'\n'+PET_CSS+'\n'+CG_LAYOUT_CSS+'\n'+RT_CSS; document.head.appendChild(st); }
   sec.innerHTML=html();
   ROOT=sec.querySelector('#cgRoot');
   S=load(); T.rank=careerOf(S.st.earnAll);
@@ -7071,7 +7229,7 @@ function enter(){
 }
 function leave(){
   T.entered=false;
-  try{ znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
+  try{ rtClose(); znClose(true); var zm=$('#cgZnMap'); if(zm) zm.remove(); }catch(e){}
   if(T.rg){ clearInterval(T.rg.iv); T.rg=null; var rg=$('#cgRg'); if(rg){ rg.hidden=true; rg.innerHTML=''; } }
   if(T.st){ clearInterval(T.st.typing); T.st=null; }
   hideEv(); T.ev=null;
@@ -7088,7 +7246,7 @@ function flush(){ if(S&&T.mounted){ if(T.on) S.seen=Date.now(); save(); } }
 function reload(){
   if(!T.mounted) return;
   S=load(); T.rank=careerOf(S.st.earnAll); calc();
-  if(T.entered) paintAll();
+  if(T.entered){ paintAll(); if($('#cgRoute'))rtDraw(); }
 }
 window.QFCourier={mount:mount,enter:enter,leave:leave,flush:flush,reload:reload,_t:{S:function(){ return S; },T:T,calc:calc,fmt:fmt,costN:costN,maxN:maxN,EQUIP:EQUIP,HELP:HELP,VEH:VEH,CAREER:CAREER,norm:norm,cm:function(k,i){ if(k==='s') storyModal(i); else cmOpen(k,i); },cardB:cardB,has:has,lv:function(k){ var B=lvBounds(); if(B&&LV_EVS[k]) LV_EVS[k](B); },wx:function(w){ T.wx=w==='clear'?'rain':'clear'; T.wxNext=0; var o=Math.random; Math.random=function(){ return w==='rain'?0.9:(w==='snow'?0.6:0.1); }; try{ lvWeather(Date.now(),false); }finally{ Math.random=o; } },tod:function(t){ T.todF=t||null; },ev:function(){ spawnEv(); openEv(); },evc:function(k){ var b=document.querySelector('#cgModalBox [data-cg="evc"][data-i="'+(k||'b')+'"]'); if(b) b.click(); },box:function(){ S.box=(S.box||0)+1; openBox(); }}};
 })();
