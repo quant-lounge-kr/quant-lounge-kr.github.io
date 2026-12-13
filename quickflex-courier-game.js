@@ -1570,11 +1570,10 @@ function paintCombo(){
   cbPaint(el);
 }
 function comboMilestone(n){
-  var cheer=n>=100&&n%100===0;
-  if(!cheer&&[25,50,150].indexOf(n)<0&&!(n>500&&n%250===0)) return;
+  if([25,50,100,150,200,300,400,500].indexOf(n)<0&&!(n>500&&n%250===0)) return;
   sCombo(n); vib([10,30,10]);
   var sc=$('#cgScene'), r=sc?sc.getBoundingClientRect():{width:300,height:220};
-  floatText(r.width/2,r.height*0.2,cheer?('📦 '+n+'콤보 · 택배쪼아~!'):('🔥 콤보 '+n+'!'),'combo');
+  floatText(r.width/2,r.height*0.2,'🔥 콤보 '+n+'!','combo');
   burst(r.width-60,34,n>=100?12:7,['🔥','✨','⚡']);
   mo($('#cgCombo'),{scale:[1,1.5,1],rotate:[0,-8,0]},{duration:0.4});
 }
