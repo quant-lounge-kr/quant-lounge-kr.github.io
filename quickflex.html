@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-24">
+<meta name="qf-ver" content="2026.12.13-25">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5256,7 +5256,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .evd-view img{max-width:100%;max-height:60vh;display:block;object-fit:contain}
 #evdDel.arm{color:var(--rose);border-color:rgba(var(--rose-rgb),.5);background:rgba(var(--rose-rgb),.08)}
 @media (max-width:359px){.txe-grid{grid-template-columns:1fr}.txe-iw input{width:88px}}
-/* Entertainment lobby: content edition, 2026.12.13-24 */
+/* Entertainment lobby: content edition, 2026.12.13-25 */
 .ent{background:radial-gradient(ellipse at 79% 0%,#30284b 0%,transparent 42%),#101625}
 .ent-hub{max-width:640px;margin-inline:auto}
 .ent-hub .ent-top{margin-bottom:23px}
@@ -5286,20 +5286,13 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .ent-hub .ent-banner .ent-bn-tx,.ent-hub .ent-card[data-g="dash"] .ent-card-bd{max-width:71%;margin:0;flex:1}
 .ent-hub .ent-banner .ent-bn-tx b,.ent-hub .ent-card[data-g] .ent-card-t{color:#f8f6ff;font-size:calc(16px * var(--fs-scale));font-weight:850}
 .ent-hub .ent-banner .ent-bn-tx i,.ent-hub .ent-card[data-g] .ent-card-d{color:#d6deef;font-size:calc(10.5px * var(--fs-scale));font-style:normal}
-.ent-hub .ent-bn-go,.ent-hub .ent-card[data-g] .ent-card-go{
-  display:grid;place-items:center;position:absolute;right:11px;top:50%;transform:translateY(-50%);
-  width:32px;height:30px;padding:0;border:1px solid #59617b;border-radius:8px;
-  color:#e9e3ff;background:#12192eeb;box-shadow:none;font-size:0
-}
-.ent-hub .ent-bn-go svg{display:none}
-.ent-hub .ent-bn-go::after,.ent-hub .ent-card[data-g] .ent-card-go::after{content:"↗";font:800 15px/1 sans-serif}
+
 .ent-hub .ent-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 11px}
-.ent-hub .ent-card[data-g]:not([data-g="dash"]){min-height:164px;padding:103px 39px 12px 12px}
+.ent-hub .ent-card[data-g]:not([data-g="dash"]){min-height:164px;padding:103px 12px 12px}
 .ent-hub .ent-card[data-g]:not([data-g="dash"])::after{
   inset:0 0 auto;height:103px;background-position:center;background-size:cover;
   -webkit-mask-image:linear-gradient(0deg,transparent,#000 17%);mask-image:linear-gradient(0deg,transparent,#000 17%)
 }
-.ent-hub .ent-card[data-g]:not([data-g="dash"]) .ent-card-go{inset:auto 9px 11px auto;transform:none;width:26px;height:26px}
 .ent-hub .ent-card[data-g="dash"]{grid-column:1/-1;flex-direction:row;align-items:center;margin:0}
 .ent-hub .ent-card[data-g="dash"] .ent-card-d{display:block}
 .ent-hub .ent-rank{background:#171f32;border-color:#343e56;box-shadow:none;border-radius:14px;margin-bottom:12px}
@@ -5314,9 +5307,8 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 @media(max-width:370px){
  .ent-hub .ent-top{gap:5px}
  .ent-hub .ent-wallet{gap:6px}
- .ent-hub .ent-card[data-g]:not([data-g="dash"]){padding-right:31px;padding-left:9px}
+ .ent-hub .ent-card[data-g]:not([data-g="dash"]){padding-inline:9px}
  .ent-hub .ent-card[data-g] .ent-card-t{font-size:calc(14px * var(--fs-scale))}
- .ent-hub .ent-card[data-g]:not([data-g="dash"]) .ent-card-go{width:21px;right:6px}
 }
 @media(min-width:720px){
  .ent-hub .ent-card[data-g]:not([data-g="dash"]){min-height:214px;padding-top:151px}
@@ -6685,17 +6677,11 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <button class="ent-banner" id="mgFortune" type="button" aria-haspopup="dialog" aria-label="오늘의 운세 보러 가기">
           <span class="ent-bn-ic" aria-hidden="true">🔮</span>
           <span class="ent-bn-tx"><b>오늘의 운세</b><i>오늘의 흐름을 가볍게 살펴봐요.</i></span>
-          <span class="ent-bn-go">보러 가기
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-          </span>
         </button>
 
         <button class="ent-banner saju" id="mgSaju" type="button" aria-haspopup="dialog" aria-label="사주풀이 보러 가기">
           <span class="ent-bn-ic" aria-hidden="true">📜</span>
           <span class="ent-bn-tx"><b>사주풀이</b><i>타고난 성향과 올해의 흐름.</i></span>
-          <span class="ent-bn-go">풀이 보기
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
-          </span>
         </button>
 
         <div class="ent-games" id="mgLobby" role="tablist" aria-label="미니게임 선택"></div>
@@ -6709,7 +6695,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
               <button class="ent-rk-p" type="button" data-rk-tab="cg" role="tab" aria-selected="false">🚚 택배기사</button>
               <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
             </div>
-            <button class="ent-rk-more" id="entRkMore" type="button">전체 순위 보기 ↗</button>
+            <button class="ent-rk-more" id="entRkMore" type="button">전체 순위 보기</button>
             <span class="ent-rk-note" id="entRkNote">불러오는 중…</span>
           </div>
           <div class="ent-rk-list" id="entRkList"></div>
@@ -7669,7 +7655,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-24';
+const QF_VER = '2026.12.13-25';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -14092,7 +14078,7 @@ function mgBuildLobby(){
       '<span class="ent-card-ic" aria-hidden="true">'+(g.icon||'🎮')+'</span>'+
       '<span class="ent-card-bd"><b class="ent-card-t">'+esc(g.name||g.id)+'</b>'+
       '<i class="ent-card-d">'+esc(c.desc||g.tag||'')+'</i></span>'+
-      '<span class="ent-card-go">플레이 →</span></button>';
+      '</button>';
   });
   /* v2026.12.12-4 · 모의투자를 뺀 2번째 자리는 새 게임이 들어올 빈칸으로 남겨 둔다 */
   /* v2026.12.12-15 · 2번째 자리는 🚚 택배기사 키우기가 채운다 (게임이 3개 미만일 때만 빈칸) */
