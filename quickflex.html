@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-20">
+<meta name="qf-ver" content="2026.12.13-23">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6586,6 +6586,66 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 </main>
 
 <!-- ===== 🎪 v2026.12.11-8 · 독립 풀스크린 다크 엔터 라운지 ===== -->
+<style id="qfEntRefinement">
+/* Entertainment polish: keep the original order, names, icons, and palette. */
+#entView:has(#mgHub:not([hidden])){background:radial-gradient(ellipse at 82% 0%,#192643 0%,#121c30 34%,#0b1220 72%)}
+#mgHub{--lobby-ink:#f5f7ff;--lobby-copy:#b5c3d8;--lobby-stroke:#a9bed52c}
+#mgHub .ent-top{min-height:44px;margin:1px 0 19px;gap:8px}
+#mgHub .ent-wallet{gap:8px}
+#mgHub .ent-back,#mgHub .ent-gift{min-height:44px;box-sizing:border-box;align-items:center;justify-content:center;text-shadow:none}
+#mgHub .ent-back{background:linear-gradient(180deg,#28354a9e,#162137ab);border-color:#a9c1e23b;color:#dde8fb;padding-inline:11px 13px}
+#mgHub .ent-gift{border-color:#ffdca4a6;background:linear-gradient(170deg,#ffe8ad 0%,#f4c66c 72%,#e9ad52 100%);color:#3c280c;box-shadow:inset 0 1px 0 #fff7db99,0 5px 13px #05081366}
+#mgHub .ent-exp{font-size:calc(14px * var(--fs-scale,1));font-weight:870;letter-spacing:-.025em}
+#mgHub .ent-exp i,#mgHub .ent-tier{color:#9cacc4}
+#mgHub .ent-lv{color:#ace9e0}
+#mgHub .ent-head{margin-bottom:16px}
+#mgHub .ent-head h1{font-weight:880;letter-spacing:-.043em;color:var(--lobby-ink);text-shadow:0 1px 2px #05081480;font-size:calc(26px * var(--fs-scale,1))}
+#mgHub .ent-head p{margin-top:6px;color:var(--lobby-copy);font-weight:560;line-height:1.5}
+#mgHub .ent-banner{margin-bottom:10px;padding:13px 13px;min-height:73px;box-sizing:border-box;border-radius:16px;border-color:#d1b1dc53;background:linear-gradient(107deg,#41265b 0%,#59385d 52%,#8b664c 100%);box-shadow:inset 0 1px 0 #ffe2fb36,0 7px 18px #0508134d}
+#mgHub .ent-banner::after{inset:0 0 0 33%;background:radial-gradient(ellipse at 90% 0%,#f7c5913c,transparent 72%)}
+#mgHub .ent-banner.saju{border-color:#accfb947;background:linear-gradient(106deg,#1b3a57 0%,#235859 54%,#707043 100%);box-shadow:inset 0 1px 0 #bce9da3a,0 7px 18px #0508134d}
+#mgHub .ent-banner.saju::after{background:radial-gradient(ellipse at 91% 0%,#ecce7935,transparent 74%)}
+#mgHub .ent-bn-ic{width:39px;height:39px;border-radius:11px;background:#ffffff1b;border-color:#fff3ee42;box-shadow:inset 0 1px 0 #fffbf930;flex:none}
+#mgHub .ent-bn-tx b{font-size:calc(15px * var(--fs-scale,1));letter-spacing:-.024em;font-weight:840}
+#mgHub .ent-bn-tx i{font-weight:590;color:#f9eaf0;line-height:1.35}
+#mgHub .ent-banner.saju .ent-bn-tx i{color:#e7f6ea}
+#mgHub .ent-bn-go{padding:6px 8px;gap:2px;box-shadow:inset 0 1px 0 #ffffff22;background:#ffffff19;border-color:#ffffef45;color:#fffaf2}
+#mgHub .ent-games{gap:10px;margin-bottom:12px}
+#mgHub .ent-card{border-radius:16px;border-color:var(--lobby-stroke);background:linear-gradient(156deg,#22304a 0%,#18243a 56%,#142034 100%);box-shadow:inset 0 1px 0 #cbdeff2b,0 6px 18px #05081350}
+#mgHub .ent-card::after{left:-24%;right:-24%;bottom:-57%;height:128%;opacity:.68}
+#mgHub .ent-card[data-tone="gold"]{border-color:#d6b76954;--glow:#b89a52a1}
+#mgHub .ent-card[data-tone="blue"]{border-color:#91affe60;--glow:#5e89cb9c}
+#mgHub .ent-card[data-tone="mint"]{border-color:#65cbb25c;--glow:#3eab9698}
+#mgHub .ent-card-ic{display:grid;place-items:center;min-width:36px;min-height:36px;border-radius:11px;background:#ffffff12;border:1px solid #c2d3ee31;filter:none;text-shadow:0 2px 4px #0b142bbd}
+#mgHub .ent-card .ent-card-go{background:#c9d8fb15;border-color:#b8c9e83d;color:#e4edfd;border-radius:999px}
+#mgHub .ent-card-t{color:var(--lobby-ink);font-weight:845;letter-spacing:-.025em}
+#mgHub .ent-card-d{font-style:normal;line-height:1.45;color:var(--lobby-copy);font-weight:550;letter-spacing:-.01em}
+#mgHub .ent-card:nth-child(3) .ent-card-d{-webkit-line-clamp:2}
+#mgHub .ent-rank{padding:12px;border-radius:16px;background:linear-gradient(160deg,#1c293e,#121c2f 70%);border-color:#9cb4d733;box-shadow:inset 0 1px 0 #bfd5fa18,0 7px 19px #0508134d}
+#mgHub .ent-rk-p{min-height:42px;text-align:center;padding:5px 6px;border-radius:11px;background:#28364d99;color:#d6e1f4;border-color:#a9c4ec37;box-shadow:none}
+#mgHub .ent-rk-p.on{background:linear-gradient(160deg,#ffe6ab,#f2c475);border-color:#ffdaa44d;color:#3e2910;box-shadow:inset 0 1px 0 #fff7dc80}
+#mgHub .ent-rk-note{color:#a6b4ca}
+#mgHub .ent-rk-more{min-height:44px;color:#ead3a6;background:#c0d5ff08;border:1px solid #b0c7ec2b;border-radius:10px}
+#mgHub .ent-legal{color:#9baac2;font-weight:550}
+#mgHub button:focus-visible{outline:2px solid #ffe0a2;outline-offset:2px}
+@media(max-width:560px){
+ #mgHub .ent-rk-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #mgHub .ent-rk-t{grid-column:1;grid-row:1}
+ #mgHub .ent-rk-note{grid-column:2;grid-row:1;white-space:normal}
+ #mgHub .ent-rk-pills{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible}
+ #mgHub .ent-rk-p{min-height:44px;font-size:calc(9.5px * var(--fs-scale,1));white-space:normal;word-break:keep-all;padding-inline:2px}
+}
+@media(max-width:360px){
+ #mgHub .ent-back,#mgHub .ent-gift{padding-inline:7px}
+ #mgHub .ent-wallet{gap:5px}
+ #mgHub .ent-w-l1{flex-wrap:wrap;gap:2px 4px}
+ #mgHub .ent-banner{gap:8px;padding-inline:10px}
+ #mgHub .ent-bn-ic{width:33px;height:33px;font-size:calc(16px * var(--fs-scale,1))}
+ #mgHub .ent-bn-go{padding-inline:6px;font-size:calc(9px * var(--fs-scale,1))}
+}
+@media(prefers-reduced-motion:reduce){#mgHub button{transition:none}#mgHub button:active{transform:none}}
+@media(max-width:719px){#mgHub .ent-card[data-g="courier"] .ent-card-d{-webkit-line-clamp:3}#mgHub .ent-card[data-g="courier"]{min-height:150px}}
+</style>
 <div class="ent" id="entView" hidden>
   <div class="ent-scroll" id="entScroll">
     <div class="ent-shell">
@@ -7598,7 +7658,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-20';
+const QF_VER = '2026.12.13-23';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
