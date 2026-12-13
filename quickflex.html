@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.13-7">
+<meta name="qf-ver" content="2026.12.13-8">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -7598,7 +7598,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.13-7';
+const QF_VER = '2026.12.13-8';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -15661,6 +15661,11 @@ function cgMerge(L,R){
   var pp=ptL===ptR?(newer===R?pr:pl):(ptR>ptL?pr:pl);
   o.pet=JSON.parse(JSON.stringify(pp));
   o.pet.own=(cgN(pl.own)|cgN(pr.own))&63; o.pet.photo=(cgN(pl.photo)|cgN(pr.photo))&o.pet.own;
+  var lrt=L.rt||{}, rrt=R.rt||{}, lrtAt=cgN(lrt.updated), rrtAt=cgN(rrt.updated);
+  var rtp=lrtAt===rrtAt?(newer===R?rrt:lrt):(rrtAt>lrtAt?rrt:lrt);
+  o.rt=JSON.parse(JSON.stringify(rtp));
+  o.rt.best=[0,1,2].map(function(i){ return cgMx(lrt.best&&lrt.best[i],rrt.best&&rrt.best[i]); });
+  o.rt.vis=(cgN(lrt.vis)|cgN(rrt.vis))&7; o.rt.shots=(cgN(lrt.shots)|cgN(rrt.shots))&7; o.rt.runs=cgMx(lrt.runs,rrt.runs);
   var ld=(L.day&&typeof L.day==='object')?L.day:null, rd=(R.day&&typeof R.day==='object')?R.day:null;
   if(ld&&rd&&ld.d===rd.d){
     var lm=Array.isArray(ld.ms)?ld.ms:[], rm=Array.isArray(rd.ms)?rd.ms:[], ms=[];
