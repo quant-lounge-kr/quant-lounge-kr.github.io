@@ -4721,7 +4721,7 @@ var FD_BOX=[
  {n:'생수 묶음',kg:18,to:0,ic:'💧'},{n:'문구 세트',kg:6,to:1,ic:'📚'},{n:'완충 포장 식기',kg:4,to:2,ic:'📦'},{n:'접은 수건',kg:3,to:0,ic:'🧺'}
 ];
 var FD_ST=['캠프로 운전','롤테이너 찾기','소분','차에 적재','배달지로 운전','문 앞 배송','캠프 복귀','정산'];
-var FD_CSS='.cg .fd-launch{position:absolute;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(var(--ht,110px) + 8px);min-height:44px;max-width:116px;z-index:6;padding:7px 8px;border:2px solid #ffe39c;border-radius:13px;color:#222238;background:#ffd77a;font:inherit;font-size:11px;font-weight:900;line-height:1.15;box-shadow:0 3px 0 #816c38}.cg .fd-launch[hidden]{display:none!important}.fd-veil{position:absolute;inset:0;z-index:63;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 5px) 7px calc(env(safe-area-inset-bottom,0px) + 5px);box-sizing:border-box;background:#0e1424e8}.fd-panel{max-width:540px;width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:2px solid #7d8c9f;border-radius:18px;padding:10px;color:#f6eedf;background:#192334}.fd-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.fd-head h2{font-size:18px;line-height:1.22;margin:3px 0 5px}.fd-panel p{margin:6px 0 8px;font-size:13px;line-height:1.43}.fd-small{font-size:11px;color:#c0d6e9}.fd-btn{color:#fbf4df;background:#29384d;border:1px solid #a3aabc;border-radius:10px;min-height:44px;padding:6px 8px;box-sizing:border-box;text-align:left;font:inherit;font-size:12px;font-weight:800}.fd-btn:focus-visible,.fd-launch:focus-visible{outline:2px solid #fff1bc;outline-offset:2px}.fd-btn.hot{background:#ffd77a;color:#282439;border-color:#ffe5ac}.fd-btn:disabled{opacity:.53}.fd-head .fd-btn{flex:none}.fd-actions{display:grid;gap:5px;margin-top:5px}.fd-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.fd-row>.fd-btn{flex:1 1 90px}.fd-read{display:flex;align-items:center;gap:6px;margin:4px 0;color:#f8ecc4;font-size:12px}.fd-meter{height:8px;flex:1;background:#384357;border-radius:9px;overflow:hidden}.fd-meter i{display:block;height:100%;background:#83d5a2}.fd-panel .fd-note{padding:7px;background:#28374a;border-radius:9px}.fd-world{position:relative;width:100%;height:clamp(138px,35dvh,285px);min-height:138px;margin-top:5px;border-radius:10px;overflow:hidden;background:#263c39;border:1px solid #94a99d}.fd-world svg{position:absolute;inset:0;width:100%;height:100%}.fd-lbl{position:absolute;transform:translate(-50%,-50%);font-size:9px;white-space:nowrap;font-weight:900;color:#e7f0cf;text-shadow:0 1px 2px #000}.fd-pin{position:absolute;width:19px;height:19px;border:2px solid #fff6c8;border-radius:50%;box-shadow:0 0 0 4px #ffd77a66;transform:translate(-50%,-50%);background:#ffe181}.fd-ride{position:absolute;z-index:2;width:17px;height:26px;transform:translate(-50%,-50%) rotate(var(--fd-a,0deg));border:2px solid #101521;border-radius:5px;background:linear-gradient(#ffce78 0 19%,#374b64 20% 34%,#efb75e 35% 100%);box-shadow:0 2px 3px #060b17}.fd-pad{display:grid;grid-template-columns:repeat(3,minmax(44px,62px));grid-template-rows:repeat(2,44px);justify-content:center;gap:3px;margin:5px 0;touch-action:none;user-select:none}.fd-pad .fd-btn{text-align:center;padding:0;touch-action:none;font-size:18px}.fd-pad [data-fdk=u]{grid-column:2}.fd-pad [data-fdk=l]{grid-column:1}.fd-pad .fd-btn.pressed{background:#ffd77a;color:#26263a}.fd-vehicle{width:auto;height:28px;display:inline-block;vertical-align:middle}.fd-vehicle svg{max-width:65px;height:28px}.fd-badge{font-size:11px;border-radius:8px;background:#334b5a;padding:3px 6px}.fd-panel .fd-empty{color:#c6d9eb;font-size:12px}.fd-list{font-size:12px;padding-left:20px;margin:6px 0;line-height:1.55}';
+var FD_CSS='.fd-vest{width:28px;height:28px;flex:none}.fd-rolelist{display:grid;gap:5px}.fd-role{display:flex;align-items:center;gap:6px;padding:4px 6px;background:#29374c;border-radius:8px;font-size:12px}.fd-role small{display:block;color:#dfdfdc;font-size:11px;line-height:1.4}.fd-role-note{margin:4px 0}.fd-role-note summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;font-size:11px;color:#f5e6be}.fd-role-note .fd-note{margin:2px 0}.fd-panel h3{font-size:13px;margin:10px 0 5px} .cg .fd-launch{position:absolute;right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(var(--ht,110px) + 8px);min-height:44px;max-width:116px;z-index:6;padding:7px 8px;border:2px solid #ffe39c;border-radius:13px;color:#222238;background:#ffd77a;font:inherit;font-size:11px;font-weight:900;line-height:1.15;box-shadow:0 3px 0 #816c38}.cg .fd-launch[hidden]{display:none!important}.fd-veil{position:absolute;inset:0;z-index:63;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 5px) 7px calc(env(safe-area-inset-bottom,0px) + 5px);box-sizing:border-box;background:#0e1424e8}.fd-panel{max-width:540px;width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:2px solid #7d8c9f;border-radius:18px;padding:10px;color:#f6eedf;background:#192334}.fd-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.fd-head h2{font-size:18px;line-height:1.22;margin:3px 0 5px}.fd-panel p{margin:6px 0 8px;font-size:13px;line-height:1.43}.fd-small{font-size:11px;color:#c0d6e9}.fd-btn{color:#fbf4df;background:#29384d;border:1px solid #a3aabc;border-radius:10px;min-height:44px;padding:6px 8px;box-sizing:border-box;text-align:left;font:inherit;font-size:12px;font-weight:800}.fd-btn:focus-visible,.fd-launch:focus-visible{outline:2px solid #fff1bc;outline-offset:2px}.fd-btn.hot{background:#ffd77a;color:#282439;border-color:#ffe5ac}.fd-btn:disabled{opacity:.53}.fd-head .fd-btn{flex:none}.fd-actions{display:grid;gap:5px;margin-top:5px}.fd-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.fd-row>.fd-btn{flex:1 1 90px}.fd-read{display:flex;align-items:center;gap:6px;margin:4px 0;color:#f8ecc4;font-size:12px}.fd-meter{height:8px;flex:1;background:#384357;border-radius:9px;overflow:hidden}.fd-meter i{display:block;height:100%;background:#83d5a2}.fd-panel .fd-note{padding:7px;background:#28374a;border-radius:9px}.fd-world{position:relative;width:100%;height:clamp(138px,35dvh,285px);min-height:138px;margin-top:5px;border-radius:10px;overflow:hidden;background:#263c39;border:1px solid #94a99d}.fd-world svg{position:absolute;inset:0;width:100%;height:100%}.fd-lbl{position:absolute;transform:translate(-50%,-50%);font-size:9px;white-space:nowrap;font-weight:900;color:#e7f0cf;text-shadow:0 1px 2px #000}.fd-pin{position:absolute;width:19px;height:19px;border:2px solid #fff6c8;border-radius:50%;box-shadow:0 0 0 4px #ffd77a66;transform:translate(-50%,-50%);background:#ffe181}.fd-ride{position:absolute;z-index:2;width:17px;height:26px;transform:translate(-50%,-50%) rotate(var(--fd-a,0deg));border:2px solid #101521;border-radius:5px;background:linear-gradient(#ffce78 0 19%,#374b64 20% 34%,#efb75e 35% 100%);box-shadow:0 2px 3px #060b17}.fd-pad{display:grid;grid-template-columns:repeat(3,minmax(44px,62px));grid-template-rows:repeat(2,44px);justify-content:center;gap:3px;margin:5px 0;touch-action:none;user-select:none}.fd-pad .fd-btn{text-align:center;padding:0;touch-action:none;font-size:18px}.fd-pad [data-fdk=u]{grid-column:2}.fd-pad [data-fdk=l]{grid-column:1}.fd-pad .fd-btn.pressed{background:#ffd77a;color:#26263a}.fd-vehicle{width:auto;height:28px;display:inline-block;vertical-align:middle}.fd-vehicle svg{max-width:65px;height:28px}.fd-badge{font-size:11px;border-radius:8px;background:#334b5a;padding:3px 6px}.fd-panel .fd-empty{color:#c6d9eb;font-size:12px}.fd-list{font-size:12px;padding-left:20px;margin:6px 0;line-height:1.55}';
 function fdNorm(v){
  v=v&&typeof v==='object'?v:{};
  function n(a,m){return Math.min(m,Math.max(0,Math.floor(fin(a,0))));}
@@ -4762,14 +4762,50 @@ function fdClimb(b,lift){return lift?Math.ceil(3+b.kg*.25):Math.ceil(6+b.floor*4
 function fdStairCost(b,i){var n=fdClimb(b,false);return Math.floor(n*(i+1)/b.floor)-Math.floor(n*i/b.floor);}
 function fdRest(r){r.energy=Math.min(100,r.energy+35);r.rests++;T.fd.msg='잠깐 쉬어서 체력을 회복했어요.';}
 function fdSpend(r,c){if(r.energy<c){T.fd.msg='체력이 부족해요. 잠깐 쉬고 이어 가면 돼요.';return false;}r.energy-=c;r.spent+=c;return true;}
+var FD_ROLE_GROUPS=[
+ ['헬퍼',[
+  ['일반 헬퍼','보라색','#9b6fe8','송장을 보고 상자를 구역별로 나눠요.'],
+  ['신규 헬퍼 / 신호수','노란색','#f5d64f','처음 온 기사에게 동선을 안내하고 차량과 사람이 교차하는 곳을 살펴요.'],
+  ['헬퍼 조장','빨간색','#eb6762','소분 칸과 누락 상자를 다시 확인해 줘요.'],
+  ['헬퍼 리더 (HL)','주황색','#ed9c55','캠프 전체 헬퍼 배치와 물량 흐름을 조율해요.']]],
+ ['쿠팡친구 (CPF)',[
+  ['1~3레벨','파란색','#609dff','담당 구역의 배송을 맡아요.'],
+  ['4~6레벨','남색','#444e9c','게임에선 익숙한 구역의 동선을 알려줘요.'],
+  ['7~9레벨','검정색 + 은색 띠','#191c24','복잡한 배송 상황에서 동선을 조언해 줘요.'],
+  ['조장 (GL)','회색','#adb4be','담당 기사들의 구역 문의나 인계 문제를 연결해 줘요.']]],
+ ['캠프 지원',[
+  ['언로딩','형광 연두색 X반도','#d9f769','물류차에서 롤테이너를 내려요.'],
+  ['쿠지게 (FO)','진한 녹색','#31886d','지게차로 캠프 안 물량을 옮겨요.'],
+  ['플렉스 어시스턴트 (FA)','진한 자주색','#a34c80','배차표와 플렉스 기사 출차를 도와요.'],
+  ['안전관리자 (EHS)','카키 올리브색','#a3a363','무거운 짐과 보행 동선 안전을 챙겨요.'],
+  ['캠프관리자','검정색 + 금색 띠','#24212d','캠프 업무를 조율해요.']]]
+];
+var FD_ROLE_AT=[[0,1],[2,2],[0,2],[2,3],[1,1],[1,3],[2,2]];
+function fdRoleText(r){
+ var z=FD_ROLE_AT[r.stage], role=FD_ROLE_GROUPS[z[0]][1][z[1]];
+ var line=['입구 노란 표식까지 오세요. 롤테이너 번호는 캠프에서 확인해요.','배차표 '+FD_DOCK[r.dock]+'을 확인했어요. 같은 번호의 롤테이너를 찾으세요.','상자 무게나 그림 말고 송장의 동 번호를 먼저 확인하세요.','무거운 상자는 손수레에 싣고, 체력이 부족하면 쉬었다 가세요.','다음 주소에 도착하면 그 건물의 인계 조건이 나와요.','계단과 엘리베이터는 현장 안내를 보고 골라요. 힘들면 쉬었다 올라가세요.','세 곳을 다 돌았네요. 캠프에 돌아오면 정산해요.'][r.stage];
+ return {role:role,line:line};
+}
+function fdVest(r){
+ var stripe=r[1].indexOf('은색')>=0?'#dbe3eb':r[1].indexOf('금색')>=0?'#ffd56a':r[1].indexOf('X반도')>=0?'#334327':'#fff2d3';
+ return '<svg class="fd-vest" viewBox="0 0 36 36" aria-hidden="true"><path d="M6 6 14 4 18 11 22 4 30 6 34 17 29 19V32H7V19L2 17Z" fill="'+r[2]+'" stroke="#eee1c3" stroke-width="1.2"/><path d="M12 8l5 17m7-17-5 17M8 25h20" fill="none" stroke="'+stripe+'" stroke-width="2.2"/></svg>';
+}
+function fdRoles(){
+ return '<p class="fd-note">보내 준 소분장 캠프 조끼표를 바탕으로 만든 게임 속 안내예요. 조끼는 승진 순서가 아니라 역할을 보여줘요.</p>'+
+ FD_ROLE_GROUPS.map(function(z){return '<h3>'+z[0]+'</h3><div class="fd-rolelist">'+z[1].map(function(r){return '<div class="fd-role">'+fdVest(r)+'<div><b>'+r[0]+'</b><small>'+r[1]+' · '+r[3]+'</small></div></div>';}).join('')+'</div>';}).join('')+
+ '<div class="fd-actions">'+fdBtn('backroles','근무 화면으로',null,'hot')+'</div>';
+}
+
 function fdPanel(){
- var s=S.field,r=s.run,p=T.fd, h='<div class="fd-head"><div><span class="fd-small">택배기사 키우기 · 현장 모드</span><h2 tabindex="-1">'+(r?FD_ST[r.stage]:'한 바퀴, 현장 배송')+'</h2></div>'+fdBtn('close','나가기')+'</div>';
+ var s=S.field,r=s.run,p=T.fd, h='<div class="fd-head"><div><span class="fd-small">택배기사 키우기 · 현장 모드</span><h2 tabindex="-1">'+(p.roles?'캠프 조끼 안내':r?FD_ST[r.stage]:'한 바퀴, 현장 배송')+'</h2></div>'+fdBtn('close','나가기')+'</div>';
+ if(p.roles)return h+fdRoles();
  if(!r){
    h+='<p>내 차를 몰고 캠프에 출근해요. 롤테이너를 찾아 소분·적재하고 세 곳에 배달하면 오늘 근무가 끝나요.</p><p class="fd-note"><span class="fd-vehicle">'+arVeh(S.veh)+'</span> 내 차량 · '+esc(fdVeh(S.veh))+'<br>보유 차량을 써요. 아직 차량이 없으면 캠프 대여차로 시작해요. 현장 근무엔 입장료나 제한 시간이 없어요.</p>';
    if(s.last)h+='<p class="fd-note"><b>🏁 지난 근무 · 3곳 배송 완료</b><br>소분 정정 '+s.last.wrong+'번 · 휴식 '+s.last.rests+'번 · 남은 체력 '+s.last.energy+'<br>정산 +'+won(s.last.quote)+' · 누적 '+fmt(s.shifts)+'회</p>';
-   return h+'<div class="fd-actions">'+fdBtn('start',s.last?'새 근무 시작':'내 차로 출근',null,'hot')+'</div>';
+   return h+'<div class="fd-actions">'+fdBtn('start',s.last?'새 근무 시작':'내 차로 출근',null,'hot')+fdBtn('roles','🦺 캠프 조끼 안내')+'</div>';
  }
  h+=fdMeter(r);
+ var npc=fdRoleText(r);h+='<details class="fd-role-note"><summary>'+fdVest(npc.role)+' '+npc.role[0]+' · '+npc.role[1]+'</summary><p class="fd-note">'+esc(npc.line)+'</p></details>';
  if(p.msg)h+='<p class="fd-note" role="status">'+esc(p.msg)+'</p>';
  if(fdDrive(r)){var dest=fdTarget(r);return h+'<p><b>📍 '+dest.n+'</b> <span class="fd-badge">'+esc(fdVeh(r.vehicle))+'</span><br><span class="fd-small">방향을 길게 눌러 노란 표식까지 운전해요. PC에서는 화살표 키도 돼요.</span></p>'+fdWorld(r);}
  if(r.stage===1)h+='<p class="fd-note">배차표: <b>'+FD_DOCK[r.dock]+'</b><br>캠프에 놓인 롤테이너 번호를 확인해요.</p><div class="fd-row">'+FD_DOCK.map(function(n,i){return fdBtn('cage','🛒 '+n,i);}).join('')+'</div>';
@@ -4796,7 +4832,7 @@ function fdStopKeys(){if(T.fd){T.fd.keys={};T.fd.ptr=null;}}
 function fdStep(ts){
  var p=T.fd;if(!p)return;
  var r=S.field.run,dt=Math.min(.05,(ts-(p.last||ts))/1000);p.last=ts;
- if(fdDrive(r)&&dt>0){
+ if(!p.roles&&fdDrive(r)&&dt>0){
   var k=p.keys,x=(k.r?1:0)-(k.l?1:0),y=(k.d?1:0)-(k.u?1:0);
   if(x||y){
    var mag=Math.hypot(x,y),speed=27+Math.min(9,r.vehicle),onroad=Math.abs(r.x-20)<6||Math.abs(r.x-79)<6||[21,49,75].some(function(z){return Math.abs(r.y-z)<6;});
@@ -4818,7 +4854,7 @@ function fdStep(ts){
 function fdKeyboard(e,down){
  if(!T.fd)return;
  if(e.key==='Escape'&&down){e.preventDefault();fdClose(true);return;}
- if(!fdDrive(S.field.run)||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(T.fd.roles||!fdDrive(S.field.run)||e.metaKey||e.ctrlKey||e.altKey)return;
  var key={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',a:'l',s:'d',d:'r'}[e.key];
  if(key){e.preventDefault();T.fd.keys[key]=down;}
 }
@@ -4853,6 +4889,7 @@ function fdAct(a,raw){
  if(a==='fdopen')return fdOpen();
  if(!T.fd||!S)return false;
  if(a==='fdclose'){fdClose(true);return true;}
+ if(a==='fdroles'||a==='fdbackroles'){T.fd.roles=a==='fdroles';fdDraw();return true;}
  var s=S.field,r=s.run,i=raw==null?-1:Number(raw);
  if(a==='fdstart'&&!r){
   var c=C();s.run={stage:0,x:20,y:75,energy:100,dock:(s.shifts+1)%FD_DOCK.length,sort:0,load:0,d:0,stairs:0,wrong:0,rests:0,spent:0,vehicle:S.veh,quote:Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Math.max(20,c.cps*14,c.tap*12)))};
