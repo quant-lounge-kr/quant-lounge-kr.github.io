@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-15">
+<meta name="arena-ver" content="2026.12.13-16">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2323,6 +2323,12 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
  margin:0;padding:0;border:0;border-radius:20px 20px 0 0;
  color:#f7f7f7;background:#161719;overflow:auto;overscroll-behavior:contain
 }
+.ar-lev-edit.tag{cursor:pointer;min-height:28px;white-space:nowrap;padding:0 6px}
+.ar-lev-edit.tag:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#arLevDialog #arLevApply:disabled{opacity:.45;cursor:not-allowed}
+#arLevDialog #arLevPreview[hidden],#arLevDialog #arLevError[hidden]{display:none}
+@media(max-width:720px){.ar-lev-edit.tag{min-height:36px}}
+@media(min-width:721px){#arLevDialog[data-existing="1"]{inset:0;width:min(470px,calc(100% - 40px));margin:auto;border-radius:18px;max-height:calc(100dvh - 40px)}}
 #arLevDialog:not([open]){display:none}
 #arLevDialog[open]{display:block}
 #arLevDialog::backdrop{background:#000a}
@@ -3673,7 +3679,13 @@ if __name__ == "__main__":
       <input id="arLevRange" type="range" min="1" max="200" step="1" value="10" aria-label="레버리지 배율 (1~200배)">
       <div class="ar-lev-labels" aria-hidden="true"><span>1배</span><span>40배</span><span>80배</span><span>120배</span><span>160배</span><span>200배</span></div>
     </div>
-    <div class="ar-lev-max"><span>최대 포지션 규모</span><output id="arLevMax">—</output></div>
+    <div class="ar-lev-max"><span id="arLevMaxLabel">최대 포지션 규모</span><output id="arLevMax">—</output></div>
+    <div id="arLevPreview" hidden>
+      <div class="ar-lev-max"><span>주문 가능 자금</span><output id="arLevFunds">—</output></div>
+      <div class="ar-lev-max"><span>증거금 차액</span><output id="arLevDelta">—</output></div>
+      <p class="ar-lev-scope" id="arLevRisk"></p>
+      <p class="ar-lev-warn" id="arLevError" aria-live="polite" hidden></p>
+    </div>
     <p class="ar-lev-warn" id="arLevWarn" hidden>10배 이상은 작은 가격 움직임에도 청산될 수 있어요.</p>
     <p class="ar-lev-scope" id="arLevScope">다음 모의 주문에만 적용돼요. 보유 포지션과 대기 주문은 바뀌지 않아요.</p>
     <button type="button" id="arLevApply">적용</button>
@@ -4605,14 +4617,14 @@ function posFxImpact(p){
   var px=posPx(p); if(BY[p.k].cur==="KRW") return 0;
   return p.qty*px*(fxNow()-p.entryFx)*(p.side===1?1:-1);
 }
-function liqPrice(p){
+function liqPrice(p,cashOverride){
   if(p.style==="spot") return null;
   var L=p.side===1;
   var notional=p.qty*p.entryKrw;
   if(!(notional>0)) return null;
   if(p.mode==="cross"){
     /* 교차: 계좌 담보(현금 + 교차 마진 + 타 포지션 손익) − 유지증거금(전체 명목) 기준 */
-    var ac=crossAccount(p);
+    var ac=crossAccount(p,cashOverride);
     var d=(ac.mm-ac.base)/p.qty;          // 원화/단위
     var liqKrw=p.entryKrw+(L?d:-d);
     var fx=BY[p.k].cur==="KRW"?1:(p.entryKrw/p.entryNative||fxNow());
@@ -4624,8 +4636,8 @@ function liqPrice(p){
   return liq>0?liq:null;
 }
 /* 교차 계좌: 공유 담보와 유지증거금 합계 (p는 이번에 청산가를 구하는 포지션) */
-function crossAccount(p){
-  var base=Math.max(0,ST.cash), mm=0;
+function crossAccount(p,cashOverride){
+  var base=Math.max(0,cashOverride==null?ST.cash:cashOverride), mm=0;
   for(var i=0;i<ST.positions.length;i++){
     var o=ST.positions[i];
     if(o.mode!=="cross"||o.style==="spot") continue;
@@ -4656,8 +4668,10 @@ function crossLiqPreview(px, amount, lev, side, feeExtra){
   var lq=liqKrw/fx;
   return (lq>0&&lq<px*5)?lq:null;
 }
-function totalEquity(){
+function totalEquity(excludePending){
   var eq=ST.cash;
+  /* 대기 주문의 예약금은 묶인 자산이지 비용이 아니다. 청산 검사는 기존 가용 기준을 유지한다. */
+  if(!excludePending)(ST.orders||[]).forEach(function(o){ if(Number.isFinite(o.reserved)&&o.reserved>0) eq+=o.reserved; });
   for(var i=0;i<ST.positions.length;i++){
     var p=ST.positions[i], r=posPnl(p);
     eq += p.margin + r.pnl;
@@ -4682,9 +4696,11 @@ function openPosition(k,side,style,lev,mode,amount,tp,sl,fillPx,silent,opts){
   if(!arenaCanOpen(k,silent)) return false;
   var L = style==="spot"?1:lev;
   var feeRate = feeRateOf(style, !!opts.maker);
-  amount=Math.round(amount||0);
-  if(amount<10000){ toast("최소 주문 금액은 1만 원입니다.","bad"); return false; }
-  if(!isFinite(amount)) return false;
+  /* 기존 대기 주문의 배율을 바꿔도 명목과 체결 수량을 반올림하거나 줄이지 않는다. */
+  var fixed=opts.maker&&mode==="cross"&&style!=="spot"&&fillPx>0&&isFinite(opts.fixedNotional)&&opts.fixedNotional>0?+opts.fixedNotional:0;
+  amount=fixed?fixed/L:Math.round(amount||0);
+  if(!fixed&&amount<10000){ toast("최소 주문 금액은 1만 원입니다.","bad"); return false; }
+  if(!(amount>0)||!isFinite(amount)) return false;
   if(amount>ST.cash){
     var mx=maxMarginFor(ST.cash,L,style);
     toast("주문 한도 초과 · 수수료 포함 최대 증거금 "+fmtInt(mx)+"원"+(L>1?" (×"+L+"배 최대 "+fmtInt(mx*L)+"원)":""),"bad");
@@ -4693,8 +4709,9 @@ function openPosition(k,side,style,lev,mode,amount,tp,sl,fillPx,silent,opts){
   var px=(fillPx>0?fillPx:q.px), fx=fxNow();
   var entryKrw = a.cur==="KRW"?px:px*fx;
   if(!(entryKrw>0)) return false;
-  var notional = amount*L;
+  var notional = fixed||amount*L;
   var fee = notional*feeRate;
+  if(fixed&&amount+fee>ST.cash) return false;
   if(amount+fee>ST.cash){
     /* 수수료 포함 한도로 정확히 줄린다 (200배에서도 초과하지 않게) */
     var cap=maxMarginFor(ST.cash,L,style);
@@ -5623,7 +5640,7 @@ function checkLimitOrders(){
     var a=BY[o.k];
     ST.orders.splice(i,1);
     ST.cash+=o.reserved;   /* 예약금 해제 후 진입 로직에서 다시 차감 */
-    var ok=openPosition(o.k,o.side,o.style,o.lev,o.mode,o.amount,o.tp||0,o.sl||0,o.limitPx,true,{trailPct:o.trailPct||0, maker:true, combineManual:true});
+    var ok=openPosition(o.k,o.side,o.style,o.lev,o.mode,o.amount,o.tp||0,o.sl||0,o.limitPx,true,{trailPct:o.trailPct||0, fixedNotional:o.fixedNotional||0, maker:true, combineManual:true});
     if(!ok){ toast("지정가 체결 실패 · "+a.name+" · 주문 가능 금액 부족","bad"); continue; }
     toast("✅ 지정가 체결 · "+a.name+" "+(o.side===1?"롱":"숏")+" @ "+fmtPrice(o.limitPx,a)+" · "+fmtInt(o.amount)+"원","good");
   }
@@ -5644,7 +5661,7 @@ function checkOrders(){
   }
   /* 교차 계정: 담보가 바닥나면 잔여 교차 포지션을 모두 정리한다 */
   if(ST.positions.some(function(x){return x.mode==="cross";})){
-    if(totalEquity()<=0){
+    if(totalEquity(true)<=0){
       for(var j=ST.positions.length-1;j>=0;j--){ if(ST.positions[j]) closePosition(ST.positions[j].id,1,"LIQ"); }
     }
   }
@@ -6197,15 +6214,84 @@ function renderLev(){
   }
 }
 
-var AR_LEV_DRAFT=10, AR_LEV_ASSET=null;
+/* 교차: 수량을 다시 주문하지 않고 증거금과 주문 가능 현금만 재배정. */
+function arLevEditable(o){return !!(o&&o.style==="fut"&&o.mode==="cross"&&!o.bot&&!o.ibot);}
+function arLevRecord(kind,id){
+  if(!ST||(kind!=="position"&&kind!=="order")) return null;
+  return (kind==="position"?ST.positions||[]:ST.orders||[]).find(function(x){return x.id===id;})||null;
+}
+function arLevPlan(kind,id,v){
+  var o=arLevRecord(kind,id), pos=kind==="position";
+  function fail(s){return {error:s};}
+  if(!arLevEditable(o)) return fail("선택한 교차 포지션 또는 대기 주문이 더 이상 없습니다.");
+  if(!Number.isInteger(v)||v<1||v>200) return fail("1배부터 200배까지 선택하세요.");
+  if(!Number.isFinite(ST.cash)||ST.cash<0) return fail("주문 가능 잔액을 먼저 확인해 주세요.");
+  var old=+(pos?o.margin:o.amount), notional=pos?o.qty*o.entryKrw:(+o.fixedNotional||old*o.lev);
+  var fee=pos?0:+o.fee, reserve=pos?old:+o.reserved;
+  if(!Number.isFinite(old)||!(old>0)||!Number.isFinite(notional)||!(notional>0)||
+     !Number.isFinite(fee)||fee<0||!Number.isFinite(reserve)||Math.abs(reserve-old-fee)>0.005){
+    return fail("증거금 정보를 확인할 수 없습니다.");
+  }
+  var next=notional/v, nextReserve=next+fee, delta=reserve-nextReserve, cash=ST.cash+delta;
+  var plan={o:o,kind:kind,v:v,old:old,next:next,delta:delta,cash:cash,notional:notional,reserve:nextReserve,fee:fee,
+    unchanged:Math.abs(+o.lev-v)<1e-9&&Math.abs(delta)<0.00001};
+  if(!Number.isFinite(cash)||cash<0){plan.error="필요한 추가 증거금이 주문 가능 잔액보다 많아요."; return plan;}
+  /* 포지션 마진 ↔ 현금은 교차 담보 안의 이동. 대기 주문의 예약금만 가용 담보에서 빠진다. */
+  if(!pos&&delta<0){
+    var positions=ST.positions||[];
+    for(var i=0;i<positions.length;i++){
+      var p=positions[i];
+      if(p.mode!=="cross"||p.style==="spot") continue;
+      var q=Q[p.k], px=q&&q.px, lq=liqPrice(p,cash);
+      if(!(px>0)){plan.error="교차 포지션 시세를 확인한 뒤 다시 시도해 주세요."; break;}
+      if(lq>0&&(p.side===1?px<=lq:px>=lq)){plan.error="이번 예약금 변경은 보유 교차 포지션을 청산 위험에 빠뜨려 적용할 수 없어요."; break;}
+    }
+  }
+  return plan;
+}
+function arLevApplyRecord(kind,id,v){
+  var p=arLevPlan(kind,id,v);
+  if(p.error||p.unchanged) return p;
+  ST.cash=p.cash;
+  p.o.lev=v;
+  if(kind==="position"){p.o.margin=p.next; p.o.mixedLev=false;}
+  else{p.o.amount=p.next; p.o.reserved=p.reserve; p.o.fixedNotional=p.notional;}
+  saveState(); paintAll();
+  toast("교차 레버리지 "+v+"배 적용"+(p.delta===0?"":(" · "+arenaWon(Math.abs(p.delta))+(p.delta>0?" 자금 반환":" 추가 배정"))),"good");
+  return p;
+}
+function arLevEditButton(o,kind,label){
+  if(!arLevEditable(o))return '<span class="tag lev">'+label+'</span>';
+  return '<button type="button" class="tag lev ar-lev-edit" data-act="lev" data-id="'+esc(o.id)+'" data-lev-kind="'+kind+'" aria-haspopup="dialog" aria-controls="arLevDialog" aria-label="교차 '+(kind==="position"?"포지션":"대기 주문")+' 레버리지 변경, 현재 '+esc(label)+'">'+label+' <span aria-hidden="true">✎</span></button>';
+}
+var AR_LEV_DRAFT=10, AR_LEV_ASSET=null, AR_LEV_RECORD=null;
 function arLevPaint(){
   var v=AR_LEV_DRAFT, max=ST?maxMarginFor(ST.cash,v,STYLE)*v:0;
   $("#arLevValue").textContent=v+"배";
   var rg=$("#arLevRange"); if(+rg.value!==v) rg.value=v;
   rg.setAttribute("aria-valuetext",v+"배");
-  $("#arLevMax").textContent=arenaWon(max);
+  var rec=AR_LEV_RECORD, preview=$("#arLevPreview"), scope=$("#arLevScope"), apply=$("#arLevApply");
+  $("#arLevMaxLabel").textContent=rec?"변경 후 증거금":"최대 포지션 규모";
+  preview.hidden=!rec;
+  if(rec){
+    var p=arLevPlan(rec.kind,rec.id,v), o=p.o;
+    $("#arLevMax").textContent=o?arenaWon(p.old)+" → "+arenaWon(p.next):"—";
+    $("#arLevFunds").textContent=o?arenaWon(ST.cash)+" → "+arenaWon(p.cash):"—";
+    $("#arLevDelta").textContent=o?(Math.abs(p.delta)<0.00001?"변동 없음":arenaWon(Math.abs(p.delta))+(p.delta>0?" 반환":" 추가 필요")):"—";
+    var risk=$("#arLevRisk"), lq=rec.kind==="position"&&o?liqPrice(o):null;
+    risk.textContent=rec.kind==="position"&&o?("교차 청산가 "+(lq>0?fmtPrice(lq,BY[o.k]):"—")+" · 변화 없음"):
+      "대기 예약금은 체결 전까지 교차 담보에서 제외돼요.";
+    var error=$("#arLevError"); error.hidden=!p.error; error.textContent=p.error||"";
+    scope.textContent=rec.kind==="position"?"이 포지션만 변경 · 수량·진입가·TP/SL 그대로 · 추가 수수료 없음":
+      "이 주문만 변경 · 주문가·명목금액·TP/SL·예정 수수료 그대로";
+    apply.disabled=!!p.error||!!p.unchanged;
+  } else {
+    $("#arLevMax").textContent=arenaWon(max);
+    scope.textContent="다음 모의 주문에만 적용돼요. 보유 포지션과 대기 주문은 바뀌지 않아요.";
+    apply.disabled=false;
+  }
   $("#arLevMinus").disabled=v<=1; $("#arLevPlus").disabled=v>=200;
-  $("#arLevWarn").hidden=v<10;
+  $("#arLevWarn").hidden=!!AR_LEV_RECORD||v<10;
   $("#arLevRuler").style.setProperty("--arl-p",((v-1)/199*100).toFixed(4)+"%");
   $$("#arLevRuler .ar-lev-mark").forEach(function(i){ i.classList.toggle("passed",+i.dataset.value<=v); });
 }
@@ -6215,13 +6301,25 @@ function arLevSetDraft(v){
   AR_LEV_DRAFT=Math.max(1,Math.min(200,v));
   arLevPaint();
 }
+function arLevOpenRecord(kind,id){
+  var d=$("#arLevDialog"), o=arLevRecord(kind,id);
+  if(!d||d.open||!arLevEditable(o)) return false;
+  if(typeof d.showModal!=="function"){toast("이 브라우저에서는 배율 편집을 열 수 없어요.","bad");return false;}
+  AR_LEV_RECORD={kind:kind,id:id}; AR_LEV_ASSET=null;
+  d.dataset.existing="1";
+  $("#arLevTitle").textContent=kind==="position"?"포지션 레버리지":"대기 주문 레버리지";
+  $("#arLevContext").textContent=BY[o.k].name+" · "+(o.side===1?"롱":"숏")+" · 교차 · 현재 "+(kind==="position"?arenaPosLevLabel(o):o.lev+"x");
+  arLevSetDraft(o.lev);
+  d.showModal(); return true;
+}
 function arLevBind(){
   var d=$("#arLevDialog"), b=$("#arLevOpen");
   if(!d||!b) return;
   b.addEventListener("click",function(){
     if(!arenaMobileActive()||STYLE==="spot"||d.open) return;
     if(typeof d.showModal!=="function"){toast("이 브라우저에서는 기존 화면에서 배율을 바꿀 수 있어요.","bad");return;}
-    AR_LEV_ASSET=selected;
+    AR_LEV_ASSET=selected; AR_LEV_RECORD=null; delete d.dataset.existing;
+    $("#arLevTitle").textContent="레버리지 조절";
     var a=BY[selected];
     $("#arLevContext").textContent=a.name+" · "+(MMODE==="cross"?"교차":"격리");
     arLevSetDraft(LEV);
@@ -6230,12 +6328,22 @@ function arLevBind(){
   });
   $("#arLevClose").addEventListener("click",function(){ d.close(); });
   d.addEventListener("click",function(e){ if(e.target===d)d.close(); });
-  d.addEventListener("close",function(){ AR_LEV_ASSET=null; b.setAttribute("aria-expanded","false"); if(b.getClientRects().length)b.focus({preventScroll:true}); });
+  d.addEventListener("close",function(){
+    var rec=AR_LEV_RECORD; AR_LEV_RECORD=null; AR_LEV_ASSET=null; delete d.dataset.existing;
+    b.setAttribute("aria-expanded","false");
+    if(rec){
+      var trigger=$$("button[data-lev-kind]").find(function(t){return t.dataset.levKind===rec.kind&&t.dataset.id===rec.id;});
+      if(trigger&&trigger.getClientRects().length)trigger.focus({preventScroll:true});
+    } else if(b.getClientRects().length)b.focus({preventScroll:true});
+  });
   $("#arLevRange").addEventListener("input",function(){ arLevSetDraft(this.value); });
   $("#arLevMinus").addEventListener("click",function(){ arLevSetDraft(AR_LEV_DRAFT-1); });
   $("#arLevPlus").addEventListener("click",function(){ arLevSetDraft(AR_LEV_DRAFT+1); });
   $("#arLevApply").addEventListener("click",function(){
-    if(arenaMobileActive()&&STYLE!=="spot"&&selected===AR_LEV_ASSET)setLev(AR_LEV_DRAFT);
+    if(AR_LEV_RECORD){
+      var p=arLevApplyRecord(AR_LEV_RECORD.kind,AR_LEV_RECORD.id,AR_LEV_DRAFT);
+      if(p.error){arLevPaint();return;}
+    }else if(arenaMobileActive()&&STYLE!=="spot"&&selected===AR_LEV_ASSET)setLev(AR_LEV_DRAFT);
     d.close();
   });
 }
@@ -6278,7 +6386,7 @@ function renderOrders(){
     var dist=(q&&q.px)?((o.limitPx/q.px-1)*100):null;
     return '<div class="ord-item" data-id="'+o.id+'">'+
       '<span class="tag '+(o.side===1?"long":"short")+'">'+(o.side===1?"롱":"숏")+'</span>'+
-      '<div class="oinfo"><b>'+esc(a.name)+'<span class="tag lev" style="height:15px;margin-left:5px">'+(o.style==="spot"?"현물":o.lev+"x "+(o.mode==="iso"?"격리":"교차"))+'</span></b>'+
+      '<div class="oinfo"><b>'+esc(a.name)+' '+arLevEditButton(o,"order",o.style==="spot"?"현물":o.lev+"x "+(o.mode==="iso"?"격리":"교차"))+'</b>'+
         '<span>'+fmtInt(o.amount)+'원 주문 · 예약 '+fmtInt(o.reserved)+'원</span></div>'+
       '<div class="opx">'+fmtPrice(o.limitPx,a)+'<small>'+(dist==null?"—":fmtPct(dist))+'</small></div>'+
       '<button class="ord-cancel" data-cancel="'+o.id+'">취소</button></div>';
@@ -6310,7 +6418,7 @@ function renderPositions(){
       '<div class="pos-hd"><b class="pos-name">'+esc(a.name)+'</b>'+
         (a.short&&a.short!==a.name?'<span class="pos-symbol pos-mobile-detail">'+esc(a.short)+'</span>':'')+
         '<span class="tag '+(p.side===1?"long":"short")+'">'+(p.side===1?"롱":"숏")+'</span>'+
-        '<span class="tag lev">'+(p.style==="spot"?"현물":arenaPosLevLabel(p)+" "+(p.mode==="iso"?"격리":"교차"))+'</span>'+
+        arLevEditButton(p,"position",p.style==="spot"?"현물":arenaPosLevLabel(p)+" "+(p.mode==="iso"?"격리":"교차"))+
         (p.adds?'<span class="tag lev">물타기 '+p.adds+'</span>':'')+
         (p.trail&&p.trail.pct>0?'<span class="tag trail" title="트래일링 스탑 · 최고가에서 '+p.trail.pct+'% 되돌리면 자동 청산">🌀 TS '+p.trail.pct+'%</span>':'')+
         (liqNear!=null&&liqNear<=10?'<span class="tag liqwarn">⚠️ 청산 임박</span>':'')+
@@ -10011,7 +10119,7 @@ function paintAll(){
   if(!ST) return;
   readColors();
   updateTicker(); updateAssets(); renderHero(); renderChartHead(); renderTicket(); renderOrders();
-  renderPositions(); arenaMobilePaint(); if(!ARENA_FOCUS.on&&!arenaMobileActive()) renderRadar(); if(!arenaMobileActive()||ARENA_MOBILE.view==="chart") drawMain();
+  renderPositions(); arenaMobilePaint(); var levDlg=$("#arLevDialog"); if(AR_LEV_RECORD&&levDlg&&levDlg.open)arLevPaint(); if(!ARENA_FOCUS.on&&!arenaMobileActive()) renderRadar(); if(!arenaMobileActive()||ARENA_MOBILE.view==="chart") drawMain();
   if($("#pane-analytics").classList.contains("hide")===false) renderAnalytics();
   if(!$("#pane-rank").classList.contains("hide")) renderRank();
   renderSeedUi();
@@ -11646,6 +11754,7 @@ function bindUi(){
     if(openPosition(selected, SIDE==="long"?1:-1, STYLE, LEV, MMODE, amt, tp, sl, 0, false, {trailPct:trailPct,combineManual:true})) tkAfterOrder();
   });
   $("#ordList").addEventListener("click",function(e){
+    var edit=e.target.closest('button[data-lev-kind="order"]'); if(edit){arLevOpenRecord("order",edit.dataset.id);return;}
     var b=e.target.closest("button[data-cancel]"); if(!b) return;
     cancelOrder(b.dataset.cancel);
   });
@@ -11653,6 +11762,7 @@ function bindUi(){
   $("#posList").addEventListener("click",function(e){
     var b=e.target.closest("button[data-act]"); if(!b) return;
     var id=b.dataset.id, act=b.dataset.act;
+    if(act==="lev"){ arLevOpenRecord("position",id); return; }
     if(act==="pnl"){ openPnl(pnlFromPos(id)); return; }
     if(act==="rev"){ if(arenaMobileActive()) arenaReversePreview(id,b); else reversePosition(id); return; }
     if(act==="tpsl"){ openTpSl(id); return; }
