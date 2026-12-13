@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.13-9">
+<meta name="arena-ver" content="2026.12.13-10">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2290,6 +2290,62 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
 }
 @media(max-width:600px){body.arena-mobile-terminal #pane-trade #obCard .ob-tools{display:flex} body.arena-mobile-terminal #pane-trade #obCard #obUnit{display:block}}
 @media(max-width:359px){body.arena-mobile-terminal #ticketCard .tk-body{gap:5px}}
+
+/* Native input owns the gestural, keyboard and assistive interactions. */
+.ar-pct-marks,.ar-pct-bubble{display:none}
+@media(max-width:600px){
+ .arena-mobile-terminal #ticketCard .pct-track{
+   --ar-pct-pos:8px;--ar-pct-dot-size:7px;
+   height:21px;position:relative;overflow:visible
+ }
+ .arena-mobile-terminal #ticketCard .pct-track::before{
+   left:8px;right:8px;top:50%;transform:translateY(-50%);background:#38393c
+ }
+ .arena-mobile-terminal #ticketCard .pct-fill{
+   left:8px;top:50%;margin:0;transform:translateY(-50%);width:max(0px,calc(var(--ar-pct-pos) - 8px))!important;
+   height:2px;background:#f1f1f2;transition:none
+ }
+ .arena-mobile-terminal #ticketCard .ar-pct-marks{
+   display:flex;position:absolute;left:8px;right:8px;top:50%;
+   transform:translateY(-50%);justify-content:space-between;pointer-events:none
+ }
+ .arena-mobile-terminal #ticketCard .ar-pct-marks i{
+   box-sizing:border-box;display:block;width:var(--ar-pct-dot-size);height:var(--ar-pct-dot-size);
+   margin-inline:calc(var(--ar-pct-dot-size) / -2);background:#000;border:1px solid #646568;border-radius:50%
+ }
+ .arena-mobile-terminal #ticketCard .ar-pct-marks i.is-passed{border-color:#f1f1f2}
+ .arena-mobile-terminal #ticketCard input#pctRange{height:29px;position:absolute;left:0;top:50%;transform:translateY(-50%);touch-action:pan-y;z-index:2}
+ .arena-mobile-terminal #ticketCard #pctRange::-webkit-slider-runnable-track{height:29px}
+ .arena-mobile-terminal #ticketCard input#pctRange::-webkit-slider-thumb{
+   box-sizing:border-box;width:16px;height:16px;margin-top:6.5px;border:2px solid #f1f1f2;background:#000;box-shadow:none
+ }
+ .arena-mobile-terminal #ticketCard #pctRange::-moz-range-track{height:29px}
+ .arena-mobile-terminal #ticketCard #pctRange::-moz-range-thumb{
+   box-sizing:border-box;width:16px;height:16px;border:2px solid #f1f1f2;background:#000;box-shadow:none
+ }
+ .arena-mobile-terminal #ticketCard input#pctRange:focus-visible::-webkit-slider-thumb{outline:2px solid #6ca0ff;outline-offset:3px}
+ .arena-mobile-terminal #ticketCard #pctRange:focus-visible::-moz-range-thumb{outline:2px solid #6ca0ff;outline-offset:3px}
+ .arena-mobile-terminal #ticketCard .ar-pct-bubble{
+   display:block;position:absolute;z-index:4;bottom:calc(50% + 12px);
+   left:clamp(20px,var(--ar-pct-pos),calc(100% - 20px));transform:translate(-50%,3px);
+   padding:3px 6px;min-width:30px;border-radius:5px;background:#f7f7f7;color:#141414;
+   font:650 11px/1.2 system-ui;text-align:center;font-variant-numeric:tabular-nums;
+   opacity:0;visibility:hidden;pointer-events:none;
+   transition:opacity .12s ease,transform .12s ease,visibility 0s linear .12s
+ }
+ .arena-mobile-terminal #ticketCard .pct-track:is(.ar-pct-active,:has(#pctRange:focus-visible)) .ar-pct-bubble{
+   opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s
+ }
+ .arena-mobile-terminal #ticketCard :is(.ar-mobile-intent button,.ar-mobile-dual button):enabled:active{filter:brightness(.84)}
+ .arena-mobile-terminal :is(#closeModal,#tpslModal,#arReverseDialog)>.modal-card>.modal-body{overscroll-behavior:contain}
+ @media(prefers-reduced-motion:no-preference){
+   .arena-mobile-terminal :is(#closeModal,#tpslModal,#arReverseDialog).on>.modal-card{animation:ar-mobile-sheet-enter .18s cubic-bezier(.2,.82,.35,1) both}
+ }
+ @media(prefers-reduced-motion:reduce){
+   .arena-mobile-terminal #ticketCard .ar-pct-bubble{transition:none}
+ }
+}
+@keyframes ar-mobile-sheet-enter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body>
@@ -2642,6 +2698,8 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
                 <div class="pct-head"><span>주문 비율</span><b class="pct-badge num" id="pctBadge">10%</b></div>
                 <div class="pct-track">
                   <div class="pct-fill" id="pctFill"></div>
+                  <span class="ar-pct-marks" id="arPctMarks" aria-hidden="true"><i data-tick="0"></i><i data-tick="25"></i><i data-tick="50"></i><i data-tick="75"></i><i data-tick="100"></i></span>
+                  <span class="ar-pct-bubble" id="arPctBubble" aria-hidden="true">10%</span>
                   <input type="range" id="pctRange" min="0" max="100" step="1" value="10" aria-label="주문 비율 (0~100%)">
                 </div>
                 <div class="pct-marks" id="pctGroup" role="group" aria-label="주문 비율 프리셋">
@@ -5828,12 +5886,31 @@ function tkSetField(v){
   el.value=AMODE==="qty"?String(+v.toFixed(4)):nf0.format(Math.round(v));
 }
 /* 비율(0~100) → 금액. 100%는 언제나 수수료 포함 정확한 최대값 */
-function applyPct(p){
+var AR_PCT_RAF=0, AR_PCT_LAST=-1;
+function arenaPctPaint(pct){
+  if(AR_PCT_LAST===pct)return;
+  var tip=$("#arPctBubble"), marks=$("#arPctMarks");
+  if(!tip||!marks)return;
+  AR_PCT_LAST=pct;
+  tip.textContent=pct+"%";
+  tip.parentElement.style.setProperty("--ar-pct-pos","calc(8px + (100% - 16px) * "+pct/100+")");
+  marks.querySelectorAll("i").forEach(function(i){i.classList.toggle("is-passed",+i.dataset.tick<=pct);});
+}
+function arenaPctRender(defer){
+  if(defer&&typeof requestAnimationFrame==="function"){
+    if(!AR_PCT_RAF)AR_PCT_RAF=requestAnimationFrame(function(){AR_PCT_RAF=0;renderTicket();});
+    return;
+  }
+  if(AR_PCT_RAF){cancelAnimationFrame(AR_PCT_RAF);AR_PCT_RAF=0;}
+  renderTicket();
+}
+function applyPct(p,defer){
   PCT=clamp(Math.round(+p||0),0,100);
   PCT_SRC=true;
   var max=tkMaxVal();
   tkSetField(PCT>=100?max:tkRoundVal(max*PCT/100));
-  renderTicket();
+  if(defer)arenaPctPaint(PCT);
+  arenaPctRender(defer);
 }
 /* 배율·방식·입력기준이 바뀔 때: 슬라이더 비율은 유지하고 값을 다시 계산 (수동 입력값은 그대로) */
 function tkRefresh(){ if(PCT_SRC) applyPct(PCT); else renderTicket(); }
@@ -5920,6 +5997,7 @@ function renderTicket(){
   var pct = PCT_SRC ? PCT : (maxVal>0?clamp(Math.round(raw/maxVal*100),0,100):0);
   var rg=$("#pctRange");
   if(rg){ if(+rg.value!==pct) rg.value=pct; rg.setAttribute("aria-valuetext",pct+"%"); }
+  arenaPctPaint(pct);
   var pf=$("#pctFill"); if(pf) pf.style.width="calc(6px + (100% - 16px) * "+(pct/100).toFixed(4)+")";
   var overBadge=!PCT_SRC && maxVal>0 && raw>maxVal+0.5;
   var pb=$("#pctBadge");
@@ -11637,8 +11715,29 @@ function bindUi(){
   /* v8 · 비율 슬라이더 (0~100%) + 마일스톤 */
   var pr=$("#pctRange");
   if(pr){
-    pr.addEventListener("input",function(){ applyPct(this.value); });
-    pr.addEventListener("change",function(){ applyPct(this.value); });
+    var pTrack=pr.parentElement, pTimer=0;
+    function mobileSlider(){return arenaMobileActive()&&window.matchMedia("(max-width:600px)").matches;}
+    function pctHint(){
+      if(!mobileSlider())return;
+      clearTimeout(pTimer);
+      pTrack.classList.add("ar-pct-active");
+    }
+    function pctHintEnd(){
+      clearTimeout(pTimer);
+      pTimer=setTimeout(function(){pTrack.classList.remove("ar-pct-active");},300);
+    }
+    pr.addEventListener("pointerdown",pctHint,{passive:true});
+    ["pointerup","pointercancel","lostpointercapture","blur"].forEach(function(type){
+      pr.addEventListener(type,pctHintEnd,{passive:true});
+    });
+    pr.addEventListener("input",function(){var mobile=mobileSlider();if(mobile)pctHint();applyPct(this.value,mobile);});
+    pr.addEventListener("change",function(){
+      if(mobileSlider()){
+        if(!PCT_SRC||PCT!==+this.value)applyPct(this.value);
+        else if(AR_PCT_RAF)arenaPctRender(false);
+        pctHintEnd();
+      }else applyPct(this.value);
+    });
   }
   var pf=$("#powFix");
   if(pf) pf.addEventListener("click",function(){
