@@ -26051,12 +26051,8 @@ function boot(){
   if(window.matchMedia('(min-width:900px)').matches){
     // 데스크톱에서는 오늘 선택 상태로 시작
     sel=tk; renderCalendar(); renderPanel();
-  }else if(!isRestDay(tk)){
-    /* 폰: 열면 오늘 입력창을 바로 연다 */
-    setTimeout(function(){
-      try{ if(TAB==='home'&&!sel&&!document.querySelector('.modal-wrap:not([hidden])')) selectDay(tk,true); }catch(e){}
-    },350);
   }
+  /* 모바일에서는 사용자가 날짜나 오늘 버튼을 눌러야 정산 입력창을 열어요. */
   qfPracticalBoot();
   try{ qfDalBoot(); }catch(e){}
   btxConvertBoot();
