@@ -28,8 +28,8 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.5.2";                                 // v8.5.2: 🛠 OI스윕반전 4봇 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
-const REV_PREV = "v8.5.1";                           // 직전 리비전 (v8.5.1: A/B 대조군 4봇 합류 · 페이지 2026.12.15-1)
+const REV = "v8.5.3";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
+const REV_PREV = "v8.5.2";                           // 직전 리비전 (v8.5.2: OI스윕반전 패치 A·B·C · 1회 손실 1.2% 고정)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
 const SHARD_SOFT = BOT_CAP / SHARDS;                 // 기본 분배 목표 (4샤드 × 25)
@@ -3324,7 +3324,7 @@ var BEAST_OI_POS_HIGH = 0.55;        // 숏은 신호 봉 상단 55% 위(반등 
 var BEAST_OI_STRUCT = 1;             // 패치 B — OI스윕 손절을 신호 봉 구조 밖으로(0 = ATR 손절만)
 var BEAST_STRUCT_SL_BUF = 0.25;      // 구조 손절 여유 = 0.25 × ATR(봉 꼬리 밖)
 var BEAST_STRUCT_SL_MIN = 0.6, BEAST_STRUCT_SL_MAX = 1.4;   // 구조 손절 하한·상한(%)
-var BEAST_OI_RISK_PCT = 1.2;         // 패치 B 세트 — OI스윕 1회 손실 = 총자산의 1.2%(증거금 역산, 0 = 기존 비중)
+var BEAST_OI_RISK_PCT = 2.4;         // 패치 B 세트 — OI스윕 1회 손실 = 총자산의 2.4%(증거금 역산, 0 = 기존 비중) · v8.5.3 1.2%에서 2배 상향
 var BEAST_OI_SYNC_CAP = 1;           // 패치 C — 한 크론 안에서도 같은 방향 동시 진입 상한을 지킨다
 function beastAB(cfg) { return Number(cfg && cfg.beastNoR1) > 0; }
 function beastDef(i) {
