@@ -28,8 +28,8 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.5";                                 // v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트(과열거래량·중립RSI·1h역행·같은방향 3봇) + A/B 대조군 4봇(beastNoR1) · P3 오답노트→야수 후계자 · stage 상한 3 · P4 acc 승계 차단(대체 슬롯 통계 오염)·REPAIR_DEV 5백만·실현손익 병기 · 🐞 lastC→lastClose·정예 SL slPx 체결·default 봇 원래 5분봉 설정 복구
-const REV_PREV = "v8.4";                            // 직전 리비전 (v8.4: 실전 체결 슬리피지·테이커 수수료)
+const REV = "v8.5.1";                                 // v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트(과열거래량·중립RSI·1h역행·같은방향 3봇) + A/B 대조군 4봇(beastNoR1) · P3 오답노트→야수 후계자 · stage 상한 3 · P4 acc 승계 차단(대체 슬롯 통계 오염)·REPAIR_DEV 5백만·실현손익 병기 · 🐞 lastC→lastClose·정예 SL slPx 체결·default 봇 원래 5분봉 설정 복구
+const REV_PREV = "v8.5";                            // 직전 리비전 (v8.4: 실전 체결 슬리피지·테이커 수수료)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
 const SHARD_SOFT = BOT_CAP / SHARDS;                 // 기본 분배 목표 (4샤드 × 25)
@@ -3790,6 +3790,9 @@ async function leagueBeast25(idx, now, server) {
   return out;
 }
 /* ================= 🧪 v8.5 A/B 대조군 · 🛠 default 봇 복구 =================
+ * 합류(since v8.5.1) — 3일 A/B 관찰이 끝나 사용자 승인으로 대조군 4봇도 v8.5 규칙에 합류한다.
+ *       `cfg.beastNoR1`만 지우면 P1(1R 30% 부분익절)·P2(진입 게이트)가 그대로 켜진다(`beastAB()` 판정).
+ *       BEAST_R1_ON · BEAST_GATE_ON 스위치는 건드리지 않는다.
  * A/B — 야수3·4·14·19를 `cfg.beastNoR1 = 1`로 표시해 P1(1R 익절)·P2(진입 게이트)를 건너뛰게 한다.
  *       같은 신호를 받는 4봇이 v8.4 규칙으로 달리면 패치의 순수 효과가 분리된다.
  * 복구 — 사용자 봇 `타일러 기본 5분봉`(id `default`)이 야수8 설정으로 덮여 25x·TP 천장 OFF로 돌던 것을
@@ -3820,6 +3823,31 @@ async function leagueBeastAB(idx, now) {
       log(b, "config", `🧪 A/B 대조군 — v8.4 규칙 그대로 유지(P1 1R 익절·P2 진입 게이트 제외) · 같은 신호에서 패치 효과를 분리 측정`);
       idxSync(idx, b, i);
       dirty[i] = 1;
+      out.names.push(b.name);
+    }
+  }
+  for (const k of Object.keys(dirty)) await saveShard(Number(k), datas[k]);
+  if (Object.keys(dirty).length) await writeIndex(idx);
+  return out;
+}
+/* 🧪 v8.5.1 — A/B 대조군 합류: `cfg.beastNoR1` 표식을 가진 야수 봇(야수3·4·14·19)에서 표식을 지워
+   P1(1R 30% 부분익절 + 본절 잠금 + 짧은 트레일)·P2(진입 게이트)를 켠다. 12봇 전원이 같은 규칙으로 달린다.
+   스위치(BEAST_R1_ON·BEAST_GATE_ON)는 그대로 두므로 롤백은 두 줄로 언제든 가능하다. 멱등(재호출 시 changed 0). */
+async function leagueBeastABJoin(idx, now) {
+  const out = { ok: true, changed: 0, ids: [], names: [], nums: BEAST_AB_NUMS.slice() };
+  const datas = {};
+  for (let i = 0; i < SHARDS; i++) datas[i] = await readShard(i);
+  const dirty = {};
+  for (let i = 0; i < SHARDS; i++) {
+    for (const id of Object.keys(datas[i].bots || {})) {
+      const b = datas[i].bots[id];
+      if (!b || !b.cfg || !(Number(b.cfg.beastNoR1) > 0)) continue;   // 대조군 표식이 있는 봇만
+      delete b.cfg.beastNoR1;
+      log(b, "config", "🧪 A/B 대조군 종료 → v8.5 규칙 합류 · 1R 30% 부분익절 + 본절 잠금 + 짧은 트레일 · 진입 게이트(과열거래량·중립 RSI·1h 역행·같은 방향 3봇) 적용");
+      idxSync(idx, b, i);
+      dirty[i] = 1;
+      out.changed += 1;
+      out.ids.push(id);
       out.names.push(b.name);
     }
   }
@@ -5608,6 +5636,14 @@ async function runAll(trigger, opts) {
       else server.migError = (ab && ab.error) || "beastAB failed";
     } catch (e) { server.migError = String((e && e.message) || e); }
   }
+  /* 🧪 v8.5.1 1회 — A/B 대조군 4봇(야수3·4·14·19)의 beastNoR1 해제 → 12봇 전원 v8.5 규칙(멱등) */
+  if (!(server.mig && server.mig.beastABJoin)) {
+    try {
+      const abj = await leagueBeastABJoin(await loadIdx(), now);
+      if (abj && abj.ok) server.mig = { ...(server.mig || {}), beastABJoin: true, beastABJoinAt: now, beastABJoinIds: abj.ids, beastABJoinNames: abj.names, beastABJoinChanged: abj.changed };
+      else server.migError = (abj && abj.error) || "beastABJoin failed";
+    } catch (e) { server.migError = String((e && e.message) || e); }
+  }
   /* 🛠 v8.5 1회 — 사용자 봇 `default`가 야수8 설정으로 덮여 있던 것을 원래 5분봉 설정으로 복구 */
   if (!(server.mig && server.mig.defaultRestore)) {
     try {
@@ -6555,6 +6591,15 @@ async function handleGet(req, url, path) {
     const now = Date.now();
     const r = await leagueBeastAB(idx, now);
     if (r.ok) server.mig = { ...(server.mig || {}), beastAB: true, beastABAt: now, beastABIds: r.ids, beastABNames: r.names };
+    await saveServer(server);
+    return json(r, r.ok ? 200 : 400);
+  }
+
+  if (path === "/league/beast-ab-join") {
+    /* 🧪 v8.5.1 — A/B 대조군 4봇(야수3·4·14·19) v8.5 합류: cfg.beastNoR1 해제(멱등) */
+    const now = Date.now();
+    const r = await leagueBeastABJoin(idx, now);
+    if (r.ok) server.mig = { ...(server.mig || {}), beastABJoin: true, beastABJoinAt: now, beastABJoinIds: r.ids, beastABJoinNames: r.names, beastABJoinChanged: r.changed };
     await saveServer(server);
     return json(r, r.ok ? 200 : 400);
   }
