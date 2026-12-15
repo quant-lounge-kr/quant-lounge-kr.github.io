@@ -360,7 +360,9 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .aprt b{display:block;font-size:12.5px;font-weight:900}
 .aprt small{display:block;font-size:9.5px;color:var(--tx3)}
 /* 성패 TOP/WORST·순기대값 행에 붙는 보유 포지션 배지 */
-.pbadge{display:inline-block;margin-left:4px;font-family:var(--mono);font-size:9px;font-weight:800;padding:1px 5px;border-radius:5px;white-space:nowrap;vertical-align:1px;letter-spacing:-.2px}
+.pbadge{display:inline-block;margin-left:4px;font-family:var(--mono);font-size:9px;font-weight:800;padding:1px 5px;border-radius:5px;white-space:nowrap;vertical-align:1px;letter-spacing:-.2px;flex:0 0 auto}
+.annm{display:flex;align-items:center;gap:0;min-width:0}
+.annm b{flex:0 1 auto;min-width:0}
 .pbadge.long{color:#4bffbe;background:rgba(45,212,160,.16);border:1px solid rgba(52,245,178,.5)}
 .pbadge.short{color:#ff7b88;background:rgba(255,107,107,.16);border:1px solid rgba(255,107,122,.5)}
 /* ---------- v7.5c 💀 성패 분석 · 최근 7일 퇴출 이력 ---------- */
@@ -3236,7 +3238,7 @@ function anRow(b, i, kind){
   const la = liveAccount(b);                       // v7.3 — 실시간 평가 시드(WS·폴링 갱신)
   return `<div class="anrow" data-bot="${esc(b.id)}" data-eq="${Math.round(la.equity)}">
     <span class="anrk">${i + 1}</span>
-    <div class="anm"><b>${esc(b.name)}</b>${b.hasPos && Number(b.posEntry) > 0 ? `<span class="pbadge ${b.posSide==='short'?'short':'long'}" title="현재 보유 포지션 · 평단 $${num(b.posEntry,1)} · ${Number(b.posLev)||0}x">${b.posSide==='short'?'▼ 숏':'▲ 롱'} ${Number(b.posLev)||0}x · $${num(b.posEntry,1)}</span>` : ''}<small>${anGene(b)} · ${t}건${t < 3 ? ' · <span style="color:#ffd166">초기 표본</span>' : ''}${b.graduated ? ' · 🏅실전합격' : ''}${allocLabelOf(b) ? ' · 💰 ' + allocLabelOf(b) : ''}</small></div>
+    <div class="anm"><span class="annm"><b>${esc(b.name)}</b>${b.hasPos && Number(b.posEntry) > 0 ? `<span class="pbadge ${b.posSide==='short'?'short':'long'}" title="현재 보유 포지션 · 평단 $${num(b.posEntry,1)} · ${Number(b.posLev)||0}x">${b.posSide==='short'?'▼ 숏':'▲ 롱'} ${Number(b.posLev)||0}x · $${num(b.posEntry,1)}</span>` : ''}</span><small>${anGene(b)} · ${t}건${t < 3 ? ' · <span style="color:#ffd166">초기 표본</span>' : ''}${b.graduated ? ' · 🏅실전합격' : ''}${allocLabelOf(b) ? ' · 💰 ' + allocLabelOf(b) : ''}</small></div>
     <div class="ant"><b class="${cls(acc.retPct)}">${pct(acc.retPct)}</b><small class="anrec ${t ? (w >= l ? 'up' : 'dn') : ''}">${rec}${b.bankrupt ? ' · 💀' : ''}</small><small class="aneq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(la.equity)}</b></small></div>
   </div>`;
 }
