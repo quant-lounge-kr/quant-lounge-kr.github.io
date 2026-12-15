@@ -28,8 +28,8 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.5.1";                                 // v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트(과열거래량·중립RSI·1h역행·같은방향 3봇) + A/B 대조군 4봇(beastNoR1) · P3 오답노트→야수 후계자 · stage 상한 3 · P4 acc 승계 차단(대체 슬롯 통계 오염)·REPAIR_DEV 5백만·실현손익 병기 · 🐞 lastC→lastClose·정예 SL slPx 체결·default 봇 원래 5분봉 설정 복구
-const REV_PREV = "v8.5";                            // 직전 리비전 (v8.4: 실전 체결 슬리피지·테이커 수수료)
+const REV = "v8.5.2";                                 // v8.5.2: 🛠 OI스윕반전 4봇 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
+const REV_PREV = "v8.5.1";                           // 직전 리비전 (v8.5.1: A/B 대조군 4봇 합류 · 페이지 2026.12.15-1)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
 const SHARD_SOFT = BOT_CAP / SHARDS;                 // 기본 분배 목표 (4샤드 × 25)
@@ -1466,8 +1466,10 @@ function openPosition(bot, now, price, side, ind, trend, mode, evs) {
   const slPct = am && ALLOC[am].kind === "avg" ? guardSL(Math.max(Number(tp.sl) || 0, AVG_LEG_SL_MIN), cfg.lev) : guardSL(tp.sl, cfg.lev);
   const eq = equityOf(bot, price);
   const pcts = am ? allocLegPcts(am).map((pct) => pct * legScale(bot)) : [];
-  /* 🛡 v7.13 S조 — 1회 손절 시 총자산의 riskPct%만 잃도록 증거금을 손절폭에서 역산(최대 98%) */
-  const riskPct = Number(cfg.riskPct) || 0;
+  /* 🛡 v7.13 S조 / 🛠 v8.5.2 패치 B — 1회 손절 시 총자산의 riskPct%만 잃도록 증거금을 손절폭에서 역산(최대 98%)
+     OI스윕반전은 손절이 구조 손절로 넓어진 만큼 같은 손실액이 되도록 증거금을 줄인다(레버 18~30x는 그대로). */
+  const oiRiskPct = cfg.beastSetup === "oisweep" ? Math.max(0, Number(BEAST_OI_RISK_PCT) || 0) : 0;
+  const riskPct = Math.max(Number(cfg.riskPct) || 0, oiRiskPct);
   const want = riskPct > 0
     ? Math.min((eq * FULL_SEED_PCT) / 100, ((eq * riskPct) / 100) / (Math.max(0.05, slPct) / 100) / Math.max(1, Number(cfg.lev) || 1))
     : am ? (eq * pcts[0]) / 100 : Math.min(bot.cash, (eq * cfg.marginPct) / 100);
@@ -1496,6 +1498,9 @@ function openPosition(bot, now, price, side, ind, trend, mode, evs) {
     /* v7.3 — 시드 풀 활용 분할 계획(첫 진입 때의 총자산 기준, 나머지 계단 금액) */
     allocMode: riskPct > 0 ? null : (am || null), legs: 1, baseEq: eq, firstPx: price,
     legPlan: am && !(riskPct > 0) ? pcts.slice(1).map((pct) => Math.round((eq * pct) / 100)) : [],
+    /* 🛠 v8.5.2 패치 B — 이 포지션이 손절에서 잃는 금액과 그 비중(진입 로그·검증용). 불타기 뒤에도 진입 시점 기준 */
+    riskPct: riskPct || 0,
+    riskEq: riskPct > 0 ? Math.round((margin * cfg.lev * (slPct / 100))) : 0,
     /* v7.13 — S조: 남은 물량 트레일링 폭(0.5×ATR, 0.15~1.0%) · TP1 뒤 본절 버퍼 */
     trailPct: Number(cfg.trailAtrMult) > 0 ? Math.round(Math.min(1.0, Math.max(0.15, (Number(ind.atrPct) || 0) * Number(cfg.trailAtrMult))) * 100) / 100 : 0,
     beBuf: Number(cfg.beBuf) || 0,
@@ -1504,7 +1509,7 @@ function openPosition(bot, now, price, side, ind, trend, mode, evs) {
   };
   if (cfg.beastSetup) beastPosInit(bot.pos, cfg, ind);   // 🦁 v8.0 — 불타기·트레일 상태 초기화
   if (am === "split2") bot.pos.legWaitMin = LEG_CONFIRM_MIN + (Math.abs(hashOf(bot.id)) % 11);   // 5~15분
-  log(bot, "entry", `${side === "long" ? "롱" : "숏"} 진입 @ ${fmt(price)} · 증거금 ${fmt(margin)}원 · ${cfg.lev}x · ${bot.pos.mode === "range" ? "⚖️횡보" : "🔥추세"} · RSI ${ind.rsi.toFixed(1)} · vol ${ind.volRatio.toFixed(2)}x${cfg.noRsi ? " · 🔓순수돌파" : ""}${Number(cfg.invertSignal) > 0 ? " · 🍯 정반대(원신호 반대)" : ""} · ${REG_LABEL[bot.pos.regAtEntry] || ""}·${SES_LABEL[bot.pos.sesAtEntry] || ""}${am ? ` · 💰 ${ALLOC[am].label} ${Math.round((margin / (eq || 1)) * 100)}%${bot.pos.legPlan.length ? ` (다음 ${bot.pos.legPlan.length}계단 ${fmt(bot.pos.legPlan.reduce((a, b) => a + b, 0))}원 대기)` : ""}` : ""}${cfg.beastSetup ? ` · 🦁 야수 SL ${slPct}% · TP 천장 OFF(트레일 ${bot.pos.trailAct}% 활성/${bot.pos.trailPct}%)` : tp.atr ? ` · ATR SL ${slPct}%/TP ${tp.tp1}/${tp.tp2}%` : ` · SL ${slPct}%`}${riskPct > 0 ? ` · 🛡 손실 고정 ${riskPct}%(증거금 ${Math.round((margin / (eq || 1)) * 100)}%)` : ""}`, { side });
+  log(bot, "entry", `${side === "long" ? "롱" : "숏"} 진입 @ ${fmt(price)} · 증거금 ${fmt(margin)}원 · ${cfg.lev}x · ${bot.pos.mode === "range" ? "⚖️횡보" : "🔥추세"} · RSI ${ind.rsi.toFixed(1)} · vol ${ind.volRatio.toFixed(2)}x${cfg.noRsi ? " · 🔓순수돌파" : ""}${Number(cfg.invertSignal) > 0 ? " · 🍯 정반대(원신호 반대)" : ""} · ${REG_LABEL[bot.pos.regAtEntry] || ""}·${SES_LABEL[bot.pos.sesAtEntry] || ""}${am ? ` · 💰 ${ALLOC[am].label} ${Math.round((margin / (eq || 1)) * 100)}%${bot.pos.legPlan.length ? ` (다음 ${bot.pos.legPlan.length}계단 ${fmt(bot.pos.legPlan.reduce((a, b) => a + b, 0))}원 대기)` : ""}` : ""}${cfg.beastSetup ? ` · 🦁 야수 SL ${slPct}% · TP 천장 OFF(트레일 ${bot.pos.trailAct}% 활성/${bot.pos.trailPct}%)` : tp.atr ? ` · ATR SL ${slPct}%/TP ${tp.tp1}/${tp.tp2}%` : ` · SL ${slPct}%`}${riskPct > 0 ? ` · 🛡 손실 고정 ${riskPct}%(증거금 ${Math.round((margin / (eq || 1)) * 100)}%${oiRiskPct > 0 ? " · OI구조손절" : ""})` : ""}`, { side });
   if (evs) evs.push({ ts: now, id: bot.id, n: bot.name, type: "entry", side, px: Math.round(price * 100) / 100, lev: cfg.lev, ret: 0 });
   return true;
 }
@@ -2411,6 +2416,12 @@ function runBot(bot, now, ind, opt, evs) {
       log(bot, "skip", `${want === "long" ? "롱" : "숏"} 재진입 쿨타임 ${left}분 남음 (${cfg.cooldownMin}분 규칙)`, { side: want });
     } else {
       const opened = openPosition(bot, now, price, want, ind, trend, mode, ev);
+      /* 🛠 v8.5.2 패치 C — runAll(크론) 은 beastOpen 스냅샷 한 개를 4샤드 모든 봇에게 같이 넘긴다.
+         그래서 같은 신호가 나면 4계좌가 한 크론에서 상한(BEAST_SIDE_CAP)을 넘어 동시에 들어갔다
+         (실측 5건 entryTs·entryPx 동일). 진입 성공 즉시 공유 카운터를 올려 다음 봇이 보게 한다. */
+      if (BEAST_OI_SYNC_CAP && opened && o && o.beastOpen && isBeast(bot)) {
+        o.beastOpen[want] = (Number(o.beastOpen[want]) || 0) + 1;
+      }
       /* 💤 v7.9 — 완화 상태에서 첫 신규 진입이 체결되면 즉시 원래 cfg 조건으로 복귀 */
       if (opened && bot.idleRelax) {
         bot.idleRelax = false; bot.idleRelaxAt = 0;
@@ -3301,6 +3312,20 @@ var BEAST_VOL_MAX = 2.2;             // 이 이상 거래량은 소진 구간 �
 var BEAST_RSI_MID_LO = 47, BEAST_RSI_MID_HI = 53;   // 중립 RSI(방향 우위 0) 차단 범위
 var BEAST_SIDE_CAP = 3;              // 같은 방향 야수 포지션 상한
 var BEAST_AB_NUMS = [3, 4, 14, 19];  // 🧪 A/B 대조군 — 이 번호 야수는 P1·P2 제외(v8.4 규칙)
+/* ================= 🛠 v8.5.2 — OI스윕반전 패치 A·B·C =================
+ * 진단(work/apex-oisweep-diag.md): ① OI 급감 뒤 봉 상단에서 롱 = 숏커버 반등 소진 지점 매수 · 5m/1h 추세 무시
+ *                              ② 손절 0.6% 고정이 신호 봉 한 개 폭과 겹쳐 구조 안쪽에 놓임
+ *                              ③ 한 크론에서 4계좌가 같은 신호에 동시 진입 → 상한 3이 새지 않음
+ * 모든 스위치를 0으로 되돌리면 v8.5.1 동작 그대로(저장 데이터·계좌는 건드리지 않는다).
+ */
+var BEAST_OI_ALIGN = 1;              // 패치 A — OI스윕 진입을 '추세 정렬 + 봉 극단'으로 교정(0 = v8.5.1 규칙)
+var BEAST_OI_POS_LOW = 0.45;         // 롱은 신호 봉 하단 45% 안쪽(눌림)에서만
+var BEAST_OI_POS_HIGH = 0.55;        // 숏은 신호 봉 상단 55% 위(반등 소진)에서만
+var BEAST_OI_STRUCT = 1;             // 패치 B — OI스윕 손절을 신호 봉 구조 밖으로(0 = ATR 손절만)
+var BEAST_STRUCT_SL_BUF = 0.25;      // 구조 손절 여유 = 0.25 × ATR(봉 꼬리 밖)
+var BEAST_STRUCT_SL_MIN = 0.6, BEAST_STRUCT_SL_MAX = 1.4;   // 구조 손절 하한·상한(%)
+var BEAST_OI_RISK_PCT = 1.2;         // 패치 B 세트 — OI스윕 1회 손실 = 총자산의 1.2%(증거금 역산, 0 = 기존 비중)
+var BEAST_OI_SYNC_CAP = 1;           // 패치 C — 한 크론 안에서도 같은 방향 동시 진입 상한을 지킨다
 function beastAB(cfg) { return Number(cfg && cfg.beastNoR1) > 0; }
 function beastDef(i) {
   const n = (Math.floor(Number(i) || 1) - 1) % BEAST_N + BEAST_N;
@@ -3404,7 +3429,24 @@ function beastSignal(cfg, ind, trend, price) {
   }
   if (s === "oisweep") {
     if (ind.sweep) return ind.sweep;
-    if (oi1 != null && oi1 <= -0.6) {
+    /* 🛠 v8.5.2 패치 A — OI 급감은 디레버리싱 신호다. "OI 급감 + 봉 위쪽 롱"은 숏커버 반등의 꼭대기를
+       사는 자리였고(실측 4건 pos 0.69~0.94 · 5m·1h 전부 down · 최대 유리 0.00~0.55%), 이긴 1건은
+       반대로 '추세 정렬 + 봉 극단 돌파'였다. 그래서 롱은 상승추세 + 봉 하단(눌림), 숏은 하락추세 +
+       봉 상단(반등 소진)일 때만 낸다. 1h 역행이면 아예 내지 않는다(P2 게이트가 이 타점만 예외로 둔 자리를 메움). */
+    if (BEAST_OI_ALIGN) {
+      if (oi1 != null && oi1 <= -0.6) {
+        const o = Number(ind.lastO), h = Number(ind.lastH), l = Number(ind.lastL);
+        if (o > 0 && h > l) {
+          const pos = (price - l) / (h - l);
+          const t1 = ind.htfTrend && ind.htfTrend.trend;
+          const htfOk = (dir) => !t1 || t1 === "flat" || t1 !== (dir === "long" ? "down" : "up");
+          if (trend === "up" && pos <= BEAST_OI_POS_LOW && vol >= 1.1 && htfOk("long")) return "long";
+          if (trend === "down" && pos >= BEAST_OI_POS_HIGH && vol >= 1.1 && htfOk("short")) return "short";
+        }
+      }
+      return null;
+    }
+    if (oi1 != null && oi1 <= -0.6) {   // v8.5.1 규칙(롤백용 원형)
       const o = Number(ind.lastO), h = Number(ind.lastH), l = Number(ind.lastL);
       if (o > 0 && h > l) {
         const pos = (price - l) / (h - l);
@@ -3467,7 +3509,22 @@ function beastTPSL(cfg, ind, price, side) {
   const atr = Number(ind.atrPct) || 0;
   const mult = Number(cfg.beastSlAtr) || 1.3;
   const raw = atr > 0 ? atr * mult : 1.2;
-  const sl = Math.round(Math.min(1.8, Math.max(0.6, raw)) * 100) / 100;
+  let sl = Math.round(Math.min(1.8, Math.max(0.6, raw)) * 100) / 100;
+  /* 🛠 v8.5.2 패치 B — OI스윕은 ATR 손절(실측 0.24~0.45% → 항상 하한 0.6%)이 신호 봉 한 개 폭(0.23~0.54%)과
+     겹쳐 손절선이 방금 만든 봉 안쪽/경계에 놓였다(패자 MAE −1.55/−0.11/−1.60%). 신호 봉 구조(꼬리) 밖으로
+     0.25×ATR 더 밀어 두고, ATR 손절보다 좁게는 잡지 않는다(더 먼 쪽 = 바깥쪽). 상한 1.4%는 손실 확대 방지선이다. */
+  if (BEAST_OI_STRUCT && cfg && cfg.beastSetup === "oisweep") {
+    const px = Number(price) || 0;
+    const h = Number(ind.lastH), l = Number(ind.lastL);
+    if (px > 0 && h > l) {
+      const bufPct = (atr > 0 ? atr : 0.3) * BEAST_STRUCT_SL_BUF;      // ATR% 의 25% = 봉 꼬리 밖 여유(%)
+      const d = side === "long"
+        ? ((px - l * (1 - bufPct / 100)) / px) * 100                    // 진입가 → 신호 봉 저가 − 여유
+        : ((h * (1 + bufPct / 100) - px) / px) * 100;                   // 진입가 → 신호 봉 고가 + 여유
+      const struct = Math.max(Number(d) || 0, raw);                     // ATR 손절보다 좁게는 잡지 않는다
+      sl = Math.round(Math.min(BEAST_STRUCT_SL_MAX, Math.max(BEAST_STRUCT_SL_MIN, struct)) * 100) / 100;
+    }
+  }
   return { tp1: 999, tp2: 999, sl, atr: true };
 }
 function beastPosInit(p, cfg, ind) {
@@ -5981,7 +6038,7 @@ async function runAll(trigger, opts) {
         bMaxStage = Math.max(bMaxStage, Number(e.ps.bs) || 0);
       }
     }
-    server.beast = { n: bN, pos: bPos, dirL: bDirL, dirS: bDirS, ab: bAB, stageSum: bStageSum, maxStage: bMaxStage, trailOn: bTrail, ver: BEAST_VER, at: now, atKst: kstStr(now), r1On: BEAST_R1_ON ? 1 : 0, gateOn: BEAST_GATE_ON ? 1 : 0, r1Frac: BEAST_R1_FRAC, sideCap: BEAST_SIDE_CAP, volMax: BEAST_VOL_MAX, rsiMid: [BEAST_RSI_MID_LO, BEAST_RSI_MID_HI] };
+    server.beast = { n: bN, pos: bPos, dirL: bDirL, dirS: bDirS, ab: bAB, stageSum: bStageSum, maxStage: bMaxStage, trailOn: bTrail, ver: BEAST_VER, at: now, atKst: kstStr(now), r1On: BEAST_R1_ON ? 1 : 0, gateOn: BEAST_GATE_ON ? 1 : 0, r1Frac: BEAST_R1_FRAC, sideCap: BEAST_SIDE_CAP, volMax: BEAST_VOL_MAX, rsiMid: [BEAST_RSI_MID_LO, BEAST_RSI_MID_HI], oiAlign: BEAST_OI_ALIGN, oiStruct: BEAST_OI_STRUCT, oiRisk: BEAST_OI_RISK_PCT, oiSync: BEAST_OI_SYNC_CAP };
   }
 
   server.lastCronTs = now;
