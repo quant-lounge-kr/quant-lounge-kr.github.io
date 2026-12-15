@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.16-2">
+<meta name="arena-ver" content="2026.12.16-3">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2549,8 +2549,8 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
     <!-- ================= TRADE ================= -->
     <section id="pane-trade" class="pane">
       <aside id="arenaRelease" aria-label="아레나 업데이트">
-        <details><summary><b>12.16 업데이트</b>체결 개선 · 분할 주문 · 관전</summary>
- <p>미접속 지정가·분할 청산 복원과 교차 담보 판정을 보완했습니다. 봉 안의 순서를 알 수 없는 구간은 제외하거나 추정하며, 시세 누락 시 재시도합니다.</p>
+        <details><summary><b>12.16 업데이트</b>미접속 손절 · 수수료 반영 승률</summary>
+ <p>미접속 지정가가 체결된 봉의 손절도 복원하고, 순서를 알 수 없는 익절은 제외합니다. 승률은 진입·종료 수수료를 모두 반영합니다. 계정 복원 시 거래는 최대 400건까지 유지합니다.</p>
  <p>거래에서 가격선 드래그, 예약 수정, 분할 진입·익절, 예상 평단 및 손익 계산을 이용하세요. 모바일도 10배 이상·교차 진입은 확인합니다.</p>
  <p>순위 기준을 바꾸거나 속보와 이름을 눌러 관전하세요. 공개는 선택이며, 새로 진입해 종료한 거래만 1분 뒤부터 공유합니다. 대결은 자정 마감의 별도 연습 계좌입니다.</p>
  <p>분석에서 재진입과 손실 기록, 반대 매매 추정치를 확인하세요. 리플레이에서 무작위 비공개 차트와 자동 전략에 도전할 수 있습니다.</p>
@@ -3000,7 +3000,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
     <!-- ================= RANK ================= -->
     <section id="pane-rank" class="pane hide">
  <div id="labSummary" class="lab"><details><summary>12.16 업데이트　·　체결 복원과 아레나 중계</summary>
- <p>미접속 지정가·분할 청산 복원과 교차 담보 판정을 보완했습니다. 봉 안의 순서를 알 수 없는 구간은 제외하거나 추정하며, 시세 누락 시 재시도합니다.</p>
+ <p>미접속 지정가가 체결된 봉의 손절도 복원하고, 순서를 알 수 없는 익절은 제외합니다. 승률은 진입·종료 수수료를 모두 반영합니다. 계정 복원 시 거래는 최대 400건까지 유지합니다.</p>
  <p>거래에서 가격선 드래그, 예약 수정, 분할 진입·익절, 예상 평단 및 손익 계산을 이용하세요. 모바일도 10배 이상·교차 진입은 확인합니다.</p>
  <p>순위 기준을 바꾸거나 속보와 이름을 눌러 관전하세요. 공개는 선택이며, 새로 진입해 종료한 거래만 1분 뒤부터 공유합니다. 대결은 자정 마감의 별도 연습 계좌입니다.</p>
  <p>분석에서 재진입과 손실 기록, 반대 매매 추정치를 확인하세요. 리플레이에서 무작위 비공개 차트와 자동 전략에 도전할 수 있습니다.</p>
@@ -4248,7 +4248,7 @@ function resetChallenge(auto){
   if(s){
     var eq=s.eq&&s.eq.length?s.eq[s.eq.length-1].v:SEED;
     var inj0=(isFinite(s.totalInjected)&&s.totalInjected>0)?s.totalInjected:SEED;
-    var wins=s.closed.filter(function(t){return t.pnl>0;}).length;
+    var wins=s.closed.filter(function(t){return labNet(t)>0;}).length;
     ST.archives.unshift({at:nowMs(), startedAt:s.startedAt, final:eq, ret:(eq-inj0)/inj0*100,
       trades:s.closed.length, wins:wins, mdd:calcMDD(s.eq)});
     ST.archives=ST.archives.slice(0,30);
@@ -4287,7 +4287,7 @@ function calcStreaks(list){
   var arr=(list||[]).slice().sort(function(a,b){ return (a.closedAt||0)-(b.closedAt||0); });
   var cw=0, cl=0, bw=0, bl=0;
   arr.forEach(function(t){
-    var p=+t.pnl||0;
+    var p=labNet(t);
     if(p>0){ cw++; cl=0; }
     else if(p<0){ cl++; cw=0; }
     else { cw=0; cl=0; }
@@ -5861,6 +5861,16 @@ function gapBar(p, b){
   if(p.tp && fav(p.tp)) return shut("TP", better(p.tp));
   return false;
 }
+/* Favorable intrabar extremes can occur before a limit entry. Only replay the adverse move. */
+function gapNewFillRisk(p,b){
+  var px=Number(p.lastFill&&p.lastFill.px);
+  if(!(px>0))return false;
+  var adverse=b.slice();
+  adverse[1]=px;
+  adverse[2]=p.side===1?px:Math.max(px,+b[2]);
+  adverse[3]=p.side===1?Math.min(px,+b[3]):px;
+  return gapBar(p,adverse);
+}
 function gapStart(){
   if(GAP.busy)return;
   var account=ST,from=ST.chkAt, until=nowMs();
@@ -5906,8 +5916,12 @@ function gapStart(){
       });
       (ST.orders||[]).slice().forEach(function(o){
         if(o.k!==k||x.start<o.at)return;
-        if((o.side===1?b[3]<=o.limitPx:b[2]>=o.limitPx)&&fillWaiting(o,x.end)){
+        if(!(o.side===1?b[3]<=o.limitPx:b[2]>=o.limitPx))return;
+        var prev=new Map(ST.positions.map(p=>[p.id,p.lastFill]));
+        if(fillWaiting(o,x.end)){
           GAP.n++;partial=true;
+          var filled=ST.positions.find(p=>p.k===o.k&&p.side===o.side&&p.lastFill&&p.lastFill.at===x.end&&prev.get(p.id)!==p.lastFill);
+          if(filled)gapNewFillRisk(filled,b);
         }
       });
       GAP.stamp=0;
@@ -6054,7 +6068,7 @@ function renderHero(){
   kpi("#kUnreal",u); kpi("#kReal",rl); kpi("#kFx",fxi);
   var kret=$("#kRet"), kwin=$("#kWin");
   if(kret){ kret.textContent=fmtPct(pct); kret.className="hk-v num "+(flat?"":(pnl>0?"up":"down")); }
-  if(kwin){ var w=ST.closed.filter(function(t){return t.pnl>0;}).length, n=ST.closed.length;
+  if(kwin){ var w=ST.closed.filter(function(t){return labNet(t)>0;}).length, n=ST.closed.length;
     kwin.textContent=n?Math.round(w/n*100)+"%":"—"; kwin.className="hk-v num "+(n?(w/n>=0.5?"up":"down"):""); }
   var days=Math.max(1,Math.ceil((nowMs()-ST.startedAt)/86400000));
   $("#challengeDay").textContent="DAY "+days;
@@ -7009,10 +7023,10 @@ function tiltAlerts(){
 function renderAnalytics(){
   labReview();
   var c=ST.closed;
-  var wins=c.filter(function(t){return t.pnl>0;}), losses=c.filter(function(t){return t.pnl<=0;});
+  var wins=c.filter(function(t){return labNet(t)>0;}), losses=c.filter(function(t){return labNet(t)<=0;});
   var winRate=c.length?wins.length/c.length*100:0;
-  var gp=wins.reduce(function(s,t){return s+t.pnl;},0);
-  var gl=Math.abs(losses.reduce(function(s,t){return s+t.pnl;},0));
+  var gp=wins.reduce(function(s,t){return s+labNet(t);},0);
+  var gl=Math.abs(losses.reduce(function(s,t){return s+labNet(t);},0));
   var pf=gl>0?gp/gl:(gp>0?99:0);
   var mdd=calcMDD(ST.eq);
   var holds=c.map(function(t){return t.closedAt-t.openedAt;});
@@ -7259,7 +7273,7 @@ function renderRank(){
   var rows=[];
   var inj=injTotal();
   rows.push({cur:true, at:nowMs(), final:totalEquity(), ret:inj>0?(totalEquity()-inj)/inj*100:0,
-    trades:ST.closed.length, wins:ST.closed.filter(function(t){return t.pnl>0;}).length, mdd:calcMDD(ST.eq)});
+    trades:ST.closed.length, wins:ST.closed.filter(function(t){return labNet(t)>0;}).length, mdd:calcMDD(ST.eq)});
   (ST.archives||[]).forEach(function(a){ rows.push(a); });
   rows.sort(function(a,b){ return b.ret-a.ret; });
   $("#rankList").innerHTML=rows.map(function(r,i){
@@ -7300,7 +7314,7 @@ function lbNick(){ try{ return localStorage.getItem(LB_NICK_KEY)||""; }catch(e){
 function lbSetState(txt,cls){ var e=$("#lbState"); if(!e) return; e.textContent=txt; e.className="badge "+(cls||""); }
 function lbMyStat(){
   var eq=totalEquity(), inj=injTotal(), ret=(eq-inj)/inj*100;
-  var n=ST.closed.length, w=ST.closed.filter(function(t){ return t.pnl>0; }).length;
+  var n=ST.closed.length, w=ST.closed.filter(function(t){ return labNet(t)>0; }).length;
   return {nick:lbNick()||"익명", ret:+ret.toFixed(2), equity:Math.round(eq),
     club:clubStats(), trades:n, wins:w, mdd:+(calcMDD(ST.eq)||0).toFixed(1), at:nowMs(), v:2,
     inj:Math.round(inj), ref:(ST.refillsTotal||0),
@@ -7690,7 +7704,7 @@ function cloudSnapState(){
   var s={};
   try{ s=JSON.parse(JSON.stringify(ST)); }catch(e){ s={}; }
   if(s.eq&&s.eq.length>400) s.eq=s.eq.slice(-400);
-  if(s.closed&&s.closed.length>200) s.closed=s.closed.slice(0,200);
+  if(s.closed&&s.closed.length>400) s.closed=s.closed.slice(0,400);
   if(s.archives&&s.archives.length>30) s.archives=s.archives.slice(0,30);
   return s;
 }
@@ -9650,7 +9664,7 @@ function sha256Hex(str){
 
 /* ---------------- 자동 업데이트 (arena-version.json) ---------------- */
 (function(){
-  var release=document.getElementById('arenaRelease'),key='arena.release.dismissed',edition='2026.12.16-2';
+  var release=document.getElementById('arenaRelease'),key='arena.release.dismissed',edition='2026.12.16-3';
   try{release.hidden=localStorage.getItem(key)===edition;}catch(e){}
   document.getElementById('arenaReleaseClose').onclick=function(){
     release.hidden=true;
@@ -14054,7 +14068,7 @@ function clubStart(type,at=nowMs()){
   if(type==='week')d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
   return d.setUTCHours(0,0,0,0)-32400000;
 }
-function labNet(t){return t.pnl-(t.entryCost||0)}
+function labNet(t){return (Number(t.pnl)||0)-(Number(t.entryCost)||0)}
 function clubStats(){
   let z={liq:0,streak:0,recovery:0},cur=0,low=Infinity;
   ST.closed.slice().reverse().forEach(t=>{
