@@ -7175,12 +7175,221 @@ async function handleGet(req, url, path) {
   return json({ ok: false, error: "unknown endpoint " + path }, 404);
 }
 
+// Arena BTC league. Isolated from the bot book. Only the server handles prices and balances.
+const League=(()=>{
+const seed=10000000, minute=60000, rate=.0004, origin='https://quant-lounge-kr.github.io';
+const encode=s=>new TextEncoder().encode(s),decode=b=>new TextDecoder().decode(b);
+function b64(arr){let str='',a=new Uint8Array(arr);for(let i=0;i<a.length;i+=8192)str+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(str).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+function bytes(s){return Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))}
+function join(...arr){let b=new Uint8Array(arr.reduce((n,a)=>n+a.length,0)),i=0;for(let a of arr){b.set(a,i);i+=a.length}return b}
+const hash=s=>crypto.subtle.digest('SHA-256',encode(s));
+const month=t=>new Date(t+32400000).toISOString().slice(0,7);
+const day=t=>new Date(t+32400000).toISOString().slice(0,10);
+const check=(ok,msg)=>{if(!ok)throw new Error('L:'+msg)};
+function equity(u,px){return u.cash+(u.pos?u.pos.margin+u.pos.side*(px-u.pos.entry)*u.pos.qty:0)}
+function standings(db){
+ return Object.values(db.players).map(u=>{
+  const value=Math.round(equity(u,db.px)),ret=+(100*(value/seed-1)).toFixed(3);
+  const tier=ret>=50?'챌린저':ret>=25?'다이아':ret>=10?'골드':ret>=3?'실버':'브론즈';
+  return {id:u.id,nick:u.nick,value,ret,tier,count:u.count,live:u.live?u.pos||null:null,visible:!!u.live};
+ }).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id))
+}
+function log(db,u,ts,kind,amount,price){
+ let e={ts,kind,amount:Math.round(amount),price,nick:u.nick};u.last=e;
+ if(kind==='진입'||kind==='목표가'||kind==='청산 임박')return;
+ u.count++;if(!db.best||e.amount>db.best.amount)db.best=e;if(!db.worst||e.amount<db.worst.amount)db.worst=e;
+ if(kind==='강제청산')db.liquidated+=Math.abs(e.amount);
+}
+function close(db,u,t,px,why){
+ const p=u.pos;
+ let cashBack=Math.max(0,p.margin+(px-p.entry)*p.side*p.qty-p.qty*px*rate);
+ if(why==='강제청산')cashBack=0;
+ u.cash+=cashBack;u.pos=null;
+ log(db,u,t,why,cashBack-p.margin-p.fee,px);
+}
+function open(db,u,t,o,px){
+ const margin=Math.floor(u.cash*o.pct/100),qty=margin*o.lev/px,fee=qty*px*rate;
+ if(margin<1000||margin+fee>u.cash)return;
+ u.cash-=margin+fee;
+ u.pos={entry:px,qty,margin,fee,side:o.side,lev:o.lev,ts:t,
+  liq:px*(1-o.side*(1/o.lev-.002)),tp:o.tp||0,sl:o.sl||0};
+ log(db,u,t,'진입',0,px);
+}
+function risk(db,u,t,b,fresh){
+ let p=u.pos;if(!p)return;
+ let [_,o,h,l,c]=b,s=p.side;
+ let adv=x=>x>0&&(s===1?l<=x:h>=x),fav=x=>x>0&&(s===1?h>=x:l<=x);
+ if(adv(p.liq)&&(!p.sl||s*(p.sl-p.liq)<=0||s*(o-p.liq)<=0))return close(db,u,t,p.liq,'강제청산');
+ if(adv(p.sl))return close(db,u,t,s===1?Math.min(o,p.sl):Math.max(o,p.sl),'손절');
+ if(fav(p.tp)&&(!fresh||s*(c-p.tp)>=0))return close(db,u,t,p.tp,'익절');
+ if(!p.warn&&Math.abs(c-p.liq)/c<.03){p.warn=true;log(db,u,t,'청산 임박',0,c)}
+}
+function settle(db,b){
+ let [t,o,h,l,c]=b;if(t<=db.cursor||![t,o,h,l,c].every(v=>Number.isFinite(v)&&v>0)||h<Math.max(o,c)||l>Math.min(o,c))return;
+ if(month(t)!==db.month){
+   let rows=standings(db).filter(r=>r.count||db.players[r.id].pos);
+   if(rows.length)db.hall.unshift({month:db.month,top:rows.slice(0,3).map(({nick,ret})=>({nick,ret})),best:db.best||null});
+   db.month=month(t);db.best=db.worst=null;
+   for(let u of Object.values(db.players))Object.assign(u,{cash:seed,order:null,pos:null,copy:null,count:0,last:null});
+ }
+ if(day(t)!==db.day){db.day=day(t);db.liquidated=0}
+ let players=Object.values(db.players);
+ // Copy the prior completed minute, never a future signal.
+ let signals=new Map(players.map(u=>[u.id,u.live&&!u.copy&&u.pos?{...u.pos}:null]));
+ for(let u of players){
+   if(u.alert&&u.alert.at<=t&&(u.alert.above?h>=u.alert.px:l<=u.alert.px)){log(db,u,t,'목표가',0,u.alert.px);u.alert=null}
+   if(u.copy&&u.copy.at<=t){
+     let src=signals.get(u.copy.id);
+     if(u.pos&&(!src||u.copy.seen!==src.ts))close(db,u,t,o,'복사 종료');
+     if(src&&u.copy.seen!==src.ts&&!u.pos){
+       u.copy.seen=src.ts;open(db,u,t,{pct:u.copy.pct,lev:Math.min(src.lev,5),side:src.side},o)
+     }
+   }
+   let a=u.order,limitFill=false;
+   if(a&&a.at<=t){
+     if(a.exit){if(u.pos)close(db,u,t,o,'수동 종료');u.order=null}
+     else if(!u.pos&&(!a.price||(a.side===1?l<=a.price:h>=a.price))){
+       let px=a.price||o;
+       limitFill=!!a.price&&a.side*(o-a.price)>0;
+       if(a.price&&!limitFill)px=o;
+       if(a.sl&&a.side*(px-a.sl)<=0||a.tp&&a.side*(px-a.tp)>=0){u.last={ts:t,kind:'가격 갭으로 취소',price:px}}
+       else open(db,u,t,a,px);
+       u.order=null;
+     }
+   }
+   risk(db,u,t,b,limitFill)
+ }
+ db.cursor=t;db.px=c;
+}
+function action(db,id,a,now){
+ let u=db.players[id],at=(Math.floor(now/minute)+1)*minute;
+ if(a.cmd==='join'&&!u){
+   check(Object.keys(db.players).length<100,'리그 정원 100명');
+   let nick=String(a.nick||'').trim().slice(0,12);check(nick&&!/[<>&]/.test(nick),'닉네임 확인');
+   db.players[id]={nick,id,cash:seed,count:0};return;
+ }
+ check(u,'먼저 리그에 참가하세요');
+ if(a.cmd==='join')return;
+ if(a.cmd==='live'){u.live=a.on===true;return}
+ if(a.cmd==='stop'){u.copy=null;return}
+ if(a.cmd==='cancel'){u.order=null;return}
+ if(a.cmd==='push'){u.push=a.sub||null;return}
+ if(a.cmd==='alert'){check(Number.isFinite(a.price)&&a.price>=0,'목표 가격 확인');u.alert=a.price?{px:a.price,above:a.price>db.px,at}:null;return}
+ check(!u.order,'대기 주문부터 취소하세요');
+ if(a.cmd==='exit'){check(u.pos,'보유 포지션 없음');u.copy=null;u.order={exit:true,at};return}
+ check(!u.pos&&!u.copy,'기존 포지션이나 복사 설정을 확인하세요');
+ check([5,10,25,50].includes(a.pct)&&u.cash*a.pct/100>=1000,'주문 비중 또는 잔액 확인');
+ if(a.cmd==='copy'){
+   check(a.id!==id&&db.players[a.id]?.live&&!db.players[a.id].copy,'공개 중인 직접 매매 참가자만 선택하세요');
+   u.copy={id:a.id,pct:Math.min(a.pct,25),at};return
+ }
+ check(a.cmd==='order'&&[1,-1].includes(a.side)&&[1,3,5,10,20].includes(a.lev),'주문 확인');
+ let {side,lev,pct,price,sl,tp}=a,ref=price||db.px;
+ check([price,sl,tp].every(n=>Number.isFinite(n)&&n>=0&&n<=1e9),'가격 확인');
+ check(!price||side*(db.px-price)>0,'현재 가격보다 유리한 지정가를 입력하세요');
+ check((!sl||side*(ref-sl)>0)&&(!tp||side*(tp-ref)>0),'손절·익절 방향 확인');
+ u.order={at,side,lev,pct,price,sl,tp}
+}
+const curve={name:'ECDH',namedCurve:'P-256'},sig={name:'ECDSA',namedCurve:'P-256'};
+function pushUrl(sub){
+ let url=new URL(sub.endpoint);
+ check(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&
+ ['web.push.apple.com','fcm.googleapis.com','updates.push.services.mozilla.com'].includes(url.hostname)&&url.pathname.length>10,'지원되지 않는 푸시 주소');
+ check(bytes(sub.keys.p256dh).length===65&&bytes(sub.keys.auth).length===16,'구독 키 확인');
+ return url;
+}
+async function derive(raw,salt,info,n){
+ let key=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveBits']);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},key,n*8));
+}
+async function notify(sub,v,event){
+ let url=pushUrl(sub),pair=await crypto.subtle.generateKey(curve,true,['deriveBits']);
+ let target=bytes(sub.keys.p256dh),pub=new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
+ let remote=await crypto.subtle.importKey('raw',target,curve,false,[]);
+ let shared=await crypto.subtle.deriveBits({name:'ECDH',public:remote},pair.privateKey,256);
+ let ikm=await derive(shared,bytes(sub.keys.auth),join(encode('WebPush: info\0'),target,pub),32),salt=crypto.getRandomValues(new Uint8Array(16));
+ let key=await derive(ikm,salt,encode('Content-Encoding: aes128gcm\0'),16),iv=await derive(ikm,salt,encode('Content-Encoding: nonce\0'),12);
+ let aes=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt']);
+ let cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,join(encode('BTC '+event.kind+' · $'+event.price.toFixed(2)),new Uint8Array([2])));
+ let body=join(salt,new Uint8Array([0,0,16,0,65]),pub,new Uint8Array(cipher));
+ let token=b64(encode('{"typ":"JWT","alg":"ES256"}'))+'.'+b64(encode(JSON.stringify({aud:url.origin,exp:Math.floor(Date.now()/1000)+3600,sub:origin+'/arena.html'})));
+ let priv=await crypto.subtle.importKey('jwk',v.priv,sig,false,['sign']);
+ token+='.'+b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},priv,encode(token)));
+ return fetch(url,{method:'POST',redirect:'error',headers:{TTL:'300','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream',Authorization:'vapid t='+token+', k='+v.pub},body});
+}
+async function ledger(env,req){
+ let keyMaterial=env.ARENA_SECRET||env.ADMIN_KEY;
+ check(keyMaterial,'서버 리그 보안 키 설정 대기');
+ let key=await crypto.subtle.importKey('raw',await hash('arena-v3/book:'+keyMaterial),'AES-GCM',false,['encrypt','decrypt']);
+ let url=FB+'/posts/_arena_btc_v3.json';
+ let a=req?await req.json():{cmd:'tick'},id='';
+ if(req){
+   check(req.method==='POST'&&a.cmd!=='tick','잘못된 요청');
+   if(a.token||a.cmd!=='read'){
+     check(typeof a.token==='string'&&a.token.length<4096,'로그인이 필요합니다');
+     check(typeof a.web==='string'&&b64(await hash(a.web))==='QCISH10XGYJS6EhyK4OgErD5D70csX6ZFRK-vsrOFBU','앱 버전 확인');
+     let r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(a.web),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:a.token})});
+     let uid=(await r.json()).users?.[0]?.localId;check(r.ok&&uid,'다시 로그인하세요');
+     id=b64(await hash('league-user:'+uid)).slice(0,24);
+   }
+ }
+ let read=await fetch(url,{headers:{'X-Firebase-ETag':'true'}});check(read.ok,'원장 연결 대기');
+ let raw=await read.json(),tag=read.headers.get('ETag'),db;
+ if(raw){
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(raw.iv)},key,bytes(raw.data));db=JSON.parse(decode(plain))
+ }else{
+   if(!req)return;
+   db={month:month(Date.now()),day:day(Date.now()),players:{},hall:[],liquidated:0,cursor:0,px:0}
+ }
+ let before=db.cursor,last=new Map(Object.values(db.players).map(u=>[u.id,u.last]));
+ if(!req||!before||Date.now()-before>130000){
+   let quote=await fetchM1(),now=Date.now();
+   let rows=(quote.rows||[]).filter(b=>b[0]>before&&b[0]+minute<=now).sort((a,b)=>a[0]-b[0]);
+   if(!before)rows=rows.slice(-1);
+   for(let b of rows){
+     if(db.cursor&&b[0]>db.cursor+minute)db.gap=b[0];
+     settle(db,b);
+   }
+ }
+ if(req&&a.cmd!=='read'){
+   if(['copy','order','join','alert'].includes(a.cmd))check(db.px&&Date.now()-db.cursor<190000,'시세 갱신 후 다시 시도하세요');
+   if(a.cmd==='push'&&a.sub){check(JSON.stringify(a.sub).length<2500,'구독 크기 초과');pushUrl(a.sub)}
+   action(db,id,a,Date.now());
+   if(!db.vapid){
+     const pair=await crypto.subtle.generateKey(sig,true,['sign','verify']);
+     db.vapid={pub:b64(await crypto.subtle.exportKey('raw',pair.publicKey)),priv:await crypto.subtle.exportKey('jwk',pair.privateKey)};
+   }
+ }
+ if((a.cmd!=='read'&&(req||before!==db.cursor))||(before&&before!==db.cursor)){
+   let iv=crypto.getRandomValues(new Uint8Array(12));
+   let data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encode(JSON.stringify(db)));
+   check(tag,'저장소 버전 확인 실패');
+   let res=await fetch(url,{method:'PUT',headers:{'If-Match':tag,'Content-Type':'application/json'},body:JSON.stringify({iv:b64(iv),data:b64(data)})});
+   check(res.ok,'동시 변경 감지 · 새로고침 후 재시도');await res.body?.cancel();
+   let alerts=Object.values(db.players).filter(u=>u.push&&u.last&&u.last!==last.get(u.id));
+   for(let i=0;i<alerts.length;i+=4)await Promise.allSettled(alerts.slice(i,i+4).map(u=>notify(u.push,db.vapid,u.last)));
+ }
+ if(!req)return;
+ let u=db.players[id];
+ return json({ok:true,version:3,px:db.px,time:db.cursor,gap:db.gap||0,month:db.month,top:standings(db),hall:db.hall,liquidated:db.liquidated,best:db.best,worst:db.worst,
+   pub:db.vapid?.pub,me:u?{...u,push:!!u.push}:null});
+}
+return {async handle(req,env){
+ if(req.method==='OPTIONS')return json({ok:true});
+ if(req.method==='GET')return json({version:3,ready:!!(env.ARENA_SECRET||env.ADMIN_KEY)});
+ try{check(req.headers.get('origin')===origin,'아레나에서 접속하세요');return await ledger(env,req)}
+ catch(e){return json({ok:false,error:e.message?.startsWith('L:')?e.message.slice(2):'서버 리그 연결을 확인하세요'},400)}
+},tick:env=>ledger(env,null)};
+})();
+
 export default {
   async fetch(request, env) {
+    if(new URL(request.url).pathname==="/arena-v3")return League.handle(request,env);
     try { return await handle(request, env); }
     catch (e) { return json({ ok: false, error: String((e && e.message) || e) }, 500); }
   },
   async scheduled(event, env, ctx) {
+    if(env?.ARENA_SECRET||env?.ADMIN_KEY)ctx.waitUntil(League.tick(env).catch(()=>console.warn("Arena league update deferred")));
     try { await runAll("cron"); }
     catch (e) {
       try {
