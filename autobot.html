@@ -6,7 +6,7 @@
 <title>APEX LAB — 24H AI 트레이딩 · 1~100 봇 서바이벌 리그</title>
 <meta name="theme-color" content="#0a0d12">
 <meta name="description" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE. 서버가 1분마다 도는 1~100봇 자동매매 검증 리그.">
-<meta name="autobot-ver" content="2026.12.13-1">
+<meta name="autobot-ver" content="2026.12.15-1">
 <meta property="og:title" content="APEX LAB — 24H AI TRADING SURVIVAL LEAGUE">
 <meta property="og:description" content="100개 전략 봇이 24시간 가상 매매로 겨루고, 성적을 나란히 비교하는 서버형 랩.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
@@ -342,6 +342,27 @@ tbody tr:hover td{background:rgba(255,255,255,.022)}
 .ant small.aneq{display:block;margin-top:1px;font-size:8.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ant small.aneq b{display:inline;font-size:8.5px;color:var(--tx2);font-weight:800}
 .anempty{font-size:10px;color:var(--tx3);padding:8px 2px}
+/* ---------- v2026.12.15-1 📡 성패 분석 · 현재 보유 포지션 전체 ---------- */
+.anpos{display:grid;grid-template-columns:1fr;gap:6px}
+.anpnote{font-size:10px;color:var(--tx3);line-height:1.6;margin-top:9px}
+.anpnote b{color:var(--tx2)}
+@media(min-width:720px){.anpos{grid-template-columns:1fr 1fr}}
+.aprow{display:flex;align-items:center;gap:8px;background:#0d141b;border:1px solid var(--line);border-radius:10px;padding:8px 9px;cursor:pointer;min-width:0}
+.aprow:hover{border-color:var(--line2);background:#101922}
+.aprow .pside{font-size:10.5px;padding:3px 7px}
+.apnm{flex:1 1 auto;min-width:0}
+.apnm b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apnm small{display:block;font-size:9.5px;color:var(--tx3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apnm .ape{display:inline-block;margin-top:3px;font-family:var(--mono);font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);white-space:nowrap}
+.apnm .ape.long{color:#4bffbe;border-color:rgba(52,245,178,.58);background:rgba(45,212,160,.14)}
+.apnm .ape.short{color:#ff7b88;border-color:rgba(255,107,122,.58);background:rgba(255,107,107,.14)}
+.aprt{flex:0 0 auto;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.aprt b{display:block;font-size:12.5px;font-weight:900}
+.aprt small{display:block;font-size:9.5px;color:var(--tx3)}
+/* 성패 TOP/WORST·순기대값 행에 붙는 보유 포지션 배지 */
+.pbadge{display:inline-block;margin-left:4px;font-family:var(--mono);font-size:9px;font-weight:800;padding:1px 5px;border-radius:5px;white-space:nowrap;vertical-align:1px;letter-spacing:-.2px}
+.pbadge.long{color:#4bffbe;background:rgba(45,212,160,.16);border:1px solid rgba(52,245,178,.5)}
+.pbadge.short{color:#ff7b88;background:rgba(255,107,107,.16);border:1px solid rgba(255,107,122,.5)}
 /* ---------- v7.5c 💀 성패 분석 · 최근 7일 퇴출 이력 ---------- */
 .evcnt{font-size:9.5px;color:#ffb3ba;border:1px solid rgba(217,122,128,.45);background:rgba(217,122,128,.1);border-radius:5px;padding:1px 6px;font-family:var(--mono);font-weight:800;letter-spacing:0}
 .evsum{font-size:9px;color:var(--tx3);line-height:1.6;margin:-5px 0 7px;word-break:keep-all}
@@ -966,6 +987,12 @@ body.ro .ro-badge{display:inline-flex;flex-shrink:0}
 
   <!-- ============ 4. 성패 분석 ============ -->
   <div id="viewAnalyze" class="hide">
+    <!-- 📡 v2026.12.15-1 — 현재 보유 포지션 전체(접기·더보기 없음) -->
+    <div class="card" id="anPosCard">
+      <div class="card-h"><h2>📡 현재 보유 포지션</h2><span class="tag" id="anPosTag">–</span></div>
+      <div class="anpos" id="anPosList"><div class="empty">불러오는 중…</div></div>
+      <div class="anpnote">지금 포지션을 들고 있는 <b>모든 봇</b>을 빠짐없이 나열합니다(접기·더보기 없음). 수익률·평가손익은 실시간 시세로 갱신되고, 행을 누르면 봇 상세가 열립니다.</div>
+    </div>
     <!-- 💸 v8.3 비용 모델 · 봇별 순기대값 -->
     <div class="card" id="evxCard">
       <div class="card-h"><h2>💸 비용 모델 · 봇별 순기대값</h2><span class="tag" id="evxTag">거래 1건당</span></div>
@@ -1309,6 +1336,16 @@ function patchLive(){
     });
   }
   if(tab === 'an'){
+    const pbox = $('#anPosList');
+    if(pbox) pbox.querySelectorAll('.aprow').forEach(r => {
+      const b = byId[r.dataset.posbot]; if(!b || !b.hasPos) return;
+      const lv = liveStats(b);
+      const ret = lv ? lv.posRetPct : Number(b.posRetPct) || 0;
+      const up = lv ? lv.upnl : Number(b.upnl) || 0;
+      const e1 = r.querySelector('[data-apret]'), e2 = r.querySelector('[data-apupnl]');
+      if(e1){ e1.textContent = pct(ret); e1.className = cls(ret); }
+      if(e2){ e2.textContent = (up >= 0 ? '+' : '') + num(up) + '원'; e2.className = cls(up); }
+    });
     const box = $('#anCols');
     if(box) box.querySelectorAll('.anrow').forEach(r=>{
       const b = byId[r.dataset.bot]; if(!b) return;
@@ -3199,7 +3236,7 @@ function anRow(b, i, kind){
   const la = liveAccount(b);                       // v7.3 — 실시간 평가 시드(WS·폴링 갱신)
   return `<div class="anrow" data-bot="${esc(b.id)}" data-eq="${Math.round(la.equity)}">
     <span class="anrk">${i + 1}</span>
-    <div class="anm"><b>${esc(b.name)}</b><small>${anGene(b)} · ${t}건${t < 3 ? ' · <span style="color:#ffd166">초기 표본</span>' : ''}${b.graduated ? ' · 🏅실전합격' : ''}${allocLabelOf(b) ? ' · 💰 ' + allocLabelOf(b) : ''}</small></div>
+    <div class="anm"><b>${esc(b.name)}</b>${b.hasPos && Number(b.posEntry) > 0 ? `<span class="pbadge ${b.posSide==='short'?'short':'long'}" title="현재 보유 포지션 · 평단 $${num(b.posEntry,1)} · ${Number(b.posLev)||0}x">${b.posSide==='short'?'▼ 숏':'▲ 롱'} ${Number(b.posLev)||0}x · $${num(b.posEntry,1)}</span>` : ''}<small>${anGene(b)} · ${t}건${t < 3 ? ' · <span style="color:#ffd166">초기 표본</span>' : ''}${b.graduated ? ' · 🏅실전합격' : ''}${allocLabelOf(b) ? ' · 💰 ' + allocLabelOf(b) : ''}</small></div>
     <div class="ant"><b class="${cls(acc.retPct)}">${pct(acc.retPct)}</b><small class="anrec ${t ? (w >= l ? 'up' : 'dn') : ''}">${rec}${b.bankrupt ? ' · 💀' : ''}</small><small class="aneq" title="현재 총 평가금액(보유 시드)">시드 <b>${wonAmt(la.equity)}</b></small></div>
   </div>`;
 }
@@ -3270,6 +3307,39 @@ function evxAnimate(box){
     box.querySelectorAll('.evx-bar i').forEach((b, i) => { try{ m.animate(b, {scaleX:[0,1]}, {duration:.45, delay:.08 + Math.min(i, 14) * .025, ease:'easeOut'}); }catch(e){} });
   });
 }
+/* =================== 📡 v2026.12.15-1 성패 분석 · 현재 보유 포지션 전체 ===================
+   요청: "성패분석에서 현재 포지션 다 뜨게해줘" — overview.bots 중 hasPos 전부를 제한 없이 나열한다.
+   수익률·평가손익은 liveStats(WS 시세)로 다시 계산하고, patchLive가 탭이 열려 있는 동안 계속 갱신한다. */
+function renderAnPos(){
+  const box = $('#anPosList'), tag = $('#anPosTag');
+  if(!box) return;
+  const all = (overview && overview.bots) || [];
+  const pos = all.filter(b => b && b.hasPos).map(b => {
+    const lv = liveStats(b);
+    return { b, ret: lv ? lv.posRetPct : Number(b.posRetPct) || 0, upnl: lv ? lv.upnl : Number(b.upnl) || 0 };
+  }).sort((x, y) => y.upnl - x.upnl);
+  if(tag) tag.textContent = `${pos.length}개 보유 · 전체 ${all.length}봇`;
+  if(!pos.length){ box.innerHTML = `<div class="empty">지금 포지션을 보유한 봇이 없습니다. ${all.length ? '전체 ' + all.length + '봇이 대기 중입니다.' : '불러오는 중…'}</div>`; return; }
+  box.innerHTML = pos.map(({ b, ret, upnl }) => {
+    const long = b.posSide !== 'short';
+    const lev = Number(b.posLev) || Number((b.cfg || {}).lev) || 0;
+    const opened = b.posOpenedKst ? `${esc(b.posOpenedKst)} 진입` : '진입 시각 -';
+    const held = heldTxt(b);
+    return `<div class="aprow" data-posbot="${esc(b.id)}" title="${esc(b.name)} · ${long ? '롱' : '숏'} ${lev}x · 평단 $${num(b.posEntry,1)}">
+      <span class="pside ${long ? 'long' : 'short'}">${long ? '▲ 롱' : '▼ 숏'} ${lev}x</span>
+      <div class="apnm">
+        <b>${esc(b.name)}</b>
+        <small>${opened}${held ? ' · ' + held : ''}</small>
+        <span class="ape ${long ? 'long' : 'short'}">평단 $${num(b.posEntry,1)}</span>
+      </div>
+      <div class="aprt">
+        <b class="${cls(ret)}" data-apret>${pct(ret)}</b>
+        <small class="${cls(upnl)}" data-apupnl>${upnl >= 0 ? '+' : ''}${num(upnl)}원</small>
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.aprow').forEach(r => { r.onclick = () => openBotModal(r.dataset.posbot); });
+}
 function renderEv(force){
   if(!$('#evxCard')) return;
   evxBind();
@@ -3303,7 +3373,7 @@ function renderEv(force){
     const bar = r.netEdge >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`;
     return `<div class="evx-row${r.thin ? ' thin' : ''}" data-id="${esc(r.b.id)}" title="엔진 기록 ${won(r.engEv)}원/건 · 엔진 수수료 ${r.engFeePct.toFixed(3)}%">
       <div class="rk">${r.thin ? '·' : i + 1}</div>
-      <div class="nm">${esc(r.b.name)}</div>
+      <div class="nm">${esc(r.b.name)}${r.b.hasPos && Number(r.b.posEntry) > 0 ? `<span class="pbadge ${r.b.posSide==='short'?'short':'long'}" title="현재 보유 포지션 · 평단 $${num(r.b.posEntry,1)} · ${Number(r.b.posLev)||0}x">${r.b.posSide==='short'?'▼ 숏':'▲ 롱'} ${Number(r.b.posLev)||0}x · $${num(r.b.posEntry,1)}</span>` : ''}</div>
       <div class="v ${c}">${r.ev > 0 ? '+' : ''}${won(r.ev)}<small>/건</small></div>
       <div class="sub">${r.n}건${r.thin ? '(표본 부족)' : ''} · 명목 ${won(r.avgNtl)} · 엣지 <b class="${r.edge > 0 ? 'up' : 'dn'}">${pct(r.edge, 3)}</b> − 비용 ${r.cost.toFixed(3)}% = <b class="${c}">${pct(r.netEdge, 3)}</b></div>
       <div class="evx-bar"><i class="${r.netEdge >= 0 ? 'up' : 'dn'}" style="${bar}"></i></div>
@@ -3317,6 +3387,7 @@ function renderEv(force){
   if(force || sig !== evxAnimSig){ evxAnimSig = sig; evxAnimate(list); }
 }
 function renderAnalyze(){
+  try{ renderAnPos(); }catch(e){}      // 📡 v2026.12.15-1 — 현재 보유 포지션 전체
   try{ renderEv(); }catch(e){}   // 💸 v8.3 — 비용 모델 · 봇별 순기대값
   loadEvictions();                       // v7.5c — 퇴출 이력(30초 스로틀)
   const all = (overview && overview.bots) || [];
