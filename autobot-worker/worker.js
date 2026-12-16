@@ -28,7 +28,7 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.5.3-btc1h.1";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
+const REV = "v8.5.3-btc1h.2";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
 const REV_PREV = "v8.5.2";                           // 직전 리비전 (v8.5.2: OI스윕반전 패치 A·B·C · 1회 손실 1.2% 고정)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
@@ -7474,6 +7474,13 @@ async function milOKX(path,params){
   if(j.code!=="0"||!Array.isArray(j.data)||!j.data.length)throw Error("OKX data unavailable");
   return j.data;
 }
+async function milBitget(kind){
+  const r=await fetch("https://api.bitget.com/api/v2/mix/market/"+kind+"?symbol=BTCUSDT&productType=USDT-FUTURES&granularity=1H&limit=180",{headers:UA,signal:AbortSignal.timeout(9000)});
+  if(!r.ok)throw Error("Bitget "+r.status);
+  const j=await r.json();
+  if(j.code!=="00000"||!Array.isArray(j.data)||!j.data.length)throw Error("Bitget data unavailable");
+  return j.data;
+}
 async function milTick(){
   const now=Date.now(),hour=Math.floor(now/MIL_H)*MIL_H;
   const saved=await milRead(),b=saved||milNew(now);
@@ -7487,10 +7494,12 @@ async function milTick(){
         let a;
         if(source==="Binance")try{a=await milMarket(kind,"interval=1h&limit=500&startTime="+(start-122*MIL_H)+"&endTime="+end);}
         catch(err){if(b.pos)throw err;source="OKX";}
-        if(source==="OKX")a=await milOKX(kind==="klines"?"market/candles":"market/mark-price-candles","bar=1H&limit=300&after="+(end+MIL_H));
+        if(source==="OKX")try{a=await milOKX(kind==="klines"?"market/candles":"market/mark-price-candles","bar=1H&limit=300&after="+(end+MIL_H));}
+        catch(err){if(b.pos)throw err;source="Bitget";}
+        if(source==="Bitget")a=await milBitget(kind==="klines"?"candles":"history-mark-candles");
         
         const m=new Map(a.map(r=>[+r[0],r.slice(0,5).map(Number)]));
-        for(let t=start-121*MIL_H;t<=end-(kind==="klines"?0:MIL_H);t+=MIL_H){
+        for(let t=b.pos?start:start-121*MIL_H;t<=end-(kind==="klines"?0:MIL_H);t+=MIL_H){
           const r=m.get(t);if(!r||r.length!==5||r.slice(1).some(x=>!(x>0&&Number.isFinite(x)))||r[2]<Math.max(r[1],r[4])||r[3]>Math.min(r[1],r[4]))throw Error("missing "+kind);
         }return m;
       };
@@ -7501,7 +7510,12 @@ async function milTick(){
         const marks=await bars("markPriceKlines"),funds=new Map();
         const first=Math.ceil(start/(8*MIL_H))*8*MIL_H;
         if(first<end){
-          if(source==="OKX"){
+          if(source==="Bitget"){
+            for(const f of await milBitget("history-fund-rate")){
+              const t=Number(f.fundingTime);
+              if(t>=start&&t<end&&marks.has(t))funds.set(t,Number(f.fundingRate)*marks.get(t)[1]);
+            }
+          }else if(source==="OKX"){
             for(const f of await milOKX("public/funding-rate-history","limit=100")){
               const t=Number(f.fundingTime);
               if(t>=start&&t<end&&marks.has(t))funds.set(t,Number(f.realizedRate||f.fundingRate)*marks.get(t)[1]);
