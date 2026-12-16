@@ -28,7 +28,7 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.5.3-btc1h";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
+const REV = "v8.5.3-btc1h.1";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
 const REV_PREV = "v8.5.2";                           // 직전 리비전 (v8.5.2: OI스윕반전 패치 A·B·C · 1회 손실 1.2% 고정)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
@@ -6550,7 +6550,7 @@ async function handleGet(req, url, path) {
       if(id===MIL_ID){
         const b=await milRead();
         if(!b)return json({ok:false,error:"initializing"},404);
-        return json({ok:true,server:serverView(server),bot:{...detailOf(b,server),league:true,note:b.note,feedError:b.error||"",nextHour:b.nextHour}});
+        return json({ok:true,server:serverView(server),bot:{...detailOf(b,server),league:true,note:b.note,feedError:b.error||"",nextHour:b.nextHour,signalSource:b.source,feedTs:b.feedTs}});
       }
       const idx = await ensureIndex();
       const sh = shardOfId(idx, id);
@@ -7467,27 +7467,46 @@ async function milMarket(kind,args){
   const a=await r.json();if(!Array.isArray(a))throw Error("invalid "+kind);
   return a;
 }
+async function milOKX(path,params){
+  const res=await fetch("https://www.okx.com/api/v5/"+path+"?instId=BTC-USDT-SWAP&"+params,{headers:UA,signal:AbortSignal.timeout(9000)});
+  if(!res.ok)throw Error("OKX "+res.status);
+  const j=await res.json();
+  if(j.code!=="0"||!Array.isArray(j.data)||!j.data.length)throw Error("OKX data unavailable");
+  return j.data;
+}
 async function milTick(){
   const now=Date.now(),hour=Math.floor(now/MIL_H)*MIL_H;
   const saved=await milRead(),b=saved||milNew(now);
-  if(saved&&((!b.enabled&&!b.pos)||(!b.error&&b.nextHour>hour)||(!b.error&&b.checkedHour===hour)))return;
+  if(saved&&(b.source||b.error)&&((!b.enabled&&!b.pos)||(!b.error&&b.nextHour>hour)||(!b.error&&b.checkedHour===hour)))return;
   if(!saved && kstHour(hour)<16) b.note="진입 시간 대기";
   try{
-    const start=b.nextHour, end=Math.min(hour,start+360*MIL_H);
-    if(!saved || b.error || b.pos || (start<=end && kstHour(end)>=16 && kstHour(end)<=19 && now-end<300000)){
+    const start=b.nextHour, end=Math.min(hour,start+96*MIL_H);
+    let source=b.pos?b.source:"Binance";
+    if(!saved || !b.source || b.error || b.pos || (start<=end && kstHour(end)>=16 && kstHour(end)<=19 && now-end<300000)){
       const bars=async kind=>{
-        const a=await milMarket(kind,"interval=1h&limit=500&startTime="+(start-122*MIL_H)+"&endTime="+end);
+        let a;
+        if(source==="Binance")try{a=await milMarket(kind,"interval=1h&limit=500&startTime="+(start-122*MIL_H)+"&endTime="+end);}
+        catch(err){if(b.pos)throw err;source="OKX";}
+        if(source==="OKX")a=await milOKX(kind==="klines"?"market/candles":"market/mark-price-candles","bar=1H&limit=300&after="+(end+MIL_H));
+        
         const m=new Map(a.map(r=>[+r[0],r.slice(0,5).map(Number)]));
         for(let t=start-121*MIL_H;t<=end-(kind==="klines"?0:MIL_H);t+=MIL_H){
           const r=m.get(t);if(!r||r.length!==5||r.slice(1).some(x=>!(x>0&&Number.isFinite(x)))||r[2]<Math.max(r[1],r[4])||r[3]>Math.min(r[1],r[4]))throw Error("missing "+kind);
         }return m;
       };
       const rows=await bars("klines");
+      b.source=source;
+      b.feedTs=now;
       if(b.pos){
         const marks=await bars("markPriceKlines"),funds=new Map();
         const first=Math.ceil(start/(8*MIL_H))*8*MIL_H;
         if(first<end){
-          for(const f of await milMarket("fundingRate","startTime="+start+"&endTime="+(end-1)))
+          if(source==="OKX"){
+            for(const f of await milOKX("public/funding-rate-history","limit=100")){
+              const t=Number(f.fundingTime);
+              if(t>=start&&t<end&&marks.has(t))funds.set(t,Number(f.realizedRate||f.fundingRate)*marks.get(t)[1]);
+            }
+          }else for(const f of await milMarket("fundingRate","startTime="+start+"&endTime="+(end-1)))
             funds.set(Math.floor(f.fundingTime/MIL_H)*MIL_H,Number(f.fundingRate)*Number(f.markPrice));
           for(let t=first;t<end;t+=8*MIL_H)if(t>b.pos.openedTs&&!Number.isFinite(funds.get(t)))throw Error("funding pending");
         }
@@ -7498,6 +7517,7 @@ async function milTick(){
     b.nextHour=b.pos?end:end+MIL_H;b.checkedHour=hour;
     b.note=b.pos?"보유 중 · 시간봉 마감 시 정산":!b.enabled?"중지":kstHour(hour)>=16&&kstHour(hour)<=19?"조건 대기":"진입 시간 대기";
     b.error="";
+    if(b.source)b.note+=" · "+b.source+" BTCUSDT";
   }catch(e){b.error=String(e.message).slice(0,90);b.note="시세 확인 지연 · 진입 보류";}
   b.updatedAt=b.lastRunTs=now;
   await writeJSON(MIL_URL,b);
