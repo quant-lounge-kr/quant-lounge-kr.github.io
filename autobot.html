@@ -2988,15 +2988,26 @@ function renderRankModal(){
       <div><span>승률 / PF</span><b>${st.trades?Number(st.winRate||0).toFixed(1)+'% · '+(Number(st.pf)>=99?'∞':(Number(st.pf)||0).toFixed(2)):'-'}</b></div>
       <div><span>최대낙폭 MDD</span><b class="dn">${st.trades?'-'+Number(st.mddPct||0).toFixed(2)+'%':'-'}</b></div>
     </div>
-    ${isBeastBot(b) ? beastSec(b) : mechSec(b)}
+    ${id==="btc1000"?`<div class="rmsec">BTCUSDT · 1시간봉 모의매매</div><div class="note" style="line-height:1.75"><b>${esc(b.note||"")}</b><br>한국시간 16·17·18·19시 정각에 직전 확정봉을 봅니다. 120시간 전보다 높으면 롱, 낮거나 같으면 숏을 검토합니다.<br>롱은 4시간 동안 0.5% 이상 하락하고 종가가 봉 하단 30% 이내일 때, 숏은 반대로 상승하고 상단 30% 이내일 때 진입합니다.<br>잔고의 5배 · 가격 기준 +2% 전량 익절 / −6% 손절 · 최대 336시간. 매시간 마감 뒤 정산하며 같은 봉에서 두 조건이 겹치면 손절을 우선합니다.<br>1000%는 봇 이름입니다. 과거 별도 검증에서는 79.52% 손실이 났습니다.</div>`:isBeastBot(b) ? beastSec(b) : mechSec(b)}
     ${p?`<div class="rmsec">현재 보유 포지션</div>${posHtml}`:''}
     <div class="rmsec">적용 설정</div><div class="rmtags">${tags.join('')}</div>
     <div class="rmsec">장세별 · 세션별 승률</div>
     <div class="rmstat"><div class="rmst"><h6>🎭 장세별</h6>${regRows}</div><div class="rmst"><h6>🕐 세션별</h6>${sesRows}</div></div>
     <div class="rmsec">최근 거래</div>${trHtml}
     <div class="rmsec">최근 로그</div><div class="rmscroll">${lgHtml}</div>
-    ${RO ? '' : `<div class="note" style="margin:10px 0 8px">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · EMA ${cfg.emaFast}/${cfg.emaSlow} · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}%</div>`}`;
+    ${RO || id==='btc1000' ? '' : `<div class="note" style="margin:10px 0 8px">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · EMA ${cfg.emaFast}/${cfg.emaSlow} · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}%</div>`}`;
   const ap = $('#ovRankApply');
+  if(id==="btc1000"&&ap){
+    ap.style.display=RO?"none":"";
+    ap.textContent=b.enabled?"신규 진입 중지":"모의매매 켜기";
+    ap.onclick=async()=>{
+      if(!confirm("1000%봇 신규 진입을 "+(b.enabled?"중지":"시작")+"할까요? 보유 포지션은 계속 관리합니다."))return;
+      const r=await api("/league/btc1000",{method:"POST",body:{enabled:!b.enabled},pin:""}).catch(()=>null);
+      if(!r?.ok)return toast(r?.error||"변경 실패");
+      delete rankCache[id];closeRankModal();await refresh(true);openRankModal(id);
+    };return;
+  }
+  if(ap)ap.textContent="⚡ 설정 가져오기";
   if(ap){ ap.style.display = (!RO && target && target.id !== b.id) ? '' : 'none'; ap.onclick = ()=>{ closeRankModal(); applyFromRank(b); }; }
 }
 /** WS 틱 — 모달이 열려 있으면 숫자만 in-place 패치 */
@@ -3843,6 +3854,7 @@ $('#btnBtOpen').onclick=()=>{
 $('#btClose').onclick=()=>$('#ovBt').classList.remove('open');
 
 /* =================== 새로고침 =================== */
+let btcFocus=new URLSearchParams(location.search).get("bot")==="btc1000";
 async function refresh(hard){
   try{
     const ov = await api('/bots');
@@ -3863,6 +3875,7 @@ async function refresh(hard){
     }catch(e){}
   }
   renderAll();
+  if(btcFocus&&bots.some(b=>b.id==="btc1000")){btcFocus=false;openRankModal("btc1000");}
 }
 function renderAll(){
   renderServer();
