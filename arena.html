@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0b0e14" id="metaTheme">
-<meta name="arena-ver" content="2026.12.16-3">
+<meta name="arena-ver" content="2026.12.16-4">
 <link rel="manifest" href="arena-manifest.json">
 <link rel="icon" type="image/png" href="arena-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="arena-icon-180.png">
@@ -2549,9 +2549,9 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
     <!-- ================= TRADE ================= -->
     <section id="pane-trade" class="pane">
       <aside id="arenaRelease" aria-label="아레나 업데이트">
-        <details><summary><b>12.16 업데이트</b>미접속 손절 · 수수료 반영 승률</summary>
+        <details><summary><b>12.16 업데이트</b>롱·숏 확인창 제거</summary>
  <p>미접속 지정가가 체결된 봉의 손절도 복원하고, 순서를 알 수 없는 익절은 제외합니다. 승률은 진입·종료 수수료를 모두 반영합니다. 계정 복원 시 거래는 최대 400건까지 유지합니다.</p>
- <p>거래에서 가격선 드래그, 예약 수정, 분할 진입·익절, 예상 평단 및 손익 계산을 이용하세요. 모바일도 10배 이상·교차 진입은 확인합니다.</p>
+ <p>거래에서 가격선 드래그, 예약 수정, 분할 진입·익절, 예상 평단 및 손익 계산을 이용하세요. 롱·숏 모의 진입은 추가 확인 없이 바로 접수합니다.</p>
  <p>순위 기준을 바꾸거나 속보와 이름을 눌러 관전하세요. 공개는 선택이며, 새로 진입해 종료한 거래만 1분 뒤부터 공유합니다. 대결은 자정 마감의 별도 연습 계좌입니다.</p>
  <p>분석에서 재진입과 손실 기록, 반대 매매 추정치를 확인하세요. 리플레이에서 무작위 비공개 차트와 자동 전략에 도전할 수 있습니다.</p>
  </details>
@@ -2858,7 +2858,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
               <button type="button" id="arMobileLong" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>롱</button>
               <button type="button" id="arMobileShort" aria-describedby="arOrderStatus arExactCost arStopRisk" disabled>숏</button>
             </div>
-            <p class="ar-mobile-direct-note" id="arMobileDirectNote">10배 이상 또는 교차 주문은 확인 후 접수돼요.</p>
+            <p class="ar-mobile-direct-note" id="arMobileDirectNote">롱·숏 모의 주문은 한 번 누르면 접수돼요.</p>
             <button class="submit long" id="submitBtn" aria-describedby="arOrderStatus arExactCost arStopRisk">롱 진입</button>
           </div>
         </div>
@@ -3001,7 +3001,7 @@ body.arena-focus #pane-trade *,body.arena-focus #qbar *{animation:none!important
     <section id="pane-rank" class="pane hide">
  <div id="labSummary" class="lab"><details><summary>12.16 업데이트　·　체결 복원과 아레나 중계</summary>
  <p>미접속 지정가가 체결된 봉의 손절도 복원하고, 순서를 알 수 없는 익절은 제외합니다. 승률은 진입·종료 수수료를 모두 반영합니다. 계정 복원 시 거래는 최대 400건까지 유지합니다.</p>
- <p>거래에서 가격선 드래그, 예약 수정, 분할 진입·익절, 예상 평단 및 손익 계산을 이용하세요. 모바일도 10배 이상·교차 진입은 확인합니다.</p>
+ <p>거래에서 가격선 드래그, 예약 수정, 분할 진입·익절, 예상 평단 및 손익 계산을 이용하세요. 롱·숏 모의 진입은 추가 확인 없이 바로 접수합니다.</p>
  <p>순위 기준을 바꾸거나 속보와 이름을 눌러 관전하세요. 공개는 선택이며, 새로 진입해 종료한 거래만 1분 뒤부터 공유합니다. 대결은 자정 마감의 별도 연습 계좌입니다.</p>
  <p>분석에서 재진입과 손실 기록, 반대 매매 추정치를 확인하세요. 리플레이에서 무작위 비공개 차트와 자동 전략에 도전할 수 있습니다.</p>
  </details></div>
@@ -5316,7 +5316,6 @@ function quickTrade(side){
   var adv=advTpSl(side<0?"short":"long",true);
   var note=arenaTpSlIssue(adv,q.px,side);
   if(note){ toast(note,"bad"); return false; }
-  if(!arenaRiskConfirm(o,side,"market",selected,STYLE,MMODE,adv.sl)) return false;
   var ok=openPosition(selected, side, STYLE, o.L, MMODE, amt, adv.tp, adv.sl, 0, false, {trailPct:advTrailPct(),combineManual:true});
   if(ok) tkAfterOrder();
   return ok;
@@ -5445,7 +5444,6 @@ function arenaMobilePaintActions(){
   if(l){l.disabled=reduce||!main||main.disabled;l.textContent=spot?"매수":"롱";}
   if(r){r.hidden=spot;r.disabled=spot||reduce||!main||main.disabled;r.textContent="숏";}
   var note=$("#arMobileDirectNote"), msg=ORDTYPE==="limit"?"고른 가격 또는 더 유리한 호가에 체결 · 아니면 대기":"시장가 모의 주문 · 체결 가격이 달라질 수 있어요";
-  if(!spot&&(MMODE==="cross"||orderLev()>=10))msg+=" · 확인 후 접수";
   if(note&&note.textContent!==msg)note.textContent=msg;
   var meta=$("#arMobileFunding"),fund=$("#fundPill");
   if(meta&&fund){var value=spot?"":fund.textContent.replace(/^펀딩/,"모의 펀딩").replace(/\bOFF\b/,"꺼짐");if(meta.textContent!==value)meta.textContent=value;}
@@ -9664,7 +9662,7 @@ function sha256Hex(str){
 
 /* ---------------- 자동 업데이트 (arena-version.json) ---------------- */
 (function(){
-  var release=document.getElementById('arenaRelease'),key='arena.release.dismissed',edition='2026.12.16-3';
+  var release=document.getElementById('arenaRelease'),key='arena.release.dismissed',edition='2026.12.16-4';
   try{release.hidden=localStorage.getItem(key)===edition;}catch(e){}
   document.getElementById('arenaReleaseClose').onclick=function(){
     release.hidden=true;
@@ -11968,7 +11966,6 @@ function bindUi(){
       var limitState=arenaOrderState(selected);
       if(limitState.kind==="stale"||limitState.kind==="wait"){ toast(limitState.text,"bad"); return; }
       var side=SIDE==="long"?1:-1, useBook=arenaMobileActive();
-      if(!arenaRiskConfirm(o,side,"limit",selected,STYLE,MMODE,sl)) return;
       var ok=useBook?arenaPlaceAtPrice(selected,side,STYLE,o.L,MMODE,amt,lpx,tp,sl,trailPct,AMODE==="qty"):
         placeLimitOrder(selected,side,STYLE,o.L,MMODE,amt,lpx,tp,sl,trailPct);
       if(ok)tkAfterOrder();
@@ -11983,7 +11980,6 @@ function bindUi(){
       if(SIDE==="short"&&sl<=q.px){ toast("숏 손절가는 현재가보다 높아야 합니다.","bad"); return; }
     }
     if(!arenaCanOpen(selected,false)) return;
-    if(!arenaRiskConfirm(o,SIDE==="long"?1:-1,"market",selected,STYLE,MMODE,sl)) return;
     if(openPosition(selected, SIDE==="long"?1:-1, STYLE, o.L, MMODE, amt, tp, sl, 0, false, {trailPct:trailPct,combineManual:true})) tkAfterOrder();
   });
   $("#ordList").addEventListener("click",function(e){
