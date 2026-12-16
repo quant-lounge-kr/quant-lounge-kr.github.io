@@ -2988,7 +2988,7 @@ function renderRankModal(){
       <div><span>승률 / PF</span><b>${st.trades?Number(st.winRate||0).toFixed(1)+'% · '+(Number(st.pf)>=99?'∞':(Number(st.pf)||0).toFixed(2)):'-'}</b></div>
       <div><span>최대낙폭 MDD</span><b class="dn">${st.trades?'-'+Number(st.mddPct||0).toFixed(2)+'%':'-'}</b></div>
     </div>
-    ${id==="btc1000"?`<div class="rmsec">BTCUSDT · 1시간봉 모의매매</div><div class="note" style="line-height:1.75"><b>${esc(b.note||"")}</b><br>한국시간 16·17·18·19시 정각에 직전 확정봉을 봅니다. 120시간 전보다 높으면 롱, 낮거나 같으면 숏을 검토합니다.<br>롱은 4시간 동안 0.5% 이상 하락하고 종가가 봉 하단 30% 이내일 때, 숏은 반대로 상승하고 상단 30% 이내일 때 진입합니다.<br>잔고의 5배 · 가격 기준 +2% 전량 익절 / −6% 손절 · 최대 336시간. 매시간 마감 뒤 정산하며 같은 봉에서 두 조건이 겹치면 손절을 우선합니다.<br>1000%는 봇 이름입니다. 과거 별도 검증에서는 79.52% 손실이 났습니다.</div>`:isBeastBot(b) ? beastSec(b) : mechSec(b)}
+    ${id==="btc1000"?`<div class="rmsec">BTC · 1시간봉 모의매매</div><div class="note" style="line-height:1.75"><b>${esc(b.note||"")}</b><br>시세는 바이낸스 BTC/USDT 우선이며, 연결이 안 되면 OKX·Bitget BTC/USDT 또는 Kraken BTC/USD 무기한 선물을 사용합니다. 진입 후 해당 거래소로 고정합니다.<br>한국시간 16·17·18·19시 정각에 직전 확정봉을 봅니다. 120시간 전보다 높으면 롱, 낮거나 같으면 숏을 검토합니다.<br>롱은 4시간 동안 0.5% 이상 하락하고 종가가 봉 하단 30% 이내일 때, 숏은 반대로 상승하고 상단 30% 이내일 때 진입합니다.<br>잔고의 5배 · 가격 기준 +2% 전량 익절 / −6% 손절 · 최대 336시간. 매시간 마감 뒤 정산하며 같은 봉에서 두 조건이 겹치면 손절을 우선합니다.<br>1000%는 봇 이름입니다. 과거 별도 검증에서는 79.52% 손실이 났습니다.</div>`:isBeastBot(b) ? beastSec(b) : mechSec(b)}
     ${p?`<div class="rmsec">현재 보유 포지션</div>${posHtml}`:''}
     <div class="rmsec">적용 설정</div><div class="rmtags">${tags.join('')}</div>
     <div class="rmsec">장세별 · 세션별 승률</div>
