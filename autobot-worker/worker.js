@@ -28,7 +28,7 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.5.3-btc1h.3";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
+const REV = "v8.5.3-btc1h.4";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
 const REV_PREV = "v8.5.2";                           // 직전 리비전 (v8.5.2: OI스윕반전 패치 A·B·C · 1회 손실 1.2% 고정)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
@@ -6464,13 +6464,13 @@ async function handle(req, env) {
     if (given !== want) return json({ ok: false, needAdmin: true, error: "관리자 비밀번호가 맞지 않습니다" }, 401);
   }
 
-  if(req.method==="POST"&&path==="/league/btc1000"){
-    const b=await milRead(),cmd=await req.json();
+  if(req.method==="POST"&&(path==="/league/btc1000"||path==="/league/btc50000")){
+    const b=await milRead(path.split("/").pop()),cmd=await req.json();
     if(!b||b.bankrupt||typeof cmd.enabled!=="boolean")return json({ok:false},400);
     b.enabled=cmd.enabled;
     b.note=b.enabled?"진입 대기":"신규 진입 중지";
     if(!b.pos)b.nextHour=(Math.floor(Date.now()/MIL_H)+1)*MIL_H;
-    await writeJSON(MIL_URL,b);RESP_CACHE.clear();
+    await writeJSON(milURL(b.id),b);RESP_CACHE.clear();
     return json({ok:true,enabled:b.enabled});
   }
   if (req.method === "GET" && (path === "/bots" || path === "/overview" || path === "/status" || path === "/server" || path === "/evictions")) {
@@ -6507,8 +6507,8 @@ async function handleGet(req, url, path) {
       })();
       const list = [];
       idx.order.forEach((id, i) => { const e = idx.sum[id]; if (e) list.push(idxToApi(e, price, i + 1)); });
-      const paper=await milRead().catch(()=>null);
-      if(paper){
+      const papers=await Promise.all([MIL_ID,V3_ID].map(id=>milRead(id).catch(()=>null)));
+      for(const paper of papers.filter(Boolean)){
         const item=idxToApi(idxEntry(paper,Date.now()),price,list.length+1);
         list.push({...item,league:true,name:paper.name,note:paper.note});
         for(const key of ["long","short"]){
@@ -6547,8 +6547,8 @@ async function handleGet(req, url, path) {
     if (path === "/status") {
       const id = url.searchParams.get("botId") || "default";
       const server = await readServer();
-      if(id===MIL_ID){
-        const b=await milRead();
+      if(id===MIL_ID||id===V3_ID){
+        const b=await milRead(id);
         if(!b)return json({ok:false,error:"initializing"},404);
         return json({ok:true,server:serverView(server),bot:{...detailOf(b,server),league:true,note:b.note,feedError:b.error||"",nextHour:b.nextHour,signalSource:b.source,feedTs:b.feedTs}});
       }
@@ -7408,45 +7408,54 @@ return {async handle(req,env){
 
 // Isolated BTCUSDT hourly paper portfolio. No exchange order API or account keys.
 const MIL_ID="btc1000", MIL_URL=FB+ROOT+"/btc1000.json", MIL_H=3600000;
-function milNew(t){
-  const b=newBot(MIL_ID,"1000%봇","APEX LAB",t,{strat:"BTC 1h",cfg:{
+const V3_ID="btc50000";
+const milURL=id=>id===V3_ID?FB+ROOT+"/btc50000.json":MIL_URL;
+const milWindow=(id,t)=>id===V3_ID?kstHour(t)<4:kstHour(t)>=16&&kstHour(t)<=19;
+function milNew(t,id=MIL_ID){
+  const b=newBot(id,id===V3_ID?"50000%":"1000%봇","APEX LAB",t,{strat:"BTC 1h",cfg:{
     lev:5,marginPct:100,tp1:2,tp2:2,tp1Frac:1,sl:6,feePct:.05,autoEvolve:false,
     strategyMode:"trend",noRsi:true,volMin:0,trailPct:0,atrMode:false,htfFilter:false,spikeGuard:false,
     interval:"1h",maxHours:336,entryHoursKST:[16,17,18,19],trendHours:120,pullbackHours:4,pullbackPct:.5,edgePct:30
   }});
+  if(id===V3_ID)Object.assign(b.cfg,{lev:10,tp1:2.75,tp2:2.75,sl:8,entryHoursKST:[0,1,2,3],
+    trendHours:336,pullbackHours:1,pullbackPct:null,maxDirectionalPct:1,edgePct:40,notionalCapUSDT:15000000,maintenancePct:2.5});
   b.nextHour=(Math.floor(t/MIL_H)+1)*MIL_H;
-  log(b,"info","1000%봇 ON · BTC 모의투자 · 16~19시 정각 진입 평가");
+  log(b,"info",id===V3_ID?"50000% ON · BTC 모의투자 · 00~03시 정각 진입 평가":"1000%봇 ON · BTC 모의투자 · 16~19시 정각 진입 평가");
   return b;
 }
-async function milRead(){
-  const b=await readJSON(MIL_URL);
+async function milRead(id=MIL_ID){
+  const b=await readJSON(milURL(id));
   if(!b)return null;
-  if(b.id!==MIL_ID || !b.nextHour || !b.cfg)throw Error("invalid paper state");
+  if(b.id!==id || !b.nextHour || !b.cfg)throw Error("invalid paper state");
   for(const k of ["logs","trades","weeks"])b[k]=toArr(b[k]);
   return b;
 }
 function milEntry(b,t,rows){
-  if(b.pos||!b.enabled||kstHour(t)<16||kstHour(t)>19)return;
+  if(b.pos||!b.enabled||!milWindow(b.id,t))return;
+  const v3=b.id===V3_ID,{lev,tp1,sl}=b.cfg;
   const [_,o,h,l,c]=rows.get(t-MIL_H);
-  const d=c>rows.get(t-121*MIL_H)[4]?1:-1;
+  const d=c>rows.get(t-(b.cfg.trendHours+1)*MIL_H)[4]?1:-1;
+  if(v3){
+    if(d*(c/rows.get(t-2*MIL_H)[4]-1)>.01||(d===1?c-l:h-c)*100<60*(h-l))return;
+  }else
   if(d*(c/rows.get(t-5*MIL_H)[4]-1)>-.005 || (d===1?c-l:h-c)*100>30*(h-l))return;
   const side=d===1?"long":"short", x=slipPx(rows.get(t)[1],side,true);
   // Display in league units. 10,000 simulated USDT equals the starting league seed.
-  const scale=b.seed/10000,qty=Math.floor(b.cash*5/scale/x*1000)/1000*scale;
+  const scale=b.seed/10000,qty=Math.floor(Math.min(b.cash*lev/scale,b.cfg.notionalCapUSDT||Infinity)/x*1000)/1000*scale;
   if(!qty)return;
-  const margin=qty*x/5,entryFee=qty*x*.0005;
+  const margin=qty*x/lev,entryFee=qty*x*.0005;
   b.cash-=margin+entryFee;
-  b.pos={id:"p"+t,side,entryPx:x,qty,margin,initMargin:margin,lev:5,openedTs:t,tp1Done:false,
-    entryFee,pnlSoFar:0,peakPct:0,tp1Px:x*(1+d*.02),tp2Px:x*(1+d*.02),slPx:x*(1-d*.06),
-    t1:2,t2:2,s0:6,tp1Frac:1,hourKst:kstHour(t),mode:"trend",sesAtEntry:sessionOf(t)};
-  log(b,"entry",side+" · 5x @ "+fmt(x));
+  b.pos={id:"p"+t,side,entryPx:x,qty,margin,initMargin:margin,lev,openedTs:t,tp1Done:false,
+    entryFee,pnlSoFar:0,peakPct:0,tp1Px:x*(1+d*tp1/100),tp2Px:x*(1+d*tp1/100),slPx:x*(1-d*sl/100),
+    t1:tp1,t2:tp1,s0:sl,tp1Frac:1,hourKst:kstHour(t),mode:"trend",sesAtEntry:sessionOf(t)};
+  log(b,"entry",side+" · "+lev+"x @ "+fmt(x));
 }
 function milExit(b,t,row,mark,funding){
   const p=b.pos;if(!p)return;
   const d=dirOf(p.side),[,o,h,l,c]=row,m=d===1?mark[3]:mark[2];
   if(t>p.openedTs){const fee=d*p.qty*funding;b.cash-=fee;p.pnlSoFar-=fee;}
   let px,why;
-  if(b.cash+p.margin+d*p.qty*(m-p.entryPx)<=.01*m*p.qty){
+  if(b.cash+p.margin+d*p.qty*(m-p.entryPx)<=(b.cfg.maintenancePct||1)/100*m*p.qty){
     why="LIQ";px=m;
   }else if(d===1?l<=p.slPx:h>=p.slPx){
     why="SL";px=d===1?Math.min(o,p.slPx):Math.max(o,p.slPx);
@@ -7474,8 +7483,8 @@ async function milOKX(path,params){
   if(j.code!=="0"||!Array.isArray(j.data)||!j.data.length)throw Error("OKX data unavailable");
   return j.data;
 }
-async function milBitget(kind){
-  const r=await fetch("https://api.bitget.com/api/v2/mix/market/"+kind+"?symbol=BTCUSDT&productType=USDT-FUTURES&granularity=1H&limit=180",{headers:UA,signal:AbortSignal.timeout(9000)});
+async function milBitget(kind,limit=180){
+  const r=await fetch("https://api.bitget.com/api/v2/mix/market/"+kind+"?symbol=BTCUSDT&productType=USDT-FUTURES&granularity=1H&limit="+limit,{headers:UA,signal:AbortSignal.timeout(9000)});
   if(!r.ok)throw Error("Bitget "+r.status);
   const j=await r.json();
   if(j.code!=="00000"||!Array.isArray(j.data)||!j.data.length)throw Error("Bitget data unavailable");
@@ -7489,31 +7498,42 @@ async function milKraken(kind){
   if(kind==="fund")return j.rates;
   return j.candles.map(c=>[c.time,c.open,c.high,c.low,c.close]);
 }
-async function milTick(){
+async function milTick(id=MIL_ID){
   const now=Date.now(),hour=Math.floor(now/MIL_H)*MIL_H;
-  const saved=await milRead(),b=saved||milNew(now);
+  const saved=await milRead(id),b=saved||milNew(now,id);
   if(saved&&(b.source||b.error)&&((!b.enabled&&!b.pos)||(!b.error&&b.nextHour>hour)||(!b.error&&b.checkedHour===hour)))return;
   if(!saved && kstHour(hour)<16) b.note="진입 시간 대기";
   try{
     const start=b.nextHour, end=Math.min(hour,start+96*MIL_H);
     let source=b.pos?b.source:"Binance";
-    if(!saved || !b.source || b.error || b.pos || (start<=end && kstHour(end)>=16 && kstHour(end)<=19 && now-end<300000)){
+    if(!saved || !b.source || b.error || b.pos || (start<=end && milWindow(id,end) && now-end<300000)){
+      const lookback=b.cfg.trendHours+1;
       const bars=async kind=>{
         let a;
-        if(source==="Binance")try{a=await milMarket(kind,"interval=1h&limit=500&startTime="+(start-122*MIL_H)+"&endTime="+end);}
+        if(source==="Binance")try{a=await milMarket(kind,"interval=1h&limit=500&startTime="+(start-(lookback+1)*MIL_H)+"&endTime="+end);}
         catch(err){if(b.pos)throw err;source="OKX";}
-        if(source==="OKX")try{a=await milOKX(kind==="klines"?"market/candles":"market/mark-price-candles","bar=1H&limit=300&after="+(end+MIL_H));}
+        if(source==="OKX")try{a=await milOKX(kind==="klines"?"market/candles":"market/mark-price-candles","bar=1H&limit=300&after="+(end+MIL_H));
+          if(id===V3_ID&&kind==="klines"&&a.length){
+            const oldest=Math.min(...a.map(r=>+r[0]));
+            a=a.concat(await milOKX("market/candles","bar=1H&limit=200&after="+oldest));
+          }
+        }
         catch(err){if(b.pos)throw err;source="Bitget";}
-        if(source==="Bitget")try{a=await milBitget(kind==="klines"?"candles":"history-mark-candles");}
+        if(source==="Bitget")try{a=await milBitget(kind==="klines"?"candles":"history-mark-candles",kind==="klines"&&id===V3_ID?500:180);}
         catch(err){if(b.pos)throw err;source="Kraken";}
         if(source==="Kraken")a=await milKraken(kind==="klines"?"trade":"mark");
         
         const m=new Map(a.map(r=>[+r[0],r.slice(0,5).map(Number)]));
-        for(let t=b.pos?start:start-121*MIL_H;t<=end-(kind==="klines"?0:MIL_H);t+=MIL_H){
+        for(let t=b.pos?start:start-lookback*MIL_H;t<=end-(kind==="klines"?0:MIL_H);t+=MIL_H){
           const r=m.get(t);if(!r||r.length!==5||r.slice(1).some(x=>!(x>0&&Number.isFinite(x)))||r[2]<Math.max(r[1],r[4])||r[3]>Math.min(r[1],r[4]))throw Error("missing "+kind);
         }return m;
       };
-      const rows=await bars("klines");
+      let rows;
+      try{rows=await bars("klines");}
+      catch(err){
+        if(id!==V3_ID||b.pos||source==="Kraken")throw err;
+        source="Kraken";rows=await bars("klines");
+      }
       b.source=source;
       b.feedTs=now;
       if(b.pos){
@@ -7542,12 +7562,12 @@ async function milTick(){
       if(saved&&start<=end&&now-end<300000)milEntry(b,end,rows);
     }
     b.nextHour=b.pos?end:end+MIL_H;b.checkedHour=hour;
-    b.note=b.pos?"보유 중 · 시간봉 마감 시 정산":!b.enabled?"중지":kstHour(hour)>=16&&kstHour(hour)<=19?"조건 대기":"진입 시간 대기";
+    b.note=b.pos?"보유 중 · 시간봉 마감 시 정산":!b.enabled?"중지":milWindow(id,hour)?"조건 대기":"진입 시간 대기";
     b.error="";
     if(b.source)b.note+=" · "+b.source+(b.source==="Kraken"?" BTC/USD 무기한":" BTCUSDT");
   }catch(e){b.error=String(e.message).slice(0,90);b.note="시세 확인 지연 · 진입 보류";}
   b.updatedAt=b.lastRunTs=now;
-  await writeJSON(MIL_URL,b);
+  await writeJSON(milURL(b.id),b);
 }
 
 export default {
@@ -7557,6 +7577,7 @@ export default {
     catch (e) { return json({ ok: false, error: String((e && e.message) || e) }, 500); }
   },
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(milTick(V3_ID).catch(()=>console.warn("BTC 50000 paper tick deferred")));
     ctx.waitUntil(milTick().catch(()=>console.warn("BTC hourly paper tick deferred")));
     if(env?.ARENA_SECRET||env?.ADMIN_KEY)ctx.waitUntil(League.tick(env).catch(()=>console.warn("Arena league update deferred")));
     try { await runAll("cron"); }
