@@ -2941,6 +2941,7 @@ function renderRankModal(){
   if(Number(cfg.cooldownMin)>0) tags.push(`<span class="rmtag">쿨타임 ${Number(cfg.cooldownMin)}분</span>`);
   if(cfg.dayStopPct!=null && Number(cfg.dayStopPct)<100) tags.push(`<span class="rmtag">당일 -${Number(cfg.dayStopPct)}% 정지</span>`);
 
+  if(id==="vipgrad")tags.splice(0,tags.length,...["V4 B · 1시간","최대 10배","익절 2.25%","손절 6%","최대 7일"].map(v=>'<span class="rmtag on">'+v+'</span>'));
   const regRows = (b.byRegime||[]).map(r=>{
     const wr = Number(r.winRate)||0;
     return `<div class="rw"><span style="flex:0 0 54px">${esc(r.label||r.key||'')}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,wr))}%"></i></span><span>${r.trades||0}건</span><b>${r.trades?wr.toFixed(0)+'% · PF '+(Number(r.pf)>=99?'∞':(Number(r.pf)||0).toFixed(1)):'-'}</b></div>`;
@@ -2988,7 +2989,15 @@ function renderRankModal(){
       <div><span>승률 / PF</span><b>${st.trades?Number(st.winRate||0).toFixed(1)+'% · '+(Number(st.pf)>=99?'∞':(Number(st.pf)||0).toFixed(2)):'-'}</b></div>
       <div><span>최대낙폭 MDD</span><b class="dn">${st.trades?'-'+Number(st.mddPct||0).toFixed(2)+'%':'-'}</b></div>
     </div>
-    ${id==="btc50000"?`<div class="rmsec">BTC · 1시간봉 모의매매</div>
+    ${id==="vipgrad"?`<div class="rmsec">V4 B · BTC 무기한 선물 모의매매</div>
+    <div class="note" style="line-height:1.75"><b>${esc(b.note||"")}</b><br>
+    ${Number.isFinite(b.score)?'최근 평가 점수 <b>'+b.score.toFixed(5)+'</b> · '+esc(new Date(b.scoreTime).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))+' KST<br>':''}
+    매시 정각에 직전 확정봉으로 계산합니다. 점수가 +6.760751 이상이면 롱, −6.760751 이하면 숏, 그 사이면 대기합니다. 보유 중에는 추가 진입하지 않습니다.<br>
+    1~720시간 로그수익률 14개를 기간에 맞춰 조정하고, 봉 안의 종가 위치와 시간대, 상수항을 더해 총 18개 값에 고정 가중치를 적용합니다.<br>
+    잔고 최대 10배 · 가격 기준 2.25% 전량 익절 / 6% 손절 · 168시간 만료. 시간봉이 끝나면 모의 청산, 손절, 익절 순으로 판정합니다. 유지증거금률은 2.5% 가정입니다.<br>
+    초기 가상 잔고를 10,000 USDT로 환산하고 진입 명목액은 3,500만 USDT로 제한합니다. 편도 수수료 0.05%, 슬리피지 0.02%와 펀딩비를 반영합니다.<br>
+    바이낸스 BTC/USDT 우선, 수신 실패 시 OKX·Bitget BTC/USDT 또는 Kraken BTC/USD 무기한 선물을 조회합니다. 보유 중에는 진입 거래소를 유지합니다.<br>
+    <strong>과거 두 비교 구간에서 각각 95.92%, 99.92% 손실이 났습니다.</strong></div>`:id==="btc50000"?`<div class="rmsec">BTC · 1시간봉 모의매매</div>
     <div class="note" style="line-height:1.75"><b>${esc(b.note||"")}</b><br>
     한국시간 00·01·02·03시 정각에 직전 확정봉을 평가합니다. 336시간 전보다 종가가 높으면 롱, 낮거나 같으면 숏을 검토합니다.<br>
     롱은 1시간 상승률이 1% 이하이고 종가가 봉 상단 40% 이내일 때, 숏은 하락률이 1% 이하이고 종가가 하단 40% 이내일 때 진입합니다.<br>
@@ -3002,9 +3011,9 @@ function renderRankModal(){
     <div class="rmstat"><div class="rmst"><h6>🎭 장세별</h6>${regRows}</div><div class="rmst"><h6>🕐 세션별</h6>${sesRows}</div></div>
     <div class="rmsec">최근 거래</div>${trHtml}
     <div class="rmsec">최근 로그</div><div class="rmscroll">${lgHtml}</div>
-    ${RO || id==='btc1000' || id==='btc50000' ? '' : `<div class="note" style="margin:10px 0 8px">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · EMA ${cfg.emaFast}/${cfg.emaSlow} · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}%</div>`}`;
+    ${RO || id==='btc1000' || id==='btc50000' || id==='vipgrad' ? '' : `<div class="note" style="margin:10px 0 8px">복사 대상: <b>${esc(target?target.name:'내 봇')}</b> · EMA ${cfg.emaFast}/${cfg.emaSlow} · RSI ${cfg.rsiLongMin}~${cfg.rsiLongMax}/${cfg.rsiShortMin}~${cfg.rsiShortMax} · TP ${cfg.tp1}/${cfg.tp2}% · SL ${cfg.sl}%</div>`}`;
   const ap = $('#ovRankApply');
-  if((id==="btc1000"||id==="btc50000")&&ap){
+  if((id==="btc1000"||id==="btc50000"||id==="vipgrad")&&ap){
     ap.style.display=RO?"none":"";
     ap.textContent=b.enabled?"신규 진입 중지":"모의매매 켜기";
     ap.onclick=async()=>{
@@ -3882,7 +3891,7 @@ async function refresh(hard){
     }catch(e){}
   }
   renderAll();
-  if(["btc1000","btc50000"].includes(btcFocus)&&bots.some(b=>b.id===btcFocus)){const focusId=btcFocus;btcFocus=null;openRankModal(focusId);}
+  if(["btc1000","btc50000","vipgrad"].includes(btcFocus)&&bots.some(b=>b.id===btcFocus)){const focusId=btcFocus;btcFocus=null;openRankModal(focusId);}
 }
 function renderAll(){
   renderServer();
