@@ -28,7 +28,7 @@ const urlShard = (i) => `${FB}${ROOT}/shards/${i}.json`;
 const urlShardBot = (i, id) => `${FB}${ROOT}/shards/${i}/bots/${encodeURIComponent(id)}.json`;
 
 const VERSION = 4;                                   // 저장 스키마 버전 (v5에서도 유지 — 기존 샤드 승계)
-const REV = "v8.5.3-btc1h.4";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
+const REV = "v8.5.3-vipB";                                 // v8.5.3: ⚡ OI스윕반전 4봇 1회 손실 고정치 BEAST_OI_RISK_PCT 1.2% → 2.4% 상향(증거금·명목노출 2배, 레버 18~30x 그대로 · 손절·청산 규칙 무변경) · v8.5.2: 🛠 패치 A·B·C — A 진입 방향·위치 교정(추세 정렬 + 봉 하단 롱/상단 숏, BEAST_OI_ALIGN) · B 신호 봉 구조 손절(꼬리+0.25ATR, 0.6~1.4%) + 1회 손실 1.2% 고정 비중 역산 · C 한 크론 내 같은 방향 동시 진입 카운터(beastOpen 즉시 가산) · v8.5: 🦁 P1 1R 부분익절·본절 잠금·짧은 트레일 + P2 야수 진입 게이트 + A/B 대조군 · P3 오답노트→야수 후계자 · P4 acc 승계 차단
 const REV_PREV = "v8.5.2";                           // 직전 리비전 (v8.5.2: OI스윕반전 패치 A·B·C · 1회 손실 1.2% 고정)
 const SHARDS = 4;                                    // 샤드 수
 const BOT_CAP = 100;                                 // v7.5 총원 상한 — 일반 정예 25 + 고배 75 = 100 (항상 이 수를 유지)
@@ -6464,7 +6464,7 @@ async function handle(req, env) {
     if (given !== want) return json({ ok: false, needAdmin: true, error: "관리자 비밀번호가 맞지 않습니다" }, 401);
   }
 
-  if(req.method==="POST"&&(path==="/league/btc1000"||path==="/league/btc50000")){
+  if(req.method==="POST"&&(path==="/league/btc1000"||path==="/league/btc50000"||path==="/league/vipgrad")){
     const b=await milRead(path.split("/").pop()),cmd=await req.json();
     if(!b||b.bankrupt||typeof cmd.enabled!=="boolean")return json({ok:false},400);
     b.enabled=cmd.enabled;
@@ -6507,7 +6507,7 @@ async function handleGet(req, url, path) {
       })();
       const list = [];
       idx.order.forEach((id, i) => { const e = idx.sum[id]; if (e) list.push(idxToApi(e, price, i + 1)); });
-      const papers=await Promise.all([MIL_ID,V3_ID].map(id=>milRead(id).catch(()=>null)));
+      const papers=await Promise.all([MIL_ID,V3_ID,VIP_ID].map(id=>milRead(id).catch(()=>null)));
       for(const paper of papers.filter(Boolean)){
         const item=idxToApi(idxEntry(paper,Date.now()),price,list.length+1);
         list.push({...item,league:true,name:paper.name,note:paper.note});
@@ -6547,10 +6547,10 @@ async function handleGet(req, url, path) {
     if (path === "/status") {
       const id = url.searchParams.get("botId") || "default";
       const server = await readServer();
-      if(id===MIL_ID||id===V3_ID){
+      if(id===MIL_ID||id===V3_ID||id===VIP_ID){
         const b=await milRead(id);
         if(!b)return json({ok:false,error:"initializing"},404);
-        return json({ok:true,server:serverView(server),bot:{...detailOf(b,server),league:true,note:b.note,feedError:b.error||"",nextHour:b.nextHour,signalSource:b.source,feedTs:b.feedTs}});
+        return json({ok:true,server:serverView(server),bot:{...detailOf(b,server),league:true,note:b.note,feedError:b.error||"",nextHour:b.nextHour,score:b.vipScore,scoreTime:b.vipTime,signalSource:b.source,feedTs:b.feedTs}});
       }
       const idx = await ensureIndex();
       const sh = shardOfId(idx, id);
@@ -7408,19 +7408,37 @@ return {async handle(req,env){
 
 // Isolated BTCUSDT hourly paper portfolio. No exchange order API or account keys.
 const MIL_ID="btc1000", MIL_URL=FB+ROOT+"/btc1000.json", MIL_H=3600000;
-const V3_ID="btc50000";
-const milURL=id=>id===V3_ID?FB+ROOT+"/btc50000.json":MIL_URL;
-const milWindow=(id,t)=>id===V3_ID?kstHour(t)<4:kstHour(t)>=16&&kstHour(t)<=19;
+const V3_ID="btc50000", VIP_ID="vipgrad";
+const VIP_LIMIT=6.7607511421889459;
+const VIP_WEIGHTS=[0.61259744692511842,0.57600226652057351,-2.0277452115149566,0.39837363633803685,2.7451166392931774,-1.2081978327927294,-0.77231411384594806,0.8943107495315411,0.32693804932796933,-1.1413649634084089,-0.048300824510571057,-0.32208534503128466,0.81097592938675889,0.41446516099825992,2.1068040337402629,-0.017663755321403046,1.867276691515414,-0.059493765920422596];
+function vipSignal(t,rows){
+  const j=t-MIL_H,[,,h,l,c]=rows.get(j);
+  const v=[1,2,4,8,12,24,48,72,120,168,240,336,504,720].map(k=>
+    Math.max(-3,Math.min(3,Math.log(c/rows.get(j-k*MIL_H)[4])*300/Math.sqrt(k))));
+  const phase=kstHour(t)*Math.PI/12;
+  v.push((2*c-h-l)/Math.max(.01,h-l),Math.sin(phase),Math.cos(phase),1);
+  const score=v.reduce((s,x,i)=>s+x*VIP_WEIGHTS[i],0);
+  if(!Number.isFinite(score))throw Error("invalid VIP signal");
+  return score;
+}
+const milURL=id=>id===VIP_ID?FB+ROOT+"/vipgrad.json":id===V3_ID?FB+ROOT+"/btc50000.json":MIL_URL;
+const milWindow=(id,t)=>id===VIP_ID?true:id===V3_ID?kstHour(t)<4:kstHour(t)>=16&&kstHour(t)<=19;
 function milNew(t,id=MIL_ID){
-  const b=newBot(id,id===V3_ID?"50000%":"1000%봇","APEX LAB",t,{strat:"BTC 1h",cfg:{
+  const b=newBot(id,id===VIP_ID?"vip졸업 테스트":id===V3_ID?"50000%":"1000%봇","APEX LAB",t,{strat:"BTC 1h",cfg:{
     lev:5,marginPct:100,tp1:2,tp2:2,tp1Frac:1,sl:6,feePct:.05,autoEvolve:false,
     strategyMode:"trend",noRsi:true,volMin:0,trailPct:0,atrMode:false,htfFilter:false,spikeGuard:false,
     interval:"1h",maxHours:336,entryHoursKST:[16,17,18,19],trendHours:120,pullbackHours:4,pullbackPct:.5,edgePct:30
   }});
   if(id===V3_ID)Object.assign(b.cfg,{lev:10,tp1:2.75,tp2:2.75,sl:8,entryHoursKST:[0,1,2,3],
     trendHours:336,pullbackHours:1,pullbackPct:null,maxDirectionalPct:1,edgePct:40,notionalCapUSDT:15000000,maintenancePct:2.5});
+  if(id===VIP_ID){
+    b.strat="V4 B · 1h";
+    Object.assign(b.cfg,{lev:10,tp1:2.25,tp2:2.25,sl:6,entryHoursKST:Array.from({length:24},(_,i)=>i),
+      trendHours:720,maxHours:168,pullbackHours:null,pullbackPct:null,edgePct:null,
+      threshold:VIP_LIMIT,notionalCapUSDT:35000000,maintenancePct:2.5});
+  }
   b.nextHour=(Math.floor(t/MIL_H)+1)*MIL_H;
-  log(b,"info",id===V3_ID?"50000% ON · BTC 모의투자 · 00~03시 정각 진입 평가":"1000%봇 ON · BTC 모의투자 · 16~19시 정각 진입 평가");
+  log(b,"info",id===VIP_ID?"vip졸업 테스트 ON · BTC 모의투자 · 매시간 확정봉 평가":id===V3_ID?"50000% ON · BTC 모의투자 · 00~03시 정각 진입 평가":"1000%봇 ON · BTC 모의투자 · 16~19시 정각 진입 평가");
   return b;
 }
 async function milRead(id=MIL_ID){
@@ -7434,11 +7452,19 @@ function milEntry(b,t,rows){
   if(b.pos||!b.enabled||!milWindow(b.id,t))return;
   const v3=b.id===V3_ID,{lev,tp1,sl}=b.cfg;
   const [_,o,h,l,c]=rows.get(t-MIL_H);
-  const d=c>rows.get(t-(b.cfg.trendHours+1)*MIL_H)[4]?1:-1;
+  let d;
+  if(b.id===VIP_ID){
+    const score=vipSignal(t,rows);
+    b.vipScore=score;b.vipTime=t;
+    if(Math.abs(score)<VIP_LIMIT)return;
+    d=score>0?1:-1;
+  }else{
+  d=c>rows.get(t-(b.cfg.trendHours+1)*MIL_H)[4]?1:-1;
   if(v3){
     if(d*(c/rows.get(t-2*MIL_H)[4]-1)>.01||(d===1?c-l:h-c)*100<60*(h-l))return;
   }else
   if(d*(c/rows.get(t-5*MIL_H)[4]-1)>-.005 || (d===1?c-l:h-c)*100>30*(h-l))return;
+  }
   const side=d===1?"long":"short", x=slipPx(rows.get(t)[1],side,true);
   // Display in league units. 10,000 simulated USDT equals the starting league seed.
   const scale=b.seed/10000,qty=Math.floor(Math.min(b.cash*lev/scale,b.cfg.notionalCapUSDT||Infinity)/x*1000)/1000*scale;
@@ -7461,7 +7487,7 @@ function milExit(b,t,row,mark,funding){
     why="SL";px=d===1?Math.min(o,p.slPx):Math.max(o,p.slPx);
   }else if(d===1?h>=p.tp1Px:l<=p.tp1Px){
     why="TP1";px=slipPx(p.tp1Px,p.side,false);
-  }else if(t+MIL_H-p.openedTs>=336*MIL_H){why="TIME";px=c;}
+  }else if(t+MIL_H-p.openedTs>=b.cfg.maxHours*MIL_H){why="TIME";px=c;}
   if(!why)return;
   if(why==="LIQ"){
     const adjustment=b.cash+p.margin+p.qty*(d*(slipPx(px,p.side,false)-p.entryPx)-.0005*slipPx(px,p.side,false));
@@ -7498,6 +7524,27 @@ async function milKraken(kind){
   if(kind==="fund")return j.rates;
   return j.candles.map(c=>[c.time,c.open,c.high,c.low,c.close]);
 }
+async function vipOkx(b,end){
+  // Keep only completed candles. No mixed venues or future data.
+  const old=new Map((b.okxHistory||[]).map(r=>[r[0],r]));
+  const get=async before=>{
+    const page=await milOKX("market/candles","bar=1H&limit=300&after="+before);
+    for(const raw of page){
+      const r=raw.slice(0,5).map(Number);
+      if(r[0]<end&&raw[8]==="1")old.set(r[0],r);
+    }
+    b.okxHistory=Array.from(old.values()).sort((a,z)=>a[0]-z[0]).slice(-750);
+    return page;
+  };
+  const latest=await get(end+MIL_H);
+  for(let j=0;j<3;j++){
+    let missing=end-MIL_H;
+    while(missing>=end-721*MIL_H&&old.has(missing))missing-=MIL_H;
+    if(missing<end-721*MIL_H)break;
+    await get(missing+MIL_H);
+  }
+  return [...b.okxHistory,...latest];
+}
 async function milTick(id=MIL_ID){
   const now=Date.now(),hour=Math.floor(now/MIL_H)*MIL_H;
   const saved=await milRead(id),b=saved||milNew(now,id);
@@ -7510,32 +7557,33 @@ async function milTick(id=MIL_ID){
       const lookback=b.cfg.trendHours+1;
       const bars=async kind=>{
         let a;
-        if(source==="Binance")try{a=await milMarket(kind,"interval=1h&limit=500&startTime="+(start-(lookback+1)*MIL_H)+"&endTime="+end);}
+        if(source==="Binance")try{a=await milMarket(kind,"interval=1h&limit=1000&startTime="+(start-(lookback+1)*MIL_H)+"&endTime="+end);}
         catch(err){if(b.pos)throw err;source="OKX";}
-        if(source==="OKX")try{a=await milOKX(kind==="klines"?"market/candles":"market/mark-price-candles","bar=1H&limit=300&after="+(end+MIL_H));
+        if(source==="OKX")try{a=id===VIP_ID&&kind==="klines"?await vipOkx(b,end):await milOKX(kind==="klines"?"market/candles":"market/mark-price-candles","bar=1H&limit=300&after="+(end+MIL_H));
           if(id===V3_ID&&kind==="klines"&&a.length){
             const oldest=Math.min(...a.map(r=>+r[0]));
             a=a.concat(await milOKX("market/candles","bar=1H&limit=200&after="+oldest));
           }
         }
         catch(err){if(b.pos)throw err;source="Bitget";}
-        if(source==="Bitget")try{a=await milBitget(kind==="klines"?"candles":"history-mark-candles",kind==="klines"&&id===V3_ID?500:180);}
+        if(source==="Bitget")try{a=await milBitget(kind==="klines"?"candles":"history-mark-candles",kind==="klines"&&id===VIP_ID?1000:kind==="klines"&&id===V3_ID?500:180);}
         catch(err){if(b.pos)throw err;source="Kraken";}
         if(source==="Kraken")a=await milKraken(kind==="klines"?"trade":"mark");
         
         const m=new Map(a.map(r=>[+r[0],r.slice(0,5).map(Number)]));
-        for(let t=b.pos?start:start-lookback*MIL_H;t<=end-(kind==="klines"?0:MIL_H);t+=MIL_H){
+        for(let t=id===VIP_ID&&kind==="klines"?end-lookback*MIL_H:b.pos?start:start-lookback*MIL_H;t<=end-(kind==="klines"?0:MIL_H);t+=MIL_H){
           const r=m.get(t);if(!r||r.length!==5||r.slice(1).some(x=>!(x>0&&Number.isFinite(x)))||r[2]<Math.max(r[1],r[4])||r[3]>Math.min(r[1],r[4]))throw Error("missing "+kind);
         }return m;
       };
       let rows;
       try{rows=await bars("klines");}
       catch(err){
-        if(id!==V3_ID||b.pos||source==="Kraken")throw err;
+        if((id!==V3_ID&&id!==VIP_ID)||b.pos||source==="Kraken")throw err;
         source="Kraken";rows=await bars("klines");
       }
       b.source=source;
       b.feedTs=now;
+      if(id===VIP_ID&&!b.pos){b.vipScore=vipSignal(end,rows);b.vipTime=end;}
       if(b.pos){
         const marks=await bars("markPriceKlines"),funds=new Map();
         const first=Math.ceil(start/(8*MIL_H))*8*MIL_H;
@@ -7577,6 +7625,7 @@ export default {
     catch (e) { return json({ ok: false, error: String((e && e.message) || e) }, 500); }
   },
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(milTick(VIP_ID).catch(()=>console.warn("VIP hourly paper tick deferred")));
     ctx.waitUntil(milTick(V3_ID).catch(()=>console.warn("BTC 50000 paper tick deferred")));
     ctx.waitUntil(milTick().catch(()=>console.warn("BTC hourly paper tick deferred")));
     if(env?.ARENA_SECRET||env?.ADMIN_KEY)ctx.waitUntil(League.tick(env).catch(()=>console.warn("Arena league update deferred")));
