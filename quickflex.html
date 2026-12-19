@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.19-2">
+<meta name="qf-ver" content="2026.12.19-3">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -3415,6 +3415,25 @@ html.theme-light .qf-btn.ov{background:#e3f7f2;color:#0f766e;border-color:rgba(1
 .ml-rv.warn{color:var(--amber-tx)}
 html.theme-light .ml-badge.warn{color:#b45309}
 html.theme-light .ml-rv.warn{color:#b45309}
+/* 입금 확인 · 정산서 비교 안에서만 사용 */
+.qfdp{padding:14px;margin:12px 0 0;border:1px solid #547da769;border-radius:16px}
+.qfdp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qfdp-top h3{margin:0;font-size:1rem}
+.qfdp-state{border-radius:9px;padding:4px 8px;background:#7189a52a;font-size:.78rem;font-weight:750}
+.qfdp-state[data-kind="short"],.qfdp-state[data-kind="extra"]{background:#cb8d241f;color:#b97618}
+.qfdp-state[data-kind="ok"]{background:#19a69324;color:#128773}
+html:not([data-theme="light"]) .qfdp-state[data-kind="short"],html:not([data-theme="light"]) .qfdp-state[data-kind="extra"]{color:#e8a955}
+html:not([data-theme="light"]) .qfdp-state[data-kind="ok"]{color:#48c5ac}
+.qfdp-period{margin:4px 0 10px;font-size:.78rem;opacity:.85}
+.qfdp-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;flex-wrap:wrap}
+.qfdp-line b{overflow-wrap:anywhere}
+.qfdp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.qfdp-fields input{width:100%;min-width:0;min-height:44px;font-size:16px}
+.qfdp .qf-btn{min-height:44px}
+#qfdpUse[hidden]{display:none}
+.qfdp .sc-note{margin:6px 0;opacity:1}
+.qfdp-msg{font-size:.8rem;min-height:1.25em;margin:5px 0 0}
+@media(max-width:340px){.qfdp{padding:10px}.qfdp-fields{grid-template-columns:1fr}}
 /* 2) AI 정산서 · 인식 결과 요약 */
 .cmp-psum{margin:7px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(var(--mint-rgb),.24);
   background:rgba(var(--mint-rgb),.07);font-size:calc(10px * var(--fs-scale));line-height:1.6;letter-spacing:-.01em;color:var(--tx-2)}
@@ -7150,7 +7169,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   <div class="modal msheet" role="dialog" aria-modal="true" aria-label="AI 정산서 비교">
     <div class="m-head"><b>AI 정산서 비교</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
     <div class="m-body">
-      <p class="sheet-desc">쿠팡 정산서 숫자와 내 앱 기록을 맞대어 <b>빠진 건·금액</b>을 찾아요.</p>
+      <p class="sheet-desc">쿠팡 정산서 숫자와 내 앱 기록을 맞대어 <b>빠진 건·금액</b>을 찾아요. 아래에서 실제 입금액도 따로 확인할 수 있어요.</p>
 
       <div class="qf-lab">비교할 정산 기간</div>
       <select class="qf-inp" id="cmpPer" style="height:38px;font-size:11.5px;padding:0 8px">
@@ -7179,6 +7198,23 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       <button class="qf-btn" id="cmpGo" type="button" style="margin-top:8px">대조하기</button>
       <div class="cmp-res" id="cmpRes" hidden></div>
       <p class="bk-msg" id="cmpMsg"></p>
+      <section class="qfdp" aria-labelledby="qfdpTitle">
+        <div class="qfdp-top">
+          <h3 id="qfdpTitle">입금 확인</h3>
+          <span class="qfdp-state" id="qfdpState" data-kind="unknown">미확인</span>
+        </div>
+        <p class="qfdp-period" id="qfdpPeriod"></p>
+        <div class="qfdp-fields">
+          <label class="cmp-f"><span>정산서상 실지급액</span><input id="qfdpExpected" inputmode="numeric" autocomplete="off" placeholder="확인한 금액"></label>
+          <label class="cmp-f"><span>실제 입금액 합계</span><input id="qfdpPaid" inputmode="numeric" autocomplete="off" placeholder="미확인"></label>
+        </div>
+        <button class="qf-btn gh" type="button" id="qfdpUse" hidden>비교한 세후 금액 가져오기</button>
+        <div class="qfdp-line"><span>입금 차액</span><b id="qfdpDiff" aria-live="polite">—</b></div>
+        <button class="qf-btn" type="button" id="qfdpSave">입금 확인 저장</button>
+        <p class="qfdp-msg" id="qfdpMsg" role="status"></p>
+        <p class="sc-note">여러 번 나눠 들어왔다면 합계를 적어요. 못 받았으면 0원, 아직 확인 안 했으면 빈칸으로 두세요.</p>
+        <p class="sc-note">계좌 연결 없이 이 기기의 현재 퀵플렉스 프로필에만 저장해요.</p>
+      </section>
     </div>
   </div>
 </div>
@@ -7874,7 +7910,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.19-2';
+const QF_VER = '2026.12.19-3';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -21381,6 +21417,113 @@ function bkRestore(){
 
 /* ---- 2) AI 정산서 비교 (누락 확인) ---- */
 var CMP={per:'sp'};
+var QF_DP={key:null,period:null,checked:null};
+function qfdpScope(){
+  try{
+    var user=qfMyUid();
+    var auth=JSON.parse(localStorage.getItem(AUTH_LS)||'null');
+    if((auth&&String(auth.uid||'')||'')!==user) return null;
+    return 'quickflex.private.deposit.v1.'+(user?'user.'+encodeURIComponent(user):'guest');
+  }catch(e){return null;}
+}
+function qfdpPeriod(){
+  var p=cmpPeriodOf(CMP.per);
+  return /^\d{4}-\d{2}-\d{2}$/.test(p.from)&&/^\d{4}-\d{2}-\d{2}$/.test(p.to)?p:null;
+}
+function qfdpValid(n){return Number.isSafeInteger(n)&&n>=0&&n<=999999999999;}
+function qfdpRead(el){
+  var v=el.value.trim();
+  if(!v) return null;
+  if(!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\s*원)?$/.test(v)) return NaN;
+  var n=Number(v.replace(/[^0-9]/g,''));
+  return qfdpValid(n)?n:NaN;
+}
+function qfdpLoad(){
+  QF_DP.checked=null;
+  QF_DP.key=qfdpScope();
+  var p=qfdpPeriod(); QF_DP.period=p?p.from+'~'+p.to:null;
+  var row={}; try{
+    if(QF_DP.key&&QF_DP.period){
+      var all=JSON.parse(localStorage.getItem(QF_DP.key)||'{}');
+      row=all&&all[QF_DP.period]||{};
+    }
+  }catch(e){}
+  $('#qfdpExpected').value=qfdpValid(row.expected)?won(row.expected):'';
+  $('#qfdpPaid').value=qfdpValid(row.paid)?won(row.paid):'';
+  $('#qfdpPeriod').textContent=p?p.from+' ~ '+p.to:'정산 기간을 확인해 주세요.';
+  $('#qfdpUse').hidden=true;
+  $('#qfdpSave').disabled=!QF_DP.key||!QF_DP.period;
+  $('#qfdpMsg').textContent=(!QF_DP.key||!QF_DP.period)?'저장할 프로필과 정산 기간을 확인해 주세요.':'';
+  qfdpPaint();
+}
+function qfdpScopeMatches(){
+  var p=qfdpPeriod(), k=qfdpScope();
+  return !!p&&!!k&&k===QF_DP.key&&p.from+'~'+p.to===QF_DP.period;
+}
+function qfdpPaint(){
+  var ex=qfdpRead($('#qfdpExpected')),pd=qfdpRead($('#qfdpPaid'));
+  var state='미확인', kind='unknown', delta='—';
+  if(Number.isNaN(ex)||Number.isNaN(pd)){state='금액 확인';}
+  else if(ex===null&&pd!==null){state='정산서 금액 필요';}
+  else if(ex!==null&&pd!==null){
+    if(pd===ex){state=ex===0?'입금 예정 없음':'입금 완료';kind='ok';delta='0원';}
+    else if(pd<ex){state=pd===0?'입금 내역 없음':'일부 입금';kind='short';delta=wonW(ex-pd)+' 덜 입금';}
+    else{state='차액 확인';kind='extra';delta=wonW(pd-ex)+' 더 입금';}
+  }
+  var st=$('#qfdpState');st.textContent=state;st.dataset.kind=kind;
+  $('#qfdpDiff').textContent=delta;
+}
+function qfdpSave(){
+  var msg=$('#qfdpMsg');
+  if(!qfdpScopeMatches()){qfdpLoad();msg.textContent='정산 기간이나 프로필이 바뀌었어요. 표시된 기간을 다시 확인해 주세요.';return;}
+  var ex=qfdpRead($('#qfdpExpected')),pd=qfdpRead($('#qfdpPaid'));
+  if(Number.isNaN(ex)||Number.isNaN(pd)){msg.textContent='0 이상의 원 단위 금액을 적어 주세요.';return;}
+  try{
+    var all=JSON.parse(localStorage.getItem(QF_DP.key)||'{}');
+    if(!all||typeof all!=='object'||Array.isArray(all)) throw Error();
+    if(ex===null&&pd===null) delete all[QF_DP.period];
+    else all[QF_DP.period]={expected:ex,paid:pd};
+    localStorage.setItem(QF_DP.key,JSON.stringify(all));
+  }catch(e){msg.textContent='이 기기에 저장하지 못했어요. 브라우저 저장 설정을 확인해 주세요.';return;}
+  qfdpPaint();
+  msg.textContent=ex===null&&pd===null?'이 기간은 미확인으로 표시했어요.':'이 기간의 입금 확인을 저장했어요.';
+}
+function qfdpClearComparison(){
+  QF_DP.checked=null; $('#qfdpUse').hidden=true;
+  var r=$('#cmpRes'); if(r){r.hidden=true;r.innerHTML='';}
+}
+function qfdpClearSources(){
+  ['#cmpGen','#cmpFresh','#cmpRet','#cmpGross','#cmpNet','#cmpPaste'].forEach(function(id){var e=$(id); clearTimeout(e._t);e.value='';});
+  var p=$('#cmpPasteSum');p.hidden=true;p.innerHTML='';
+  var m=$('#cmpMsg');m.textContent='';
+  qfdpClearComparison();
+}
+function qfdpBind(){
+  ['#qfdpExpected','#qfdpPaid'].forEach(function(id){
+    var el=$(id);
+    el.addEventListener('input',function(){
+      if(!qfdpScopeMatches()){qfdpLoad();return;}
+      $('#qfdpMsg').textContent='아직 저장하지 않았어요';
+      qfdpPaint();
+    });
+    el.addEventListener('blur',function(){var n=qfdpRead(this);if(qfdpValid(n)) this.value=won(n);});
+  });
+  $('#qfdpSave').addEventListener('click',qfdpSave);
+  window.addEventListener('storage',function(e){
+    if((e.key===AUTH_LS||e.key===QF_DP.key||e.key===null)&&!$('#mCmpWrap').hidden){
+      if(!qfdpScopeMatches()) qfdpClearSources();
+      qfdpLoad();
+    }
+  });
+  $('#qfdpUse').addEventListener('click',function(){
+    if(!qfdpScopeMatches()){qfdpLoad();return;}
+    if(!qfdpValid(QF_DP.checked)) return;
+    $('#qfdpExpected').value=won(QF_DP.checked);
+    $('#qfdpMsg').textContent='세후 금액을 가져왔어요. 정산서의 실제 지급 예정액과 맞는지 확인하고 저장하세요.';
+    qfdpPaint();
+  });
+}
+
 function cmpVal(sel){
   var el=$(sel); if(!el) return null;
   var s=String(el.value==null?'':el.value);
@@ -21465,6 +21608,8 @@ function cmpOpen(){
   cmpLabelOpts();
   var sel=$('#cmpPer'); if(sel) sel.value=CMP.per;
   cmpRenderApp();
+  if(!qfdpScopeMatches()) qfdpClearSources();
+  qfdpLoad();
   var res=$('#cmpRes'); if(res){ res.hidden=true; res.innerHTML=''; }
   var msg=$('#cmpMsg'); if(msg){ msg.className='bk-msg'; msg.textContent=''; }
   var ta=$('#cmpPaste'); if(ta){ ta.hidden=true; ta.value=''; }
@@ -21540,6 +21685,8 @@ function cmpRun(){
   else head=cmpCardHTML('ok','🎉','모두 일치','정산서와 내 기록이 같아요','이상 없음');
   res.innerHTML=head+cards.join('');
   res.hidden=false;
+  QF_DP.checked=qfdpScopeMatches()&&qfdpValid(net)?net:null;
+  $('#qfdpUse').hidden=(QF_DP.checked===null);
   say(missing>0?('누락 의심 '+wonW(missing)+' · 카드를 확인해 보세요'):(extra>0?'정산서가 더 많은 항목이 있어요':'차이 없이 모두 맞았어요'),missing>0?'err':'ok');
 }
 /* v9: 카톡 줄글 · 탭/쉼표 표 · 다양한 표기(세전·원천징수·공제후·실지급·지급액·프레시·FB·회수·반품·위탁) 인식 */
@@ -21620,13 +21767,14 @@ function cmpPasteSummary(r,hasText){
 function cmpPasteRun(){
   var ta=$('#cmpPaste');
   var raw=ta?String(ta.value||''):'';
+  qfdpClearComparison();
   var r=cmpParseText(raw);
   var n=0;
   if(r.gen!==null&&$('#cmpGen')){ $('#cmpGen').value=won(r.gen); n++; }
   if(r.fresh!==null&&$('#cmpFresh')){ $('#cmpFresh').value=won(r.fresh); n++; }
   if(r.ret!==null&&$('#cmpRet')){ $('#cmpRet').value=won(r.ret); n++; }
   if(r.gross!==null&&$('#cmpGross')){ $('#cmpGross').value=won(r.gross); n++; }
-  if(r.net!==null&&$('#cmpNet')){ $('#cmpNet').value=won(r.net); n++; }
+  if(r.net!==null&&$('#cmpNet')){ $('#cmpNet').value=won(r.net); n++; } else if(raw.trim()) $('#cmpNet').value='';
   cmpPasteSummary(r,!!raw.trim());
   var msg=$('#cmpMsg');
   if(msg){
@@ -21970,7 +22118,8 @@ function bindNew(){
   }
 
   var per=$('#cmpPer');
-  if(per) per.addEventListener('change',function(){ CMP.per=this.value||'sp'; cmpRenderApp(); });
+  if(per) per.addEventListener('change',function(){ CMP.per=this.value||'sp'; qfdpClearSources(); cmpRenderApp(); qfdpLoad(); });
+  qfdpBind();
   var cgo=$('#cmpGo'); if(cgo) cgo.addEventListener('click',cmpRun);
   var cpbtn=$('#cmpPasteBtn');
   if(cpbtn) cpbtn.addEventListener('click',function(){
@@ -21982,11 +22131,12 @@ function bindNew(){
   var cta=$('#cmpPaste');
   if(cta){
     cta.addEventListener('paste',function(){ setTimeout(cmpPasteRun,60); });
-    cta.addEventListener('input',function(){ clearTimeout(cta._t); cta._t=setTimeout(cmpPasteRun,650); });
+    cta.addEventListener('input',function(){ qfdpClearComparison(); clearTimeout(cta._t); cta._t=setTimeout(cmpPasteRun,650); });
   }
   ['#cmpGen','#cmpFresh','#cmpRet','#cmpGross','#cmpNet'].forEach(function(s){
     var el=$(s); if(!el) return;
     el.addEventListener('input',function(){
+      qfdpClearComparison();
       var v=String(this.value||'').replace(/[^0-9]/g,'').slice(0,9);
       this.value=v?won(parseInt(v,10)):'';
     });
