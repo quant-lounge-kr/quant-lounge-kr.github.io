@@ -1894,6 +1894,155 @@ function PeriodPicker({
   return <Segmented id={id} items={PERIODS} onChange={onChange} value={value} />;
 }
 
+/* ------------------------------------------------------------------ */
+/* 새 버전 알림 (퀵플렉스와 같은 방식)                                  */
+/* ------------------------------------------------------------------ */
+
+declare const __APP_VER__: string;
+const APP_VER = typeof __APP_VER__ === "string" ? __APP_VER__ : "dev";
+const UPD_DISMISS_KEY = "btcw-upd-dismissed";
+const UPD_SEEN_KEY = "btcw-ver-seen";
+const UPD_EVERY = 5 * 60_000; // 주기 확인
+const UPD_MIN = 8_000; // 화면 복귀 시 재확인 최소 간격
+
+/** 202612191628 → 2026.12.19 16:28 */
+function verLabel(v: string) {
+  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(v);
+  return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v;
+}
+
+function UpdateBanner() {
+  const [state, setState] = useState<{ kind: "new"; ver: string } | { kind: "done" } | null>(null);
+
+  // 새 버전으로 바뀐 뒤 처음 열었을 때 '업데이트 완료'
+  useEffect(() => {
+    if (APP_VER === "dev") return;
+    try {
+      const prev = localStorage.getItem(UPD_SEEN_KEY);
+      // 기록이 없으면 예전부터 쓰던 사람(다른 저장값이 있음)만
+      const used = Object.keys(localStorage).some((k) => k.startsWith("btcw-") && k !== UPD_SEEN_KEY);
+      localStorage.setItem(UPD_SEEN_KEY, APP_VER);
+      if (prev ? prev !== APP_VER : used) {
+        setState({ kind: "done" });
+        const id = setTimeout(() => setState((s) => (s?.kind === "done" ? null : s)), 7000);
+        return () => clearTimeout(id);
+      }
+    } catch {
+      /* 저장소를 못 쓰면 생략 */
+    }
+  }, []);
+
+  useEffect(() => {
+    if (APP_VER === "dev") return;
+    let busy = false;
+    let at = 0;
+    const check = async () => {
+      if (busy) return;
+      busy = true;
+      at = Date.now();
+      try {
+        const r = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) return;
+        const { ver } = (await r.json()) as { ver?: string };
+        if (!ver || ver === APP_VER || ver < APP_VER) return;
+        let closed = false;
+        try {
+          closed = sessionStorage.getItem(UPD_DISMISS_KEY) === ver;
+        } catch {
+          /* 무시 */
+        }
+        if (!closed) setState({ kind: "new", ver });
+      } catch {
+        /* 다음에 다시 */
+      } finally {
+        busy = false;
+      }
+    };
+    const first = setTimeout(check, 1500);
+    const id = setInterval(check, UPD_EVERY);
+    const onVis = () => {
+      if (!document.hidden && Date.now() - at > UPD_MIN) check();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("focus", onVis);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("focus", onVis);
+    };
+  }, []);
+
+  const apply = (ver: string) => {
+    // 캐시를 우회해 최신 파일을 받도록 주소에 버전을 붙여 새로고침
+    location.replace(`${location.pathname}?v=${encodeURIComponent(ver)}${location.hash}`);
+  };
+  const close = () => {
+    if (state?.kind === "new") {
+      try {
+        sessionStorage.setItem(UPD_DISMISS_KEY, state.ver);
+      } catch {
+        /* 무시 */
+      }
+    }
+    setState(null);
+  };
+
+  const isNew = state?.kind === "new";
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-[max(10px,env(safe-area-inset-top))]">
+      <AnimatePresence>
+        {state && (
+          <motion.div
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            aria-live="polite"
+            className="pointer-events-auto flex w-full max-w-md items-center gap-2.5 rounded-2xl border py-2 pr-2 pl-3.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.7)] backdrop-blur-md"
+            exit={{ opacity: 0, y: -16, scale: 0.97 }}
+            initial={{ opacity: 0, y: -24, scale: 0.97 }}
+            key={state.kind}
+            role="status"
+            style={
+              isNew
+                ? { background: "rgba(247,147,26,0.16)", borderColor: "rgba(247,147,26,0.35)" }
+                : { background: "rgba(34,197,94,0.16)", borderColor: "rgba(34,197,94,0.35)" }
+            }
+            transition={SPRING}
+          >
+            <span aria-hidden="true" className="text-[14px]">
+              {isNew ? "✨" : "✅"}
+            </span>
+            <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+              <b className="truncate text-[13.5px] text-white">{isNew ? "새 버전이 나왔어요" : "업데이트 완료! 최신 버전이에요"}</b>
+              <span className="hidden whitespace-nowrap text-[11px] text-white/50 tabular-nums min-[400px]:inline">
+                v{verLabel(isNew ? state.ver : APP_VER)}
+              </span>
+            </div>
+            {isNew && (
+              <motion.button
+                className="shrink-0 whitespace-nowrap rounded-xl bg-[#f7931a] px-3 py-1.5 font-bold text-[12.5px] text-[#1a1206]"
+                onClick={() => apply(state.ver)}
+                type="button"
+                whileTap={{ scale: 0.95 }}
+              >
+                지금 업데이트
+              </motion.button>
+            )}
+            <button
+              aria-label="업데이트 알림 닫기"
+              className="grid size-7 shrink-0 place-items-center rounded-lg text-[16px] text-white/50 active:bg-white/10"
+              onClick={close}
+              title="닫기"
+              type="button"
+            >
+              ×
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function App() {
   const [all, setAll] = useState<Day[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1964,6 +2113,7 @@ function App() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+      <UpdateBanner />
       <header className="mb-5 flex items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-[13px] text-white/45">

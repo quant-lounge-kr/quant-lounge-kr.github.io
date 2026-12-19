@@ -13,7 +13,10 @@ mkdir -p src && cp -r bklit/packages/ui/src src/bklit
 cp "$HERE"/src/* src/ && cp "$HERE/tsconfig.json" .
 echo '{"name":"btcw","private":true,"type":"module"}' > package.json
 npm i -s react@19 react-dom@19 motion@12 d3-scale@4.0.2 d3-shape@3 d3-array@3.2.4 clsx@2 tailwind-merge@2 @number-flow/react@0.5 @base-ui/react esbuild tailwindcss@4 @tailwindcss/cli@4
-npx esbuild src/main.tsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='"production"' --legal-comments=none --outfile="$OUT/app.js"
+V=$(date +%Y%m%d%H%M)
+npx esbuild src/main.tsx --define:__APP_VER__="\"$V\"" --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='"production"' --legal-comments=none --outfile="$OUT/app.js"
 npx @tailwindcss/cli -i src/styles.css -o "$OUT/app.css" --minify
-V=$(date +%Y%m%d%H%M); sed -i -E "s/\?v=[0-9]+/?v=$V/g" "$OUT/index.html"
+sed -i -E "s/\?v=[0-9]+/?v=$V/g" "$OUT/index.html"
+# 열려 있는 화면이 이 파일을 보고 '새 버전이 나왔어요'를 띄운다
+printf '{"ver":"%s"}\n' "$V" > "$OUT/version.json"
 echo "done → $OUT"
