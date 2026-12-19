@@ -36,6 +36,8 @@ import {
   hourGrid,
   loadDays,
   getHours,
+  refreshHours,
+  subscribeHours,
   statsByDow,
   summarize,
 } from "./data";
@@ -83,6 +85,38 @@ function useNarrow(px = 640) {
     return () => m.removeEventListener("change", on);
   }, [q]);
   return narrow;
+}
+
+/** 1시간 봉: 화면에 보일 때 받고, 새로 들어오면 자동으로 바뀐다 */
+function useHours(enabled: boolean) {
+  const [hours, setHours] = useState<Hour[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    const off = subscribeHours((h) => alive && setHours(h));
+    getHours()
+      .then((h) => alive && setHours(h))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+      off();
+    };
+  }, [enabled]);
+  return { hours, failed };
+}
+
+/** 정각이 지날 때마다 바뀌는 값 (지금 시각의 '시' 시작) */
+function useHourTick() {
+  const [tick, setTick] = useState(() => Math.floor(Date.now() / 3_600_000));
+  useEffect(() => {
+    const id = setInterval(() => {
+      const t = Math.floor(Date.now() / 3_600_000);
+      setTick((old) => (old === t ? old : t));
+    }, 20_000);
+    return () => clearInterval(id);
+  }, []);
+  return tick;
 }
 
 /* ------------------------------------------------------------------ */
@@ -822,19 +856,11 @@ function HourHeatmap() {
   const narrow = useNarrow();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
-  const [hours, setHours] = useState<Hour[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { hours, failed } = useHours(inView);
   const [period, setPeriod] = useState<HourPeriod>("1y");
   const [metric, setMetric] = useState<HourMetric>("win");
   const [sel, setSel] = useState<HourCell | null>(null);
   const [intensity, setIntensity] = useState(true);
-
-  useEffect(() => {
-    if (!inView || hours) return;
-    getHours()
-      .then(setHours)
-      .catch(() => setFailed(true));
-  }, [inView, hours]);
 
   const grid = useMemo(() => {
     if (!hours) return null;
@@ -1273,22 +1299,19 @@ function BacktestRow({ title, bt, unit }: { title: string; bt: Backtest; unit: s
 function Forecast({ all }: { all: Day[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
-  const [hours, setHours] = useState<Hour[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!inView || hours) return;
-    getHours()
-      .then(setHours)
-      .catch(() => setFailed(true));
-  }, [inView, hours]);
+  const { hours, failed } = useHours(inView);
+  const tick = useHourTick();
 
   const daily = useMemo(() => {
     const done = all.filter((d) => d.done);
     const today = all.at(-1)?.date ?? new Date();
     return runDaily(done, today);
   }, [all]);
-  const hourly = useMemo(() => (hours ? runHourly(hours, Date.now()) : null), [hours]);
+  // 정각이 지나면 '지금' 칸이 한 칸씩 넘어간다
+  const hourly = useMemo(
+    () => (hours ? runHourly(hours, tick * 3_600_000) : null),
+    [hours, tick]
+  );
   const todayDay = all.at(-1);
 
   return (
@@ -1429,8 +1452,24 @@ function App() {
 
   useEffect(() => {
     refresh();
-    const id = setInterval(() => refresh(true), 5 * 60_000);
-    return () => clearInterval(id);
+    const update = () => {
+      refresh(true);
+      refreshHours().catch(() => {
+        /* 다음에 다시 */
+      });
+    };
+    const id = setInterval(update, 5 * 60_000);
+    // 휴대폰에서 다른 앱 갔다가 돌아오면 바로 새로 받는다
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 60_000) update();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [refresh]);
 
   const done = useMemo(() => (all ?? []).filter((d) => d.done), [all]);
@@ -1474,7 +1513,12 @@ function App() {
         <motion.button
           aria-label="새로고침"
           className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/70 hover:text-white"
-          onClick={() => refresh(true)}
+          onClick={() => {
+            refresh(true);
+            refreshHours().catch(() => {
+              /* 다음에 다시 */
+            });
+          }}
           type="button"
           whileTap={{ scale: 0.9 }}
         >
