@@ -246,3 +246,15 @@ export function hourGrid(hours: Hour[]): HourCell[][] {
     }))
   );
 }
+
+let hoursPromise: Promise<Hour[]> | null = null;
+/** 여러 화면이 같이 써도 한 번만 받는다 */
+export function getHours(): Promise<Hour[]> {
+  if (!hoursPromise) {
+    hoursPromise = loadHours().catch((e) => {
+      hoursPromise = null;
+      throw e;
+    });
+  }
+  return hoursPromise;
+}

@@ -35,10 +35,11 @@ import {
   type HourCell,
   hourGrid,
   loadDays,
-  loadHours,
+  getHours,
   statsByDow,
   summarize,
 } from "./data";
+import { type Backtest, type Prediction, runDaily, runHourly } from "./forecast";
 
 const UP = "#f04452";
 const DOWN = "#3182f6";
@@ -830,7 +831,7 @@ function HourHeatmap() {
 
   useEffect(() => {
     if (!inView || hours) return;
-    loadHours()
+    getHours()
       .then(setHours)
       .catch(() => setFailed(true));
   }, [inView, hours]);
@@ -1141,6 +1142,238 @@ function Compare({
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* 패턴 예측                                                           */
+/* ------------------------------------------------------------------ */
+
+function probTone(p: number) {
+  if (Math.abs(p - 0.5) < 0.01) return FLAT;
+  return p > 0.5 ? UP : DOWN;
+}
+function probWord(p: number) {
+  const d = p - 0.5;
+  if (Math.abs(d) < 0.01) return "반반";
+  if (Math.abs(d) < 0.03) return d > 0 ? "아주 약한 상승 쪽" : "아주 약한 하락 쪽";
+  if (Math.abs(d) < 0.06) return d > 0 ? "약한 상승 쪽" : "약한 하락 쪽";
+  return d > 0 ? "상승 쪽" : "하락 쪽";
+}
+
+function ProbBar({ p }: { p: number }) {
+  return (
+    <div className="relative h-2 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="absolute inset-y-0 left-1/2 w-px bg-white/25" />
+      <motion.div
+        animate={{
+          left: p >= 0.5 ? "50%" : `${p * 100}%`,
+          width: `${Math.abs(p - 0.5) * 100}%`,
+        }}
+        className="absolute inset-y-0 rounded-full"
+        initial={{ left: "50%", width: 0 }}
+        style={{ background: probTone(p) }}
+        transition={SPRING}
+      />
+    </div>
+  );
+}
+
+function PredCard({
+  title,
+  sub,
+  pred,
+  delay = 0,
+}: {
+  title: string;
+  sub: string;
+  pred: Prediction;
+  delay?: number;
+}) {
+  return (
+    <motion.div
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-2xl border border-white/[0.07] bg-[#1b1f27] p-4"
+      initial={{ opacity: 0, y: 10 }}
+      transition={{ ...SPRING, delay }}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-semibold text-[15px] text-white">{title}</span>
+        <span className="text-[12px] text-white/40">{sub}</span>
+      </div>
+      <div className="mt-2 flex items-baseline gap-2">
+        <span className="font-bold text-[30px] tabular-nums leading-none" style={{ color: probTone(pred.p) }}>
+          <NumberFlow format={{ maximumFractionDigits: 1, minimumFractionDigits: 1 }} suffix="%" value={pred.p * 100} />
+        </span>
+        <span className="text-[13px] text-white/60">오를 확률 · {probWord(pred.p)}</span>
+      </div>
+      <div className="mt-3">
+        <ProbBar p={pred.p} />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {pred.factors.map((f) => (
+          <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/55 tabular-nums" key={f.label}>
+            {f.label}{" "}
+            <b style={{ color: probTone(f.raw) }}>{(f.raw * 100).toFixed(1)}%</b>
+            <span className="text-white/30"> · {f.n.toLocaleString()}번</span>
+          </span>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+function BacktestRow({ title, bt, unit }: { title: string; bt: Backtest; unit: string }) {
+  const items = [
+    { label: "이 방법", v: bt.hit, color: ORANGE },
+    { label: "늘 '오른다'", v: bt.alwaysUp, color: "#8b93a7" },
+    { label: "동전 던지기", v: 0.5, color: "#4b5263" },
+  ];
+  const edge = (bt.hit - Math.max(bt.alwaysUp, 0.5)) * 100;
+  return (
+    <div className="rounded-2xl bg-white/[0.03] p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <span className="font-semibold text-[14px] text-white/85">{title}</span>
+        <span className="text-[12px] text-white/40">{bt.n.toLocaleString()}{unit} 검증</span>
+      </div>
+      <div className="space-y-2">
+        {items.map((it) => (
+          <div className="flex items-center gap-3 text-[12.5px]" key={it.label}>
+            <span className="w-20 shrink-0 text-white/55">{it.label}</span>
+            <div className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
+              <motion.div
+                animate={{ width: `${it.v * 100}%` }}
+                className="h-full rounded-full"
+                initial={{ width: 0 }}
+                style={{ background: it.color }}
+                transition={SPRING}
+              />
+              <div className="absolute inset-y-0 left-1/2 w-px bg-white/30" />
+            </div>
+            <span className="w-12 text-right font-semibold tabular-nums text-white/85">
+              {(it.v * 100).toFixed(1)}%
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[12px] text-white/45 leading-relaxed">
+        {Math.abs(edge) < 1
+          ? "동전 던지기나 늘 '오른다'고 한 것과 거의 같아요. 이 패턴만으로는 맞히기 어렵다는 뜻이에요."
+          : edge > 0
+            ? `더 나은 쪽보다 ${edge.toFixed(1)}%p 높았어요. 다만 이 정도 차이는 기간이 바뀌면 사라지기도 해요.`
+            : `더 나은 쪽보다 ${Math.abs(edge).toFixed(1)}%p 낮았어요. 이 패턴만 믿으면 오히려 손해였던 셈이에요.`}
+        {bt.confident.n > 0 && (
+          <>
+            {" "}확률이 55% 이상·45% 이하로 자신 있을 때만 보면 {bt.confident.n.toLocaleString()}
+            {unit} 중 {(bt.confident.hit * 100).toFixed(1)}% 맞혔어요.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+function Forecast({ all }: { all: Day[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "200px" });
+  const [hours, setHours] = useState<Hour[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!inView || hours) return;
+    getHours()
+      .then(setHours)
+      .catch(() => setFailed(true));
+  }, [inView, hours]);
+
+  const daily = useMemo(() => {
+    const done = all.filter((d) => d.done);
+    const today = all.at(-1)?.date ?? new Date();
+    return runDaily(done, today);
+  }, [all]);
+  const hourly = useMemo(() => (hours ? runHourly(hours, Date.now()) : null), [hours]);
+  const todayDay = all.at(-1);
+
+  return (
+    <Panel
+      sub="요일 · 날짜(몇 월) · 시간대의 과거 통계를 합친 확률이에요"
+      title="패턴 예측"
+    >
+      <div ref={ref}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <PredCard
+            pred={daily.today}
+            sub={todayDay ? `지금까지 ${pct(todayDay.ret)}` : ""}
+            title={`오늘 (${DOW_LABEL[daily.todayDow]})`}
+          />
+          <PredCard
+            delay={0.05}
+            pred={daily.tomorrow}
+            sub="오전 9시 ~ 다음 날 오전 9시"
+            title={`내일 (${DOW_LABEL[daily.tomorrowDow]})`}
+          />
+        </div>
+
+        <div className="mt-5">
+          <div className="mb-2 flex items-baseline justify-between">
+            <span className="font-semibold text-[14px] text-white/85">앞으로 6시간</span>
+            <span className="text-[12px] text-white/40">1시간마다 오를 확률</span>
+          </div>
+          {!hourly ? (
+            <div className="grid h-20 place-items-center text-[13px] text-white/45">
+              {failed ? "1시간 봉을 받아오지 못했어요." : "1시간 봉을 불러오는 중이에요…"}
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+              {hourly.next.map((s, i) => (
+                <motion.div
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-xl border border-white/[0.06] bg-[#1b1f27] px-2 py-2.5 text-center"
+                  initial={{ opacity: 0, y: 8 }}
+                  key={`${s.dow}-${s.hour}`}
+                  transition={{ ...SPRING, delay: i * 0.04 }}
+                >
+                  <div className="text-[12px] text-white/60">
+                    {DOW_LABEL[s.dow]} {s.hour}시{s.live && <span className="text-white/35"> · 지금</span>}
+                  </div>
+                  <div className="mt-1 font-bold text-[18px] tabular-nums" style={{ color: probTone(s.pred.p) }}>
+                    {(s.pred.p * 100).toFixed(1)}%
+                  </div>
+                  <div className="mt-1.5">
+                    <ProbBar p={s.pred.p} />
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6">
+          <div className="mb-2">
+            <span className="font-semibold text-[15px] text-white">이 방법, 과거에 맞았을까?</span>
+            <p className="mt-1 text-[12.5px] text-white/45">
+              그날(그 시간) 이전 데이터만 가지고 똑같이 예측해서 실제 결과와 맞춰봤어요.
+            </p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <BacktestRow bt={daily.backtest} title="하루 예측 · 최근 1년" unit="일" />
+            {hourly ? (
+              <BacktestRow bt={hourly.backtest} title={`1시간 예측 · 최근 ${hourly.testDays}일`} unit="시간" />
+            ) : (
+              <div className="grid place-items-center rounded-2xl bg-white/[0.03] p-4 text-[13px] text-white/45">
+                1시간 검증은 데이터를 받은 뒤에 보여요.
+              </div>
+            )}
+          </div>
+        </div>
+
+        <p className="mt-4 rounded-xl bg-white/[0.03] px-3 py-2.5 text-[12px] text-white/45 leading-relaxed">
+          계산 방법: 요일·달·시간대마다 과거에 오른 비율을 구하고, 표본이 적은 칸은 전체 평균 쪽으로 당겨서 과장되지
+          않게 한 뒤 합쳤어요. 뉴스, 거래량, 금리 같은 건 전혀 보지 않아요. 확률이 50%에 가까울수록 "모른다"는
+          뜻이에요. 투자 판단에 쓰지 마세요.
+        </p>
+      </div>
+    </Panel>
+  );
+}
+
 function pickPeriod(done: Day[], period: PeriodId) {
   const span = PERIODS.find((p) => p.id === period)?.days ?? 365;
   return Number.isFinite(span) ? done.slice(-span) : done;
@@ -1281,6 +1514,8 @@ function App() {
         </div>
       ) : (
         <div className="space-y-4">
+          <Forecast all={all} />
+
           <Panel
             right={<PeriodPicker id="p-dow" onChange={setDowPeriod} value={dowPeriod} />}
             sub={`${rangeText(dowDays)} · 하루 = 오전 9시 ~ 다음 날 오전 9시`}
