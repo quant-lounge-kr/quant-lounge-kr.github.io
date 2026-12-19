@@ -2,6 +2,7 @@ import NumberFlow from "@number-flow/react";
 import { AnimatePresence, LayoutGroup, motion, useInView } from "motion/react";
 import {
   Fragment,
+  type ReactNode,
   StrictMode,
   useCallback,
   useEffect,
@@ -14,6 +15,7 @@ import { createRoot } from "react-dom/client";
 import { Bar } from "@/charts/bar";
 import { BarChart } from "@/charts/bar-chart";
 import { BarXAxis } from "@/charts/bar-x-axis";
+import { Gauge } from "@/charts/gauge";
 import { Grid } from "@/charts/grid";
 import { ChartTooltip } from "@/charts/tooltip/chart-tooltip";
 import {
@@ -41,7 +43,7 @@ import {
   statsByDow,
   summarize,
 } from "./data";
-import { type Backtest, type Prediction, runDaily, runHourly } from "./forecast";
+import { type Backtest, type HourlySlot, type Prediction, runDaily, runHourly } from "./forecast";
 
 const UP = "#f04452";
 const DOWN = "#3182f6";
@@ -1173,76 +1175,188 @@ function Compare({
 /* ------------------------------------------------------------------ */
 
 function probTone(p: number) {
-  if (Math.abs(p - 0.5) < 0.01) return FLAT;
+  if (Math.abs(p - 0.5) < 0.015) return FLAT;
   return p > 0.5 ? UP : DOWN;
 }
-function probWord(p: number) {
+
+/** 5단계: 50%에서 얼마나 떨어졌나 */
+interface Level {
+  arrow: string;
+  word: string;
+  phrase: string;
+  color: string;
+}
+function levelOf(p: number): Level {
   const d = p - 0.5;
-  if (Math.abs(d) < 0.01) return "반반";
-  if (Math.abs(d) < 0.03) return d > 0 ? "아주 약한 상승 쪽" : "아주 약한 하락 쪽";
-  if (Math.abs(d) < 0.06) return d > 0 ? "약한 상승 쪽" : "약한 하락 쪽";
-  return d > 0 ? "상승 쪽" : "하락 쪽";
+  if (Math.abs(d) < 0.015) return { arrow: "–", word: "모름", phrase: "방향을 모르겠어요", color: FLAT };
+  if (d >= 0.05) return { arrow: "↑↑", word: "상승", phrase: "오를 쪽", color: UP };
+  if (d > 0) return { arrow: "↑", word: "약한 상승", phrase: "살짝 오를 쪽", color: UP };
+  if (d <= -0.05) return { arrow: "↓↓", word: "하락", phrase: "내릴 쪽", color: DOWN };
+  return { arrow: "↓", word: "약한 하락", phrase: "살짝 내릴 쪽", color: DOWN };
 }
 
-function ProbBar({ p }: { p: number }) {
+/** 과거 검증 결과 → 신뢰도 배지 */
+interface Trust {
+  dot: string;
+  label: string;
+  phrase: string;
+  color: string;
+}
+function trustOf(bt: Backtest): Trust {
+  const edge = bt.hit - Math.max(bt.alwaysUp, 0.5);
+  if (bt.n >= 100 && edge >= 0.03)
+    return { dot: "🟢", label: "믿을 만함", phrase: "꽤 괜찮았어요", color: "#22c55e" };
+  if (bt.n >= 100 && edge >= 0.01)
+    return { dot: "🟡", label: "참고만", phrase: "조금 나았어요", color: "#eab308" };
+  return { dot: "⚪", label: "동전 수준", phrase: "동전 던지기 수준", color: "#9ca3af" };
+}
+
+function TrustBadge({ trust }: { trust: Trust }) {
   return (
-    <div className="relative h-2 overflow-hidden rounded-full bg-white/[0.06]">
-      <div className="absolute inset-y-0 left-1/2 w-px bg-white/25" />
-      <motion.div
-        animate={{
-          left: p >= 0.5 ? "50%" : `${p * 100}%`,
-          width: `${Math.abs(p - 0.5) * 100}%`,
-        }}
-        className="absolute inset-y-0 rounded-full"
-        initial={{ left: "50%", width: 0 }}
-        style={{ background: probTone(p) }}
-        transition={SPRING}
-      />
+    <span
+      className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-semibold text-[12px]"
+      style={{ background: `${trust.color}1f`, color: trust.color }}
+    >
+      <span className="text-[10px]">{trust.dot}</span>
+      {trust.label}
+    </span>
+  );
+}
+
+/** 40%~60%로 확대한 바늘 게이지 */
+const G_MIN = 0.4;
+const G_MAX = 0.6;
+const gaugeValue = (p: number) => Math.min(100, Math.max(0, ((p - G_MIN) / (G_MAX - G_MIN)) * 100));
+
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth)));
+    ro.observe(el);
+    setW(Math.round(el.clientWidth));
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
+function ProbGauge({ p }: { p: number }) {
+  const [ref, w] = useWidth<HTMLDivElement>();
+  const color = levelOf(p).color;
+  return (
+    <div className="mx-auto w-full max-w-[220px]" ref={ref}>
+      <div className="relative overflow-hidden" style={{ height: w * 0.56 }}>
+        {w > 0 && (
+          <div className="absolute inset-x-0 top-0">
+            <Gauge
+              arcStyle="none"
+              endAngle={360}
+              height={w}
+              minWidth={0}
+              needle={{ variant: "triangle", color, length: 0.92, pivot: true, width: 9 }}
+              ruler={{ ticks: 20, majorEvery: 5, highlightActive: false, color: "#ffffff" }}
+              startAngle={180}
+              value={gaugeValue(p)}
+              width={w}
+              zoneDisplay="band"
+              zones={[
+                { from: 0, to: 42.5, color: DOWN },
+                { from: 42.5, to: 57.5, color: "#4b5263" },
+                { from: 57.5, to: 100, color: UP },
+              ]}
+            />
+          </div>
+        )}
+      </div>
+      <div className="flex justify-between text-[10.5px] text-white/35 tabular-nums">
+        <span>40%</span>
+        <span>50%</span>
+        <span>60%</span>
+      </div>
     </div>
   );
 }
 
-function PredCard({
-  title,
-  sub,
-  pred,
-  delay = 0,
-}: {
-  title: string;
-  sub: string;
-  pred: Prediction;
-  delay?: number;
-}) {
+function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-2xl bg-white/[0.03]">
+      <button
+        aria-expanded={open}
+        className="flex w-full items-center gap-2 px-4 py-3 text-left font-semibold text-[14px] text-white/80"
+        onClick={() => setOpen((o) => !o)}
+        type="button"
+      >
+        <motion.span
+          animate={{ rotate: open ? 90 : 0 }}
+          className="inline-block text-[11px] text-white/45"
+          transition={SPRING}
+        >
+          ▶
+        </motion.span>
+        {title}
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            animate={{ height: "auto", opacity: 1 }}
+            className="overflow-hidden"
+            exit={{ height: 0, opacity: 0 }}
+            initial={{ height: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 380, damping: 38 }}
+          >
+            <div className="px-4 pb-4">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function PredCard({ title, sub, pred, delay = 0 }: { title: string; sub: string; pred: Prediction; delay?: number }) {
+  const lv = levelOf(pred.p);
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-white/[0.07] bg-[#1b1f27] p-4"
+      className="rounded-2xl border border-white/[0.07] bg-[#1b1f27] px-4 pt-3 pb-4"
       initial={{ opacity: 0, y: 10 }}
       transition={{ ...SPRING, delay }}
     >
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold text-[15px] text-white">{title}</span>
-        <span className="text-[12px] text-white/40">{sub}</span>
-      </div>
-      <div className="mt-2 flex items-baseline gap-2">
-        <span className="font-bold text-[30px] tabular-nums leading-none" style={{ color: probTone(pred.p) }}>
-          <NumberFlow format={{ maximumFractionDigits: 1, minimumFractionDigits: 1 }} suffix="%" value={pred.p * 100} />
-        </span>
-        <span className="text-[13px] text-white/60">오를 확률 · {probWord(pred.p)}</span>
+      <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+        <span className="whitespace-nowrap font-semibold text-[15px] text-white">{title}</span>
+        <span className="whitespace-nowrap text-[11.5px] text-white/40">{sub}</span>
       </div>
       <div className="mt-3">
-        <ProbBar p={pred.p} />
+        <ProbGauge p={pred.p} />
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-2 text-center">
+        <div className="whitespace-nowrap font-bold text-[20px] leading-tight sm:text-[24px]" style={{ color: lv.color }}>
+          {lv.arrow} {lv.word}
+        </div>
+        <div className="mt-0.5 text-[12px] text-white/40 tabular-nums">
+          오를 확률{" "}
+          <NumberFlow format={{ maximumFractionDigits: 1, minimumFractionDigits: 1 }} suffix="%" value={pred.p * 100} />
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function FactorList({ title, pred }: { title: string; pred: Prediction }) {
+  return (
+    <div>
+      <div className="mb-1.5 text-[12.5px] text-white/60">{title}</div>
+      <div className="flex flex-wrap gap-1.5">
         {pred.factors.map((f) => (
           <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/55 tabular-nums" key={f.label}>
-            {f.label}{" "}
-            <b style={{ color: probTone(f.raw) }}>{(f.raw * 100).toFixed(1)}%</b>
+            {f.label} <b style={{ color: probTone(f.raw) }}>{(f.raw * 100).toFixed(1)}%</b>
             <span className="text-white/30"> · {f.n.toLocaleString()}번</span>
           </span>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -1254,10 +1368,13 @@ function BacktestRow({ title, bt, unit }: { title: string; bt: Backtest; unit: s
   ];
   const edge = (bt.hit - Math.max(bt.alwaysUp, 0.5)) * 100;
   return (
-    <div className="rounded-2xl bg-white/[0.03] p-4">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-semibold text-[14px] text-white/85">{title}</span>
-        <span className="text-[12px] text-white/40">{bt.n.toLocaleString()}{unit} 검증</span>
+    <div className="rounded-xl bg-white/[0.03] p-3.5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold text-[13.5px] text-white/85">{title}</span>
+        <span className="flex items-center gap-2 text-[12px] text-white/40">
+          {bt.n.toLocaleString()}
+          {unit} 검증 <TrustBadge trust={trustOf(bt)} />
+        </span>
       </div>
       <div className="space-y-2">
         {items.map((it) => (
@@ -1273,9 +1390,7 @@ function BacktestRow({ title, bt, unit }: { title: string; bt: Backtest; unit: s
               />
               <div className="absolute inset-y-0 left-1/2 w-px bg-white/30" />
             </div>
-            <span className="w-12 text-right font-semibold tabular-nums text-white/85">
-              {(it.v * 100).toFixed(1)}%
-            </span>
+            <span className="w-12 text-right font-semibold tabular-nums text-white/85">{(it.v * 100).toFixed(1)}%</span>
           </div>
         ))}
       </div>
@@ -1296,6 +1411,93 @@ function BacktestRow({ title, bt, unit }: { title: string; bt: Backtest; unit: s
   );
 }
 
+function HourTimeline({ slots }: { slots: HourlySlot[] }) {
+  const [sel, setSel] = useState<number | null>(null);
+  const picked = sel != null ? slots[sel] : null;
+  return (
+    <div>
+      <LayoutGroup id="hour-timeline">
+        <div className="relative grid grid-cols-6 rounded-2xl border border-white/[0.06] bg-[#1b1f27] p-1">
+          <div className="pointer-events-none absolute inset-x-6 top-1/2 h-px bg-white/[0.06]" />
+          {slots.map((s, i) => {
+            const lv = levelOf(s.pred.p);
+            const on = sel === i;
+            return (
+              <button
+                aria-pressed={on}
+                className="relative z-[1] flex flex-col items-center rounded-xl py-2"
+                key={`${s.dow}-${s.hour}`}
+                onClick={() => setSel(on ? null : i)}
+                type="button"
+              >
+                {on && (
+                  <motion.span
+                    className="absolute inset-0 rounded-xl bg-white/[0.08]"
+                    layoutId="hour-sel"
+                    transition={SPRING}
+                  />
+                )}
+                <span className="relative text-[11.5px] text-white/55 tabular-nums">
+                  {s.hour}시
+                </span>
+                <motion.span
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="relative my-0.5 font-bold text-[20px] leading-tight"
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  style={{ color: lv.color }}
+                  transition={{ ...SPRING, delay: i * 0.04 }}
+                >
+                  {lv.arrow}
+                </motion.span>
+                <span className="relative text-[10px] text-white/35">{s.live ? "지금" : DOW_LABEL[s.dow]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
+      <AnimatePresence initial={false} mode="wait">
+        {picked ? (
+          <motion.div
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-2 rounded-xl bg-white/[0.03] px-3.5 py-2.5 text-[12.5px] text-white/60"
+            exit={{ opacity: 0, y: -4 }}
+            initial={{ opacity: 0, y: -4 }}
+            key={`${picked.dow}-${picked.hour}`}
+            transition={{ duration: 0.15 }}
+          >
+            <b className="text-white/85">
+              {DOW_LABEL[picked.dow]} {picked.hour}시{picked.live ? " (지금)" : ""}
+            </b>{" "}
+            · 오를 확률{" "}
+            <b className="tabular-nums" style={{ color: levelOf(picked.pred.p).color }}>
+              {(picked.pred.p * 100).toFixed(1)}%
+            </b>{" "}
+            · {levelOf(picked.pred.p).word}
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {picked.pred.factors.map((f) => (
+                <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[11px] text-white/50 tabular-nums" key={f.label}>
+                  {f.label} {(f.raw * 100).toFixed(1)}% · {f.n.toLocaleString()}번
+                </span>
+              ))}
+            </div>
+          </motion.div>
+        ) : (
+          <motion.p
+            animate={{ opacity: 1 }}
+            className="mt-2 text-center text-[11.5px] text-white/35"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            key="hint"
+            transition={{ duration: 0.15 }}
+          >
+            칸을 누르면 자세한 확률이 나와요
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function Forecast({ all }: { all: Day[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
@@ -1308,89 +1510,82 @@ function Forecast({ all }: { all: Day[] }) {
     return runDaily(done, today);
   }, [all]);
   // 정각이 지나면 '지금' 칸이 한 칸씩 넘어간다
-  const hourly = useMemo(
-    () => (hours ? runHourly(hours, tick * 3_600_000) : null),
-    [hours, tick]
-  );
+  const hourly = useMemo(() => (hours ? runHourly(hours, tick * 3_600_000) : null), [hours, tick]);
   const todayDay = all.at(-1);
+  const todayLv = levelOf(daily.today.p);
+  const dailyTrust = trustOf(daily.backtest);
+  const hourTrust = hourly ? trustOf(hourly.backtest) : null;
 
   return (
-    <Panel
-      sub="요일 · 날짜(몇 월) · 시간대의 과거 통계를 합친 확률이에요"
-      title="패턴 예측"
-    >
+    <Panel sub="요일 · 날짜(몇 월) · 시간대의 과거 통계를 합친 확률이에요" title="패턴 예측">
       <div ref={ref}>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-2xl bg-white/[0.04] px-4 py-3 text-[15px] text-white/80">
+          <span>
+            오늘은{" "}
+            <b style={{ color: todayLv.color }}>
+              {todayLv.phrase}
+            </b>
+          </span>
+          <span className="hidden text-white/25 sm:inline">·</span>
+          <span>
+            과거 적중률은 <b className="text-white">{dailyTrust.phrase}</b>
+          </span>
+          <TrustBadge trust={dailyTrust} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           <PredCard
             pred={daily.today}
             sub={todayDay ? `지금까지 ${pct(todayDay.ret)}` : ""}
             title={`오늘 (${DOW_LABEL[daily.todayDow]})`}
           />
-          <PredCard
-            delay={0.05}
-            pred={daily.tomorrow}
-            sub="오전 9시 ~ 다음 날 오전 9시"
-            title={`내일 (${DOW_LABEL[daily.tomorrowDow]})`}
-          />
+          <PredCard delay={0.05} pred={daily.tomorrow} sub="오전 9시부터" title={`내일 (${DOW_LABEL[daily.tomorrowDow]})`} />
         </div>
 
         <div className="mt-5">
-          <div className="mb-2 flex items-baseline justify-between">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <span className="font-semibold text-[14px] text-white/85">앞으로 6시간</span>
-            <span className="text-[12px] text-white/40">1시간마다 오를 확률</span>
+            {hourTrust && <TrustBadge trust={hourTrust} />}
           </div>
           {!hourly ? (
             <div className="grid h-20 place-items-center text-[13px] text-white/45">
               {failed ? "1시간 봉을 받아오지 못했어요." : "1시간 봉을 불러오는 중이에요…"}
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-              {hourly.next.map((s, i) => (
-                <motion.div
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-xl border border-white/[0.06] bg-[#1b1f27] px-2 py-2.5 text-center"
-                  initial={{ opacity: 0, y: 8 }}
-                  key={`${s.dow}-${s.hour}`}
-                  transition={{ ...SPRING, delay: i * 0.04 }}
-                >
-                  <div className="text-[12px] text-white/60">
-                    {DOW_LABEL[s.dow]} {s.hour}시{s.live && <span className="text-white/35"> · 지금</span>}
-                  </div>
-                  <div className="mt-1 font-bold text-[18px] tabular-nums" style={{ color: probTone(s.pred.p) }}>
-                    {(s.pred.p * 100).toFixed(1)}%
-                  </div>
-                  <div className="mt-1.5">
-                    <ProbBar p={s.pred.p} />
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <HourTimeline slots={hourly.next} />
           )}
         </div>
 
-        <div className="mt-6">
-          <div className="mb-2">
-            <span className="font-semibold text-[15px] text-white">이 방법, 과거에 맞았을까?</span>
-            <p className="mt-1 text-[12.5px] text-white/45">
+        <div className="mt-5 space-y-2">
+          <Disclosure title="왜 이렇게 나왔어?">
+            <div className="space-y-3">
+              <FactorList pred={daily.today} title={`오늘 (${DOW_LABEL[daily.todayDow]})`} />
+              <FactorList pred={daily.tomorrow} title={`내일 (${DOW_LABEL[daily.tomorrowDow]})`} />
+              <p className="text-[12px] text-white/45 leading-relaxed">
+                요일·달·시간대마다 과거에 오른 비율을 구하고, 표본이 적은 칸은 전체 평균 쪽으로 당겨서 과장되지 않게
+                한 뒤 합쳤어요. 뉴스, 거래량, 금리 같은 건 전혀 보지 않아요.
+              </p>
+            </div>
+          </Disclosure>
+          <Disclosure title="과거에 얼마나 맞았나 (자세히)">
+            <p className="mb-3 text-[12.5px] text-white/45">
               그날(그 시간) 이전 데이터만 가지고 똑같이 예측해서 실제 결과와 맞춰봤어요.
             </p>
-          </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            <BacktestRow bt={daily.backtest} title="하루 예측 · 최근 1년" unit="일" />
-            {hourly ? (
-              <BacktestRow bt={hourly.backtest} title={`1시간 예측 · 최근 ${hourly.testDays}일`} unit="시간" />
-            ) : (
-              <div className="grid place-items-center rounded-2xl bg-white/[0.03] p-4 text-[13px] text-white/45">
-                1시간 검증은 데이터를 받은 뒤에 보여요.
-              </div>
-            )}
-          </div>
+            <div className="grid gap-2.5 md:grid-cols-2">
+              <BacktestRow bt={daily.backtest} title="하루 예측 · 최근 1년" unit="일" />
+              {hourly ? (
+                <BacktestRow bt={hourly.backtest} title={`1시간 예측 · 최근 ${hourly.testDays}일`} unit="시간" />
+              ) : (
+                <div className="grid place-items-center rounded-xl bg-white/[0.03] p-4 text-[13px] text-white/45">
+                  1시간 검증은 데이터를 받은 뒤에 보여요.
+                </div>
+              )}
+            </div>
+          </Disclosure>
         </div>
 
-        <p className="mt-4 rounded-xl bg-white/[0.03] px-3 py-2.5 text-[12px] text-white/45 leading-relaxed">
-          계산 방법: 요일·달·시간대마다 과거에 오른 비율을 구하고, 표본이 적은 칸은 전체 평균 쪽으로 당겨서 과장되지
-          않게 한 뒤 합쳤어요. 뉴스, 거래량, 금리 같은 건 전혀 보지 않아요. 확률이 50%에 가까울수록 "모른다"는
-          뜻이에요. 투자 판단에 쓰지 마세요.
+        <p className="mt-3 text-center text-[11.5px] text-white/35">
+          확률이 50%에 가까울수록 "모른다"는 뜻이에요 · 투자 판단에 쓰지 마세요
         </p>
       </div>
     </Panel>
