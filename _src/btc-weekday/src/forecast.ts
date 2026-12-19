@@ -137,7 +137,19 @@ function score(results: { p: number; up: boolean }[]): Backtest {
   };
 }
 
+/** 과거 한 칸: 그때(이전 데이터만으로) 낸 예측과 실제 결과 */
+export interface PastPoint {
+  t: number;
+  dow: number;
+  /** 시간봉일 때만 */
+  hour?: number;
+  date?: Date;
+  p: number;
+  ret: number;
+}
+
 export interface DailyResult {
+  history: PastPoint[];
   today: Prediction;
   tomorrow: Prediction;
   todayDow: number;
@@ -149,16 +161,20 @@ export interface DailyResult {
 export function runDaily(done: Day[], today: Date, testDays = 365): DailyResult {
   const model = new DayModel();
   const results: { p: number; up: boolean }[] = [];
+  const history: PastPoint[] = [];
   const testFrom = done.length - testDays;
   done.forEach((d, i) => {
-    if (i >= testFrom && d.ret !== 0 && model.all.n > 200) {
-      results.push({ p: model.predict(d.dow, MONTH(d.date)).p, up: d.ret > 0 });
+    if (i >= testFrom && model.all.n > 200) {
+      const p = model.predict(d.dow, MONTH(d.date)).p;
+      history.push({ t: d.t, dow: d.dow, date: d.date, p, ret: d.ret });
+      if (d.ret !== 0) results.push({ p, up: d.ret > 0 });
     }
     model.add(d);
   });
   const tmr = new Date(today);
   tmr.setDate(tmr.getDate() + 1);
   return {
+    history,
     today: model.predict(today.getDay(), MONTH(today)),
     tomorrow: model.predict(tmr.getDay(), MONTH(tmr)),
     todayDow: today.getDay(),
@@ -175,6 +191,7 @@ export interface HourlySlot {
 }
 
 export interface HourlyResult {
+  history: PastPoint[];
   next: HourlySlot[];
   backtest: Backtest;
   testDays: number;
@@ -187,10 +204,13 @@ const KST = 9 * HOUR_MS;
 export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90): HourlyResult {
   const model = new HourModel();
   const results: { p: number; up: boolean }[] = [];
+  const history: PastPoint[] = [];
   const testFrom = now - testDays * 24 * HOUR_MS;
   for (const h of hours) {
-    if (h.t >= testFrom && h.ret !== 0) {
-      results.push({ p: model.predict(h.dow, h.hour).p, up: h.ret > 0 });
+    if (h.t >= testFrom) {
+      const p = model.predict(h.dow, h.hour).p;
+      history.push({ t: h.t, dow: h.dow, hour: h.hour, p, ret: h.ret });
+      if (h.ret !== 0) results.push({ p, up: h.ret > 0 });
     }
     model.add(h);
   }
@@ -201,5 +221,5 @@ export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90):
     const hour = k.getUTCHours();
     return { dow, hour, live: i === 0, pred: model.predict(dow, hour) };
   });
-  return { next, backtest: score(results), testDays };
+  return { history, next, backtest: score(results), testDays };
 }

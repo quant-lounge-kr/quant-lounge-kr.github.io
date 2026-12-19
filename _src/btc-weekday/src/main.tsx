@@ -43,7 +43,7 @@ import {
   statsByDow,
   summarize,
 } from "./data";
-import { type Backtest, type HourlySlot, type Prediction, runDaily, runHourly } from "./forecast";
+import { type Backtest, type DailyResult, type HourlyResult, type HourlySlot, type Prediction, runDaily, runHourly } from "./forecast";
 
 const UP = "#f04452";
 const DOWN = "#3182f6";
@@ -1498,6 +1498,280 @@ function HourTimeline({ slots }: { slots: HourlySlot[] }) {
   );
 }
 
+/* ---------- 지난 예측 vs 실제 ---------- */
+
+const PAST_MODES = [
+  { id: "day", label: "하루" },
+  { id: "hour", label: "1시간" },
+] as const;
+type PastMode = (typeof PAST_MODES)[number]["id"];
+const PAST_RANGES: Record<PastMode, { id: string; label: string; n: number }[]> = {
+  day: [
+    { id: "2w", label: "2주", n: 14 },
+    { id: "1m", label: "1달", n: 30 },
+    { id: "3m", label: "3달", n: 90 },
+  ],
+  hour: [
+    { id: "12h", label: "12시간", n: 12 },
+    { id: "1d", label: "하루", n: 24 },
+    { id: "3d", label: "3일", n: 72 },
+  ],
+};
+
+interface PastCol {
+  key: string;
+  top: string;
+  sub: string;
+  detail: string;
+  p: number;
+  ret: number | null;
+  live: boolean;
+}
+
+const isHit = (c: PastCol) => c.ret != null && c.ret !== 0 && c.p > 0.5 === c.ret > 0;
+
+function PastVsActual({
+  daily,
+  hourly,
+  today,
+  hourlyFailed,
+}: {
+  daily: DailyResult;
+  hourly: HourlyResult | null;
+  today: Day | undefined;
+  hourlyFailed: boolean;
+}) {
+  const [mode, setMode] = useState<PastMode>("day");
+  const [range, setRange] = useState<Record<PastMode, string>>({ day: "2w", hour: "1d" });
+  const [sel, setSel] = useState<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const r = PAST_RANGES[mode].find((x) => x.id === range[mode]) ?? PAST_RANGES[mode][0];
+
+  const cols = useMemo<PastCol[]>(() => {
+    if (mode === "day") {
+      const past = daily.history.slice(-r.n).map((h) => {
+        const d = h.date ?? new Date(h.t);
+        return {
+          key: `d${h.t}`,
+          top: `${d.getMonth() + 1}/${d.getDate()}`,
+          sub: DOW_LABEL[h.dow],
+          detail: `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW_LABEL[h.dow]})`,
+          p: h.p,
+          ret: h.ret,
+          live: false,
+        };
+      });
+      if (today && !today.done) {
+        past.push({
+          key: `d${today.t}`,
+          top: `${today.date.getMonth() + 1}/${today.date.getDate()}`,
+          sub: "오늘",
+          detail: `오늘 ${today.date.getMonth() + 1}월 ${today.date.getDate()}일 (${DOW_LABEL[today.dow]}) · 진행 중`,
+          p: daily.today.p,
+          ret: today.ret,
+          live: true,
+        });
+      }
+      return past;
+    }
+    if (!hourly) return [];
+    const past = hourly.history.slice(-r.n).map((h) => ({
+      key: `h${h.t}`,
+      top: `${h.hour}시`,
+      sub: h.hour === 0 ? DOW_LABEL[h.dow] : "",
+      detail: `${DOW_LABEL[h.dow]}요일 ${h.hour}시`,
+      p: h.p,
+      ret: h.ret,
+      live: false,
+    }));
+    const now = hourly.next[0];
+    past.push({
+      key: `hlive${now.dow}-${now.hour}`,
+      top: `${now.hour}시`,
+      sub: "지금",
+      detail: `${DOW_LABEL[now.dow]}요일 ${now.hour}시 · 진행 중 (1시간이 끝나야 결과가 나와요)`,
+      p: now.pred.p,
+      ret: null,
+      live: true,
+    });
+    return past;
+  }, [mode, r.n, daily, hourly, today]);
+
+  const done = cols.filter((c) => !c.live && c.ret != null && c.ret !== 0);
+  const hits = done.filter(isHit).length;
+  const ups = done.filter((c) => (c.ret ?? 0) > 0).length;
+  const maxAbs = Math.max(0.0001, ...cols.map((c) => Math.abs(c.ret ?? 0)));
+  const picked = cols.find((c) => c.key === sel) ?? null;
+  const colW = cols.length > 40 ? 22 : 30;
+  const labelEvery = cols.length > 40 ? 3 : 1;
+
+  // 기간을 바꾸면 최신(오른쪽)이 보이게
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [cols.length, mode]);
+
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold text-[14px] text-white/85">지난 예측 vs 실제</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Segmented
+            id="past-mode"
+            onChange={(m) => {
+              setMode(m);
+              setSel(null);
+            }}
+            items={PAST_MODES}
+            value={mode}
+          />
+          <Segmented
+            id={`past-range-${mode}`}
+            onChange={(v) => {
+              setRange((o) => ({ ...o, [mode]: v }));
+              setSel(null);
+            }}
+            items={PAST_RANGES[mode]}
+            value={r.id}
+          />
+        </div>
+      </div>
+
+      {mode === "hour" && !hourly ? (
+        <div className="grid h-24 place-items-center text-[13px] text-white/45">
+          {hourlyFailed ? "1시간 봉을 받아오지 못했어요." : "1시간 봉을 불러오는 중이에요…"}
+        </div>
+      ) : (
+        <>
+          <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] text-white/60">
+            <span>
+              {done.length}번 중{" "}
+              <b className="text-[18px] text-white tabular-nums">
+                <NumberFlow value={hits} />
+              </b>
+              번 맞힘
+              <span className="ml-1 font-semibold tabular-nums" style={{ color: ORANGE }}>
+                (<NumberFlow format={{ maximumFractionDigits: 0 }} suffix="%" value={done.length ? (hits / done.length) * 100 : 0} />)
+              </span>
+            </span>
+            <span className="text-[12px] text-white/40 tabular-nums">
+              늘 '오른다'였다면 {ups}번 · 동전이면 약 {Math.round(done.length / 2)}번
+            </span>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#1b1f27] py-2" ref={scroller}>
+            <div className="flex w-max px-1.5">
+              {cols.map((c, i) => {
+                const predUp = c.p > 0.5;
+                const lv = levelOf(c.p);
+                const unsure = lv.arrow === "–";
+                const arrow = unsure ? (predUp ? "↑" : "↓") : lv.arrow.slice(0, 1);
+                const h = c.ret == null ? 0 : Math.max(2, (Math.abs(c.ret) / maxAbs) * 34);
+                const hit = isHit(c);
+                const on = sel === c.key;
+                return (
+                  <button
+                    aria-pressed={on}
+                    className={`relative flex shrink-0 flex-col items-center rounded-lg py-1 ${on ? "bg-white/[0.08]" : ""}`}
+                    key={c.key}
+                    onClick={() => setSel(on ? null : c.key)}
+                    style={{ width: colW }}
+                    type="button"
+                  >
+                    <span className="h-3.5 whitespace-nowrap text-[9.5px] text-white/45 tabular-nums">
+                      {(cols.length - 1 - i) % labelEvery === 0 ? c.top : ""}
+                    </span>
+                    <span className="h-3 text-[9px] text-white/30">{c.sub}</span>
+                    {/* 예측 */}
+                    <span
+                      className="mt-0.5 font-bold text-[15px] leading-none"
+                      style={{ color: predUp ? UP : DOWN, opacity: unsure ? 0.35 : 1 }}
+                    >
+                      {arrow}
+                    </span>
+                    {/* 실제: 가운데 선 기준 위(상승)/아래(하락) 막대 */}
+                    <div className="relative my-1 h-[72px] w-full">
+                      <div className="absolute inset-x-1 top-1/2 h-px bg-white/15" />
+                      {c.ret != null && (
+                        <motion.div
+                          animate={{ height: h, opacity: c.live ? 0.5 : 1 }}
+                          className="absolute left-1/2 w-[55%] -translate-x-1/2 rounded-[2px]"
+                          initial={{ height: 0, opacity: 0 }}
+                          style={{
+                            background: toneOf(c.ret),
+                            ...(c.ret >= 0 ? { bottom: "50%" } : { top: "50%" }),
+                          }}
+                          transition={{ ...SPRING, delay: Math.min(i, 30) * 0.012 }}
+                        />
+                      )}
+                      {c.ret == null && (
+                        <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[11px] text-white/35">?</span>
+                      )}
+                    </div>
+                    {/* 결과 */}
+                    <span
+                      className="grid size-4 place-items-center rounded-full font-bold text-[9.5px]"
+                      style={
+                        c.live
+                          ? { background: "#ffffff14", color: "#ffffff80" }
+                          : c.ret === 0
+                            ? { background: "#ffffff0d", color: "#ffffff60" }
+                            : hit
+                              ? { background: "#22c55e2e", color: "#4ade80" }
+                              : { background: "#ffffff0d", color: "#ffffff55" }
+                      }
+                    >
+                      {c.live ? "…" : c.ret === 0 ? "=" : hit ? "✓" : "✗"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/35">
+            <span>위 화살표 = 그때 예측</span>
+            <span>막대 = 실제 (빨강 상승 · 파랑 하락)</span>
+            <span>
+              <b className="text-[#4ade80]">✓</b> 맞힘 · ✗ 틀림 · 흐린 화살표 = 거의 반반
+            </span>
+          </div>
+
+          <AnimatePresence initial={false} mode="wait">
+            {picked && (
+              <motion.div
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-2 rounded-xl bg-white/[0.03] px-3.5 py-2.5 text-[12.5px] text-white/60"
+                exit={{ opacity: 0, y: -4 }}
+                initial={{ opacity: 0, y: -4 }}
+                key={picked.key}
+                transition={{ duration: 0.15 }}
+              >
+                <b className="text-white/85">{picked.detail}</b>
+                <div className="mt-1 tabular-nums">
+                  예측: 오를 확률{" "}
+                  <b style={{ color: levelOf(picked.p).color }}>{(picked.p * 100).toFixed(1)}%</b> ({levelOf(picked.p).word})
+                  {picked.ret != null && (
+                    <>
+                      {" "}· 실제{picked.live ? "(지금까지)" : ""}{" "}
+                      <b style={{ color: toneOf(picked.ret) }}>{pct(picked.ret)}</b>
+                      {!picked.live && picked.ret !== 0 && (
+                        <b className="ml-1" style={{ color: isHit(picked) ? "#4ade80" : "#ffffff80" }}>
+                          {isHit(picked) ? "✓ 맞힘" : "✗ 틀림"}
+                        </b>
+                      )}
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Forecast({ all }: { all: Day[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
@@ -1554,6 +1828,10 @@ function Forecast({ all }: { all: Day[] }) {
           ) : (
             <HourTimeline slots={hourly.next} />
           )}
+        </div>
+
+        <div className="mt-6">
+          <PastVsActual daily={daily} hourly={hourly} hourlyFailed={failed} today={todayDay} />
         </div>
 
         <div className="mt-5 space-y-2">
