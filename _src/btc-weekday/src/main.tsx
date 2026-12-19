@@ -1,6 +1,7 @@
 import NumberFlow from "@number-flow/react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion, useInView } from "motion/react";
 import {
+  Fragment,
   StrictMode,
   useCallback,
   useEffect,
@@ -28,8 +29,13 @@ import {
 import {
   type Day,
   DOW_LABEL,
+  DOW_ORDER,
   type DowStat,
+  type Hour,
+  type HourCell,
+  hourGrid,
   loadDays,
+  loadHours,
   statsByDow,
   summarize,
 } from "./data";
@@ -693,6 +699,386 @@ function WeekendCompare({ days }: { days: Day[] }) {
 /* 앱                                                                  */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* 변동성                                                              */
+/* ------------------------------------------------------------------ */
+
+const VOL_METRICS = [
+  { id: "move", label: "시가→종가" },
+  { id: "range", label: "하루 폭" },
+] as const;
+type VolMetric = (typeof VOL_METRICS)[number]["id"];
+const ORANGE = "#f7931a";
+const MUTED_BAR = "#4b5263";
+
+function Volatility({ stats, metric }: { stats: DowStat[]; metric: VolMetric }) {
+  const narrow = useNarrow();
+  const vals = stats.map((s) => (metric === "move" ? s.absMove : s.range));
+  const max = Math.max(...vals);
+  const min = Math.min(...vals.filter((v, i) => stats[i].n > 0));
+  const data = stats.map((s, i) => ({
+    label: s.label,
+    value: vals[i],
+    n: s.n,
+    fill: vals[i] === max ? ORANGE : vals[i] === min ? "#8a93a6" : MUTED_BAR,
+  }));
+  const top = stats[vals.indexOf(max)];
+  const low = stats[vals.indexOf(min)];
+  const fmt = (v: number) => `${v.toFixed(2)}%`;
+  return (
+    <div>
+      {top && low && top !== low && (
+        <div className="mb-2 flex flex-wrap gap-2 text-[13px]">
+          <span className="rounded-full px-3 py-1" style={{ background: `${ORANGE}22`, color: ORANGE }}>
+            제일 출렁임 · <b>{top.label}요일</b> {fmt(max)}
+          </span>
+          <span className="rounded-full bg-white/[0.06] px-3 py-1 text-white/70">
+            제일 잔잔함 · <b>{low.label}요일</b> {fmt(min)}
+          </span>
+        </div>
+      )}
+      <BarChart
+        aspectRatio={narrow ? "5 / 4" : "16 / 5"}
+        barGap={0.38}
+        data={data}
+        key={`${metric}-${narrow}`}
+        margin={{ top: 26, right: 4, bottom: 28, left: 4 }}
+        xDataKey="label"
+      >
+        <Grid horizontal numTicksRows={4} />
+        <Bar
+          colorKey="fill"
+          dataKey="value"
+          fill={MUTED_BAR}
+          lineCap={6}
+          showValue={!narrow}
+          valueLabelFormatter={fmt}
+        />
+        <BarXAxis showAllLabels />
+        <ChartTooltip
+          rows={(p) => [
+            {
+              color: String(p.fill),
+              label: metric === "move" ? "평균 움직임" : "평균 하루 폭",
+              value: fmt(Number(p.value)),
+            },
+            { color: "transparent", label: "표본", value: `${p.n}일` },
+          ]}
+        />
+      </BarChart>
+      <p className="mt-2 text-[12px] text-white/40">
+        {metric === "move"
+          ? "오르든 내리든 시가에서 종가까지 평균 몇 % 움직였는지예요."
+          : "그날 가장 높았던 가격과 가장 낮았던 가격 차이가 평균 몇 %였는지예요."}
+      </p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 시간대 × 요일                                                       */
+/* ------------------------------------------------------------------ */
+
+const HOUR_PERIODS = [
+  { id: "3m", label: "3달", days: 91 },
+  { id: "6m", label: "6달", days: 182 },
+  { id: "1y", label: "1년", days: 365 },
+] as const;
+type HourPeriod = (typeof HOUR_PERIODS)[number]["id"];
+const HOUR_METRICS = [
+  { id: "win", label: "상승 확률" },
+  { id: "mean", label: "평균" },
+  { id: "vol", label: "변동성" },
+] as const;
+type HourMetric = (typeof HOUR_METRICS)[number]["id"];
+
+function hourColor(c: HourCell, metric: HourMetric, volMax: number) {
+  if (c.n === 0) return "#1a1d24";
+  if (metric === "vol") {
+    const t = 0.15 + 0.85 * Math.min(c.absMove / (volMax || 1), 1);
+    return mix(ORANGE, t);
+  }
+  const v = metric === "win" ? c.winRate - 50 : c.mean;
+  const cap = metric === "win" ? 10 : 0.12;
+  if (Math.abs(v) < (metric === "win" ? 0.5 : 0.003)) return "#3a3f4b";
+  return mix(v > 0 ? UP : DOWN, 0.25 + 0.75 * Math.min(Math.abs(v) / cap, 1));
+}
+
+function hourValue(c: HourCell, metric: HourMetric) {
+  if (metric === "win") return `${c.winRate.toFixed(0)}%`;
+  if (metric === "mean") return pct(c.mean, 2);
+  return `${c.absMove.toFixed(2)}%`;
+}
+
+function HourHeatmap() {
+  const narrow = useNarrow();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "200px" });
+  const [hours, setHours] = useState<Hour[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [period, setPeriod] = useState<HourPeriod>("1y");
+  const [metric, setMetric] = useState<HourMetric>("win");
+  const [sel, setSel] = useState<HourCell | null>(null);
+
+  useEffect(() => {
+    if (!inView || hours) return;
+    loadHours()
+      .then(setHours)
+      .catch(() => setFailed(true));
+  }, [inView, hours]);
+
+  const grid = useMemo(() => {
+    if (!hours) return null;
+    const span = HOUR_PERIODS.find((p) => p.id === period)?.days ?? 365;
+    const from = Date.now() - span * 86_400_000;
+    return hourGrid(hours.filter((h) => h.t >= from));
+  }, [hours, period]);
+
+  const flat = grid?.flat() ?? [];
+  const volMax = Math.max(0, ...flat.map((c) => c.absMove));
+  const score = (c: HourCell) =>
+    metric === "win" ? c.winRate : metric === "mean" ? c.mean : c.absMove;
+  const best = flat.reduce<HourCell | null>((a, c) => (!a || score(c) > score(a) ? c : a), null);
+  const worst = flat.reduce<HourCell | null>((a, c) => (!a || score(c) < score(a) ? c : a), null);
+  const cellName = (c: HourCell) => `${DOW_LABEL[c.dow]}요일 ${c.hour}시`;
+  const shown = sel ?? best;
+
+  return (
+    <Panel
+      delay={0.05}
+      right={
+        <Segmented
+          id="p-hour"
+          items={HOUR_PERIODS}
+          onChange={(v) => {
+            setPeriod(v);
+            setSel(null);
+          }}
+          value={period}
+        />
+      }
+      sub="1시간 봉 · 한국 시간 기준 (예: 22시 = 밤 10시~11시)"
+      title="시간대 × 요일"
+    >
+      <div ref={ref}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <Segmented id="m-hour" items={HOUR_METRICS} onChange={setMetric} value={metric} />
+          {best && worst && metric !== "vol" && (
+            <span className="text-[12.5px] text-white/50">
+              <b style={{ color: UP }}>{cellName(best)}</b> 가장 강함 ·{" "}
+              <b style={{ color: DOWN }}>{cellName(worst)}</b> 가장 약함
+            </span>
+          )}
+          {best && worst && metric === "vol" && (
+            <span className="text-[12.5px] text-white/50">
+              <b style={{ color: ORANGE }}>{cellName(best)}</b> 제일 출렁임 ·{" "}
+              <b className="text-white/80">{cellName(worst)}</b> 제일 잔잔함
+            </span>
+          )}
+        </div>
+
+        {!grid ? (
+          <div className="grid h-48 place-items-center text-[14px] text-white/45">
+            {failed ? "1시간 봉을 받아오지 못했어요." : "1시간 봉을 불러오는 중이에요…"}
+          </div>
+        ) : narrow ? (
+          /* 휴대폰: 세로 = 시간, 가로 = 요일 */
+          <div className="grid gap-[3px]" style={{ gridTemplateColumns: "28px repeat(7, 1fr)" }}>
+            <span />
+            {DOW_ORDER.map((d) => (
+              <span className="pb-1 text-center text-[11px] text-white/50" key={d}>
+                {DOW_LABEL[d]}
+              </span>
+            ))}
+            {Array.from({ length: 24 }, (_, h) => (
+              <Fragment key={h}>
+                <span className="pr-1 text-right text-[10.5px] text-white/45 leading-[18px]">{h}시</span>
+                {grid.map((row) => {
+                  const c = row[h];
+                  const on = shown?.dow === c.dow && shown?.hour === c.hour;
+                  return (
+                    <motion.button
+                      animate={{ backgroundColor: hourColor(c, metric, volMax) }}
+                      className="h-[18px] rounded-[4px]"
+                      key={c.dow}
+                      onClick={() => setSel(c)}
+                      style={{ outline: on ? "2px solid #fff" : "none", outlineOffset: -1 }}
+                      transition={{ duration: 0.35 }}
+                      type="button"
+                      whileTap={{ scale: 0.9 }}
+                    />
+                  );
+                })}
+              </Fragment>
+            ))}
+          </div>
+        ) : (
+          /* PC: 세로 = 요일, 가로 = 시간 */
+          <div className="grid gap-[3px]" style={{ gridTemplateColumns: "26px repeat(24, 1fr)" }}>
+            <span />
+            {Array.from({ length: 24 }, (_, h) => (
+              <span className="pb-1 text-center text-[11px] text-white/45" key={h}>
+                {h % 3 === 0 ? h : ""}
+              </span>
+            ))}
+            {grid.map((row) => (
+              <Fragment key={row[0].dow}>
+                <span className="pr-1.5 text-right text-[12px] text-white/50 leading-[30px]">
+                  {DOW_LABEL[row[0].dow]}
+                </span>
+                {row.map((c) => {
+                  const on = shown?.dow === c.dow && shown?.hour === c.hour;
+                  return (
+                    <motion.button
+                      animate={{ backgroundColor: hourColor(c, metric, volMax) }}
+                      className="h-[30px] rounded-[5px]"
+                      key={c.hour}
+                      onClick={() => setSel(c)}
+                      onPointerEnter={() => setSel(c)}
+                      style={{ outline: on ? "2px solid #fff" : "none", outlineOffset: -1 }}
+                      transition={{ duration: 0.35 }}
+                      type="button"
+                      whileHover={{ scale: 1.12 }}
+                    />
+                  );
+                })}
+              </Fragment>
+            ))}
+          </div>
+        )}
+
+        {shown && grid && (
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-white/[0.04] px-4 py-3 text-[13px] tabular-nums">
+            <b className="text-white">{cellName(shown)}</b>
+            <span className="text-white/55">
+              상승 확률 <b style={{ color: shown.winRate >= 50 ? UP : DOWN }}>{shown.winRate.toFixed(1)}%</b>
+            </span>
+            <span className="text-white/55">
+              평균 <b style={{ color: toneOf(shown.mean) }}>{pct(shown.mean, 3)}</b>
+            </span>
+            <span className="text-white/55">
+              변동성 <b style={{ color: ORANGE }}>{shown.absMove.toFixed(2)}%</b>
+            </span>
+            <span className="text-white/40">{shown.n}번</span>
+          </div>
+        )}
+        <p className="mt-2 text-[12px] text-white/40">
+          칸을 {narrow ? "누르면" : "가리키면"} 자세히 보여요. 한 칸은 같은 요일·같은 시간 1시간 봉을 모은 거예요
+          (1년이면 약 52번).
+        </p>
+      </div>
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 두 기간 비교                                                        */
+/* ------------------------------------------------------------------ */
+
+const CMP_METRICS = [
+  { id: "win", label: "상승 확률" },
+  { id: "median", label: "중간값" },
+  { id: "vol", label: "변동성" },
+] as const;
+type CmpMetric = (typeof CMP_METRICS)[number]["id"];
+const A_COLOR = ORANGE;
+const B_COLOR = "#8b93a7";
+
+function cmpValue(s: DowStat, m: CmpMetric) {
+  return m === "win" ? s.winRate : m === "median" ? s.median : s.absMove;
+}
+function cmpFmt(v: number, m: CmpMetric) {
+  return m === "win" ? `${v.toFixed(1)}%` : m === "median" ? pct(v) : `${v.toFixed(2)}%`;
+}
+
+function Compare({
+  a,
+  b,
+  aLabel,
+  bLabel,
+  metric,
+}: {
+  a: DowStat[];
+  b: DowStat[];
+  aLabel: string;
+  bLabel: string;
+  metric: CmpMetric;
+}) {
+  const narrow = useNarrow();
+  const rows = a.map((sa, i) => {
+    const sb = b[i];
+    const va = cmpValue(sa, metric);
+    const vb = cmpValue(sb, metric);
+    const shift = metric === "win" ? 50 : 0;
+    return { label: sa.label, a: va - shift, b: vb - shift, va, vb, diff: va - vb };
+  });
+  const biggest = rows.reduce((x, r) => (Math.abs(r.diff) > Math.abs(x.diff) ? r : x), rows[0]);
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap items-center gap-4 text-[12.5px] text-white/60">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full" style={{ background: A_COLOR }} /> A · {aLabel}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full" style={{ background: B_COLOR }} /> B · {bLabel}
+        </span>
+      </div>
+      <BarChart
+        aspectRatio={narrow ? "5 / 4" : "16 / 5"}
+        barGap={0.3}
+        data={rows}
+        key={`${metric}-${narrow}-${aLabel}-${bLabel}`}
+        margin={{ top: 20, right: 4, bottom: 28, left: 4 }}
+        xDataKey="label"
+      >
+        <Grid horizontal numTicksRows={4} />
+        <Bar dataKey="a" fill={A_COLOR} groupGap={3} lineCap={4} />
+        <Bar dataKey="b" fill={B_COLOR} groupGap={3} lineCap={4} />
+        <BarXAxis showAllLabels />
+        <ChartTooltip
+          rows={(p) => [
+            { color: A_COLOR, label: `A ${aLabel}`, value: cmpFmt(Number(p.va), metric) },
+            { color: B_COLOR, label: `B ${bLabel}`, value: cmpFmt(Number(p.vb), metric) },
+          ]}
+        />
+      </BarChart>
+      {metric === "win" && (
+        <p className="mt-1 text-[12px] text-white/40">막대는 50%(반반)보다 얼마나 높거나 낮은지예요.</p>
+      )}
+      <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[12px] tabular-nums">
+        {rows.map((r) => {
+          const up = r.diff > 0;
+          const big = r === biggest && Math.abs(r.diff) > 0;
+          return (
+            <div
+              className="rounded-xl py-2"
+              key={r.label}
+              style={{ background: big ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.03)" }}
+            >
+              <div className="font-semibold text-white/80">{r.label}</div>
+              <div className="mt-1 font-semibold" style={{ color: metric === "vol" ? ORANGE : toneOf(r.diff) }}>
+                {up ? "▲" : r.diff < 0 ? "▼" : "–"}
+                {metric === "win"
+                  ? `${Math.abs(r.diff).toFixed(1)}p`
+                  : `${Math.abs(r.diff).toFixed(2)}`}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[12px] text-white/40">
+        아래 숫자는 A가 B보다 얼마나 높은지예요 ({metric === "win" ? "%p" : "%"}).{" "}
+        {biggest && Math.abs(biggest.diff) > 0 && (
+          <>
+            가장 많이 달라진 요일은 <b className="text-white/70">{biggest.label}요일</b>이에요 (
+            {cmpFmt(biggest.vb, metric)} → {cmpFmt(biggest.va, metric)}).
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 function pickPeriod(done: Day[], period: PeriodId) {
   const span = PERIODS.find((p) => p.id === period)?.days ?? 365;
   return Number.isFinite(span) ? done.slice(-span) : done;
@@ -728,6 +1114,11 @@ function App() {
   const [wkPeriod, setWkPeriod] = useState<PeriodId>("1y");
   const [metric, setMetric] = useState<MetricId>("win");
   const [intensity, setIntensity] = useState(true);
+  const [volPeriod, setVolPeriod] = useState<PeriodId>("1y");
+  const [volMetric, setVolMetric] = useState<VolMetric>("move");
+  const [cmpA, setCmpA] = useState<PeriodId>("1y");
+  const [cmpB, setCmpB] = useState<PeriodId>("all");
+  const [cmpMetric, setCmpMetric] = useState<CmpMetric>("win");
 
   const refresh = useCallback(async (force = false) => {
     setLoading(true);
@@ -752,6 +1143,11 @@ function App() {
   const stats = useMemo(() => statsByDow(dowDays), [dowDays]);
   const heatDays = useMemo(() => pickPeriod(done, heatPeriod), [done, heatPeriod]);
   const wkDays = useMemo(() => pickPeriod(done, wkPeriod), [done, wkPeriod]);
+  const volDays = useMemo(() => pickPeriod(done, volPeriod), [done, volPeriod]);
+  const volStats = useMemo(() => statsByDow(volDays), [volDays]);
+  const cmpAStats = useMemo(() => statsByDow(pickPeriod(done, cmpA)), [done, cmpA]);
+  const cmpBStats = useMemo(() => statsByDow(pickPeriod(done, cmpB)), [done, cmpB]);
+  const periodLabel = (id: PeriodId) => PERIODS.find((p) => p.id === id)?.label ?? "";
   /** 흐름 칸에는 진행 중인 오늘도 넣는다 */
   const flowDays = useMemo(() => {
     const live = all?.filter((d) => !d.done) ?? [];
@@ -851,6 +1247,47 @@ function App() {
                 : "빨강은 오른 날, 파랑은 내린 날이에요."}
             </p>
             <Heatmap days={heatDays} intensity={intensity} />
+          </Panel>
+
+          <Panel
+            delay={0.05}
+            right={<PeriodPicker id="p-vol" onChange={setVolPeriod} value={volPeriod} />}
+            sub={`${rangeText(volDays)} · 오르내림과 상관없이 얼마나 출렁였나`}
+            title="변동성"
+          >
+            <div className="mb-3">
+              <Segmented id="m-vol" items={VOL_METRICS} onChange={setVolMetric} value={volMetric} />
+            </div>
+            <Volatility metric={volMetric} stats={volStats} />
+          </Panel>
+
+          <HourHeatmap />
+
+          <Panel
+            delay={0.05}
+            sub="두 기간의 요일 패턴을 나란히 놓고 달라졌는지 봐요"
+            title="두 기간 비교"
+          >
+            <div className="mb-4 flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="w-5 font-bold text-[13px]" style={{ color: A_COLOR }}>A</span>
+                <PeriodPicker id="p-cmp-a" onChange={setCmpA} value={cmpA} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="w-5 font-bold text-[13px]" style={{ color: B_COLOR }}>B</span>
+                <PeriodPicker id="p-cmp-b" onChange={setCmpB} value={cmpB} />
+              </div>
+              <div className="mt-1">
+                <Segmented id="m-cmp" items={CMP_METRICS} onChange={setCmpMetric} value={cmpMetric} />
+              </div>
+            </div>
+            <Compare
+              a={cmpAStats}
+              aLabel={periodLabel(cmpA)}
+              b={cmpBStats}
+              bLabel={periodLabel(cmpB)}
+              metric={cmpMetric}
+            />
           </Panel>
 
           <div className="grid gap-4 lg:grid-cols-2">
