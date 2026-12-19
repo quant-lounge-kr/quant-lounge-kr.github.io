@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.19-1">
+<meta name="qf-ver" content="2026.12.19-2">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5620,6 +5620,15 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 #qfVatPanel .qf-vat-actions button{flex:1 1 132px;min-height:44px}
 #qfVatPanel .qf-vat-summary{margin:12px 0;overflow-wrap:anywhere}
 #qfVatPanel .qf-vat-summary strong{font-size:1.17rem}
+.qftax-result{padding:12px;margin:10px 0;border-radius:12px;border:1px solid #5274a665}
+.qftax-result strong{display:block;font-size:1.12rem;line-height:1.42}
+.qftax-details summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;font-weight:700}
+.qftax-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.qftax-compare>div{padding:9px;border:1px solid #5274a665;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.qftax-compare span{display:block;font-size:.78rem;margin-bottom:4px}
+#txeWhActual[hidden]{display:none}
+#txeWhMode{min-height:44px;font-size:16px}
+
 #qfVatPanel .qf-vat-source{color:inherit;text-decoration:underline}
 #qfVatPanel[hidden],#qfVatSimple[hidden],#qfVatGeneral[hidden]{display:none}
 </style>
@@ -7274,8 +7283,13 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <p class="sc-note">선택한 연도의 과세기간 중 한 유형만 계산해요. 중간에 과세유형이 바뀌었다면 기간별로 구분해서 입력하세요.</p>
           <label class="txe-f"><span class="txe-fl">과세유형</span><select class="txe-sel" id="qfVatType"><option value="">선택하세요</option><option value="general">일반과세자</option><option value="simple">간이과세자</option></select></label>
           <label class="txe-f"><span class="txe-fl">기록을 불러올 기간<em>수동 입력은 해당 과세기간 합계</em></span><select class="txe-sel" id="qfVatPeriod"><option value="h1">상반기 (1~6월)</option><option value="h2">하반기 (7~12월)</option><option value="full">연간 (1~12월)</option></select></label>
-          <label class="txe-f"><span class="txe-fl">매출 금액<em>세금계산서·정산서 기준</em></span><span class="txe-iw"><input id="qfVatSales" inputmode="numeric" autocomplete="off" placeholder="직접 입력"><i>원</i></span></label>
+          <div class="qftax-compare" aria-label="정산 수입과 과세 매출 비교">
+            <div><span>퀵플렉스 정산 기록</span><b id="qfVatRecorded">기록 없음</b></div>
+            <div><span>계산에 쓸 과세 매출</span><b id="qfVatReviewed">확인 필요</b></div>
+          </div>
+          <label class="txe-f"><span class="txe-fl">확인한 과세 매출<em>세금계산서·정산서 기준</em></span><span class="txe-iw"><input id="qfVatSales" inputmode="numeric" autocomplete="off" placeholder="직접 입력"><i>원</i></span></label>
           <label class="txe-f"><span class="txe-fl">매출 금액에 부가세가</span><select class="txe-sel" id="qfVatBasis"><option value="">선택하세요</option><option value="net">별도 (공급가액)</option><option value="gross">포함 (공급대가)</option></select></label>
+          <label class="qf-vat-check"><input type="checkbox" id="qfVatReviewedCheck"> 위 금액과 부가세 포함 여부를 확인했어요</label>
           <div id="qfVatGeneral" hidden>
             <label class="txe-f"><span class="txe-fl">공제 가능한 매입 부가세<em>경비 총액이 아니라 증빙상 부가세</em></span><span class="txe-iw"><input id="qfVatInput" inputmode="numeric" autocomplete="off" placeholder="없으면 0"><i>원</i></span></label>
           </div>
@@ -7296,7 +7310,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <button class="sheet-btn" id="tySave">📁 CSV 파일 저장</button>
         <button class="sheet-btn gh" id="tyCopy">📋 복사</button>
       </div>
-      <p class="sc-note">연간 합계의 원천징수는 통계 공제율로 추정해요. 위 종소세 계산엔 지급명세서의 실제액을 따로 넣을 수 있어요.</p>
+      <p class="sc-note">정산 수입·지출은 참고 자료예요. 원천징수액은 홈택스 지급명세서나 정산서에서 확인하세요.</p>
       </section>
     </div>
   </div>
@@ -7860,7 +7874,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.19-1';
+const QF_VER = '2026.12.19-2';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -24883,11 +24897,8 @@ function tyRender(){
     return '<button type="button" class="ty-y'+(y===tyYear?' on':'')+'" data-ty="'+y+'" aria-pressed="'+(y===tyYear)+'">'+y+'년</button>';
   }).join('');
   var r=tyCompute(tyYear), t=r.t;
-  var rateTx=(Math.round(r.rate*10)/10)+'%';
   var html=txeHTML(tyYear)+'<div class="ty-sec">'+tyYear+'년 합계</div><div class="tax-rows ty-rows">'+
     '<div class="wide"><k>'+tyYear+'년 총수입 (세전)</k><b>'+wonW(t.gross)+'</b></div>'+
-    '<div><k>원천징수 추정 <i>'+rateTx+'</i></k><b class="minus">−'+wonW(t.wh)+'</b></div>'+
-    '<div><k>받은 돈 추정 (세후)</k><b>'+wonW(t.gross-t.wh)+'</b></div>'+
     '<div><k>지출 합계'+(r.withCar?' <i>차량 포함</i>':'')+'</k><b class="minus">−'+wonW(t.exp)+'</b></div>'+
     '<div><k>근무일 · 배송</k><b>'+won(t.days)+'일 · '+won(t.count)+'건</b></div>'+
     '</div>';
@@ -24912,22 +24923,21 @@ function csvCell(v){
   return /[",\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s;
 }
 function tyCSV(){
-  var r=tyCompute(tyYear||tyDefaultYear()), t=r.t, rows=[], rateTx=(Math.round(r.rate*10)/10)+'%';
+  var r=tyCompute(tyYear||tyDefaultYear()), t=r.t, rows=[], c=txeCalc(r.y);
   rows.push(['퀵플렉스 정산 · '+r.y+'년 세금 정리 (종합소득세 참고용)']);
   rows.push([]);
   rows.push(['항목','금액']);
   rows.push(['총수입(세전)',t.gross]);
-  rows.push(['원천징수 추정('+rateTx+')',t.wh]);
-  rows.push(['받은 돈 추정(세후)',t.gross-t.wh]);
+  rows.push(['배송 원천징수액',c.shipPaid===null?'미확인':c.shipPaid]);
   rows.push(['정산 지출',t.own]);
   rows.push(['차량 주유·정비'+(r.withCar?'':' (계산에서 빼 둠)'),t.car]);
   rows.push(['지출 합계',t.exp]);
   rows.push(['근무일',t.days]);
   rows.push(['총 배송 건수',t.count]);
   rows.push([]);
-  rows.push(['월','총수입','원천징수 추정','정산 지출','차량 지출','순수익','배송 건수','근무일']);
+  rows.push(['월','총수입','정산 지출','차량 지출','세전 순수익','배송 건수','근무일']);
   r.months.forEach(function(M){
-    rows.push([M.m+'월',M.gross,M.wh,M.own,M.car,M.gross-M.own-M.car,M.count,M.days]);
+    rows.push([M.m+'월',M.gross,M.own,M.car,M.gross-M.own-M.car,M.count,M.days]);
   });
   rows.push([]);
   rows.push(['지출 항목','금액']);
@@ -24964,14 +24974,23 @@ function qfTaxChoose(showVAT){
 function qfVatReset(){
   ['qfVatType','qfVatSales','qfVatBasis','qfVatInput','qfVatIndustry','qfVatPurchase'].forEach(function(id){$('#'+id).value='';});
   $('#qfVatPeriod').value='h1';
-  $('#qfVatExempt').checked=false;
+  $('#qfVatExempt').checked=false; $('#qfVatReviewedCheck').checked=false;
   $('#qfVatGeneral').hidden=true; $('#qfVatSimple').hidden=true;
   $('#qfVatResult').textContent=''; $('#qfVatLoaded').textContent='';
+  qfVatStats();
+}
+function qfVatStats(){
+  var k=$('#qfVatPeriod').value, y=tyYear||tyDefaultYear();
+  var gross=tyCompute(y).months.slice(k==='h2'?6:0,k==='h1'?6:12).reduce(function(sum,m){return sum+m.gross;},0);
+  $('#qfVatRecorded').textContent=gross>0?wonW(gross):'기록 없음';
+  var n=qfVatRead($('#qfVatSales')), basis=$('#qfVatBasis').value;
+  $('#qfVatReviewed').textContent=$('#qfVatReviewedCheck').checked&&Number.isSafeInteger(n)&&basis?wonW(n):'확인 필요';
+  return gross;
 }
 function qfVatBind(){
   var p=$('#qfVatPanel'); if(!p||p.dataset.bound) return; p.dataset.bound='1';
   $('#qfIncomeTab').addEventListener('click',function(){qfTaxChoose(false);});
-  $('#qfVatTab').addEventListener('click',function(){qfTaxChoose(true);});
+  $('#qfVatTab').addEventListener('click',function(){qfTaxChoose(true); qfVatStats();});
   p.addEventListener('input',function(e){
     $('#qfVatResult').textContent='';
     if(e.target.id==='qfVatSales'&&$('#qfVatLoaded').textContent) $('#qfVatLoaded').textContent='매출 금액을 직접 수정했어요. 세금계산서와 대조해 주세요.';
@@ -24985,15 +25004,21 @@ function qfVatBind(){
       $('#qfVatSales').value=''; $('#qfVatLoaded').textContent=''; $('#qfVatExempt').checked=false;
       $('#qfVatInput').value=''; $('#qfVatPurchase').value='';
     }
+    if(['qfVatType','qfVatSales','qfVatBasis','qfVatPeriod'].includes(e.target.id)) $('#qfVatReviewedCheck').checked=false;
+    if(e.target.id==='qfVatReviewedCheck'&&(qfVatRead($('#qfVatSales'))===null||!$('#qfVatBasis').value)) {
+      e.target.checked=false; $('#qfVatResult').textContent='과세 매출과 부가세 포함 여부를 먼저 입력하세요.';
+    }
+    if(['qfVatType','qfVatPeriod','qfVatReviewedCheck'].includes(e.target.id)) qfVatStats();
+    else if(!$('#qfVatReviewedCheck').checked) $('#qfVatReviewed').textContent='확인 필요';
   });
   p.addEventListener('focusout',function(e){
     if(!['qfVatSales','qfVatInput','qfVatPurchase'].includes(e.target.id)) return;
     var n=qfVatRead(e.target); if(Number.isSafeInteger(n)) e.target.value=won(n);
   });
   $('#qfVatLoad').addEventListener('click',function(){
-    var y=tyYear||tyDefaultYear(), k=$('#qfVatPeriod').value;
-    var months=tyCompute(y).months.slice(k==='h2'?6:0,k==='h1'?6:12);
-    var gross=months.reduce(function(sum,m){return sum+m.gross;},0);
+    var y=tyYear||tyDefaultYear(), gross=qfVatStats();
+    $('#qfVatReviewedCheck').checked=false;
+    $('#qfVatReviewed').textContent='확인 필요';
     var input=$('#qfVatSales'), note=$('#qfVatLoaded');
     $('#qfVatResult').textContent=''; $('#qfVatBasis').value='';
     if(gross<=0){input.value='';note.textContent='선택한 기간에 불러올 수입 기록이 없어요.';return;}
@@ -25010,8 +25035,12 @@ function qfVatBind(){
     if(deductible===null){out.textContent='공제할 금액을 입력하세요. 없으면 0을 넣으세요.';return;}
     var r=qfVatEstimate(type,basis,input,deductible,+$('#qfVatIndustry').value,$('#qfVatExempt').checked);
     if(!r){out.textContent='금액은 0 이상 원 단위 숫자로 입력하세요.';return;}
-    out.innerHTML='<strong>'+(r.exempt?'납부의무 면제 반영':r.total<0?'예상 환급':'예상 납부')+' '+wonW(Math.abs(r.total))+'</strong>'+
-      '<p class="sc-note">매출세액 '+wonW(r.saleTax)+' · 매입 공제 '+wonW(r.credit)+(r.exempt?' · 확인한 납부의무 면제를 적용했어요.':'')+'</p>';
+    if(!$('#qfVatReviewedCheck').checked){
+      out.textContent='계산 전에 과세 매출과 부가세 포함 여부를 확인하세요.';return;
+    }
+    var period=$('#qfVatPeriod').selectedOptions[0].textContent;
+    out.innerHTML='<div class="qftax-result"><span class="sc-note">'+(tyYear||tyDefaultYear())+'년 '+period+'</span><strong>'+(r.exempt?'납부의무 면제 반영':r.total<0?'예상 환급':'예상 납부')+' '+wonW(Math.abs(r.total))+'</strong></div>'+
+      '<details class="qftax-details"><summary>계산 내역 보기</summary><p class="sc-note">매출세액 '+wonW(r.saleTax)+' · 매입 공제 '+wonW(r.credit)+(r.exempt?' · 확인한 납부의무 면제를 적용했어요.':'')+'</p></details>';
   });
 }
 
@@ -25092,8 +25121,12 @@ function txeCalc(y){
   A.expUsed=G-A.inc;
   var B={kind:'book',t:'장부 (내 지출)',inc:Math.max(0,G-exp),pen:false};
   B.expUsed=Math.min(G,exp);
-  var paidInc=(ys.whIncActual!=null?ys.whIncActual:Math.floor(G*r.whInc/100))+othPaid;
-  var paidLoc=(ys.whLocActual!=null?ys.whLocActual:Math.floor(G*r.whLoc/100))+Math.floor(othPaid*r.local/100);
+  var hasWh=Number.isSafeInteger(ys.whIncActual)&&Number.isSafeInteger(ys.whLocActual)&&ys.whIncActual>=0&&ys.whLocActual>=0;
+  var whMode=['unknown','none','actual'].includes(ys.whMode)?ys.whMode:(hasWh?'actual':'unknown');
+  var shipPaid=whMode==='none'?0:whMode==='actual'&&hasWh?(ys.whIncActual+ys.whLocActual):null;
+  var pending=shipPaid===null?'배송 원천징수액 확인 필요':oth>0&&ys.othPaid==null?'다른 소득의 기납부세액 확인 필요':'';
+  var totalPaid=pending?null:(shipPaid+othPaid);
+
   function fin(o){
     o.base=Math.max(0,o.inc+oth-r.basic*s.ppl-ded);
     o.calc=txeTax(o.base,r.br);
@@ -25101,43 +25134,31 @@ function txeCalc(y){
     o.taxInc=Math.floor((Math.max(0,o.calc-r.stdCredit)+o.penAmt)/10)*10;
     o.taxLoc=Math.floor(o.taxInc*r.local/100/10)*10;
     o.tax=o.taxInc+o.taxLoc;
-    o.paid=paidInc+paidLoc;
-    o.diff=o.paid-o.tax;
+    o.paid=totalPaid;
+    o.diff=totalPaid===null?null:totalPaid-o.tax;
     return o;
   }
   fin(A); fin(B);
   return {y:y,R:R,r:r,code:code,G:G,own:cur.t.own,car:carAll,ext:ext,exp:exp,prev:prev,prevAuto:prevAuto,prevSet:prevSet,
-    simpleOk:simpleOk,A:A,B:B,ppl:s.ppl,oth:oth,othPaid:othPaid,ded:ded,best:(A.tax===B.tax?'':(A.tax<B.tax?'A':'B'))};
+    simpleOk:simpleOk,A:A,B:B,ppl:s.ppl,oth:oth,othPaid:othPaid,ded:ded,whMode:whMode,shipPaid:shipPaid,pending:pending};
 }
 function txeMoney(d){ return (d>=0?'+':'−')+won(Math.abs(d))+'원'; }
-function txeCard(o,best){
-  var up=o.diff>=0;
-  return '<div class="txe-c'+(best?' best':'')+'">'+
-    '<div class="txe-ct"><span>'+o.t+'</span>'+(best?'<i>유리</i>':'')+'</div>'+
-    '<div class="txe-amt '+(up?'up':'down')+'" data-txe-n="'+o.diff+'">'+txeMoney(o.diff)+'</div>'+
-    '<div class="txe-lb">'+(up?'돌려받을 돈':'더 낼 돈')+'</div>'+
-    '<dl class="txe-dl">'+
-      '<div><dt>경비 인정</dt><dd>'+won(o.expUsed)+'</dd></div>'+
-      '<div><dt>낼 세금</dt><dd>'+won(o.tax)+'</dd></div>'+
-      '<div><dt>이미 뗀 세금</dt><dd>'+won(o.paid)+'</dd></div>'+
-    '</dl></div>';
+function txeCard(o){
+  return '<div class="txe-c"><div class="txe-ct"><span>'+o.t+'</span></div>'+
+    '<div class="txe-amt">'+wonW(o.diff===null?o.calc:Math.abs(o.diff))+'</div>'+
+    '<div class="txe-lb">'+(o.diff===null?'예상 산출세액':o.diff===0?'추가 납부 없음':o.diff<0?'추가 납부 예상':'환급 예상')+'</div>'+
+    '<dl class="txe-dl"><div><dt>계산상 경비</dt><dd>'+won(o.expUsed)+'</dd></div>'+
+    '<div><dt>과세표준</dt><dd>'+won(o.base)+'</dd></div>'+
+    (o.paid===null?'':'<div><dt>기납부세액</dt><dd>'+won(o.paid)+'</dd></div>')+'</dl></div>';
 }
 function txeResHTML(c){
   if(!(c.G>0)) return '<p class="txe-empty">'+c.y+'년 수입 기록이 아직 없어서 계산할 게 없어요.</p>';
-  var h='<div class="txe-grid">'+txeCard(c.A,c.best==='A')+txeCard(c.B,c.best==='B')+'</div>';
-  var gap=Math.abs(c.A.tax-c.B.tax);
-  if(!c.best) h+='<p class="txe-vd">두 방법 결과가 같아요.</p>';
-  else if(c.best==='B') h+='<p class="txe-vd">지출을 장부로 정리해 신고하면 약 <b>'+won(gap)+'원</b> 더 유리해요.</p>';
-  else h+='<p class="txe-vd">지금 기록으로는 <b>'+c.A.t+'</b>이 약 <b>'+won(gap)+'원</b> 더 유리해요.</p>';
-  var w=[];
-  if(!c.simpleOk){
-    w.push(c.prev>=c.r.simplePrev?('작년 수입이 '+won(c.r.simplePrev/10000)+'만원 이상이라 단순경비율 대신 기준경비율로 계산했어요. 이때는 장부를 쓰는 편이 보통 유리해요.')
-      :('올해 수입이 '+won(c.r.simpleNow/10000)+'만원 이상이라 단순경비율 대신 기준경비율로 계산했어요.'));
-    if(c.A.pen) w.push('장부 없이 신고하면 무기장 가산세(산출세액의 20%)가 붙는 것으로 넣었어요.');
-  }
-  if(c.prev>=c.r.simpleNow) w.push('작년 수입이 '+won(c.r.simpleNow/10000)+'만원 이상이면 복식부기 장부 대상이라 세무사 상담을 권해요.');
-  if(c.best==='B'||c.B.expUsed>c.A.expUsed) w.push('장부 신고는 지출 증빙(영수증·카드 내역)이 있어야 인정돼요. 날짜 창 지출에 영수증 사진을 붙여 두세요.');
-  if(w.length) h+='<ul class="txe-w">'+w.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>';
+  var h='<div class="qftax-result"><strong>'+(c.pending||'추가 납부·환급 예상액')+'</strong>'+
+    '<p class="sc-note">'+(c.pending?'확인 전에는 예상 산출세액만 표시해요.':'두 방식의 참고용 비교예요. 신고 방식 적용 자격은 별도 확인하세요.')+'</p></div>';
+  h+='<div class="txe-grid">'+txeCard(c.A)+txeCard(c.B)+'</div>';
+  h+='<details class="qftax-details" id="txeExplain"><summary>계산 기준 보기</summary><p class="sc-note">연간 수입에서 방식별 경비와 소득공제를 빼고 누진세율을 적용해요. 산출세액은 세액공제·가산세·지방소득세 적용 전 금액이에요. 장부 경비는 증빙과 필요경비 인정 여부를 확인하세요.</p>'+
+    (c.R.exact?'':'<p class="sc-note">'+c.y+'년 경비율이 이 계산기에 반영되지 않아 '+c.R.y+'년 기준을 참고했어요.</p>')+
+    (c.prevSet?'':'<p class="sc-note">전년도 수입은 앱 기록 기준이에요. 기록이 빠졌다면 내 상황에서 실제 수입을 입력하세요.</p>')+'</details>';
   return h;
 }
 function txeSubTx(c){
@@ -25145,7 +25166,7 @@ function txeSubTx(c){
 }
 function txeInput(key,label,hint,val,ph){
   return '<label class="txe-f"><span class="txe-fl">'+label+(hint?'<em>'+hint+'</em>':'')+'</span>'+
-    '<span class="txe-iw"><input data-txe="'+key+'" inputmode="numeric" autocomplete="off" value="'+((val>0||(ph==='자동 추정'&&val===0))?won(val):'')+'" placeholder="'+(ph||'0')+'"><i>원</i></span></label>';
+    '<span class="txe-iw"><input data-txe="'+key+'" inputmode="numeric" autocomplete="off" value="'+((val>0||(ph==='확인한 금액'&&val===0))?won(val):'')+'" placeholder="'+(ph||'0')+'"><i>원</i></span></label>';
 }
 function txeRateIn(key,label,val){
   return '<label class="txe-f sm"><span class="txe-fl">'+label+'</span><span class="txe-iw"><input data-txe="'+key+'" inputmode="decimal" autocomplete="off" value="'+val+'"><i>%</i></span></label>';
@@ -25153,9 +25174,16 @@ function txeRateIn(key,label,val){
 function txeHTML(y){
   var c=txeCalc(y), s=txeLoad(), ys=txeYS(y), r=c.r;
   var h='<section class="txe" id="txeBox">'+
-    '<div class="txe-hd"><b>💸 5월 환급 예상</b><span class="txe-tag">참고용 추정치</span></div>'+
+    '<div class="txe-hd"><b>💸 종합소득세 미리보기</b><span class="txe-tag">참고용 추정치</span></div>'+
     '<p class="txe-sub" id="txeSub">'+txeSubTx(c)+'</p>'+
-    '<div id="txeRes">'+txeResHTML(c)+'</div>';
+    '<label class="txe-f"><span class="txe-fl">배송비에서 원천징수했나요?</span>'+
+    '<select class="txe-sel" id="txeWhMode" data-txe="whMode">'+
+    [['unknown','모름'],['none','안 떼임'],['actual','실제로 떼임']].map(function(v){return '<option value="'+v[0]+'"'+(c.whMode===v[0]?' selected':'')+'>'+v[1]+'</option>';}).join('')+
+    '</select></label>'+
+    '<div id="txeWhActual"'+(c.whMode==='actual'?'':' hidden')+'>'+
+    txeInput('whIncActual','원천징수 소득세','정산서 실제액, 없으면 0',ys.whIncActual,'확인한 금액')+
+    txeInput('whLocActual','원천징수 지방소득세','정산서 실제액, 없으면 0',ys.whLocActual,'확인한 금액')+'</div>'+
+    '<div id="txeRes" aria-live="polite">'+txeResHTML(c)+'</div>';
   h+='<button type="button" class="txe-tg" id="txeTg" aria-expanded="'+txeInOpen+'" aria-controls="txeIn">'+
     '<span>내 상황 넣기</span><em>업종코드 · 가족 수 · 다른 소득</em>'+
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>';
@@ -25168,14 +25196,12 @@ function txeHTML(y){
     '<span class="txe-st"><button type="button" data-txe-ppl="-1" aria-label="한 명 빼기">−</button><b id="txePpl">'+s.ppl+'명</b><button type="button" data-txe-ppl="1" aria-label="한 명 더하기">＋</button></span></div>';
   h+=txeInput('prev',(y-1)+'년 수입','비우면 앱 기록 '+won(c.prevAuto)+'원',ys.prev!=null&&ys.prev!==''?+ys.prev:0,won(c.prevAuto));
   h+=txeInput('oth','다른 소득금액','근로소득 등, 있으면',+ys.oth||0);
-  h+=txeInput('othPaid','그 소득에서 낸 소득세','근로소득 결정세액 등',+ys.othPaid||0);
+  h+=txeInput('othPaid','다른 소득의 기납부세액','소득세·지방소득세 합계, 없으면 0',ys.othPaid,'확인한 금액');
   h+=txeInput('ded','그 밖의 소득공제','국민연금·노란우산 등',+ys.ded||0);
-  h+=txeInput('whIncActual','배송 원천징수 소득세','실제액, 없으면 0 / 비우면 3% 추정',ys.whIncActual,'자동 추정');
-  h+=txeInput('whLocActual','배송 원천징수 지방세','실제액, 없으면 0 / 비우면 0.3% 추정',ys.whLocActual,'자동 추정');
   h+=txeInput('ext','앱에 안 적은 경비','장부 계산에만 더해요',+ys.ext||0);
   h+='</div>';
   h+='<p class="sc-note">'+(c.R.exact?'':(y+'년 경비율은 이 계산기에 아직 반영되지 않아 '+c.R.y+'년 기준으로 계산했어요. '))+
-    '기준: '+esc(r.src)+', 종합소득세 세율표. 원천징수 실제액을 비워두면 수입의 3.3%로 추정해요. 세액공제·감면은 표준세액공제 7만원만 넣었어요. '+
+    '기준: '+esc(r.src)+', 종합소득세 세율표. 원천징수액은 자동으로 가정하지 않아요. 세액공제·감면은 표준세액공제 7만원만 넣었어요. '+
     '실제 신고는 홈택스 지급명세서와 모두채움 안내문으로 확인하세요. 입력한 값은 이 폰에만 저장돼요.</p>';
   h+='<div class="txe-rc" id="txeRc" hidden></div>';
   h+='</section>';
@@ -25183,7 +25209,11 @@ function txeHTML(y){
 }
 function txeRefresh(){
   var y=tyYear||tyDefaultYear(), c=txeCalc(y);
-  var rs=$('#txeRes'); if(rs) rs.innerHTML=txeResHTML(c);
+  var rs=$('#txeRes'); if(rs){
+    var open=$('#txeExplain')&&$('#txeExplain').open;
+    rs.innerHTML=txeResHTML(c);
+    if(open&&$('#txeExplain')) $('#txeExplain').open=true;
+  }
   var sb=$('#txeSub'); if(sb) sb.innerHTML=txeSubTx(c);
   var pp=$('#txePpl'); if(pp) pp.textContent=c.ppl+'명';
 }
@@ -25233,8 +25263,11 @@ function txeBind(){
     }else if(k.indexOf('cu.')===0){
       var v=parseFloat(String(el.value).replace(/[^0-9.]/g,''));
       if(v>=0&&v<=100) s.cu[k.slice(3)]=v;
-    }else if(['prev','whIncActual','whLocActual'].includes(k)){
-      ys[k]=String(el.value).trim()===''?null:txeNum(el.value);
+    }else if(k==='whMode'){
+      ys.whMode=el.value;
+      $('#txeWhActual').hidden=el.value!=='actual';
+    }else if(['prev','whIncActual','whLocActual','othPaid'].includes(k)){
+      var checked=qfVatRead(el); ys[k]=Number.isSafeInteger(checked)?checked:null;
     }else{
       ys[k]=txeNum(el.value);
     }
@@ -25245,16 +25278,16 @@ function txeBind(){
   box.addEventListener('focusout',function(e){
     var el=e.target; if(!el||!el.hasAttribute||!el.hasAttribute('data-txe')) return;
     var k=el.getAttribute('data-txe');
-    if(el.tagName==='INPUT'&&k.indexOf('cu.')!==0&&String(el.value).trim()!==''){ var n=txeNum(el.value); el.value=n>0||['whIncActual','whLocActual'].includes(k)?won(n):''; }
+    if(el.tagName==='INPUT'&&k.indexOf('cu.')!==0&&String(el.value).trim()!==''){ var n=['prev','whIncActual','whLocActual','othPaid'].includes(k)?qfVatRead(el):txeNum(el.value); if(Number.isSafeInteger(n)) el.value=n>0||['prev','whIncActual','whLocActual','othPaid'].includes(k)?won(n):''; }
   });
 }
 function txeCSVRows(y){
   var c=txeCalc(y), rows=[];
   if(!(c.G>0)) return rows;
   rows.push([]);
-  rows.push(['5월 환급 예상 (참고용 추정치) · '+(c.code.c==='custom'?'직접 입력 경비율':c.code.c+' '+c.code.n)+' · 기본공제 '+c.ppl+'명']);
-  rows.push(['방식','경비 인정','소득금액','과세표준','낼 세금(지방세 포함)','이미 뗀 세금','환급(+) / 추가납부(−)']);
-  [c.A,c.B].forEach(function(o){ rows.push([o.t,o.expUsed,o.inc,o.base,o.tax,o.paid,o.diff]); });
+  rows.push(['종합소득세 (참고용 추정치) · '+(c.code.c==='custom'?'직접 입력 경비율':c.code.c+' '+c.code.n)+' · 기본공제 '+c.ppl+'명']);
+  rows.push(['방식','계산상 경비','소득금액','과세표준','예상 산출세액','예상 세액(지방세 포함)','기납부세액','환급(+) / 추가납부(−)']);
+  [c.A,c.B].forEach(function(o){ rows.push([o.t,o.expUsed,o.inc,o.base,o.calc,o.paid===null?'':o.tax,o.paid===null?'미확인':o.paid,o.diff===null?'미확인':o.diff]); });
   rows.push(['※ '+c.r.src+' 기준 추정치예요. 실제 신고 결과와 다를 수 있어요.']);
   return rows;
 }
@@ -25521,14 +25554,14 @@ var HG_TOPICS=[
   {id:'stats',cat:'money',ic:'📊',t:'통계와 실수령액',s:'요일별 · 월별 수입과 세금 뗀 금액을 봐요',
     st:['아래 <b>통계</b> 탭','기간은 <b>1일 · 7일 · 30일 · 1년 · 전체</b>','공제율 <b>3.3% · 10% · 직접입력</b>을 고르면 실수령액이 보여요','<b>총수입 ↔ 순수익</b>으로 지출을 뺀 금액도 봐요','엑셀로 정리하려면 홈 달력 아래 <b>CSV 복사</b> (더보기 → 데이터 관리에도 있어요)'],
     go:[['통계 열기','stats']],kw:'통계 실수령 세금 공제 3.3 순수익 요일 월별 차트'},
-  {id:'refund',cat:'money',ic:'💸',t:'5월 환급 예상 (종합소득세)',s:'떼인 3.3%와 실제 세금을 비교해 돌려받을 돈을 미리 봐요',isNew:1,
-    st:['더보기 → 데이터 관리 → <b>1년 세금 정리</b> 맨 위','<b>단순경비율</b>과 <b>장부(내 지출)</b> 두 방법으로 나란히 계산하고, 더 나은 쪽에 <b>유리</b> 표시가 붙어요','<b>내 상황 넣기</b>에서 업종코드, 기본공제 인원(본인 포함), 다른 소득, 국민연금 같은 공제를 넣으면 더 정확해져요','장부 방식은 앱에 적은 지출 + 주유·정비비 + <b>앱에 안 적은 경비</b>로 계산해요'],
+  {id:'refund',cat:'money',ic:'💸',t:'종합소득세 미리보기',s:'원천징수액을 확인하면 예상 납부·환급액을 비교해요',isNew:1,
+    st:['더보기 → 데이터 관리 → <b>세금 계산</b> → 종합소득세','원천징수액을 모르면 산출세액만, 확인하면 신고 방식별 예상 납부·환급액을 보여줘요','<b>내 상황 넣기</b>에서 업종코드, 기본공제 인원(본인 포함), 다른 소득, 국민연금 같은 공제를 넣으면 더 정확해져요','장부 방식은 앱에 적은 지출 + 주유·정비비 + <b>앱에 안 적은 경비</b>로 계산해요'],
     tip:'참고용 추정치예요. 업종코드는 홈택스 지급명세서에서 확인하고, 실제 신고는 홈택스 안내문으로 하세요. 경비율은 국세청 고시 기준이에요.',
-    go:[['환급 예상 보기','tax']],kw:'환급 환급금 돌려받 종합소득세 5월 단순경비율 기준경비율 장부 간편장부 업종코드 940919 3.3 인적공제 부양가족 기본공제'},
-  {id:'tax',cat:'money',ic:'📑',t:'1년 세금 정리 (종합소득세)',s:'5월 신고 준비, 1년 수입과 지출을 한 화면에',
-    st:['더보기 → 데이터 관리 → <b>1년 세금 정리</b>','맨 위 <b>💸 5월 환급 예상</b> 아래로 월별 <b>총수입 · 원천징수 추정 · 지출</b>이 표로 나와요 (주유·정비비 포함)','<b>파일 저장</b>으로 표를 받아 두면 홈택스 신고나 세무사 상담 때 편해요 (환급 예상도 같이 들어가요)'],
+    go:[['종소세 예상 보기','tax']],kw:'환급 환급금 돌려받 종합소득세 5월 단순경비율 기준경비율 장부 간편장부 업종코드 940919 3.3 인적공제 부양가족 기본공제'},
+  {id:'tax',cat:'money',ic:'📑',t:'세금 계산 (종소세 · 부가세)',s:'연간 종소세와 기간별 부가세를 참고용으로 계산해요',
+    st:['더보기 → 데이터 관리 → <b>세금 계산</b>','종합소득세 탭은 연간 수입·지출을, 부가세 탭은 확인한 과세 매출과 공제액을 기준으로 계산해요','<b>파일 저장</b>으로 표를 받아 두면 홈택스 신고나 세무사 상담 때 편해요 (환급 예상도 같이 들어가요)'],
     tip:'1~6월에 열면 기록이 있는 <b>지난해</b>가 먼저 보여요.',
-    go:[['1년 세금 정리 열기','tax']],kw:'종합소득세 세금 신고 5월 홈택스 세무사 원천징수 연말 1년 연간 csv 엑셀'},
+    go:[['세금 계산 열기','tax']],kw:'종합소득세 세금 신고 5월 홈택스 세무사 원천징수 연말 1년 연간 csv 엑셀'},
   {id:'evd',cat:'money',ic:'📎',t:'날짜별 영수증 사진',s:'지출 증빙을 그날 날짜에 사진으로 붙여 둬요',isNew:1,
     st:['달력에서 날짜를 누르고 <b>지출</b>을 펼쳐요','<b>📎 영수증 사진</b>을 눌러 찍거나 앨범에서 골라요 (여러 장 가능)','붙인 사진을 누르면 크게 보고 <b>저장 · 보내기</b>나 <b>지우기</b>를 할 수 있어요','1년 세금 정리에서 그해 사진을 <b>모아 보내기</b>로 한 번에 받을 수 있어요'],
     tip:'사진은 <b>이 폰에만</b> 저장돼요. 로그인 동기화나 백업 파일에는 들어가지 않으니, 폰을 바꾸기 전에 모아 보내기로 따로 저장해 두세요.',
