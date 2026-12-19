@@ -100,6 +100,60 @@ function cellColor(v: number | null | undefined) {
   return mix(v > 0 ? UP : DOWN, t);
 }
 
+/** 강도 끄기: 오른 날은 빨강, 내린 날은 파랑 한 가지 색 */
+function solidColor(v: number | null | undefined) {
+  if (v == null || v < -1e8) return "#1a1d24";
+  if (Math.abs(v) < 0.05) return "#3a3f4b";
+  return v > 0 ? UP : DOWN;
+}
+
+/** 켜기 / 끄기 스위치 */
+function OnOff({
+  label,
+  on,
+  onChange,
+}: {
+  label: string;
+  on: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="inline-flex items-center gap-2">
+      <span className="text-[12.5px] text-white/55">{label}</span>
+      <LayoutGroup id={`onoff-${label}`}>
+        <div className="inline-flex rounded-full bg-white/[0.06] p-0.5">
+          {[
+            { v: true, t: "켜기" },
+            { v: false, t: "끄기" },
+          ].map(({ v, t }) => {
+            const active = on === v;
+            return (
+              <motion.button
+                className={`relative rounded-full px-2.5 py-1 font-medium text-[12px] transition-colors ${
+                  active ? "text-white" : "text-white/50 hover:text-white/80"
+                }`}
+                key={t}
+                onClick={() => onChange(v)}
+                type="button"
+                whileTap={{ scale: 0.92 }}
+              >
+                {active && (
+                  <motion.span
+                    className="absolute inset-0 rounded-full bg-white/[0.14]"
+                    layoutId="onoff-pill"
+                    transition={SPRING}
+                  />
+                )}
+                <span className="relative">{t}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* 작은 부품                                                           */
 /* ------------------------------------------------------------------ */
@@ -150,12 +204,14 @@ function Panel({
   title,
   sub,
   right,
+  subRight,
   children,
   delay = 0,
 }: {
   title: string;
   sub?: string;
   right?: React.ReactNode;
+  subRight?: React.ReactNode;
   children: React.ReactNode;
   delay?: number;
 }) {
@@ -169,7 +225,12 @@ function Panel({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-semibold text-[17px] text-white">{title}</h2>
-          {sub && <p className="mt-1 text-[13px] text-white/45">{sub}</p>}
+          {(sub || subRight) && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              {sub && <p className="text-[13px] text-white/45">{sub}</p>}
+              {subRight}
+            </div>
+          )}
         </div>
         {right}
       </div>
@@ -316,7 +377,8 @@ function buildColumns(days: Day[]): HeatmapColumn[] {
   return columns;
 }
 
-function Heatmap({ days }: { days: Day[] }) {
+function Heatmap({ days, intensity }: { days: Day[]; intensity: boolean }) {
+  const color = intensity ? cellColor : solidColor;
   const narrow = useNarrow();
   const columns = useMemo(() => buildColumns(days), [days]);
   const fitCols = narrow ? 26 : 53;
@@ -337,7 +399,7 @@ function Heatmap({ days }: { days: Day[] }) {
       <HeatmapInteractionBoundary>
         <HeatmapChart
           className="w-full"
-          colorScale={cellColor}
+          colorScale={color}
           data={columns}
           gap={gap}
           key={`${columns.length}-${narrow}`}
@@ -346,7 +408,7 @@ function Heatmap({ days }: { days: Day[] }) {
           weekStartDay={1}
         >
           <HeatmapCells
-            colorScale={cellColor}
+            colorScale={color}
             cornerRadius={narrow ? 3 : 4}
             inactiveOpacity={0.55}
             inactiveScale={0.92}
@@ -391,8 +453,8 @@ function Heatmap({ days }: { days: Day[] }) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-white/45">
         <div className="flex items-center gap-1.5">
           <span>하락</span>
-          {[-4, -2.5, -1, -0.3, 0, 0.3, 1, 2.5, 4].map((v) => (
-            <span className="size-3 rounded-[3px]" key={v} style={{ background: cellColor(v) }} />
+          {(intensity ? [-4, -2.5, -1, -0.3, 0, 0.3, 1, 2.5, 4] : [-1, 0, 1]).map((v) => (
+            <span className="size-3 rounded-[3px]" key={v} style={{ background: color(v) }} />
           ))}
           <span>상승</span>
         </div>
@@ -665,6 +727,7 @@ function App() {
   const [flowPeriod, setFlowPeriod] = useState<PeriodId>("1w");
   const [wkPeriod, setWkPeriod] = useState<PeriodId>("1y");
   const [metric, setMetric] = useState<MetricId>("win");
+  const [intensity, setIntensity] = useState(true);
 
   const refresh = useCallback(async (force = false) => {
     setLoading(true);
@@ -778,10 +841,16 @@ function App() {
           <Panel
             delay={0.05}
             right={<PeriodPicker id="p-heat" onChange={setHeatPeriod} value={heatPeriod} />}
-            sub={`${rangeText(heatDays)} · 빨강은 오른 날, 파랑은 내린 날, 진할수록 많이 움직였어요`}
+            sub={rangeText(heatDays)}
+            subRight={<OnOff label="색 강도" on={intensity} onChange={setIntensity} />}
             title="날짜별"
           >
-            <Heatmap days={heatDays} />
+            <p className="-mt-1 mb-3 text-[12.5px] text-white/40">
+              {intensity
+                ? "빨강은 오른 날, 파랑은 내린 날이에요. 진할수록 많이 움직였어요."
+                : "빨강은 오른 날, 파랑은 내린 날이에요."}
+            </p>
+            <Heatmap days={heatDays} intensity={intensity} />
           </Panel>
 
           <div className="grid gap-4 lg:grid-cols-2">
