@@ -38,17 +38,20 @@ async function getJson(path: string): Promise<Kline[]> {
 }
 
 async function fetchAll(): Promise<Kline[]> {
-  const all: Kline[] = [];
-  let start = FIRST_DAY;
-  for (let guard = 0; guard < 20; guard++) {
-    const rows = await getJson(
-      `/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=${start}&limit=1000`
-    );
-    all.push(...rows);
-    if (rows.length < 1000) break;
-    start = (rows.at(-1)?.[0] ?? start) + DAY_MS;
-  }
-  return all;
+  // 1000일씩 나눠 한 번에 요청한다 (순서대로 받으면 느림)
+  const pages = Math.ceil((Date.now() - FIRST_DAY) / DAY_MS / 1000) + 1;
+  const parts = await Promise.all(
+    Array.from({ length: pages }, (_, i) =>
+      getJson(
+        `/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=${FIRST_DAY + i * 1000 * DAY_MS}&limit=1000`
+      )
+    )
+  );
+  const seen = new Set<number>();
+  return parts
+    .flat()
+    .filter((k) => !seen.has(k[0]) && seen.add(k[0]))
+    .sort((a, b) => a[0] - b[0]);
 }
 
 function toDays(rows: Kline[], now: number): Day[] {
