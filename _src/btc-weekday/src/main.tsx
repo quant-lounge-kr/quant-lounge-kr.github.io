@@ -1,6 +1,14 @@
 import NumberFlow from "@number-flow/react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  StrictMode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { Bar } from "@/charts/bar";
 import { BarChart } from "@/charts/bar-chart";
@@ -33,8 +41,10 @@ const EMPTY = -1e9;
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
 const PERIODS = [
-  { id: "4w", label: "4주", days: 28 },
-  { id: "3m", label: "3개월", days: 91 },
+  { id: "1w", label: "1주", days: 7 },
+  { id: "1m", label: "1달", days: 30 },
+  { id: "3m", label: "3달", days: 91 },
+  { id: "6m", label: "6달", days: 182 },
   { id: "1y", label: "1년", days: 365 },
   { id: "all", label: "전체", days: Number.POSITIVE_INFINITY },
 ] as const;
@@ -112,7 +122,7 @@ function Segmented<T extends string>({
           const active = it.id === value;
           return (
             <motion.button
-              className={`relative rounded-full px-3.5 py-1.5 font-medium text-sm transition-colors ${
+              className={`relative rounded-full px-3 py-1.5 font-medium text-[13px] transition-colors sm:px-3.5 sm:text-sm ${
                 active ? "text-white" : "text-white/55 hover:text-white/80"
               }`}
               key={it.id}
@@ -199,7 +209,10 @@ function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
                 transition={{ ...SPRING, delay: i * 0.03 }}
               >
                 <div className="font-semibold text-[13px] text-white/85">{s.label}</div>
-                <div className="mt-1.5 font-bold text-[17px] tabular-nums leading-none" style={{ color: tone }}>
+                <div
+                  className={`mt-1.5 whitespace-nowrap font-bold tabular-nums leading-none ${s.winRate >= 99.5 ? "text-[14px]" : "text-[17px]"}`}
+                  style={{ color: tone }}
+                >
                   <NumberFlow format={{ maximumFractionDigits: 0 }} value={s.winRate} />
                   <span className="text-[10px]">%</span>
                 </div>
@@ -283,7 +296,6 @@ function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
 /* 히트맵                                                              */
 /* ------------------------------------------------------------------ */
 
-const HEATMAP_MAX_DAYS = 371;
 
 function buildColumns(days: Day[]): HeatmapColumn[] {
   if (days.length === 0) return [];
@@ -306,42 +318,76 @@ function buildColumns(days: Day[]): HeatmapColumn[] {
 
 function Heatmap({ days }: { days: Day[] }) {
   const narrow = useNarrow();
-  const maxDays = narrow ? 126 : HEATMAP_MAX_DAYS;
-  const shown = useMemo(() => days.slice(-maxDays), [days, maxDays]);
-  const columns = useMemo(() => buildColumns(shown), [shown]);
-  const capped = days.length > maxDays;
+  const columns = useMemo(() => buildColumns(days), [days]);
+  const fitCols = narrow ? 26 : 53;
+  const scroll = columns.length > fitCols;
+  const pitch = narrow ? 17 : 19;
+  const gap = narrow ? 2 : 3;
+  const top = 24;
+  const left = scroll ? 2 : 24;
+  const right = 2;
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth; // 최근 날짜부터 보이게
+  }, [columns.length, scroll]);
+
+  const chart = (
+    <HeatmapInteractionProvider>
+      <HeatmapInteractionBoundary>
+        <HeatmapChart
+          className="w-full"
+          colorScale={cellColor}
+          data={columns}
+          gap={gap}
+          key={`${columns.length}-${narrow}`}
+          layout="fluid"
+          margin={{ top, right, bottom: 0, left }}
+          weekStartDay={1}
+        >
+          <HeatmapCells
+            colorScale={cellColor}
+            cornerRadius={narrow ? 3 : 4}
+            inactiveOpacity={0.55}
+            inactiveScale={0.92}
+          />
+          <HeatmapXAxis />
+          {!scroll && (
+            <HeatmapYAxis tickFilter={narrow && columns.length > 18 ? "odd" : "all"} />
+          )}
+          <HeatmapTooltip
+            formatLabel={(count) =>
+              count < -1e8 ? "데이터 없음" : `시가 대비 ${pct(count)}`
+            }
+          />
+        </HeatmapChart>
+      </HeatmapInteractionBoundary>
+    </HeatmapInteractionProvider>
+  );
+
   return (
     <>
-      <div style={{ maxWidth: columns.length * 30 + 26 }}>
-      <HeatmapInteractionProvider>
-        <HeatmapInteractionBoundary>
-          <HeatmapChart
-            className="w-full"
-            colorScale={cellColor}
-            data={columns}
-            gap={narrow ? 2 : 3}
-            key={columns.length}
-            layout="fluid"
-            margin={{ top: 24, right: 2, bottom: 0, left: 24 }}
-            weekStartDay={1}
-          >
-            <HeatmapCells
-              colorScale={cellColor}
-              cornerRadius={narrow ? 3 : 4}
-              inactiveOpacity={0.55}
-              inactiveScale={0.92}
-            />
-            <HeatmapXAxis />
-            <HeatmapYAxis tickFilter="all" />
-            <HeatmapTooltip
-              formatLabel={(count) =>
-                count < -1e8 ? "데이터 없음" : `시가 대비 ${pct(count)}`
-              }
-            />
-          </HeatmapChart>
-        </HeatmapInteractionBoundary>
-      </HeatmapInteractionProvider>
-      </div>
+      {scroll ? (
+        <div className="flex">
+          {/* 옆으로 밀어도 요일 글자는 그대로 */}
+          <div className="relative w-6 shrink-0" style={{ height: top + pitch * 7 }}>
+            {["월", "화", "수", "목", "금", "토", "일"].map((l, r) => (
+              <span
+                className="absolute right-1.5 -translate-y-1/2 text-[11px] text-white/50"
+                key={l}
+                style={{ top: top + r * pitch + (pitch - gap) / 2 }}
+              >
+                {l}
+              </span>
+            ))}
+          </div>
+          <div className="min-w-0 flex-1 overflow-x-auto pb-2" ref={scroller}>
+            <div style={{ width: columns.length * pitch + left + right }}>{chart}</div>
+          </div>
+        </div>
+      ) : (
+        <div style={{ maxWidth: columns.length * 30 + 26 }}>{chart}</div>
+      )}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-white/45">
         <div className="flex items-center gap-1.5">
           <span>하락</span>
@@ -350,7 +396,7 @@ function Heatmap({ days }: { days: Day[] }) {
           ))}
           <span>상승</span>
         </div>
-        {capped && <span>최근 {narrow ? "4개월" : "1년"}만 보여요</span>}
+        {scroll && <span>← 옆으로 밀면 지난 날짜가 나와요</span>}
       </div>
     </>
   );
@@ -449,6 +495,103 @@ function ThisWeek({ all }: { all: Day[] }) {
   );
 }
 
+interface Chunk {
+  label: string;
+  sub?: string;
+  ret: number;
+  live: boolean;
+}
+
+/** 기간에 맞춰 묶는다: 1달 = 주별, 3달·6달·1년 = 월별, 전체 = 연도별 */
+function chunkDays(days: Day[], period: PeriodId): Chunk[] {
+  const groups = new Map<string, Day[]>();
+  for (const d of days) {
+    let key: string;
+    if (period === "1m") {
+      const mon = new Date(d.date);
+      mon.setDate(mon.getDate() - ((d.dow + 6) % 7));
+      key = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, "0")}-${String(mon.getDate()).padStart(2, "0")}`;
+    } else if (period === "all") {
+      key = String(d.date.getFullYear());
+    } else {
+      key = `${d.date.getFullYear()}-${String(d.date.getMonth() + 1).padStart(2, "0")}`;
+    }
+    const list = groups.get(key) ?? [];
+    list.push(d);
+    groups.set(key, list);
+  }
+  const multiYear =
+    days.length > 0 && days[0].date.getFullYear() !== days.at(-1)?.date.getFullYear();
+  return [...groups.entries()].map(([key, list]) => {
+    const first = list[0];
+    const lastDay = list[list.length - 1];
+    const ret = (lastDay.close / first.open - 1) * 100;
+    const live = list.some((d) => !d.done);
+    if (period === "1m") {
+      const [, m, dd] = key.split("-").map(Number);
+      return { label: `${m}/${dd}`, sub: "주", ret, live };
+    }
+    if (period === "all") return { label: key, sub: "년", ret, live };
+    const [y, m] = key.split("-").map(Number);
+    return {
+      label: `${m}월`,
+      sub: multiYear && (m === 1 || key === [...groups.keys()][0]) ? `'${String(y).slice(2)}` : undefined,
+      ret,
+      live,
+    };
+  });
+}
+
+function PeriodFlow({ days, period }: { days: Day[]; period: PeriodId }) {
+  const chunks = useMemo(() => chunkDays(days, period), [days, period]);
+  const first = days[0];
+  const lastDay = days.at(-1);
+  const total = first && lastDay ? (lastDay.close / first.open - 1) * 100 : 0;
+  const ups = chunks.filter((c) => c.ret > 0).length;
+  const unit = period === "1m" ? "주" : period === "all" ? "해" : "달";
+  return (
+    <div>
+      <div
+        className="grid gap-1.5"
+        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(58px, 1fr))" }}
+      >
+        {chunks.map((c, i) => (
+          <motion.div
+            animate={{ opacity: 1, scale: 1 }}
+            className="rounded-xl px-1 py-2.5 text-center"
+            initial={{ opacity: 0, scale: 0.9 }}
+            key={`${period}-${c.label}-${i}`}
+            style={{ background: cellColor(c.ret) }}
+            transition={{ ...SPRING, delay: Math.min(i * 0.03, 0.4) }}
+          >
+            <div className="font-semibold text-[12px] text-white/85">
+              {c.sub && period !== "1m" && period !== "all" && (
+                <span className="mr-0.5 text-[10px] text-white/60">{c.sub}</span>
+              )}
+              {c.label}
+            </div>
+            <div className="mt-1 font-semibold text-[12px] text-white tabular-nums">
+              {pct(c.ret, 1)}
+            </div>
+            {c.live && <div className="mt-0.5 text-[10px] text-white/75">진행 중</div>}
+          </motion.div>
+        ))}
+      </div>
+      <div className="mt-3 flex justify-between text-[13px]">
+        <span className="text-white/45">
+          기간 누적 · {chunks.length}{unit} 중 {ups}{unit} 상승
+        </span>
+        <span className="font-semibold tabular-nums" style={{ color: toneOf(total) }}>
+          {pct(total)}
+        </span>
+      </div>
+      <p className="mt-2 text-[11.5px] text-white/35">
+        첫 칸은 기간이 시작된 날부터, 마지막 칸은 지금까지 계산해요.
+      </p>
+    </div>
+  );
+}
+
 function WeekendCompare({ days }: { days: Day[] }) {
   const rows = [
     { label: "평일 (월~금)", s: summarize(days.filter((d) => d.dow >= 1 && d.dow <= 5)) },
@@ -520,11 +663,16 @@ function App() {
     [done, span]
   );
   const stats = useMemo(() => statsByDow(picked), [picked]);
+  /** 흐름 칸에는 진행 중인 오늘도 넣는다 */
+  const flowDays = useMemo(() => {
+    const live = all?.filter((d) => !d.done) ?? [];
+    return [...picked, ...live];
+  }, [picked, all]);
   const last = all?.at(-1);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-3">
         <div>
           <div className="flex items-center gap-2 text-[13px] text-white/45">
             <span className="inline-block size-2 rounded-full bg-[#f7931a]" />
@@ -543,7 +691,9 @@ function App() {
             </div>
           )}
         </div>
-        <div className="flex items-center gap-2">
+      </header>
+
+        <div className="sticky top-0 z-40 -mx-4 mb-4 flex items-center justify-between gap-2 bg-[#0e1014]/85 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6">
           <Segmented id="period" items={PERIODS} onChange={setPeriod} value={period} />
           <motion.button
             aria-label="새로고침"
@@ -568,7 +718,6 @@ function App() {
             </motion.svg>
           </motion.button>
         </div>
-      </header>
 
       <AnimatePresence>
         {error && (
@@ -618,9 +767,25 @@ function App() {
           </Panel>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Panel delay={0.15} sub="월요일 오전 9시부터 지금까지" title="이번 주">
-              <ThisWeek all={all} />
-            </Panel>
+            {period === "1w" ? (
+              <Panel delay={0.15} sub="월요일 오전 9시부터 지금까지" title="이번 주">
+                <ThisWeek all={all} />
+              </Panel>
+            ) : (
+              <Panel
+                delay={0.15}
+                sub={
+                  period === "1m"
+                    ? "주별 등락 (월요일 시가 → 일요일 종가)"
+                    : period === "all"
+                      ? "연도별 등락"
+                      : "월별 등락"
+                }
+                title="기간 흐름"
+              >
+                <PeriodFlow days={flowDays} period={period} />
+              </Panel>
+            )}
             <Panel delay={0.2} sub="선택한 기간 기준" title="평일 vs 주말">
               <WeekendCompare days={picked} />
             </Panel>
