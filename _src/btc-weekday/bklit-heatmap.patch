@@ -1,0 +1,78 @@
+Only in a/charts/heatmap: __tests__
+diff -ru a/charts/heatmap/heatmap-chart.tsx b/charts/heatmap/heatmap-chart.tsx
+--- a/charts/heatmap/heatmap-chart.tsx	2026-12-19 14:29:18.351809012 +0000
++++ b/charts/heatmap/heatmap-chart.tsx	2026-12-19 14:34:33.761148091 +0000
+@@ -675,8 +675,8 @@
+     [colorScaleProp, levelStyles]
+   );
+   const fillScale = useMemo(
+-    () => buildHeatmapFillScale(levelStyles),
+-    [levelStyles]
++    () => colorScaleProp ?? buildHeatmapFillScale(levelStyles),
++    [colorScaleProp, levelStyles]
+   );
+ 
+   const revealDurationMs = resolveHeatmapWaveTiming({
+diff -ru a/charts/heatmap/heatmap-utils.ts b/charts/heatmap/heatmap-utils.ts
+--- a/charts/heatmap/heatmap-utils.ts	2026-12-19 14:29:18.351809012 +0000
++++ b/charts/heatmap/heatmap-utils.ts	2026-12-19 14:30:36.674176526 +0000
+@@ -216,11 +216,13 @@
+   });
+ }
+ 
+-const heatmapTooltipMonthFmt = new Intl.DateTimeFormat("en-US", {
++const heatmapTooltipMonthFmt = new Intl.DateTimeFormat("ko-KR", {
++  year: "numeric",
+   month: "long",
++  day: "numeric",
+ });
+ 
+-const heatmapTooltipWeekdayFmt = new Intl.DateTimeFormat("en-US", {
++const heatmapTooltipWeekdayFmt = new Intl.DateTimeFormat("ko-KR", {
+   weekday: "long",
+ });
+ 
+@@ -243,9 +245,7 @@
+ 
+ /** Tooltip header date — e.g. `January 20th 2026`. */
+ export function formatHeatmapTooltipDate(date: Date): string {
+-  const month = heatmapTooltipMonthFmt.format(date);
+-  const day = formatHeatmapOrdinalDay(date.getDate());
+-  return `${month} ${day} ${date.getFullYear()}`;
++  return heatmapTooltipMonthFmt.format(date);
+ }
+ 
+ /** Tooltip weekday line — e.g. `Monday`. */
+@@ -264,13 +264,13 @@
+ 
+ /** Sunday-first day labels for heatmap row bins. */
+ export const HEATMAP_DAY_LABELS = [
+-  "Sun",
+-  "Mon",
+-  "Tue",
+-  "Wed",
+-  "Thu",
+-  "Fri",
+-  "Sat",
++  "일",
++  "월",
++  "화",
++  "수",
++  "목",
++  "금",
++  "토",
+ ] as const;
+ 
+ /** First row of the grid — `0` = Sunday (GitHub default). */
+diff -ru a/charts/heatmap/heatmap-x-axis.tsx b/charts/heatmap/heatmap-x-axis.tsx
+--- a/charts/heatmap/heatmap-x-axis.tsx	2026-12-19 14:29:18.351809012 +0000
++++ b/charts/heatmap/heatmap-x-axis.tsx	2026-12-19 14:30:39.991348860 +0000
+@@ -11,7 +11,7 @@
+   className?: string;
+ }
+ 
+-const monthFmt = new Intl.DateTimeFormat("en-US", { month: "short" });
++const monthFmt = new Intl.DateTimeFormat("ko-KR", { month: "short" });
+ 
+ export const HeatmapXAxis = memo(function HeatmapXAxis({
+   className,
