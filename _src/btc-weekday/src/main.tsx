@@ -43,6 +43,7 @@ import {
   statsByDow,
   summarize,
 } from "./data";
+import type { Contribution } from "./correct";
 import { type Backtest, type DailyResult, type HourlyResult, type HourlySlot, type Prediction, runDaily, runHourly } from "./forecast";
 
 const UP = "#f04452";
@@ -1389,8 +1390,23 @@ function Disclosure({ title, children }: { title: string; children: ReactNode })
   );
 }
 
-function PredCard({ title, sub, pred, delay = 0 }: { title: string; sub: string; pred: Prediction; delay?: number }) {
-  const lv = levelOf(pred.p);
+function PredCard({
+  title,
+  sub,
+  p,
+  other,
+  corr,
+  delay = 0,
+}: {
+  title: string;
+  sub: string;
+  p: number;
+  /** 다른 쪽(기본 또는 보정) 확률 */
+  other: number;
+  corr: boolean;
+  delay?: number;
+}) {
+  const lv = levelOf(p);
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
@@ -1403,7 +1419,7 @@ function PredCard({ title, sub, pred, delay = 0 }: { title: string; sub: string;
         <span className="whitespace-nowrap text-[11.5px] text-white/40">{sub}</span>
       </div>
       <div className="mt-3">
-        <ProbGauge p={pred.p} />
+        <ProbGauge p={p} />
       </div>
       <div className="mt-2 text-center">
         <div className="whitespace-nowrap font-bold text-[20px] leading-tight sm:text-[24px]" style={{ color: lv.color }}>
@@ -1411,7 +1427,17 @@ function PredCard({ title, sub, pred, delay = 0 }: { title: string; sub: string;
         </div>
         <div className="mt-0.5 text-[12px] text-white/40 tabular-nums">
           오를 확률{" "}
-          <NumberFlow format={{ maximumFractionDigits: 1, minimumFractionDigits: 1 }} suffix="%" value={pred.p * 100} />
+          <NumberFlow format={{ maximumFractionDigits: 1, minimumFractionDigits: 1 }} suffix="%" value={p * 100} />
+        </div>
+        <div className="mt-1 text-[11px] text-white/30 tabular-nums">
+          {corr ? "기본" : "보정"} {(other * 100).toFixed(1)}%
+          {Math.abs(p - other) >= 0.001 && (
+            <span style={{ color: (corr ? p - other : other - p) > 0 ? UP : DOWN }}>
+              {" "}
+              ({corr ? "보정" : "보정하면"} {(corr ? p - other : other - p) > 0 ? "+" : ""}
+              {((corr ? p - other : other - p) * 100).toFixed(1)}%p)
+            </span>
+          )}
         </div>
       </div>
     </motion.div>
@@ -1485,7 +1511,8 @@ function BacktestRow({ title, bt, unit }: { title: string; bt: Backtest; unit: s
   );
 }
 
-function HourTimeline({ slots }: { slots: HourlySlot[] }) {
+function HourTimeline({ slots, corr }: { slots: HourlySlot[]; corr: boolean }) {
+  const pOf = (s: HourlySlot) => (corr ? s.pc : s.pred.p);
   const [sel, setSel] = useState<number | null>(null);
   const picked = sel != null ? slots[sel] : null;
   return (
@@ -1494,7 +1521,7 @@ function HourTimeline({ slots }: { slots: HourlySlot[] }) {
         <div className="relative grid grid-cols-6 rounded-2xl border border-white/[0.06] bg-[#1b1f27] p-1">
           <div className="pointer-events-none absolute inset-x-6 top-1/2 h-px bg-white/[0.06]" />
           {slots.map((s, i) => {
-            const lv = levelOf(s.pred.p);
+            const lv = levelOf(pOf(s));
             const on = sel === i;
             return (
               <button
@@ -1543,10 +1570,14 @@ function HourTimeline({ slots }: { slots: HourlySlot[] }) {
               {DOW_LABEL[picked.dow]} {picked.hour}시{picked.live ? " (지금)" : ""}
             </b>{" "}
             · 오를 확률{" "}
-            <b className="tabular-nums" style={{ color: levelOf(picked.pred.p).color }}>
-              {(picked.pred.p * 100).toFixed(1)}%
+            <b className="tabular-nums" style={{ color: levelOf(pOf(picked)).color }}>
+              {(pOf(picked) * 100).toFixed(1)}%
             </b>{" "}
-            · {levelOf(picked.pred.p).word}
+            · {levelOf(pOf(picked)).word}
+            <span className="text-white/40 tabular-nums">
+              {" "}
+              ({corr ? `기본 ${(picked.pred.p * 100).toFixed(1)}%` : `보정 ${(picked.pc * 100).toFixed(1)}%`})
+            </span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {picked.pred.factors.map((f) => (
                 <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[11px] text-white/50 tabular-nums" key={f.label}>
@@ -1598,22 +1629,28 @@ interface PastCol {
   sub: string;
   detail: string;
   p: number;
+  /** 기본 / 보정 확률 */
+  pb: number;
+  pc: number;
   ret: number | null;
   live: boolean;
 }
 
-const isHit = (c: PastCol) => c.ret != null && c.ret !== 0 && c.p > 0.5 === c.ret > 0;
+const hitWith = (p: number, ret: number | null) => ret != null && ret !== 0 && p > 0.5 === ret > 0;
+const isHit = (c: PastCol) => hitWith(c.p, c.ret);
 
 function PastVsActual({
   daily,
   hourly,
   today,
   hourlyFailed,
+  corr,
 }: {
   daily: DailyResult;
   hourly: HourlyResult | null;
   today: Day | undefined;
   hourlyFailed: boolean;
+  corr: boolean;
 }) {
   const [mode, setMode] = usePref<PastMode>("pastMode", "day", oneOf(PAST_MODES));
   const [range, setRange] = usePref<Record<PastMode, string>>(
@@ -1638,7 +1675,9 @@ function PastVsActual({
           top: `${d.getMonth() + 1}/${d.getDate()}`,
           sub: DOW_LABEL[h.dow],
           detail: `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW_LABEL[h.dow]})`,
-          p: h.p,
+          p: corr ? h.pc : h.p,
+          pb: h.p,
+          pc: h.pc,
           ret: h.ret,
           live: false,
         };
@@ -1649,7 +1688,9 @@ function PastVsActual({
           top: `${today.date.getMonth() + 1}/${today.date.getDate()}`,
           sub: "오늘",
           detail: `오늘 ${today.date.getMonth() + 1}월 ${today.date.getDate()}일 (${DOW_LABEL[today.dow]}) · 진행 중`,
-          p: daily.today.p,
+          p: corr ? daily.corr.today : daily.today.p,
+          pb: daily.today.p,
+          pc: daily.corr.today,
           ret: today.ret,
           live: true,
         });
@@ -1662,7 +1703,9 @@ function PastVsActual({
       top: `${h.hour}시`,
       sub: h.hour === 0 ? DOW_LABEL[h.dow] : "",
       detail: `${DOW_LABEL[h.dow]}요일 ${h.hour}시`,
-      p: h.p,
+      p: corr ? h.pc : h.p,
+      pb: h.p,
+      pc: h.pc,
       ret: h.ret,
       live: false,
     }));
@@ -1672,15 +1715,18 @@ function PastVsActual({
       top: `${now.hour}시`,
       sub: "지금",
       detail: `${DOW_LABEL[now.dow]}요일 ${now.hour}시 · 진행 중 (1시간이 끝나야 결과가 나와요)`,
-      p: now.pred.p,
+      p: corr ? now.pc : now.pred.p,
+      pb: now.pred.p,
+      pc: now.pc,
       ret: null,
       live: true,
     });
     return past;
-  }, [mode, r.n, daily, hourly, today]);
+  }, [mode, r.n, daily, hourly, today, corr]);
 
   const done = cols.filter((c) => !c.live && c.ret != null && c.ret !== 0);
   const hits = done.filter(isHit).length;
+  const otherHits = done.filter((c) => hitWith(corr ? c.pb : c.pc, c.ret)).length;
   const ups = done.filter((c) => (c.ret ?? 0) > 0).length;
   const maxAbs = Math.max(0.0001, ...cols.map((c) => Math.abs(c.ret ?? 0)));
   const picked = cols.find((c) => c.key === sel) ?? null;
@@ -1737,7 +1783,8 @@ function PastVsActual({
               </span>
             </span>
             <span className="text-[12px] text-white/40 tabular-nums">
-              늘 '오른다'였다면 {ups}번 · 동전이면 약 {Math.round(done.length / 2)}번
+              {corr ? "기본" : "보정"}이었다면 {otherHits}번 · 늘 '오른다'였다면 {ups}번 · 동전이면 약{" "}
+              {Math.round(done.length / 2)}번
             </span>
           </div>
 
@@ -1831,8 +1878,12 @@ function PastVsActual({
               >
                 <b className="text-white/85">{picked.detail}</b>
                 <div className="mt-1 tabular-nums">
-                  예측: 오를 확률{" "}
+                  {corr ? "보정" : "기본"} 예측: 오를 확률{" "}
                   <b style={{ color: levelOf(picked.p).color }}>{(picked.p * 100).toFixed(1)}%</b> ({levelOf(picked.p).word})
+                  <span className="text-white/40">
+                    {" "}
+                    · {corr ? "기본" : "보정"} {((corr ? picked.pb : picked.pc) * 100).toFixed(1)}%
+                  </span>
                   {picked.ret != null && (
                     <>
                       {" "}· 실제{picked.live ? "(지금까지)" : ""}{" "}
@@ -1854,6 +1905,92 @@ function PastVsActual({
   );
 }
 
+const PRED_MODES = [
+  { id: "corr", label: "보정 예측" },
+  { id: "base", label: "기본 예측" },
+] as const;
+
+function CorrCompare({ title, base, corr }: { title: string; base: Backtest; corr: Backtest }) {
+  const diff = (corr.hit - base.hit) * 100;
+  // 이 정도 차이는 동전을 던져도 나올 수 있다 (대략 95% 범위)
+  const noise = 2 * Math.sqrt(0.25 / Math.max(1, base.n)) * 100;
+  return (
+    <div className="rounded-xl bg-white/[0.03] p-3.5">
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <span className="font-semibold text-[13.5px] text-white/85">{title}</span>
+        <span className="text-[11.5px] text-white/40 tabular-nums">{base.n.toLocaleString()}번 검증</span>
+      </div>
+      <div className="flex items-center gap-2 text-[13px] tabular-nums">
+        <span className="text-white/55">기본</span>
+        <b className="text-white/80">{(base.hit * 100).toFixed(1)}%</b>
+        <span className="text-white/30">→</span>
+        <span className="text-white/55">보정</span>
+        <b style={{ color: ORANGE }}>{(corr.hit * 100).toFixed(1)}%</b>
+        <span className="ml-auto font-semibold" style={{ color: diff > 0 ? UP : diff < 0 ? DOWN : FLAT }}>
+          {diff > 0 ? "+" : ""}
+          {diff.toFixed(1)}%p
+        </span>
+      </div>
+      <p className="mt-1.5 text-[11.5px] text-white/40 leading-relaxed">
+        {Math.abs(diff) < noise
+          ? `±${noise.toFixed(1)}%p 안쪽 차이라 우연일 수도 있어요.`
+          : diff > 0
+            ? "우연으로 보기엔 큰 차이로 좋아졌어요."
+            : "보정이 오히려 나빴어요. 기본 예측을 보세요."}
+      </p>
+    </div>
+  );
+}
+
+function WhyChips({ title, why }: { title: string; why: Contribution[] }) {
+  if (!why.length) return null;
+  const total = why.reduce((a, c) => a + c.pp, 0);
+  return (
+    <div>
+      <div className="mb-1.5 text-[12.5px] text-white/60">
+        {title}{" "}
+        <span className="tabular-nums" style={{ color: total > 0 ? UP : total < 0 ? DOWN : FLAT }}>
+          (합쳐서 약 {total > 0 ? "+" : ""}
+          {total.toFixed(1)}%p)
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {why.slice(0, 4).map((c) => (
+          <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/60" key={c.key}>
+            {c.text}{" "}
+            <b className="tabular-nums" style={{ color: c.pp > 0 ? UP : DOWN }}>
+              {c.pp > 0 ? "+" : ""}
+              {c.pp.toFixed(1)}%p
+            </b>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CorrExplain({ daily, hourly }: { daily: DailyResult; hourly: HourlyResult | null }) {
+  return (
+    <div className="space-y-3">
+      <p className="text-[12.5px] text-white/50 leading-relaxed">
+        기본 예측이 과거에 언제, 어느 쪽으로 빗나갔는지를 따로 배우는 두 번째 모델이에요. 기본 확률에 더해 직전
+        등락, 최근 흐름, 변동성, <b className="text-white/70">요즘 기본 예측이 잘 맞는지</b>와{" "}
+        <b className="text-white/70">어느 쪽으로 빗나가는지</b>를 보고 확률을 고쳐요. 매번 그 시점 이전 결과로만
+        배우고, 근거가 약하면 기본 예측 쪽으로 돌아가게 만들었어요.
+      </p>
+      <div className="grid gap-2.5 md:grid-cols-2">
+        <CorrCompare base={daily.backtest} corr={daily.corr.backtest} title="하루 · 최근 1년" />
+        {hourly && <CorrCompare base={hourly.backtest} corr={hourly.corr.backtest} title={`1시간 · 최근 ${hourly.testDays}일`} />}
+      </div>
+      <WhyChips title="오늘 보정 이유" why={daily.corr.why} />
+      {hourly && <WhyChips title={`지금(${hourly.next[0].hour}시) 보정 이유`} why={hourly.corr.why} />}
+      <p className="text-[11.5px] text-white/35 leading-relaxed">
+        내일과 뒤 시간대는 지금까지 끝난 결과로만 고쳐요. 보정도 과거 패턴이라 앞으로도 통한다는 보장은 없어요.
+      </p>
+    </div>
+  );
+}
+
 function Forecast({ all }: { all: Day[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
@@ -1868,13 +2005,23 @@ function Forecast({ all }: { all: Day[] }) {
   // 정각이 지나면 '지금' 칸이 한 칸씩 넘어간다
   const hourly = useMemo(() => (hours ? runHourly(hours, tick * 3_600_000) : null), [hours, tick]);
   const todayDay = all.at(-1);
-  const todayLv = levelOf(daily.today.p);
-  const dailyTrust = trustOf(daily.backtest);
-  const hourTrust = hourly ? trustOf(hourly.backtest) : null;
+  const [corrMode, setCorrMode] = usePref<"corr" | "base">("predMode", "corr", oneOf(PRED_MODES));
+  const corr = corrMode === "corr";
+  const todayP = corr ? daily.corr.today : daily.today.p;
+  const tmrP = corr ? daily.corr.tomorrow : daily.tomorrow.p;
+  const todayLv = levelOf(todayP);
+  const dailyTrust = trustOf(corr ? daily.corr.backtest : daily.backtest);
+  const hourTrust = hourly ? trustOf(corr ? hourly.corr.backtest : hourly.backtest) : null;
 
   return (
     <Panel id="sec-forecast" sub="요일 · 날짜(몇 월) · 시간대의 과거 통계를 합친 확률이에요" title="패턴 예측">
       <div ref={ref}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <Segmented id="pred-mode" items={PRED_MODES} onChange={setCorrMode} value={corrMode} />
+          <span className="text-[12px] text-white/40">
+            {corr ? "기본 예측이 과거에 틀린 방식을 배워서 고친 값" : "요일·달·시간대 통계만 쓴 값"}
+          </span>
+        </div>
         <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-2xl bg-white/[0.04] px-4 py-3 text-[15px] text-white/80">
           <span>
             오늘은{" "}
@@ -1891,11 +2038,20 @@ function Forecast({ all }: { all: Day[] }) {
 
         <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           <PredCard
-            pred={daily.today}
+            corr={corr}
+            other={corr ? daily.today.p : daily.corr.today}
+            p={todayP}
             sub={todayDay ? `지금까지 ${pct(todayDay.ret)}` : ""}
             title={`오늘 (${DOW_LABEL[daily.todayDow]})`}
           />
-          <PredCard delay={0.05} pred={daily.tomorrow} sub="오전 9시부터" title={`내일 (${DOW_LABEL[daily.tomorrowDow]})`} />
+          <PredCard
+            corr={corr}
+            delay={0.05}
+            other={corr ? daily.tomorrow.p : daily.corr.tomorrow}
+            p={tmrP}
+            sub="오전 9시부터"
+            title={`내일 (${DOW_LABEL[daily.tomorrowDow]})`}
+          />
         </div>
 
         <div className="mt-5">
@@ -1908,12 +2064,12 @@ function Forecast({ all }: { all: Day[] }) {
               {failed ? "1시간 봉을 받아오지 못했어요." : "1시간 봉을 불러오는 중이에요…"}
             </div>
           ) : (
-            <HourTimeline slots={hourly.next} />
+            <HourTimeline corr={corr} slots={hourly.next} />
           )}
         </div>
 
         <div className="mt-6">
-          <PastVsActual daily={daily} hourly={hourly} hourlyFailed={failed} today={todayDay} />
+          <PastVsActual corr={corr} daily={daily} hourly={hourly} hourlyFailed={failed} today={todayDay} />
         </div>
 
         <div className="mt-5 space-y-2">
@@ -1927,14 +2083,25 @@ function Forecast({ all }: { all: Day[] }) {
               </p>
             </div>
           </Disclosure>
+          <Disclosure title="보정은 뭘 고쳤나?">
+            <CorrExplain daily={daily} hourly={hourly} />
+          </Disclosure>
           <Disclosure title="과거에 얼마나 맞았나 (자세히)">
             <p className="mb-3 text-[12.5px] text-white/45">
               그날(그 시간) 이전 데이터만 가지고 똑같이 예측해서 실제 결과와 맞춰봤어요.
             </p>
             <div className="grid gap-2.5 md:grid-cols-2">
-              <BacktestRow bt={daily.backtest} title="하루 예측 · 최근 1년" unit="일" />
+              <BacktestRow
+                bt={corr ? daily.corr.backtest : daily.backtest}
+                title={`하루 ${corr ? "보정" : "기본"} 예측 · 최근 1년`}
+                unit="일"
+              />
               {hourly ? (
-                <BacktestRow bt={hourly.backtest} title={`1시간 예측 · 최근 ${hourly.testDays}일`} unit="시간" />
+                <BacktestRow
+                  bt={corr ? hourly.corr.backtest : hourly.backtest}
+                  title={`1시간 ${corr ? "보정" : "기본"} 예측 · 최근 ${hourly.testDays}일`}
+                  unit="시간"
+                />
               ) : (
                 <div className="grid place-items-center rounded-xl bg-white/[0.03] p-4 text-[13px] text-white/45">
                   1시간 검증은 데이터를 받은 뒤에 보여요.

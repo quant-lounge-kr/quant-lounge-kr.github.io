@@ -1,5 +1,6 @@
 // 요일 · 날짜(달) · 시간대 과거 통계를 합쳐 "오를 확률"을 계산하고,
 // 같은 방법을 과거에 썼다면 얼마나 맞혔는지(검증)도 함께 계산한다.
+import { type Contribution, DAY_CORR, HOUR_CORR, runCorrection } from "./correct";
 import { type Day, DOW_LABEL, type Hour } from "./data";
 
 const logit = (p: number) => Math.log(p / (1 - p));
@@ -145,13 +146,24 @@ export interface PastPoint {
   hour?: number;
   date?: Date;
   p: number;
+  /** 보정한 확률 */
+  pc: number;
   ret: number;
+}
+
+/** 보정 결과 */
+export interface Corrected {
+  today: number;
+  tomorrow: number;
+  backtest: Backtest;
+  why: Contribution[];
 }
 
 export interface DailyResult {
   history: PastPoint[];
   today: Prediction;
   tomorrow: Prediction;
+  corr: Corrected;
   todayDow: number;
   tomorrowDow: number;
   backtest: Backtest;
@@ -160,23 +172,41 @@ export interface DailyResult {
 /** done: 끝난 일봉(오래된 순). testDays: 마지막 며칠을 검증할지 */
 export function runDaily(done: Day[], today: Date, testDays = 365): DailyResult {
   const model = new DayModel();
-  const results: { p: number; up: boolean }[] = [];
-  const history: PastPoint[] = [];
-  const testFrom = done.length - testDays;
-  done.forEach((d, i) => {
-    if (i >= testFrom && model.all.n > 200) {
-      const p = model.predict(d.dow, MONTH(d.date)).p;
-      history.push({ t: d.t, dow: d.dow, date: d.date, p, ret: d.ret });
-      if (d.ret !== 0) results.push({ p, up: d.ret > 0 });
-    }
+  // 모든 날의 기본 확률 (그날 이전 데이터만으로)
+  const baseP = done.map((d) => {
+    const p = model.all.n > 200 ? model.predict(d.dow, MONTH(d.date)).p : Number.NaN;
     model.add(d);
+    return p;
   });
   const tmr = new Date(today);
   tmr.setDate(tmr.getDate() + 1);
+  const todayPred = model.predict(today.getDay(), MONTH(today));
+  const tmrPred = model.predict(tmr.getDay(), MONTH(tmr));
+  const corr = runCorrection(
+    done.map((d, i) => ({ p: baseP[i], ret: d.ret })),
+    [todayPred.p, tmrPred.p],
+    DAY_CORR
+  );
+
+  const results: { p: number; up: boolean }[] = [];
+  const resultsC: { p: number; up: boolean }[] = [];
+  const history: PastPoint[] = [];
+  const testFrom = done.length - testDays;
+  done.forEach((d, i) => {
+    const p = baseP[i];
+    if (i < testFrom || !Number.isFinite(p)) return;
+    const pc = Number.isFinite(corr.hist[i]) ? corr.hist[i] : p;
+    history.push({ t: d.t, dow: d.dow, date: d.date, p, pc, ret: d.ret });
+    if (d.ret !== 0) {
+      results.push({ p, up: d.ret > 0 });
+      resultsC.push({ p: pc, up: d.ret > 0 });
+    }
+  });
   return {
     history,
-    today: model.predict(today.getDay(), MONTH(today)),
-    tomorrow: model.predict(tmr.getDay(), MONTH(tmr)),
+    today: todayPred,
+    tomorrow: tmrPred,
+    corr: { today: corr.next[0], tomorrow: corr.next[1], backtest: score(resultsC), why: corr.why },
     todayDow: today.getDay(),
     tomorrowDow: tmr.getDay(),
     backtest: score(results),
@@ -188,12 +218,15 @@ export interface HourlySlot {
   hour: number;
   live: boolean;
   pred: Prediction;
+  /** 보정한 확률 */
+  pc: number;
 }
 
 export interface HourlyResult {
   history: PastPoint[];
   next: HourlySlot[];
   backtest: Backtest;
+  corr: { backtest: Backtest; why: Contribution[] };
   testDays: number;
 }
 
@@ -203,23 +236,45 @@ const KST = 9 * HOUR_MS;
 /** hours: 끝난 1시간 봉(오래된 순). 지금부터 count시간 예측 */
 export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90): HourlyResult {
   const model = new HourModel();
-  const results: { p: number; up: boolean }[] = [];
-  const history: PastPoint[] = [];
-  const testFrom = now - testDays * 24 * HOUR_MS;
-  for (const h of hours) {
-    if (h.t >= testFrom) {
-      const p = model.predict(h.dow, h.hour).p;
-      history.push({ t: h.t, dow: h.dow, hour: h.hour, p, ret: h.ret });
-      if (h.ret !== 0) results.push({ p, up: h.ret > 0 });
-    }
+  // 처음 2주는 표본이 너무 적어 기본 확률을 만들지 않는다
+  const baseP = hours.map((h) => {
+    const p = model.all.n > 24 * 14 ? model.predict(h.dow, h.hour).p : Number.NaN;
     model.add(h);
-  }
+    return p;
+  });
   const start = Math.floor(now / HOUR_MS) * HOUR_MS;
-  const next = Array.from({ length: count }, (_, i) => {
+  const slots = Array.from({ length: count }, (_, i) => {
     const k = new Date(start + i * HOUR_MS + KST);
     const dow = k.getUTCDay();
     const hour = k.getUTCHours();
     return { dow, hour, live: i === 0, pred: model.predict(dow, hour) };
   });
-  return { history, next, backtest: score(results), testDays };
+  const corr = runCorrection(
+    hours.map((h, i) => ({ p: baseP[i], ret: h.ret })),
+    slots.map((s) => s.pred.p),
+    HOUR_CORR
+  );
+  const next = slots.map((s, i) => ({ ...s, pc: corr.next[i] }));
+
+  const results: { p: number; up: boolean }[] = [];
+  const resultsC: { p: number; up: boolean }[] = [];
+  const history: PastPoint[] = [];
+  const testFrom = now - testDays * 24 * HOUR_MS;
+  hours.forEach((h, i) => {
+    const p = baseP[i];
+    if (h.t < testFrom || !Number.isFinite(p)) return;
+    const pc = Number.isFinite(corr.hist[i]) ? corr.hist[i] : p;
+    history.push({ t: h.t, dow: h.dow, hour: h.hour, p, pc, ret: h.ret });
+    if (h.ret !== 0) {
+      results.push({ p, up: h.ret > 0 });
+      resultsC.push({ p: pc, up: h.ret > 0 });
+    }
+  });
+  return {
+    history,
+    next,
+    backtest: score(results),
+    corr: { backtest: score(resultsC), why: corr.why },
+    testDays,
+  };
 }
