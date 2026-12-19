@@ -115,10 +115,12 @@ function solidColor(v: number | null | undefined) {
 
 /** 켜기 / 끄기 스위치 */
 function OnOff({
+  id,
   label,
   on,
   onChange,
 }: {
+  id: string;
   label: string;
   on: boolean;
   onChange: (v: boolean) => void;
@@ -126,7 +128,7 @@ function OnOff({
   return (
     <div className="inline-flex items-center gap-2">
       <span className="text-[12.5px] text-white/55">{label}</span>
-      <LayoutGroup id={`onoff-${label}`}>
+      <LayoutGroup id={`onoff-${id}`}>
         <div className="inline-flex rounded-full bg-white/[0.06] p-0.5">
           {[
             { v: true, t: "켜기" },
@@ -792,15 +794,18 @@ const HOUR_METRICS = [
 ] as const;
 type HourMetric = (typeof HOUR_METRICS)[number]["id"];
 
-function hourColor(c: HourCell, metric: HourMetric, volMax: number) {
+function hourColor(c: HourCell, metric: HourMetric, volMax: number, volMid: number, intensity: boolean) {
   if (c.n === 0) return "#1a1d24";
   if (metric === "vol") {
+    // 끄기: 가운데값보다 크면 주황, 작으면 회색
+    if (!intensity) return c.absMove >= volMid ? ORANGE : "#3a3f4b";
     const t = 0.15 + 0.85 * Math.min(c.absMove / (volMax || 1), 1);
     return mix(ORANGE, t);
   }
   const v = metric === "win" ? c.winRate - 50 : c.mean;
   const cap = metric === "win" ? 10 : 0.12;
   if (Math.abs(v) < (metric === "win" ? 0.5 : 0.003)) return "#3a3f4b";
+  if (!intensity) return v > 0 ? UP : DOWN;
   return mix(v > 0 ? UP : DOWN, 0.25 + 0.75 * Math.min(Math.abs(v) / cap, 1));
 }
 
@@ -819,6 +824,7 @@ function HourHeatmap() {
   const [period, setPeriod] = useState<HourPeriod>("1y");
   const [metric, setMetric] = useState<HourMetric>("win");
   const [sel, setSel] = useState<HourCell | null>(null);
+  const [intensity, setIntensity] = useState(true);
 
   useEffect(() => {
     if (!inView || hours) return;
@@ -836,6 +842,8 @@ function HourHeatmap() {
 
   const flat = grid?.flat() ?? [];
   const volMax = Math.max(0, ...flat.map((c) => c.absMove));
+  const volSorted = flat.map((c) => c.absMove).sort((x, y) => x - y);
+  const volMid = volSorted[volSorted.length >> 1] ?? 0;
   const score = (c: HourCell) =>
     metric === "win" ? c.winRate : metric === "mean" ? c.mean : c.absMove;
   const best = flat.reduce<HourCell | null>((a, c) => (!a || score(c) > score(a) ? c : a), null);
@@ -858,6 +866,7 @@ function HourHeatmap() {
         />
       }
       sub="1시간 봉 · 한국 시간 기준 (예: 22시 = 밤 10시~11시)"
+      subRight={<OnOff id="hour" label="색 강도" on={intensity} onChange={setIntensity} />}
       title="시간대 × 요일"
     >
       <div ref={ref}>
@@ -898,7 +907,7 @@ function HourHeatmap() {
                   const on = shown?.dow === c.dow && shown?.hour === c.hour;
                   return (
                     <motion.button
-                      animate={{ backgroundColor: hourColor(c, metric, volMax) }}
+                      animate={{ backgroundColor: hourColor(c, metric, volMax, volMid, intensity) }}
                       className="h-[18px] rounded-[4px]"
                       key={c.dow}
                       onClick={() => setSel(c)}
@@ -930,7 +939,7 @@ function HourHeatmap() {
                   const on = shown?.dow === c.dow && shown?.hour === c.hour;
                   return (
                     <motion.button
-                      animate={{ backgroundColor: hourColor(c, metric, volMax) }}
+                      animate={{ backgroundColor: hourColor(c, metric, volMax, volMid, intensity) }}
                       className="h-[30px] rounded-[5px]"
                       key={c.hour}
                       onClick={() => setSel(c)}
@@ -962,6 +971,49 @@ function HourHeatmap() {
             <span className="text-white/40">{shown.n}번</span>
           </div>
         )}
+        <div className="mt-3 flex items-center gap-1.5 text-[12px] text-white/45">
+          {metric === "vol" ? (
+            <>
+              <span>잔잔</span>
+              {(intensity ? [0.1, 0.3, 0.5, 0.7, 0.9] : [0.2, 0.8]).map((f) => (
+                <span
+                  className="size-3 rounded-[3px]"
+                  key={f}
+                  style={{
+                    background: intensity
+                      ? mix(ORANGE, 0.15 + 0.85 * f)
+                      : f < 0.5
+                        ? "#3a3f4b"
+                        : ORANGE,
+                  }}
+                />
+              ))}
+              <span>출렁</span>
+              {!intensity && <span className="ml-2 text-white/35">가운데보다 크면 주황</span>}
+            </>
+          ) : (
+            <>
+              <span>약함</span>
+              {(intensity ? [-10, -6, -3, 0, 3, 6, 10] : [-10, 0, 10]).map((v) => (
+                <span
+                  className="size-3 rounded-[3px]"
+                  key={v}
+                  style={{
+                    background:
+                      v === 0
+                        ? "#3a3f4b"
+                        : intensity
+                          ? mix(v > 0 ? UP : DOWN, 0.25 + 0.75 * Math.min(Math.abs(v) / 10, 1))
+                          : v > 0
+                            ? UP
+                            : DOWN,
+                  }}
+                />
+              ))}
+              <span>강함</span>
+            </>
+          )}
+        </div>
         <p className="mt-2 text-[12px] text-white/40">
           칸을 {narrow ? "누르면" : "가리키면"} 자세히 보여요. 한 칸은 같은 요일·같은 시간 1시간 봉을 모은 거예요
           (1년이면 약 52번).
@@ -1238,7 +1290,7 @@ function App() {
             delay={0.05}
             right={<PeriodPicker id="p-heat" onChange={setHeatPeriod} value={heatPeriod} />}
             sub={rangeText(heatDays)}
-            subRight={<OnOff label="색 강도" on={intensity} onChange={setIntensity} />}
+            subRight={<OnOff id="heat" label="색 강도" on={intensity} onChange={setIntensity} />}
             title="날짜별"
           >
             <p className="-mt-1 mb-3 text-[12.5px] text-white/40">
