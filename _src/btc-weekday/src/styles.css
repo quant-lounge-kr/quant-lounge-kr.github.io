@@ -71,3 +71,6 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

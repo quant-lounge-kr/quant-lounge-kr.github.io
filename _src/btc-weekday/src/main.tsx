@@ -77,6 +77,42 @@ const dateKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 const shortDate = (d: Date) =>
   d.toLocaleDateString("ko-KR", { year: "2-digit", month: "numeric", day: "numeric" });
 
+/* ---------- 고른 설정 기억하기 ---------- */
+const PREFS_KEY = "btcw-prefs-v1";
+const prefs: Record<string, unknown> = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+})();
+let prefsTimer = 0;
+function savePrefs() {
+  clearTimeout(prefsTimer);
+  prefsTimer = window.setTimeout(() => {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      /* 무시 */
+    }
+  }, 200);
+}
+const oneOf =
+  <T,>(items: readonly { id: T }[]) =>
+  (v: unknown): v is T =>
+    items.some((it) => it.id === v);
+const isBool = (v: unknown): v is boolean => typeof v === "boolean";
+
+/** useState 와 같지만 고른 값을 기억했다가 다음에 열 때 되살린다 */
+function usePref<T>(key: string, def: T, valid: (v: unknown) => boolean) {
+  const [v, setV] = useState<T>(() => (key in prefs && valid(prefs[key]) ? (prefs[key] as T) : def));
+  useEffect(() => {
+    prefs[key] = v;
+    savePrefs();
+  }, [key, v]);
+  return [v, setV] as const;
+}
+
 function useNarrow(px = 640) {
   const q = `(max-width: ${px - 1}px)`;
   const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
@@ -221,6 +257,7 @@ function Segmented<T extends string>({
           const active = it.id === value;
           return (
             <motion.button
+              aria-pressed={active}
               className={`relative rounded-full px-3 py-1.5 font-medium text-[13px] transition-colors sm:px-3.5 sm:text-sm ${
                 active ? "text-white" : "text-white/55 hover:text-white/80"
               }`}
@@ -252,7 +289,9 @@ function Panel({
   subRight,
   children,
   delay = 0,
+  id,
 }: {
+  id?: string;
   title: string;
   sub?: string;
   right?: React.ReactNode;
@@ -263,7 +302,8 @@ function Panel({
   return (
     <motion.section
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-3xl border border-white/[0.07] bg-[#15181e] p-5 sm:p-6"
+      className="scroll-mt-16 rounded-3xl border border-white/[0.07] bg-[#15181e] p-5 sm:p-6"
+      id={id}
       initial={{ opacity: 0, y: 16 }}
       transition={{ ...SPRING, delay }}
     >
@@ -892,10 +932,10 @@ function HourHeatmap() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
   const { hours, failed } = useHours(inView);
-  const [period, setPeriod] = useState<HourPeriod>("1y");
-  const [metric, setMetric] = useState<HourMetric>("win");
+  const [period, setPeriod] = usePref<HourPeriod>("hourPeriod", "1y", oneOf(HOUR_PERIODS));
+  const [metric, setMetric] = usePref<HourMetric>("hourMetric", "win", oneOf(HOUR_METRICS));
   const [sel, setSel] = useState<HourCell | null>(null);
-  const [intensity, setIntensity] = useState(true);
+  const [intensity, setIntensity] = usePref("hourIntensity", true, isBool);
 
   const grid = useMemo(() => {
     if (!hours) return null;
@@ -931,6 +971,7 @@ function HourHeatmap() {
       }
       sub="1시간 봉 · 한국 시간 기준 (예: 22시 = 밤 10시~11시)"
       subRight={<OnOff id="hour" label="색 강도" on={intensity} onChange={setIntensity} />}
+      id="sec-hour"
       title="시간대 × 요일"
     >
       <div ref={ref}>
@@ -1574,8 +1615,16 @@ function PastVsActual({
   today: Day | undefined;
   hourlyFailed: boolean;
 }) {
-  const [mode, setMode] = useState<PastMode>("day");
-  const [range, setRange] = useState<Record<PastMode, string>>({ day: "2w", hour: "1d" });
+  const [mode, setMode] = usePref<PastMode>("pastMode", "day", oneOf(PAST_MODES));
+  const [range, setRange] = usePref<Record<PastMode, string>>(
+    "pastRange",
+    { day: "2w", hour: "1d" },
+    (v) =>
+      !!v &&
+      typeof v === "object" &&
+      oneOf(PAST_RANGES.day)((v as Record<string, unknown>).day) &&
+      oneOf(PAST_RANGES.hour)((v as Record<string, unknown>).hour)
+  );
   const [sel, setSel] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const r = PAST_RANGES[mode].find((x) => x.id === range[mode]) ?? PAST_RANGES[mode][0];
@@ -1824,7 +1873,7 @@ function Forecast({ all }: { all: Day[] }) {
   const hourTrust = hourly ? trustOf(hourly.backtest) : null;
 
   return (
-    <Panel sub="요일 · 날짜(몇 월) · 시간대의 과거 통계를 합친 확률이에요" title="패턴 예측">
+    <Panel id="sec-forecast" sub="요일 · 날짜(몇 월) · 시간대의 과거 통계를 합친 확률이에요" title="패턴 예측">
       <div ref={ref}>
         <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-2xl bg-white/[0.04] px-4 py-3 text-[15px] text-white/80">
           <span>
@@ -2076,6 +2125,107 @@ function UpdateBanner() {
   );
 }
 
+/* ---------- 섹션 바로 가기 ---------- */
+const NAV = [
+  { id: "sec-forecast", label: "예측" },
+  { id: "sec-dow", label: "요일별" },
+  { id: "sec-heat", label: "날짜별" },
+  { id: "sec-vol", label: "변동성" },
+  { id: "sec-hour", label: "시간대" },
+  { id: "sec-cmp", label: "비교" },
+  { id: "sec-flow", label: "흐름" },
+  { id: "sec-wk", label: "평일·주말" },
+] as const;
+
+function JumpNav() {
+  const [active, setActive] = useState<string>(NAV[0].id);
+  const [stuck, setStuck] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const jumping = useRef(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (Date.now() < jumping.current) return;
+      let cur: string = NAV[0].id;
+      for (const n of NAV) {
+        const el = document.getElementById(n.id);
+        if (el && el.getBoundingClientRect().top <= 90) cur = n.id;
+      }
+      // 맨 아래에 닿으면 마지막 칸
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = NAV.at(-1)!.id;
+      setActive(cur);
+      setStuck((sentinel.current?.getBoundingClientRect().top ?? 1) < 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // 지금 칸이 칩 줄 밖에 있으면 보이게 옆으로 민다
+  useEffect(() => {
+    const b = bar.current;
+    const chip = b?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (!b || !chip) return;
+    const l = chip.offsetLeft - 12;
+    const r = chip.offsetLeft + chip.offsetWidth + 12;
+    if (l < b.scrollLeft) b.scrollTo({ left: l, behavior: "smooth" });
+    else if (r > b.scrollLeft + b.clientWidth) b.scrollTo({ left: r - b.clientWidth, behavior: "smooth" });
+  }, [active]);
+
+  const go = (id: string) => {
+    setActive(id);
+    jumping.current = Date.now() + 900;
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <>
+      <div ref={sentinel} />
+      <nav
+        aria-label="섹션 바로 가기"
+        className={`-mx-4 sticky top-0 z-40 mb-4 px-4 py-2 transition-[background-color,box-shadow] duration-200 sm:-mx-6 sm:px-6 ${
+          stuck ? "bg-[#0e1014]/85 shadow-[0_8px_20px_-14px_rgba(0,0,0,0.9)] backdrop-blur-md" : ""
+        }`}
+      >
+        <LayoutGroup id="jump-nav">
+          <div className="no-scrollbar flex gap-1 overflow-x-auto" ref={bar}>
+            {NAV.map((n) => {
+              const on = active === n.id;
+              return (
+                <button
+                  aria-current={on ? "true" : undefined}
+                  className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold text-[13px] transition-colors ${
+                    on ? "text-[#1a1206]" : "text-white/55 hover:text-white/85"
+                  }`}
+                  data-id={n.id}
+                  key={n.id}
+                  onClick={() => go(n.id)}
+                  type="button"
+                >
+                  {on && (
+                    <motion.span
+                      className="absolute inset-0 rounded-full bg-[#f7931a]"
+                      layoutId="jump-pill"
+                      transition={SPRING}
+                    />
+                  )}
+                  {!on && <span className="absolute inset-0 rounded-full bg-white/[0.05]" />}
+                  <span className="relative">{n.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
+      </nav>
+    </>
+  );
+}
+
 function agoText(ms: number) {
   const m = Math.floor(ms / 60_000);
   if (m < 1) return "방금";
@@ -2096,17 +2246,17 @@ function App() {
     return () => clearInterval(id);
   }, []);
   // 화면마다 기간을 따로 고른다
-  const [dowPeriod, setDowPeriod] = useState<PeriodId>("1y");
-  const [heatPeriod, setHeatPeriod] = useState<PeriodId>("1y");
-  const [flowPeriod, setFlowPeriod] = useState<PeriodId>("1w");
-  const [wkPeriod, setWkPeriod] = useState<PeriodId>("1y");
-  const [metric, setMetric] = useState<MetricId>("win");
-  const [intensity, setIntensity] = useState(true);
-  const [volPeriod, setVolPeriod] = useState<PeriodId>("1y");
-  const [volMetric, setVolMetric] = useState<VolMetric>("move");
-  const [cmpA, setCmpA] = useState<PeriodId>("1y");
-  const [cmpB, setCmpB] = useState<PeriodId>("all");
-  const [cmpMetric, setCmpMetric] = useState<CmpMetric>("win");
+  const [dowPeriod, setDowPeriod] = usePref<PeriodId>("dowPeriod", "1y", oneOf(PERIODS));
+  const [heatPeriod, setHeatPeriod] = usePref<PeriodId>("heatPeriod", "1y", oneOf(PERIODS));
+  const [flowPeriod, setFlowPeriod] = usePref<PeriodId>("flowPeriod", "1w", oneOf(PERIODS));
+  const [wkPeriod, setWkPeriod] = usePref<PeriodId>("wkPeriod", "1y", oneOf(PERIODS));
+  const [metric, setMetric] = usePref<MetricId>("metric", "win", oneOf(METRICS));
+  const [intensity, setIntensity] = usePref("heatIntensity", true, isBool);
+  const [volPeriod, setVolPeriod] = usePref<PeriodId>("volPeriod", "1y", oneOf(PERIODS));
+  const [volMetric, setVolMetric] = usePref<VolMetric>("volMetric", "move", oneOf(VOL_METRICS));
+  const [cmpA, setCmpA] = usePref<PeriodId>("cmpA", "1y", oneOf(PERIODS));
+  const [cmpB, setCmpB] = usePref<PeriodId>("cmpB", "all", oneOf(PERIODS));
+  const [cmpMetric, setCmpMetric] = usePref<CmpMetric>("cmpMetric", "win", oneOf(CMP_METRICS));
 
   const refresh = useCallback(async (force = false) => {
     setLoading(true);
@@ -2270,11 +2420,13 @@ function App() {
         </div>
       ) : (
         <div className="space-y-4">
+          <JumpNav />
           <Forecast all={all} />
 
           <Panel
             right={<PeriodPicker id="p-dow" onChange={setDowPeriod} value={dowPeriod} />}
             sub={`${rangeText(dowDays)} · 하루 = 오전 9시 ~ 다음 날 오전 9시`}
+            id="sec-dow"
             title="요일별"
           >
             <SampleNote n={minN(stats)} />
@@ -2293,6 +2445,7 @@ function App() {
             right={<PeriodPicker id="p-heat" onChange={setHeatPeriod} value={heatPeriod} />}
             sub={rangeText(heatDays)}
             subRight={<OnOff id="heat" label="색 강도" on={intensity} onChange={setIntensity} />}
+            id="sec-heat"
             title="날짜별"
           >
             <p className="-mt-1 mb-3 text-[12.5px] text-white/40">
@@ -2307,6 +2460,7 @@ function App() {
             delay={0.05}
             right={<PeriodPicker id="p-vol" onChange={setVolPeriod} value={volPeriod} />}
             sub={`${rangeText(volDays)} · 오르내림과 상관없이 얼마나 출렁였나`}
+            id="sec-vol"
             title="변동성"
           >
             <div className="mb-3">
@@ -2321,6 +2475,7 @@ function App() {
           <Panel
             delay={0.05}
             sub="두 기간의 요일 패턴을 나란히 놓고 달라졌는지 봐요"
+            id="sec-cmp"
             title="두 기간 비교"
           >
             <div className="mb-4 flex flex-col gap-2.5">
@@ -2362,6 +2517,7 @@ function App() {
                       ? "연도별 등락"
                       : "월별 등락"
               }
+              id="sec-flow"
               title={flowPeriod === "1w" ? "이번 주" : "기간 흐름"}
             >
               {flowPeriod === "1w" ? (
@@ -2374,6 +2530,7 @@ function App() {
               delay={0.15}
               right={<PeriodPicker id="p-wk" onChange={setWkPeriod} value={wkPeriod} />}
               sub={rangeText(wkDays)}
+              id="sec-wk"
               title="평일 vs 주말"
             >
               <SampleNote
