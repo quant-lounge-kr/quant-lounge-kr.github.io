@@ -782,6 +782,8 @@ function Volatility({ stats, metric }: { stats: DowStat[]; metric: VolMetric }) 
 /* ------------------------------------------------------------------ */
 
 const HOUR_PERIODS = [
+  { id: "1w", label: "1주", days: 7 },
+  { id: "1m", label: "1달", days: 30 },
   { id: "3m", label: "3달", days: 91 },
   { id: "6m", label: "6달", days: 182 },
   { id: "1y", label: "1년", days: 365 },
@@ -845,7 +847,7 @@ function HourHeatmap() {
   const volSorted = flat.map((c) => c.absMove).sort((x, y) => x - y);
   const volMid = volSorted[volSorted.length >> 1] ?? 0;
   const score = (c: HourCell) =>
-    metric === "win" ? c.winRate : metric === "mean" ? c.mean : c.absMove;
+    metric === "win" ? c.winRate * 1000 + c.mean : metric === "mean" ? c.mean : c.absMove;
   const best = flat.reduce<HourCell | null>((a, c) => (!a || score(c) > score(a) ? c : a), null);
   const worst = flat.reduce<HourCell | null>((a, c) => (!a || score(c) < score(a) ? c : a), null);
   const cellName = (c: HourCell) => `${DOW_LABEL[c.dow]}요일 ${c.hour}시`;
@@ -954,6 +956,14 @@ function HourHeatmap() {
               </Fragment>
             ))}
           </div>
+        )}
+
+        {grid && (period === "1w" || period === "1m") && (
+          <p className="mt-3 rounded-xl bg-[#f7931a]/10 px-3 py-2 text-[12.5px] text-[#f7b25a]">
+            {period === "1w"
+              ? "1주는 칸마다 딱 1번이라, 그 시간에 오른 날인지 내린 날인지만 보여요."
+              : "1달은 칸마다 4번 정도라 우연이 크게 섞여 있어요. 패턴은 3달 이상으로 보세요."}
+          </p>
         )}
 
         {shown && grid && (
