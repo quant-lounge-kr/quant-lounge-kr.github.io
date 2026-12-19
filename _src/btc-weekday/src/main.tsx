@@ -288,11 +288,40 @@ function Panel({
 /* 요일 카드                                                           */
 /* ------------------------------------------------------------------ */
 
+/** 요일마다 이 정도는 있어야 숫자를 믿을 만하다 */
+const SMALL_N = 10;
+const minN = (stats: DowStat[]) => (stats.length ? Math.min(...stats.map((s) => s.n)) : 0);
+
+function SampleNote({ n, text }: { n: number; text?: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      {n < SMALL_N && (
+        <motion.div
+          animate={{ opacity: 1, height: "auto" }}
+          className="overflow-hidden"
+          exit={{ opacity: 0, height: 0 }}
+          initial={{ opacity: 0, height: 0 }}
+          transition={SPRING}
+        >
+          <div className="mb-3 flex gap-2 rounded-xl bg-[#f7931a]/10 px-3 py-2 text-[12.5px] text-[#ffc98a] leading-relaxed">
+            <span aria-hidden="true">⚠</span>
+            <span>
+              {text ?? `요일마다 ${n}번뿐이라`} 우연에 크게 흔들려요. <b>3달 이상</b>으로 보면 더 믿을 만해요.
+            </span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
+  const small = minN(stats) < SMALL_N;
   const withData = stats.filter((s) => s.n > 0);
   const rank = (s: DowStat) => s.winRate * 1000 + s.mean;
-  const best = withData.reduce<DowStat | null>((a, s) => (!a || rank(s) > rank(a) ? s : a), null);
-  const worst = withData.reduce<DowStat | null>((a, s) => (!a || rank(s) < rank(a) ? s : a), null);
+  // 표본이 적으면 '가장 강함/약함'을 붙이지 않는다
+  const best = small ? null : withData.reduce<DowStat | null>((a, s) => (!a || rank(s) > rank(a) ? s : a), null);
+  const worst = small ? null : withData.reduce<DowStat | null>((a, s) => (!a || rank(s) < rank(a) ? s : a), null);
   const narrow = useNarrow();
 
   if (narrow) {
@@ -317,7 +346,7 @@ function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
                 <div className="font-semibold text-[13px] text-white/85">{s.label}</div>
                 <div
                   className={`mt-1.5 whitespace-nowrap font-bold tabular-nums leading-none ${s.winRate >= 99.5 ? "text-[14px]" : "text-[17px]"}`}
-                  style={{ color: tone }}
+                  style={{ color: tone, opacity: small ? 0.55 : 1 }}
                 >
                   <NumberFlow format={{ maximumFractionDigits: 0 }} value={s.winRate} />
                   <span className="text-[10px]">%</span>
@@ -325,6 +354,7 @@ function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
                 <div className="mt-1.5 text-[10.5px] tabular-nums" style={{ color: toneOf(s.median) }}>
                   {pct(s.median, 1)}
                 </div>
+                {small && <div className="mt-1 text-[9.5px] text-white/35 tabular-nums">{s.n}번</div>}
               </motion.div>
             );
           })}
@@ -375,7 +405,10 @@ function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
               )}
             </div>
             <div className="mt-3 text-[12px] text-white/45">상승 확률</div>
-            <div className="font-bold text-[28px] tabular-nums leading-tight" style={{ color: tone }}>
+            <div
+              className="font-bold text-[28px] tabular-nums leading-tight"
+              style={{ color: tone, opacity: small ? 0.55 : 1 }}
+            >
               <NumberFlow format={{ maximumFractionDigits: 0 }} suffix="%" value={s.winRate} />
             </div>
             <div className="mt-0.5 text-[12px] text-white/40 tabular-nums">
@@ -2043,10 +2076,25 @@ function UpdateBanner() {
   );
 }
 
+function agoText(ms: number) {
+  const m = Math.floor(ms / 60_000);
+  if (m < 1) return "방금";
+  if (m < 60) return `${m}분 전`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}시간 전`;
+  return `${Math.floor(h / 24)}일 전`;
+}
+
 function App() {
   const [all, setAll] = useState<Day[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [info, setInfo] = useState<{ at: number; stale: boolean } | null>(null);
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
   // 화면마다 기간을 따로 고른다
   const [dowPeriod, setDowPeriod] = useState<PeriodId>("1y");
   const [heatPeriod, setHeatPeriod] = useState<PeriodId>("1y");
@@ -2063,10 +2111,15 @@ function App() {
   const refresh = useCallback(async (force = false) => {
     setLoading(true);
     try {
-      setAll(await loadDays(force));
+      const r = await loadDays(force);
+      setAll(r.days);
+      setInfo({ at: r.at, stale: r.stale });
+      setNowTick(Date.now());
       setError(null);
     } catch {
-      setError("바이낸스에서 가격을 받아오지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      // 화면에 이미 데이터가 있으면 그대로 두고 '예전 데이터'로 표시
+      setInfo((o) => (o ? { ...o, stale: true } : o));
+      setError("바이낸스에서 가격을 받아오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.");
     } finally {
       setLoading(false);
     }
@@ -2130,6 +2183,12 @@ function App() {
                 오늘 {pct(last.ret)}
               </span>
               <span className="text-[12px] text-white/35">오전 9시 이후</span>
+              {info && (
+                <span className="text-[12px] text-white/35">
+                  · {info.stale ? "⚠ " : ""}
+                  {agoText(nowTick - info.at)} 받음
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -2163,7 +2222,37 @@ function App() {
       </header>
 
       <AnimatePresence>
-        {error && (
+        {info?.stale && all && (
+          <motion.div
+            animate={{ opacity: 1, height: "auto" }}
+            className="overflow-hidden"
+            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, height: 0 }}
+          >
+            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-[#f7931a]/12 px-4 py-3 text-[13.5px] text-[#ffc98a]">
+              <span className="flex-1">
+                새 가격을 받지 못해서 <b>{agoText(nowTick - info.at)}</b> 데이터를 보여주고 있어요.
+              </span>
+              <motion.button
+                className="shrink-0 rounded-xl bg-[#f7931a] px-3 py-1.5 font-bold text-[12.5px] text-[#1a1206]"
+                onClick={() => {
+                  refresh(true);
+                  refreshHours().catch(() => {
+                    /* 다음에 다시 */
+                  });
+                }}
+                type="button"
+                whileTap={{ scale: 0.95 }}
+              >
+                다시 시도
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {error && !all && (
           <motion.div
             animate={{ opacity: 1, height: "auto" }}
             className="mb-4 rounded-2xl bg-[#3182f6]/15 px-4 py-3 text-[14px] text-[#9cc3ff]"
@@ -2188,6 +2277,7 @@ function App() {
             sub={`${rangeText(dowDays)} · 하루 = 오전 9시 ~ 다음 날 오전 9시`}
             title="요일별"
           >
+            <SampleNote n={minN(stats)} />
             <DowCards period={dowPeriod} stats={stats} />
             <div className="mt-6 mb-1 flex flex-wrap items-center justify-between gap-3">
               <p className="text-[13px] text-white/45">
@@ -2222,6 +2312,7 @@ function App() {
             <div className="mb-3">
               <Segmented id="m-vol" items={VOL_METRICS} onChange={setVolMetric} value={volMetric} />
             </div>
+            <SampleNote n={minN(volStats)} />
             <Volatility metric={volMetric} stats={volStats} />
           </Panel>
 
@@ -2245,6 +2336,10 @@ function App() {
                 <Segmented id="m-cmp" items={CMP_METRICS} onChange={setCmpMetric} value={cmpMetric} />
               </div>
             </div>
+            <SampleNote
+              n={Math.min(minN(cmpAStats), minN(cmpBStats))}
+              text={`${minN(cmpAStats) <= minN(cmpBStats) ? `A(${periodLabel(cmpA)})` : `B(${periodLabel(cmpB)})`}는 요일마다 ${Math.min(minN(cmpAStats), minN(cmpBStats))}번뿐이라`}
+            />
             <Compare
               a={cmpAStats}
               aLabel={periodLabel(cmpA)}
@@ -2281,6 +2376,10 @@ function App() {
               sub={rangeText(wkDays)}
               title="평일 vs 주말"
             >
+              <SampleNote
+                n={wkDays.filter((d) => d.dow === 0 || d.dow === 6).length}
+                text={`주말이 ${wkDays.filter((d) => d.dow === 0 || d.dow === 6).length}일뿐이라`}
+              />
               <WeekendCompare days={wkDays} />
             </Panel>
           </div>

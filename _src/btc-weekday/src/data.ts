@@ -20,8 +20,13 @@ export interface Day {
 const HOSTS = ["https://data-api.binance.vision", "https://api.binance.com"];
 const FIRST_DAY = Date.UTC(2017, 7, 17); // 바이낸스 BTCUSDT 상장일
 const DAY_MS = 86_400_000;
-const CACHE_KEY = "btcw-klines-v1";
+const CACHE_KEY = "btcw-klines-v2";
 const CACHE_MS = 5 * 60_000;
+try {
+  localStorage.removeItem("btcw-klines-v1"); // 예전 형식 저장본 정리
+} catch {
+  /* 무시 */
+}
 
 type Kline = [number, string, string, string, string, ...unknown[]];
 
@@ -56,14 +61,9 @@ async function fetchAll(): Promise<Kline[]> {
     .sort((a, b) => a[0] - b[0]);
 }
 
-function toDays(rows: Kline[], now: number): Day[] {
-  return rows.map((k) => {
-    const t = k[0];
+function toDays(rows: SavedRow[], now: number): Day[] {
+  return rows.map(([t, open, high, low, close]) => {
     const u = new Date(t);
-    const open = Number(k[1]);
-    const high = Number(k[2]);
-    const low = Number(k[3]);
-    const close = Number(k[4]);
     return {
       t,
       date: new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()),
@@ -78,26 +78,62 @@ function toDays(rows: Kline[], now: number): Day[] {
   });
 }
 
-export async function loadDays(force = false): Promise<Day[]> {
-  const now = Date.now();
-  if (!force) {
-    try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const c = JSON.parse(raw) as { at: number; rows: Kline[] };
-        if (now - c.at < CACHE_MS && c.rows.length > 0) return toDays(c.rows, now);
-      }
-    } catch {
-      /* 캐시 무시 */
-    }
+export interface DaysResult {
+  days: Day[];
+  /** 마지막으로 바이낸스에서 받은 시각 */
+  at: number;
+  /** 새로 받지 못해 저장해 둔 데이터를 보여주는 중 */
+  stale: boolean;
+}
+
+type SavedRow = [number, number, number, number, number]; // 시작, 시가, 고가, 저가, 종가
+
+function readSaved(): { at: number; rows: SavedRow[] } | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw) as { at: number; rows: SavedRow[] };
+    return c.rows?.length ? c : null;
+  } catch {
+    return null;
   }
-  const rows = await fetchAll();
+}
+
+const slim = (k: Kline): SavedRow => [k[0], Number(k[1]), Number(k[2]), Number(k[3]), Number(k[4])];
+
+/**
+ * 저장본이 있으면 마지막 날(아직 안 끝났을 수 있음)부터 새로 생긴 일봉만 받아 붙인다.
+ * 받지 못하면 저장본으로 보여주고 stale 로 알린다.
+ */
+export async function loadDays(force = false): Promise<DaysResult> {
+  const now = Date.now();
+  const saved = readSaved();
+  if (!force && saved && now - saved.at < CACHE_MS) {
+    return { days: toDays(saved.rows, now), at: saved.at, stale: false };
+  }
+  let rows: SavedRow[];
+  try {
+    const last = saved?.rows.at(-1)?.[0];
+    if (saved && last != null && now - last < 900 * DAY_MS) {
+      const more = (
+        await getJson(`/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=${last}&limit=1000`)
+      ).map(slim);
+      const byT = new Map(saved.rows.map((r) => [r[0], r]));
+      for (const r of more) byT.set(r[0], r);
+      rows = [...byT.values()].sort((x, y) => x[0] - y[0]);
+    } else {
+      rows = (await fetchAll()).map(slim);
+    }
+  } catch (e) {
+    if (saved) return { days: toDays(saved.rows, now), at: saved.at, stale: true };
+    throw e;
+  }
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ at: now, rows }));
   } catch {
     /* 저장 공간 부족 등은 무시 */
   }
-  return toDays(rows, now);
+  return { days: toDays(rows, now), at: now, stale: false };
 }
 
 export interface DowStat {
@@ -260,7 +296,18 @@ async function loadHoursOnce(): Promise<Hour[]> {
   } catch {
     /* 무시 */
   }
-  hourRows = await fetchHourRows(start, end);
+  try {
+    hourRows = await fetchHourRows(start, end);
+  } catch (e) {
+    // 오래된 저장본이라도 있으면 그걸로 보여준다
+    try {
+      const c = JSON.parse(localStorage.getItem(HCACHE_KEY) ?? "null") as { rows: HourRow[] } | null;
+      if (c?.rows?.length) hourRows = c.rows;
+    } catch {
+      /* 무시 */
+    }
+    if (!hourRows) throw e;
+  }
   publishHours();
   return hourList;
 }
