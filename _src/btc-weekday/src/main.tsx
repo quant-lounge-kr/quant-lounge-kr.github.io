@@ -191,7 +191,7 @@ function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
 
   if (narrow) {
     return (
-      <div className="rounded-3xl border border-white/[0.07] bg-[#15181e] p-3">
+      <div className="-mx-2">
         <div className="grid grid-cols-7 gap-1">
           {stats.map((s, i) => {
             const tone = s.winRate > 50 ? UP : s.winRate < 50 ? DOWN : FLAT;
@@ -245,7 +245,7 @@ function DowCards({ stats, period }: { stats: DowStat[]; period: PeriodId }) {
         return (
           <motion.div
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#15181e] p-4"
+            className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#1b1f27] p-4"
             initial={{ opacity: 0, y: 12, scale: 0.97 }}
             key={`${period}-${s.dow}`}
             transition={{ ...SPRING, delay: i * 0.035 }}
@@ -631,11 +631,39 @@ function WeekendCompare({ days }: { days: Day[] }) {
 /* 앱                                                                  */
 /* ------------------------------------------------------------------ */
 
+function pickPeriod(done: Day[], period: PeriodId) {
+  const span = PERIODS.find((p) => p.id === period)?.days ?? 365;
+  return Number.isFinite(span) ? done.slice(-span) : done;
+}
+
+function rangeText(days: Day[]) {
+  const first = days[0];
+  const lastDay = days.at(-1);
+  if (!first || !lastDay) return "";
+  return `${shortDate(first.date)} ~ ${shortDate(lastDay.date)} · ${days.length.toLocaleString()}일`;
+}
+
+function PeriodPicker({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: PeriodId;
+  onChange: (v: PeriodId) => void;
+}) {
+  return <Segmented id={id} items={PERIODS} onChange={onChange} value={value} />;
+}
+
 function App() {
   const [all, setAll] = useState<Day[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [period, setPeriod] = useState<PeriodId>("1y");
+  // 화면마다 기간을 따로 고른다
+  const [dowPeriod, setDowPeriod] = useState<PeriodId>("1y");
+  const [heatPeriod, setHeatPeriod] = useState<PeriodId>("1y");
+  const [flowPeriod, setFlowPeriod] = useState<PeriodId>("1w");
+  const [wkPeriod, setWkPeriod] = useState<PeriodId>("1y");
   const [metric, setMetric] = useState<MetricId>("win");
 
   const refresh = useCallback(async (force = false) => {
@@ -657,22 +685,20 @@ function App() {
   }, [refresh]);
 
   const done = useMemo(() => (all ?? []).filter((d) => d.done), [all]);
-  const span = PERIODS.find((p) => p.id === period)?.days ?? 365;
-  const picked = useMemo(
-    () => (Number.isFinite(span) ? done.slice(-span) : done),
-    [done, span]
-  );
-  const stats = useMemo(() => statsByDow(picked), [picked]);
+  const dowDays = useMemo(() => pickPeriod(done, dowPeriod), [done, dowPeriod]);
+  const stats = useMemo(() => statsByDow(dowDays), [dowDays]);
+  const heatDays = useMemo(() => pickPeriod(done, heatPeriod), [done, heatPeriod]);
+  const wkDays = useMemo(() => pickPeriod(done, wkPeriod), [done, wkPeriod]);
   /** 흐름 칸에는 진행 중인 오늘도 넣는다 */
   const flowDays = useMemo(() => {
     const live = all?.filter((d) => !d.done) ?? [];
-    return [...picked, ...live];
-  }, [picked, all]);
+    return [...pickPeriod(done, flowPeriod), ...live];
+  }, [done, flowPeriod, all]);
   const last = all?.at(-1);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
-      <header className="mb-3">
+      <header className="mb-5 flex items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-[13px] text-white/45">
             <span className="inline-block size-2 rounded-full bg-[#f7931a]" />
@@ -682,7 +708,7 @@ function App() {
             비트코인 요일별 등락
           </h1>
           {last && (
-            <div className="mt-2 flex items-baseline gap-2.5 tabular-nums">
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 tabular-nums">
               <span className="font-semibold text-[20px] text-white">${usd(last.close)}</span>
               <span className="font-semibold text-[14px]" style={{ color: toneOf(last.ret) }}>
                 오늘 {pct(last.ret)}
@@ -691,33 +717,29 @@ function App() {
             </div>
           )}
         </div>
-      </header>
-
-        <div className="sticky top-0 z-40 -mx-4 mb-4 flex items-center justify-between gap-2 bg-[#0e1014]/85 px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6">
-          <Segmented id="period" items={PERIODS} onChange={setPeriod} value={period} />
-          <motion.button
-            aria-label="새로고침"
-            className="grid size-9 place-items-center rounded-full bg-white/[0.06] text-white/70 hover:text-white"
-            onClick={() => refresh(true)}
-            type="button"
-            whileTap={{ scale: 0.9 }}
+        <motion.button
+          aria-label="새로고침"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/70 hover:text-white"
+          onClick={() => refresh(true)}
+          type="button"
+          whileTap={{ scale: 0.9 }}
+        >
+          <motion.svg
+            animate={{ rotate: loading ? 360 : 0 }}
+            fill="none"
+            height="16"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="2"
+            transition={loading ? { repeat: Number.POSITIVE_INFINITY, duration: 0.9, ease: "linear" } : { duration: 0 }}
+            viewBox="0 0 24 24"
+            width="16"
           >
-            <motion.svg
-              animate={{ rotate: loading ? 360 : 0 }}
-              fill="none"
-              height="16"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth="2"
-              transition={loading ? { repeat: Number.POSITIVE_INFINITY, duration: 0.9, ease: "linear" } : { duration: 0 }}
-              viewBox="0 0 24 24"
-              width="16"
-            >
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <path d="M21 3v6h-6" />
-            </motion.svg>
-          </motion.button>
-        </div>
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </motion.svg>
+        </motion.button>
+      </header>
 
       <AnimatePresence>
         {error && (
@@ -738,56 +760,58 @@ function App() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div>
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12.5px] text-white/45">
-              <span>
-                {shortDate(picked[0]?.date ?? new Date())} ~ {shortDate(picked.at(-1)?.date ?? new Date())} ·{" "}
-                {picked.length.toLocaleString()}일
-              </span>
-              <span>하루 = 오전 9시 ~ 다음 날 오전 9시</span>
+          <Panel
+            right={<PeriodPicker id="p-dow" onChange={setDowPeriod} value={dowPeriod} />}
+            sub={`${rangeText(dowDays)} · 하루 = 오전 9시 ~ 다음 날 오전 9시`}
+            title="요일별"
+          >
+            <DowCards period={dowPeriod} stats={stats} />
+            <div className="mt-6 mb-1 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] text-white/45">
+                평균은 하루 폭등·폭락에 크게 흔들려요. 상승 확률과 중간값을 먼저 보세요.
+              </p>
+              <Segmented id="metric" items={METRICS} onChange={setMetric} value={metric} />
             </div>
-            <DowCards period={period} stats={stats} />
-          </div>
-
-          <Panel
-            delay={0.05}
-            sub="칸 하나가 하루예요. 빨강은 오른 날, 파랑은 내린 날이고 진할수록 많이 움직였어요."
-            title="날짜별 히트맵"
-          >
-            <Heatmap days={picked} />
-          </Panel>
-
-          <Panel
-            delay={0.1}
-            right={<Segmented id="metric" items={METRICS} onChange={setMetric} value={metric} />}
-            sub="평균은 하루 폭등·폭락에 크게 흔들려요. 상승 확률과 중간값을 먼저 보세요."
-            title="요일별 비교"
-          >
             <DowBars metric={metric} stats={stats} />
           </Panel>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {period === "1w" ? (
-              <Panel delay={0.15} sub="월요일 오전 9시부터 지금까지" title="이번 주">
-                <ThisWeek all={all} />
-              </Panel>
-            ) : (
-              <Panel
-                delay={0.15}
-                sub={
-                  period === "1m"
+          <Panel
+            delay={0.05}
+            right={<PeriodPicker id="p-heat" onChange={setHeatPeriod} value={heatPeriod} />}
+            sub={`${rangeText(heatDays)} · 빨강은 오른 날, 파랑은 내린 날, 진할수록 많이 움직였어요`}
+            title="날짜별"
+          >
+            <Heatmap days={heatDays} />
+          </Panel>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Panel
+              delay={0.1}
+              right={<PeriodPicker id="p-flow" onChange={setFlowPeriod} value={flowPeriod} />}
+              sub={
+                flowPeriod === "1w"
+                  ? "월요일 오전 9시부터 지금까지"
+                  : flowPeriod === "1m"
                     ? "주별 등락 (월요일 시가 → 일요일 종가)"
-                    : period === "all"
+                    : flowPeriod === "all"
                       ? "연도별 등락"
                       : "월별 등락"
-                }
-                title="기간 흐름"
-              >
-                <PeriodFlow days={flowDays} period={period} />
-              </Panel>
-            )}
-            <Panel delay={0.2} sub="선택한 기간 기준" title="평일 vs 주말">
-              <WeekendCompare days={picked} />
+              }
+              title={flowPeriod === "1w" ? "이번 주" : "기간 흐름"}
+            >
+              {flowPeriod === "1w" ? (
+                <ThisWeek all={all} />
+              ) : (
+                <PeriodFlow days={flowDays} period={flowPeriod} />
+              )}
+            </Panel>
+            <Panel
+              delay={0.15}
+              right={<PeriodPicker id="p-wk" onChange={setWkPeriod} value={wkPeriod} />}
+              sub={rangeText(wkDays)}
+              title="평일 vs 주말"
+            >
+              <WeekendCompare days={wkDays} />
             </Panel>
           </div>
 
