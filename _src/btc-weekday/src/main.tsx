@@ -44,7 +44,7 @@ import {
   summarize,
 } from "./data";
 import type { Contribution } from "./correct";
-import { type Backtest, type DailyResult, type HitBucket, type HourlyResult, type HourlySlot, type Prediction, runDaily, runHourly } from "./forecast";
+import { type Backtest, type DailyResult, type HitBucket, type HourlyResult, type HourlySlot, type Prediction, runBlocks, runDaily, runHourly } from "./forecast";
 
 const UP = "#f04452";
 const DOWN = "#3182f6";
@@ -1663,22 +1663,26 @@ function HourTimeline({ slots, corr }: { slots: HourlySlot[]; corr: boolean }) {
 /* ---------- 지난 예측 vs 실제 ---------- */
 
 const PAST_MODES = [
-  { id: "day", label: "하루" },
   { id: "hour", label: "1시간" },
+  { id: "4h", label: "4시간" },
+  { id: "6h", label: "6시간" },
+  { id: "12h", label: "12시간" },
+  { id: "day", label: "1일" },
 ] as const;
 type PastMode = (typeof PAST_MODES)[number]["id"];
-const PAST_RANGES: Record<PastMode, { id: string; label: string; n: number }[]> = {
-  day: [
-    { id: "2w", label: "2주", n: 14 },
-    { id: "1m", label: "1달", n: 30 },
-    { id: "3m", label: "3달", n: 90 },
-  ],
-  hour: [
-    { id: "12h", label: "12시간", n: 12 },
-    { id: "1d", label: "하루", n: 24 },
-    { id: "3d", label: "3일", n: 72 },
-  ],
-};
+/** 한 칸이 몇 시간인지 */
+const PAST_SIZE: Record<PastMode, number> = { hour: 1, "4h": 4, "6h": 6, "12h": 12, day: 24 };
+const PAST_RANGE_ALL = [
+  { id: "12h", label: "12시간", h: 12 },
+  { id: "1d", label: "하루", h: 24 },
+  { id: "3d", label: "3일", h: 72 },
+  { id: "1w", label: "1주", h: 168 },
+  { id: "1m", label: "한달", h: 720 },
+] as const;
+type PastRangeId = (typeof PAST_RANGE_ALL)[number]["id"];
+/** 칸이 2개 이상 나오는 기간만 */
+const pastRanges = (m: PastMode) => PAST_RANGE_ALL.filter((r) => r.h / PAST_SIZE[m] >= 2);
+const PAST_RANGE_DEFAULT: Record<PastMode, PastRangeId> = { hour: "1d", "4h": "3d", "6h": "3d", "12h": "1w", day: "1m" };
 
 interface PastCol {
   key: string;
@@ -1691,7 +1695,7 @@ interface PastCol {
   pc: number;
   ret: number | null;
   live: boolean;
-  /** 그때 냈던 적중 예상 (1시간 보기만) */
+  /** 그때 냈던 적중 예상 (시간 단위 보기만) */
   eh?: number;
 }
 
@@ -1701,33 +1705,42 @@ const isHit = (c: PastCol) => hitWith(c.p, c.ret);
 function PastVsActual({
   daily,
   hourly,
+  hours,
+  now,
   today,
   hourlyFailed,
   corr,
 }: {
   daily: DailyResult;
   hourly: HourlyResult | null;
+  hours: Hour[] | null;
+  now: number;
   today: Day | undefined;
   hourlyFailed: boolean;
   corr: boolean;
 }) {
   const [mode, setMode] = usePref<PastMode>("pastMode", "day", oneOf(PAST_MODES));
-  const [range, setRange] = usePref<Record<PastMode, string>>(
-    "pastRange",
-    { day: "2w", hour: "1d" },
-    (v) =>
-      !!v &&
-      typeof v === "object" &&
-      oneOf(PAST_RANGES.day)((v as Record<string, unknown>).day) &&
-      oneOf(PAST_RANGES.hour)((v as Record<string, unknown>).hour)
+  const [range, setRange] = usePref<Partial<Record<PastMode, string>>>(
+    "pastRange2",
+    {},
+    (v) => !!v && typeof v === "object" && !Array.isArray(v)
   );
   const [sel, setSel] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const r = PAST_RANGES[mode].find((x) => x.id === range[mode]) ?? PAST_RANGES[mode][0];
+  const ranges = pastRanges(mode);
+  const r =
+    ranges.find((x) => x.id === range[mode]) ?? ranges.find((x) => x.id === PAST_RANGE_DEFAULT[mode]) ?? ranges[0];
+  const size = PAST_SIZE[mode];
+  const n = Math.round(r.h / size);
+  const block = useMemo(
+    () => (hours && size > 1 && size < 24 ? runBlocks(hours, now, size) : null),
+    [hours, now, size]
+  );
+  const hourish = mode !== "day";
 
   const cols = useMemo<PastCol[]>(() => {
     if (mode === "day") {
-      const past = daily.history.slice(-r.n).map((h) => {
+      const past = daily.history.slice(-n).map((h) => {
         const d = h.date ?? new Date(h.t);
         return {
           key: `d${h.t}`,
@@ -1756,8 +1769,38 @@ function PastVsActual({
       }
       return past;
     }
+    if (mode !== "hour") {
+      if (!block) return [];
+      const end = (hr: number) => (hr + size) % 24;
+      const past: PastCol[] = block.history.slice(-n).map((h) => ({
+        key: `b${size}-${h.t}`,
+        top: `${h.hour}시`,
+        sub: (h.hour ?? 0) < size ? DOW_LABEL[h.dow] : "",
+        detail: `${DOW_LABEL[h.dow]}요일 ${h.hour}시~${end(h.hour ?? 0)}시 (${size}시간)`,
+        p: corr ? h.pc : h.p,
+        pb: h.p,
+        pc: h.pc,
+        ret: h.ret,
+        live: false,
+        eh: corr ? h.ehC : h.ehB,
+      }));
+      const lv = block.live;
+      past.push({
+        key: `blive${size}-${lv.dow}-${lv.hour}`,
+        top: `${lv.hour}시`,
+        sub: "지금",
+        detail: `${DOW_LABEL[lv.dow]}요일 ${lv.hour}시~${end(lv.hour)}시 · 진행 중 (${size}시간이 끝나야 결과가 나와요)`,
+        p: corr ? lv.pc : lv.p,
+        pb: lv.p,
+        pc: lv.pc,
+        eh: corr ? lv.ehC : lv.ehB,
+        ret: lv.ret,
+        live: true,
+      });
+      return past;
+    }
     if (!hourly) return [];
-    const past = hourly.history.slice(-r.n).map((h) => ({
+    const past = hourly.history.slice(-n).map((h) => ({
       key: `h${h.t}`,
       top: `${h.hour}시`,
       sub: h.hour === 0 ? DOW_LABEL[h.dow] : "",
@@ -1783,7 +1826,7 @@ function PastVsActual({
       live: true,
     });
     return past;
-  }, [mode, r.n, daily, hourly, today, corr]);
+  }, [mode, n, size, daily, hourly, block, today, corr]);
 
   const done = cols.filter((c) => !c.live && c.ret != null && c.ret !== 0);
   const hits = done.filter(isHit).length;
@@ -1794,7 +1837,7 @@ function PastVsActual({
   const maxAbs = Math.max(0.0001, ...cols.map((c) => Math.abs(c.ret ?? 0)));
   const picked = cols.find((c) => c.key === sel) ?? null;
   const colW = cols.length > 40 ? 28 : 36;
-  const labelEvery = cols.length > 40 ? 3 : 1;
+  const labelEvery = cols.length > 200 ? 6 : cols.length > 40 ? 3 : 1;
 
   // 기간을 바꾸면 최신(오른쪽)이 보이게
   useLayoutEffect(() => {
@@ -1822,13 +1865,13 @@ function PastVsActual({
               setRange((o) => ({ ...o, [mode]: v }));
               setSel(null);
             }}
-            items={PAST_RANGES[mode]}
+            items={ranges}
             value={r.id}
           />
         </div>
       </div>
 
-      {mode === "hour" && !hourly ? (
+      {hourish && !(mode === "hour" ? hourly : block) ? (
         <div className="grid h-24 place-items-center text-[13px] text-white/45">
           {hourlyFailed ? "1시간 봉을 받아오지 못했어요." : "1시간 봉을 불러오는 중이에요…"}
         </div>
@@ -1933,7 +1976,7 @@ function PastVsActual({
                       className="mt-1 h-3 whitespace-nowrap text-[8.5px] leading-3 tabular-nums"
                       style={{ color: c.ret == null ? "#ffffff40" : toneOf(c.ret) }}
                     >
-                      {c.ret == null ? "" : `${c.ret > 0 ? "+" : ""}${c.ret.toFixed(Math.abs(c.ret) >= 10 ? 0 : mode === "hour" ? 2 : 1)}`}
+                      {c.ret == null ? "" : `${c.ret > 0 ? "+" : ""}${c.ret.toFixed(Math.abs(c.ret) >= 10 ? 0 : hourish ? 2 : 1)}`}
                     </span>
                     {c.eh != null && (
                       <span className="h-3 whitespace-nowrap text-[8.5px] leading-3 tabular-nums" style={{ color: hitTone(c.eh) }}>
@@ -1949,7 +1992,7 @@ function PastVsActual({
           <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/35">
             <span>위 화살표·% = 그때 예측한 오를 확률</span>
             <span>아래 숫자 = 실제 등락(%)</span>
-            {mode === "hour" && <span>적NN = 그때 낸 적중 예상 %</span>}
+            {hourish && <span>적NN = 그때 낸 적중 예상 %</span>}
             <span>막대 = 실제 (빨강 상승 · 파랑 하락)</span>
             <span>
               <b className="text-[#4ade80]">✓</b> 맞힘 · ✗ 틀림 · 흐린 화살표 = 거의 반반
@@ -2164,7 +2207,15 @@ function Forecast({ all }: { all: Day[] }) {
         </div>
 
         <div className="mt-6">
-          <PastVsActual corr={corr} daily={daily} hourly={hourly} hourlyFailed={failed} today={todayDay} />
+          <PastVsActual
+            corr={corr}
+            daily={daily}
+            hourly={hourly}
+            hourlyFailed={failed}
+            hours={hours}
+            now={tick * 3_600_000}
+            today={todayDay}
+          />
         </div>
 
         <div className="mt-5 space-y-2">

@@ -359,3 +359,90 @@ export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90):
     calib: { base: calB.table(), corr: calC.table() },
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* 묶음 봉 (4·6·12시간): 1시간 봉을 UTC 기준으로 묶어 같은 방법으로 예측 */
+/* ------------------------------------------------------------------ */
+
+export interface BlockLive {
+  dow: number;
+  hour: number;
+  p: number;
+  pc: number;
+  ehB: number;
+  ehC: number;
+  /** 지금까지 끝난 1시간 봉으로 본 등락 (아직 없으면 null) */
+  ret: number | null;
+}
+
+export interface BlockResult {
+  history: PastPoint[];
+  live: BlockLive;
+}
+
+/** hours: 끝난 1시간 봉(오래된 순). size시간씩 묶는다 (24의 약수) */
+export function runBlocks(hours: Hour[], now: number, size: number, testDays = 90): BlockResult {
+  const span = size * HOUR_MS;
+  // 묶음별로 끝난 1시간 봉을 모은다
+  const groups = new Map<number, { n: number; g: number }>();
+  for (const h of hours) {
+    const s = Math.floor(h.t / span) * span;
+    const o = groups.get(s) ?? { n: 0, g: 1 };
+    o.n++;
+    o.g *= 1 + h.ret / 100;
+    groups.set(s, o);
+  }
+  const liveStart = Math.floor(now / span) * span;
+  const blocks: Hour[] = [];
+  for (const [s, o] of [...groups].sort((a, b) => a[0] - b[0])) {
+    if (s >= liveStart || o.n < size) continue; // 덜 끝났거나 빠진 봉이 있는 묶음은 뺀다
+    const k = new Date(s + KST);
+    blocks.push({ t: s, dow: k.getUTCDay(), hour: k.getUTCHours(), ret: (o.g - 1) * 100 });
+  }
+
+  const model = new HourModel();
+  const perDay = 24 / size;
+  const baseP = blocks.map((b) => {
+    const p = model.all.n > perDay * 14 ? model.predict(b.dow, b.hour).p : Number.NaN;
+    model.add(b);
+    return p;
+  });
+  const lk = new Date(liveStart + KST);
+  const liveDow = lk.getUTCDay();
+  const liveHour = lk.getUTCHours();
+  const liveP = model.predict(liveDow, liveHour).p;
+  const corr = runCorrection(
+    blocks.map((b, i) => ({ p: baseP[i], ret: b.ret })),
+    [liveP],
+    { scale: 0.5 * Math.sqrt(size), k: 6, w: Math.max(30, Math.round(48 / Math.sqrt(size))), unit: "hour" }
+  );
+
+  const calB = new HitCalib();
+  const calC = new HitCalib();
+  const history: PastPoint[] = [];
+  const testFrom = now - testDays * 24 * HOUR_MS;
+  blocks.forEach((b, i) => {
+    const p = baseP[i];
+    if (!Number.isFinite(p)) return;
+    const pc = Number.isFinite(corr.hist[i]) ? corr.hist[i] : p;
+    if (b.t >= testFrom) {
+      history.push({ t: b.t, dow: b.dow, hour: b.hour, p, pc, ret: b.ret, ehB: calB.expect(p).hit, ehC: calC.expect(pc).hit });
+    }
+    calB.add(p, b.ret);
+    calC.add(pc, b.ret);
+  });
+  const lg = groups.get(liveStart);
+  const livePc = corr.next[0];
+  return {
+    history,
+    live: {
+      dow: liveDow,
+      hour: liveHour,
+      p: liveP,
+      pc: livePc,
+      ehB: calB.expect(liveP).hit,
+      ehC: calC.expect(livePc).hit,
+      ret: lg ? (lg.g - 1) * 100 : null,
+    },
+  };
+}
