@@ -46,6 +46,8 @@ import {
 import type { Contribution } from "./correct";
 import { type Backtest, type DailyResult, type HitBucket, type HourlyResult, type HourlySlot, type BlockResult, type Prediction, runBlocks, runDaily, runHourly } from "./forecast";
 import { recordShown, type Shown, shownKey } from "./shown";
+import { type RangeRow, runRange } from "./range";
+import { loadSignal, type SignalResult } from "./signal";
 import { Band } from "@/charts/band";
 import { Line } from "@/charts/line";
 import { LineChart } from "@/charts/line-chart";
@@ -2285,6 +2287,162 @@ function CorrExplain({ daily, hourly }: { daily: DailyResult; hourly: HourlyResu
   );
 }
 
+/* ---------- AI 강한 신호 ---------- */
+
+const kstHour = (t: number) => new Date(t + 9 * 3_600_000).getUTCHours();
+const kstLabel = (t: number) => {
+  const d = new Date(t + 9 * 3_600_000);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${d.getUTCHours()}시`;
+};
+
+function useSignal(enabled: boolean, tick: number) {
+  const [s, setS] = useState<{ data: SignalResult | null; failed: boolean }>({ data: null, failed: false });
+  useEffect(() => {
+    if (!enabled) return;
+    let off = false;
+    loadSignal()
+      .then((d) => !off && setS({ data: d, failed: false }))
+      .catch(() => !off && setS((o) => ({ data: o.data, failed: true })));
+    return () => {
+      off = true;
+    };
+  }, [enabled, tick]);
+  return s;
+}
+
+function SignalCard({ data, failed }: { data: SignalResult | null; failed: boolean }) {
+  if (!data) {
+    return (
+      <div className="grid h-28 place-items-center rounded-2xl bg-white/[0.04] text-[13px] text-white/45">
+        {failed ? "코인 데이터를 받아오지 못했어요." : "AI가 계산하는 중이에요…"}
+      </div>
+    );
+  }
+  const { now, history, th } = data;
+  const up = now.p > 0.5;
+  const sigs = history.filter((h) => h.strong && h.ret != null && h.ret !== 0);
+  const hits = sigs.filter((h) => (h.p > 0.5) === (h.ret as number) > 0).length;
+  const days = history.length ? Math.round((history[history.length - 1].t - history[0].t) / 86_400_000) : 0;
+  const h0 = kstHour(now.t);
+  return (
+    <div className="rounded-2xl bg-white/[0.04] p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="font-semibold text-[14px] text-white/85">AI 강한 신호</span>
+        <span className="text-[11.5px] text-white/40">
+          이번 1시간 ({h0}시~{(h0 + 1) % 24}시)
+        </span>
+      </div>
+      {now.strong ? (
+        <motion.div animate={{ opacity: 1, scale: 1 }} className="mt-2 flex items-center gap-3" initial={{ opacity: 0, scale: 0.96 }}>
+          <span className="font-bold text-[34px] leading-none" style={{ color: up ? UP : DOWN }}>
+            {up ? "↑" : "↓"}
+          </span>
+          <div>
+            <div className="font-bold text-[19px]" style={{ color: up ? UP : DOWN }}>
+              강한 {up ? "상승" : "하락"} 신호
+            </div>
+            <div className="text-[12.5px] text-white/55 tabular-nums">
+              AI {up ? "오를" : "내릴"} 확률 {((up ? now.p : 1 - now.p) * 100).toFixed(1)}% · 기대 적중 약 57%
+            </div>
+          </div>
+        </motion.div>
+      ) : (
+        <div className="mt-2">
+          <div className="font-semibold text-[18px] text-white/70">지금은 신호 없음</div>
+          <div className="text-[12.5px] text-white/45 tabular-nums">
+            AI 오를 확률 {(now.p * 100).toFixed(1)}% · {((0.5 + th) * 100).toFixed(1)}% 이상이거나{" "}
+            {((0.5 - th) * 100).toFixed(1)}% 이하일 때만 신호를 내요
+          </div>
+        </div>
+      )}
+      <div className="mt-3 border-white/[0.06] border-t pt-2.5">
+        <div className="mb-1.5 text-[12px] text-white/55 tabular-nums">
+          최근 {days}일 신호 {sigs.length}번 중 <b className="text-white/85">{hits}번</b> 맞음
+          {sigs.length > 0 && <span className="text-white/40"> ({Math.round((hits / sigs.length) * 100)}%)</span>}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {sigs.slice(-6).map((h) => {
+            const u = h.p > 0.5;
+            const ok = u === (h.ret as number) > 0;
+            return (
+              <span
+                className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] px-2 py-0.5 text-[11px] tabular-nums"
+                key={h.t}
+              >
+                <span className="text-white/45">{kstLabel(h.t)}</span>
+                <b style={{ color: u ? UP : DOWN }}>{u ? "↑" : "↓"}</b>
+                <span style={{ color: toneOf(h.ret as number) }}>{pct(h.ret as number)}</span>
+                <b style={{ color: ok ? "#4ade80" : "#ffffff60" }}>{ok ? "✓" : "✗"}</b>
+              </span>
+            );
+          })}
+          {sigs.length === 0 && <span className="text-[11.5px] text-white/35">최근엔 강한 신호가 없었어요</span>}
+        </div>
+      </div>
+      <p className="mt-2.5 text-[11px] text-white/35 leading-relaxed">
+        비트코인·이더리움·솔라나·BNB의 최근 등락, 출렁임, 매수·매도 쏠림, 거래량으로 다음 1시간 방향을 계산해요. AI가
+        아주 확신할 때(상위 1%)만 신호를 내요. 보통 이틀에 한 번꼴이고, 출렁일 때 몰려서 떠요. 학습에 안 쓴 2026년으로 시험했을 때 적중이
+        56~58%였고, 상반기엔 약 60%, 하반기엔 약 53%로 시간이 지나면 약해져요. 학습 데이터: {data.trainEnd}까지
+      </p>
+    </div>
+  );
+}
+
+/* ---------- 90% 가격 범위 ---------- */
+
+function RangeCard({ rows, price }: { rows: RangeRow[] | null; price: number }) {
+  return (
+    <div className="rounded-2xl bg-white/[0.04] p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="font-semibold text-[14px] text-white/85">90% 가격 범위</span>
+        <span className="text-[11.5px] text-white/40 tabular-nums">지금 ${usd(price)} 기준</span>
+      </div>
+      {!rows ? (
+        <div className="grid h-24 place-items-center text-[13px] text-white/45">1시간 봉을 불러오는 중이에요…</div>
+      ) : (
+        <div className="mt-2 space-y-2.5">
+          {rows.map((r) => {
+            const rate = r.n ? r.inside / r.n : 0;
+            return (
+              <div key={r.h}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <span className="text-[12.5px] text-white/55">{r.h === 24 ? "하루" : `${r.h}시간`} 뒤</span>
+                  <span className="font-semibold text-[15px] text-white/90 tabular-nums">
+                    <span style={{ color: DOWN }}>${Math.round(r.lo).toLocaleString("en-US")}</span>
+                    <span className="mx-1 text-white/30">~</span>
+                    <span style={{ color: UP }}>${Math.round(r.hi).toLocaleString("en-US")}</span>
+                    <span className="ml-1.5 font-normal text-[11.5px] text-white/40">±{r.pct.toFixed(2)}%</span>
+                  </span>
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 text-[11px] text-white/40 tabular-nums">
+                  <span>
+                    최근 90일 {r.n}번 중 {r.inside}번 범위 안{" "}
+                    <b style={{ color: rate >= 0.85 ? "#4ade80" : ORANGE }}>({(rate * 100).toFixed(1)}%)</b>
+                  </span>
+                  <span className="flex gap-0.5">
+                    {r.recent.map((ok, i) => (
+                      <span
+                        className="size-2 rounded-full"
+                        key={`${r.h}-${i}`}
+                        style={{ background: ok ? "#4ade80" : "#f87171" }}
+                        title={ok ? "범위 안" : "범위 밖"}
+                      />
+                    ))}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="mt-2.5 text-[11px] text-white/35 leading-relaxed">
+        방향 대신 "얼마나 움직일지"를 예측해요. 요즘 출렁임 크기로 범위를 정하고, 과거에 10번 중 9번 들어왔던 폭을
+        써요. 점 = 최근 결과 (초록 범위 안 · 빨강 범위 밖)
+      </p>
+    </div>
+  );
+}
+
 function Forecast({ all }: { all: Day[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "200px" });
@@ -2299,6 +2457,9 @@ function Forecast({ all }: { all: Day[] }) {
   // 정각이 지나면 '지금' 칸이 한 칸씩 넘어간다
   const hourly = useMemo(() => (hours ? runHourly(hours, tick * 3_600_000) : null), [hours, tick]);
   const todayDay = all.at(-1);
+  const sig = useSignal(inView, tick);
+  const price = todayDay?.close ?? 0;
+  const ranges = useMemo(() => (hours && price ? runRange(hours, price) : null), [hours, price]);
   const blocks = useMemo<BlockMap | null>(() => {
     if (!hours) return null;
     const now = tick * 3_600_000;
@@ -2381,6 +2542,11 @@ function Forecast({ all }: { all: Day[] }) {
           ) : (
             <HourTimeline corr={corr} slots={hourly.next} />
           )}
+        </div>
+
+        <div className="mt-5 grid gap-2.5 md:grid-cols-2">
+          <SignalCard data={sig.data} failed={sig.failed} />
+          <RangeCard price={price} rows={ranges} />
         </div>
 
         <div className="mt-6">

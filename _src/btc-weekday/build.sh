@@ -17,6 +17,8 @@ V=$(date +%Y%m%d%H%M)
 npx esbuild src/main.tsx --define:__APP_VER__="\"$V\"" --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='"production"' --legal-comments=none --outfile="$OUT/app.js"
 npx @tailwindcss/cli -i src/styles.css -o "$OUT/app.css" --minify
 sed -i -E "s/\?v=[0-9]+/?v=$V/g" "$OUT/index.html"
+# 강한 신호 AI 모델 (파이썬으로 학습해 내보낸 것)
+cp "$HERE/model/signal-model.json" "$OUT/signal-model.json"
 # 열려 있는 화면이 이 파일을 보고 '새 버전이 나왔어요'를 띄운다
 printf '{"ver":"%s"}\n' "$V" > "$OUT/version.json"
 echo "done → $OUT"
