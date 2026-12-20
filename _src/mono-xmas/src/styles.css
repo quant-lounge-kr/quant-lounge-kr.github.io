@@ -1,0 +1,102 @@
+@import "tailwindcss" source(none);
+@source "./";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-chart-label: var(--chart-label);
+  --color-chart-tooltip-background: var(--chart-tooltip-background);
+  --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
+  --color-chart-tooltip-muted: var(--chart-tooltip-muted);
+  --color-chart-indicator: var(--chart-indicator-color);
+  --color-chart-indicator-secondary: var(--chart-indicator-secondary-color);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-positive: var(--chart-positive);
+  --color-chart-negative: var(--chart-negative);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+  --background: #f4efe4;
+  --foreground: #1b1b1b;
+  --muted: #1c1f26;
+  --muted-foreground: rgba(255,255,255,.5);
+  --border: rgba(255,255,255,.08);
+  --popover: rgba(24,27,34,.92);
+  --chart-1: #f04452;
+  --chart-2: #3182f6;
+  --chart-3: #f7931a;
+  --chart-4: #7c8a7a;
+  --chart-5: #9b6b8e;
+  --chart-line-primary: #f04452;
+  --chart-line-secondary: #3182f6;
+  --chart-background: #15181e;
+  --chart-foreground: #f3f4f6;
+  --chart-foreground-muted: rgba(255,255,255,.5);
+  --chart-grid: rgba(255,255,255,.07);
+  --chart-crosshair: rgba(255,255,255,.25);
+  --chart-label: rgba(255,255,255,.5);
+  --chart-tooltip-background: rgba(24,27,34,.92);
+  --chart-tooltip-foreground: #f3f4f6;
+  --chart-tooltip-muted: rgba(255,255,255,.55);
+  --chart-indicator-color: #f3f4f6;
+  --chart-indicator-secondary-color: #2c2f36;
+  --chart-positive: #f04452;
+  --chart-negative: #3182f6;
+  --chart-marker-background: #222;
+  --chart-marker-border: #3a3a3e;
+  --chart-marker-foreground: #eee;
+  --chart-segment-background: rgba(255,255,255,.04);
+  --chart-segment-line: rgba(255,255,255,.2);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html, body { background: var(--background); color: var(--foreground); }
+  body {
+    margin: 0;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* 눈송이 36개: 흰색 + 실버 그림자 */
+.flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 4px 1px #c9d1d9, 0 0 1px #9aa4ae;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes snowfall {
+  0% { transform: translate3d(0, -12px, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--drift), 52vh, 0) rotate(180deg); }
+  100% { transform: translate3d(0, 106vh, 0) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flake { animation-duration: 40s !important; }
+}
+body {
+  background: linear-gradient(180deg, #f7f2e8 0%, #eaf3ec 100%) fixed;
+  overscroll-behavior-y: none;
+}
+input[type="date"] { min-height: 44px; }
