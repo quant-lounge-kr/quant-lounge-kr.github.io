@@ -365,6 +365,7 @@ export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90):
 /* ------------------------------------------------------------------ */
 
 export interface BlockLive {
+  t: number;
   dow: number;
   hour: number;
   p: number;
@@ -436,6 +437,7 @@ export function runBlocks(hours: Hour[], now: number, size: number, testDays = 9
   return {
     history,
     live: {
+      t: liveStart,
       dow: liveDow,
       hour: liveHour,
       p: liveP,

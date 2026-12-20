@@ -44,7 +44,12 @@ import {
   summarize,
 } from "./data";
 import type { Contribution } from "./correct";
-import { type Backtest, type DailyResult, type HitBucket, type HourlyResult, type HourlySlot, type Prediction, runBlocks, runDaily, runHourly } from "./forecast";
+import { type Backtest, type DailyResult, type HitBucket, type HourlyResult, type HourlySlot, type BlockResult, type Prediction, runBlocks, runDaily, runHourly } from "./forecast";
+import { recordShown, type Shown, shownKey } from "./shown";
+import { Band } from "@/charts/band";
+import { Line } from "@/charts/line";
+import { LineChart } from "@/charts/line-chart";
+import { YAxis } from "@/charts/y-axis";
 
 const UP = "#f04452";
 const DOWN = "#3182f6";
@@ -1682,10 +1687,28 @@ const PAST_RANGE_ALL = [
 type PastRangeId = (typeof PAST_RANGE_ALL)[number]["id"];
 /** 칸이 2개 이상 나오는 기간만 */
 const pastRanges = (m: PastMode) => PAST_RANGE_ALL.filter((r) => r.h / PAST_SIZE[m] >= 2);
+const PAST_SRCS = [
+  { id: "calc", label: "다시 계산" },
+  { id: "log", label: "내 기록" },
+] as const;
+const PAST_VIEWS = [
+  { id: "cols", label: "칸" },
+  { id: "chart", label: "그래프" },
+] as const;
+type BlockMap = Record<"4h" | "6h" | "12h", BlockResult>;
+/** 동전을 n번 던졌을 때 적중률이 보통(95%) 들어오는 범위 (%) */
+const coinRange = (n: number) => {
+  const half = n ? 98 / Math.sqrt(n) : 50;
+  return { lo: Math.max(0, 50 - half), hi: Math.min(100, 50 + half) };
+};
 const PAST_RANGE_DEFAULT: Record<PastMode, PastRangeId> = { hour: "1d", "4h": "3d", "6h": "3d", "12h": "1w", day: "1m" };
 
 interface PastCol {
   key: string;
+  /** 칸 시작 시각 (기록 찾기용) */
+  t: number;
+  /** '내 기록' 보기에서 그때 기록이 없는 칸 */
+  nolog?: boolean;
   top: string;
   sub: string;
   detail: string;
@@ -1702,19 +1725,82 @@ interface PastCol {
 const hitWith = (p: number, ret: number | null) => ret != null && ret !== 0 && p > 0.5 === ret > 0;
 const isHit = (c: PastCol) => hitWith(c.p, c.ret);
 
+/** 칸이 많을 때: 누적 적중률 선 + 동전 범위 띠 (50% 기준 위아래 %p 로 그린다) */
+function PastChart({ cols }: { cols: PastCol[] }) {
+  const data = useMemo(() => {
+    const start = cols.length >= 60 ? 20 : 10;
+    const out: { date: Date; d: number; hi: number; lo: number; k: number; label: string }[] = [];
+    let hits = 0;
+    cols.forEach((c, i) => {
+      if (isHit(c)) hits++;
+      const k = i + 1;
+      if (k < start) return;
+      const half = Math.min(50, 98 / Math.sqrt(k));
+      out.push({ date: new Date(c.t), d: (hits / k) * 100 - 50, hi: half, lo: -half, k, label: c.detail });
+    });
+    return out;
+  }, [cols]);
+
+  if (data.length < 2) {
+    return (
+      <div className="grid h-40 place-items-center rounded-2xl border border-white/[0.06] bg-[#1b1f27] text-[13px] text-white/45">
+        그래프를 그리기엔 결과가 아직 적어요
+      </div>
+    );
+  }
+  const first = data[0];
+  const last = data[data.length - 1];
+  return (
+    <div className="rounded-2xl border border-white/[0.06] bg-[#1b1f27] px-1 pt-2 pb-1">
+      <div className="h-[190px]">
+        <LineChart animationDuration={700} data={data} margin={{ top: 12, right: 12, bottom: 8, left: 40 }}>
+          <Band fill="#ffffff" fillOpacity={0.06} label="동전 범위" lowerKey="lo" showInTooltip={false} upperKey="hi" />
+          <Line dataKey="hi" fadeEdges={false} showHighlight={false} stroke="#ffffff30" strokeDasharray="3,3" strokeWidth={1} />
+          <Line dataKey="lo" fadeEdges={false} showHighlight={false} stroke="#ffffff30" strokeDasharray="3,3" strokeWidth={1} />
+          <Line dataKey="d" fadeEdges={false} stroke={ORANGE} strokeWidth={2} />
+          <YAxis formatValue={(v) => `${Math.round(50 + v)}%`} numTicks={5} />
+          <ChartTooltip
+            content={({ point }) => {
+              const p = point as (typeof data)[number];
+              return (
+                <div className="rounded-lg bg-zinc-900/95 px-2.5 py-1.5 text-[11.5px] text-white/70 shadow-lg tabular-nums">
+                  <div className="font-semibold text-white/90">{p.label}</div>
+                  <div>
+                    {p.k}번까지 적중 <b style={{ color: ORANGE }}>{(50 + p.d).toFixed(1)}%</b>
+                  </div>
+                  <div className="text-white/45">
+                    동전 범위 {Math.round(50 - p.hi)}~{Math.round(50 + p.hi)}%
+                  </div>
+                </div>
+              );
+            }}
+            showDatePill={false}
+          />
+        </LineChart>
+      </div>
+      <div className="flex justify-between px-2 pb-1 text-[10.5px] text-white/35">
+        <span>{first.label}</span>
+        <span>{last.label}</span>
+      </div>
+    </div>
+  );
+}
+
 function PastVsActual({
   daily,
   hourly,
-  hours,
-  now,
+  blocks,
+  now: nowMs,
+  shown,
   today,
   hourlyFailed,
   corr,
 }: {
   daily: DailyResult;
   hourly: HourlyResult | null;
-  hours: Hour[] | null;
+  blocks: BlockMap | null;
   now: number;
+  shown: Shown;
   today: Day | undefined;
   hourlyFailed: boolean;
   corr: boolean;
@@ -1732,18 +1818,18 @@ function PastVsActual({
     ranges.find((x) => x.id === range[mode]) ?? ranges.find((x) => x.id === PAST_RANGE_DEFAULT[mode]) ?? ranges[0];
   const size = PAST_SIZE[mode];
   const n = Math.round(r.h / size);
-  const block = useMemo(
-    () => (hours && size > 1 && size < 24 ? runBlocks(hours, now, size) : null),
-    [hours, now, size]
-  );
+  const block = blocks && mode !== "hour" && mode !== "day" ? blocks[mode] : null;
   const hourish = mode !== "day";
+  const [src, setSrc] = usePref<"calc" | "log">("pastSrc", "calc", oneOf(PAST_SRCS));
+  const [viewPick, setViewPick] = useState<"cols" | "chart" | null>(null);
 
-  const cols = useMemo<PastCol[]>(() => {
+  const calcCols = useMemo<PastCol[]>(() => {
     if (mode === "day") {
       const past = daily.history.slice(-n).map((h) => {
         const d = h.date ?? new Date(h.t);
         return {
           key: `d${h.t}`,
+          t: h.t,
           top: `${d.getMonth() + 1}/${d.getDate()}`,
           sub: DOW_LABEL[h.dow],
           detail: `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW_LABEL[h.dow]})`,
@@ -1757,6 +1843,7 @@ function PastVsActual({
       if (today && !today.done) {
         past.push({
           key: `d${today.t}`,
+          t: today.t,
           top: `${today.date.getMonth() + 1}/${today.date.getDate()}`,
           sub: "오늘",
           detail: `오늘 ${today.date.getMonth() + 1}월 ${today.date.getDate()}일 (${DOW_LABEL[today.dow]}) · 진행 중`,
@@ -1774,6 +1861,7 @@ function PastVsActual({
       const end = (hr: number) => (hr + size) % 24;
       const past: PastCol[] = block.history.slice(-n).map((h) => ({
         key: `b${size}-${h.t}`,
+        t: h.t,
         top: `${h.hour}시`,
         sub: (h.hour ?? 0) < size ? DOW_LABEL[h.dow] : "",
         detail: `${DOW_LABEL[h.dow]}요일 ${h.hour}시~${end(h.hour ?? 0)}시 (${size}시간)`,
@@ -1787,6 +1875,7 @@ function PastVsActual({
       const lv = block.live;
       past.push({
         key: `blive${size}-${lv.dow}-${lv.hour}`,
+        t: lv.t,
         top: `${lv.hour}시`,
         sub: "지금",
         detail: `${DOW_LABEL[lv.dow]}요일 ${lv.hour}시~${end(lv.hour)}시 · 진행 중 (${size}시간이 끝나야 결과가 나와요)`,
@@ -1800,8 +1889,9 @@ function PastVsActual({
       return past;
     }
     if (!hourly) return [];
-    const past = hourly.history.slice(-n).map((h) => ({
+    const past: PastCol[] = hourly.history.slice(-n).map((h) => ({
       key: `h${h.t}`,
+      t: h.t,
       top: `${h.hour}시`,
       sub: h.hour === 0 ? DOW_LABEL[h.dow] : "",
       detail: `${DOW_LABEL[h.dow]}요일 ${h.hour}시`,
@@ -1813,8 +1903,10 @@ function PastVsActual({
       eh: corr ? h.ehC : h.ehB,
     }));
     const now = hourly.next[0];
+    const nowT = Math.floor(nowMs / 3_600_000) * 3_600_000;
     past.push({
       key: `hlive${now.dow}-${now.hour}`,
+      t: nowT,
       top: `${now.hour}시`,
       sub: "지금",
       detail: `${DOW_LABEL[now.dow]}요일 ${now.hour}시 · 진행 중 (1시간이 끝나야 결과가 나와요)`,
@@ -1826,10 +1918,25 @@ function PastVsActual({
       live: true,
     });
     return past;
-  }, [mode, n, size, daily, hourly, block, today, corr]);
+  }, [mode, n, size, daily, hourly, block, today, corr, nowMs]);
 
-  const done = cols.filter((c) => !c.live && c.ret != null && c.ret !== 0);
+  // '내 기록': 그때 화면에 실제로 떴던 확률로 바꾼다. 기록이 없는 칸은 비워 둔다
+  const cols = useMemo<PastCol[]>(() => {
+    if (src === "calc") return calcCols;
+    return calcCols.map((c) => {
+      const rec = shown[shownKey(mode, c.t)];
+      if (!rec) return { ...c, nolog: true, eh: undefined };
+      const eh = hourish ? ((corr ? rec[3] : rec[2]) ?? undefined) : undefined;
+      return { ...c, p: corr ? rec[1] : rec[0], pb: rec[0], pc: rec[1], eh };
+    });
+  }, [src, calcCols, shown, mode, hourish, corr]);
+
+  const done = cols.filter((c) => !c.live && !c.nolog && c.ret != null && c.ret !== 0);
+  const coin = coinRange(done.length);
+  const logged = cols.filter((c) => !c.nolog).length;
+  const view = viewPick ?? (cols.length > 100 ? "chart" : "cols");
   const hits = done.filter(isHit).length;
+  const hitPct = done.length ? (hits / done.length) * 100 : 0;
   const otherHits = done.filter((c) => hitWith(corr ? c.pb : c.pc, c.ret)).length;
   const ehDone = done.filter((c) => c.eh != null);
   const ehAvg = ehDone.length ? ehDone.reduce((a, c) => a + (c.eh ?? 0), 0) / ehDone.length : null;
@@ -1843,7 +1950,7 @@ function PastVsActual({
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
-  }, [cols.length, mode]);
+  }, [cols.length, mode, view]);
 
   return (
     <div>
@@ -1855,6 +1962,7 @@ function PastVsActual({
             onChange={(m) => {
               setMode(m);
               setSel(null);
+              setViewPick(null);
             }}
             items={PAST_MODES}
             value={mode}
@@ -1864,10 +1972,21 @@ function PastVsActual({
             onChange={(v) => {
               setRange((o) => ({ ...o, [mode]: v }));
               setSel(null);
+              setViewPick(null);
             }}
             items={ranges}
             value={r.id}
           />
+          <Segmented
+            id="past-src"
+            onChange={(v) => {
+              setSrc(v);
+              setSel(null);
+            }}
+            items={PAST_SRCS}
+            value={src}
+          />
+          {cols.length > 24 && <Segmented id="past-view" items={PAST_VIEWS} onChange={setViewPick} value={view} />}
         </div>
       </div>
 
@@ -1885,9 +2004,21 @@ function PastVsActual({
               </b>
               번 맞힘
               <span className="ml-1 font-semibold tabular-nums" style={{ color: ORANGE }}>
-                (<NumberFlow format={{ maximumFractionDigits: 0 }} suffix="%" value={done.length ? (hits / done.length) * 100 : 0} />)
+                (<NumberFlow format={{ maximumFractionDigits: 0 }} suffix="%" value={hitPct} />)
               </span>
             </span>
+            {done.length > 0 && (
+              <span className="text-[12px] text-white/55 tabular-nums">
+                동전이어도 {Math.round(coin.lo)}~{Math.round(coin.hi)}%는 흔해요 →{" "}
+                <b
+                  style={{
+                    color: hitPct > coin.hi ? "#4ade80" : hitPct < coin.lo ? "#f87171" : "#ffffffb0",
+                  }}
+                >
+                  {hitPct > coin.hi ? "우연보다 잘 맞음" : hitPct < coin.lo ? "우연보다 못 맞음" : "우연 범위 안"}
+                </b>
+              </span>
+            )}
             {ehAvg != null && (
               <span className="text-[12px] text-white/55 tabular-nums">
                 예상했던 적중 평균 <b style={{ color: hitTone(ehAvg) }}>{(ehAvg * 100).toFixed(1)}%</b> → 실제{" "}
@@ -1900,13 +2031,24 @@ function PastVsActual({
             </span>
           </div>
 
+          {src === "log" && (
+            <div className="mb-2 rounded-xl bg-white/[0.03] px-3 py-2 text-[12px] text-white/50">
+              {logged <= 1
+                ? "아직 기록이 거의 없어요. 이 페이지를 열 때마다 그때 화면에 뜬 예측이 이 휴대폰에 저장되고, 결과가 나오면 여기서 비교돼요."
+                : `이 기간 ${cols.length}칸 중 ${logged}칸이 기록돼 있어요 (페이지를 연 시간대만 남아요). 빈 칸(·)은 그때 안 열어봐서 기록이 없는 칸이에요.`}{" "}
+              <span className="text-white/35">기록은 이 기기에만 있고, 모델을 고쳐도 바뀌지 않아요.</span>
+            </div>
+          )}
+          {view === "chart" ? (
+            <PastChart cols={done} />
+          ) : (
           <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-[#1b1f27] py-2" ref={scroller}>
             <div className="flex w-max px-1.5">
               {cols.map((c, i) => {
                 const predUp = c.p > 0.5;
                 const lv = levelOf(c.p);
                 const unsure = lv.arrow === "–";
-                const arrow = unsure ? (predUp ? "↑" : "↓") : lv.arrow.slice(0, 1);
+                const arrow = c.nolog ? "·" : unsure ? (predUp ? "↑" : "↓") : lv.arrow.slice(0, 1);
                 const h = c.ret == null ? 0 : Math.max(2, (Math.abs(c.ret) / maxAbs) * 34);
                 const hit = isHit(c);
                 const on = sel === c.key;
@@ -1926,16 +2068,16 @@ function PastVsActual({
                     {/* 예측 */}
                     <span
                       className="mt-0.5 font-bold text-[15px] leading-none"
-                      style={{ color: predUp ? UP : DOWN, opacity: unsure ? 0.35 : 1 }}
+                      style={{ color: c.nolog ? "#ffffff40" : predUp ? UP : DOWN, opacity: unsure && !c.nolog ? 0.35 : 1 }}
                     >
                       {arrow}
                     </span>
                     {/* 그때 낸 오를 확률 */}
                     <span
                       className="mt-0.5 h-3 whitespace-nowrap font-semibold text-[9px] leading-3 tabular-nums"
-                      style={{ color: predUp ? UP : DOWN, opacity: unsure ? 0.5 : 0.85 }}
+                      style={{ color: c.nolog ? "#ffffff40" : predUp ? UP : DOWN, opacity: unsure ? 0.5 : 0.85 }}
                     >
-                      {Math.round(c.p * 100)}%
+                      {c.nolog ? "—" : `${Math.round(c.p * 100)}%`}
                     </span>
                     {/* 실제: 가운데 선 기준 위(상승)/아래(하락) 막대 */}
                     <div className="relative my-1 h-[72px] w-full">
@@ -1962,6 +2104,8 @@ function PastVsActual({
                       style={
                         c.live
                           ? { background: "#ffffff14", color: "#ffffff80" }
+                          : c.nolog
+                            ? { background: "transparent" }
                           : c.ret === 0
                             ? { background: "#ffffff0d", color: "#ffffff60" }
                             : hit
@@ -1969,7 +2113,7 @@ function PastVsActual({
                               : { background: "#ffffff0d", color: "#ffffff55" }
                       }
                     >
-                      {c.live ? "…" : c.ret === 0 ? "=" : hit ? "✓" : "✗"}
+                      {c.live ? "…" : c.nolog ? "" : c.ret === 0 ? "=" : hit ? "✓" : "✗"}
                     </span>
                     {/* 실제 등락 · (1시간) 그때 적중 예상 */}
                     <span
@@ -1988,7 +2132,17 @@ function PastVsActual({
               })}
             </div>
           </div>
+          )}
 
+          {view === "chart" ? (
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/35">
+              <span>
+                <b style={{ color: ORANGE }}>주황 선</b> = 처음부터 그 시점까지 쌓인 적중률
+              </span>
+              <span>회색 띠 = 동전을 던져도 흔히 나오는 범위</span>
+              <span>선이 띠 위로 벗어나야 '우연보다 낫다'고 볼 수 있어요</span>
+            </div>
+          ) : (
           <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/35">
             <span>위 화살표·% = 그때 예측한 오를 확률</span>
             <span>아래 숫자 = 실제 등락(%)</span>
@@ -1998,6 +2152,7 @@ function PastVsActual({
               <b className="text-[#4ade80]">✓</b> 맞힘 · ✗ 틀림 · 흐린 화살표 = 거의 반반
             </span>
           </div>
+          )}
 
           <AnimatePresence initial={false} mode="wait">
             {picked && (
@@ -2011,6 +2166,7 @@ function PastVsActual({
               >
                 <b className="text-white/85">{picked.detail}</b>
                 <div className="mt-1 tabular-nums">
+                  {picked.nolog && <span className="mr-1 text-white/40">그때 기록 없음 (다시 계산한 값:)</span>}
                   {corr ? "보정" : "기본"} 예측: 오를 확률{" "}
                   <b style={{ color: levelOf(picked.p).color }}>{(picked.p * 100).toFixed(1)}%</b> ({levelOf(picked.p).word})
                   {picked.eh != null && (
@@ -2143,6 +2299,27 @@ function Forecast({ all }: { all: Day[] }) {
   // 정각이 지나면 '지금' 칸이 한 칸씩 넘어간다
   const hourly = useMemo(() => (hours ? runHourly(hours, tick * 3_600_000) : null), [hours, tick]);
   const todayDay = all.at(-1);
+  const blocks = useMemo<BlockMap | null>(() => {
+    if (!hours) return null;
+    const now = tick * 3_600_000;
+    return { "4h": runBlocks(hours, now, 4), "6h": runBlocks(hours, now, 6), "12h": runBlocks(hours, now, 12) };
+  }, [hours, tick]);
+  // 지금 화면에 보이는 예측을 이 기기에 기록 (처음 본 값만)
+  const shown = useMemo(() => {
+    const now = tick * 3_600_000;
+    const e: Parameters<typeof recordShown>[0] = [];
+    if (todayDay && !todayDay.done) e.push({ unit: "day", t: todayDay.t, pb: daily.today.p, pc: daily.corr.today });
+    if (hourly) {
+      const s0 = hourly.next[0];
+      e.push({ unit: "hour", t: now, pb: s0.pred.p, pc: s0.pc, ehB: s0.ehB.hit, ehC: s0.ehC.hit });
+    }
+    if (blocks) {
+      for (const [unit, b] of Object.entries(blocks)) {
+        e.push({ unit, t: b.live.t, pb: b.live.p, pc: b.live.pc, ehB: b.live.ehB, ehC: b.live.ehC });
+      }
+    }
+    return recordShown(e, now);
+  }, [daily, hourly, blocks, todayDay, tick]);
   const [corrMode, setCorrMode] = usePref<"corr" | "base">("predMode", "corr", oneOf(PRED_MODES));
   const corr = corrMode === "corr";
   const todayP = corr ? daily.corr.today : daily.today.p;
@@ -2212,8 +2389,9 @@ function Forecast({ all }: { all: Day[] }) {
             daily={daily}
             hourly={hourly}
             hourlyFailed={failed}
-            hours={hours}
+            blocks={blocks}
             now={tick * 3_600_000}
+            shown={shown}
             today={todayDay}
           />
         </div>
