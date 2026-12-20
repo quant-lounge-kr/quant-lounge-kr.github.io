@@ -2318,11 +2318,12 @@ function SignalCard({ data, failed }: { data: SignalResult | null; failed: boole
       </div>
     );
   }
-  const { now, history, th } = data;
+  const { now, th, record, valid } = data;
   const up = now.p > 0.5;
-  const sigs = history.filter((h) => h.strong && h.ret != null && h.ret !== 0);
-  const hits = sigs.filter((h) => (h.p > 0.5) === (h.ret as number) > 0).length;
-  const days = history.length ? Math.round((history[history.length - 1].t - history[0].t) / 86_400_000) : 0;
+  const done = record.filter((h) => h.ret !== 0);
+  const hits = done.filter((h) => (h.p > 0.5) === h.ret > 0).length;
+  const rate = done.length ? hits / done.length : null;
+  const since = done.length ? kstLabel(done[0].t).split(" ")[0] : "";
   const h0 = kstHour(now.t);
   return (
     <div className="rounded-2xl bg-white/[0.04] p-4">
@@ -2342,7 +2343,8 @@ function SignalCard({ data, failed }: { data: SignalResult | null; failed: boole
               강한 {up ? "상승" : "하락"} 신호
             </div>
             <div className="text-[12.5px] text-white/55 tabular-nums">
-              AI {up ? "오를" : "내릴"} 확률 {((up ? now.p : 1 - now.p) * 100).toFixed(1)}% · 기대 적중 약 57%
+              AI {up ? "오를" : "내릴"} 확률 {((up ? now.p : 1 - now.p) * 100).toFixed(1)}%
+              {rate != null && done.length >= 10 && <> · 실전 적중 {Math.round(rate * 100)}%</>}
             </div>
           </div>
         </motion.div>
@@ -2357,13 +2359,17 @@ function SignalCard({ data, failed }: { data: SignalResult | null; failed: boole
       )}
       <div className="mt-3 border-white/[0.06] border-t pt-2.5">
         <div className="mb-1.5 text-[12px] text-white/55 tabular-nums">
-          최근 {days}일 신호 {sigs.length}번 중 <b className="text-white/85">{hits}번</b> 맞음
-          {sigs.length > 0 && <span className="text-white/40"> ({Math.round((hits / sigs.length) * 100)}%)</span>}
+          실전 기록{since && ` (${since}부터)`}: 신호 {done.length}번 중 <b className="text-white/85">{hits}번</b> 맞음
+          {rate != null && (
+            <b className="ml-1" style={{ color: ORANGE }}>
+              ({Math.round(rate * 100)}%)
+            </b>
+          )}
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {sigs.slice(-6).map((h) => {
+          {done.slice(-6).map((h) => {
             const u = h.p > 0.5;
-            const ok = u === (h.ret as number) > 0;
+            const ok = u === h.ret > 0;
             return (
               <span
                 className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] px-2 py-0.5 text-[11px] tabular-nums"
@@ -2371,18 +2377,19 @@ function SignalCard({ data, failed }: { data: SignalResult | null; failed: boole
               >
                 <span className="text-white/45">{kstLabel(h.t)}</span>
                 <b style={{ color: u ? UP : DOWN }}>{u ? "↑" : "↓"}</b>
-                <span style={{ color: toneOf(h.ret as number) }}>{pct(h.ret as number)}</span>
+                <span style={{ color: toneOf(h.ret) }}>{pct(h.ret)}</span>
                 <b style={{ color: ok ? "#4ade80" : "#ffffff60" }}>{ok ? "✓" : "✗"}</b>
               </span>
             );
           })}
-          {sigs.length === 0 && <span className="text-[11.5px] text-white/35">최근엔 강한 신호가 없었어요</span>}
+          {done.length === 0 && <span className="text-[11.5px] text-white/35">아직 실전 신호가 없어요</span>}
         </div>
       </div>
       <p className="mt-2.5 text-[11px] text-white/35 leading-relaxed">
         비트코인·이더리움·솔라나·BNB의 최근 등락, 출렁임, 매수·매도 쏠림, 거래량으로 다음 1시간 방향을 계산해요. AI가
-        아주 확신할 때(상위 1%)만 신호를 내요. 보통 이틀에 한 번꼴이고, 출렁일 때 몰려서 떠요. 학습에 안 쓴 2026년으로 시험했을 때 적중이
-        56~58%였고, 상반기엔 약 60%, 하반기엔 약 53%로 시간이 지나면 약해져요. 학습 데이터: {data.trainEnd}까지
+        아주 확신할 때(상위 1%)만 신호를 내요. 보통 이틀에 한 번꼴이고, 출렁일 때 몰려서 떠요. 실전 기록은 학습에 안
+        쓴 기간의 신호만 모은 거예요. 매달 1일 최신 데이터로 자동으로 다시 학습해요 (지금 모델: {data.trainEnd}까지 학습
+        {valid && `, 직전 ${valid.from}~${valid.to} 시험 ${valid.n}번 중 ${Math.round(valid.hit * 100)}%`}).
       </p>
     </div>
   );

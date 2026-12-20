@@ -1,0 +1,46 @@
+name: 비트코인 AI 강한 신호 재학습
+
+# 매달 1일 09:17 KST(00:17 UTC)에 최신 데이터로 다시 학습한다.
+# 바꾸기 전에 지금 모델이 학습 이후 낸 신호를 채점해 실전 기록(signal-log.json)에 쌓는다.
+on:
+  schedule:
+    - cron: '17 0 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: btc-signal-retrain
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r _src/btc-weekday/model/requirements.txt
+      - run: python _src/btc-weekday/model/train.py
+      - name: 커밋하고 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add btc-weekday/signal-model.json btc-weekday/signal-log.json _src/btc-weekday/model/signal-model.json
+          git diff --cached --quiet && exit 0
+          git commit -m "btc-weekday: AI 강한 신호 월간 재학습"
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then break; fi
+            sleep $((i*5))
+            git fetch --depth=20 origin main
+            git rebase origin/main || exit 1
+          done
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null 2>&1 || true

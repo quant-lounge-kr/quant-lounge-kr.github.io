@@ -11,6 +11,18 @@ export interface SignalModel {
   icpt: number;
   th: number;
   trainEnd: string;
+  /** 학습에 쓴 마지막 결과 봉의 시작 (ms). 이보다 뒤 예측만 '실전' */
+  dataEnd?: number;
+  /** 학습 직전 떼어 둔 기간 성적 */
+  valid?: { from: string; to: string; n: number; hit: number; all: number };
+}
+
+/** 지난 모델들이 학습 이후 낸 강한 신호 (매달 재학습 때 채점해 쌓음) */
+export interface LogEntry {
+  t: number;
+  p: number;
+  ret: number;
+  model: string;
 }
 
 interface Bars {
@@ -154,13 +166,19 @@ export interface SignalPoint {
 export interface SignalResult {
   now: SignalPoint;
   history: SignalPoint[];
+  /** 실전 기록: 지난 모델 기록 + 지금 모델이 학습 이후 낸 강한 신호 (결과 나온 것만, 오래된 순) */
+  record: { t: number; p: number; ret: number }[];
   th: number;
   trainEnd: string;
+  valid?: SignalModel["valid"];
 }
 
 export async function loadSignal(): Promise<SignalResult> {
-  const [model, ...bars] = await Promise.all([
-    fetch("./signal-model.json").then((r) => r.json() as Promise<SignalModel>),
+  const [model, log, ...bars] = await Promise.all([
+    fetch("./signal-model.json", { cache: "no-cache" }).then((r) => r.json() as Promise<SignalModel>),
+    fetch("./signal-log.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? (r.json() as Promise<LogEntry[]>) : []))
+      .catch(() => [] as LogEntry[]),
     ...SYMS.map((s) => klines(s)),
   ]);
   // 네 코인을 BTC 시각에 맞춘다
@@ -197,7 +215,14 @@ export async function loadSignal(): Promise<SignalResult> {
     pts.push({ t: base.t[i] + 3_600_000, p, strong: Math.abs(p - 0.5) >= model.th, ret: next });
   }
   const now = pts[pts.length - 1];
-  return { now, history: pts.slice(0, -1), th: model.th, trainEnd: model.trainEnd };
+  const history = pts.slice(0, -1);
+  const end = model.dataEnd ?? Date.parse(model.trainEnd);
+  const seen = new Set(log.map((e) => e.t));
+  const live = history
+    .filter((h) => h.t > end && h.strong && h.ret != null && !seen.has(h.t))
+    .map((h) => ({ t: h.t, p: h.p, ret: h.ret as number }));
+  const record = [...log.map((e) => ({ t: e.t, p: e.p, ret: e.ret })), ...live].sort((a, b) => a.t - b.t);
+  return { now, history, record, th: model.th, trainEnd: model.trainEnd, valid: model.valid };
 }
 
 // 검증용 (테스트에서만 사용)
