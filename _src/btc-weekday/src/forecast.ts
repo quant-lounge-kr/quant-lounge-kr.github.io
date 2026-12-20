@@ -149,6 +149,9 @@ export interface PastPoint {
   /** 보정한 확률 */
   pc: number;
   ret: number;
+  /** 그때 냈던 적중 예상 (시간봉만) */
+  ehB?: number;
+  ehC?: number;
 }
 
 /** 보정 결과 */
@@ -213,6 +216,59 @@ export function runDaily(done: Day[], today: Date, testDays = 365): DailyResult 
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* 적중 예상: "이 정도 확신으로 말했을 때 과거에 몇 % 맞았나"            */
+/* ------------------------------------------------------------------ */
+
+/** 확신도(50%에서 떨어진 정도) 구간 */
+export const HIT_BUCKETS = [0, 0.01, 0.02, 0.035, 0.05] as const;
+const HIT_K = 40; // 표본이 적으면 50% 쪽으로 당김
+const bucketOf = (p: number) => {
+  const d = Math.abs(p - 0.5);
+  let b = 0;
+  for (let i = 0; i < HIT_BUCKETS.length; i++) if (d >= HIT_BUCKETS[i]) b = i;
+  return b;
+};
+
+export interface HitBucket {
+  from: number;
+  to: number | null;
+  n: number;
+  hit: number;
+}
+
+/** 한 칸씩 앞으로 가며 쌓는 적중 기록 */
+class HitCalib {
+  n = HIT_BUCKETS.map(() => 0);
+  h = HIT_BUCKETS.map(() => 0);
+  /** 이 확률로 예측하면 맞을 확률 (지금까지 기록 기준) */
+  expect(p: number) {
+    const b = bucketOf(p);
+    return { hit: (this.h[b] + 0.5 * HIT_K) / (this.n[b] + HIT_K), n: this.n[b] };
+  }
+  add(p: number, ret: number) {
+    if (ret === 0) return;
+    const b = bucketOf(p);
+    this.n[b]++;
+    if (p > 0.5 === ret > 0) this.h[b]++;
+  }
+  table(): HitBucket[] {
+    return HIT_BUCKETS.map((from, i) => ({
+      from,
+      to: HIT_BUCKETS[i + 1] ?? null,
+      n: this.n[i],
+      hit: this.n[i] ? this.h[i] / this.n[i] : 0,
+    }));
+  }
+}
+
+export interface HitExpect {
+  /** 맞을 확률 (0~1) */
+  hit: number;
+  /** 근거가 된 과거 예측 수 */
+  n: number;
+}
+
 export interface HourlySlot {
   dow: number;
   hour: number;
@@ -220,6 +276,9 @@ export interface HourlySlot {
   pred: Prediction;
   /** 보정한 확률 */
   pc: number;
+  /** 적중 예상: 기본 / 보정 */
+  ehB: HitExpect;
+  ehC: HitExpect;
 }
 
 export interface HourlyResult {
@@ -228,6 +287,8 @@ export interface HourlyResult {
   backtest: Backtest;
   corr: { backtest: Backtest; why: Contribution[] };
   testDays: number;
+  /** 확신도 구간별 실제 적중률 (전체 기록) */
+  calib: { base: HitBucket[]; corr: HitBucket[] };
 }
 
 const HOUR_MS = 3_600_000;
@@ -254,7 +315,26 @@ export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90):
     slots.map((s) => s.pred.p),
     HOUR_CORR
   );
-  const next = slots.map((s, i) => ({ ...s, pc: corr.next[i] }));
+  // 적중 예상은 그 시점 이전 결과로만 쌓는다
+  const calB = new HitCalib();
+  const calC = new HitCalib();
+  const ehB: number[] = [];
+  const ehC: number[] = [];
+  hours.forEach((h, i) => {
+    const p = baseP[i];
+    if (!Number.isFinite(p)) return;
+    const pc = Number.isFinite(corr.hist[i]) ? corr.hist[i] : p;
+    ehB[i] = calB.expect(p).hit;
+    ehC[i] = calC.expect(pc).hit;
+    calB.add(p, h.ret);
+    calC.add(pc, h.ret);
+  });
+  const next = slots.map((s, i) => ({
+    ...s,
+    pc: corr.next[i],
+    ehB: calB.expect(s.pred.p),
+    ehC: calC.expect(corr.next[i]),
+  }));
 
   const results: { p: number; up: boolean }[] = [];
   const resultsC: { p: number; up: boolean }[] = [];
@@ -264,7 +344,7 @@ export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90):
     const p = baseP[i];
     if (h.t < testFrom || !Number.isFinite(p)) return;
     const pc = Number.isFinite(corr.hist[i]) ? corr.hist[i] : p;
-    history.push({ t: h.t, dow: h.dow, hour: h.hour, p, pc, ret: h.ret });
+    history.push({ t: h.t, dow: h.dow, hour: h.hour, p, pc, ret: h.ret, ehB: ehB[i], ehC: ehC[i] });
     if (h.ret !== 0) {
       results.push({ p, up: h.ret > 0 });
       resultsC.push({ p: pc, up: h.ret > 0 });
@@ -276,5 +356,6 @@ export function runHourly(hours: Hour[], now: number, count = 6, testDays = 90):
     backtest: score(results),
     corr: { backtest: score(resultsC), why: corr.why },
     testDays,
+    calib: { base: calB.table(), corr: calC.table() },
   };
 }

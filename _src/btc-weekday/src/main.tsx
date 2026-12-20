@@ -44,7 +44,7 @@ import {
   summarize,
 } from "./data";
 import type { Contribution } from "./correct";
-import { type Backtest, type DailyResult, type HourlyResult, type HourlySlot, type Prediction, runDaily, runHourly } from "./forecast";
+import { type Backtest, type DailyResult, type HitBucket, type HourlyResult, type HourlySlot, type Prediction, runDaily, runHourly } from "./forecast";
 
 const UP = "#f04452";
 const DOWN = "#3182f6";
@@ -1511,8 +1511,51 @@ function BacktestRow({ title, bt, unit }: { title: string; bt: Backtest; unit: s
   );
 }
 
+/** 적중 예상 색: 50% 근처면 회색, 높으면 초록, 낮으면 빨강 */
+function hitTone(h: number) {
+  if (h >= 0.53) return "#22c55e";
+  if (h <= 0.47) return "#f04452";
+  return "#9ca3af";
+}
+
+function CalibTable({ rows }: { rows: HitBucket[] }) {
+  return (
+    <div className="mt-3 rounded-xl bg-white/[0.03] p-3.5">
+      <div className="mb-1 font-semibold text-[13.5px] text-white/85">1시간 예측 · 확신도별 실제 적중률</div>
+      <p className="mb-2.5 text-[11.5px] text-white/40 leading-relaxed">
+        각 칸의 "적중 예상 %"는 이 표에서 나와요. 확률이 50%에서 얼마나 떨어져 있었는지(확신도)로 과거 예측을 나누고, 그때
+        실제로 몇 % 맞았는지 셌어요. 표본이 적은 칸은 50% 쪽으로 당겨서 써요.
+      </p>
+      <div className="space-y-1.5">
+        {rows.map((r) => {
+          const lo = 50 + r.from * 100;
+          const label = r.to == null ? `${lo.toFixed(0)}% 이상·${(100 - lo).toFixed(0)}% 이하` : `${lo.toFixed(1).replace(".0", "")}~${(50 + r.to * 100).toFixed(1).replace(".0", "")}%`;
+          return (
+            <div className="flex items-center gap-2.5 text-[12px] tabular-nums" key={r.from}>
+              <span className="w-[104px] shrink-0 text-white/55">{label}</span>
+              <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
+                <motion.div
+                  animate={{ width: `${r.hit * 100}%` }}
+                  className="h-full rounded-full"
+                  initial={{ width: 0 }}
+                  style={{ background: hitTone(r.hit) }}
+                  transition={SPRING}
+                />
+                <div className="absolute inset-y-0 left-1/2 w-px bg-white/30" />
+              </div>
+              <span className="w-12 text-right font-semibold text-white/85">{r.n ? `${(r.hit * 100).toFixed(1)}%` : "—"}</span>
+              <span className="w-14 text-right text-white/35">{r.n.toLocaleString()}번</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function HourTimeline({ slots, corr }: { slots: HourlySlot[]; corr: boolean }) {
   const pOf = (s: HourlySlot) => (corr ? s.pc : s.pred.p);
+  const ehOf = (s: HourlySlot) => (corr ? s.ehC : s.ehB);
   const [sel, setSel] = useState<number | null>(null);
   const picked = sel != null ? slots[sel] : null;
   return (
@@ -1551,6 +1594,12 @@ function HourTimeline({ slots, corr }: { slots: HourlySlot[]; corr: boolean }) {
                   {lv.arrow}
                 </motion.span>
                 <span className="relative text-[10px] text-white/35">{s.live ? "지금" : DOW_LABEL[s.dow]}</span>
+                <span
+                  className="relative mt-1 rounded-full px-1.5 py-px font-semibold text-[10px] tabular-nums"
+                  style={{ background: `${hitTone(ehOf(s).hit)}22`, color: hitTone(ehOf(s).hit) }}
+                >
+                  적중 {Math.round(ehOf(s).hit * 100)}%
+                </span>
               </button>
             );
           })}
@@ -1578,6 +1627,14 @@ function HourTimeline({ slots, corr }: { slots: HourlySlot[]; corr: boolean }) {
               {" "}
               ({corr ? `기본 ${(picked.pred.p * 100).toFixed(1)}%` : `보정 ${(picked.pc * 100).toFixed(1)}%`})
             </span>
+            <div className="mt-1 tabular-nums">
+              이 예측이 맞을 확률{" "}
+              <b style={{ color: hitTone(ehOf(picked).hit) }}>{(ehOf(picked).hit * 100).toFixed(1)}%</b>
+              <span className="text-white/40">
+                {" "}
+                · 비슷한 확신도로 말했던 과거 {ehOf(picked).n.toLocaleString()}번의 실제 적중률
+              </span>
+            </div>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {picked.pred.factors.map((f) => (
                 <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[11px] text-white/50 tabular-nums" key={f.label}>
@@ -1634,6 +1691,8 @@ interface PastCol {
   pc: number;
   ret: number | null;
   live: boolean;
+  /** 그때 냈던 적중 예상 (1시간 보기만) */
+  eh?: number;
 }
 
 const hitWith = (p: number, ret: number | null) => ret != null && ret !== 0 && p > 0.5 === ret > 0;
@@ -1708,6 +1767,7 @@ function PastVsActual({
       pc: h.pc,
       ret: h.ret,
       live: false,
+      eh: corr ? h.ehC : h.ehB,
     }));
     const now = hourly.next[0];
     past.push({
@@ -1718,6 +1778,7 @@ function PastVsActual({
       p: corr ? now.pc : now.pred.p,
       pb: now.pred.p,
       pc: now.pc,
+      eh: (corr ? now.ehC : now.ehB).hit,
       ret: null,
       live: true,
     });
@@ -1727,6 +1788,8 @@ function PastVsActual({
   const done = cols.filter((c) => !c.live && c.ret != null && c.ret !== 0);
   const hits = done.filter(isHit).length;
   const otherHits = done.filter((c) => hitWith(corr ? c.pb : c.pc, c.ret)).length;
+  const ehDone = done.filter((c) => c.eh != null);
+  const ehAvg = ehDone.length ? ehDone.reduce((a, c) => a + (c.eh ?? 0), 0) / ehDone.length : null;
   const ups = done.filter((c) => (c.ret ?? 0) > 0).length;
   const maxAbs = Math.max(0.0001, ...cols.map((c) => Math.abs(c.ret ?? 0)));
   const picked = cols.find((c) => c.key === sel) ?? null;
@@ -1782,6 +1845,12 @@ function PastVsActual({
                 (<NumberFlow format={{ maximumFractionDigits: 0 }} suffix="%" value={done.length ? (hits / done.length) * 100 : 0} />)
               </span>
             </span>
+            {ehAvg != null && (
+              <span className="text-[12px] text-white/55 tabular-nums">
+                예상했던 적중 평균 <b style={{ color: hitTone(ehAvg) }}>{(ehAvg * 100).toFixed(1)}%</b> → 실제{" "}
+                <b style={{ color: ORANGE }}>{done.length ? ((hits / done.length) * 100).toFixed(1) : 0}%</b>
+              </span>
+            )}
             <span className="text-[12px] text-white/40 tabular-nums">
               {corr ? "기본" : "보정"}이었다면 {otherHits}번 · 늘 '오른다'였다면 {ups}번 · 동전이면 약{" "}
               {Math.round(done.length / 2)}번
@@ -1880,6 +1949,11 @@ function PastVsActual({
                 <div className="mt-1 tabular-nums">
                   {corr ? "보정" : "기본"} 예측: 오를 확률{" "}
                   <b style={{ color: levelOf(picked.p).color }}>{(picked.p * 100).toFixed(1)}%</b> ({levelOf(picked.p).word})
+                  {picked.eh != null && (
+                    <>
+                      {" "}· 적중 예상 <b style={{ color: hitTone(picked.eh) }}>{(picked.eh * 100).toFixed(1)}%</b>
+                    </>
+                  )}
                   <span className="text-white/40">
                     {" "}
                     · {corr ? "기본" : "보정"} {((corr ? picked.pb : picked.pc) * 100).toFixed(1)}%
@@ -2108,6 +2182,7 @@ function Forecast({ all }: { all: Day[] }) {
                 </div>
               )}
             </div>
+            {hourly && <CalibTable rows={corr ? hourly.calib.corr : hourly.calib.base} />}
           </Disclosure>
         </div>
 
