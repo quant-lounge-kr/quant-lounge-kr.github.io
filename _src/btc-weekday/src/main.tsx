@@ -1793,7 +1793,7 @@ function PastVsActual({
   const ups = done.filter((c) => (c.ret ?? 0) > 0).length;
   const maxAbs = Math.max(0.0001, ...cols.map((c) => Math.abs(c.ret ?? 0)));
   const picked = cols.find((c) => c.key === sel) ?? null;
-  const colW = cols.length > 40 ? 22 : 30;
+  const colW = cols.length > 40 ? 28 : 36;
   const labelEvery = cols.length > 40 ? 3 : 1;
 
   // 기간을 바꾸면 최신(오른쪽)이 보이게
@@ -1887,6 +1887,13 @@ function PastVsActual({
                     >
                       {arrow}
                     </span>
+                    {/* 그때 낸 오를 확률 */}
+                    <span
+                      className="mt-0.5 h-3 whitespace-nowrap font-semibold text-[9px] leading-3 tabular-nums"
+                      style={{ color: predUp ? UP : DOWN, opacity: unsure ? 0.5 : 0.85 }}
+                    >
+                      {Math.round(c.p * 100)}%
+                    </span>
                     {/* 실제: 가운데 선 기준 위(상승)/아래(하락) 막대 */}
                     <div className="relative my-1 h-[72px] w-full">
                       <div className="absolute inset-x-1 top-1/2 h-px bg-white/15" />
@@ -1921,6 +1928,18 @@ function PastVsActual({
                     >
                       {c.live ? "…" : c.ret === 0 ? "=" : hit ? "✓" : "✗"}
                     </span>
+                    {/* 실제 등락 · (1시간) 그때 적중 예상 */}
+                    <span
+                      className="mt-1 h-3 whitespace-nowrap text-[8.5px] leading-3 tabular-nums"
+                      style={{ color: c.ret == null ? "#ffffff40" : toneOf(c.ret) }}
+                    >
+                      {c.ret == null ? "" : `${c.ret > 0 ? "+" : ""}${c.ret.toFixed(Math.abs(c.ret) >= 10 ? 0 : mode === "hour" ? 2 : 1)}`}
+                    </span>
+                    {c.eh != null && (
+                      <span className="h-3 whitespace-nowrap text-[8.5px] leading-3 tabular-nums" style={{ color: hitTone(c.eh) }}>
+                        적{Math.round(c.eh * 100)}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -1928,7 +1947,9 @@ function PastVsActual({
           </div>
 
           <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/35">
-            <span>위 화살표 = 그때 예측</span>
+            <span>위 화살표·% = 그때 예측한 오를 확률</span>
+            <span>아래 숫자 = 실제 등락(%)</span>
+            {mode === "hour" && <span>적NN = 그때 낸 적중 예상 %</span>}
             <span>막대 = 실제 (빨강 상승 · 파랑 하락)</span>
             <span>
               <b className="text-[#4ade80]">✓</b> 맞힘 · ✗ 틀림 · 흐린 화살표 = 거의 반반
