@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-3">
+<meta name="qf-ver" content="2026.12.24-4">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -8033,7 +8033,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-3';
+const QF_VER = '2026.12.24-4';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8507,7 +8507,7 @@ function yearAgg(y){
   var pre=y+'-',g=0,e=0,c=0,dd=0,h=0,i;
   var months=[];
   for(i=0;i<12;i++) months.push({m:i,gross:0,exp:0,count:0,days:0,hours:0});
-  for(var k in state.days){
+  for(var k in dayKeysMap()){   /* 주유만 한 날의 지출도 월 합계와 똑같이 센다 */
     if(k.indexOf(pre)!==0) continue;
     var mi=parseInt(k.slice(5,7),10)-1;
     if(!(mi>=0&&mi<12)) continue;
@@ -10831,7 +10831,7 @@ function qcFmt(t){
   return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
 }
 function qcTelHref(t){ return 'tel:'+qcDigits(t); }
-var quickCalls=(function(){
+function qcRead(){
   try{
     var raw=localStorage.getItem(QC_KEY);
     if(!raw) return [];
@@ -10842,7 +10842,10 @@ var quickCalls=(function(){
               name:String(x.name||'').slice(0,20),tel:qcDigits(x.tel)};
     }).filter(function(x){return x.tel;});
   }catch(e){ return []; }
-})();
+}
+var quickCalls=qcRead();
+/* 백업 복원 뒤: 저장된 번호를 다시 읽는다 (안 읽으면 다음 저장 때 복원한 번호가 지워진다) */
+function loadQuickCalls(){ quickCalls=qcRead(); renderQuickCalls(); }
 function qcSave(){
   try{ localStorage.setItem(QC_KEY,JSON.stringify(quickCalls)); }catch(e){}
 }
@@ -11705,7 +11708,7 @@ function tdSeries(){
     var from,to;
     if(SP&&SP.mode!=='month'){ var sp=spPeriod(y,m); from=sp.from; to=sp.to; label=sp.label; }
     else { from=dkey(y,m,1); to=dkey(y,m,new Date(y,m+1,0).getDate()); label=(m+1)+'월'; }
-    if(y===now.getFullYear()&&m===now.getMonth()&&to>today) to=today;
+    if(from<=today&&to>today) to=today;
     pts=tdDayPts(from,to);
   }
   return {pts:pts,unit:unit,label:label,year:yearLab};

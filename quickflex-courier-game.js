@@ -5728,7 +5728,7 @@ function znMap(){
   });
   h+='</div></div>';
   w.innerHTML=h; ROOT.appendChild(w);
-  if(!reduced()) an(w.querySelectorAll('.zn-pin'),{scale:[0,1],opacity:[0,1],delay:typeof anStagger==='function'?anStagger(50):0,duration:420,ease:'outBack'});
+  if(!reduced()) an(w.querySelectorAll('.zn-pin'),{scale:[0,1],opacity:[0,1],delay:stg(50),duration:420,ease:'outBack'});
   sClick();
 }
 function znPinArt(k){
