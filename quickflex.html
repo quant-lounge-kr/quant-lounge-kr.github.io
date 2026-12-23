@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-11">
+<meta name="qf-ver" content="2026.12.24-12">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5637,7 +5637,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .cd-nml{display:block}
 .cd-nm{width:100%;height:46px;padding:0 13px;border-radius:12px;font-family:inherit;font-size:16px;font-weight:700;color:var(--tx);background:var(--sunken);border:1px solid var(--line)}
 .cd-nm::placeholder{font-weight:500;color:var(--tx-3)}
-.cd-chip b{min-width:0;overflow-wrap:anywhere;text-align:left}
+.cd-chip b{min-width:0;word-spacing:.18em;overflow-wrap:anywhere;text-align:left}
 .cd-chip span{flex:none}
 .cd-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px}
 .cd-chip span{font-weight:600;opacity:.85}
@@ -6918,7 +6918,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <div class="zn-chips" id="setTabs" role="group" aria-label="저장한 설정"></div>
         <p class="zn-help">날짜 화면에서 이름을 누르면 그 설정의 단가로 계산해요.</p>
         <label class="zn-lab cd-nml" for="setNm">설정 이름</label>
-        <input class="cd-nm" id="setNm" maxlength="12" autocomplete="off" enterkeyhint="done">
+        <input class="cd-nm" id="setNm" maxlength="24" placeholder="예) 201 202 203 204 205" autocomplete="off" enterkeyhint="done">
         <div class="zn-lab">코드와 단가</div>
         <div id="cdEdit"></div>
         <button class="ghost-btn cd-add" id="cdAdd" type="button">＋ 이 설정에 코드 추가</button>
@@ -8041,7 +8041,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-11';
+const QF_VER = '2026.12.24-12';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8313,7 +8313,7 @@ function codeOf(set,code,kind,any){ return state.presets.filter(function(p){ ret
 /* 그 설정의 프레시백·반품 단가 (따로 없으면 기본 단가) */
 function setCommon(set,kind){ return state.presets.filter(function(p){ return p.set===set&&!p.code&&p.kind===kind&&!p.off; })[0]||codeBase(kind); }
 /* 설정 이름: 직접 적은 것, 없으면 코드 이름을 이어서 */
-function setNameClean(v){ return String(v==null?'':v).replace(/[\r\n\t]/g,' ').replace(/ {2,}/g,' ').trim().slice(0,12); }
+function setNameClean(v){ return String(v==null?'':v).replace(/[\r\n\t]/g,' ').replace(/ {2,}/g,' ').trim().slice(0,24); }
 function normSetNames(o){
   var out={}; if(!o||typeof o!=='object') return out;
   Object.keys(o).forEach(function(k){ var v=setNameClean(o[k]); if(/^s[1-9]\d{0,3}$/.test(k)&&v) out[k]=v; });
@@ -9846,7 +9846,7 @@ function codeSetPaint(){
     var o=id===SET_ED;
     return '<button type="button" class="zn-chip cd-chip'+(o?' on':'')+'" data-tab="'+id+'" aria-pressed="'+(o?'true':'false')+'"><b>'+esc(setName(id))+'</b><span>'+setPrice(id)+'</span></button>';
   }).join('');
-  var nm=$('#setNm'); nm.value=state.setNames[SET_ED]||''; nm.placeholder='예: 강남 야간 (안 적으면 '+setCodes(SET_ED).slice(0,12)+')';
+  var nm=$('#setNm'); nm.value=state.setNames[SET_ED]||'';
   $('#setDel').hidden=ids.length<2; $('#setDel').textContent='🗑 ‘'+setName(SET_ED)+'’ 설정 지우기';
   $('#plLab').textContent='이 설정의 프레시백·반품 단가';
   var one=function(c,k,lab){ var p=codeOf(SET_ED,c,k); return '<label class="cd-f"><span>'+lab+'</span><input data-cdr="'+k+'" inputmode="numeric" autocomplete="off" value="'+p.rate+'" aria-label="'+escAttr(c)+' '+lab+' 단가"><em>원</em></label>'; };
@@ -9862,7 +9862,6 @@ function codeSetPaint(){
 function setTabText(){
   var b=document.querySelector('#setTabs [data-tab="'+SET_ED+'"]'); if(!b) return;
   b.querySelector('b').textContent=setName(SET_ED); b.querySelector('span').textContent=setPrice(SET_ED);
-  $('#setNm').placeholder='예: 강남 야간 (안 적으면 '+setCodes(SET_ED).slice(0,12)+')';
   $('#setDel').textContent='🗑 ‘'+setName(SET_ED)+'’ 설정 지우기';
 }
 function codeSaved(keep){
@@ -26225,7 +26224,7 @@ var HG_TOPICS=[
   {id:'code',cat:'money',ic:'🔤',t:'타는 곳마다 단가 다르게 하기',isNew:1,
     s:'코드마다 한 개 값이 다른 분만 쓰세요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
     st:['<b>코드마다 달라요</b>를 누르고 설정 이름, 코드, 단가를 적으세요.','단가가 다른 곳이 또 있으면 <b>＋ 저장하고 새 설정 만들기</b>를 누르고 똑같이 적으세요.','날짜를 누르고 <b>저장한 이름</b>을 누른 다음 개수를 넣으세요.'],
-    more:['이름은 “강남 야간”처럼 마음대로 적어요.','개수를 먼저 넣고 이름을 눌러도 그 단가로 바뀌어요.','근무시간도 넣으면 <b>통계</b>에서 어느 설정이 시급이 높은지 비교해 줘요.','<b>🎤 말로 입력</b>에서 “A 120 B 80”처럼 말해도 돼요.','단가를 바꿔도 지난 기록의 금액은 그대로예요.'],
+    more:['이름은 “201 202 203 204 205”처럼 마음대로 적어요. 안 적으면 코드 이름으로 나와요.','개수를 먼저 넣고 이름을 눌러도 그 단가로 바뀌어요.','근무시간도 넣으면 <b>통계</b>에서 어느 설정이 시급이 높은지 비교해 줘요.','<b>🎤 말로 입력</b>에서 “A 120 B 80”처럼 말해도 돼요.','단가를 바꿔도 지난 기록의 금액은 그대로예요.'],
     go:[['코드별 단가 정하기','preset']],kw:'구역 지역 노선 동네 시급 비교 구역별 수익 비교 어느 동네가 더 버는지 백업기사 백업 용차 설정값 저장 번호 1번 2번 3번 A, B 코드마다 단가 다르게 하기 코드 a b c d 에이 비 단가 다르게 개별 설정 라우트 코드별 여러 단가'},
   {id:'bulk',cat:'money',ic:'📅',t:'지난 날 한 개 값 고치기',
     s:'배달 한 개 값이 바뀌었을 때 한 번에 고쳐요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
