@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-2">
+<meta name="qf-ver" content="2026.12.24-3">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5652,6 +5652,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .qi-pick{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:700;color:var(--mint-tx);background:rgba(var(--mint-rgb),.09);border:1px dashed rgba(var(--mint-rgb),.45)}
 .qi-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .qi-pick:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+.qi-pick.cam{min-height:60px;font-size:calc(17px * var(--fs-scale));font-weight:800;color:var(--on-accent);background:var(--mint);border:0}
+.qi-alb{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;padding:6px 10px;word-break:keep-all;border-radius:13px;text-align:center;font-size:calc(14px * var(--fs-scale));font-weight:700;color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line)}
+.qi-alb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.qi-alb:focus-within{outline:2px solid var(--mint);outline-offset:2px}
 .qi-img{display:block;max-width:100%;max-height:190px;margin:12px auto 0;border-radius:10px;border:1px solid var(--line)}
 .qi-img[hidden]{display:none}
 .qi-mic{width:100%;min-height:52px;margin-bottom:10px;border-radius:13px;font-size:calc(14px * var(--fs-scale));font-weight:700;color:var(--on-accent);background:var(--mint)}
@@ -5966,7 +5970,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       <div class="dp-body" id="dpBody">
         <div class="dp-copy" id="dpCopyRow" hidden><button class="dp-copy-b" id="dpCopyBtn" type="button">⚡ 어제 기록 가져오기</button></div>
         <div class="qi-row">
-          <button class="qi-b" id="qiPhotoBtn" type="button">📷 캡처로 입력</button>
+          <button class="qi-b" id="qiPhotoBtn" type="button">📷 카메라로 입력</button>
           <button class="qi-b" id="qiVoiceBtn" type="button">🎤 말로 입력</button>
         </div>
         <div class="zn-box" id="znBox" hidden>
@@ -6926,12 +6930,14 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 <div class="modal-wrap" id="mQiWrap" hidden>
   <div class="modal-bg" data-close="1"></div>
   <div class="modal msheet" role="dialog" aria-modal="true" aria-labelledby="qiTitle">
-    <div class="m-head"><b id="qiTitle">📷 캡처로 입력</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="m-head"><b id="qiTitle">📷 카메라로 입력</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
     <div class="m-body">
       <div id="qiPhoto">
-        <label class="qi-pick"><input type="file" id="qiFile" accept="image/*"><span id="qiPickTx">건수가 보이는 캡처 고르기</span></label>
+        <label class="qi-pick cam"><input type="file" id="qiCam" accept="image/*" capture="environment"><span id="qiCamTx">📷 카메라 켜기</span></label>
+        <p class="zn-help">숫자가 크게 보이게, 가까이에서 똑바로 찍어 주세요.</p>
+        <label class="qi-alb"><input type="file" id="qiFile" accept="image/*"><span>앨범에 있는 사진이나 캡처 고르기</span></label>
         <p class="zn-help">사진은 이 폰 안에서만 읽고, 저장하거나 보내지 않아요. 처음 한 번은 읽기 도구(약 3MB)를 받아요.</p>
-        <img id="qiImg" class="qi-img" alt="고른 캡처" hidden>
+        <img id="qiImg" class="qi-img" alt="읽은 사진" hidden>
       </div>
       <div id="qiVoice" hidden>
         <button class="qi-mic" id="qiMic" type="button" aria-pressed="false">🎤 누르고 말하기</button>
@@ -8025,7 +8031,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-2';
+const QF_VER = '2026.12.24-3';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -25826,12 +25832,12 @@ var HG_TOPICS=[
     st:['달력에서 <b>오늘 날짜</b>를 누르세요.','배달한 개수만큼 <b>+10</b>, <b>+50</b>, <b>+100</b>을 누르세요.','다 적었으면 <b>✕</b>를 누르세요. 저절로 저장돼요.'],
     more:['많이 눌렀으면 <b>−10</b>이나 <b>−5</b>를 누르세요.','숫자를 직접 적어도 돼요.','어제와 비슷하면 <b>⚡ 어제 기록 가져오기</b>를 누르세요. 어제 숫자가 그대로 들어와요.','한 개 값이 다른 물건은 <b>＋ 다른 단가로 추가</b>를 누르고 따로 적으세요.','개수 옆 <b>단가</b>(한 개 값)를 누르면 그날 값만 바꿀 수 있어요.'],
     go:[['오늘 입력 열기','today']],kw:'건수 배송 입력 기록 프레시백 반품 어제 빠른 버튼 저장 단가 오늘 배송 건수 넣기'},
-  {id:'quickin',cat:'daily',ic:'📷',t:'사진이나 말로 개수 넣기',isNew:1,
+  {id:'quickin',cat:'daily',ic:'📷',t:'카메라나 말로 개수 넣기',isNew:1,
     s:'숫자를 앱이 대신 적어 줘요.',at:'날짜 창 맨 위',
-    st:['날짜를 누르고 <b>📷 캡처로 입력</b>이나 <b>🎤 말로 입력</b>을 누르세요.','개수가 보이는 화면 사진을 고르거나, “일반 250 반품 12”처럼 말하세요.','숫자가 맞는지 보고 <b>이 숫자로 넣기</b>를 누르세요.'],
-    more:['캡처는 휴대폰 화면을 찍은 사진이에요.','사진은 이 휴대폰 안에서만 읽어요. 다른 곳으로 보내지 않아요.'],
+    st:['날짜를 누르고 <b>📷 카메라로 입력</b>이나 <b>🎤 말로 입력</b>을 누르세요.','개수가 보이게 사진을 찍거나, “일반 250 반품 12”처럼 말하세요.','숫자가 맞는지 보고 <b>이 숫자로 넣기</b>를 누르세요.'],
+    more:['숫자가 크게 보이게, 가까이에서 똑바로 찍으세요.','글자가 잘 안 보이는 칸은 비워 둬요. 직접 적으세요.','캡처(휴대폰 화면 사진)나 전에 찍은 사진은 <b>앨범에 있는 사진이나 캡처 고르기</b>로 넣으세요.','사진은 이 휴대폰 안에서만 읽어요. 다른 곳으로 보내지 않아요.'],
     tip:'가끔 숫자를 잘못 읽어요. 넣기 전에 꼭 확인하세요.',
-    go:[['캡처로 입력','photo'],['말로 입력','voice']],kw:'캡처 사진 스크린샷 음성 말 마이크 자동 입력 인식 건수 캡처 말로 건수 넣기'},
+    go:[['카메라로 입력','photo'],['말로 입력','voice']],kw:'카메라 촬영 찍기 캡처 사진 스크린샷 음성 말 마이크 자동 입력 인식 건수 캡처 말로 건수 넣기'},
   {id:'work',cat:'daily',ic:'⏱',t:'일한 시간 재기',
     s:'일 시작할 때 한 번, 끝날 때 한 번만 누르세요.',at:'홈 위쪽',
     st:['일을 시작할 때 <b>▶ 업무 시작</b>을 누르세요.','일이 끝나면 <b>■ 업무 종료</b>를 누르세요.'],
@@ -27031,10 +27037,10 @@ function qiOpen(mode){
   if(!sel) return;
   QI.key=sel; QI.mode=mode; QI.row=null;
   var ph=mode==='photo';
-  $('#qiTitle').textContent=ph?'📷 캡처로 입력':'🎤 말로 입력';
+  $('#qiTitle').textContent=ph?'📷 카메라로 입력':'🎤 말로 입력';
   $('#qiPhoto').hidden=!ph; $('#qiVoice').hidden=ph;
-  $('#qiFile').value=''; $('#qiImg').hidden=true; $('#qiText').value='';
-  $('#qiPickTx').textContent='건수가 보이는 캡처 고르기';
+  $('#qiFile').value=''; $('#qiCam').value=''; $('#qiImg').hidden=true; $('#qiText').value='';
+  $('#qiCamTx').textContent='📷 카메라 켜기';
   $('#qiMic').hidden=!qiSR();
   $('#qiVoiceHelp').textContent=qiSR()
     ?'말소리는 폰(브라우저)의 음성 인식 서비스가 글자로 바꿔요. 퀵플렉스는 소리를 저장하지 않아요. 버튼이 안 되면 칸을 누르고 키보드의 마이크로 말해도 돼요.'
@@ -27133,6 +27139,77 @@ function qiCanvas(img){
   x.putImageData(im,0,0);
   return c;
 }
+/* 카메라 사진용: 기울기 바로 세우기 → 그림자 펴기 → 표 줄 지우기 (캡처는 qiCanvas로 충분) */
+function qiGray(img,W,H,k,rad){
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var x=c.getContext('2d',{willReadFrequently:true}), w=img.naturalWidth*k, h=img.naturalHeight*k;
+  x.fillStyle='#888'; x.fillRect(0,0,W,H);
+  x.translate(W/2,H/2); x.rotate(rad); x.imageSmoothingQuality='high'; x.drawImage(img,-w/2,-h/2,w,h);
+  var p=x.getImageData(0,0,W,H).data, g=new Uint8Array(W*H);
+  for(var i=0,j=0;j<g.length;i+=4,j++) g[j]=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;
+  return {c:c,x:x,g:g};
+}
+/* 둘레 평균보다 얼마나 진한지 (0=바탕 … 255=글자). 가운데가 어두운 화면이면 밝은 글자를 찾는다 */
+function qiInk(g,W,H){
+  var R=Math.max(6,Math.round(W/45)), S=new Float64Array((W+1)*(H+1)), out=new Uint8Array(W*H), x,y,i,row;
+  for(y=0;y<H;y++){ row=0; for(x=0;x<W;x++){ row+=g[y*W+x]; S[(y+1)*(W+1)+x+1]=S[y*(W+1)+x+1]+row; } }
+  var hist=new Uint32Array(256), n=0, dark=0;
+  for(y=H>>2;y<H*3/4;y+=3) for(x=W>>2;x<W*3/4;x+=3){ hist[g[y*W+x]]++; n++; }
+  for(i=0,row=0;i<256;i++){ row+=hist[i]; if(row*2>=n){ dark=i<105; break; } }
+  for(y=0;y<H;y++){
+    var y0=Math.max(0,y-R), y1=Math.min(H,y+R+1);
+    for(x=0;x<W;x++){
+      var x0=Math.max(0,x-R), x1=Math.min(W,x+R+1);
+      var m=(S[y1*(W+1)+x1]-S[y0*(W+1)+x1]-S[y1*(W+1)+x0]+S[y0*(W+1)+x0])/((y1-y0)*(x1-x0));
+      var v=(dark?g[y*W+x]-m:m-g[y*W+x])/(dark?Math.max(50,(255-m)*.6):Math.max(45,m*.6));
+      out[y*W+x]=v<=.12?0:Math.min(255,(v-.12)*400);
+    }
+  }
+  return out;
+}
+/* 글자 줄이 가장 또렷하게 갈라지는 각도 (−12°~12°) */
+function qiTilt(img){
+  var k=520/Math.max(img.naturalWidth,img.naturalHeight), W=Math.round(img.naturalWidth*k), H=Math.round(img.naturalHeight*k);
+  var ink=qiInk(qiGray(img,W,H,k,0).g,W,H), px=[], x, y;
+  for(y=Math.round(H*.12);y<H*.88;y++) for(x=Math.round(W*.12);x<W*.88;x++) if(ink[y*W+x]>90) px.push(x-W/2,y-H/2);
+  function score(d){
+    var a=d*Math.PI/180, sn=Math.sin(a), cs=Math.cos(a), b=new Float32Array(W+H), q=0, i;
+    for(i=0;i<px.length;i+=2) b[Math.round(px[i]*sn+px[i+1]*cs+(W+H)/2)]++;
+    for(i=1;i<b.length;i++) q+=(b[i]-b[i-1])*(b[i]-b[i-1]);
+    return q;
+  }
+  var best=0, bs=score(0)*1.02, d, v;
+  for(d=-12;d<=12;d+=1){ v=score(d); if(v>bs){ bs=v; best=d; } }
+  var mid=best; for(d=mid-.75;d<=mid+.76;d+=.25){ v=score(d); if(v>bs){ bs=v; best=d; } }
+  return best*Math.PI/180;
+}
+function qiPhotoCanvas(img){
+  var k=Math.min(3,1800/img.naturalWidth);
+  if(img.naturalWidth*img.naturalHeight*k*k>5e6) k=Math.sqrt(5e6/(img.naturalWidth*img.naturalHeight));
+  var W=Math.max(1,Math.round(img.naturalWidth*k)), H=Math.max(1,Math.round(img.naturalHeight*k));
+  var o=qiGray(img,W,H,k,qiTilt(img)), ink=qiInk(o.g,W,H), L=Math.round(W/9), D=Math.max(3,Math.round(W/260)), i;
+  /* 이어진 덩어리가 글자보다 훨씬 길면 표 테두리·화면 가장자리로 보고 지운다 */
+  var seen=new Uint8Array(W*H), q=new Int32Array(W*H);
+  for(i=0;i<ink.length;i++){
+    if(ink[i]<=40) ink[i]=0;
+    if(seen[i]||ink[i]<=60) continue;
+    var a=0, b=1, x0=W, x1=0, y0=H, y1=0; q[0]=i; seen[i]=1;
+    while(a<b){
+      var c=q[a++], cx=c%W, cy=(c-cx)/W;
+      if(cx<x0) x0=cx; if(cx>x1) x1=cx; if(cy<y0) y0=cy; if(cy>y1) y1=cy;
+      for(var dy=-1;dy<2;dy++) for(var dx=-1;dx<2;dx++){
+        var nx=cx+dx, ny=cy+dy, n=ny*W+nx;
+        if(nx>=0&&ny>=0&&nx<W&&ny<H&&!seen[n]&&ink[n]>60){ seen[n]=1; q[b++]=n; }
+      }
+    }
+    /* 아주 작은 점(사진 잡티)도 지운다: 남겨 두면 읽는 시간이 크게 늘어난다 */
+    if(x1-x0>L||y1-y0>L||(x1-x0<D&&y1-y0<D)) for(a=0;a<b;a++) ink[q[a]]=0;
+  }
+  var im=o.x.getImageData(0,0,W,H), p=im.data;
+  for(i=0;i<ink.length;i++){ p[i*4]=p[i*4+1]=p[i*4+2]=255-ink[i]; p[i*4+3]=255; }
+  o.x.setTransform(1,0,0,1,0,0); o.x.putImageData(im,0,0);
+  return o.c;
+}
 /* 읽은 낱말을 높이가 같은 것끼리 한 줄로 다시 묶는다 (이름은 왼쪽 끝, 숫자는 오른쪽 끝인 화면 때문) */
 function qiLines(data){
   var all=[], rows=[];
@@ -27164,19 +27241,50 @@ function qiScan(w,cv){
     });
   });
 }
-function qiRead(file){
+/* 카메라 사진: 크기와 방식을 바꿔 여러 번 읽고, 두 번 이상 똑같이 나온 숫자만 채운다 (틀린 숫자보다 빈칸이 낫다) */
+function qiScanPhoto(w,cv){
+  var sm=document.createElement('canvas'); sm.width=Math.round(cv.width*.72); sm.height=Math.round(cv.height*.72);
+  var x=sm.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(cv,0,0,sm.width,sm.height);
+  var plan=[['11',cv],['6',sm],['11',sm],['6',cv]], got=[], t0=Date.now(), out;
+  function tally(){
+    out={c:{},nums:[],h:null,miss:[]};
+    var seen={}, cnt={};
+    got.forEach(function(r){
+      r.nums.forEach(function(n){ cnt[n]=(cnt[n]||0)+1; if(out.nums.indexOf(n)<0) out.nums.push(n); });
+      r.miss.forEach(function(k){ seen[k]=seen[k]||{}; });
+      for(var k in r.c){ seen[k]=seen[k]||{}; seen[k][r.c[k]]=(seen[k][r.c[k]]||0)+1; }
+    });
+    for(var k in seen){
+      var v=Object.keys(seen[k]).sort(function(a,b){ return seen[k][b]-seen[k][a]; });
+      if(v.length&&seen[k][v[0]]>=2&&(v.length<2||seen[k][v[0]]>seen[k][v[1]])) out.c[k]=+v[0]; else out.miss.push(k);
+    }
+    /* 여러 번 나온 숫자를 앞에 */
+    out.nums.sort(function(a,b){ return cnt[b]-cnt[a]; });
+    if(got.length>1) out.nums=out.nums.filter(function(n){ return cnt[n]>1; }).concat(out.nums.filter(function(n){ return cnt[n]<2; }).slice(0,6));
+    return out;
+  }
+  function step(i){
+    return w.setParameters({tessedit_pageseg_mode:plan[i][0]}).then(function(){ return w.recognize(plan[i][1],{},{blocks:true,text:false}); }).then(function(res){
+      got.push(qiParseLines(qiLines(res.data))); tally();
+      if(i+1<plan.length&&(i<1||Date.now()-t0<12000)&&(i<1||out.miss.length||!Object.keys(out.c).length)) return step(i+1);
+      return out;
+    });
+  }
+  return step(0);
+}
+function qiRead(file,cam){
   if(!file) return;
   if(QI.worker){ try{ QI.worker.terminate(); }catch(e){} QI.worker=null; }
   var job=++QI.job, live=function(){ if(job!==QI.job) throw new Error('stop'); };
   if(QI.url) URL.revokeObjectURL(QI.url);
   QI.url=URL.createObjectURL(file);
   $('#qiReview').hidden=true; $('#qiApply').disabled=true;
-  $('#qiPickTx').textContent='다른 캡처 고르기';
+  $('#qiCamTx').textContent='📷 다시 찍기';
   qiMsg('읽는 중이에요…');
-  var im=$('#qiImg'), cv=null;
+  var im=$('#qiImg'), pic=null;
   qiImage(QI.url).then(function(img){
     live(); im.src=QI.url; im.hidden=false;
-    cv=qiCanvas(img);
+    pic=img;
     return qiLib();
   }).then(function(T){
     live();
@@ -27186,18 +27294,29 @@ function qiRead(file){
   }).then(function(w){
     if(job!==QI.job){ w.terminate(); throw new Error('stop'); }
     QI.worker=w;
-    return qiScan(w,cv);
+    return qiScanPhoto(w,qiPhotoCanvas(pic)).then(function(a){
+      /* 폰 캡처(PNG)는 흐리거나 기울지 않으니, 못 읽은 칸만 원래 화면 그대로 한 번 더 읽어 채운다 */
+      if(cam||file.type!=='image/png'||(Object.keys(a.c).length&&!a.miss.length)) return a;
+      live();
+      return qiScan(w,qiCanvas(pic)).then(function(b){
+        for(var k in b.c) if(a.c[k]===undefined) a.c[k]=b.c[k];
+        b.nums.forEach(function(n){ if(a.nums.indexOf(n)<0) a.nums.push(n); });
+        b.miss.forEach(function(k){ if(a.miss.indexOf(k)<0) a.miss.push(k); });
+        a.miss=a.miss.filter(function(k){ return a.c[k]===undefined; });
+        return a;
+      });
+    });
   }).then(function(r){
     live();
     var n=Object.keys(r.c).length;
     var miss=state.presets.filter(function(p){ return r.miss.indexOf(p.id)>=0; }).map(function(p){ return p.name; }).join(', ');
     if(QI.worker){ QI.worker.terminate(); QI.worker=null; }
-    qiMsg(n?(miss?miss+' 숫자는 못 읽었어요. 직접 넣어 주세요.':''):(r.nums.length?'어느 항목인지는 못 찾았어요. 아래 숫자를 눌러 채워 주세요.':'숫자를 찾지 못했어요. 건수가 크게 보이는 캡처로 다시 해 주세요.'),!r.nums.length);
+    qiMsg(n?(miss?miss+' 숫자는 잘 안 보여서 비워 뒀어요. 직접 넣어 주세요.':''):(r.nums.length?'어느 항목인지는 못 찾았어요. 아래 숫자를 눌러 채워 주세요.':'숫자를 찾지 못했어요. 숫자에 더 가까이 대고 다시 찍어 주세요.'),!r.nums.length);
     qiShow(r);
   }).catch(function(e){
     if(job!==QI.job||(e&&e.message==='stop')) return;
     if(QI.worker){ try{ QI.worker.terminate(); }catch(x){} QI.worker=null; }
-    qiMsg(e&&e.message==='img'?'이 사진은 열 수 없어요. 다른 캡처를 골라 주세요.':'읽기 도구를 불러오지 못했어요. 인터넷을 확인하고 다시 골라 주세요.',true);
+    qiMsg(e&&e.message==='img'?'이 사진은 열 수 없어요. 다시 찍어 주세요.':'읽기 도구를 불러오지 못했어요. 인터넷을 확인하고 다시 해 주세요.',true);
   });
 }
 function qiMicPaint(on){
@@ -27244,9 +27363,11 @@ function qiFromText(){
   qiMsg(''); qiShow(r);
 }
 function qiBind(){
-  $('#qiPhotoBtn').addEventListener('click',function(){ qiOpen('photo'); });
+  /* 누르면 바로 카메라가 켜져요. 취소하면 창에서 다시 켜거나 앨범을 골라요 */
+  $('#qiPhotoBtn').addEventListener('click',function(){ qiOpen('photo'); if(!$('#mQiWrap').hidden&&isMobile()) $('#qiCam').click(); });
+  $('#qiCam').addEventListener('change',function(){ var f=this.files&&this.files[0]; qiRead(f,true); this.value=''; });
   $('#qiVoiceBtn').addEventListener('click',function(){ qiOpen('voice'); });
-  $('#qiFile').addEventListener('change',function(){ qiRead(this.files&&this.files[0]); });
+  $('#qiFile').addEventListener('change',function(){ var f=this.files&&this.files[0]; qiRead(f); this.value=''; });
   $('#qiMic').addEventListener('click',function(){ if(QI.rec) qiMicStop(); else qiMicStart(); });
   $('#qiText').addEventListener('input',qiFromText);
   $('#qiApply').addEventListener('click',qiApply);
