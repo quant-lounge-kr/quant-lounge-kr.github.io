@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-7">
+<meta name="qf-ver" content="2026.12.24-8">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5616,7 +5616,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .bk2-undo{margin-left:4px;height:26px;padding:0 10px;border-radius:8px;font-size:calc(10.5px * var(--fs-scale));font-weight:700;
   color:var(--tx-2);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line)}
 #bulkApply:disabled,#qiApply:disabled{opacity:.42}
-/* 🗺️ 구역 · 📷🎤 빠른 입력 (v2026.12.23-1) */
+/* 🔤 코드 고르기 · 📷🎤 빠른 입력 (v2026.12.23-1) */
 .qi-row{display:flex;gap:8px;margin:0 0 10px}
 .qi-b{flex:1;min-width:0;min-height:44px;border-radius:12px;font-size:calc(13px * var(--fs-scale));font-weight:700;color:var(--mint-tx);
   background:rgba(var(--mint-rgb),.08);border:1px solid rgba(var(--mint-rgb),.24)}
@@ -5653,12 +5653,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .zn-modes span{display:block;margin-top:3px;font-size:calc(12px * var(--fs-scale));line-height:1.5;color:var(--tx-3)}
 .zn-modes button.on{border-color:var(--mint);background:rgba(var(--mint-rgb),.1)}
 .zn-lab{margin:16px 0 8px;font-size:calc(13px * var(--fs-scale));font-weight:700;color:var(--tx)}
-.zn-er{display:flex;gap:7px;margin-bottom:8px}
-.zn-er input,.zn-add input,.qi-r input{min-width:0;height:44px;padding:0 12px;border-radius:11px;font-family:inherit;font-size:16px;color:var(--tx);background:var(--sunken);border:1px solid var(--line)}
-.zn-er input,.zn-add input{flex:1}
-.zn-er button,.zn-add button{flex:none;min-height:44px;padding:0 13px;border-radius:11px;font-size:calc(12.5px * var(--fs-scale));font-weight:700;color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line)}
-.zn-er button.on,.zn-add button{color:var(--mint-tx);background:rgba(var(--mint-rgb),.12);border-color:rgba(var(--mint-rgb),.32)}
-.zn-add{display:flex;gap:7px}
+.qi-r input{min-width:0;height:44px;padding:0 12px;border-radius:11px;font-family:inherit;font-size:16px;color:var(--tx);background:var(--sunken);border:1px solid var(--line)}
 .zn-help{margin:10px 0 0;font-size:calc(12px * var(--fs-scale));line-height:1.6;color:var(--tx-3);word-break:keep-all}
 .zn-note{font-size:calc(12px * var(--fs-scale))}
 .zn-s{padding:11px 0;border-top:1px solid var(--line)}
@@ -5995,10 +5990,6 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <button class="qi-b" id="qiPhotoBtn" type="button">📷 카메라로 입력</button>
           <button class="qi-b" id="qiVoiceBtn" type="button">🎤 말로 입력</button>
         </div>
-        <div class="zn-box" id="znBox" hidden>
-          <span class="zn-k">구역</span>
-          <div class="zn-chips" id="znChips" role="group" aria-label="이 날 돈 구역"></div>
-        </div>
         <p class="dp-cap" id="dpCap" hidden></p>
         <div class="zn-box" id="cdBox" hidden>
           <span class="zn-k">탄 코드</span>
@@ -6177,7 +6168,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
       <div class="card scard" id="znCard" hidden>
         <div class="sc-head">
-          <span class="sc-t" id="znTitle">🗺️ 구역별 수익</span>
+          <span class="sc-t" id="znTitle">🔤 코드별 수익</span>
           <span class="sc-h" id="znPer">—</span>
         </div>
         <div id="znList"></div>
@@ -6678,12 +6669,6 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
                 <span class="ml-rn">주유·정비비를 지출에 넣기</span>
                 <span class="ml-rv" id="mCarNetV">포함</span>
               </button>
-              <button class="ml-row" id="mZone">
-                <span class="ml-ric">🗺️</span>
-                <span class="ml-rn">구역별 수익 비교</span>
-                <span class="ml-rv" id="mZoneV">끔 · 고정기사</span>
-                <span class="ml-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
-              </button>
               <button class="ml-row" id="mRest">
                 <span class="ml-ric">🌙</span>
                 <span class="ml-rn">고정휴무 요일</span>
@@ -6941,25 +6926,6 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
     </div>
     <div class="m-foot">
       <button class="sheet-btn" id="presetSave">💾 저장하고 닫기</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-wrap" id="mZoneWrap" hidden>
-  <div class="modal-bg" data-close="1"></div>
-  <div class="modal msheet" role="dialog" aria-modal="true" aria-label="구역별 수익 비교 설정">
-    <div class="m-head"><b>🗺️ 구역별 수익 비교</b><button class="icon-btn" data-close="1" aria-label="닫기">✕</button></div>
-    <div class="m-body">
-      <div class="zn-modes" id="znModes" role="group" aria-label="내 근무 방식">
-        <button type="button" data-znmode="0"><b>고정기사</b><span>늘 같은 구역이에요. 구역 칸을 숨겨요.</span></button>
-        <button type="button" data-znmode="1"><b>구역이 바뀌어요</b><span>백업·용차처럼 도는 구역이 달라요.</span></button>
-      </div>
-      <div id="znSet" hidden>
-        <div class="zn-lab">내 구역</div>
-        <div id="znEdit"></div>
-        <form class="zn-add" id="znAdd"><input id="znNew" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="예: 101A, 역삼동" aria-label="새 구역 이름"><button type="submit">추가</button></form>
-        <p class="zn-help"><b>기본</b>으로 정한 구역은 오늘부터 건수를 넣을 때 자동으로 골라져요. 다른 구역을 돈 날만 바꾸면 돼요.</p>
-      </div>
     </div>
   </div>
 </div>
@@ -8068,7 +8034,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-7';
+const QF_VER = '2026.12.24-8';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8291,7 +8257,7 @@ function normalize(d){
       var households=Math.max(0,Math.min(99999,Math.floor(num(day.households)||0)));
       /* 📝 날짜 메모: 건수가 0건인 날에도 메모만 따로 저장한다 */
       var memo=String(day.memo==null?'':day.memo).replace(/\r/g,'').slice(0,200);
-      /* 🗺️ 그날 돈 구역: 구역 id · '-'는 '이 날은 안 정함' */
+      /* 예전 '그날 돈 구역' 표시: 화면에는 안 쓰고 보관만 */
       var zone=zoneIdClean(day.zone);
       if(items.length||exps.length||hours>0||households>0||memo.trim()||(zone&&zone!=='-')) days[k]={items:items,expenses:exps,hours:hours,hoursCustom:!!custom,households:households,memo:memo,zone:zone};
     });
@@ -8371,7 +8337,7 @@ function codesShown(k){
   }
   return all.slice(0,1);
 }
-/* 🗺️ 구역 설정 {on, list:[{id,name,off}], def, from}. 기본은 꺼짐(고정기사). 지운 구역은 off로 남겨 지난 기록의 이름을 지킨다. */
+/* 예전 '구역별 수익'(v2026.12.24-8에서 없앰) 기록: 화면에는 안 쓰지만 백업·동기화에서 지워지지 않게 보관만 한다. {on, list:[{id,name,off}], def, from}. 기본은 꺼짐(고정기사). 지운 구역은 off로 남겨 지난 기록의 이름을 지킨다. */
 function zoneIdClean(v){ v=String(v==null?'':v); return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''; }
 function normZoneCfg(z){
   z=(z&&typeof z==='object')?z:{};
@@ -10085,7 +10051,6 @@ function updateRowAmounts(){
   });
 }
 function refresh(){
-  zoneAuto(sel);
   save();
   updateRowAmounts();
   updatePanelTotals();
@@ -10988,7 +10953,6 @@ function renderMoreRows(){
   }
   var fv=$('#mFortuneV');
   if(fv) fv.textContent=(ftSkipUntil()>Date.now())?'일주일 쉬는 중':'보기';
-  zoneRowPaint();
   if(typeof qfCarNetPaint==='function') qfCarNetPaint();
   if(typeof bkRemindPaint==='function') bkRemindPaint();
   if(typeof renderQuickCalls==='function') renderQuickCalls();
@@ -12322,7 +12286,7 @@ function renderStats(){
         '<b>'+esc(r.name)+(codesOn()?' '+won(r.cnt)+'건':'')+'</b><em>'+p+'%</em><span>'+wonW(r.amt)+'</span></div>';
     }).join('');
   }
-  zoneStatsPaint(y,(isYear||isAll)?null:m,rng,(isDay||isWeek||spNow)?perLab:perLong);
+  codeStatsPaint(y,(isYear||isAll)?null:m,rng,(isDay||isWeek||spNow)?perLab:perLong);
 }
 /* 월별 비교 — 총수입(바깥) vs 실수령(안쪽) */
 function renderMonthBars(){
@@ -13272,16 +13236,15 @@ function bindCarExtras(){
 function monthCSV(){
   var pre=view.y+'-'+pad(view.m+1)+'-';
   var rows=[['날짜','요일','건수','가구수','근무시간','총수입','지출','순수익']];
-  var zOn=state.zoneCfg.on; if(zOn) rows[0].push('구역');
   var tG=0,tE=0,tC=0,tH=0,tHh=0;
   Object.keys(dayKeysMap()).filter(function(k){return k.indexOf(pre)===0;}).sort().forEach(function(k){
     var c=dCount(k),g=dGross(k),e=dExp(k),h=dHours(k),hh=dayHouse(k);
     if(!c&&!g&&!e&&!h&&!hh) return;
     var dt=new Date(k+'T00:00:00');
-    rows.push([k,DOW[dt.getDay()],c,hh,h,g,e,g-e].concat(zOn?[zoneName((state.days[k]||{}).zone)]:[]));
+    rows.push([k,DOW[dt.getDay()],c,hh,h,g,e,g-e]);
     tC+=c;tG+=g;tE+=e;tH+=h;tHh+=hh;
   });
-  if(rows.length>1) rows.push(['합계','',tC,tHh,hround(tH),tG,tE,tG-tE].concat(zOn?['']:[]));
+  if(rows.length>1) rows.push(['합계','',tC,tHh,hround(tH),tG,tE,tG-tE]);
   return rows.map(function(r){return r.join(',');}).join('\n');
 }
 function copyText(txt,msg){
@@ -22495,7 +22458,6 @@ function dpCopyApply(){
   var sh=s?dHours(src.key):0;
   if(sh>0){ d.hours=sh; d.hoursCustom=true; }
   d.households=s?Math.max(0,Math.floor(num(s.households)||0)):0;
-  if(state.zoneCfg.on&&zoneHas(s)&&zoneLive(s.zone)) d.zone=s.zone;
   save();
   renderPanel();
   refresh();
@@ -26168,11 +26130,6 @@ var HG_TOPICS=[
     st:['<b>코드마다 달라요</b>를 누르세요.','타는 곳 이름과 단가를 적으세요. AB처럼 묶어서 적어도 돼요.','날짜를 누르고 그날 탄 번호를 누른 다음 개수를 넣으세요.'],
     more:['개수를 먼저 넣고 번호를 눌러도 그 단가로 바뀌어요.','근무시간도 넣으면 <b>통계</b>에서 어디가 시급이 높은지 비교해 줘요.','하루에 두 곳을 탔으면 <b>＋ 두 곳 이상 탔어요</b>를 누르세요.','안 타는 곳은 ✕를 눌러 지우세요.','프레시백이나 반품 단가도 다르면 <b>＋ 프레시백·반품 단가도 다르게</b>를 누르세요.','<b>🎤 말로 입력</b>에서 “A 120 B 80”처럼 말해도 돼요.','단가를 바꿔도 지난 기록의 금액은 그대로예요.'],
     go:[['코드별 단가 정하기','preset']],kw:'구역 지역 노선 동네 시급 비교 구역별 수익 비교 어느 동네가 더 버는지 백업기사 백업 용차 설정값 저장 번호 1번 2번 3번 A, B 코드마다 단가 다르게 하기 코드 a b c d 에이 비 단가 다르게 개별 설정 라우트 코드별 여러 단가'},
-  {id:'zone',cat:'money',ic:'🗺️',t:'어느 동네가 더 버는지 보기',isNew:1,
-    s:'배달하는 동네가 자주 바뀌는 분만 쓰세요.',at:'더보기 → 정산 설정 → 구역별 수익 비교',
-    st:['<b>구역이 바뀌어요</b>를 누르고 동네 이름을 적으세요.','날짜를 누르고 그날 간 동네를 누르세요.','<b>통계</b>에서 동네마다 번 돈을 비교하세요.'],
-    more:['자주 가는 동네를 <b>기본</b>으로 정하면 매번 고르지 않아도 돼요.','늘 같은 동네만 가면 쓰지 않아도 돼요.'],
-    go:[['구역 설정 열기','zone']],kw:'구역 라우트 지역 노선 백업 용차 고정 시급 비교 구역별 수익 비교'},
   {id:'bulk',cat:'money',ic:'📅',t:'지난 날 한 개 값 고치기',
     s:'배달 한 개 값이 바뀌었을 때 한 번에 고쳐요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
     st:['<b>📅 기간 단가 한꺼번에 바꾸기</b>를 누르세요.','무엇을, 얼마로, 언제부터 언제까지 바꿀지 고르세요.','<b>바꾸기</b>를 누르세요.'],
@@ -26318,7 +26275,6 @@ var HG_COACH={
 var HG_ALIAS={refund:'tax'};
 var hgStack=[''], hgBound=false, hgC=null, hgTalkOn=false;
 var HG_CHEV='<svg class="hg-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
-function hgTopics(){ return HG_TOPICS.filter(function(t){ return t.id!=='zone'||zoneSeen(); }); }
 function hgTopic(id){ id=HG_ALIAS[id]||id; for(var i=0;i<HG_TOPICS.length;i++) if(HG_TOPICS[i].id===id) return HG_TOPICS[i]; return null; }
 function hgCatOf(id){ for(var i=0;i<HG_CATS.length;i++) if(HG_CATS[i][0]===id) return HG_CATS[i]; return null; }
 function hgPlain(h){ return String(h||'').replace(/<[^>]+>/g,''); }
@@ -26352,7 +26308,7 @@ function hgQuery(){ var i=$('#hgQ'); return i?i.value:''; }
 /* 띄어 쓴 말이 모두 들어 있는 항목만, 제목 → 찾는 말 → 설명 순서로 */
 function hgFind(q){
   var ws=String(q).split(/\s+/).map(hgNorm).filter(Boolean), out=[];
-  hgTopics().forEach(function(t,i){
+  HG_TOPICS.forEach(function(t,i){
     var a=hgNorm(t.t), b=hgNorm(t.s+' '+(t.kw||'')), c=hgNorm(hgPlain([t.at||''].concat(t.st,t.more||[],[t.tip||'']).join(' '))), s=0;
     for(var k=0;k<ws.length;k++){
       if(a.indexOf(ws[k])>=0) s+=3; else if(b.indexOf(ws[k])>=0) s+=2; else if(c.indexOf(ws[k])>=0) s+=1; else return;
@@ -26373,12 +26329,12 @@ function hgRender(dir){
     h=L.length?'<p class="hg-lbl" role="status">'+L.length+'개 찾았어요</p>'+hgRows(L)
       :'<p class="hg-empty" role="status"><b>못 찾았어요</b>“휴무”, “기름”처럼 짧게 써 보세요.</p>'+hgAsk();
   }else if(t){ ttl=t.t; h=hgTopicHtml(t); }
-  else if(c){ ttl=c[2]; h=hgRows(hgTopics().filter(function(x){ return x.cat===c[0]; })); }
+  else if(c){ ttl=c[2]; h=hgRows(HG_TOPICS.filter(function(x){ return x.cat===c[0]; })); }
   else if(v==='first'){ ttl='처음 쓰는 분'; h='<p class="hg-lbl">1번부터 차례로 해 보세요</p>'+hgRows(HG_FIRST.map(hgTopic),1); }
   else if(v==='all'){
     ttl='모든 사용법';
     h='<div class="hg-list">'+HG_CATS.map(function(x){ return '<button class="hg-r" type="button" data-hg-view="c:'+x[0]+'"><span class="hg-ic" aria-hidden="true">'+x[1]+'</span><b>'+x[2]+'<span>'+x[3]+'</span></b>'+HG_CHEV+'</button>'; }).join('')+'</div>'+
-      '<p class="hg-lbl">새 기능</p>'+hgRows(hgTopics().filter(function(x){ return x.isNew; }))+hgAsk();
+      '<p class="hg-lbl">새 기능</p>'+hgRows(HG_TOPICS.filter(function(x){ return x.isNew; }))+hgAsk();
   }else{
     h='<button class="hg-first" type="button" data-hg-view="first"><b>처음 쓰세요?</b><span>여기를 누르세요. 3가지만 하면 돼요.</span></button>'+
       '<p class="hg-lbl">무엇을 하고 싶으세요?</p>'+hgRows(HG_HOME.map(hgTopic))+
@@ -27012,135 +26968,17 @@ function stpBind(){
   });
 }
 
-/* ================= v2026.12.23-1 · 🗺️ 구역별 수익 · 📷 캡처 입력 · 🎤 말로 입력 ================= */
-/* ---- 🗺️ 구역 (기본 꺼짐: 고정기사는 화면이 그대로) ---- */
-function zoneFind(id){
-  var L=state.zoneCfg.list;
-  for(var i=0;i<L.length;i++) if(L[i].id===id) return L[i];
-  return null;
-}
-function zoneLive(id){ var z=zoneFind(id); return !!(z&&!z.off); }
-function zoneName(id){ var z=zoneFind(id); return z?z.name:''; }
-function zoneLiveList(){ return state.zoneCfg.list.filter(function(z){ return !z.off; }); }
-function zoneTodayKey(){ var n=new Date(); return dkey(n.getFullYear(),n.getMonth(),n.getDate()); }
-/* 기본 구역: 정한 날부터, 건수가 들어간 날에 아직 구역이 없을 때만 */
-function zoneAuto(k){
-  var c=state.zoneCfg, d=k?state.days[k]:null;
-  if(!c.on||!c.def||!d||d.zone||!(dCount(k)>0)||(c.from&&k<c.from)) return;
-  d.zone=c.def;
-  zonePaint();
-}
-function zonePaint(){
-  var box=$('#znBox'); if(!box) return;
-  var on=!!(sel&&state.zoneCfg.on);
-  box.hidden=!on;
-  if(!on) return;
-  var d=state.days[sel], cur=d?d.zone:'';
-  /* 지운 구역이라도 그날 기록에 쓰였으면 이름을 보여 준다 */
-  var L=state.zoneCfg.list.filter(function(z){ return !z.off||z.id===cur; });
-  $('#znChips').innerHTML=L.map(function(z){
-    var o=z.id===cur;
-    return '<button type="button" class="zn-chip'+(o?' on':'')+'" data-zn="'+escAttr(z.id)+'" aria-pressed="'+(o?'true':'false')+'">'+esc(z.name)+'</button>';
-  }).join('')+(L.length?'':'<button type="button" class="zn-chip" data-znopen>＋ 구역 추가</button>');
-}
-function zonePick(id){
-  if(!sel||!zoneFind(id)) return;
-  var d=dayObj(sel,true);
-  if(d.zone===id) d.zone=(state.zoneCfg.def?'-':'');
-  else d.zone=id;
-  if(!zoneHas(d)&&!d.items.length&&!d.expenses.length&&!(d.hours>0)&&!(d.households>0)&&!((d.memo||'').trim())) delete state.days[sel];
-  save(); zonePaint(); renderCalendar();
-  if(TAB==='stats') renderStats();
-}
-/* 코드별 단가가 같은 일을 하므로, 구역을 만들어 쓰던 사람에게만 메뉴와 사용방법을 보여 준다 */
-function zoneSeen(){ return !!(state&&(state.zoneCfg.on||state.zoneCfg.list.length)); }
-function zoneRowPaint(){
-  var row=$('#mZone'); if(row) row.hidden=!zoneSeen();
-  var v=$('#mZoneV'); if(!v) return;
-  v.textContent=state.zoneCfg.on?('켬 · '+zoneLiveList().length+'개'):'끔 · 고정기사';
-}
-function zoneSetPaint(){
-  var c=state.zoneCfg;
-  Array.prototype.forEach.call($('#znModes').children,function(b){
-    var o=(b.getAttribute('data-znmode')==='1')===c.on;
-    b.classList.toggle('on',o); b.setAttribute('aria-pressed',o?'true':'false');
-  });
-  $('#znSet').hidden=!c.on;
-  $('#znEdit').innerHTML=zoneLiveList().map(function(z){
-    var o=z.id===c.def;
-    return '<div class="zn-er" data-zid="'+escAttr(z.id)+'"><input maxlength="12" value="'+escAttr(z.name)+'" aria-label="구역 이름">'+
-      '<button type="button" data-zdef class="'+(o?'on':'')+'" aria-pressed="'+(o?'true':'false')+'">기본</button>'+
-      '<button type="button" data-zdel aria-label="'+escAttr(z.name)+' 지우기">✕</button></div>';
-  }).join('');
-}
-function zoneSaved(){
-  save(); zoneSetPaint(); zoneRowPaint(); zonePaint();
-  if(TAB==='stats') renderStats();
-}
-function zoneOpen(){ zoneSetPaint(); openMS('mZoneWrap'); }
-function zoneClean(v){ return String(v==null?'':v).replace(/[\r\n,]/g,' ').trim().slice(0,12); }
-function zoneAdd(name){
-  name=zoneClean(name);
-  if(!name) return false;
-  var old=state.zoneCfg.list.filter(function(z){ return z.name===name; })[0];
-  if(old){
-    if(!old.off){ toast('이미 있는 구역이에요'); return false; }
-    old.off=false;
-  }else state.zoneCfg.list.push({id:uid(),name:name,off:false});
-  zoneSaved();
-  return true;
-}
-function zoneBind(){
-  var r=$('#mZone'); if(r) r.addEventListener('click',zoneOpen);
-  $('#znChips').addEventListener('click',function(e){
-    if(e.target.closest('[data-znopen]')){ zoneOpen(); return; }
-    var b=e.target.closest('[data-zn]'); if(b) zonePick(b.getAttribute('data-zn'));
-  });
-  $('#znModes').addEventListener('click',function(e){
-    var b=e.target.closest('[data-znmode]'); if(!b) return;
-    state.zoneCfg.on=b.getAttribute('data-znmode')==='1';
-    zoneSaved();
-  });
-  $('#znAdd').addEventListener('submit',function(e){
-    e.preventDefault();
-    var i=$('#znNew'); if(zoneAdd(i.value)) i.value='';
-  });
-  var ed=$('#znEdit');
-  ed.addEventListener('change',function(e){
-    var row=e.target.closest('[data-zid]'); if(!row) return;
-    var z=zoneFind(row.getAttribute('data-zid')), n=zoneClean(e.target.value);
-    if(!z) return;
-    if(!n||state.zoneCfg.list.some(function(x){ return x!==z&&!x.off&&x.name===n; })){
-      if(n) toast('이미 있는 구역이에요');
-      e.target.value=z.name; return;
-    }
-    z.name=n; zoneSaved();
-  });
-  ed.addEventListener('click',function(e){
-    var row=e.target.closest('[data-zid]'); if(!row) return;
-    var c=state.zoneCfg, id=row.getAttribute('data-zid'), z=zoneFind(id);
-    if(!z) return;
-    if(e.target.closest('[data-zdef]')){
-      if(c.def===id){ c.def=''; c.from=''; }
-      else{ c.def=id; c.from=zoneTodayKey(); }
-      zoneSaved();
-    }else if(e.target.closest('[data-zdel]')){
-      z.off=true; if(c.def===id){ c.def=''; c.from=''; }
-      zoneSaved();
-      toast(z.name+' 구역을 지웠어요 · 지난 기록은 통계에 남아요');
-    }
-  });
-}
-/* 기간 안의 구역별 합계. 시급은 근무시간이 있는 날만 모아서 계산한다. */
-function zoneAgg(y,m,range){
+/* ================= v2026.12.23-1 · 🔤 코드별 수익 · 📷 캡처 입력 · 🎤 말로 입력 ================= */
+/* 기간 안의 코드별 합계. 시급은 근무시간이 있는 날만 모아서 계산한다. */
+function codeAgg(y,m,range){
   var pre=(m==null)?(y+'-'):(y+'-'+pad(m+1)+'-'), map={}, none=0, two=0;
   for(var k in state.days){
     if(range?!(k>=range.from&&k<=range.to):k.indexOf(pre)!==0) continue;
     var c=dCount(k), g=dGross(k), e=dExp(k), h=dHours(k);
     if(!(c>0||g>0)) continue;
-    var id=state.days[k].zone;
-    if(!state.zoneCfg.on){ var u=codesUsed(k); if(u.length>1||(u.length&&codeOldG(k))){ two++; continue; } id=u[0]; }
-    if(state.zoneCfg.on?!zoneFind(id):!id){ none++; continue; }
+    var u=codesUsed(k), id=u[0];
+    if(u.length>1||(u.length&&codeOldG(k))){ two++; continue; }
+    if(!id){ none++; continue; }
     var o=map[id]||(map[id]={id:id,days:0,g:0,e:0,c:0,h:0,hg:0,he:0,hd:0});
     o.days++; o.g+=g; o.e+=e; o.c+=c;
     if(h>0){ o.h+=h; o.hg+=g; o.he+=e; o.hd++; }
@@ -27157,30 +26995,28 @@ function zoneAgg(y,m,range){
   });
   return {rows:rows,none:none,two:two};
 }
-function zoneStatsPaint(y,m,range,label){
+function codeStatsPaint(y,m,range,label){
   var card=$('#znCard'); if(!card) return;
-  var byC=!state.zoneCfg.on&&codesOn();
-  card.hidden=!(state.zoneCfg.on||byC);
+  card.hidden=!codesOn();
   if(card.hidden) return;
-  $('#znTitle').textContent=byC?'🔤 코드별 수익':'🗺️ 구역별 수익';
   $('#znPer').textContent=label;
-  var a=zoneAgg(y,m,range), mx=0, few=false, miss=0;
+  var a=codeAgg(y,m,range), mx=0, few=false, miss=0;
   a.rows.forEach(function(r){ if(r.rate>mx) mx=r.rate; if(r.days<3) few=true; miss+=r.days-r.hd; });
   $('#znList').innerHTML=a.rows.map(function(r){
     var w=(r.rate>0&&mx>0)?Math.max(3,Math.round(r.rate/mx*100)):0;
-    return '<div class="zn-s"><div><b>'+esc(byC?r.id:zoneName(r.id))+'</b><strong>'+(r.rate===null?'시급 —':'시급 '+wonW(Math.round(r.rate)))+'</strong></div>'+
+    return '<div class="zn-s"><div><b>'+esc(r.id)+'</b><strong>'+(r.rate===null?'시급 —':'시급 '+wonW(Math.round(r.rate)))+'</strong></div>'+
       '<i><u style="width:'+w+'%"></u></i>'+
       '<span>하루 평균 '+wonW(Math.round(r.avg))+' · '+won(Math.round(r.c/r.days))+'건 · '+r.days+'일</span></div>';
   }).join('');
   var n=[];
-  if(!a.rows.length) n.push(byC?'날짜 창에서 탄 코드를 고르고 개수를 넣으면 여기에 비교가 나와요.':'날짜 창에서 그날 돈 구역을 고르면 여기에 비교가 나와요.');
+  if(!a.rows.length) n.push('날짜 창에서 탄 코드를 고르고 개수를 넣으면 여기에 비교가 나와요.');
   else{
     n.push(rateBase(0,0).lab+' 기준이에요.');
     if(miss) n.push('근무시간이 없는 '+miss+'일은 시급 계산에서 뺐어요.');
-    if(few) n.push('기록이 3일보다 적은 '+(byC?'코드는':'구역은')+' 참고만 하세요.');
+    if(few) n.push('기록이 3일보다 적은 코드는 참고만 하세요.');
   }
   if(a.two) n.push('두 곳 이상 탄 '+a.two+'일은 근무시간을 나눌 수 없어서 뺐어요.');
-  if(a.none) n.push((byC?'코드를':'구역을')+' 안 고른 날이 '+a.none+'일 있어요.');
+  if(a.none) n.push('코드를 안 고른 날이 '+a.none+'일 있어요.');
   $('#znNote').textContent=n.join(' ');
 }
 
@@ -27519,7 +27355,6 @@ function qiApply(){
   if(/^\d{1,5}$/.test(hhv)){ d.households=parseInt(hhv,10); n++; }
   if(hv!==null){ d.hours=hround(hv); d.hoursCustom=true; n++; }
   if(!n) return;
-  zoneAuto(k);
   save();
   renderPanel(); refresh();
   closeMS('mQiWrap');
@@ -27853,9 +27688,9 @@ function qiBind(){
 }
 
 /* ---- 연결 ---- */
-MS_IDS.push('mBulkWrap','mStpWrap','mZoneWrap','mQiWrap');
+MS_IDS.push('mBulkWrap','mStpWrap','mQiWrap');
 (function(){
-  var _rp=renderPanel;   renderPanel=function(){ var r=_rp.apply(this,arguments); try{ stpPaint(); }catch(e){} try{ zonePaint(); }catch(e){} return r; };
+  var _rp=renderPanel;   renderPanel=function(){ var r=_rp.apply(this,arguments); try{ stpPaint(); }catch(e){} return r; };
   var _ut=updatePanelTotals; updatePanelTotals=function(){ var r=_ut.apply(this,arguments); try{ stpPaint(); }catch(e){} return r; };
   var _rs=renderStats;   renderStats=function(){ var r=_rs.apply(this,arguments); try{ stpStatsPaint(); }catch(e){} return r; };
   var _rh=renderHero;    renderHero=function(){ var r=_rh.apply(this,arguments); try{ wkPaint(); indPaint(); }catch(e){} return r; };
@@ -27865,13 +27700,12 @@ MS_IDS.push('mBulkWrap','mStpWrap','mZoneWrap','mQiWrap');
 HG_GO.work=function(){ goTab('home'); setTimeout(function(){ var b=$('#wkBar'); if(b){ try{ b.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} } },120); };
 HG_GO.bulk=function(){ openMS('mPresetWrap'); setTimeout(bulkOpen,60); };
 HG_GO.steps=function(){ openMS('mStpWrap'); };
-HG_GO.zone=function(){ zoneOpen(); };
 HG_GO.photo=function(){ goTab('home'); setTimeout(function(){ selectDay(hgTodayKey(),true); qiOpen('photo'); },90); };
 HG_GO.voice=function(){ goTab('home'); setTimeout(function(){ selectDay(hgTodayKey(),true); qiOpen('voice'); },90); };
 HG_GO.homeguide=function(){ openMS('mHomeWrap'); };
 wkLoad(); stpLoad();
 function qfDalBoot(){
-  wkBind(); indBind(); bulkBind(); stpBind(); zoneBind(); qiBind(); codeBind();
+  wkBind(); indBind(); bulkBind(); stpBind(); qiBind(); codeBind();
   stpFromUrl();
   wkPaint(); indPaint();
   try{ renderCalendar(); if(sel) stpPaint(); }catch(e){}
@@ -27905,7 +27739,7 @@ window.qfHelperApi={
   },
   openDay:function(k){ goTab('home'); setTimeout(function(){ try{ selectDay(k,true); }catch(e){} },80); },
   guide:function(id){ openMS('mGuideWrap'); if(id) setTimeout(function(){ try{ hgReveal(id); }catch(e){} },120); },
-  topics:function(){ return hgTopics(); },
+  topics:function(){ return HG_TOPICS; },
   libs:function(){ return mgDsLibs(); },
   reduced:function(){ return mgDsReduced(); }
 };
