@@ -26020,8 +26020,8 @@ var HG_HOME=['input','rest','pay','fuel','login','font'];
 var HG_TAB=function(t,n){ return {s:'#tabbar [data-tab="'+t+'"]',t:'맨 아래 <b>'+n+'</b>를 누르세요.',k:function(){ return TAB===t; }}; };
 var HG_GRP=function(id,n){ return {s:'#'+id+'Btn',t:'<b>'+n+'</b>를 누르세요.',k:function(){ return $('#'+id).classList.contains('open'); }}; };
 var HG_COACH={
-  input:[{s:'#grid [data-k="@today"]',t:'달력에서 <b>오늘 날짜</b>를 누르세요.'},{s:'#itemsList .qsteps',t:'배달한 개수만큼 누르세요. <b>+10</b>을 한 번 누르면 10개예요.',w:1},{s:'#dpClose',t:'다 적었으면 <b>✕</b>를 누르세요. 저절로 저장돼요.'}],
-  work:[{s:'#wkBar .wk-btn',t:'일을 시작할 때 여기를 누르세요. 지금 안 눌러도 돼요.',w:1},{s:'#wkBar .wk-btn',t:'누르면 이 자리가 <b>■ 업무 종료</b>로 바뀌어요. 일이 끝나면 다시 누르세요.',w:1}],
+  input:[{s:'#grid [data-k="@today"]',t:'달력에서 <b>오늘 날짜</b>를 누르세요.'},{s:'#itemsList .qsteps',t:'배달한 개수만큼 누르세요. <b>+10</b>을 한 번 누르면 10개예요.',w:1},{s:'#dpClose',t:'다 적었으면 <b>✕</b>를 누르세요. 저절로 저장돼요.',k:function(){ return !isMobile(); }}],
+  work:[{s:'#wkBar .wk-btn',t:'일을 시작할 때 여기를 누르세요. 지금 안 눌러도 돼요.',w:1,k:function(){ return WK.run>0; }},{s:'#wkBar .wk-btn',t:'일하는 동안 이 자리는 <b>■ 업무 종료</b>가 돼요. 일이 끝나면 누르세요.',w:1}],
   rest:[{s:'#calRestBtn',t:'<b>🌙 휴무</b>를 누르세요.',k:function(){ return $('#calRestBtn').getAttribute('aria-pressed')==='true'; }},{s:'#grid',t:'쉬는 날짜를 누르세요. 한 번 더 누르면 지워져요.',w:1},{s:'#calRestBtn',t:'다 했으면 같은 자리에 있는 <b>완료</b>를 누르세요.'}],
   pay:[{s:'#payChip',t:'<b>💰 예상 급여</b>를 누르세요.',k:function(){ return $('#payChip').getAttribute('aria-expanded')==='true'; }},{s:'#payChip',t:'지금처럼 일하면 이번 달에 벌 돈이에요. 기록이 있어야 나와요.',w:1}],
   stats:[HG_TAB('stats','통계'),{s:'#stSeg',t:'보고 싶은 기간을 누르세요. <b>7일</b>은 요즘 일주일이에요.',w:1},{s:'#taxSeg',t:'<b>3.3%</b>나 <b>10%</b>를 누르세요. 세금을 떼고 받을 돈이 나와요.',w:1}],
@@ -26155,7 +26155,8 @@ function hgCoach(id){
   closeMS('mGuideWrap');
   goTab('home');
   closeSheet(true);
-  if(id==='input'){ var n=new Date(); view={y:n.getFullYear(),m:n.getMonth()}; renderHero(); renderCalendar(); }
+  restEditExit();
+  if(id==='input'){ view=viewToday(); renderHero(); renderCalendar(); }
   var el=document.createElement('div'); el.className='hgc'; el.id='hgCoach';
   el.innerHTML='<div class="hgc-ring" hidden></div><div class="hgc-b" role="dialog" aria-label="같이 해 보기"><p class="hgc-n"></p><p class="hgc-t" aria-live="polite"></p><div class="hgc-a"><button type="button" data-c="end">그만하기</button>'+(hgCanTalk()?'<button type="button" data-c="talk" aria-label="소리로 듣기">🔊</button>':'')+'<button type="button" class="pri" data-c="next"></button></div></div>';
   document.body.appendChild(el);
@@ -26167,6 +26168,7 @@ function hgCoach(id){
     else if(k==='talk'){ hgTalkOn=!hgTalkOn; b.classList.toggle('on',hgTalkOn); if(hgTalkOn) hgTalk(hgC.say); else hgHush(); }
     else if(hgC.done) hgCoachEnd();
     else if(hgC.st[hgC.i].w) hgCoachNext();
+    else if(hgC.miss) hgCoachNext();
     else if(hgC.t) hgC.t.click();   /* 대신 눌러 주기 → 아래 hgCoachTap이 다음으로 넘겨요 */
   });
   if(hgTalkOn){ var tb=el.querySelector('[data-c=talk]'); if(tb) tb.classList.add('on'); }
@@ -26219,7 +26221,7 @@ function hgCoachLoop(){
     }
     if(!t){
       c.t=null;
-      if(!c.miss&&Date.now()-c.lost>2500){ c.miss=true; b.querySelector('.hgc-t').innerHTML='그 버튼이 지금 화면에 없어요. <b>그만하기</b>를 누르고 다시 해 보세요.'; }
+      if(!c.miss&&Date.now()-c.lost>2500){ c.miss=true; b.querySelector('.hgc-t').innerHTML='그 버튼이 지금 화면에 없어요. <b>다음</b>을 누르거나, 그만하고 다시 해 보세요.'; b.querySelector('[data-c=next]').textContent='다음'; }
     }else c.lost=Date.now();
   }
   c.ring.hidden=!r;
