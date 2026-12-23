@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-8">
+<meta name="qf-ver" content="2026.12.24-9">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5634,12 +5634,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .cd-t+.cd-t{margin-top:8px}
 .cd-t input{min-width:0;height:44px;padding:0 10px;border-radius:11px;font-family:inherit;font-size:16px;font-weight:700;color:var(--tx);background:var(--sunken);border:1px solid var(--line)}
 .cd-n{flex:0 1 76px;width:76px;text-align:center}
-.cd-no,.cd-chip i{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:calc(12px * var(--fs-scale));font-weight:750;color:var(--mint-tx);background:rgba(var(--mint-rgb),.14)}
+.cd-chip i{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:calc(12px * var(--fs-scale));font-weight:750;color:var(--mint-tx);background:rgba(var(--mint-rgb),.14)}
 .cd-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 10px}
 .cd-chip span{font-weight:600;opacity:.85}
 .cd-chip.on i{color:inherit;background:rgba(255,255,255,.24)}
-.cd-mu{min-height:44px;border-style:dashed;background:none;font-size:calc(12px * var(--fs-scale))}
-.cd-mu.on2{color:var(--mint-tx);border-color:rgba(var(--mint-rgb),.5)}
 #cdBox{align-items:flex-start}
 #cdBox .zn-k{padding-top:12px}
 .cd-f{flex:1 1 130px;display:flex;align-items:center;gap:6px;min-width:0;font-size:calc(12.5px * var(--fs-scale));color:var(--tx-2);white-space:nowrap}
@@ -5992,8 +5990,8 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         </div>
         <p class="dp-cap" id="dpCap" hidden></p>
         <div class="zn-box" id="cdBox" hidden>
-          <span class="zn-k">탄 코드</span>
-          <div class="zn-chips" id="cdChips" role="group" aria-label="이 날 탄 코드"></div>
+          <span class="zn-k">설정</span>
+          <div class="zn-chips" id="cdChips" role="group" aria-label="이 날 쓸 단가 설정"></div>
         </div>
         <div class="items" id="itemsList"></div>
         <button class="add-item" id="addItem">＋ 다른 단가로 추가</button>
@@ -6168,7 +6166,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
       <div class="card scard" id="znCard" hidden>
         <div class="sc-head">
-          <span class="sc-t" id="znTitle">🔤 코드별 수익</span>
+          <span class="sc-t" id="znTitle">🔤 설정별 수익</span>
           <span class="sc-h" id="znPer">—</span>
         </div>
         <div id="znList"></div>
@@ -6913,18 +6911,22 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <button type="button" data-cdmode="1"><b>코드마다 달라요</b><span>타는 곳에 따라 단가가 달라요.</span></button>
       </div>
       <div id="cdSet" hidden>
-        <div class="zn-lab">코드별 단가</div>
+        <div class="zn-lab">저장한 설정</div>
+        <div class="zn-chips" id="setTabs" role="group" aria-label="저장한 설정"></div>
+        <p class="zn-help">날짜 화면에서 번호를 누르면 그 설정의 단가로 계산해요.</p>
+        <div class="zn-lab" id="setLab">1번 설정</div>
         <div id="cdEdit"></div>
-        <button class="ghost-btn cd-add" id="cdAdd" type="button">＋ 설정 추가</button>
-        <p class="zn-help">이름은 <b>AB</b>처럼 묶어서 적어도 돼요. 날짜 화면에서 번호를 누르면 여기 적은 단가로 계산해요. 안 타는 곳은 ✕로 지우세요.</p>
+        <button class="ghost-btn cd-add" id="cdAdd" type="button">＋ 이 설정에 코드 추가</button>
       </div>
       <div class="zn-lab" id="plLab" hidden>공통 단가</div>
       <div id="presetList"></div>
       <button class="ghost-btn" id="addPreset" style="margin-top:8px;width:100%">＋ 프리셋 추가</button>
+      <button class="ghost-btn bk-open" id="setDel" type="button" hidden>🗑 설정 지우기</button>
       <button class="ghost-btn bk-open" id="bulkOpen" type="button">📅 기간 단가 한꺼번에 바꾸기</button>
       <p class="sc-note">단가를 바꿔도 이미 입력한 날짜의 금액은 그대로 남아요. 지난 날짜까지 바꾸려면 <b>기간 단가 한꺼번에 바꾸기</b>를 써요.</p>
     </div>
     <div class="m-foot">
+      <button class="sheet-btn gh" id="setNew" type="button" style="margin-bottom:8px" hidden>＋ 저장하고 새 설정 만들기</button>
       <button class="sheet-btn" id="presetSave">💾 저장하고 닫기</button>
     </div>
   </div>
@@ -8034,7 +8036,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-8';
+const QF_VER = '2026.12.24-9';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8235,7 +8237,9 @@ function normalize(d){
     var o={id:p.id||uid(),name:String(p.name||'단가'),rate:Math.max(0,num(p.rate))};
     /* 🔤 코드별 단가: code 이름 · kind(g 일반, f 프레시백, r 반품) · off(지운 코드, 지난 기록 때문에 남겨 둠) */
     var cd=codeClean(p.code);
-    if(cd){ o.code=cd; o.kind=/^[gfr]$/.test(p.kind)?p.kind:'g'; if(p.off===true) o.off=true; }
+    /* set 저장한 설정 번호: 없던 때(v2026.12.24-8까지)의 코드는 모두 첫 설정으로 */
+    var st=/^s[1-9]\d{0,3}$/.test(p.set)?p.set:(cd?'s1':'');
+    if(cd||(st&&/^[fr]$/.test(p.kind))){ if(cd) o.code=cd; o.set=st; o.kind=/^[gfr]$/.test(p.kind)?p.kind:'g'; if(p.off===true) o.off=true; }
     return o;
   }):defaultPresets();
   var days={};
@@ -8278,64 +8282,77 @@ function normalize(d){
 /* 🔤 코드별 단가 (기본 꺼짐). 코드마다 단가 프리셋을 따로 두어서 건수·금액·통계·백업은 기존 계산을 그대로 탄다. */
 function codeClean(v){ return String(v==null?'':v).replace(/[^0-9A-Za-z가-힣\-]/g,'').slice(0,8).replace(/[a-z]/g,function(c){ return c.toUpperCase(); }); }
 function kindOf(p){
-  if(p.code) return p.kind||'g';
+  if(p.set) return p.kind||'g';
   var n=String(p.name||'');
   return /프레[시쉬]|후레[시쉬]|fresh/i.test(n)?'f':(/반품|회수/.test(n)?'r':(/일반|배송/.test(n)?'g':''));
 }
 function codeBase(kind){
-  var ps=state.presets.filter(function(p){ return !p.code; });
+  var ps=state.presets.filter(function(p){ return !p.set; });
   return ps.filter(function(p){ return kindOf(p)===kind; })[0]||null;
 }
-/* 지금 쓰는 코드 이름들 (등록한 순서) */
-function codeList(){
+/* 저장한 설정들 (번호 순서). 설정 하나 = 그날 타는 코드들과 단가 한 벌 */
+function setIds(){
   var out=[];
-  state.presets.forEach(function(p){ if(p.code&&p.kind==='g'&&!p.off&&out.indexOf(p.code)<0) out.push(p.code); });
+  state.presets.forEach(function(p){ if(p.set&&p.code&&p.kind==='g'&&!p.off&&out.indexOf(p.set)<0) out.push(p.set); });
+  return out.sort(function(a,b){ return a.slice(1)-b.slice(1); });
+}
+function setNo(id){ return setIds().indexOf(id)+1; }
+/* 그 설정에 든 코드 이름들 */
+function codeList(set,any){
+  var out=[];
+  state.presets.forEach(function(p){ if(p.set===set&&p.code&&p.kind==='g'&&(any||!p.off)&&out.indexOf(p.code)<0) out.push(p.code); });
   return out;
 }
-function codeOf(code,kind,any){ return state.presets.filter(function(p){ return p.code===code&&p.kind===kind&&(any||!p.off); })[0]||null; }
-function codesOn(){ return !!(state.codeOn&&codeList().length); }
-/* 입력 화면에 나올 단가들: 코드를 쓰면 코드별 단가가 먼저, 그 코드들이 대신하는 공통 단가는 숨긴다 */
-function presetsNow(){
-  if(!codesOn()) return state.presets.filter(function(p){ return !p.code; });
-  var cs=codeList(), out=[], hide={};
-  cs.forEach(function(c){ ['g','f','r'].forEach(function(k){ var p=codeOf(c,k); if(p) out.push(p); }); });
-  ['g','f','r'].forEach(function(k){
-    var b=codeBase(k); if(b&&(k==='g'||cs.every(function(c){ return codeOf(c,k); }))) hide[b.id]=1;
-  });
-  state.presets.forEach(function(p){ if(!p.code&&!hide[p.id]) out.push(p); });
+function codeAll(){ var out=[]; setIds().forEach(function(id){ codeList(id).forEach(function(c){ if(out.indexOf(c)<0) out.push(c); }); }); return out; }
+function codeOf(set,code,kind,any){ return state.presets.filter(function(p){ return p.set===set&&p.code===code&&p.kind===kind&&(any||!p.off); })[0]||null; }
+/* 그 설정의 프레시백·반품 단가 (따로 없으면 기본 단가) */
+function setCommon(set,kind){ return state.presets.filter(function(p){ return p.set===set&&!p.code&&p.kind===kind&&!p.off; })[0]||codeBase(kind); }
+function setName(id){ var c=codeList(id); return (c.length?c:codeList(id,true)).join('·'); }
+function setPrice(id){
+  var a=codeList(id).map(function(c){ return codeOf(id,c,'g').rate; }), lo=Math.min.apply(0,a), hi=Math.max.apply(0,a);
+  return (lo===hi?won(lo):won(lo)+'~'+won(hi))+'원';
+}
+function codesOn(){ return !!(state.codeOn&&setIds().length); }
+/* 설정 하나를 골랐을 때 입력 화면에 나올 단가들 */
+function setRows(id){
+  var cs=codeList(id), out=[], base=['g','f','r'].map(codeBase);
+  cs.forEach(function(c){ ['g','f','r'].forEach(function(k){ var p=codeOf(id,c,k); if(p) out.push(p); }); });
+  ['f','r'].forEach(function(k){ var p=setCommon(id,k); if(p&&!cs.every(function(c){ return codeOf(id,c,k); })) out.push(p); });
+  state.presets.forEach(function(p){ if(!p.set&&base.indexOf(p)<0) out.push(p); });
   return out;
 }
-function codesUsed(k){
+/* 그날 화면에 나올 단가들 */
+function presetsNow(id){
+  id=codesOn()?id:'';
+  return id?setRows(id):state.presets.filter(function(p){ return !p.set; });
+}
+function setsUsed(k){
   var d=state.days[k], out=[];
   if(d) d.items.forEach(function(i){
     if(!(i.count>0)||!i.presetId) return;
-    state.presets.forEach(function(p){ if(p.id===i.presetId&&p.code&&out.indexOf(p.code)<0) out.push(p.code); });
+    state.presets.forEach(function(p){ if(p.id===i.presetId&&p.set&&out.indexOf(p.set)<0) out.push(p.set); });
   });
   return out;
 }
-/* 코드를 켜기 전에 '일반 배송'으로 넣은 개수가 그날 남아 있는지 */
+/* 설정을 만들기 전에 '일반 배송'으로 넣은 개수가 그날 남아 있는지 */
 function codeOldG(k){
   var d=state.days[k], b=codeBase('g');
   return !!(d&&b&&d.items.some(function(i){ return i.presetId===b.id&&i.count>0; }));
 }
-/* 그날 화면에 펼칠 코드: 고른 것 → 그날 개수가 있는 것 → 마지막으로 일한 날의 코드 → 1번 */
-var CODE_PICK={}, CODE_MULTI={}, CODE_KEEP={};
-/* 하루에 두 곳 이상 탄 날인지: 직접 켰거나, 이미 두 곳 이상 들어 있거나 */
-function codeMulti(k){
-  if(codesUsed(k).length+(codeOldG(k)?1:0)>1) return true;
-  return CODE_MULTI[k]!==undefined?CODE_MULTI[k]:codesShown(k).length>1;
-}
-function codesShown(k){
-  var used=codesUsed(k), all=codeList();
-  if(CODE_PICK[k]) return all.filter(function(c){ return CODE_PICK[k].indexOf(c)>=0||used.indexOf(c)>=0; });
-  if(used.length) return all.filter(function(c){ return used.indexOf(c)>=0; });
-  if(codeOldG(k)) return [];
+/* 그날 고른 설정: 누른 것 → 그날 개수가 있는 것 → 마지막으로 일한 날의 것 → 1번 */
+var SET_PICK={}, SET_SNAP={}, SET_LAST={}, SET_ED='';
+function daySet(k){
+  var ids=setIds(), live=function(x){ return ids.indexOf(x)>=0; };
+  if(live(SET_PICK[k])) return SET_PICK[k];
+  var u=setsUsed(k);
+  if(u.length) return u.filter(live)[0]||'';
+  if(codeOldG(k)) return '';
   var ks=Object.keys(state.days).filter(function(x){ return x<k; }).sort();
   for(var i=ks.length-1;i>=0&&i>ks.length-40;i--){
-    var u=codesUsed(ks[i]).filter(function(c){ return all.indexOf(c)>=0; });
-    if(u.length) return u;
+    u=setsUsed(ks[i]).filter(live);
+    if(u.length) return u[0];
   }
-  return all.slice(0,1);
+  return ids[0]||'';
 }
 /* 예전 '구역별 수익'(v2026.12.24-8에서 없앰) 기록: 화면에는 안 쓰지만 백업·동기화에서 지워지지 않게 보관만 한다. {on, list:[{id,name,off}], def, from}. 기본은 꺼짐(고정기사). 지운 구역은 off로 남겨 지난 기록의 이름을 지킨다. */
 function zoneIdClean(v){ v=String(v==null?'':v); return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''; }
@@ -8986,7 +9003,7 @@ function paceAmountTxt(n){
 function paceRatePreset(){
   var ps=state.presets||[], pick=null, i;
   if(codesOn()){
-    var sum=0, cnt=0, from=qfDayShift(qfTodayKey(),-30), gs=codeList().map(function(c){ return codeOf(c,'g'); });
+    var sum=0, cnt=0, from=qfDayShift(qfTodayKey(),-30), gs=state.presets.filter(function(p){ return p.set&&p.code&&p.kind==='g'&&!p.off; });
     for(var k in state.days) if(k>=from) state.days[k].items.forEach(function(it){
       gs.forEach(function(g){ if(g.id===it.presetId){ sum+=g.rate*(it.count||0); cnt+=it.count||0; } });
     });
@@ -9715,76 +9732,81 @@ function updateHouseUI(){
   }else if(ref&&ref.parentNode){ ref.parentNode.removeChild(ref); }
 }
 
-function codePaint(on,shown){
+function codePaint(on){
   var box=$('#cdBox'); if(!box) return;
-  var cs=on?codeList():[];
-  box.hidden=!cs.length||(cs.length<2&&!codeOldG(sel));
-  if(box.hidden){ $('#cdChips').innerHTML=''; return; }
-  var mu=codeMulti(sel);
-  $('#cdChips').innerHTML=cs.map(function(c,i){
-    var o=shown.indexOf(c)>=0, n=String(i+1);
-    return '<button type="button" class="zn-chip cd-chip'+(o?' on':'')+'" data-cd="'+escAttr(c)+'" aria-pressed="'+(o?'true':'false')+'">'+
-      (c===n?'':'<i>'+n+'</i>')+'<b>'+esc(c)+'</b><span>'+won(codeOf(c,'g').rate)+'원</span></button>';
-  }).join('')+(cs.length>1?'<button type="button" class="zn-chip cd-mu'+(mu?' on2':'')+'" data-cdmu aria-pressed="'+(mu?'true':'false')+'">'+(mu?'✓ ':'＋ ')+'두 곳 이상 탔어요</button>':'');
+  var ids=on?setIds():[], cur=on?daySet(sel):'';
+  box.hidden=!ids.length||(ids.length<2&&!!cur);
+  $('#cdChips').innerHTML=box.hidden?'':ids.map(function(id,i){
+    var o=id===cur;
+    return '<button type="button" class="zn-chip cd-chip'+(o?' on':'')+'" data-set="'+id+'" aria-pressed="'+(o?'true':'false')+'"><i>'+(i+1)+'</i><b>'+esc(setName(id))+'</b><span>'+setPrice(id)+'</span></button>';
+  }).join('');
 }
-function codePick(c){
-  if(!sel||codeList().indexOf(c)<0) return;
-  var now=codesShown(sel), i=now.indexOf(c);
-  if(!codeMulti(sel)){ if(i<0) codeApply(c); return; }
-  if(i>=0&&codesUsed(sel).indexOf(c)>=0){ toast(c+'에 넣은 개수가 있어요. 0으로 바꾸면 뺄 수 있어요'); return; }
-  if(i>=0) now.splice(i,1); else now.push(c);
-  CODE_PICK[sel]=now; CODE_MULTI[sel]=true;
-  renderPanel();
-}
-/* 설정값 입히기: 이미 넣은 개수는 그대로 두고 단가만 그 설정으로 바꾼다 */
-function codeApply(c){
-  var d=state.days[sel], moved=false;
-  CODE_PICK[sel]=[c]; CODE_MULTI[sel]=false;
-  if(d) ['g','f','r'].forEach(function(k){
-    var to=codeOf(c,k)||codeBase(k), base=codeBase(k); if(!to) return;
-    var from=d.items.filter(function(i){
-      return i.presetId!==to.id&&i.count>0&&state.presets.some(function(p){ return p.id===i.presetId&&((p.code&&p.kind===k)||p===base); });
-    });
-    if(!from.length) return;
-    var n=0;
-    from.forEach(function(i){ n+=i.count; CODE_KEEP[sel+'|'+i.presetId]=i.rate; });
-    d.items=d.items.filter(function(i){ return from.indexOf(i)<0; });
-    var it=d.items.filter(function(i){ return i.presetId===to.id; })[0];
-    if(!it){
-      /* 잘못 눌렀다가 되돌아오면 그날 쓰던 단가를 되살린다 */
-      var kp=CODE_KEEP[sel+'|'+to.id];
-      it={id:uid(),presetId:to.id,name:to.name,rate:kp!==undefined?kp:to.rate,count:0}; d.items.push(it);
-    }
-    it.count=Math.min(99999,it.count+n); moved=true;
-  });
-  if(!moved){ renderPanel(); return; }
-  rateEdit=null;
+function setCanon(d){ return JSON.stringify(((d&&d.items)||[]).filter(function(i){ return i.count>0; }).map(function(i){ return [i.presetId,i.rate,i.count]; })); }
+/* 설정값 입히기: 넣은 개수는 그대로 두고 단가만 그 설정으로 바꾼다. 같은 이름의 코드끼리, 나머지는 적힌 순서대로 옮긴다. */
+function setApply(id){
+  if(!sel||setIds().indexOf(id)<0||daySet(sel)===id) return;
+  var d=state.days[sel], was=daySet(sel), before=setCanon(d);
+  /* 손대지 않고 번호만 바꿔 보는 동안은, 되돌아오면 처음 그대로 */
+  if(SET_LAST[sel]!==before) SET_SNAP[sel]={};
+  SET_SNAP[sel][was]=JSON.stringify(d?d.items:[]);
+  SET_PICK[sel]=id; rateEdit=null;
+  if(before==='[]'){ SET_LAST[sel]=before; renderPanel(); return; }
+  if(SET_SNAP[sel][id]) d.items=JSON.parse(SET_SNAP[sel][id]);
+  else setMove(d,id);
+  SET_LAST[sel]=setCanon(d);
   var ok=save();
   renderPanel(); refresh();
-  toast(ok?c+' 단가로 바꿨어요 · '+wonW(dGross(sel)):'기기에 저장할 수 없어요');
+  toast(ok?setNo(id)+'번 설정을 입혔어요 · '+wonW(dGross(sel)):'기기에 저장할 수 없어요');
 }
-function codeMultiTap(){
-  if(!sel) return;
-  if(codeMulti(sel)){
-    if(codesUsed(sel).length+(codeOldG(sel)?1:0)>1){ toast('두 곳에 넣은 개수가 있어요. 한 곳을 0으로 바꾸면 끌 수 있어요'); return; }
-    CODE_PICK[sel]=(codesUsed(sel).length?codesUsed(sel):codesShown(sel)).slice(0,1); CODE_MULTI[sel]=false;
-  }else CODE_MULTI[sel]=true;
-  renderPanel();
-  if(CODE_MULTI[sel]) toast('같이 탄 곳을 더 누르세요');
+function setMove(d,id){
+  var T=codeList(id), map={}, left=T.slice(), src=[], bg=codeBase('g'), bf=codeBase('f'), br=codeBase('r'), mv=[];
+  d.items.forEach(function(it){
+    if(!(it.count>0)||!it.presetId) return;
+    var p=state.presets.filter(function(x){ return x.id===it.presetId; })[0];
+    if(!p||(p.set?p.set===id:(p!==bg&&p!==bf&&p!==br))) return;
+    var kind=p.set?p.kind:(p===bg?'g':(p===bf?'f':'r')), key=(p.set||'')+'|'+(p.code||'');
+    mv.push({it:it,kind:kind,key:key,code:p.code||''});
+    if((p.code||kind==='g')&&!src.some(function(x){ return x.key===key; })) src.push({key:key,code:p.code||'',no:p.code?state.presets.indexOf(codeOf(p.set,p.code,'g',true)):-1});
+  });
+  src.sort(function(a,b){ return a.no-b.no; });
+  src.forEach(function(x){ var i=left.indexOf(x.code); if(i>=0){ map[x.key]=x.code; left.splice(i,1); } });
+  src.forEach(function(x){ if(!map[x.key]) map[x.key]=left.length?left.shift():T[T.length-1]; });
+  mv.forEach(function(m){
+    var c=map[m.key], common=setCommon(id,m.kind), to;
+    if(m.kind==='g') to=codeOf(id,c,'g');
+    else{
+      to=(m.code&&codeOf(id,c,m.kind))||(T.every(function(x){ return codeOf(id,x,m.kind); })?codeOf(id,c||T[0],m.kind):common);
+    }
+    if(!to||to.id===m.it.presetId) return;
+    var n=m.it.count, cur=d.items.filter(function(i){ return i!==m.it&&i.presetId===to.id&&i.count>0; })[0];
+    if(cur){ cur.count=Math.min(99999,cur.count+n); d.items=d.items.filter(function(i){ return i!==m.it; }); }
+    else{ d.items=d.items.filter(function(i){ return i.presetId!==to.id; }); m.it.presetId=to.id; m.it.name=to.name; m.it.rate=to.rate; }
+  });
 }
-/* ---- 🔤 코드별 단가 설정 ---- */
+/* ---- 🔤 저장한 설정 (코드별 단가 한 벌씩) ---- */
 var CODE_KIND={g:'일반 배송',f:'프레시백 회수',r:'반품/기타'};
 function codeName(c,k){ var b=codeBase(k); return c+' '+(b?b.name:CODE_KIND[k]); }
-function codePut(c,k,rate){
-  var p=codeOf(c,k,true), b=codeBase(k);
+function codePut(set,c,k,rate){
+  var p=codeOf(set,c,k,true), b=setCommon(set,k);
   if(p) delete p.off;
-  else{ p={id:uid(),name:codeName(c,k),rate:rate!=null?rate:(b?b.rate:0),code:c,kind:k}; state.presets.push(p); }
+  else{ p={id:uid(),name:codeName(c,k),rate:rate!=null?rate:(b?b.rate:0),code:c,kind:k,set:set}; state.presets.push(p); }
   return p;
 }
-function codeNext(){
-  var L='ABCDEFGHIJKLMNOPQRSTUVWXYZ', cs=codeList();
+function codeNext(set){
+  var L='ABCDEFGHIJKLMNOPQRSTUVWXYZ', cs=codeList(set);
   for(var i=0;i<L.length;i++) if(cs.indexOf(L.charAt(i))<0) return L.charAt(i);
   return 'A'+(cs.length+1);
+}
+function setNewId(){ var n=0; state.presets.forEach(function(p){ if(p.set) n=Math.max(n,+p.set.slice(1)); }); return 's'+(n+1); }
+/* 지금 보는 설정을 그대로 복사해서 새 번호를 만든다 (프레시백·반품 단가도 설정마다 따로) */
+function setNew(){
+  var from=SET_ED, id=setNewId(), add=[];
+  if(from){
+    state.presets.forEach(function(p){ if(p.set===from&&!p.off&&p.code) add.push({id:uid(),name:p.name,rate:p.rate,code:p.code,kind:p.kind,set:id}); });
+    ['f','r'].forEach(function(k){ var p=setCommon(from,k); if(p) add.push({id:uid(),name:p.name,rate:p.rate,kind:k,set:id}); });
+    state.presets=state.presets.concat(add);
+  }else{ codePut(id,'A','g'); codePut(id,'B','g'); }
+  SET_ED=id;
 }
 function codeSetPaint(){
   var m=$('#cdModes'); if(!m) return;
@@ -9792,45 +9814,83 @@ function codeSetPaint(){
     var o=(b.getAttribute('data-cdmode')==='1')===!!state.codeOn;
     b.classList.toggle('on',o); b.setAttribute('aria-pressed',o?'true':'false');
   });
-  $('#cdSet').hidden=!state.codeOn;
-  $('#plLab').hidden=!state.codeOn;
-  var one=function(c,k,lab){ var p=codeOf(c,k); return '<label class="cd-f"><span>'+lab+'</span><input data-cdr="'+k+'" inputmode="numeric" autocomplete="off" value="'+p.rate+'" aria-label="'+escAttr(c)+' '+lab+' 단가"><em>원</em></label>'; };
-  $('#cdEdit').innerHTML=codeList().map(function(c,ix){
-    var more=codeOf(c,'f')||codeOf(c,'r');
-    return '<div class="cd-c" data-cdc="'+escAttr(c)+'"><div class="cd-t"><i class="cd-no" aria-hidden="true">'+(ix+1)+'</i><input class="cd-n" data-cdn maxlength="8" autocomplete="off" value="'+escAttr(c)+'" aria-label="코드 이름">'+one(c,'g','일반')+
+  var ids=setIds(), on=codesOn();
+  if(ids.indexOf(SET_ED)<0) SET_ED=ids[0]||'';
+  var no=setNo(SET_ED);
+  $('#cdSet').hidden=!on; $('#plLab').hidden=!on; $('#setNew').hidden=!on; $('#addPreset').hidden=on;
+  $('#presetSave').textContent=on?'💾 '+no+'번 설정 저장하고 닫기':'💾 저장하고 닫기';
+  if(!on) return;
+  $('#setTabs').innerHTML=ids.map(function(id,i){
+    var o=id===SET_ED;
+    return '<button type="button" class="zn-chip cd-chip'+(o?' on':'')+'" data-tab="'+id+'" aria-pressed="'+(o?'true':'false')+'"><i>'+(i+1)+'</i><b>'+esc(setName(id))+'</b><span>'+setPrice(id)+'</span></button>';
+  }).join('');
+  $('#setLab').textContent=no+'번 설정';
+  $('#setDel').hidden=ids.length<2; $('#setDel').textContent='🗑 '+no+'번 설정 지우기';
+  $('#plLab').textContent=no+'번 설정의 프레시백·반품 단가';
+  var one=function(c,k,lab){ var p=codeOf(SET_ED,c,k); return '<label class="cd-f"><span>'+lab+'</span><input data-cdr="'+k+'" inputmode="numeric" autocomplete="off" value="'+p.rate+'" aria-label="'+escAttr(c)+' '+lab+' 단가"><em>원</em></label>'; };
+  $('#cdEdit').innerHTML=codeList(SET_ED).map(function(c){
+    var f=codeOf(SET_ED,c,'f'), r=codeOf(SET_ED,c,'r');
+    return '<div class="cd-c" data-cdc="'+escAttr(c)+'"><div class="cd-t"><input class="cd-n" data-cdn maxlength="8" autocomplete="off" value="'+escAttr(c)+'" aria-label="코드 이름">'+one(c,'g','일반')+
       '<button type="button" data-cddel aria-label="'+escAttr(c)+' 코드 지우기">✕</button></div>'+
-      (more?'<div class="cd-t">'+(codeOf(c,'f')?one(c,'f','프레시백'):'')+(codeOf(c,'r')?one(c,'r','반품'):'')+'</div>':'')+
-      '<button type="button" class="cd-m" data-cdmore>'+(more?'프레시백·반품은 공통 단가로 쓰기':'＋ 프레시백·반품 단가도 다르게')+'</button></div>';
+      (f||r?'<div class="cd-t">'+(f?one(c,'f','프레시백'):'')+(r?one(c,'r','반품'):'')+'</div>':'')+
+      '<button type="button" class="cd-m" data-cdmore>'+(f||r?'프레시백·반품은 아래 단가로 쓰기':'＋ 이 코드만 프레시백·반품 단가 다르게')+'</button></div>';
   }).join('');
 }
+/* 이름·단가를 적는 동안 위쪽 번호 단추 글자만 고친다 (입력 중인 칸은 다시 그리지 않는다) */
+function setTabText(){
+  var b=document.querySelector('#setTabs [data-tab="'+SET_ED+'"]'); if(!b) return;
+  b.querySelector('b').textContent=setName(SET_ED); b.querySelector('span').textContent=setPrice(SET_ED);
+}
 function codeSaved(keep){
+  SET_SNAP={}; SET_LAST={};
   var ok=save();
-  if(!keep) renderPresetList();
+  if(keep) setTabText(); else renderPresetList();
   renderPanel(); renderHero(); renderMoreRows();
   if(!ok) toast('기기에 저장할 수 없어요');
+  return ok;
 }
-function codeRename(old,nm){
+function codeRename(set,old,nm){
   state.presets.forEach(function(p){
-    if(p.code!==old||p.off) return;
+    if(p.set!==set||p.code!==old||p.off) return;
     var was=p.name; p.code=nm; p.name=codeName(nm,p.kind);
     Object.keys(state.days).forEach(function(k){ state.days[k].items.forEach(function(i){ if(i.presetId===p.id&&i.name===was) i.name=p.name; }); });
   });
-  Object.keys(CODE_PICK).forEach(function(k){ CODE_PICK[k]=CODE_PICK[k].map(function(c){ return c===old?nm:c; }); });
 }
 function codeBind(){
-  $('#cdChips').addEventListener('click',function(e){ if(e.target.closest('[data-cdmu]')){ codeMultiTap(); return; } var b=e.target.closest('[data-cd]'); if(b) codePick(b.getAttribute('data-cd')); });
+  $('#cdChips').addEventListener('click',function(e){ var b=e.target.closest('[data-set]'); if(b) setApply(b.getAttribute('data-set')); });
   $('#cdModes').addEventListener('click',function(e){
     var b=e.target.closest('[data-cdmode]'); if(!b) return;
     state.codeOn=b.getAttribute('data-cdmode')==='1';
-    if(state.codeOn&&!codeList().length){ codePut('A','g'); codePut('B','g'); }
+    if(state.codeOn&&!setIds().length){ SET_ED=''; setNew(); }
     codeSaved();
   });
-  $('#cdAdd').addEventListener('click',function(){ codePut(codeNext(),'g'); codeSaved(); });
+  $('#setTabs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-tab]'); if(!b) return;
+    SET_ED=b.getAttribute('data-tab'); renderPresetList();
+  });
+  $('#setNew').addEventListener('click',function(){
+    var af=document.activeElement; if(af&&af.blur&&af!==document.body) af.blur();
+    presetSyncRows();
+    if(setIds().length>=20){ toast('설정은 20개까지 만들 수 있어요'); return; }
+    var no=setNo(SET_ED); setNew();
+    if(!codeSaved()) return;
+    var bd=document.querySelector('#mPresetWrap .m-body'); if(bd) bd.scrollTop=0;
+    toast(no+'번을 저장했어요. '+setNo(SET_ED)+'번에 코드와 단가를 적으세요',3200);
+  });
+  var armed='', at=0;
+  $('#setDel').addEventListener('click',function(){
+    var id=SET_ED, no=setNo(id), el=this;
+    if(armed!==id||Date.now()>at){ armed=id; at=Date.now()+3500; el.textContent='한 번 더 누르면 '+no+'번을 지워요'; setTimeout(function(){ if(armed===id&&SET_ED===id&&Date.now()>=at){ armed=''; el.textContent='🗑 '+setNo(id)+'번 설정 지우기'; } },3600); return; }
+    armed='';
+    state.presets.forEach(function(p){ if(p.set===id) p.off=true; });
+    SET_ED=''; codeSaved(); toast(no+'번 설정을 지웠어요. 지난 기록은 그대로 있어요');
+  });
+  $('#cdAdd').addEventListener('click',function(){ codePut(SET_ED,codeNext(SET_ED),'g'); codeSaved(); });
   var ed=$('#cdEdit');
   var rateIn=function(e){
     var k=e.target.getAttribute('data-cdr'); if(!k) return;
     var v=e.target.value.replace(/[^\d]/g,'').slice(0,7); if(v!==e.target.value) e.target.value=v;
-    var p=codeOf(e.target.closest('[data-cdc]').getAttribute('data-cdc'),k), n=v?parseInt(v,10):0;
+    var p=codeOf(SET_ED,e.target.closest('[data-cdc]').getAttribute('data-cdc'),k), n=v?parseInt(v,10):0;
     if(!p||p.rate===n) return;
     p.rate=n; codeSaved(true);
   };
@@ -9840,9 +9900,8 @@ function codeBind(){
     if(!e.target.hasAttribute('data-cdn')) return;
     var row=e.target.closest('[data-cdc]'), old=row.getAttribute('data-cdc'), nm=codeClean(e.target.value);
     if(nm===old){ e.target.value=old; return; }
-    if(!nm||state.presets.some(function(p){ return p.code===nm&&!p.off; })){ toast(nm?'이미 있는 코드예요':'코드 이름을 적어 주세요'); e.target.value=old; return; }
-    /* 예전에 지운 같은 이름의 코드가 있으면 지난 기록과 헷갈리지 않게 옛것은 이름 표시만 남긴다 */
-    codeRename(old,nm);
+    if(!nm||codeList(SET_ED).indexOf(nm)>=0){ toast(nm?'이 설정에 이미 있는 코드예요':'코드 이름을 적어 주세요'); e.target.value=old; return; }
+    codeRename(SET_ED,old,nm);
     /* 다시 그리지 않고 이 줄만 고친다: 이름을 적고 바로 단가 칸을 눌러도 입력이 끊기지 않게 */
     row.setAttribute('data-cdc',nm); e.target.value=nm;
     codeSaved(true);
@@ -9851,12 +9910,12 @@ function codeBind(){
     var row=e.target.closest('[data-cdc]'); if(!row) return;
     var c=row.getAttribute('data-cdc');
     if(e.target.closest('[data-cdmore]')){
-      if(codeOf(c,'f')||codeOf(c,'r')) ['f','r'].forEach(function(k){ var p=codeOf(c,k); if(p) p.off=true; });
-      else{ codePut(c,'f'); codePut(c,'r'); }
+      if(codeOf(SET_ED,c,'f')||codeOf(SET_ED,c,'r')) ['f','r'].forEach(function(k){ var p=codeOf(SET_ED,c,k); if(p) p.off=true; });
+      else{ codePut(SET_ED,c,'f'); codePut(SET_ED,c,'r'); }
       codeSaved();
     }else if(e.target.closest('[data-cddel]')){
-      state.presets.forEach(function(p){ if(p.code===c) p.off=true; });
-      if(!codeList().length) state.codeOn=false;
+      if(codeList(SET_ED).length<2){ toast('코드가 하나는 있어야 해요'); return; }
+      state.presets.forEach(function(p){ if(p.set===SET_ED&&p.code===c) p.off=true; });
       codeSaved(); toast(c+' 코드를 지웠어요. 지난 기록은 그대로 있어요');
     }
   });
@@ -9867,8 +9926,8 @@ function renderPanel(){
   if(!sel){
     panel.classList.add('is-empty');
     $('#itemsList').innerHTML='';
-    codePaint(false,[]);
-    $('#legend').innerHTML=presetsNow().map(function(p){
+    codePaint(false);
+    $('#legend').innerHTML=presetsNow(daySet(qfTodayKey())).map(function(p){
       return '<span><b>'+esc(p.name)+'</b><s>'+won(p.rate)+'원</s></span>';
     }).join('');
     renderCopyChip();
@@ -9889,12 +9948,12 @@ function renderPanel(){
   var html='';
   /* 가구수 입력은 '일반 배송' 행 안(건수 스테퍼와 단가 칩 사이)에 붙는다 (없으면 첫 번째 항목) */
   var genPid=null;
-  var cOn=codesOn(), shown=cOn?codesShown(sel):[], rows=presetsNow().filter(function(p){ return !p.code||shown.indexOf(p.code)>=0; });
+  var rows=presetsNow(daySet(sel));
   /* 지금은 안 쓰는 단가라도 그날 개수가 있으면 보여 준다 */
   state.presets.forEach(function(p){
     if(rows.indexOf(p)<0&&day.items.some(function(i){ return i.presetId===p.id&&i.count>0; })) rows.push(p);
   });
-  codePaint(cOn,shown);
+  codePaint(codesOn());
   rows.forEach(function(p){ if(genPid===null&&/일반\s*배송/.test(p.name||'')) genPid=p.id; });
   if(genPid===null&&rows.length) genPid=rows[0].id;
   rows.forEach(function(p){
@@ -10431,7 +10490,7 @@ function bind(){
     var ok=save();
     renderPresetList(); renderPanel(); renderHero(); renderMoreRows(); renderCalendar();
     closeMS('mPresetWrap');
-    if(ok) toast('단가 프리셋을 저장했어요');
+    if(ok) toast(codesOn()?setNo(SET_ED)+'번 설정을 저장했어요':'단가 프리셋을 저장했어요');
     else toast('기기에 저장할 수 없어요 (개인정보 보호 모드나 쿠키 차단을 확인해 주세요)',4200);
   });
   $('#presetList').addEventListener('click',function(e){
@@ -10547,13 +10606,13 @@ window.addEventListener('pagehide',presetFlush);
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') presetFlush(); });
 function renderPresetList(){
   codeSetPaint();
-  var hid=codesOn()?codeBase('g'):null;
-  $('#presetList').innerHTML=state.presets.filter(function(p){ return !p.code&&p!==hid; }).map(function(p){
+  var pl=codesOn()?setRows(SET_ED).filter(function(p){ return !p.code; }):presetsNow('');
+  $('#presetList').innerHTML=pl.map(function(p){
     return '<div class="prow" data-pid="'+p.id+'">'+
       '<input class="pname" data-pname value="'+escAttr(p.name)+'" aria-label="프리셋 이름">'+
       '<input class="prate" data-prate inputmode="numeric" value="'+p.rate+'" aria-label="단가">'+
       '<span class="won-w">원</span>'+
-      '<button class="pdel" data-pdel aria-label="삭제">✕</button></div>';
+      (codesOn()?'':'<button class="pdel" data-pdel aria-label="삭제">✕</button>')+'</div>';
   }).join('')||'<p class="note" style="margin:0">프리셋이 없습니다. 추가해 보세요.</p>';
 }
 
@@ -10931,8 +10990,8 @@ function renderMoreRows(){
   if(!state) return;
   var pv=$('#mPresetV');
   if(pv){
-    var n=state.presets.filter(function(p){ return !p.code; }).length;
-    if(codesOn()) pv.textContent=codeList().slice(0,3).map(function(c){ return c+' '+won(codeOf(c,'g').rate); }).join(' · ')+(codeList().length>3?' …':'');
+    var n=state.presets.filter(function(p){ return !p.set; }).length;
+    if(codesOn()) pv.textContent='설정 '+setIds().length+'개';
     else pv.textContent=n?(n+'개 · '+(state.presets[0].rate?won(state.presets[0].rate)+'원':'단가 미설정')):'없음';
   }
   var gv=$('#mGoalV');
@@ -25078,7 +25137,7 @@ function dayCanon(day){
 }
 function cfgCanon(s){
   return JSON.stringify([
-    (s.presets||[]).map(function(p){ return [p.id,String(p.name||''),+p.rate||0].concat(p.code?[p.code,p.kind||'g',!!p.off]:[]); }),
+    (s.presets||[]).map(function(p){ return [p.id,String(p.name||''),+p.rate||0].concat(p.set?[p.code||'',p.kind||'g',!!p.off,p.set]:[]); }),
     +s.goal||0, s.restDays||[], s.restOverrides||{}, s.paceDays||{}, s.carNet!==false, s.zoneCfg||null
   ].concat(s.codeOn?[1]:[]));
 }
@@ -26127,8 +26186,8 @@ var HG_TOPICS=[
     go:[['영수증 만들기','receipt'],['정산서 비교','cmp']],kw:'영수증 정산서 쿠팡 비교 누락 빠진 공유 이미지 정산 영수증 정산서 비교'},
   {id:'code',cat:'money',ic:'🔤',t:'타는 곳마다 단가 다르게 하기',isNew:1,
     s:'코드마다 한 개 값이 다른 분만 쓰세요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
-    st:['<b>코드마다 달라요</b>를 누르세요.','타는 곳 이름과 단가를 적으세요. AB처럼 묶어서 적어도 돼요.','날짜를 누르고 그날 탄 번호를 누른 다음 개수를 넣으세요.'],
-    more:['개수를 먼저 넣고 번호를 눌러도 그 단가로 바뀌어요.','근무시간도 넣으면 <b>통계</b>에서 어디가 시급이 높은지 비교해 줘요.','하루에 두 곳을 탔으면 <b>＋ 두 곳 이상 탔어요</b>를 누르세요.','안 타는 곳은 ✕를 눌러 지우세요.','프레시백이나 반품 단가도 다르면 <b>＋ 프레시백·반품 단가도 다르게</b>를 누르세요.','<b>🎤 말로 입력</b>에서 “A 120 B 80”처럼 말해도 돼요.','단가를 바꿔도 지난 기록의 금액은 그대로예요.'],
+    st:['<b>코드마다 달라요</b>를 누르고 코드와 단가를 적으세요.','단가가 다른 곳이 또 있으면 <b>＋ 저장하고 새 설정 만들기</b>를 누르고 똑같이 적으세요.','날짜를 누르고 <b>설정 번호</b>를 누른 다음 개수를 넣으세요.'],
+    more:['예: 1번은 A·B 750원, 2번은 C·D 860원, 3번은 B·C 720원.','개수를 먼저 넣고 번호를 눌러도 그 단가로 바뀌어요.','근무시간도 넣으면 <b>통계</b>에서 어느 설정이 시급이 높은지 비교해 줘요.','<b>🎤 말로 입력</b>에서 “A 120 B 80”처럼 말해도 돼요.','단가를 바꿔도 지난 기록의 금액은 그대로예요.'],
     go:[['코드별 단가 정하기','preset']],kw:'구역 지역 노선 동네 시급 비교 구역별 수익 비교 어느 동네가 더 버는지 백업기사 백업 용차 설정값 저장 번호 1번 2번 3번 A, B 코드마다 단가 다르게 하기 코드 a b c d 에이 비 단가 다르게 개별 설정 라우트 코드별 여러 단가'},
   {id:'bulk',cat:'money',ic:'📅',t:'지난 날 한 개 값 고치기',
     s:'배달 한 개 값이 바뀌었을 때 한 번에 고쳐요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
@@ -26708,11 +26767,12 @@ function bulkRangeOf(which){
   var p=spPeriod(y,m);
   return {from:p.from,to:p.to};
 }
+function bulkName(p){ return (p.set?(setNo(p.set)?setNo(p.set)+'번 ':'지운 설정 '):'')+p.name+(p.off&&setNo(p.set)?' (지움)':''); }
 function bulkOpen(){
   try{ presetSyncRows(); save(); }catch(e){}
   var s=$('#bulkPreset');
   if(s) s.innerHTML=state.presets.map(function(p){
-    return '<option value="'+escAttr(p.id)+'">'+esc(p.name)+' · 지금 '+won(p.rate)+'원</option>';
+    return '<option value="'+escAttr(p.id)+'">'+esc(bulkName(p))+' · 지금 '+won(p.rate)+'원</option>';
   }).join('');
   var r=$('#bulkRate'); if(r) r.value='';
   var fu=$('#bulkFut'); if(fu) fu.checked=true;
@@ -26793,7 +26853,7 @@ function bulkUndo(){
   if(u.preset) state.presets.forEach(function(p){ if(p.id===u.preset[0]) p.rate=u.preset[1]; });
   save(); BULK_UNDO=null; bulkRenderAll();
   var s=$('#bulkPreset');
-  if(s){ var keep=s.value; s.innerHTML=state.presets.map(function(p){ return '<option value="'+escAttr(p.id)+'">'+esc(p.name)+' · 지금 '+won(p.rate)+'원</option>'; }).join(''); s.value=keep; }
+  if(s){ var keep=s.value; s.innerHTML=state.presets.map(function(p){ return '<option value="'+escAttr(p.id)+'">'+esc(bulkName(p))+' · 지금 '+won(p.rate)+'원</option>'; }).join(''); s.value=keep; }
   bulkPreview('↩️ 바꾸기 전 단가로 되돌렸어요.');
   toast('바꾸기 전 단가로 되돌렸어요');
 }
@@ -26976,7 +27036,7 @@ function codeAgg(y,m,range){
     if(range?!(k>=range.from&&k<=range.to):k.indexOf(pre)!==0) continue;
     var c=dCount(k), g=dGross(k), e=dExp(k), h=dHours(k);
     if(!(c>0||g>0)) continue;
-    var u=codesUsed(k), id=u[0];
+    var u=setsUsed(k), id=u[0];
     if(u.length>1||(u.length&&codeOldG(k))){ two++; continue; }
     if(!id){ none++; continue; }
     var o=map[id]||(map[id]={id:id,days:0,g:0,e:0,c:0,h:0,hg:0,he:0,hd:0});
@@ -27004,19 +27064,19 @@ function codeStatsPaint(y,m,range,label){
   a.rows.forEach(function(r){ if(r.rate>mx) mx=r.rate; if(r.days<3) few=true; miss+=r.days-r.hd; });
   $('#znList').innerHTML=a.rows.map(function(r){
     var w=(r.rate>0&&mx>0)?Math.max(3,Math.round(r.rate/mx*100)):0;
-    return '<div class="zn-s"><div><b>'+esc(r.id)+'</b><strong>'+(r.rate===null?'시급 —':'시급 '+wonW(Math.round(r.rate)))+'</strong></div>'+
+    return '<div class="zn-s"><div><b>'+esc((setNo(r.id)?setNo(r.id)+'번 ':'')+setName(r.id)+(setNo(r.id)?'':' (지운 설정)'))+'</b><strong>'+(r.rate===null?'시급 —':'시급 '+wonW(Math.round(r.rate)))+'</strong></div>'+
       '<i><u style="width:'+w+'%"></u></i>'+
       '<span>하루 평균 '+wonW(Math.round(r.avg))+' · '+won(Math.round(r.c/r.days))+'건 · '+r.days+'일</span></div>';
   }).join('');
   var n=[];
-  if(!a.rows.length) n.push('날짜 창에서 탄 코드를 고르고 개수를 넣으면 여기에 비교가 나와요.');
+  if(!a.rows.length) n.push('날짜 창에서 설정 번호를 고르고 개수를 넣으면 여기에 비교가 나와요.');
   else{
     n.push(rateBase(0,0).lab+' 기준이에요.');
     if(miss) n.push('근무시간이 없는 '+miss+'일은 시급 계산에서 뺐어요.');
-    if(few) n.push('기록이 3일보다 적은 코드는 참고만 하세요.');
+    if(few) n.push('기록이 3일보다 적은 설정은 참고만 하세요.');
   }
-  if(a.two) n.push('두 곳 이상 탄 '+a.two+'일은 근무시간을 나눌 수 없어서 뺐어요.');
-  if(a.none) n.push('코드를 안 고른 날이 '+a.none+'일 있어요.');
+  if(a.two) n.push('설정을 두 개 이상 쓴 '+a.two+'일은 근무시간을 나눌 수 없어서 뺐어요.');
+  if(a.none) n.push('설정을 안 고른 날이 '+a.none+'일 있어요.');
   $('#znNote').textContent=n.join(' ');
 }
 
@@ -27025,7 +27085,8 @@ var QI_SKIP=['미배송','배송예정','배송중','배송지','배송전','총
 function qiKeyList(){
   var out=[], took={};
   function add(w,pid,o){ w=String(w).replace(/\s+/g,'').toLowerCase(); if(w&&!took[w]){ took[w]=1; o=o||{}; o.w=w; o.pid=pid; out.push(o); } }
-  var first={}, now=presetsNow(), cOn=codesOn();
+  var first={}, now, st=codesOn()?(QI.set||daySet(QI.key||sel||qfTodayKey())):'', cOn=!!st;
+  now=presetsNow(st);
   now.forEach(function(p){
     if(p.code) return;
     add(p.name,p.id,{kind:kindOf(p)});
@@ -27034,18 +27095,18 @@ function qiKeyList(){
     if(kd&&!first[kd]) first[kd]=p.id;
   });
   if(cOn){
-    var one=codesShown(QI.key||sel||qfTodayKey()); one=one.length===1?one[0]:'';
-    codeList().forEach(function(c){
-      var g=codeOf(c,'g').id;
+    var one=codeList(st); one=one.length===1?one[0]:'';
+    codeList(st).forEach(function(c){
+      var g=codeOf(st,c,'g').id;
       /* 숫자로만 된 코드(302)는 건수와 헷갈려서 '302코드'라고 할 때만 */
       if(!/^\d+$/.test(c)) add(c,g,{code:c,kind:'g',edge:1});
       add(c+'코드',g,{code:c,kind:'g',edge:1});
       [['g',['일반배송','일반','배송']],['f',['프레시백회수','프레시백','프레쉬백','프레시','프레쉬']],['r',['반품회수','반품']]].forEach(function(x){
-        var p=codeOf(c,x[0]); p=p?p.id:first[x[0]]; if(p) x[1].forEach(function(w){ add(c+w,p,{code:c,kind:x[0],edge:1}); add(c+'코드'+w,p,{code:c,kind:x[0],edge:1}); });
+        var p=codeOf(st,c,x[0]); p=p?p.id:first[x[0]]; if(p) x[1].forEach(function(w){ add(c+w,p,{code:c,kind:x[0],edge:1}); add(c+'코드'+w,p,{code:c,kind:x[0],edge:1}); });
       });
     });
     /* 코드 없이 '일반 250'이라고 하면: 타는 코드가 하나일 때만 그 코드로 */
-    var solo=one?codeOf(one,'g').id:null;
+    var solo=one?codeOf(st,one,'g').id:null;
     ['일반배송','일반','배송완료','배송'].forEach(function(w){ add(w,solo,{kind:'g',nocode:!solo}); });
   }
   if(first.f) ['프레시백회수','프레시백','프레쉬백','후레시백','후레쉬백','프레시','프레쉬','fresh'].forEach(function(w){ add(w,first.f,{kind:'f'}); });
@@ -27127,15 +27188,32 @@ function qiHouse(s,out){
 /* 말로 한 코드 이름을 적어 둔 이름으로: '에이비 250'·'A B 250' → AB, '1번 250' → 1번 설정 */
 var QI_LET={A:'에이|a',B:'비|삐|b',C:'씨|시|c',D:'디|d',E:'이|e',F:'에프|f',G:'지|g',H:'에이치|h'};
 function qiLetters(t){
+  QI.set='';
   if(!codesOn()) return t;
-  var cs=codeList(), say=function(c){ return /^\d+$/.test(c)?c+'코드':c; };
+  var cs=codeAll(), ids=setIds(), say=function(c){ return /^\d+$/.test(c)?c+'코드':c; };
   cs.filter(function(c){ return /^[A-H]+$/.test(c)&&c!=='E'; }).sort(function(a,b){ return b.length-a.length; }).forEach(function(c){
     var re=c.split('').map(function(x){ return '(?:'+QI_LET[x]+')'; }).join('\\s*');
     t=t.replace(new RegExp('(^|[\\s,])'+re+'(?:는|은|가)?(?=\\s|\\d|,|$|코드|일반|배송|프레|반품)','gi'),function(m,a){ return a+c+' '; });
   });
   return t.replace(/(^|[\s,])(\d{1,2})\s*번(?:은|는)?(?=\s|\d|$)/g,function(m,a,n){
-    var c=cs.indexOf(n)>=0?n:cs[n-1]; return c?a+say(c)+' ':m;
+    if(cs.indexOf(n)>=0) return a+say(n)+' ';
+    /* '2번 250': 2번 설정으로. 코드가 하나뿐인 설정이면 그 코드의 개수로 */
+    var id=ids[n-1]; if(!id) return m;
+    QI.set=id; var c=codeList(id);
+    return a+(c.length===1&&!/^\s*(?:일반|배송)/.test(t.slice(arguments[arguments.length-2]+m.length))?say(c[0]):'')+' ';
   });
+}
+/* 말한 코드가 가장 많이 들어 있는 설정을 고른다. 같으면 그날 고른 설정 */
+function qiSetFor(s){
+  if(!codesOn()||QI.set) return qiTokens(s,qiKeyList());
+  var k=QI.key||sel||qfTodayKey(), cur=daySet(k)||setIds()[0], best=-1, tk=null, pick=cur;
+  [cur].concat(setIds()).forEach(function(id){
+    QI.set=id;
+    var t=qiTokens(s,qiKeyList()), c={}; t.forEach(function(x){ if(x.code) c[x.code]=1; });
+    var n=Object.keys(c).length; if(n>best){ best=n; tk=t; pick=id; }
+  });
+  QI.set=pick;
+  return tk;
 }
 function qiParseText(text){
   var s=qiLetters(String(text||'')).replace(/프레\s*([시쉬])\s*백/g,'프레$1백')
@@ -27149,16 +27227,16 @@ function qiParseText(text){
     return v+(m[2]||'');
   }).join('');
   s=s.replace(/([가-힣])\s+(?=[가-힣])/g,'$1');
-  if(codesOn()) codeList().forEach(function(c){ s=s.replace(new RegExp('(^|[^0-9a-z가-힣])('+c.replace(/-/g,'\\-')+')\\s+(?=코드|일반|배송|프레|반품)','gi'),'$1$2'); });
+  if(codesOn()) codeAll().forEach(function(c){ s=s.replace(new RegExp('(^|[^0-9a-z가-힣])('+c.replace(/-/g,'\\-')+')\\s+(?=코드|일반|배송|프레|반품)','gi'),'$1$2'); });
   var out={c:{},nums:[],h:null,hh:null};
   s=qiHouse(s,out);
-  var tk=qiTokens(s,qiKeyList());
+  var tk=qiSetFor(s);
   /* 'A 120 프레시 10 B 80 프레시 5': 코드 뒤의 프레시·반품은 그 코드 단가로, 공통 단가면 더한다 */
   var cur='', from={};
   tk.forEach(function(t){
     if(!t.k) return;
     if(t.code) cur=t.code;
-    else if(cur&&(t.kind==='f'||t.kind==='r')){ var own=codeOf(cur,t.kind); if(own) t.pid=own.id; t.code=cur; }
+    else if(cur&&(t.kind==='f'||t.kind==='r')){ var own=codeOf(QI.set,cur,t.kind); if(own) t.pid=own.id; t.code=cur; }
     if(t.nocode) out.nocode=true;
   });
   qiPair(tk,function(pid,n,t){
@@ -27283,12 +27361,12 @@ function qiMsg(t,err){ var e=$('#qiMsg'); e.textContent=t||''; e.classList.toggl
 function qiSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition||null; }
 function qiOpen(mode){
   if(!sel) return;
-  QI.key=sel; QI.mode=mode; QI.row=null;
+  QI.key=sel; QI.mode=mode; QI.row=null; QI.set='';
   var ph=mode==='photo';
   $('#qiTitle').textContent=ph?'📷 카메라로 입력':'🎤 말로 입력';
   $('#qiPhoto').hidden=!ph; $('#qiVoice').hidden=ph;
   $('#qiFile').value=''; $('#qiCam').value=''; $('#qiImg').hidden=true; $('#qiText').value='';
-  $('#qiText').placeholder=codesOn()?'예: '+codeList().slice(0,2).map(function(c,i){ return c+' '+(i?80:120); }).join(' ')+' 가구 150 반품 12':'예: 일반 250 가구 180 프레시백 30 반품 12';
+  $('#qiText').placeholder=codesOn()?'예: '+codeList(daySet(sel)||setIds()[0]).slice(0,2).map(function(c,i){ return c+' '+(i?80:120); }).join(' ')+' 가구 150 반품 12':'예: 일반 250 가구 180 프레시백 30 반품 12';
   $('#qiCamTx').textContent='📷 카메라 켜기';
   $('#qiMic').hidden=!qiSR();
   $('#qiVoiceHelp').textContent=qiSR()
@@ -27306,7 +27384,7 @@ function qiStop(){
   var im=$('#qiImg'); if(im){ im.removeAttribute('src'); im.hidden=true; }
 }
 function qiShow(r){
-  var plist=presetsNow();
+  var plist=presetsNow(QI.set||daySet(QI.key));
   state.presets.forEach(function(p){ if(plist.indexOf(p)<0&&r.c[p.id]!==undefined) plist.push(p); });
   var rows=plist.map(function(p){
     var d=state.days[QI.key], now=0;
@@ -27350,6 +27428,7 @@ function qiApply(){
     /* 같은 단가 항목이 둘로 나뉘어 있던 옛 기록은 하나로 모은다 (화면의 '지금 N건'과 맞게) */
     d.items=d.items.filter(function(x){ return x===it||x.presetId!==pid; });
     it.count=parseInt(raw,10); n++;
+    if(QI.set) SET_PICK[k]=QI.set;
   });
   var hhv=$('#qivHh')?$('#qivHh').value.trim():'';
   if(/^\d{1,5}$/.test(hhv)){ d.households=parseInt(hhv,10); n++; }
