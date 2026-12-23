@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-10">
+<meta name="qf-ver" content="2026.12.24-11">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -8041,7 +8041,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-10';
+const QF_VER = '2026.12.24-11';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8564,6 +8564,16 @@ function dayObj(key,create){
 }
 function dGross(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].rate||0)*(d.items[i].count||0);return s;}
 function dCount(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].count||0);return s;}
+/* 달력에 보이는 배송 개수: 프레시백·반품/기타는 빼고 센다 (금액·합계 계산에는 dCount·dGross를 그대로 쓴다) */
+function dDeliv(k){
+  var d=state.days[k], s=0; if(!d) return 0;
+  d.items.forEach(function(i){
+    var p=i.presetId?state.presets.filter(function(x){ return x.id===i.presetId; })[0]:null;
+    if(p&&p.set?p.kind!=='g':/프레[시쉬]|후레[시쉬]|fresh|반품|회수|불량|기타/i.test(i.name||'')) return;
+    s+=i.count||0;
+  });
+  return s;
+}
 function dExpOwn(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.expenses.length;i++)s+=(d.expenses[i].amount||0);return s;}
 /* v-25: 차량관리 주유·정비비도 그날 지출로 (정산 설정에서 끌 수 있음) */
 function dExp(k){return dExpOwn(k)+dExpCar(k);}
@@ -9492,7 +9502,7 @@ function renderCalendar(){
   var goldKey=null, goldN=0;
   keys.forEach(function(k){
     if(!k||k<r.from||k>r.to) return;
-    var cn=dCount(k); if(cn>0&&cn>=goldN){ goldN=cn; goldKey=k; }
+    var cn=dDeliv(k); if(cn>0&&cn>=goldN){ goldN=cn; goldKey=k; }
   });
   GD.key=goldKey; GD.n=goldN;
   var now=new Date(), tKey=dkey(now.getFullYear(),now.getMonth(),now.getDate());
@@ -9508,7 +9518,7 @@ function renderCalendar(){
         (dd===1?(mm+'/'+dd):dd)+'</span></div>';
       return;
     }
-    var c=dCount(k), g=dGross(k), e=dExp(k), hh=dHours(k), memo=dayMemo(k);
+    var c=dCount(k), dv=dDeliv(k), g=dGross(k), e=dExp(k), hh=dHours(k), memo=dayMemo(k);
     var ist=inspCalState(k);
     var amt=mode==='net'?(g-e):g;
     var wd=kd.getDay();
@@ -9545,7 +9555,7 @@ function renderCalendar(){
       '<span class="d'+(md?' md':'')+'">'+(md?(mm+'/'+dd):dd)+'</span>'+
       (rest?'<span class="rs" aria-hidden="true">휴</span>':'')+
       (hi?'<span class="hd">'+esc(hi.s)+'</span>':'')+
-      (c>0?'<span class="c">'+won(c)+'건</span>':'')+
+      (dv>0?'<span class="c">'+won(dv)+'건</span>':'')+
       (amt?'<span class="a">'+compact(amt)+'</span>':'')+
       (hh>0?'<span class="h">'+fmtH(hh)+'h</span>':'')+
       memoLine+
