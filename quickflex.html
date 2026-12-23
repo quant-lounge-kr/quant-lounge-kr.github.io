@@ -5653,6 +5653,8 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .qi-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .qi-pick:focus-within{outline:2px solid var(--mint);outline-offset:2px}
 .qi-pick.cam{min-height:60px;font-size:calc(17px * var(--fs-scale));font-weight:800;color:var(--on-accent);background:var(--mint);border:0}
+.qi-crop{flex:1 0 100%;order:9;display:block;width:auto;max-width:100%;max-height:84px;object-fit:contain;object-position:left center;margin:6px 0 2px;border-radius:8px;border:1px solid var(--line)}
+.qi-r.pic{flex-wrap:wrap}
 .qi-alb{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;padding:6px 10px;word-break:keep-all;border-radius:13px;text-align:center;font-size:calc(14px * var(--fs-scale));font-weight:700;color:var(--tx-2);background:rgba(var(--fg-rgb),.05);border:1px solid var(--line)}
 .qi-alb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .qi-alb:focus-within{outline:2px solid var(--mint);outline-offset:2px}
@@ -25834,7 +25836,7 @@ var HG_TOPICS=[
     go:[['오늘 입력 열기','today']],kw:'건수 배송 입력 기록 프레시백 반품 어제 빠른 버튼 저장 단가 오늘 배송 건수 넣기'},
   {id:'quickin',cat:'daily',ic:'📷',t:'카메라나 말로 개수 넣기',isNew:1,
     s:'숫자를 앱이 대신 적어 줘요.',at:'날짜 창 맨 위',
-    st:['날짜를 누르고 <b>📷 카메라로 입력</b>이나 <b>🎤 말로 입력</b>을 누르세요.','개수가 보이게 사진을 찍거나, “일반 250 반품 12”처럼 말하세요.','숫자가 맞는지 보고 <b>이 숫자로 넣기</b>를 누르세요.'],
+    st:['날짜를 누르고 <b>📷 카메라로 입력</b>이나 <b>🎤 말로 입력</b>을 누르세요.','개수가 보이게 사진을 찍거나, “일반 250 반품 12”처럼 말하세요.','숫자 밑에 사진이 조금 보여요. 숫자가 같은지 보고 <b>이 숫자로 넣기</b>를 누르세요.'],
     more:['숫자가 크게 보이게, 가까이에서 똑바로 찍으세요.','글자가 잘 안 보이는 칸은 비워 둬요. 직접 적으세요.','캡처(휴대폰 화면 사진)나 전에 찍은 사진은 <b>앨범에 있는 사진이나 캡처 고르기</b>로 넣으세요.','사진은 이 휴대폰 안에서만 읽어요. 다른 곳으로 보내지 않아요.'],
     tip:'가끔 숫자를 잘못 읽어요. 넣기 전에 꼭 확인하세요.',
     go:[['카메라로 입력','photo'],['말로 입력','voice']],kw:'카메라 촬영 찍기 캡처 사진 스크린샷 음성 말 마이크 자동 입력 인식 건수 캡처 말로 건수 넣기'},
@@ -26985,10 +26987,32 @@ function qiParseText(text){
   tk.forEach(function(t){ if(t.n!==undefined) out.nums.push(t.n); if(t.h>0&&t.h<=24) out.h=t.h; });
   return out;
 }
+/* 표 제목: 완료·수량 칸은 쓰고, 예정·단가 같은 칸은 안 쓴다 */
+var QI_COL=/미완료|미배송|미회수|예정|배정|할당|계획|목표|잔여|남은|잔량|실패|취소|단가|금액|합계|완료|실적|처리|수량|건수|개수/g, QI_COLOK=/^(완료|실적|처리|수량|건수|개수)$/;
+function qiCols(t){ var out=[], m; QI_COL.lastIndex=0; while((m=QI_COL.exec(t))) out.push({ok:QI_COLOK.test(m[0]),a:m.index,b:m.index+m[0].length}); return out; }
+/* 한 항목 뒤에 숫자가 여러 개일 때 하나를 고른다. 확실하지 않으면 null (빈칸) */
+function qiChoose(ns,s,from,map,head){
+  var good=[], plain=[], prev=from;
+  ns.forEach(function(n){
+    var c=qiCols(s.slice(prev,n.a)), l=c[c.length-1]; prev=n.b;
+    if(l){ if(l.ok) good.push(n); return; }
+    if(head){
+      var cx=(map[n.a].x0+map[n.b-1].x1)/2, best=null;
+      head.forEach(function(h){ var d=Math.abs(h.x-cx); if(!best||d<best.d) best={d:d,ok:h.ok}; });
+      if(best.ok) good.push(n);
+      return;
+    }
+    plain.push(n);
+  });
+  function one(a){ return a.length&&a.every(function(n){ return n.n===a[0].n; })?a[0]:null; }
+  if(good.length) return one(good);
+  if(plain.length<2) return plain[0]||null;
+  return one(plain)||one(plain.filter(function(n){ return /^\s*[건개]/.test(s.slice(n.b)); }));
+}
 /* 캡처: 같은 줄에서 먼저 찾고, 없으면 바로 아래(또는 위) 숫자를 본다 */
 function qiParseLines(lines){
-  var keys=qiKeyList(), out={c:{},nums:[],h:null,miss:[]}, K=[], N=[];
-  function put(pid,n){ if(out.c[pid]===undefined) out.c[pid]=n; }
+  var keys=qiKeyList(), out={c:{},nums:[],h:null,miss:[],at:{}}, K=[], N=[], head=null, top=null;
+  function put(pid,n,a,b){ if(out.c[pid]!==undefined) return; out.c[pid]=n; out.at[pid]={x0:Math.min(a.x0,b.x0),x1:Math.max(a.x1,b.x1),y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)}; }
   lines.forEach(function(ws){
     var s='', map=[];
     ws.forEach(function(w,i){
@@ -26996,15 +27020,56 @@ function qiParseLines(lines){
       for(var j=0;j<w.t.length;j++) map.push(w);
       s+=w.t;
     });
-    var tk=qiTokens(s,keys);
-    qiPair(tk,put);
-    tk.forEach(function(t){
-      var a=map[t.a], b=map[t.b-1];
-      var o={t:t,x0:a.x0,x1:b.x1,y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)};
-      if(t.n!==undefined){ out.nums.push(t.n); if(!t.used) N.push(o); }
-      else if(t.k&&!t.done) K.push(o);
+    var tk=qiTokens(s,keys), t=tk.filter(function(x,i){
+      if(x.k) return true;
+      if(x.n===undefined) return false;
+      /* '반8송'처럼 글자를 숫자로 잘못 읽은 것: 뒤에 모르는 글자가 붙은 숫자는 버린다 */
+      var nx=tk[i+1], m=s.slice(x.b).match(/^\s*([가-힣]+)/);
+      return !m||/^[건개회곳]/.test(m[1])||(nx&&nx.k&&!s.slice(x.b,nx.a).trim())||qiCols(m[1]).some(function(c){ return !c.a; });
+    }), hasN=t.some(function(x){ return x.n!==undefined; });
+    function box(x){ var a=map[x.a], b=map[x.b-1]; return {t:x,x0:a.x0,x1:b.x1,y0:Math.min(a.y0,b.y0),y1:Math.max(a.y1,b.y1)}; }
+    if(!hasN){
+      var cs=qiCols(s);
+      if(cs.length>1&&cs.some(function(c){ return c.ok; })) head=cs.map(function(c){ return {ok:c.ok,x:(map[c.a].x0+map[c.b-1].x1)/2}; });
+      /* 항목 이름이 가로로 늘어선 제목 줄 */
+      if(t.length>1) top=t.map(box);
+    }
+    if(hasN&&t[0].n!==undefined&&t[t.length-1].k){
+      for(var q=1;q<t.length;q++) if(t[q].k&&t[q-1].n!==undefined){ t[q-1].used=1; t[q].done=1; if(t[q].pid) put(t[q].pid,t[q-1].n,box(t[q-1]),box(t[q])); }
+    }else if(hasN){
+      var own=null, ns=[], end=function(){
+        if(own&&ns.length){
+          var v=qiChoose(ns,s,own.b,map,head);
+          own.done=1; ns.forEach(function(n){ n.used=1; });
+          if(v) put(own.pid,v.n,box(own),box(v)); else if(out.miss.indexOf(own.pid)<0) out.miss.push(own.pid);
+        }
+        ns=[];
+      };
+      t.forEach(function(x){
+        if(x.k){ if(x.pid){ end(); own=x; }else x.done=1; }
+        else ns.push(x);
+      });
+      if(own) end();
+      else{
+        /* 이름이 없는 줄: '예정 322 50 13' 같은 줄의 숫자는 건수로 쓰지 않는다 */
+        var c0=qiCols(s.slice(0,t.filter(function(x){ return x.n!==undefined; })[0].a)), l0=c0[c0.length-1];
+        if(l0&&l0.ok&&top){
+          t.forEach(function(x){
+            if(x.n===undefined) return;
+            var o=box(x), k=null, d=0;
+            top.forEach(function(h){ var e=Math.abs((h.x0+h.x1)-(o.x0+o.x1)); if(!k||e<d){ k=h; d=e; } });
+            if(d<(k.x1-k.x0)*2.4){ x.used=1; k.t.done=1; if(k.t.pid) put(k.t.pid,x.n,o,o); }
+          });
+        }
+        if(l0&&!l0.ok) ns=t.filter(function(x){ return x.n!==undefined; }), ns.forEach(function(n){ n.used=1; });
+      }
+    }
+    t.forEach(function(x){
+      if(x.n!==undefined){ out.nums.push(x.n); if(!x.used) N.push(box(x)); }
+      else if(!x.done) K.push(box(x));
     });
   });
+  K=K.filter(function(k){ return !k.t.done; });
   function side(dir){
     var res=[], cost=0;
     K.forEach(function(k){
@@ -27023,7 +27088,8 @@ function qiParseLines(lines){
   }
   var dn=side(1), up=side(-1);
   var pick=(up.res.length>dn.res.length||(up.res.length===dn.res.length&&up.cost<dn.cost))?up:dn;
-  pick.res.forEach(function(p){ if(p[0].t.pid) put(p[0].t.pid,p[1].t.n); });
+  pick.res.forEach(function(p){ if(p[0].t.pid) put(p[0].t.pid,p[1].t.n,p[0],p[1]); });
+  out.miss=out.miss.filter(function(k){ return out.c[k]===undefined; });
   K.forEach(function(k){ var id=k.t.pid; if(id&&out.c[id]===undefined&&out.miss.indexOf(id)<0) out.miss.push(id); });
   return out;
 }
@@ -27140,11 +27206,11 @@ function qiCanvas(img){
   return c;
 }
 /* 카메라 사진용: 기울기 바로 세우기 → 그림자 펴기 → 표 줄 지우기 (캡처는 qiCanvas로 충분) */
-function qiGray(img,W,H,k,rad){
+function qiGray(img,W,H,k,rad,cx,cy){
   var c=document.createElement('canvas'); c.width=W; c.height=H;
   var x=c.getContext('2d',{willReadFrequently:true}), w=img.naturalWidth*k, h=img.naturalHeight*k;
   x.fillStyle='#888'; x.fillRect(0,0,W,H);
-  x.translate(W/2,H/2); x.rotate(rad); x.imageSmoothingQuality='high'; x.drawImage(img,-w/2,-h/2,w,h);
+  x.translate(W/2-(cx||0)*k,H/2-(cy||0)*k); x.rotate(rad); x.imageSmoothingQuality='high'; x.drawImage(img,-w/2,-h/2,w,h);
   var p=x.getImageData(0,0,W,H).data, g=new Uint8Array(W*H);
   for(var i=0,j=0;j<g.length;i+=4,j++) g[j]=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8;
   return {c:c,x:x,g:g};
@@ -27183,11 +27249,12 @@ function qiTilt(img){
   var mid=best; for(d=mid-.75;d<=mid+.76;d+=.25){ v=score(d); if(v>bs){ bs=v; best=d; } }
   return best*Math.PI/180;
 }
-function qiPhotoCanvas(img){
-  var k=Math.min(3,1800/img.naturalWidth);
-  if(img.naturalWidth*img.naturalHeight*k*k>5e6) k=Math.sqrt(5e6/(img.naturalWidth*img.naturalHeight));
-  var W=Math.max(1,Math.round(img.naturalWidth*k)), H=Math.max(1,Math.round(img.naturalHeight*k));
-  var o=qiGray(img,W,H,k,qiTilt(img)), ink=qiInk(o.g,W,H), L=Math.round(W/9), D=Math.max(3,Math.round(W/260)), i;
+/* bx: 확대해서 읽을 곳 (사진 가운데가 0,0인 원본 크기 좌표) */
+function qiPhotoCanvas(img,rad,bx){
+  var iw=bx?bx.x1-bx.x0:img.naturalWidth, ih=bx?bx.y1-bx.y0:img.naturalHeight, k=Math.min(3,1800/iw);
+  if(iw*ih*k*k>5e6) k=Math.sqrt(5e6/(iw*ih));
+  var W=Math.max(1,Math.round(iw*k)), H=Math.max(1,Math.round(ih*k)), ox=bx?(bx.x0+bx.x1)/2:0, oy=bx?(bx.y0+bx.y1)/2:0;
+  var o=qiGray(img,W,H,k,rad,ox,oy), ink=qiInk(o.g,W,H), L=Math.round(W/9), D=Math.max(3,Math.round(W/260)), i;
   /* 이어진 덩어리가 글자보다 훨씬 길면 표 테두리·화면 가장자리로 보고 지운다 */
   var seen=new Uint8Array(W*H), q=new Int32Array(W*H);
   for(i=0;i<ink.length;i++){
@@ -27208,13 +27275,26 @@ function qiPhotoCanvas(img){
   var im=o.x.getImageData(0,0,W,H), p=im.data;
   for(i=0;i<ink.length;i++){ p[i*4]=p[i*4+1]=p[i*4+2]=255-ink[i]; p[i*4+3]=255; }
   o.x.setTransform(1,0,0,1,0,0); o.x.putImageData(im,0,0);
-  return o.c;
+  return {cv:o.c,k:k,cx:ox,cy:oy,rad:rad};
+}
+/* 읽은 자리를 원본 사진 좌표로 바꾼다 */
+function qiAt(b,f){
+  var X=function(v){ return (v-f.cv.width/2)/f.k+f.cx; }, Y=function(v){ return (v-f.cv.height/2)/f.k+f.cy; };
+  return {x0:X(b.x0),x1:X(b.x1),y0:Y(b.y0),y1:Y(b.y1),rad:f.rad};
+}
+/* 확인 칸에 보여 줄 사진 조각 */
+function qiCrop(img,b){
+  var h=b.y1-b.y0, x0=b.x0-h*.6, x1=b.x1+h*.9, y0=b.y0-h*.45, y1=b.y1+h*.45, k=Math.min(4,900/(x1-x0),260/(y1-y0));
+  var c=document.createElement('canvas'); c.width=Math.max(1,Math.round((x1-x0)*k)); c.height=Math.max(1,Math.round((y1-y0)*k));
+  var x=c.getContext('2d'); x.translate(-x0*k,-y0*k); x.rotate(b.rad); x.imageSmoothingQuality='high';
+  x.drawImage(img,-img.naturalWidth/2*k,-img.naturalHeight/2*k,img.naturalWidth*k,img.naturalHeight*k);
+  return c;
 }
 /* 읽은 낱말을 높이가 같은 것끼리 한 줄로 다시 묶는다 (이름은 왼쪽 끝, 숫자는 오른쪽 끝인 화면 때문) */
 function qiLines(data){
   var all=[], rows=[];
   (data.blocks||[]).forEach(function(b){ (b.paragraphs||[]).forEach(function(p){ (p.lines||[]).forEach(function(l){ (l.words||[]).forEach(function(w){
-    if(w.text&&w.text.trim()) all.push({t:w.text.trim(),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1});
+    if(w.text&&w.text.trim()) all.push({t:w.text.trim(),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1,c:w.confidence});
   }); }); }); });
   all.sort(function(a,b){ return (a.y0+a.y1)-(b.y0+b.y1); });
   all.forEach(function(w){
@@ -27233,7 +27313,7 @@ function qiScan(w,cv){
   return pass('11').then(function(a){
     if(Object.keys(a.c).length&&!a.miss.length) return a;
     return pass('6').then(function(b){
-      for(var k in b.c) if(a.c[k]===undefined) a.c[k]=b.c[k];
+      for(var k in b.c) if(a.c[k]===undefined){ a.c[k]=b.c[k]; a.at[k]=b.at[k]; }
       b.nums.forEach(function(n){ if(a.nums.indexOf(n)<0) a.nums.push(n); });
       b.miss.forEach(function(k){ if(a.miss.indexOf(k)<0) a.miss.push(k); });
       a.miss=a.miss.filter(function(k){ return a.c[k]===undefined; });
@@ -27242,12 +27322,30 @@ function qiScan(w,cv){
   });
 }
 /* 카메라 사진: 크기와 방식을 바꿔 여러 번 읽고, 두 번 이상 똑같이 나온 숫자만 채운다 (틀린 숫자보다 빈칸이 낫다) */
-function qiScanPhoto(w,cv){
-  var sm=document.createElement('canvas'); sm.width=Math.round(cv.width*.72); sm.height=Math.round(cv.height*.72);
-  var x=sm.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(cv,0,0,sm.width,sm.height);
-  var plan=[['11',cv],['6',sm],['11',sm],['6',cv]], got=[], t0=Date.now(), out;
+function qiScanPhoto(w,img){
+  var full=qiPhotoCanvas(img,qiTilt(img)), sm=null, zoom=null, got=[], t0=Date.now(), out, area=null;
+  function small(f){
+    var c=document.createElement('canvas'); c.width=Math.round(f.cv.width*.72); c.height=Math.round(f.cv.height*.72);
+    var x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(f.cv,0,0,c.width,c.height);
+    return {cv:c,k:f.k*.72,cx:f.cx,cy:f.cy,rad:f.rad};
+  }
+  /* 글자가 사진의 일부에만 있으면 그곳을 원본에서 크게 다시 뜬다 */
+  function near(){
+    if(zoom===null){
+      zoom=false;
+      if(area){
+        var w0=img.naturalWidth, h0=img.naturalHeight, px=(area.x1-area.x0)*.12+w0*.02, py=(area.y1-area.y0)*.12+h0*.02;
+        var b={x0:area.x0-px,x1:area.x1+px,y0:area.y0-py,y1:area.y1+py};
+        /* 너무 크게 키우면 큰 숫자를 못 읽어서, 사진 폭의 60%보다 좁게는 안 자른다 */
+        var add=(w0*.6-(b.x1-b.x0))/2; if(add>0){ b.x0-=add; b.x1+=add; }
+        if(b.x1-b.x0<w0*.85) zoom=qiPhotoCanvas(img,full.rad,b);
+      }
+    }
+    return zoom||full;
+  }
+  var plan=[function(){ return ['11',full]; },function(){ return ['6',sm=small(full)]; },function(){ return ['11',near()]; },function(){ return zoom?['6',small(zoom)]:['11',sm]; },function(){ return ['6',near()]; }];
   function tally(){
-    out={c:{},nums:[],h:null,miss:[]};
+    out={c:{},nums:[],h:null,miss:[],at:{}};
     var seen={}, cnt={};
     got.forEach(function(r){
       r.nums.forEach(function(n){ cnt[n]=(cnt[n]||0)+1; if(out.nums.indexOf(n)<0) out.nums.push(n); });
@@ -27257,6 +27355,7 @@ function qiScanPhoto(w,cv){
     for(var k in seen){
       var v=Object.keys(seen[k]).sort(function(a,b){ return seen[k][b]-seen[k][a]; });
       if(v.length&&seen[k][v[0]]>=2&&(v.length<2||seen[k][v[0]]>seen[k][v[1]])) out.c[k]=+v[0]; else out.miss.push(k);
+      if(out.c[k]!==undefined) got.forEach(function(r){ if(r.c[k]===out.c[k]&&r.at[k]) out.at[k]=r.at[k]; });
     }
     /* 여러 번 나온 숫자를 앞에 */
     out.nums.sort(function(a,b){ return cnt[b]-cnt[a]; });
@@ -27264,8 +27363,15 @@ function qiScanPhoto(w,cv){
     return out;
   }
   function step(i){
-    return w.setParameters({tessedit_pageseg_mode:plan[i][0]}).then(function(){ return w.recognize(plan[i][1],{},{blocks:true,text:false}); }).then(function(res){
-      got.push(qiParseLines(qiLines(res.data))); tally();
+    var m=plan[i](), f=m[1];
+    return w.setParameters({tessedit_pageseg_mode:m[0]}).then(function(){ return w.recognize(f.cv,{},{blocks:true,text:false}); }).then(function(res){
+      var ln=qiLines(res.data), r=qiParseLines(ln);
+      for(var k in r.at) r.at[k]=qiAt(r.at[k],f);
+      ln.forEach(function(l){ if(/[가-힣]{2}|\d{2}/.test(l.map(function(x){ return x.t; }).join(''))) l.forEach(function(x){
+        if(!/[가-힣\d]/.test(x.t)||x.c<55) return;
+        var b=qiAt(x,f); area=area?{x0:Math.min(area.x0,b.x0),x1:Math.max(area.x1,b.x1),y0:Math.min(area.y0,b.y0),y1:Math.max(area.y1,b.y1)}:b;
+      }); });
+      got.push(r); tally();
       if(i+1<plan.length&&(i<1||Date.now()-t0<12000)&&(i<1||out.miss.length||!Object.keys(out.c).length)) return step(i+1);
       return out;
     });
@@ -27294,12 +27400,13 @@ function qiRead(file,cam){
   }).then(function(w){
     if(job!==QI.job){ w.terminate(); throw new Error('stop'); }
     QI.worker=w;
-    return qiScanPhoto(w,qiPhotoCanvas(pic)).then(function(a){
+    return qiScanPhoto(w,pic).then(function(a){
       /* 폰 캡처(PNG)는 흐리거나 기울지 않으니, 못 읽은 칸만 원래 화면 그대로 한 번 더 읽어 채운다 */
       if(cam||file.type!=='image/png'||(Object.keys(a.c).length&&!a.miss.length)) return a;
       live();
-      return qiScan(w,qiCanvas(pic)).then(function(b){
-        for(var k in b.c) if(a.c[k]===undefined) a.c[k]=b.c[k];
+      var cv=qiCanvas(pic), f={cv:cv,k:cv.width/pic.naturalWidth,cx:0,cy:0,rad:0};
+      return qiScan(w,cv).then(function(b){
+        for(var k in b.c) if(a.c[k]===undefined){ a.c[k]=b.c[k]; if(b.at[k]) a.at[k]=qiAt(b.at[k],f); }
         b.nums.forEach(function(n){ if(a.nums.indexOf(n)<0) a.nums.push(n); });
         b.miss.forEach(function(k){ if(a.miss.indexOf(k)<0) a.miss.push(k); });
         a.miss=a.miss.filter(function(k){ return a.c[k]===undefined; });
@@ -27313,6 +27420,11 @@ function qiRead(file,cam){
     if(QI.worker){ QI.worker.terminate(); QI.worker=null; }
     qiMsg(n?(miss?miss+' 숫자는 잘 안 보여서 비워 뒀어요. 직접 넣어 주세요.':''):(r.nums.length?'어느 항목인지는 못 찾았어요. 아래 숫자를 눌러 채워 주세요.':'숫자를 찾지 못했어요. 숫자에 더 가까이 대고 다시 찍어 주세요.'),!r.nums.length);
     qiShow(r);
+    /* 읽은 자리의 사진 조각을 숫자 밑에 붙여, 눈으로 바로 비교하게 한다 */
+    Array.prototype.forEach.call($('#qiRows').querySelectorAll('[data-qp]'),function(row){
+      var b=r.at&&r.at[row.getAttribute('data-qp')]; if(!b) return;
+      try{ var c=qiCrop(pic,b); c.className='qi-crop'; row.classList.add('pic'); c.setAttribute('role','img'); c.setAttribute('aria-label','사진에서 읽은 부분'); row.appendChild(c); }catch(e){}
+    });
   }).catch(function(e){
     if(job!==QI.job||(e&&e.message==='stop')) return;
     if(QI.worker){ try{ QI.worker.terminate(); }catch(x){} QI.worker=null; }
