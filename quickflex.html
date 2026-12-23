@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-1">
+<meta name="qf-ver" content="2026.12.24-2">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -4934,7 +4934,7 @@ html.theme-light .hi-card{background:#fff}
 .hg-modal :where(button):focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .hg-top{flex:none;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
 .hg-row{display:flex;align-items:center;gap:10px;min-height:44px}
-.hg-row b{flex:1;min-width:0;font-size:calc(20px * var(--fs-scale));font-weight:800;letter-spacing:-.03em;color:var(--tx)}
+.hg-row b{flex:1;min-width:0;outline:none;line-height:1.3;word-break:keep-all;font-size:calc(20px * var(--fs-scale));font-weight:800;letter-spacing:-.03em;color:var(--tx)}
 .hg-x,.hg-back{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--tx-2);
   background:rgba(var(--fg-rgb),.07);border:1px solid var(--line);transition:transform .12s}
 .hg-x{font-size:calc(17px * var(--fs-scale))}
@@ -4953,78 +4953,74 @@ html.theme-light .hi-card{background:#fff}
 .hg-sf-x{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;
   display:grid;place-items:center;color:var(--tx-2);font-size:calc(15px * var(--fs-scale))}
 .hg-sf-x[hidden]{display:none}
-.hg-body{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px 22px}
-.hg-lbl{margin:22px 0 10px;font-size:calc(14px * var(--fs-scale));font-weight:750;letter-spacing:-.02em;color:var(--tx-2)}
+.hg-body{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px 24px}
+.hg-sf[hidden]{display:none}
+.hg-lbl{margin:20px 2px 10px;font-size:calc(17px * var(--fs-scale));font-weight:750;letter-spacing:-.02em;color:var(--tx)}
 .hg-lbl:first-child{margin-top:0}
-/* 처음 3단계 */
-.hg-qs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.hg-qs button{display:flex;flex-direction:column;gap:9px;width:100%;height:100%;padding:12px;border-radius:16px;text-align:left;
-  background:rgba(var(--mint-rgb),.11);border:1px solid rgba(var(--mint-rgb),.3);transition:transform .14s}
-.hg-qs button:active,.hg-cats button:active,.hg-new button:active{transform:scale(.97)}
-.hg-qs i{font-style:normal;width:calc(24px * var(--fs-scale));height:calc(24px * var(--fs-scale));border-radius:50%;display:grid;place-items:center;
-  font-size:calc(13px * var(--fs-scale));font-weight:850;color:var(--on-accent);background:var(--mint)}
-.hg-qs b{font-size:calc(13.5px * var(--fs-scale));font-weight:750;line-height:1.35;letter-spacing:-.03em;color:var(--tx);word-break:keep-all}
-/* 분류 6칸 */
-.hg-cats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.hg-cats button{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:11px;row-gap:2px;padding:13px 12px;border-radius:16px;text-align:left;
-  background:rgba(var(--fg-rgb),.045);border:1px solid var(--line);transition:transform .14s}
-.hg-cic{grid-row:1/3;font-size:calc(25px * var(--fs-scale));line-height:1}
-.hg-cats b{align-self:end;font-size:calc(15.5px * var(--fs-scale));font-weight:800;letter-spacing:-.03em;color:var(--tx)}
-.hg-cats b+span{align-self:start;font-size:calc(12px * var(--fs-scale));font-weight:550;letter-spacing:-.03em;color:var(--tx-2);word-break:keep-all}
-.hg-new{display:flex;flex-wrap:wrap;gap:8px}
-.hg-new button{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:14px;text-align:left;
-  font-size:calc(13.5px * var(--fs-scale));font-weight:700;letter-spacing:-.02em;color:var(--tx);
-  background:rgba(var(--amber-rgb),.1);border:1px solid rgba(var(--amber-rgb),.3);transition:transform .14s}
-/* 항목 목록 */
+.hg-first{display:flex;flex-direction:column;gap:4px;width:100%;padding:16px 18px;border-radius:18px;text-align:left;color:var(--on-accent);background:var(--mint)}
+.hg-first b{font-size:calc(20px * var(--fs-scale));font-weight:850;letter-spacing:-.03em}
+.hg-first span{font-size:calc(15px * var(--fs-scale));font-weight:650;letter-spacing:-.02em;word-break:keep-all}
+.hg-first:active,.hg-r:active,.hg-all:active,.hg-go:active{transform:scale(.98)}
 .hg-list{display:flex;flex-direction:column;gap:8px}
-.hg-it{border-radius:17px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line);overflow:hidden;transition:border-color .2s,background .2s}
-.hg-it.open{background:rgba(var(--mint-rgb),.055);border-color:rgba(var(--mint-rgb),.34)}
-.hg-it.flash{animation:hgFlash 1.1s ease}
-@keyframes hgFlash{0%,100%{box-shadow:0 0 0 0 rgba(var(--mint-rgb),0)}30%{box-shadow:0 0 0 3px rgba(var(--mint-rgb),.45)}}
-.hg-hd{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;text-align:left;-webkit-tap-highlight-color:transparent}
-.hg-modal .hg-hd:focus-visible{outline-offset:-3px;border-radius:17px}
-.hg-hd:active{background:rgba(var(--fg-rgb),.04)}
-.hg-ic{flex:none;width:calc(28px * var(--fs-scale));text-align:center;font-size:calc(22px * var(--fs-scale));line-height:1}
-.hg-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.hg-tx b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:calc(16px * var(--fs-scale));font-weight:750;letter-spacing:-.03em;color:var(--tx);line-height:1.3;word-break:keep-all}
-.hg-tx>span{font-size:calc(13px * var(--fs-scale));font-weight:500;color:var(--tx-2);letter-spacing:-.02em;line-height:1.4;word-break:keep-all}
-.hg-nb{flex:none;padding:2px 6px;border-radius:6px;font-style:normal;font-size:calc(10px * var(--fs-scale));font-weight:850;color:#3a2500;background:#ffc24d}
-.hg-ch{flex:none;width:20px;height:20px;color:var(--tx-3);transition:transform .28s cubic-bezier(.22,1,.36,1),color .2s}
-.hg-it.open .hg-ch{transform:rotate(180deg);color:var(--mint-tx)}
-.hg-pn{overflow:hidden}
-.hg-pn[hidden]{display:none}
-.hg-pn-in{padding:2px 16px 18px}
-.hg-at{display:flex;align-items:baseline;gap:8px;margin:0 0 14px;padding:9px 12px;border-radius:11px;background:rgba(var(--fg-rgb),.05);
-  font-size:calc(13.5px * var(--fs-scale));font-weight:700;line-height:1.45;letter-spacing:-.02em;color:var(--tx);word-break:keep-all}
-.hg-at span{flex:none;font-weight:600;color:var(--tx-2)}
-.hg-st{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px;counter-reset:hg}
-.hg-st li{position:relative;padding-left:calc(33px * var(--fs-scale));font-size:calc(15.5px * var(--fs-scale));font-weight:600;line-height:1.5;letter-spacing:-.02em;
-  color:var(--tx);word-break:keep-all;counter-increment:hg}
-.hg-st li::before{content:counter(hg);position:absolute;left:0;top:0;width:calc(23px * var(--fs-scale));height:calc(23px * var(--fs-scale));border-radius:50%;display:grid;place-items:center;
-  font-size:calc(12.5px * var(--fs-scale));font-weight:850;color:var(--mint-tx);background:rgba(var(--mint-rgb),.17)}
-.hg-st.one li{padding-left:0}
+.hg-r{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:11px 14px;border-radius:17px;text-align:left;
+  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);transition:transform .14s}
+.hg-ic{flex:none;width:calc(32px * var(--fs-scale));text-align:center;font-size:calc(26px * var(--fs-scale));line-height:1}
+.hg-ic.n{height:calc(32px * var(--fs-scale));border-radius:50%;display:grid;place-items:center;font-size:calc(17px * var(--fs-scale));font-weight:850;color:var(--on-accent);background:var(--mint)}
+.hg-r b{flex:1;min-width:0;font-size:calc(17.5px * var(--fs-scale));font-weight:750;line-height:1.35;letter-spacing:-.03em;color:var(--tx);word-break:keep-all}
+.hg-r b span{display:block;margin-top:2px;font-size:calc(14px * var(--fs-scale));font-weight:550;color:var(--tx-2)}
+.hg-nb{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:7px;vertical-align:2px;font-style:normal;font-size:calc(12px * var(--fs-scale));font-weight:800;letter-spacing:-.02em;color:#3a2500;background:#ffc24d}
+.hg-ch{flex:none;width:20px;height:20px;color:var(--tx-3)}
+.hg-all{width:100%;min-height:54px;margin-top:14px;padding:8px 14px;border-radius:17px;font-size:calc(16.5px * var(--fs-scale));font-weight:750;letter-spacing:-.02em;color:var(--mint-tx);
+  background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.3)}
+/* 항목 한 장 */
+.hg-say{display:flex;align-items:center;gap:13px;margin:0 0 18px;font-size:calc(17px * var(--fs-scale));font-weight:600;line-height:1.45;letter-spacing:-.02em;color:var(--tx-2);word-break:keep-all}
+.hg-say span{flex:none;font-size:calc(38px * var(--fs-scale));line-height:1}
+.hg-ok{margin:-4px 0 18px;font-size:calc(16px * var(--fs-scale));font-weight:700;color:var(--mint-tx)}
+.hg-st{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:hg}
+.hg-st li{display:flex;align-items:flex-start;gap:13px;padding:14px;border-radius:17px;background:rgba(var(--fg-rgb),.05);border:1px solid var(--line);counter-increment:hg}
+.hg-st li::before{content:counter(hg);flex:none;width:calc(32px * var(--fs-scale));height:calc(32px * var(--fs-scale));border-radius:50%;display:grid;place-items:center;
+  font-size:calc(17px * var(--fs-scale));font-weight:850;color:var(--on-accent);background:var(--mint)}
 .hg-st.one li::before{display:none}
-.hg-st li b{font-weight:800;color:var(--mint-tx)}
-.hg-tip{margin:14px 0 0;padding:10px 12px;border-radius:12px;font-size:calc(13.5px * var(--fs-scale));font-weight:600;line-height:1.5;letter-spacing:-.02em;
-  color:var(--tx);background:rgba(var(--amber-rgb),.1);border:1px solid rgba(var(--amber-rgb),.28);word-break:keep-all}
-.hg-ml{margin:18px 0 7px;font-size:calc(13px * var(--fs-scale));font-weight:700;color:var(--tx-2)}
-.hg-more{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.hg-more li{position:relative;padding-left:13px;font-size:calc(13.5px * var(--fs-scale));font-weight:500;line-height:1.5;letter-spacing:-.02em;color:var(--tx-2);word-break:keep-all}
-.hg-more li::before{content:"";position:absolute;left:1px;top:.65em;width:4px;height:4px;border-radius:50%;background:var(--tx-3)}
-.hg-more li b{font-weight:700;color:var(--tx)}
-.hg-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.hg-go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 16px;border-radius:13px;flex:1 1 auto;
-  font-size:calc(14.5px * var(--fs-scale));font-weight:800;letter-spacing:-.02em;color:var(--on-accent);background:var(--mint);transition:transform .13s}
-.hg-go.sub{color:var(--mint-tx);background:rgba(var(--mint-rgb),.12);border:1px solid rgba(var(--mint-rgb),.3)}
-.hg-go:active{transform:scale(.97)}
-.hg-go svg{width:15px;height:15px}
-.hg-empty{margin:32px 0 8px;text-align:center;font-size:calc(14px * var(--fs-scale));font-weight:500;line-height:1.6;color:var(--tx-2);word-break:keep-all}
-.hg-empty b{display:block;margin-bottom:3px;font-size:calc(17px * var(--fs-scale));font-weight:750;color:var(--tx)}
-.hg-foot{margin-top:18px;text-align:center}
-.hg-foot button{min-height:44px;padding:0 12px;font-size:calc(13.5px * var(--fs-scale));font-weight:650;color:var(--tx-2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(var(--fg-rgb),.25)}
-.hg-foot small{display:block;font-size:calc(11.5px * var(--fs-scale));color:var(--tx-3)}
-@media(max-width:359px){.hg-cats b+span{display:none}.hg-cats b{align-self:center;grid-row:1/3}.hg-qs button{padding:10px 8px}}
-@media (prefers-reduced-motion:reduce){.hg-it.flash{animation:none}.hg-ch{transition:none}}
+.hg-st li span{flex:1;min-width:0;padding-top:2px;font-size:calc(18px * var(--fs-scale));font-weight:600;line-height:1.5;letter-spacing:-.025em;color:var(--tx);word-break:keep-all}
+.hg-st b{font-weight:850;color:var(--mint-tx)}
+.hg-tip{margin:12px 0 0;padding:13px 15px;border-radius:15px;font-size:calc(16px * var(--fs-scale));font-weight:600;line-height:1.5;letter-spacing:-.02em;
+  color:var(--tx);background:rgba(var(--amber-rgb),.12);border:1px solid rgba(var(--amber-rgb),.35);word-break:keep-all}
+.hg-tip b:first-child{display:block;font-weight:850;margin-bottom:2px}
+.hg-acts{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.hg-go{min-height:56px;padding:10px 16px;border-radius:16px;font-size:calc(17.5px * var(--fs-scale));font-weight:800;letter-spacing:-.025em;color:var(--on-accent);background:var(--mint);transition:transform .13s}
+.hg-go.alt{color:var(--mint-tx);background:rgba(var(--mint-rgb),.1);border:1px solid rgba(var(--mint-rgb),.32)}
+.hg-more{margin-top:14px;border-radius:17px;border:1px solid var(--line)}
+.hg-more summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;list-style:none;cursor:pointer;font-size:calc(16px * var(--fs-scale));font-weight:700;color:var(--tx-2)}
+.hg-more summary::-webkit-details-marker{display:none}
+.hg-more summary::after{content:"＋";font-size:calc(18px * var(--fs-scale))}
+.hg-more[open] summary::after{content:"－"}
+.hg-more .hg-acts{margin:0;padding:0 16px 16px}
+.hg-more ul{margin:0;padding:0 18px 16px 34px;display:flex;flex-direction:column;gap:10px}
+.hg-more li{font-size:calc(16px * var(--fs-scale));font-weight:500;line-height:1.55;letter-spacing:-.02em;color:var(--tx-2);word-break:keep-all}
+.hg-more li b{font-weight:750;color:var(--tx)}
+.hg-empty{margin:28px 0 8px;text-align:center;font-size:calc(16px * var(--fs-scale));font-weight:500;line-height:1.6;color:var(--tx-2);word-break:keep-all}
+.hg-empty b{display:block;margin-bottom:3px;font-size:calc(20px * var(--fs-scale));font-weight:800;color:var(--tx)}
+.hg-foot{margin:16px 0 0;text-align:center}
+.hg-foot button{min-height:48px;padding:0 12px;font-size:calc(16px * var(--fs-scale));font-weight:650;color:var(--tx-2);text-decoration:underline;text-underline-offset:4px}
+/* 👆 화면에서 같이 해 보기 */
+.hgc{position:fixed;inset:0;z-index:9500;pointer-events:none;overflow:hidden}
+.hgc.dim{background:rgba(3,7,14,.55)}
+.hgc-ring{position:absolute;border-radius:16px;border:4px solid #ffc24d;box-shadow:0 0 0 200vmax rgba(3,7,14,.62)}
+.hgc-ring[hidden]{display:none}
+.hgc-ring::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:4px solid #ffc24d;animation:hgcPulse 1.4s ease-out infinite}
+@keyframes hgcPulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.14)}}
+.hgc-b{position:absolute;left:0;right:0;margin:0 auto;width:min(400px,calc(100% - 24px));padding:15px 16px 14px;border-radius:20px;pointer-events:auto;background:#fff;color:#13202f;box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.hgc-n{margin:0 0 3px;font-size:calc(14px * var(--fs-scale));font-weight:800;color:#0b7568}
+.hgc-t{margin:0;font-size:calc(19px * var(--fs-scale));font-weight:700;line-height:1.45;letter-spacing:-.03em;word-break:keep-all}
+.hgc-t b{font-weight:850;color:#0b7568}
+.hgc-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.hgc-a button{min-height:50px;padding:6px 14px;border-radius:14px;font-size:calc(16px * var(--fs-scale));font-weight:750;letter-spacing:-.03em;color:#33475b;background:#edf1f5;word-break:keep-all}
+.hgc-a .pri{flex:1 0 auto;color:#fff;background:#0b7568}
+.hgc-a .on{background:#ffe1a3}
+.hgc.done [data-c=end],.hgc.done [data-c=talk]{display:none}
+@media(max-width:359px){.hg-r{gap:9px;padding:10px}}
+@media (prefers-reduced-motion:reduce){.hgc-ring::after{animation:none}}
+
 /* ===== v2026.12.11-8 · 🎪 독립 풀스크린 다크 엔터 라운지 ===== */
 .ent{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
   background:radial-gradient(130% 105% at 50% -20%,#1b2842 0%,#101a2c 44%,#0a0f1e 100%),#0c1222;
@@ -6586,7 +6582,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <span class="gd-entry-ic" aria-hidden="true">📖</span>
         <span class="gd-entry-tx">
           <b>어플 사용방법</b>
-          <span>처음 3단계부터 기능별 안내까지</span>
+          <span>쉬운 말로 하나씩 알려 드려요</span>
         </span>
         <span class="gd-entry-rd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></span>
       </button>
@@ -7869,13 +7865,13 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
   <div class="modal gd-modal hg-modal" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
     <div class="hg-top">
       <div class="hg-row">
-        <button class="hg-back" id="hgBack" type="button" aria-label="처음 화면으로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-        <b id="gdTitle">어플 사용방법</b>
+        <button class="hg-back" id="hgBack" type="button" aria-label="뒤로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <b id="gdTitle" tabindex="-1">어플 사용방법</b>
         <button class="hg-x" type="button" data-close="1" aria-label="설명서 닫기">✕</button>
       </div>
-      <div class="hg-sf">
+      <div class="hg-sf" id="hgSf">
         <svg class="hg-sf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="hgQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="휴무, 세금, 백업" aria-label="설명서 검색">
+        <input id="hgQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="궁금한 것 찾기" aria-label="설명서 검색">
         <button class="hg-sf-x" id="hgQx" type="button" aria-label="검색어 지우기" hidden>✕</button>
       </div>
     </div>
@@ -8029,7 +8025,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-1';
+const QF_VER = '2026.12.24-2';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -10686,6 +10682,7 @@ function closeMS(id){
   var w=$('#'+id); if(!w) return;
   if(id==='mFortuneWrap') SJ_BACK=false;
   if(id==='mQiWrap') qiStop();
+  if(id==='mGuideWrap') hgHush();
   w.hidden=true;
   var any=false;
   MS_IDS.forEach(function(x){ var e=$('#'+x); if(e&&!e.hidden) any=true; });
@@ -25811,261 +25808,261 @@ function qfPracticalBoot(){
   setTimeout(function(){ qfSyncAuto(true); },1500);
 }
 
-/* ---------------- 📖 어플 사용방법 v3 (한 장 요약 → 분류 → 항목) ---------------- */
+/* ---------------- 📖 어플 사용방법 v4 (쉬운 말 · 큰 글씨 · 같이 해 보기) ---------------- */
 /* [id, 아이콘, 이름, 한 줄 소개] */
 var HG_CATS=[
-  ['daily','📦','매일 입력','건수 · 시간 · 휴무'],
-  ['money','💰','수입 · 세금','급여 · 통계 · 종소세'],
-  ['car','🚗','차량','주유 · 정비 · 보험'],
-  ['safe','💾','백업 · 계정','로그인 · 폰 바꿀 때'],
-  ['help','⚙️','앱 설정','단가 · 글자 · 날씨'],
-  ['fun','🎮','채팅 · 게임','수다방 · 로또 · 운세']
+  ['daily','📦','매일 적기','개수, 시간, 쉬는 날'],
+  ['money','💰','돈과 세금','번 돈, 쓴 돈, 세금'],
+  ['car','🚗','자동차','기름, 수리, 보험'],
+  ['safe','💾','기록 지키기','휴대폰 바꿀 때'],
+  ['help','⚙️','앱 설정','글자 크기, 날씨'],
+  ['fun','🎮','채팅과 게임','이야기, 게임, 운세']
 ];
-/* at: 어디 있는지(메뉴 위치) · st: 꼭 필요한 순서만 · more: 알아 두면 좋은 자세한 내용 · tip: 조심할 것 · go: [버튼 글자, 동작 키]
-   도우미(quickflex-helper.js)도 이 자료를 그대로 써요. isNew는 정말 최근 것만 켜요. */
+/* 초등학생과 어르신도 읽을 수 있게: 한 줄에 한 가지, 쉬운 말, '~하세요'. 굵은 글씨는 화면에 있는 버튼 이름 그대로.
+   st: 꼭 할 일 · tip: 조심할 것 · more·at: '더 자세히 보기' 안 · go: [버튼 글자, 동작 키] · 도우미(quickflex-helper.js)도 이 자료를 써요 */
 var HG_TOPICS=[
-  /* ---- 매일 입력 ---- */
-  {id:'input',cat:'daily',ic:'📦',t:'오늘 배송 건수 넣기',s:'날짜를 누르고 숫자만 넣으면 끝',
-    at:'홈 달력 › 날짜 누르기',
-    st:['<b>+10 · +50 · +100</b> 버튼이나 숫자로 건수 넣기','<b>✕</b>로 닫기. 저장은 자동이에요'],
-    more:['폰에서 앱을 열면 오늘 칸이 바로 열려요','어제와 비슷하면 <b>⚡ 어제 기록 가져오기</b>','단가가 다른 물량은 <b>＋ 다른 단가로 추가</b>','건수 옆 <b>단가</b>를 누르면 그날 단가만 바꿔요'],
-    go:[['오늘 입력 열기','today']],kw:'건수 배송 입력 기록 프레시백 반품 어제 빠른 버튼 저장 단가'},
-  {id:'quickin',cat:'daily',ic:'📷',t:'캡처 · 말로 건수 넣기',s:'숫자를 읽어서 대신 채워 줘요',isNew:1,
-    at:'날짜 창 맨 위',
-    st:['<b>📷 캡처로 입력</b>은 건수가 보이는 화면을 고르기','<b>🎤 말로 입력</b>은 “일반 250 반품 12”처럼 말하기','숫자가 맞는지 보고 <b>이 숫자로 넣기</b>'],
-    more:['캡처는 이 폰 안에서만 읽고 어디에도 보내지 않아요'],
-    tip:'잘못 읽을 때가 있어요. 넣기 전에 숫자를 꼭 확인하세요.',
-    go:[['캡처로 입력','photo'],['말로 입력','voice']],kw:'캡처 사진 스크린샷 음성 말 마이크 자동 입력 인식 건수'},
-  {id:'work',cat:'daily',ic:'⏱',t:'출퇴근 버튼으로 시간 재기',s:'근무시간이 자동으로 들어가요',
-    at:'홈 위쪽',
-    st:['출근할 때 <b>▶ 업무 시작</b>','퇴근할 때 <b>■ 업무 종료</b>'],
-    more:['쉬었다 하면 <b>▶ 다시 시작</b>, 시간이 이어서 더해져요','자정을 넘기면 어느 날짜에 넣을지 물어봐요','실수로 눌렀으면 <b>잘못 눌렀어요</b>로 취소'],
-    go:[['홈으로 가기','work']],kw:'출근 퇴근 업무 시작 종료 타이머 근무시간 자동 시급 새벽'},
-  {id:'memo',cat:'daily',ic:'📝',t:'근무시간 · 메모 · 지출 적기',s:'날짜 창 하나에서 다 적어요',
-    at:'홈 달력 › 날짜 누르기',
-    st:['근무시간은 <b>6 · 8 · 10시간</b> 버튼이나 −/+ (30분씩)','메모는 <b>대타 · 조기퇴근</b> 같은 태그를 누르거나 직접 쓰기','식비 · 톨비는 <b>＋ 지출 추가</b>'],
-    more:['근무시간을 넣으면 실질 시급이 나와요','🏠 가구수는 기록용이라 수입 계산에는 안 들어가요'],
-    go:[['오늘 입력 열기','today']],kw:'근무시간 시간 가구수 메모 태그 지출 식비 톨비 대타 조기퇴근 시급'},
-  {id:'rest',cat:'daily',ic:'🌙',t:'쉬는 날 표시하기',s:'예상 급여와 남은 근무일이 정확해져요',
-    at:'홈 달력 위 › 🌙 휴무',
-    st:['<b>🌙 휴무</b>를 켜고 쉬는 날짜를 누르기','한 번 더 누르면 해제'],
-    more:['매주 쉬는 요일은 더보기 › 정산 설정 › <b>고정휴무 요일</b>','날짜 창의 <b>🌙 휴무로 지정</b>으로도 돼요','기록이 있는 날은 지워지지 않게 그대로 둬요'],
-    go:[['휴무 편집하기','rest']],kw:'휴무 쉬는날 고정휴무 요일 휴일'},
-  {id:'steps',cat:'daily',ic:'👟',t:'걸음수 넣기',s:'건강 앱 숫자를 붙여넣기 한 번으로',
-    at:'날짜 창 › 근무시간 아래',
-    st:['아이폰은 단축어를 누르고 <b>📋 붙여넣기</b>','갤럭시는 삼성 헬스 숫자를 보고 직접 넣기'],
-    more:['단축어 만들기는 <b>📖 아이폰 사용설명서</b>에 순서대로 있어요 (처음 한 번)','통계 탭에서 합계 · 하루 평균 · 1건당 걸음을 봐요'],
-    go:[['아이폰 설명서 보기','steps']],kw:'걸음 걸음수 만보기 건강 헬스 단축어 활동량 운동'},
-  {id:'notes',cat:'daily',ic:'🐯',t:'분실 · 도난 배송노트',s:'미수령 접수부터 재확인까지',
-    at:'홈 › 수입 옆 호랑이',
-    st:['호랑이를 누르고 <b>빠른 접수</b>에 단지와 동 · 호수 넣기','사진과 수령 여부를 확인하고 결과 저장'],
-    more:['같은 배송지의 지난 기록이 같이 보여요','재확인 날짜가 되면 호랑이 옆에 건수가 떠요','옛 자료는 배송노트의 <b>백업 및 복원</b>에서 불러와요'],
-    tip:'이 브라우저에만 저장돼요.',
-    go:[['배송노트 열기','notes']],kw:'배송지 도난 분실 오배송 고객 미수령 포돌이 경찰관 호랑이 택배 재확인'},
-
-  /* ---- 수입 · 세금 ---- */
-  {id:'pay',cat:'money',ic:'💰',t:'이번 달 예상 급여',s:'목표까지 하루 몇 개인지도 알려 줘요',
-    at:'홈 위쪽 수입 카드',
-    st:['<b>💰 예상 급여</b> 누르기','<b>남은 근무일</b>을 −/+로 내 일정에 맞추기'],
-    more:['남은 근무일을 바꾸면 하루 목표 건수도 다시 계산돼요. <b>자동</b>을 누르면 원래대로','예상 급여 = 지금까지 번 돈 + 일평균 × 남은 근무일 (세금 떼기 전)'],
-    go:[['목표 금액 바꾸기','goal']],kw:'목표 예상 급여 월급 남은 근무일 하루 몇개 페이스'},
-  {id:'stats',cat:'money',ic:'📊',t:'통계 · 실수령액 보기',s:'요일별, 월별 수입과 세금 뗀 금액',
-    at:'아래 통계 탭',
-    st:['<b>1일 · 7일 · 30일 · 1년 · 전체</b>에서 기간 고르기','공제율 <b>3.3% · 10% · 직접입력</b>을 고르면 실수령액이 나와요'],
-    more:['<b>순수익</b>으로 바꾸면 지출을 뺀 금액이에요','엑셀로 옮기려면 홈 달력 아래 <b>CSV 복사</b>'],
-    go:[['통계 열기','stats']],kw:'통계 실수령 세금 공제 3.3 순수익 요일 월별 차트 엑셀 csv'},
-  {id:'tax',cat:'money',ic:'📑',t:'종합소득세 · 부가세 계산',s:'낼 돈인지 돌려받을 돈인지 미리 보기',
-    at:'더보기 › 데이터 관리 › 세금 계산',
-    st:['<b>종합소득세</b>나 <b>부가세</b> 탭 고르기','종소세는 <b>내 상황 넣기</b>에 업종코드, 가족 수, 원천징수액 넣기','부가세는 확인한 과세 매출과 공제액 넣기'],
-    more:['원천징수액을 모르면 산출세액만 보여 줘요. 홈택스 지급명세서에서 확인할 수 있어요','신고 방식별로 비교해 줘요. 장부 방식은 앱 지출 + 주유 · 정비비 + 앱에 안 적은 경비로 계산해요','1~6월에 열면 기록이 있는 지난해가 먼저 보여요','<b>CSV 파일 저장</b>으로 표를 받아 두면 신고나 세무사 상담 때 편해요'],
-    tip:'참고용 추정치예요. 실제 신고는 홈택스 안내문을 따라 주세요.',
-    go:[['세금 계산 열기','tax']],kw:'환급 환급금 돌려받 종합소득세 종소세 부가세 5월 단순경비율 기준경비율 장부 간편장부 업종코드 940919 3.3 인적공제 부양가족 기본공제 세금 신고 홈택스 세무사 원천징수 연말 1년 연간 csv 엑셀'},
-  {id:'evd',cat:'money',ic:'📎',t:'영수증 사진 붙이기',s:'지출 증빙을 그날 날짜에 보관',
-    at:'날짜 창 › 지출',
-    st:['<b>📎 영수증 사진</b> 누르기','찍거나 앨범에서 고르기 (여러 장 가능)'],
-    more:['붙인 사진을 누르면 크게 보고 저장하거나 지워요','세금 계산 화면의 <b>모아 보내기</b>로 1년 치를 한 번에 받아요'],
-    tip:'사진은 이 폰에만 저장돼요. 백업에도 안 들어가니 폰을 바꾸기 전에 모아 보내기로 받아 두세요.',
-    go:[['오늘 지출 열기','evd']],kw:'영수증 사진 증빙 카메라 앨범 지출 첨부 붙이기 경비 장부 보관'},
-  {id:'receipt',cat:'money',ic:'🧾',t:'정산 영수증 · 정산서 비교',s:'그림으로 공유하고, 빠진 건수 찾기',
-    at:'홈 달력 아래 › 정산 영수증',
-    st:['<b>정산 영수증</b>을 눌러 그림으로 저장하거나 공유','쿠팡 정산서와 맞춰 보려면 더보기 › 기타 › <b>AI 정산서 비교</b>'],
-    more:['정산서 숫자와 내 기록을 맞대어 빠진 건수와 금액을 찾아요'],
-    go:[['영수증 만들기','receipt'],['정산서 비교','cmp']],kw:'영수증 정산서 쿠팡 비교 누락 빠진 공유 이미지'},
-  {id:'zone',cat:'money',ic:'🗺️',t:'구역별 수익 비교',s:'도는 구역이 바뀌는 분만 켜세요',isNew:1,
-    at:'더보기 › 정산 설정 › 구역별 수익 비교',
-    st:['<b>구역이 바뀌어요</b>를 고르고 구역 이름 추가','날짜 창에서 그날 돈 <b>구역</b> 누르기','<b>통계</b> 탭에서 하루 평균과 시급 비교'],
-    more:['자주 도는 구역을 <b>기본</b>으로 정하면 매번 안 골라도 돼요','고정기사는 꺼 두면 돼요'],
-    go:[['구역 설정 열기','zone']],kw:'구역 라우트 지역 노선 백업 용차 고정 시급 비교'},
-  {id:'bulk',cat:'money',ic:'📅',t:'지난 단가 한꺼번에 고치기',s:'단가가 오른 날부터 한 번에 바꿔요',
-    at:'더보기 › 정산 설정 › 단가 프리셋 관리',
-    st:['<b>📅 기간 단가 한꺼번에 바꾸기</b> 누르기','항목, 새 단가, 기간을 고르고 <b>바꾸기</b>'],
-    more:['바꾸기 전에 바뀌는 날짜 수와 금액 차이를 먼저 보여 줘요','바꾼 뒤에도 <b>되돌리기</b>로 원래대로 돼요'],
-    go:[['단가 바꾸러 가기','bulk']],kw:'단가 일괄 수정 변경 인상 소급 지난 날짜 한꺼번에'},
-  {id:'calc',cat:'money',ic:'🧮',t:'간이 손익 계산기',s:'얼마 남는지 숫자만 바꿔 보기',
-    at:'더보기 › 기타 › 현장 간이 손익 계산기',
-    st:['건수 · 단가 · 비용을 넣으면 남는 돈이 바로 나와요'],
-    more:['여기 숫자는 달력에 저장되지 않아요'],
-    go:[['계산기 열기','calc']],kw:'계산기 손익 계산'},
-
-  /* ---- 차량 ---- */
-  {id:'fuel',cat:'car',ic:'⛽',t:'주유 · 정비비 적기',s:'그날 지출과 월 합계에 자동으로 들어가요',
-    at:'차량관리 › 주유 · 정비 기록',
-    st:['날짜 · 종류 · 금액을 넣고 <b>추가</b>'],
-    more:['날짜 창에도 그날 주유 · 정비 금액이 보여요','지출에서 빼려면 더보기 › 정산 설정 › <b>주유·정비비를 지출에 넣기</b>를 <b>빼기</b>로'],
-    tip:'날짜 창 지출에 같은 주유비를 또 적으면 두 번 빠져요.',
-    go:[['차량관리 열기','car'],['지출 포함 설정','carnet']],kw:'주유 기름 정비 수리 세차 차량 지출 기름값 엔진오일'},
-  {id:'carfe',cat:'car',ic:'📈',t:'연비 · 차량비 보기',s:'리터와 계기판 km만 같이 넣으세요',
-    at:'차량관리 › 연비 · 차량비',
-    st:['주유 기록에 <b>리터</b>와 <b>계기판 km</b>도 넣기','가득 주유로 두 번 이상 넣으면 연비가 나와요'],
-    more:['최근 · 평균 연비와 km당 기름값이 보여요','<b>📊 차량비</b> 막대를 누르면 그 달 금액이 나와요'],
-    go:[['차량관리 열기','car']],kw:'연비 리터 km/L 기름값 차량비 그래프 월별 운영비'},
-  {id:'carcare',cat:'car',ic:'🔧',t:'소모품 교체 시기 챙기기',s:'바꿀 때가 되면 차량관리 탭에 점이 떠요',
-    at:'차량관리 › 소모품 교체 주기',
-    st:['<b>총 주행거리</b>에 계기판 km 넣기','엔진오일 · 타이어 등 항목별 기준 km 정하기','바꿨으면 <b>교체 완료</b>'],
-    more:['교체 비용을 넣으면 정비 지출로 들어가요','<b>🔧 교체 이력</b>에서 지난 날짜와 비용을 봐요','주행거리는 <b>+50km · +100km</b> 버튼으로도 더해요. 숫자는 <b>빠른 버튼 값 바꾸기</b>에서 바꿔요'],
-    go:[['차량관리 열기','car']],kw:'주행거리 km 소모품 엔진오일 타이어 교체 주기 계기판'},
-  {id:'cardate',cat:'car',ic:'📅',t:'보험 · 검사 날짜 알림',s:'30일 전부터 차량관리 탭에 알려 줘요',
-    at:'차량관리 › 챙길 날짜',
-    st:['<b>＋ 날짜 추가</b>에서 보험 만기 · 검사 · 자동차세 날짜 넣기','끝냈으면 <b>완료</b>'],
-    more:['반복으로 정하면 완료한 뒤 다음 날짜로 넘어가요'],
-    go:[['차량관리 열기','car']],kw:'보험 만기 정기검사 자동차세 날짜 알림 갱신'},
-  {id:'trip',cat:'car',ic:'🧾',t:'운행일지 쓰기',s:'도착 km만 넣으면 돼요',
-    at:'차량관리 › 운행일지',
-    st:['도착 km를 넣고 <b>추가</b>'],
-    more:['출발 km는 지난번 도착 km로 채워져요','업무용 km를 비우면 전부 업무로 잡아요. 출퇴근 거리는 빼고 넣으세요','<b>올해 운행기록부 파일로 저장</b>을 누르면 엑셀 파일로 받아요'],
-    tip:'세금 신고에 쓸 때는 세무사와 확인해 주세요.',
-    go:[['차량관리 열기','car']],kw:'운행일지 운행기록부 업무용 출퇴근 km 계기판 세금'},
-  {id:'safety',cat:'car',ic:'🚑',t:'일상점검 · 긴급출동 전화',s:'미리 등록해 두면 급할 때 바로 걸려요',
-    at:'더보기 › 기타',
-    st:['<b>긴급출동 · 보험 연락처</b>에서 내 보험사 고르기','<b>📞 내 캠프 · 소장님 단축 전화</b> 등록하기','출발 전에는 <b>운수종사자 일상점검</b>'],
-    tip:'사고가 나면 119 먼저, 그다음 보험사예요.',
-    go:[['보험 연락처','ins'],['일상점검','insp']],kw:'사고 보험 긴급출동 119 견인 점검 캠프 소장님 전화'},
-
-  /* ---- 백업 · 계정 ---- */
-  {id:'login',cat:'safe',ic:'🔐',t:'로그인해서 기록 지키기',s:'폰을 바꿔도, 두 대로 써도 그대로',
-    at:'더보기 맨 위 프로필',
-    st:['<b>🔐 로그인 / 회원가입</b> 누르기','다른 폰에서도 같은 계정으로 로그인하면 끝'],
-    more:['두 기기 기록이 날짜별로 합쳐져요. 지워지는 기록은 없어요','같은 날을 둘 다 고쳤으면 나중에 고친 쪽이 남아요','앱을 다시 열거나 인터넷이 연결되면 자동으로 맞춰요'],
-    go:[['로그인하기','login']],kw:'동기화 계정 회원가입 폰 바꿈 두 대 기기 합치기 클라우드'},
-  {id:'backup',cat:'safe',ic:'💾',t:'백업 파일 저장 · 복원',s:'기록 전체를 파일 하나로',
-    at:'더보기 › 데이터 관리 › 백업 파일 저장 · 복원',
-    st:['저장은 <b>백업 파일 저장</b>','되살릴 때는 <b>파일에서 복원</b>'],
-    more:['아이폰은 <b>파일에 저장</b>을 골라 보관하세요','복원해도 지금 기록은 그대로 두고 빠진 날만 채워요','로그인했더라도 한 달에 한 번쯤 받아 두면 든든해요'],
-    go:[['백업 열기','backup']],kw:'백업 복원 파일 json 저장 옮기기 폰 바꿈'},
-  {id:'cloud',cat:'safe',ic:'☁️',t:'로그인 없이 새 폰으로 옮기기',s:'백업 코드와 PIN만 있으면 돼요',
-    at:'더보기 › 데이터 관리 › ☁️ 클라우드 백업 코드',
-    st:['<b>백업 코드 만들기</b> 누르고 코드와 PIN 적어 두기','새 폰의 같은 화면에 코드와 PIN 넣기'],
-    tip:'PIN을 잊으면 복원할 수 없어요. 코드와 따로 적어 두세요.',
-    go:[['백업 코드 열기','cloud']],kw:'클라우드 코드 pin 옮기기 새폰'},
-  {id:'offline',cat:'safe',ic:'📶',t:'인터넷 없이 쓰기',s:'지하주차장, 터널에서도 열려요',
-    st:['한 번 열어 둔 폰이면 따로 할 게 없어요'],
-    more:['넣은 기록은 이 폰에 바로 저장돼요','로그인했다면 인터넷이 연결될 때 계정과 자동으로 맞춰요'],
-    kw:'오프라인 인터넷 안됨 데이터 와이파이 지하 터널'},
-  {id:'reset',cat:'safe',ic:'🗑️',t:'기록 전체 삭제',s:'처음부터 다시 시작할 때만',
-    at:'더보기 › 데이터 관리 › 정산 기록 전체 삭제',
-    st:['<b>백업 파일</b>부터 받아 두기','<b>정산 기록 전체 삭제</b> 누르기'],
-    more:['차량관리 기록은 그대로 남아요'],
-    tip:'되돌릴 수 없어요. 로그인 중이면 다른 기기 기록도 함께 지워져요.',
-    go:[['백업 먼저 하기','backup']],kw:'삭제 초기화 지우기 리셋'},
-
-  /* ---- 앱 설정 ---- */
-  {id:'setup',cat:'help',ic:'⚙️',t:'내 단가 · 정산 기간 맞추기',s:'처음 한 번만 하면 돼요',
-    at:'더보기 › 정산 설정',
-    st:['<b>단가 프리셋 관리</b>에서 일반 · 프레시백 · 반품 단가 넣기','<b>정산 기간 설정</b>에서 시작일 · 마감일 · 입금일 고르기 (예: 26일~25일)'],
-    more:['월 목표 금액과 기본 근무시간도 같은 곳에서 정해요','달력 위 <b>정산 기간</b> 버튼으로 1일~말일 보기와 바꿔 봐요'],
-    go:[['단가 넣기','preset'],['정산 기간','period']],kw:'단가 프리셋 정산일 26일 25일 입금일 목표 근무시간 설정'},
-  {id:'home',cat:'help',ic:'📲',t:'홈 화면에 아이콘 만들기',s:'앱처럼 한 번에 열려요',
-    st:['아이폰: 사파리 아래 <b>공유</b> › <b>홈 화면에 추가</b>','갤럭시: 크롬 오른쪽 위 <b>⋮</b> › <b>홈 화면에 추가</b>'],
-    more:['아이콘으로 열면 화면이 꽉 차고, 인터넷이 없어도 열려요'],
-    go:[['그림으로 따라 하기','homeguide']],kw:'설치 바탕화면 아이콘 앱 추가 사파리 크롬 삼성인터넷 갤럭시 아이폰 홈아이콘'},
-  {id:'font',cat:'help',ic:'🔍',t:'글자 크게 보기',s:'앱 전체 글자를 한 번에 키워요',
-    at:'더보기 › 글자 크기',
-    st:['<b>크게</b>나 <b>아주 크게</b> 누르기'],
-    go:[['글자 크기로 가기','font']],kw:'글자 글씨 크기 확대 크게 노안'},
-  {id:'weather',cat:'help',ic:'🌤️',t:'날씨 지역 바꾸기',s:'내가 배송하는 동네로',
-    at:'홈 맨 위 날씨',
-    st:['지역 이름(처음엔 서울)을 누르고 내 동네 고르기'],
-    go:[['날씨 지역 바꾸기','weather']],kw:'날씨 기온 비 눈 지역 동네'},
-  {id:'update',cat:'help',ic:'✨',t:'새 버전 받기',s:'나오면 앱이 먼저 알려 줘요',
-    st:['화면 위 알림에서 <b>지금 업데이트</b> 누르기'],
-    more:['업데이트해도 기록은 그대로예요'],
-    kw:'업데이트 새버전 버전 새로고침'},
-
-  /* ---- 채팅 · 게임 ---- */
-  {id:'chat',cat:'fun',ic:'💬',t:'동료들과 채팅하기',s:'수다방 · 게시판 · 용차 · 구인',
-    at:'아래 실시간 채팅 탭',
-    st:['위쪽에서 채팅 · 게시판 · 용차문의 · 구인공고 · 공지 고르기'],
-    more:['<b>🏁 퇴근인증</b>은 건수와 시간만 보이고 금액은 안 보여요','욕설 · 광고는 <b>신고</b>, 불편한 사람은 <b>차단</b>'],
-    go:[['채팅 열기','lounge']],kw:'채팅 수다방 게시판 공지 퇴근인증 신고 차단 용차 구인'},
-  {id:'game',cat:'fun',ic:'🎱',t:'미니게임 · 로또',s:'EXP로 즐기고 순위로 겨뤄요',
-    at:'홈 위쪽 선물 상자',
-    st:['라운지에서 게임 고르기','<b>🎱 로또추첨</b>은 번호를 뽑고 <b>이번 주 응모</b>'],
-    more:['번호 뽑기는 무료, 응모는 1게임 1,000 EXP예요','번호는 자동 · 수동 · 반자동 · 운세 행운수로 뽑아요','토요일 추첨 뒤에 자동으로 채점돼요'],
-    go:[['미니게임 열기','game']],kw:'게임 로또 exp 경험치 순위 랭킹 새벽질주 성실왕 레벨 선물'},
-  {id:'dash',cat:'fun',ic:'🌅',t:'새벽 질주 배송',s:'잘 달리면 건 EXP의 최대 1.8배',
-    at:'미니게임 라운지 › 새벽 질주 배송',
-    st:['EXP를 걸고 출발 (한 판 최대 2,500 EXP)','화면을 누르면 점프, 두 번 누르면 2단 점프','<b>⤓ 슬라이드</b>를 꾹 누르면 숙이기','택배를 모아 문 앞에서 배송'],
-    more:['고객 요청이 뜨면 맞는 쪽을 골라요','체력은 배송하면 +8, 편의점 쉼터에서 +25','🔑 열쇠를 먹으면 6초 동안 트럭을 타요. 3번까지 부딪혀도 되고 점수는 ×1.5','비 · 눈 · 폭염이면 점수 ×1.3~1.4','보상은 점수 등급 S · A · B · C · D로 정해져요'],
-    go:[['미니게임 열기','game']],kw:'새벽질주 달리기 점프 슬라이드 체력 트럭 열쇠 쉼터 등급 점수 쿠키런'},
-  {id:'level',cat:'fun',ic:'👑',t:'레벨 · EXP 선물',s:'기록할수록 레벨이 올라요',
-    at:'홈 위쪽 Lv 배지',
-    st:['<b>Lv</b>를 누르면 레벨표와 EXP 얻는 법이 나와요','선물은 미니게임 라운지 위 <b>🎁 EXP 선물</b> (하루 50,000 EXP까지)'],
-    more:['배송 기록 · 근무일 · 일상점검 · 수다방 글 · 로그인으로 쌓여요','배송 EXP는 하루에 인정되는 건수가 정해져 있어요','총 EXP 순위는 <b>👑 성실왕</b> 탭에서 봐요'],
-    go:[['레벨표 보기','level']],kw:'레벨 exp 경험치 티어 칭호 선물 성실왕 등급'},
-  {id:'fortune',cat:'fun',ic:'🔮',t:'오늘의 운세 · 노래',s:'생년월일만 넣으면 돼요',
-    at:'더보기 › 기타 › 오늘의 퀵플렉서 운세',
-    st:['생년월일과 양력 · 음력 넣기'],
-    more:['태어난 시간은 몰라도 돼요','노래는 화면 맨 위 음표 버튼으로 켜고 꺼요'],
-    go:[['운세 보기','fortune'],['노래 켜기','music']],kw:'운세 띠 별자리 노래 음악 bgm'},
-  {id:'saju',cat:'fun',ic:'📜',t:'사주풀이',s:'타고난 성향과 올해 흐름',
-    at:'미니게임 라운지 › 사주풀이',
-    st:['오늘의 운세에 넣은 생일로 바로 보여 줘요'],
-    more:['성향 · 오행 균형 · 재물운 · 올해와 내년 흐름 · 잘 맞는 띠가 나와요'],
-    go:[['사주풀이 보기','saju']],kw:'사주 사주풀이 팔자 오행 일주 재물운 궁합 띠'}
+  {id:'input',cat:'daily',ic:'📦',t:'오늘 배달한 개수 적기',
+    s:'개수만 적으면 번 돈이 저절로 계산돼요.',at:'홈 달력 → 날짜 누르기',
+    st:['달력에서 <b>오늘 날짜</b>를 누르세요.','배달한 개수만큼 <b>+10</b>, <b>+50</b>, <b>+100</b>을 누르세요.','다 적었으면 <b>✕</b>를 누르세요. 저절로 저장돼요.'],
+    more:['많이 눌렀으면 <b>−10</b>이나 <b>−5</b>를 누르세요.','숫자를 직접 적어도 돼요.','어제와 비슷하면 <b>⚡ 어제 기록 가져오기</b>를 누르세요. 어제 숫자가 그대로 들어와요.','한 개 값이 다른 물건은 <b>＋ 다른 단가로 추가</b>를 누르고 따로 적으세요.','개수 옆 <b>단가</b>(한 개 값)를 누르면 그날 값만 바꿀 수 있어요.'],
+    go:[['오늘 입력 열기','today']],kw:'건수 배송 입력 기록 프레시백 반품 어제 빠른 버튼 저장 단가 오늘 배송 건수 넣기'},
+  {id:'quickin',cat:'daily',ic:'📷',t:'사진이나 말로 개수 넣기',isNew:1,
+    s:'숫자를 앱이 대신 적어 줘요.',at:'날짜 창 맨 위',
+    st:['날짜를 누르고 <b>📷 캡처로 입력</b>이나 <b>🎤 말로 입력</b>을 누르세요.','개수가 보이는 화면 사진을 고르거나, “일반 250 반품 12”처럼 말하세요.','숫자가 맞는지 보고 <b>이 숫자로 넣기</b>를 누르세요.'],
+    more:['캡처는 휴대폰 화면을 찍은 사진이에요.','사진은 이 휴대폰 안에서만 읽어요. 다른 곳으로 보내지 않아요.'],
+    tip:'가끔 숫자를 잘못 읽어요. 넣기 전에 꼭 확인하세요.',
+    go:[['캡처로 입력','photo'],['말로 입력','voice']],kw:'캡처 사진 스크린샷 음성 말 마이크 자동 입력 인식 건수 캡처 말로 건수 넣기'},
+  {id:'work',cat:'daily',ic:'⏱',t:'일한 시간 재기',
+    s:'일 시작할 때 한 번, 끝날 때 한 번만 누르세요.',at:'홈 위쪽',
+    st:['일을 시작할 때 <b>▶ 업무 시작</b>을 누르세요.','일이 끝나면 <b>■ 업무 종료</b>를 누르세요.'],
+    more:['쉬었다가 다시 일하면 <b>▶ 다시 시작</b>을 누르세요. 시간이 이어서 더해져요.','밤 12시를 넘기면 어느 날짜에 적을지 물어봐요.','실수로 눌렀으면 <b>잘못 눌렀어요</b>를 누르세요.'],
+    go:[['홈으로 가기','work']],kw:'출근 퇴근 업무 시작 종료 타이머 근무시간 자동 시급 새벽 출퇴근 버튼으로 시간 재기'},
+  {id:'memo',cat:'daily',ic:'📝',t:'일한 시간과 쓴 돈 적기',
+    s:'메모도 같이 남길 수 있어요.',at:'홈 달력 → 날짜 누르기',
+    st:['달력에서 날짜를 누르세요.','일한 시간은 <b>6시간</b>, <b>8시간</b>, <b>10시간</b> 중에 누르세요.','밥값이나 통행료는 <b>＋ 지출 추가</b>를 누르고 적으세요.'],
+    more:['시간은 −와 +로 30분씩 바꿀 수 있어요.','시간을 적으면 한 시간에 얼마 벌었는지 나와요.','메모는 <b>대타</b>, <b>조기퇴근</b> 같은 말을 누르거나 직접 쓰세요.','🏠 가구수는 돈 계산에 들어가지 않아요.'],
+    go:[['오늘 입력 열기','today']],kw:'근무시간 시간 가구수 메모 태그 지출 식비 톨비 대타 조기퇴근 시급 근무시간 메모 지출 적기'},
+  {id:'rest',cat:'daily',ic:'🌙',t:'쉬는 날 표시하기',
+    s:'달력에 쉬는 날을 표시해요.',at:'홈 달력 위 → 🌙 휴무',
+    st:['달력 위에 있는 <b>🌙 휴무</b>를 누르세요.','쉬는 날짜를 누르세요. 여러 날을 눌러도 돼요.','다 했으면 같은 자리에 있는 <b>완료</b>를 누르세요.'],
+    more:['잘못 눌렀으면 그 날짜를 한 번 더 누르세요. 표시가 없어져요.','매주 같은 요일에 쉬면 더보기 → 정산 설정 → <b>고정휴무 요일</b>에서 한 번만 정하세요.','개수를 적어 둔 날은 바뀌지 않아요.'],
+    go:[['휴무 편집하기','rest']],kw:'휴무 쉬는날 고정휴무 요일 휴일 쉬는 날 표시하기'},
+  {id:'steps',cat:'daily',ic:'👟',t:'걸음 수 적기',
+    s:'오늘 얼마나 걸었는지 남겨요.',at:'날짜 창 → 근무시간 아래',
+    st:['날짜를 누르고 <b>👟 걸음수</b>를 찾으세요.','휴대폰 건강 앱에 나온 걸음 수를 보고 적으세요.'],
+    more:['아이폰은 단축어를 만들어 두면 <b>📋 붙여넣기</b> 한 번으로 들어가요. 만드는 법은 <b>📖 아이폰 사용설명서</b>에 있어요.','갤럭시는 삼성 헬스에 나온 숫자를 보고 적으세요.','통계에서 모두 몇 걸음인지, 하루에 보통 몇 걸음인지 볼 수 있어요.'],
+    go:[['아이폰 설명서 보기','steps']],kw:'걸음 걸음수 만보기 건강 헬스 단축어 활동량 운동 걸음수 넣기'},
+  {id:'notes',cat:'daily',ic:'🐯',t:'없어진 택배 적어 두기',
+    s:'손님이 못 받았다고 한 택배를 적어요.',at:'홈 → 수입 옆 호랑이',
+    st:['홈에서 <b>호랑이</b>를 누르세요.','<b>빠른 접수</b>에 아파트 이름과 동, 호수를 적으세요.','사진을 확인하고 결과를 저장하세요.'],
+    more:['같은 집에 예전 일이 있었으면 같이 보여 줘요.','다시 확인할 날이 되면 호랑이 옆에 숫자가 떠요.','옛날 기록은 배송노트의 <b>백업 및 복원</b>에서 불러오세요.'],
+    tip:'지금 쓰는 휴대폰에만 저장돼요.',
+    go:[['배송노트 열기','notes']],kw:'배송지 도난 분실 오배송 고객 미수령 포돌이 경찰관 호랑이 택배 재확인 분실 도난 배송노트'},
+  {id:'pay',cat:'money',ic:'💰',t:'이번 달에 얼마 벌지 보기',
+    s:'지금처럼 일하면 얼마 벌지 알려 줘요.',at:'홈 위쪽 수입 카드',
+    st:['홈에서 <b>💰 예상 급여</b>를 누르세요.','<b>남은 근무일</b>을 −와 +로 앞으로 일할 날수에 맞추세요.'],
+    more:['목표 금액을 정하면 하루에 몇 개 배달하면 되는지 알려 줘요.','<b>자동</b>을 누르면 남은 날수가 원래대로 돌아와요.','지금까지 번 돈에 하루 평균 × 남은 날을 더한 금액이에요. 세금을 떼기 전 금액이에요.'],
+    go:[['목표 금액 바꾸기','goal']],kw:'목표 예상 급여 월급 남은 근무일 하루 몇개 페이스 이번 달 예상 급여'},
+  {id:'stats',cat:'money',ic:'📊',t:'그동안 번 돈 보기',
+    s:'세금을 떼고 받을 돈도 보여요.',at:'아래 통계 탭',
+    st:['맨 아래 <b>통계</b>를 누르세요.','<b>7일</b>, <b>30일</b>처럼 보고 싶은 기간을 누르세요.','세금 <b>3.3%</b>나 <b>10%</b>를 누르면 세금을 떼고 받을 돈이 나와요.'],
+    more:['<b>순수익</b>은 기름값처럼 쓴 돈을 뺀 금액이에요.','컴퓨터 엑셀로 옮기려면 홈 달력 아래 <b>CSV 복사</b>를 누르고 엑셀에 붙여 넣으세요.'],
+    go:[['통계 열기','stats']],kw:'통계 실수령 세금 공제 3.3 순수익 요일 월별 차트 엑셀 csv 통계 실수령액 보기'},
+  {id:'tax',cat:'money',ic:'📑',t:'세금 미리 계산해 보기',
+    s:'낼 돈이 있는지, 돌려받을 돈이 있는지 봐요.',at:'더보기 → 데이터 관리 → 세금 계산',
+    st:['<b>종합소득세</b>(5월에 신고하는 세금)나 <b>부가세</b>를 고르세요.','종합소득세는 <b>내 상황 넣기</b>를 누르고 업종코드, 가족 수, 이미 뗀 세금을 적으세요.','부가세는 세금이 붙는 매출과 공제받을 금액을 적으세요.'],
+    more:['이미 뗀 세금(원천징수액)과 업종코드는 홈택스 지급명세서에 나와 있어요.','이미 뗀 세금을 모르면 전체 세금만 보여 줘요.','신고 방법마다 얼마인지 비교해 줘요. 장부 방식은 앱에 적은 지출, 주유비와 정비비, 앱에 안 적은 경비를 빼고 계산해요.','1월~6월에는 기록이 있는 작년 것이 먼저 보여요.','<b>CSV 파일 저장</b>을 누르면 세무사에게 보여 줄 표를 받아요.'],
+    tip:'미리 보는 금액이라 실제와 다를 수 있어요. 신고할 때는 홈택스 안내를 따르세요.',
+    go:[['세금 계산 열기','tax']],kw:'환급 환급금 돌려받 종합소득세 종소세 부가세 5월 단순경비율 기준경비율 장부 간편장부 업종코드 940919 3.3 인적공제 부양가족 기본공제 세금 신고 홈택스 세무사 원천징수 연말 1년 연간 csv 엑셀 종합소득세 부가세 계산'},
+  {id:'evd',cat:'money',ic:'📎',t:'영수증 사진 넣어 두기',
+    s:'돈 쓴 날짜에 영수증을 붙여요.',at:'날짜 창 → 지출',
+    st:['날짜를 누르고 <b>지출</b>을 누르세요.','<b>📎 영수증 사진</b>을 누르세요.','사진을 찍거나, 찍어 둔 사진을 고르세요.'],
+    more:['사진은 여러 장 넣어도 돼요.','넣은 사진을 누르면 크게 보고 지울 수 있어요.','세금 계산 화면에서 <b>모아 보내기</b>를 누르면 1년 치를 한 번에 받아요.'],
+    tip:'사진은 이 휴대폰에만 있어요. 휴대폰을 바꾸기 전에 <b>모아 보내기</b>로 꼭 따로 저장하세요.',
+    go:[['오늘 지출 열기','evd']],kw:'영수증 사진 증빙 카메라 앨범 지출 첨부 붙이기 경비 장부 보관 영수증 사진 붙이기'},
+  {id:'receipt',cat:'money',ic:'🧾',t:'한 달 번 돈을 그림으로 만들기',
+    s:'그림으로 저장하거나 보낼 수 있어요.',at:'홈 달력 아래 → 정산 영수증',
+    st:['홈 달력 아래 <b>정산 영수증</b>을 누르세요.','그림을 저장하거나 다른 사람에게 보내세요.'],
+    more:['쿠팡에서 받은 정산서와 맞는지 보려면 더보기 → 기타 → <b>AI 정산서 비교</b>를 누르세요. 빠진 개수와 금액을 찾아 줘요.'],
+    go:[['영수증 만들기','receipt'],['정산서 비교','cmp']],kw:'영수증 정산서 쿠팡 비교 누락 빠진 공유 이미지 정산 영수증 정산서 비교'},
+  {id:'zone',cat:'money',ic:'🗺️',t:'어느 동네가 더 버는지 보기',isNew:1,
+    s:'배달하는 동네가 자주 바뀌는 분만 쓰세요.',at:'더보기 → 정산 설정 → 구역별 수익 비교',
+    st:['<b>구역이 바뀌어요</b>를 누르고 동네 이름을 적으세요.','날짜를 누르고 그날 간 동네를 누르세요.','<b>통계</b>에서 동네마다 번 돈을 비교하세요.'],
+    more:['자주 가는 동네를 <b>기본</b>으로 정하면 매번 고르지 않아도 돼요.','늘 같은 동네만 가면 쓰지 않아도 돼요.'],
+    go:[['구역 설정 열기','zone']],kw:'구역 라우트 지역 노선 백업 용차 고정 시급 비교 구역별 수익 비교'},
+  {id:'bulk',cat:'money',ic:'📅',t:'지난 날 한 개 값 고치기',
+    s:'배달 한 개 값이 바뀌었을 때 한 번에 고쳐요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
+    st:['<b>📅 기간 단가 한꺼번에 바꾸기</b>를 누르세요.','무엇을, 얼마로, 언제부터 언제까지 바꿀지 고르세요.','<b>바꾸기</b>를 누르세요.'],
+    more:['바꾸기 전에 며칠이 바뀌고 돈이 얼마나 달라지는지 보여 줘요.','잘못 바꿨으면 <b>되돌리기</b>를 누르세요.'],
+    go:[['단가 바꾸러 가기','bulk']],kw:'단가 일괄 수정 변경 인상 소급 지난 날짜 한꺼번에 지난 단가 한꺼번에 고치기'},
+  {id:'calc',cat:'money',ic:'🧮',t:'얼마 남는지 계산해 보기',
+    s:'연습용 계산기예요.',at:'더보기 → 기타 → 현장 간이 손익 계산기',
+    st:['개수, 한 개 값, 쓴 돈을 적으세요. 남는 돈이 바로 나와요.'],
+    more:['여기 적은 숫자는 달력에 저장되지 않아요.'],
+    go:[['계산기 열기','calc']],kw:'계산기 손익 계산 간이 손익 계산기'},
+  {id:'fuel',cat:'car',ic:'⛽',t:'기름값, 수리비 적기',
+    s:'쓴 돈에 저절로 들어가요.',at:'차량관리 → 주유 · 정비 기록',
+    st:['맨 아래 <b>차량관리</b>를 누르세요.','<b>주유 · 정비 기록</b>에 쓴 돈을 적으세요.','<b>추가</b>를 누르면 저장돼요.'],
+    more:['기름이 아니면 <b>주유</b>를 눌러 정비, 세차, 기타로 바꾸세요.','달력의 그 날짜에도 금액이 보여요.','쓴 돈에 넣고 싶지 않으면 더보기 → 정산 설정 → <b>주유·정비비를 지출에 넣기</b>를 <b>빼기</b>로 바꾸세요.'],
+    tip:'같은 기름값을 달력 지출에 또 적지 마세요. 두 번 빠져요.',
+    go:[['차량관리 열기','car'],['지출 포함 설정','carnet']],kw:'주유 기름 정비 수리 세차 차량 지출 기름값 엔진오일 주유 정비비 적기'},
+  {id:'carfe',cat:'car',ic:'📈',t:'기름 1리터로 몇 km 가는지 보기',
+    s:'기름값을 적을 때 두 가지만 더 적으세요.',at:'차량관리 → 연비 · 차량비',
+    st:['기름값을 적을 때 <b>리터</b>와 <b>계기판 km</b>도 적으세요.','기름을 가득 넣을 때마다 적으세요. 두 번째부터 결과가 나와요.'],
+    more:['계기판 km는 운전대 앞에 나오는 달린 거리예요.','1km 갈 때 기름값이 얼마인지도 나와요.','<b>📊 차량비</b>의 막대를 누르면 그 달에 쓴 돈이 나와요.'],
+    go:[['차량관리 열기','car']],kw:'연비 리터 km/L 기름값 차량비 그래프 월별 운영비 연비 차량비 보기'},
+  {id:'carcare',cat:'car',ic:'🔧',t:'엔진오일, 타이어 바꿀 때 알기',
+    s:'바꿀 때가 되면 차량관리에 점이 떠요.',at:'차량관리 → 소모품 교체 주기',
+    st:['<b>총 주행거리</b>에 차가 달린 거리(km)를 적으세요.','바꿨으면 그 부품의 <b>교체 완료</b>를 누르세요.'],
+    more:['부품마다 몇 km에 바꿀지 정할 수 있어요.','바꾼 값을 적으면 쓴 돈에도 들어가요.','<b>🔧 교체 이력</b>을 누르면 예전에 바꾼 날짜가 나와요.','거리는 <b>+50km</b>, <b>+100km</b>로도 더할 수 있어요. 이 숫자는 <b>빠른 버튼 값 바꾸기</b>에서 바꿔요.'],
+    go:[['차량관리 열기','car']],kw:'주행거리 km 소모품 엔진오일 타이어 교체 주기 계기판 소모품 교체 시기 챙기기'},
+  {id:'cardate',cat:'car',ic:'📅',t:'자동차 보험 날짜 알림 받기',
+    s:'30일 전부터 앱에서 알려 줘요.',at:'차량관리 → 챙길 날짜',
+    st:['차량관리에서 <b>＋ 날짜 추가</b>를 누르세요.','보험이나 검사 이름을 적고 날짜를 고르세요.','끝낸 일은 <b>완료</b>를 누르세요.'],
+    more:['자동차세 날짜도 넣을 수 있어요.','<b>1년마다</b>처럼 반복을 정하면 다음 날짜로 저절로 넘어가요.','알림은 앱을 열었을 때 차량관리에 보여요.'],
+    go:[['차량관리 열기','car']],kw:'보험 만기 정기검사 자동차세 날짜 알림 갱신 보험 검사 날짜 알림'},
+  {id:'trip',cat:'car',ic:'🧾',t:'오늘 운전한 거리 적기',
+    s:'일하면서 달린 거리를 남겨요.',at:'차량관리 → 운행일지',
+    st:['차량관리의 <b>운행일지</b>를 찾으세요.','일이 끝난 뒤 계기판 km를 오른쪽 칸에 적으세요.','<b>추가</b>를 누르세요.'],
+    more:['출발 km는 지난번 숫자로 저절로 채워져요.','업무용 km를 비워 두면 모두 일한 거리로 계산해요. 집에 오간 거리는 빼고 적으세요.','<b>올해 운행기록부 파일로 저장</b>을 누르면 엑셀 파일로 받아요.'],
+    tip:'세금 신고에 쓸 때는 세무사에게 먼저 물어보세요.',
+    go:[['차량관리 열기','car']],kw:'운행일지 운행기록부 업무용 출퇴근 km 계기판 세금 운행일지 쓰기'},
+  {id:'safety',cat:'car',ic:'🚑',t:'사고 났을 때 전화하기',
+    s:'미리 정해 두면 빨리 걸 수 있어요.',at:'더보기 → 기타',
+    st:['<b>긴급출동 · 보험 연락처</b>에서 내 보험회사를 고르세요.','<b>📞 내 캠프 · 소장님 단축 전화</b>에 번호를 적어 두세요.','급할 때 그 번호를 누르면 전화가 걸려요.'],
+    more:['일하러 가기 전에는 <b>운수종사자 일상점검</b>으로 차를 확인하세요.'],
+    tip:'다친 사람이 있으면 119에 먼저 전화하세요.',
+    go:[['보험 연락처','ins'],['일상점검','insp']],kw:'사고 보험 긴급출동 119 견인 점검 캠프 소장님 전화 일상점검 긴급출동 전화'},
+  {id:'login',cat:'safe',ic:'🔐',t:'휴대폰을 바꿔도 기록 지키기',
+    s:'로그인해 두면 새 휴대폰에서도 그대로 보여요.',at:'더보기 맨 위 프로필',
+    st:['맨 아래 <b>더보기</b>를 누르세요.','<b>🔐 로그인 / 회원가입</b>을 누르세요.','처음이면 <b>회원가입</b>, 해 봤으면 <b>로그인</b>을 하세요.','새 휴대폰에서도 같은 이메일로 로그인하세요.'],
+    more:['두 휴대폰의 기록이 합쳐져요. 지워지는 기록은 없어요.','같은 날짜를 두 휴대폰에서 고쳤으면 나중에 고친 것이 남아요.','인터넷이 연결되면 저절로 맞춰져요.'],
+    tip:'이메일과 비밀번호는 잊지 않게 적어 두세요.',
+    go:[['로그인하기','login']],kw:'동기화 계정 회원가입 폰 바꿈 두 대 기기 합치기 클라우드 로그인해서 기록 지키기'},
+  {id:'backup',cat:'safe',ic:'💾',t:'기록을 파일로 저장하기',
+    s:'만약을 위해 한 벌 더 남겨요.',at:'더보기 → 데이터 관리 → 백업 파일 저장 · 복원',
+    st:['맨 아래 <b>더보기</b>에서 <b>데이터 관리</b>를 누르세요.','<b>백업 파일 저장 · 복원</b>을 누르세요.','<b>📁 백업 파일 저장</b>을 누르세요.'],
+    more:['아이폰은 <b>파일에 저장</b>을 고르세요.','기록을 다시 불러올 때는 <b>📂 파일에서 복원</b>을 누르세요. 지금 있는 기록은 그대로 두고 빠진 날만 채워요.','한 달에 한 번 저장해 두면 좋아요.'],
+    go:[['백업 열기','backup']],kw:'백업 복원 파일 json 저장 옮기기 폰 바꿈 백업 파일 저장 복원'},
+  {id:'cloud',cat:'safe',ic:'☁️',t:'로그인 없이 새 휴대폰으로 옮기기',
+    s:'번호 두 개만 있으면 돼요.',at:'더보기 → 데이터 관리 → ☁️ 클라우드 백업 코드',
+    st:['<b>백업 코드 만들기</b>를 누르세요.','화면에 나온 <b>코드</b>와 <b>PIN</b>(비밀번호)을 종이에 적으세요.','새 휴대폰에서 같은 화면을 열고 두 가지를 적으세요.'],
+    tip:'PIN을 잊으면 기록을 찾을 수 없어요. 꼭 적어 두세요.',
+    go:[['백업 코드 열기','cloud']],kw:'클라우드 코드 pin 옮기기 새폰 로그인 없이 새 폰으로 옮기기'},
+  {id:'offline',cat:'safe',ic:'📶',t:'인터넷이 없어도 쓰기',
+    s:'지하 주차장에서도 열려요.',
+    st:['그냥 평소처럼 쓰세요. 따로 할 일은 없어요.'],
+    more:['한 번이라도 열어 본 휴대폰이면 돼요.','적은 기록은 휴대폰에 바로 저장돼요.','로그인했으면 인터넷이 다시 연결될 때 저절로 맞춰져요.'],
+    kw:'오프라인 인터넷 안됨 데이터 와이파이 지하 터널 인터넷 없이 쓰기'},
+  {id:'reset',cat:'safe',ic:'🗑️',t:'기록 모두 지우기',
+    s:'처음부터 다시 쓰고 싶을 때만 하세요.',at:'더보기 → 데이터 관리 → 정산 기록 전체 삭제',
+    st:['먼저 <b>백업 파일</b>을 저장하세요.','<b>정산 기록 전체 삭제</b>를 누르세요.'],
+    more:['차량관리 기록은 지워지지 않아요.'],
+    tip:'지우면 되돌릴 수 없어요. 로그인했으면 다른 휴대폰의 기록도 같이 지워져요.',
+    go:[['백업 먼저 하기','backup']],kw:'삭제 초기화 지우기 리셋 기록 전체 삭제'},
+  {id:'setup',cat:'help',ic:'⚙️',t:'배달 한 개 값 정하기',
+    s:'처음에 한 번만 정하면 돼요.',at:'더보기 → 정산 설정',
+    st:['맨 아래 <b>더보기</b>에서 <b>정산 설정</b>을 누르세요.','<b>단가 프리셋 관리</b>를 누르세요.','배달 한 개에 받는 돈을 적으세요.','<b>저장하고 닫기</b>를 누르세요.'],
+    more:['단가는 배달 한 개에 받는 돈이에요. 프레시백과 반품도 따로 적을 수 있어요.','돈 계산하는 날짜(예: 26일부터 25일까지)는 <b>정산 기간 설정</b>에서 정하세요.','한 달 목표 금액과 기본 근무시간도 같은 곳에서 정해요.'],
+    go:[['단가 넣기','preset'],['정산 기간','period']],kw:'단가 프리셋 정산일 26일 25일 입금일 목표 근무시간 설정 내 단가 정산 기간 맞추기'},
+  {id:'home',cat:'help',ic:'📲',t:'휴대폰 화면에 앱 꺼내 놓기',
+    s:'그림을 한 번 누르면 바로 열려요.',
+    st:['아이폰은 사파리에서 <b>공유</b>를 누르고 <b>홈 화면에 추가</b>를 누르세요.','갤럭시는 크롬 오른쪽 위 점 세 개 <b>⋮</b>를 누르고 <b>홈 화면에 추가</b>를 누르세요.'],
+    more:['아래 버튼을 누르면 그림으로 하나씩 보여 줘요.','이렇게 열면 화면이 더 크게 보여요.'],
+    go:[['그림으로 따라 하기','homeguide']],kw:'설치 바탕화면 아이콘 앱 추가 사파리 크롬 삼성인터넷 갤럭시 아이폰 홈아이콘 홈 화면에 아이콘 만들기'},
+  {id:'font',cat:'help',ic:'🔍',t:'글자 크게 보기',
+    s:'앱 글자가 모두 커져요.',at:'더보기 → 글자 크기',
+    st:['맨 아래 <b>더보기</b>를 누르세요.','글자 크기에서 <b>크게</b>나 <b>아주 크게</b>를 누르세요.'],
+    go:[['글자 크기로 가기','font']],kw:'글자 글씨 크기 확대 크게 노안 글자 크게 보기'},
+  {id:'weather',cat:'help',ic:'🌤️',t:'우리 동네 날씨 보기',
+    s:'배달하는 동네로 바꿀 수 있어요.',at:'홈 맨 위 날씨',
+    st:['홈 맨 위 날씨 옆의 동네 이름을 누르세요.','내 동네를 누르세요.'],
+    go:[['날씨 지역 바꾸기','weather']],kw:'날씨 기온 비 눈 지역 동네 날씨 지역 바꾸기'},
+  {id:'update',cat:'help',ic:'✨',t:'새 앱으로 바꾸기',
+    s:'새로 나오면 앱이 먼저 알려 줘요.',
+    st:['화면 위에 알림이 뜨면 <b>지금 업데이트</b>를 누르세요.'],
+    more:['적어 둔 기록은 그대로 있어요.'],
+    kw:'업데이트 새버전 버전 새로고침 새 버전 받기'},
+  {id:'chat',cat:'fun',ic:'💬',t:'다른 기사님과 이야기하기',
+    s:'일자리 글과 용차 글도 볼 수 있어요.',at:'아래 실시간 채팅 탭',
+    st:['맨 아래 <b>실시간 채팅</b>을 누르세요.','아래 칸에 하고 싶은 말을 쓰고 보내세요.'],
+    more:['위쪽에서 게시판, 용차문의, 구인공고, 공지로 바꿀 수 있어요.','<b>🏁 퇴근인증</b>에는 개수와 시간만 보여요. 번 돈은 안 보여요.','나쁜 글은 <b>신고</b>, 보기 싫은 사람은 <b>차단</b>을 누르세요.'],
+    go:[['채팅 열기','lounge']],kw:'채팅 수다방 게시판 공지 퇴근인증 신고 차단 용차 구인 동료들과 채팅하기'},
+  {id:'game',cat:'fun',ic:'🎱',t:'게임과 로또 하기',
+    s:'진짜 돈이 아니라 앱 점수로 해요.',at:'홈 위쪽 선물 상자',
+    st:['홈 위쪽 <b>선물 상자</b>를 누르세요.','하고 싶은 게임을 누르세요.'],
+    more:['앱 점수는 EXP라고 불러요. 앱을 쓰면 쌓여요.','<b>🎱 로또추첨</b>에서 번호 뽑기는 무료예요. <b>이번 주 응모</b>는 한 게임에 1,000 EXP예요.','번호는 자동, 수동, 반자동, 운세 행운수로 뽑아요.','토요일 추첨이 끝나면 앱이 맞은 개수를 알려 줘요.'],
+    go:[['미니게임 열기','game']],kw:'게임 로또 exp 경험치 순위 랭킹 새벽질주 성실왕 레벨 선물 미니게임 로또'},
+  {id:'dash',cat:'fun',ic:'🌅',t:'달리기 게임 하는 법',
+    s:'택배를 모아 문 앞에 배달하는 게임이에요.',at:'미니게임 라운지 → 새벽 질주 배송',
+    st:['걸 점수(EXP)를 고르고 출발하세요.','화면을 누르면 뛰어올라요. 두 번 누르면 더 높이 뛰어요.','<b>⤓ 슬라이드</b>를 꾹 누르면 몸을 숙여요.','택배를 모아 문 앞에서 배달하세요.'],
+    more:['한 판에 2,500 EXP까지 걸 수 있어요. 잘하면 1.8배까지 받아요.','손님 부탁이 나오면 맞는 쪽을 고르세요.','체력은 배달하면 8, 편의점 쉼터에서 25 올라가요.','🔑 열쇠를 먹으면 6초 동안 트럭을 타요. 세 번까지 부딪혀도 되고 점수가 1.5배예요.','비, 눈, 더위가 오면 점수가 1.3~1.4배예요.','점수가 높은 순서로 S, A, B, C, D를 받아요.'],
+    go:[['미니게임 열기','game']],kw:'새벽질주 달리기 점프 슬라이드 체력 트럭 열쇠 쉼터 등급 점수 쿠키런 새벽 질주 배송'},
+  {id:'level',cat:'fun',ic:'👑',t:'레벨 올리기, 점수 선물하기',
+    s:'앱을 쓸수록 점수(EXP)가 쌓여요.',at:'홈 위쪽 Lv 배지',
+    st:['홈 위쪽 <b>Lv</b>를 누르면 점수 얻는 법이 나와요.','동료에게 주려면 게임 화면 위 <b>🎁 EXP 선물</b>을 누르세요.'],
+    more:['배달 기록, 일한 날, 일상점검, 채팅 글, 로그인으로 쌓여요.','배달로 받는 점수는 하루에 정해진 만큼만 쌓여요.','선물은 하루에 50,000 EXP까지 할 수 있어요.','점수 순위는 <b>👑 성실왕</b>에서 봐요.'],
+    go:[['레벨표 보기','level']],kw:'레벨 exp 경험치 티어 칭호 선물 성실왕 등급 레벨 EXP 선물'},
+  {id:'fortune',cat:'fun',ic:'🔮',t:'오늘의 운세 보기, 노래 듣기',
+    s:'태어난 날만 알면 돼요.',at:'더보기 → 기타 → 오늘의 퀵플렉서 운세',
+    st:['태어난 날을 적고 양력이나 음력을 고르세요.'],
+    more:['태어난 시간은 몰라도 돼요.','노래는 화면 맨 위 음표를 누르면 나와요. 한 번 더 누르면 꺼져요.'],
+    go:[['운세 보기','fortune'],['노래 켜기','music']],kw:'운세 띠 별자리 노래 음악 bgm 오늘의 운세 노래'},
+  {id:'saju',cat:'fun',ic:'📜',t:'사주 보기',
+    s:'타고난 성격과 올해 운을 봐요.',at:'미니게임 라운지 → 사주풀이',
+    st:['운세에 적은 태어난 날로 바로 보여 줘요.'],
+    more:['돈 운, 올해와 내년 운, 잘 맞는 띠도 나와요.'],
+    go:[['사주풀이 보기','saju']],kw:'사주 사주풀이 팔자 오행 일주 재물운 궁합 띠 사주풀이'}
 ];
-/* 옛 항목 이름으로 찾아와도 열리게 */
+var HG_FIRST=['home','setup','input'];
+var HG_HOME=['input','rest','pay','fuel','login','font'];
+/* 화면에서 같이 해 보기: s 짚을 곳 · t 할 말 · w 1이면 보고 나서 '다음' · k 이미 되어 있으면 건너뛰기 */
+var HG_TAB=function(t,n){ return {s:'#tabbar [data-tab="'+t+'"]',t:'맨 아래 <b>'+n+'</b>를 누르세요.',k:function(){ return TAB===t; }}; };
+var HG_GRP=function(id,n){ return {s:'#'+id+'Btn',t:'<b>'+n+'</b>를 누르세요.',k:function(){ return $('#'+id).classList.contains('open'); }}; };
+var HG_COACH={
+  input:[{s:'#grid [data-k="@today"]',t:'달력에서 <b>오늘 날짜</b>를 누르세요.'},{s:'#itemsList .qsteps',t:'배달한 개수만큼 누르세요. <b>+10</b>을 한 번 누르면 10개예요.',w:1},{s:'#dpClose',t:'다 적었으면 <b>✕</b>를 누르세요. 저절로 저장돼요.'}],
+  work:[{s:'#wkBar .wk-btn',t:'일을 시작할 때 여기를 누르세요. 지금 안 눌러도 돼요.',w:1},{s:'#wkBar .wk-btn',t:'누르면 이 자리가 <b>■ 업무 종료</b>로 바뀌어요. 일이 끝나면 다시 누르세요.',w:1}],
+  rest:[{s:'#calRestBtn',t:'<b>🌙 휴무</b>를 누르세요.',k:function(){ return $('#calRestBtn').getAttribute('aria-pressed')==='true'; }},{s:'#grid',t:'쉬는 날짜를 누르세요. 한 번 더 누르면 지워져요.',w:1},{s:'#calRestBtn',t:'다 했으면 같은 자리에 있는 <b>완료</b>를 누르세요.'}],
+  pay:[{s:'#payChip',t:'<b>💰 예상 급여</b>를 누르세요.',k:function(){ return $('#payChip').getAttribute('aria-expanded')==='true'; }},{s:'#payChip',t:'지금처럼 일하면 이번 달에 벌 돈이에요. 기록이 있어야 나와요.',w:1}],
+  stats:[HG_TAB('stats','통계'),{s:'#stSeg',t:'보고 싶은 기간을 누르세요. <b>7일</b>은 요즘 일주일이에요.',w:1},{s:'#taxSeg',t:'<b>3.3%</b>나 <b>10%</b>를 누르세요. 세금을 떼고 받을 돈이 나와요.',w:1}],
+  fuel:[HG_TAB('car','차량관리'),{s:'#cAmt',t:'쓴 돈을 숫자로 적으세요.',w:1},{s:'#cAdd',t:'<b>추가</b>를 누르면 저장돼요.',w:1}],
+  login:[HG_TAB('more','더보기'),{s:'#pfLogin',t:'<b>로그인 / 회원가입</b>을 누르세요.'},{s:'#authTabUp',t:'처음이면 여기 <b>회원가입</b>을 누르세요. 해 봤으면 이메일과 비밀번호를 적으세요.',w:1}],
+  backup:[HG_TAB('more','더보기'),HG_GRP('mlData','데이터 관리'),{s:'#mJson',t:'<b>백업 파일 저장 · 복원</b>을 누르세요.'},{s:'#mBackupFile',t:'여기를 누르면 파일로 저장돼요.',w:1}],
+  setup:[HG_TAB('more','더보기'),HG_GRP('mlSettle','정산 설정'),{s:'#mPreset',t:'<b>단가 프리셋 관리</b>를 누르세요.'},{s:'#presetList',t:'배달 한 개에 받는 돈을 오른쪽 칸에 적으세요.',w:1},{s:'#presetSave',t:'<b>저장하고 닫기</b>를 누르세요.'}],
+  font:[HG_TAB('more','더보기'),{s:'#fsSeg',t:'<b>크게</b>나 <b>아주 크게</b>를 누르세요. 글자가 바로 커져요.',w:1}],
+  weather:[{s:'#wxLocBtn',t:'동네 이름을 누르세요.'},{s:'#wxList',t:'내 동네를 누르세요.',w:1}]
+};
 var HG_ALIAS={refund:'tax'};
-var HG_START=[['home','홈 화면에<br>아이콘 만들기'],['setup','단가 · 정산일<br>맞추기'],['input','오늘 건수<br>넣기']];
-var hgView='', hgOpenId='', hgBound=false;
-var HG_CHEV='<svg class="hg-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-var HG_ARW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+var hgStack=[''], hgBound=false, hgC=null, hgTalkOn=false;
+var HG_CHEV='<svg class="hg-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
 function hgTopic(id){ id=HG_ALIAS[id]||id; for(var i=0;i<HG_TOPICS.length;i++) if(HG_TOPICS[i].id===id) return HG_TOPICS[i]; return null; }
 function hgCatOf(id){ for(var i=0;i<HG_CATS.length;i++) if(HG_CATS[i][0]===id) return HG_CATS[i]; return null; }
 function hgPlain(h){ return String(h||'').replace(/<[^>]+>/g,''); }
-function hgNorm(s){ return String(s||'').toLowerCase().replace(/[\s·・,.()~\-→›]/g,''); }
-function hgItemHtml(t){
-  var h='<div class="hg-it" id="hg-'+t.id+'" data-hg-id="'+t.id+'">';
-  h+='<button class="hg-hd" type="button" aria-expanded="false" aria-controls="hgp-'+t.id+'">';
-  h+='<span class="hg-ic" aria-hidden="true">'+t.ic+'</span><span class="hg-tx"><b>'+esc(t.t)+(t.isNew?'<i class="hg-nb">NEW</i>':'')+'</b><span>'+esc(t.s)+'</span></span>'+HG_CHEV+'</button>';
-  h+='<div class="hg-pn" id="hgp-'+t.id+'" hidden><div class="hg-pn-in">';
-  if(t.at) h+='<p class="hg-at"><span>위치</span>'+esc(t.at)+'</p>';
-  h+=t.st.length>1?'<ol class="hg-st">':'<ul class="hg-st one">';
-  t.st.forEach(function(s){ h+='<li>'+s+'</li>'; });
-  h+=t.st.length>1?'</ol>':'</ul>';
-  if(t.go&&t.go.length){
-    h+='<div class="hg-acts">';
-    t.go.forEach(function(g,i){ h+='<button class="hg-go'+(i?' sub':'')+'" type="button" data-hg-go="'+g[1]+'">'+esc(g[0])+(i?'':HG_ARW)+'</button>'; });
-    h+='</div>';
-  }
-  if(t.tip) h+='<p class="hg-tip">'+t.tip+'</p>';
-  if(t.more&&t.more.length){
-    h+='<p class="hg-ml">더 알아 두기</p><ul class="hg-more">';
-    t.more.forEach(function(s){ h+='<li>'+s+'</li>'; });
-    h+='</ul>';
-  }
-  return h+'</div></div></div>';
+function hgNorm(s){ return String(s||'').toLowerCase().replace(/[\s·・,.()~\-→]/g,''); }
+function hgRow(t,n){
+  return '<button class="hg-r" type="button" data-hg-open="'+t.id+'"><span class="hg-ic'+(n?' n':'')+'" aria-hidden="true">'+(n||t.ic)+'</span><b>'+esc(t.t)+(t.isNew?'<i class="hg-nb">새 기능</i>':'')+'</b>'+HG_CHEV+'</button>';
 }
-function hgHomeHtml(){
-  var h='<p class="hg-lbl">처음이라면 이 순서로</p><ol class="hg-qs">';
-  HG_START.forEach(function(x,i){ h+='<li><button type="button" data-hg-open="'+x[0]+'"><i>'+(i+1)+'</i><b>'+x[1]+'</b></button></li>'; });
-  h+='</ol><p class="hg-lbl">무엇이 궁금하세요?</p><div class="hg-cats">';
-  HG_CATS.forEach(function(c){ h+='<button type="button" data-hg-cat="'+c[0]+'"><span class="hg-cic" aria-hidden="true">'+c[1]+'</span><b>'+c[2]+'</b><span>'+c[3]+'</span></button>'; });
-  h+='</div><p class="hg-lbl">새 기능</p><div class="hg-new">';
-  HG_TOPICS.forEach(function(t){ if(t.isNew) h+='<button type="button" data-hg-open="'+t.id+'"><span aria-hidden="true">'+t.ic+'</span>'+esc(t.t)+'</button>'; });
-  return h+'</div>'+hgFootHtml();
-}
-function hgFootHtml(){
-  return '<div class="hg-foot"><button type="button" data-hg-go="lounge">못 찾겠으면 채팅에서 물어보기</button><small>퀵플렉스 '+esc(typeof QF_VER!=='undefined'?QF_VER:'')+'</small></div>';
+function hgRows(list,num){ return '<div class="hg-list">'+list.map(function(t,i){ return hgRow(t,num?i+1:0); }).join('')+'</div>'; }
+function hgAsk(){ return '<p class="hg-foot"><button type="button" data-hg-go="lounge">모르겠으면 채팅에서 물어보기</button></p>'; }
+function hgTopicHtml(t){
+  var c=HG_COACH[t.id], h='<p class="hg-say"><span aria-hidden="true">'+t.ic+'</span>'+esc(t.s)+'</p>';
+  if(t.id==='login'&&authLoggedIn()){ c=null; h+='<p class="hg-ok">✅ 지금 로그인되어 있어요.</p>'; }
+  h+='<ol class="hg-st'+(t.st.length>1?'':' one')+'">'+t.st.map(function(s){ return '<li><span>'+s+'</span></li>'; }).join('')+'</ol>';
+  if(t.tip) h+='<p class="hg-tip"><b>꼭 알아 두세요</b>'+t.tip+'</p>';
+  h+='<div class="hg-acts">';
+  if(c) h+='<button class="hg-go" type="button" data-hg-coach="'+t.id+'">👆 화면에서 같이 해 보기</button>';
+  /* 같이 해 보기가 있으면 바로 가기 버튼은 '더 자세히 보기' 안에 둬요 (큰 버튼은 두 개까지만) */
+  var gos=(t.go||[]).map(function(g,i){ return '<button class="hg-go'+(c||i?' alt':'')+'" type="button" data-hg-go="'+g[1]+'">'+esc(g[0])+'</button>'; }).join('');
+  if(!c) h+=gos;
+  if(hgCanTalk()) h+='<button class="hg-go alt" type="button" data-hg-talk="'+t.id+'">🔊 소리로 듣기</button>';
+  h+='</div>';
+  if(t.at||t.more||c){
+    h+='<details class="hg-more"><summary>더 자세히 보기</summary><ul>';
+    if(t.at) h+='<li>찾아가는 길: <b>'+esc(t.at)+'</b></li>';
+    (t.more||[]).forEach(function(s){ h+='<li>'+s+'</li>'; });
+    h+='</ul>'+(c?'<div class="hg-acts">'+gos+'</div>':'')+'</details>';
+  }
+  return h;
 }
 function hgQuery(){ var i=$('#hgQ'); return i?i.value:''; }
 /* 띄어 쓴 말이 모두 들어 있는 항목만, 제목 → 찾는 말 → 설명 순서로 */
@@ -26081,28 +26078,35 @@ function hgFind(q){
   out.sort(function(x,y){ return y.s-x.s||x.i-y.i; });
   return out.map(function(o){ return o.t; });
 }
-/* dir: 1 안으로 · -1 뒤로 · 0 움직임 없음 */
+/* 화면 이름: '' 처음 · first 처음 쓰는 분 · all 모든 사용법 · c:분류 · t:항목 · dir: 1 안으로 · -1 뒤로 */
 function hgRender(dir){
   var body=$('#gdBody'); if(!body) return;
-  var searching=!!hgNorm(hgQuery()), cat=hgCatOf(hgView), h='', ttl='어플 사용방법', list=null;
-  if(searching){
-    list=hgFind(hgQuery());
-    h=list.length?'<p class="hg-lbl" role="status">'+list.length+'개 찾았어요</p>'
-      :'<p class="hg-empty" role="status"><b>찾는 내용이 없어요</b>휴무, 세금처럼 짧은 말로 다시 찾아보세요.</p>';
-  }else if(cat){ ttl=cat[2]; list=HG_TOPICS.filter(function(t){ return t.cat===cat[0]; }); }
-  if(list){
-    if(list.length) h+='<div class="hg-list">'+list.map(hgItemHtml).join('')+'</div>';
-    h+=searching?hgFootHtml():'';
-  }else h=hgHomeHtml();
-  hgOpenId='';
+  hgHush();
+  var v=hgStack[hgStack.length-1], q=hgNorm(hgQuery()), h, ttl='어플 사용방법', t=v.indexOf('t:')===0?hgTopic(v.slice(2)):null, c=v.indexOf('c:')===0?hgCatOf(v.slice(2)):null;
+  if(q){
+    var L=hgFind(hgQuery());
+    ttl='찾은 사용법';
+    h=L.length?'<p class="hg-lbl" role="status">'+L.length+'개 찾았어요</p>'+hgRows(L)
+      :'<p class="hg-empty" role="status"><b>못 찾았어요</b>“휴무”, “기름”처럼 짧게 써 보세요.</p>'+hgAsk();
+  }else if(t){ ttl=t.t; h=hgTopicHtml(t); }
+  else if(c){ ttl=c[2]; h=hgRows(HG_TOPICS.filter(function(x){ return x.cat===c[0]; })); }
+  else if(v==='first'){ ttl='처음 쓰는 분'; h='<p class="hg-lbl">1번부터 차례로 해 보세요</p>'+hgRows(HG_FIRST.map(hgTopic),1); }
+  else if(v==='all'){
+    ttl='모든 사용법';
+    h='<div class="hg-list">'+HG_CATS.map(function(x){ return '<button class="hg-r" type="button" data-hg-view="c:'+x[0]+'"><span class="hg-ic" aria-hidden="true">'+x[1]+'</span><b>'+x[2]+'<span>'+x[3]+'</span></b>'+HG_CHEV+'</button>'; }).join('')+'</div>'+
+      '<p class="hg-lbl">새 기능</p>'+hgRows(HG_TOPICS.filter(function(x){ return x.isNew; }))+hgAsk();
+  }else{
+    h='<button class="hg-first" type="button" data-hg-view="first"><b>처음 쓰세요?</b><span>여기를 누르세요. 3가지만 하면 돼요.</span></button>'+
+      '<p class="hg-lbl">무엇을 하고 싶으세요?</p>'+hgRows(HG_HOME.map(hgTopic))+
+      '<button class="hg-all" type="button" data-hg-view="all">다른 사용법 모두 보기</button>';
+  }
   body.innerHTML='<div class="hg-view">'+h+'</div>';
   body.scrollTop=0;
   $('#gdTitle').textContent=ttl;
-  $('#hgBack').hidden=!cat||searching;
+  $('#hgBack').hidden=hgStack.length<2||!!q;
   $('#hgQx').hidden=!hgQuery();
+  $('#hgSf').hidden=!!t&&!q;
   if(dir) hgSlide(body.firstChild,dir);
-  /* 검색 결과가 하나면 바로 펼쳐 보여 줘요 */
-  if(searching&&list.length===1) hgToggle(list[0].id,true,true);
 }
 function hgMotion(){ return (typeof MG_DS_LIB!=='undefined'&&MG_DS_LIB.motion&&!mgDsReduced())?MG_DS_LIB.motion:null; }
 function hgSlide(el,dir){
@@ -26113,75 +26117,120 @@ function hgSlide(el,dir){
     else if(el.animate) el.animate([{opacity:0,transform:'translateX('+x+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'});
   }catch(e){}
 }
-function hgAnimHeight(pn,open,done){
-  var fin=false; function end(){ if(fin) return; fin=true; pn.style.height=''; pn.style.opacity=''; if(done) done(); }
-  var reduced=false; try{ reduced=mgDsReduced(); }catch(e){}
-  if(reduced){ end(); return; }
-  var h=pn.scrollHeight, from=open?0:h, to=open?h:0;
-  var M=hgMotion(), ctl=null;
-  try{
-    if(M) ctl=M.animate(pn,{height:[from+'px',to+'px'],opacity:open?[0,1]:[1,0]},{duration:open?.34:.24,ease:[.22,1,.36,1]});
-    else if(pn.animate) ctl=pn.animate([{height:from+'px',opacity:open?0:1},{height:to+'px',opacity:open?1:0}],{duration:open?340:240,easing:'cubic-bezier(.22,1,.36,1)'});
-  }catch(e){ ctl=null; }
-  if(!ctl){ end(); return; }
-  if(!M) pn.style.height=to+'px';
-  var p=ctl.finished||(typeof ctl.then==='function'?ctl:null);
-  if(p) Promise.resolve(p).then(end,end);
-  setTimeout(end,open?600:450);
-}
-/* 한 번에 하나만 펼쳐요 */
-function hgToggle(id,force,quiet){
-  var it=document.getElementById('hg-'+id); if(!it) return;
-  var pn=it.querySelector('.hg-pn'), open=(force===undefined)?hgOpenId!==id:!!force;
-  if(open===(hgOpenId===id)) return;
-  var prev=open&&hgOpenId?document.getElementById('hg-'+hgOpenId):null;
-  hgOpenId=open?id:'';
-  it.classList.toggle('open',open);
-  it.querySelector('.hg-hd').setAttribute('aria-expanded',open?'true':'false');
-  if(prev){
-    /* 위에 있던 항목이 접히며 누른 제목이 화면 밖으로 밀리지 않게 자리를 지켜요 */
-    var body=$('#gdBody'), y=it.getBoundingClientRect().top;
-    prev.classList.remove('open');
-    prev.querySelector('.hg-hd').setAttribute('aria-expanded','false');
-    prev.querySelector('.hg-pn').hidden=true;
-    body.scrollTop+=it.getBoundingClientRect().top-y;
-  }
-  if(open){ pn.hidden=false; if(!quiet) hgAnimHeight(pn,true,function(){ if(hgOpenId===id) hgKeepIn(it); }); }
-  else hgAnimHeight(pn,false,function(){ if(hgOpenId!==id) pn.hidden=true; });
-}
-/* 펼친 내용이 아래로 잘리면 보이는 만큼만 올려요 */
-function hgKeepIn(it){
-  var body=$('#gdBody'); if(!body||!it.isConnected) return;
-  var b=body.getBoundingClientRect(), r=it.getBoundingClientRect(), over=r.bottom+12-b.bottom;
-  if(over<=0) return;
-  hgScrollTop(body.scrollTop+Math.min(over,r.top-b.top-10));
-}
-function hgScrollTop(y){
-  var body=$('#gdBody');
-  try{ body.scrollTo({top:Math.max(0,y),behavior:mgDsReduced()?'auto':'smooth'}); }catch(e){ body.scrollTop=Math.max(0,y); }
-}
-function hgReveal(id){
-  var t=hgTopic(id); if(!t) return;
-  var q=$('#hgQ'); if(q) q.value='';
-  hgView=t.cat;
-  hgRender(1);
-  hgToggle(t.id,true,true);
-  var it=document.getElementById('hg-'+t.id), body=$('#gdBody'); if(!it) return;
-  body.scrollTop+=it.getBoundingClientRect().top-body.getBoundingClientRect().top-12;
-  it.classList.add('flash');
-  try{ it.querySelector('.hg-hd').focus({preventScroll:true}); }catch(e){}
-}
-function hgGoCat(c){
-  hgView=c;
-  hgRender(1);
+function hgPush(v){
+  hgStack.push(v); $('#hgQ').value=''; hgRender(1);
   try{ $('#hgBack').focus({preventScroll:true}); }catch(e){}
 }
-function hgBackHome(){
-  var from=hgView;
-  hgView='';
+function hgPop(){
+  var from=hgStack.length>1?hgStack.pop():'';
   hgRender(-1);
-  var b=document.querySelector('#gdBody [data-hg-cat="'+from+'"]');
-  try{ if(b) b.focus({preventScroll:true}); }catch(e){}
+  var b=document.querySelector(from.indexOf('t:')===0?'#gdBody [data-hg-open="'+from.slice(2)+'"]':'#gdBody [data-hg-view="'+from+'"]')||$('#gdTitle');
+  try{ b.scrollIntoView({block:'nearest'}); b.focus({preventScroll:true}); }catch(e){}
+}
+function hgReveal(id){ var t=hgTopic(id); if(t) hgPush('t:'+t.id); }
+
+/* ---- 🔊 소리로 듣기 (휴대폰에 들어 있는 목소리) ---- */
+function hgCanTalk(){ return 'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window; }
+function hgHush(){ if(hgCanTalk()) try{ speechSynthesis.cancel(); }catch(e){} }
+function hgTalk(tx,done){
+  hgHush();
+  try{
+    var u=new SpeechSynthesisUtterance(hgPlain(tx).replace(/✕를/g,'엑스 버튼을').replace(/[^\uAC00-\uD7A3\u3131-\u318Ea-zA-Z0-9\s.,?!%+:]/g,' ').replace(/\+/g,' 더하기 '));
+    u.lang='ko-KR'; u.rate=.9; u.onend=u.onerror=function(){ if(done) done(); };
+    speechSynthesis.speak(u);
+  }catch(e){ if(done) done(); }
+}
+function hgTalkTopic(b,id){
+  if(b.classList.contains('on')){ hgHush(); return; }
+  var t=hgTopic(id), n=['첫 번째. ','두 번째. ','세 번째. ','네 번째. '];
+  var tx=t.t+'. '+t.s+' '+t.st.map(function(s,i){ return (t.st.length>1?(n[i]||''):'')+s; }).join(' ')+(t.tip?' 꼭 알아 두세요. '+t.tip:'');
+  hgTalk(tx,function(){ b.classList.remove('on'); b.textContent='🔊 소리로 듣기'; });
+  b.classList.add('on'); b.textContent='⏹ 소리 끄기';
+}
+
+/* ---- 👆 화면에서 같이 해 보기: 진짜 버튼을 동그랗게 짚어 줘요 ---- */
+function hgCoach(id){
+  var st=HG_COACH[id]; if(!st) return;
+  hgCoachEnd();
+  closeMS('mGuideWrap');
+  goTab('home');
+  closeSheet(true);
+  if(id==='input'){ var n=new Date(); view={y:n.getFullYear(),m:n.getMonth()}; renderHero(); renderCalendar(); }
+  var el=document.createElement('div'); el.className='hgc'; el.id='hgCoach';
+  el.innerHTML='<div class="hgc-ring" hidden></div><div class="hgc-b" role="dialog" aria-label="같이 해 보기"><p class="hgc-n"></p><p class="hgc-t" aria-live="polite"></p><div class="hgc-a"><button type="button" data-c="end">그만하기</button>'+(hgCanTalk()?'<button type="button" data-c="talk" aria-label="소리로 듣기">🔊</button>':'')+'<button type="button" class="pri" data-c="next"></button></div></div>';
+  document.body.appendChild(el);
+  hgC={id:id,st:st,i:-1,el:el,ring:el.firstChild,box:el.lastChild,t:null,lost:0,raf:0};
+  el.addEventListener('click',function(e){
+    var b=e.target.closest('[data-c]'); if(!b||!hgC) return;
+    var k=b.getAttribute('data-c');
+    if(k==='end') hgCoachEnd();
+    else if(k==='talk'){ hgTalkOn=!hgTalkOn; b.classList.toggle('on',hgTalkOn); if(hgTalkOn) hgTalk(hgC.say); else hgHush(); }
+    else if(hgC.done) hgCoachEnd();
+    else if(hgC.st[hgC.i].w) hgCoachNext();
+    else if(hgC.t) hgC.t.click();   /* 대신 눌러 주기 → 아래 hgCoachTap이 다음으로 넘겨요 */
+  });
+  if(hgTalkOn){ var tb=el.querySelector('[data-c=talk]'); if(tb) tb.classList.add('on'); }
+  document.addEventListener('click',hgCoachTap,true);
+  document.addEventListener('keydown',hgCoachKey,true);
+  hgCoachNext();
+  hgCoachLoop();
+}
+function hgCoachKey(e){ if(e.key==='Escape'){ e.stopPropagation(); hgCoachEnd(); } }
+function hgCoachTap(e){
+  var c=hgC; if(!c||c.done||c.wait||!c.t||c.st[c.i].w||!c.t.contains(e.target)) return;
+  c.wait=true;
+  setTimeout(function(){ if(hgC===c) hgCoachNext(); },120);
+}
+function hgCoachSay(n,tx,btn){
+  var c=hgC, b=c.box; c.say=tx;
+  b.querySelector('.hgc-n').textContent=n;
+  b.querySelector('.hgc-t').innerHTML=tx;
+  b.querySelector('[data-c=next]').textContent=btn;
+  if(hgTalkOn) hgTalk(tx);
+  var M=hgMotion(); if(M) try{ M.animate(b,{opacity:[0,1],scale:[.96,1]},{duration:.22,ease:'easeOut'}); }catch(e){}
+}
+function hgCoachNext(){
+  var c=hgC, L=c.st, s;
+  do{ c.i++; s=L[c.i]; }while(s&&s.k&&s.k());
+  c.t=null; c.wait=false; c.lost=Date.now(); c.miss=false;
+  if(!s){
+    c.done=true; c.ring.hidden=true; hgCoachSay('끝','잘하셨어요! 👏<br>이제 혼자서도 할 수 있어요.','닫기');
+    c.el.classList.add('done'); return;
+  }
+  hgCoachSay((c.i+1)+' / '+L.length,s.t,s.w?'다음':'대신 눌러 주기');
+}
+function hgCoachEnd(){
+  var c=hgC; if(!c) return; hgC=null;
+  cancelAnimationFrame(c.raf); hgHush(); c.el.remove();
+  document.removeEventListener('click',hgCoachTap,true);
+  document.removeEventListener('keydown',hgCoachKey,true);
+}
+/* 짚은 곳이 움직이거나 다시 그려져도 따라가요 */
+function hgCoachLoop(){
+  var c=hgC; if(!c) return;
+  c.raf=requestAnimationFrame(hgCoachLoop);
+  var vw=window.innerWidth, vh=window.innerHeight, b=c.box, bh=b.offsetHeight, r=null;
+  if(!c.done&&!c.wait){
+    var t=document.querySelector(c.st[c.i].s.replace('@today',hgTodayKey()));
+    if(t){ r=t.getBoundingClientRect(); if(!(r.width>0&&r.height>0)) r=t=null; }
+    if(t&&t!==c.t){
+      if(!c.t) try{ t.scrollIntoView({block:'center'}); r=t.getBoundingClientRect(); }catch(e){}
+      c.t=t;
+    }
+    if(!t){
+      c.t=null;
+      if(!c.miss&&Date.now()-c.lost>2500){ c.miss=true; b.querySelector('.hgc-t').innerHTML='그 버튼이 지금 화면에 없어요. <b>그만하기</b>를 누르고 다시 해 보세요.'; }
+    }else c.lost=Date.now();
+  }
+  c.ring.hidden=!r;
+  c.el.classList.toggle('dim',!r);
+  var top=(vh-bh)/2;
+  if(r){
+    var p=6, y0=Math.max(4,r.top-p), y1=Math.min(vh-4,r.bottom+p), x0=Math.max(4,r.left-p), x1=Math.min(vw-4,r.right+p);
+    c.ring.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+(x1-x0)+'px;height:'+Math.max(0,y1-y0)+'px';
+    top=(vh-y1>=bh+20)?y1+14:(y0>=bh+20?y0-bh-14:vh-bh-12);
+  }
+  b.style.top=Math.max(8,Math.min(vh-bh-8,top))+'px';
 }
 function hgTodayKey(){ var n=new Date(); return dkey(n.getFullYear(),n.getMonth(),n.getDate()); }
 function hgClick(sel){ var b=document.querySelector(sel); if(b) b.click(); }
@@ -26221,16 +26270,16 @@ function hgGo(k){
 }
 function hgBind(){
   if(hgBound) return; hgBound=true;
-  var body=$('#gdBody');
-  body.addEventListener('click',function(e){
-    var el=e.target.closest('[data-hg-go],[data-hg-open],[data-hg-cat],.hg-hd');
+  $('#gdBody').addEventListener('click',function(e){
+    var el=e.target.closest('[data-hg-go],[data-hg-open],[data-hg-view],[data-hg-coach],[data-hg-talk]'), a;
     if(!el) return;
-    if(el.hasAttribute('data-hg-go')){ hgGo(el.getAttribute('data-hg-go')); return; }
-    if(el.hasAttribute('data-hg-open')){ hgReveal(el.getAttribute('data-hg-open')); return; }
-    if(el.hasAttribute('data-hg-cat')){ hgGoCat(el.getAttribute('data-hg-cat')); return; }
-    hgToggle(el.closest('.hg-it').getAttribute('data-hg-id'));
+    if((a=el.getAttribute('data-hg-go'))) hgGo(a);
+    else if((a=el.getAttribute('data-hg-open'))) hgReveal(a);
+    else if((a=el.getAttribute('data-hg-view'))) hgPush(a);
+    else if((a=el.getAttribute('data-hg-coach'))) hgCoach(a);
+    else if((a=el.getAttribute('data-hg-talk'))) hgTalkTopic(el,a);
   });
-  $('#hgBack').addEventListener('click',hgBackHome);
+  $('#hgBack').addEventListener('click',hgPop);
   var q=$('#hgQ');
   q.addEventListener('input',function(){ hgRender(0); });
   q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); q.blur(); } });
@@ -26238,9 +26287,10 @@ function hgBind(){
 }
 function hgOnOpen(){
   try{ mgDsLibs(); }catch(e){}
+  hgCoachEnd();
   hgBind();
   $('#hgQ').value='';
-  hgView='';
+  hgStack=[''];
   hgRender(0);
 }
 
