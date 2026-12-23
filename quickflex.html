@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-4">
+<meta name="qf-ver" content="2026.12.24-5">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6943,7 +6943,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
       </div>
       <div id="qiVoice" hidden>
         <button class="qi-mic" id="qiMic" type="button" aria-pressed="false">🎤 누르고 말하기</button>
-        <textarea class="bd-ta" id="qiText" rows="2" maxlength="200" placeholder="예: 일반 250 프레시백 30 반품 12" aria-label="말한 내용"></textarea>
+        <textarea class="bd-ta" id="qiText" rows="2" maxlength="200" placeholder="예: 일반 250 가구 180 프레시백 30 반품 12" aria-label="말한 내용"></textarea>
         <p class="zn-help" id="qiVoiceHelp"></p>
       </div>
       <p class="qi-msg" id="qiMsg" role="status" aria-live="polite"></p>
@@ -8033,7 +8033,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-4';
+const QF_VER = '2026.12.24-5';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -25839,10 +25839,10 @@ var HG_TOPICS=[
     go:[['오늘 입력 열기','today']],kw:'건수 배송 입력 기록 프레시백 반품 어제 빠른 버튼 저장 단가 오늘 배송 건수 넣기'},
   {id:'quickin',cat:'daily',ic:'📷',t:'카메라나 말로 개수 넣기',isNew:1,
     s:'숫자를 앱이 대신 적어 줘요.',at:'날짜 창 맨 위',
-    st:['날짜를 누르고 <b>📷 카메라로 입력</b>이나 <b>🎤 말로 입력</b>을 누르세요.','개수가 보이게 사진을 찍거나, “일반 250 반품 12”처럼 말하세요.','숫자 밑에 사진이 조금 보여요. 숫자가 같은지 보고 <b>이 숫자로 넣기</b>를 누르세요.'],
+    st:['날짜를 누르고 <b>📷 카메라로 입력</b>이나 <b>🎤 말로 입력</b>을 누르세요.','개수가 보이게 사진을 찍거나, “일반 250 가구 180 반품 12”처럼 말하세요.','숫자 밑에 사진이 조금 보여요. 숫자가 같은지 보고 <b>이 숫자로 넣기</b>를 누르세요.'],
     more:['숫자가 크게 보이게, 가까이에서 똑바로 찍으세요.','글자가 잘 안 보이는 칸은 비워 둬요. 직접 적으세요.','캡처(휴대폰 화면 사진)나 전에 찍은 사진은 <b>앨범에 있는 사진이나 캡처 고르기</b>로 넣으세요.','사진은 이 휴대폰 안에서만 읽어요. 다른 곳으로 보내지 않아요.'],
     tip:'가끔 숫자를 잘못 읽어요. 넣기 전에 꼭 확인하세요.',
-    go:[['카메라로 입력','photo'],['말로 입력','voice']],kw:'카메라 촬영 찍기 캡처 사진 스크린샷 음성 말 마이크 자동 입력 인식 건수 캡처 말로 건수 넣기'},
+    go:[['카메라로 입력','photo'],['말로 입력','voice']],kw:'카메라 촬영 찍기 캡처 사진 스크린샷 음성 말 마이크 가구수 자동 입력 인식 건수 캡처 말로 건수 넣기'},
   {id:'work',cat:'daily',ic:'⏱',t:'일한 시간 재기',
     s:'일 시작할 때 한 번, 끝날 때 한 번만 누르세요.',at:'홈 위쪽',
     st:['일을 시작할 때 <b>▶ 업무 시작</b>을 누르세요.','일이 끝나면 <b>■ 업무 종료</b>를 누르세요.'],
@@ -26973,11 +26973,25 @@ function qiKoNum(w){
   var m=w.match(/^(열|스물|스무|서른|마흔|쉰|예순|일흔|여든|아흔)?(하나|한|둘|두|셋|세|넷|네|다섯|여섯|일곱|여덟|아홉)?$/);
   return m&&m[0]?(T[m[1]]||0)+(O[m[2]]||0):null;
 }
+/* 말에서 방문 가구수를 떼어 낸다: '180가구' · '가구수 180' · '일반 250 가구 180' */
+function qiHouse(s,out){
+  var m=s.match(/(?:(\d[\d,]*)\s*)?(방문\s*)?가구(\s*수)?\s*(?:는|은|가|이)?\s*:?\s*(?:(\d[\d,]*)(?![\d,]*\s*시간)\s*(?:가구|집|곳|개|건)?)?/);
+  if(!m) m=s.match(/(\d[\d,]*)\s*집(?![가-힣])/);
+  if(!m) return s;
+  var pre=s.slice(0,m.index), bef=m[1], aft=m[4], from=0;
+  /* 뒤에도 숫자가 있으면: 앞 숫자는 바로 앞 항목('일반 250')의 건수로 본다 */
+  if(aft&&(m[3]||!bef||/[가-힣]\s*$/.test(pre))){ from=bef?m[0].indexOf(bef)+bef.length:0; bef=''; }
+  else if(bef) m[0]=aft?m[0].slice(0,m[0].indexOf('가구')+2):m[0];
+  var n=+String(bef||aft||'').replace(/,/g,'');
+  if(!(n>0&&n<=99999)) return s;
+  out.hh=n;
+  return pre+m[0].slice(0,from)+' , '+s.slice(m.index+m[0].length);
+}
 function qiParseText(text){
   var s=String(text||'').replace(/프레\s*([시쉬])\s*백/g,'프레$1백')
-    .replace(/(^|\s)([일이삼사오육칠팔구십백천한두세네열다섯여덟곱홉아스물무]+)\s+(건|개|시간)/g,'$1$2$3');
+    .replace(/(^|\s)([일이삼사오육칠팔구십백천한두세네열다섯여덟곱홉아스물무]+)\s+(건|개|시간|가구(?!\s*수)|집)/g,'$1$2$3');
   s=s.split(/(\s+|,(?!\d))/).map(function(w){
-    var m=w.match(/^([가-힣]+?)(건|개|시간)?(?:이고|이요|요|입니다)?$/);
+    var m=w.match(/^([가-힣]+?)(건|개|시간|가구|집)?(?:이고|이요|요|입니다)?$/);
     if(!m) return w;
     var v=qiKoNum(m[1]);
     /* 한 글자(이·일·오…)는 조사일 수 있어서 단위가 붙은 때만 */
@@ -26985,7 +26999,9 @@ function qiParseText(text){
     return v+(m[2]||'');
   }).join('');
   s=s.replace(/([가-힣])\s+(?=[가-힣])/g,'$1');
-  var tk=qiTokens(s,qiKeyList()), out={c:{},nums:[],h:null};
+  var out={c:{},nums:[],h:null,hh:null};
+  s=qiHouse(s,out);
+  var tk=qiTokens(s,qiKeyList());
   qiPair(tk,function(pid,n){ out.c[pid]=n; });
   tk.forEach(function(t){ if(t.n!==undefined) out.nums.push(t.n); if(t.h>0&&t.h<=24) out.h=t.h; });
   return out;
@@ -27133,6 +27149,8 @@ function qiShow(r){
     return '<div class="qi-r" data-qp="'+escAttr(p.id)+'"><label for="'+escAttr(id)+'">'+esc(p.name)+(now?'<small>지금 '+won(now)+'건 → 바뀌어요</small>':'')+'</label>'+
       '<input id="'+escAttr(id)+'" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="그대로" value="'+(v===undefined?'':v)+'"><em>건</em></div>';
   });
+  var hhNow=dayHouse(QI.key);
+  rows.push('<div class="qi-r" data-qhh><label for="qivHh">방문 가구수'+(hhNow?'<small>지금 '+won(hhNow)+'가구 → 바뀌어요</small>':'')+'</label><input id="qivHh" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="그대로" value="'+(r.hh>0?r.hh:'')+'"><em>가구</em></div>');
   if(r.h!==null) rows.push('<div class="qi-r" data-qh><label for="qivH">근무시간</label><input id="qivH" inputmode="decimal" autocomplete="off" maxlength="4" value="'+r.h+'"><em>시간</em></div>');
   $('#qiRows').innerHTML=rows.join('');
   var seen={}, nums=r.nums.filter(function(n){ if(seen[n]) return false; seen[n]=1; return true; }).slice(0,24);
@@ -27167,6 +27185,8 @@ function qiApply(){
     d.items=d.items.filter(function(x){ return x===it||x.presetId!==pid; });
     it.count=parseInt(raw,10); n++;
   });
+  var hhv=$('#qivHh')?$('#qivHh').value.trim():'';
+  if(/^\d{1,5}$/.test(hhv)){ d.households=parseInt(hhv,10); n++; }
   if(hv!==null){ d.hours=hround(hv); d.hoursCustom=true; n++; }
   if(!n) return;
   zoneAuto(k);
@@ -27474,7 +27494,7 @@ function qiFromText(){
   var t=$('#qiText').value.trim();
   if(!t){ $('#qiReview').hidden=true; $('#qiApply').disabled=true; qiMsg(''); return; }
   var r=qiParseText(t), n=Object.keys(r.c).length;
-  if(!n&&r.h===null){ $('#qiReview').hidden=true; $('#qiApply').disabled=true; qiMsg('항목 이름과 숫자를 같이 말해 주세요. 예: 일반 250 반품 12'); return; }
+  if(!n&&r.h===null&&r.hh===null){ $('#qiReview').hidden=true; $('#qiApply').disabled=true; qiMsg('항목 이름과 숫자를 같이 말해 주세요. 예: 일반 250 가구 180 반품 12'); return; }
   qiMsg(''); qiShow(r);
 }
 function qiBind(){
