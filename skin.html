@@ -376,7 +376,7 @@ async function doLogin(isNew){const acc=$('#lAcc').value.trim(),pw=$('#lPw').val
 const lastOf=tid=>S.visits.filter(v=>v.tid===tid).map(v=>v.date).sort().pop();
 function dues(){
   return S.tre.map(t=>{const last=lastOf(t.id);const has=+t.every>0;
-    const next=has&&last?addI(last,+t.every,t.unit):null;
+    const next=has&&last?addI(last,Math.min(999,+t.every),t.unit):null;
     return {t,last,next,left:next?diff(today(),next):null,total:next?diff(last,next):null,has}})
    .sort((a,b)=>(a.left??1e9)-(b.left??1e9));
 }
@@ -464,7 +464,7 @@ function renderStats(){
 const PRE=[['보톡스',4,'m'],['필러',6,'m'],['리쥬란',4,'w'],['레이저 토닝',2,'w'],['슈링크',1,'m'],['울쎄라',6,'m'],['스킨부스터',4,'w'],['여드름 관리',2,'w']];
 function renderSet(){
   $('#tres').innerHTML=S.tre.length?S.tre.map(t=>`<div class="tre" data-t="${esc(t.id)}"><button class="sw" data-sw style="background:${esc(t.color||COLORS[0])}" aria-label="색 바꾸기"></button>
-   <div class="f"><input type="text" data-k="name" value="${esc(t.name)}" aria-label="시술 이름"><input type="number" min="0" inputmode="numeric" data-k="every" value="${esc(t.every||'')}" placeholder="–" aria-label="주기">
+   <div class="f"><input type="text" data-k="name" value="${esc(t.name)}" aria-label="시술 이름"><input type="number" min="0" max="999" inputmode="numeric" data-k="every" value="${esc(t.every||'')}" placeholder="–" aria-label="주기">
    <select data-k="unit" aria-label="단위">${Object.entries(UN).map(([k,l])=>`<option value="${k}" ${t.unit===k?'selected':''}>${l}</option>`).join('')}</select></div>
    <button class="x" data-del aria-label="삭제">×</button></div>`).join(''):'<p class="mute small" style="margin:0">아직 시술이 없어요. 아래 빠른 추가나 + 버튼으로 시작하세요.</p>';
   $('#presets').innerHTML=PRE.filter(p=>!S.tre.some(t=>t.name===p[0])).map((p,i)=>`<button class="chip" data-pre="${PRE.indexOf(p)}">+ ${esc(p[0])} <span class="mute small">${p[1]}${UN[p[2]]}</span></button>`).join('');
@@ -479,10 +479,10 @@ function go(v){S.view=v;document.querySelectorAll('.view').forEach(e=>e.classLis
   if(v!=='home')stag([...el.querySelectorAll('.card,.month')].slice(0,12));}
 
 /* ---------- 시트 ---------- */
-let F=null;
-function openSheet(html){$('#sheetIn').innerHTML='<div class="grab"></div>'+html;const s=$('#sheet'),b=$('#back');s.style.display='block';b.style.display='block';
+let F=null,shT=0,saving=false;
+function openSheet(html){clearTimeout(shT);$('#sheetIn').innerHTML='<div class="grab"></div>'+html;const s=$('#sheet'),b=$('#back');s.style.display='block';b.style.display='block';
   anim(s,{y:['100%','0%']},{duration:.36,easing:[.22,1,.36,1]});anim(b,{opacity:[0,1]},{duration:.25})}
-function closeSheet(){const s=$('#sheet'),b=$('#back');anim(s,{y:['0%','100%']},{duration:.22});anim(b,{opacity:[1,0]},{duration:.2});setTimeout(()=>{s.style.display='none';b.style.display='none'},reduce?0:210);F=null}
+function closeSheet(){const s=$('#sheet'),b=$('#back');anim(s,{y:['0%','100%']},{duration:.22});anim(b,{opacity:[1,0]},{duration:.2});clearTimeout(shT);shT=setTimeout(()=>{s.style.display='none';b.style.display='none'},reduce?0:210);F=null}
 function visitForm(v,tid){
   F=v?JSON.parse(JSON.stringify(v)):{id:uid('v-'),kind:'visit',date:today(),tid:tid||(S.tre[0]&&S.tre[0].id)||'',clinic:lastClinic(),area:'',cost:'',memo:'',photos:[]};
   F._new=!v;F._newName='';drawForm();
@@ -525,10 +525,10 @@ document.addEventListener('click',async e=>{
   if(b.dataset.ics){addIcs(b.dataset.ics);return}
   if(b.dataset.edit){const v=S.visits.find(x=>x.id===b.dataset.edit);if(v)visitForm(v);return}
   if(b.dataset.f){S.filter=b.dataset.f;renderLog();stag([...document.querySelectorAll('#list .card')].slice(0,10));return}
-  if(b.dataset.pick){readForm();F.tid=b.dataset.pick;drawForm();if(F.tid==='__new')$('#fNew').focus();return}
-  if(b.dataset.rmph){readForm();F.photos=F.photos.filter(p=>p!==b.dataset.rmph);drawForm();return}
+  if(b.dataset.pick){if(!F)return;readForm();F.tid=b.dataset.pick;drawForm();if(F.tid==='__new')$('#fNew').focus();return}
+  if(b.dataset.rmph){if(!F)return;readForm();F.photos=F.photos.filter(p=>p!==b.dataset.rmph);drawForm();return}
   if(b.id==='fCancel'){closeSheet();return}
-  if(b.id==='fDel'){const old=S.visits.find(x=>x.id===F.id);closeSheet();if(old){await delVisit(old.id);toast('기록을 삭제했어요',()=>putVisit(old))}return}
+  if(b.id==='fDel'){if(!F)return;const old=S.visits.find(x=>x.id===F.id);closeSheet();if(old){await delVisit(old.id);toast('기록을 삭제했어요',()=>putVisit(old))}return}
   if(b.id==='cmpBtn'){openCompare();return}
   if(b.id==='addT'){newTre('새 시술','', 'm');await putTre();renderSet();const ins=document.querySelectorAll('#tres input[data-k=name]');const l=ins[ins.length-1];if(l){l.focus();l.select()}return}
   if(b.dataset.pre){const p=PRE[+b.dataset.pre];newTre(p[0],p[1],p[2]);await putTre();renderSet();toast(`${p[0]}을(를) 추가했어요`);return}
@@ -537,9 +537,9 @@ document.addEventListener('click',async e=>{
   if(row&&b.hasAttribute('data-del')){const i=S.tre.findIndex(t=>t.id===row.dataset.t),t=S.tre[i];const n=S.visits.filter(v=>v.tid===t.id).length;
     S.tre.splice(i,1);await putTre();renderSet();toast(n?`${t.name} 삭제 · 기록 ${n}건은 남아 있어요`:`${t.name}을(를) 삭제했어요`,async()=>{S.tre.splice(i,0,t);await putTre();renderSet()});return}
 });
-document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='vf')return;readForm();
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='vf'||!F||saving)return;readForm();
   if(F.tid==='__new'){const nm=F._newName.trim();if(!nm){$('#fNew').focus();toast('새 시술 이름을 적어 주세요');return}
-    const ex=S.tre.find(t=>t.name===nm);if(ex)F.tid=ex.id;else{F.tid=newTre(nm,'','m').id;await putTre()}}
+    const ex=S.tre.find(t=>t.name===nm);if(ex)F.tid=ex.id;else{F.tid=newTre(nm,'','m').id;saving=true;try{await putTre()}finally{saving=false}if(!F)return}}
   if(!F.tid){toast('시술을 골라 주세요');return}
   const v={...F};delete v._new;delete v._newName;v.name=(tById(v.tid)||{}).name||'';v.updated=Date.now();
   const isNew=F._new;closeSheet();await putVisit(v);toast(isNew?'방문을 기록했어요':'수정했어요');
@@ -547,11 +547,11 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=
 });
 document.addEventListener('change',async e=>{
   const el=e.target;
-  if(el.id==='fFile'&&assets){readForm();const files=[...el.files];if(!files.length)return;toast(`사진 ${files.length}장 올리는 중…`);
+  if(el.id==='fFile'&&assets&&F){readForm();const files=[...el.files];if(!files.length)return;toast(`사진 ${files.length}장 올리는 중…`);
     for(const f of files){try{const r=await assets.upload(await shrink(f));F&&F.photos.push(r.id)}catch(err){toast('사진을 올리지 못했어요')}}
     if(F){drawForm();toast('사진을 추가했어요')}return}
   const row=el.closest&&el.closest('.tre');
-  if(row&&el.dataset.k){const t=tById(row.dataset.t);if(!t)return;let v=el.value;if(el.dataset.k==='name'){v=v.trim()||t.name}if(el.dataset.k==='every')v=v===''?'':Math.max(0,Math.round(+v));t[el.dataset.k]=v;await putTre();renderHome()}
+  if(row&&el.dataset.k){const t=tById(row.dataset.t);if(!t)return;let v=el.value;if(el.dataset.k==='name'){v=v.trim()||t.name}if(el.dataset.k==='every')v=v===''?'':Math.min(999,Math.max(0,Math.round(+v)||0));t[el.dataset.k]=v;await putTre();renderHome()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;renderLog()}
   if(e.target.id==='fCost'){const n=e.target.value.replace(/[^\d]/g,'');e.target.value=n?(+n).toLocaleString('ko-KR'):''}});
@@ -587,7 +587,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text());if(!Array.isArray(o.visits)||!Array.isArray(o.tre))throw 0;
     const clean=o.visits.filter(v=>v&&typeof v.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)).map(v=>({id:String(v.id),kind:'visit',date:v.date,tid:String(v.tid||''),name:String(v.name||''),clinic:String(v.clinic||''),area:String(v.area||''),cost:+v.cost||'',memo:String(v.memo||''),photos:[],updated:+v.updated||Date.now()}));
-    const tre=o.tre.filter(t=>t&&t.id&&t.name).map(t=>({id:String(t.id),name:String(t.name),every:+t.every>0?Math.round(+t.every):'',unit:['d','w','m'].includes(t.unit)?t.unit:'m',color:/^#[0-9a-f]{6}$/i.test(t.color)?t.color:COLORS[0]}));
+    const tre=o.tre.filter(t=>t&&t.id&&t.name).map(t=>({id:String(t.id),name:String(t.name),every:+t.every>0?Math.min(999,Math.round(+t.every)):'',unit:['d','w','m'].includes(t.unit)?t.unit:'m',color:/^#[0-9a-f]{6}$/i.test(t.color)?t.color:COLORS[0]}));
     const old={visits:S.visits,tre:S.tre};S.visits=clean;S.tre=tre;changed();
     toast(`기록 ${clean.length}건을 불러왔어요`,()=>{S.visits=old.visits;S.tre=old.tre;changed()})}
   catch(err){toast('이 파일은 불러올 수 없어요')}});
