@@ -6,7 +6,8 @@ PAL = {  # 하늘 위, 하늘 아래, 해, 나뭇잎, 풀밭
     "fall": ("#7a68c0", "#ffb489", "#ff9a5c", "#f08a3c", "#d9b45f"), "winter": ("#6f7fd0", "#e9cfe6", "#ffb79a", "#f6f8ff", "#f2f5ff"),
 }
 def wheel(x, y, r, par, w=.16):
-    cyl((x, y, r), r, w, "#2a2630", (90, 0, 0), par, bev=.05); cyl((x, y - w * .51, r), r * .55, .03, mat("#e9e4ec", .35), (90, 0, 0), par, bev=.01)
+    g = part(node((x, y, r), par=par), "wheel"); s = 1 if y > 0 else -1
+    cyl((0, 0, 0), r, w, "#2a2630", (90, 0, 0), g, bev=.05); cyl((0, s * w * .51, 0), r * .55, .03, mat("#e9e4ec", .35), (90, 0, 0), g, bev=.01); box((0, s * w * .58, 0), (r * .8, .02, r * .16), "#a79db4", 0, par=g)
 def ride(kind, par):
     """앞은 +X, 옆면이 카메라(-Y)를 본다"""
     red = mat("#ff6b4a", .32, coat=.6); glass = mat("#9fd8f0", .12, coat=.8); wh = mat("#fffaf0", .4, coat=.4); lampm = mat("#fff0a8", .3, glow=5)

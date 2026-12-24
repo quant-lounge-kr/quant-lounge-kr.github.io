@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import type { ActId, Gfx } from "./gfx";
+import { cx } from "./ui";
 import { rng } from "./world";
 
 export const img = (n: string) => `img/${n}.webp`;
@@ -7,14 +9,28 @@ export const seasonOf = (m: number) => (m <= 2 || m === 12 ? "winter" : m <= 5 ?
 export const HOMES = ["semi", "room", "villa", "newtown", "gangnam"];
 const Pic = ({ n, k, d = 0 }: { n: string; k: string; d?: number }) => <motion.img key={k} src={img(n)} alt="" className="layer" initial={{ opacity: 0, x: d }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: .45, ease: "easeOut" }} />;
 
-/** 입체로 그린 동네: 하늘(CSS) → 집과 도시 → 차 → 나. 같은 카메라로 그려서 겹치면 딱 맞는다 */
-export const Scene = memo(function Scene({ month, home, ride, tired }: { month: number; home: string; ride: string; tired?: boolean }) {
-  const s = seasonOf(month), bits = useMemo(() => { const r = rng(5); return Array.from({ length: 22 }, () => ({ left: `${r() * 104}%`, d: 5 + r() * 6, o: -r() * 11, z: .5 + r() * .8 })); }, []);
-  return <div className={`world ${s}`} aria-hidden="true">
+
+declare const VER: string;
+/** 3D는 따로 받는다. 못 받거나 기기가 못 그리면 그림(img)으로 보여 준다 */
+let gfx: Gfx | null = null, wait: Promise<Gfx | null> | null = null;
+export const loadGfx = () => (wait ??= import(/* @vite-ignore */ new URL(`gfx.js?v=${VER}`, document.baseURI).href).then((m) => m.boot(new URL(".", document.baseURI).href, VER)).then((g: Gfx) => (gfx = g)).catch((e) => { console.warn("3D 없이 진행해요", e); return null; }));
+export function useGfx() { const [g, set] = useState(gfx); useEffect(() => { let on = true; if (!g) loadGfx().then((x) => on && set(x)); return () => { on = false; }; }, []); return g; }
+export interface Play { id: number; plan: ActId[]; many: boolean; caps: Partial<Record<ActId, string>> }
+let seen = 0;
+
+export const Scene = memo(function Scene({ month, home, ride, tired, play, done }: { month: number; home: string; ride: string; tired: boolean; play?: Play | null; done?: () => void }) {
+  const s = seasonOf(month), g = useGfx(), host = useRef<HTMLDivElement>(null), [cap, setCap] = useState<{ k: string; a: ActId } | null>(null), bits = useMemo(() => { const r = rng(5); return Array.from({ length: 22 }, () => ({ left: `${r() * 104}%`, d: 5 + r() * 6, o: -r() * 11, z: .5 + r() * .8 })); }, []);
+  useEffect(() => { const h = host.current; if (!g || !h) return; g.mount(h, "stage"); return () => g.unmount(h); }, [g]);
+  useEffect(() => { g?.stage.set({ month, home, ride, tired }); }, [g, month, home, ride, tired]);
+  useEffect(() => {
+    if (!play || play.id <= seen) return; seen = play.id; if (!g || g.calm || !play.plan.length) { done?.(); return; }
+    const acts = [...new Set(play.plan)]; g.stage.play(play.plan, play.many, (i) => setCap({ k: `${play.id}-${i}`, a: acts[i] }), () => { setCap(null); done?.(); });
+  }, [g, play]);
+  return <div className={cx("world", s, g && "g3")} aria-hidden="true" onClick={() => g?.stage.run && g.stage.stop()}>
     <i className="cloud c1" /><i className="cloud c2" />
-    <AnimatePresence initial={false}><Pic k={home + s} n={`bg-${home}-${s}`} /></AnimatePresence>
-    <div className="bob"><AnimatePresence initial={false}><Pic k={ride} n={`sp-${ride}`} d={-160} /></AnimatePresence></div>
-    <div className="breathe"><AnimatePresence initial={false}><Pic k={tired ? "t" : "m"} n={tired ? "sp-me_tired" : "sp-me"} /></AnimatePresence></div>
-    {(s === "winter" || s === "spring" || s === "fall") && bits.map((b, i) => <i key={i} className={`bit ${s}`} style={{ left: b.left, animationDuration: `${b.d}s`, animationDelay: `${b.o}s`, scale: String(b.z) }} />)}
+    {!g && <><Pic k={home + s} n={`bg-${home}-${s}`} /><Pic k={ride} n={`sp-${ride}`} /><Pic k="me" n={tired ? "sp-me_tired" : "sp-me"} /></>}
+    <div ref={host} className="gl" />
+    {s !== "summer" && (!cap || cap.a === "work") && bits.map((b, i) => <i key={i} className={`bit ${s}`} style={{ left: b.left, animationDuration: `${b.d}s`, animationDelay: `${b.o}s`, scale: String(b.z) }} />)}
+    <AnimatePresence>{cap && play && <motion.div key={cap.k} className={cx("cap", cap.a)} initial={{ y: 30, scale: .6, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -24, opacity: 0, transition: { duration: .15 } }} transition={{ type: "spring", stiffness: 480, damping: 22 }}>{play.caps[cap.a]}</motion.div>}</AnimatePresence>
   </div>;
 });

@@ -2,6 +2,8 @@
 import bpy, math, os, sys
 from mathutils import Vector
 R = math.radians
+LOW = [False]  # 게임 안에서 움직이는 모형은 가볍게
+def part(o, name): o["part"] = name; return o
 def reset(w, h, samples=64, clear=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.device = "CPU"; s.cycles.samples = samples; s.cycles.use_denoising = True
@@ -30,21 +32,23 @@ def node(loc=(0, 0, 0), rot=(0, 0, 0), sc=1, par=None):
     if par: e.parent = par
     return e
 def ball(loc, r, m, sc=(1, 1, 1), rot=(0, 0, 0), par=None):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=24, radius=r, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = sc; return fin(o, m, par)
+    n = max(10, min(28, int(10 + r * 26))) if LOW[0] else 40
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=n, ring_count=n * 3 // 5, radius=r, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = sc; return fin(o, m, par)
 def box(loc, size, m, bev=.05, rot=(0, 0, 0), par=None, seg=4):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = size; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    if bev: b = o.modifiers.new("b", "BEVEL"); b.width = min(bev, min(size) * .49); b.segments = seg; b.limit_method = "NONE"
+    if bev: b = o.modifiers.new("b", "BEVEL"); b.width = min(bev, min(size) * .49); b.segments = (2 if seg <= 4 else 4) if LOW[0] else seg; b.limit_method = "NONE"
     return fin(o, m, par)
 def cyl(loc, r, h, m, rot=(0, 0, 0), par=None, r2=None, bev=.02, v=40):
+    if LOW[0]: v = 20
     bpy.ops.mesh.primitive_cone_add(vertices=v, radius1=r, radius2=r if r2 is None else r2, depth=h, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object
     if bev: b = o.modifiers.new("b", "BEVEL"); b.width = bev; b.segments = 3; b.limit_method = "ANGLE"
     fin(o, m, par); return o
 def ring(loc, R1, r, m, rot=(0, 0, 0), par=None, sc=(1, 1, 1)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R1, minor_radius=r, major_segments=48, minor_segments=14, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = sc; return fin(o, m, par)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R1, minor_radius=r, major_segments=20 if LOW[0] else 48, minor_segments=6 if LOW[0] else 14, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = sc; return fin(o, m, par)
 def tube(pts, r, m, par=None, r1=None):
-    c = bpy.data.curves.new("c", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 6; c.use_fill_caps = True; sp = c.splines.new("NURBS"); sp.points.add(len(pts) - 1)
+    c = bpy.data.curves.new("c", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 1 if LOW[0] else 6; c.use_fill_caps = True; sp = c.splines.new("NURBS"); sp.points.add(len(pts) - 1)
     for i, p in enumerate(pts): sp.points[i].co = (*p, 1); sp.points[i].radius = 1 if r1 is None else 1 + (r1 / r - 1) * i / (len(pts) - 1)
-    sp.use_endpoint_u = True; sp.order_u = min(4, len(pts)); sp.resolution_u = 14
+    sp.use_endpoint_u = True; sp.order_u = min(4, len(pts)); sp.resolution_u = 4 if LOW[0] else 14
     o = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(o); c.materials.append(mat(m) if isinstance(m, str) else m)
     if par: o.parent = par
     return o

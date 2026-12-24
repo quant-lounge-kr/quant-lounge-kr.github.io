@@ -11,11 +11,12 @@ if [ ! -d bklit ]; then git init -q bklit && git -C bklit fetch -q --depth 1 htt
 rm -rf src && mkdir src && cp -r bklit/packages/ui/src src/bklit && cp "$HERE"/src/* src/ && cp "$HERE/tsconfig.json" .
 if [ ! -d node_modules/animejs ]; then
   echo '{"name":"dawn","private":true,"type":"module"}' > package.json
-  npm i -s react@19 react-dom@19 motion@12 animejs@4 d3-scale@4.0.2 d3-shape@3 d3-array@3.2.4 clsx@2 tailwind-merge@2 @number-flow/react@0.5 @base-ui/react esbuild tailwindcss@4 @tailwindcss/cli@4 typescript@5 @types/react@19 @types/react-dom@19 @fontsource/bagel-fat-one@5 pretendard@1
+  npm i -s react@19 react-dom@19 motion@12 animejs@4 d3-scale@4.0.2 d3-shape@3 d3-array@3.2.4 clsx@2 tailwind-merge@2 three@0.180 @types/three@0.180 @gltf-transform/core@4 @gltf-transform/functions@4 @gltf-transform/extensions@4 meshoptimizer @number-flow/react@0.5 @base-ui/react esbuild tailwindcss@4 @tailwindcss/cli@4 typescript@5 @types/react@19 @types/react-dom@19 @fontsource/bagel-fat-one@5 pretendard@1
 fi
 [ -d venv ] || { python3 -m venv venv && venv/bin/pip -q install fonttools brotli; }
 V=$(date +%Y%m%d%H%M)
-npx esbuild src/main.tsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='"production"' --legal-comments=none --outfile="$OUT/app.js"
+npx esbuild src/main.tsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='"production"' --define:VER="\"$V\"" --legal-comments=none --outfile="$OUT/app.js"
+npx esbuild src/gfx.ts --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile="$OUT/gfx.js"
 npx @tailwindcss/cli -i src/styles.css -o "$OUT/app.css" --minify
 # 게임에 나오는 글자만 남긴 글꼴 (둘 다 SIL OFL)
 venv/bin/python - "$HERE/src" "$OUT" <<'PY'

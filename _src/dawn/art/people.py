@@ -5,16 +5,17 @@ def person(par, skin=SKIN, hair="#2b1d18", style="short", top="#3d6fd1", low="#2
     p = node(par=par, sc=sc); sk = mat(skin, .5, sss=.25); hm = mat(hair, .55); tm = mat(top, .75); lm = mat(low, .8); dark = mat("#22161a", .25, coat=.6)
     # 다리·몸
     for x in (-.17, .17):
-        cyl((x, 0, .25), .135, .42, lm, par=p, r2=.15); box((x, -.06, .06), (.24, .38, .14), "#f4efe6" if not old else "#7a5a48", .07, par=p)
+        g = part(node((x, 0, .46), par=p), "legL" if x < 0 else "legR"); cyl((0, 0, -.21), .135, .42, lm, par=g, r2=.15); box((0, -.06, -.4), (.24, .38, .14), "#f4efe6" if not old else "#7a5a48", .07, par=g)
     ball((0, 0, .72), .39, tm, (1, .82, 1.08), par=p); ball((0, 0, .5), .355, tm, (1, .85, .6), par=p)
     if vest:
         v = ball((0, 0, .74), .408, mat(vest, .6), (1, .84, 1.02), par=p); cut(v, box((0, -.4, .8), (.2, .5, 1.4), "#fff", 0, par=p)); ring((0, 0, .66), .392, .028, mat("#f7f7ee", .25, glow=.25), par=p, sc=(1.02, .85, 1))
     # 팔
-    def armt(a, b, c): tube([a, b, c], .112, tm, p, .1); ball(c, .115, sk, par=p); ball(a, .125, tm, par=p)
+    def armt(a, b, c):
+        g = part(node(a, par=p), "armL" if a[0] < 0 else "armR"); f = lambda q: tuple(u - v for u, v in zip(q, a)); tube([(0, 0, 0), f(b), f(c)], .112, tm, g, .1); ball(f(c), .115, sk, par=g); ball((0, 0, 0), .125, tm, par=g)
     L = {"down": ((-.34, 0, .92), (-.52, -.03, .72), (-.47, -.1, .47)), "wave": ((-.34, 0, .92), (-.66, -.08, .95), (-.72, -.14, 1.34)), "hold": ((-.33, -.05, .9), (-.5, -.26, .68), (-.25, -.5, .66)), "chin": ((-.34, 0, .92), (-.5, -.28, .72), (-.2, -.47, 1.0))}
     l = L[arm]; r = L["hold" if arm == "hold" else "down"]; armt(*l); armt(*[(-a, b, c) for a, b, c in r])
     # 머리
-    h = node((0, -.02, 1.6), par=p); ball((0, 0, 0), .56, sk, (1.04, .95, .95), par=h)
+    h = part(node((0, -.02, 1.6), par=p), "head"); ball((0, 0, 0), .56, sk, (1.04, .95, .95), par=h)
     for x in (-1, 1): ball((x * .575, .02, -.04), .105, sk, (.6, 1, 1.1), par=h)
     ball((0, -.545, -.08), .05, mat("#e79f77", .5, sss=.3), (1, .8, .8), par=h)
     for x in (-.2, .2):
@@ -34,7 +35,7 @@ def person(par, skin=SKIN, hair="#2b1d18", style="short", top="#3d6fd1", low="#2
     elif mouth == "sad": tube([(-.08, -.505, -.27), (0, -.51, -.23), (.08, -.505, -.27)], .017, dark, h)
     # 머리카락
     if style != "bald":
-        c = ball((0, .035, .045 if not cap else -.02), .605 if not cap else .585, hm, (1.03, .98, .985), par=h)
+        c = ball((0, .035, .045 if not cap else -.02), .605 if not cap else .6, hm, (1.03, .98, .985), par=h)
         front = {"short": ((0, -.62, -.36), (1.1, .9, 1.08)), "bowl": ((0, -.62, -.4), (1.1, .9, .98)), "bob": ((0, -.62, -.34), (.84, .86, .96)), "long": ((0, -.62, -.34), (.84, .86, .96)), "perm": ((0, -.62, -.36), (.96, .88, 1.02)), "part": ((0, -.62, -.3), (1.05, .9, 1.08))}[style]
         cut(c, box((front[0][0], front[0][1], front[0][2]), tuple(front[1]), "#fff", .22, par=h, seg=8))
         if style in ("short", "part", "bowl"): cut(c, box((0, .1, -.62), (2, 1.6, .62), "#fff", .1, par=h))
