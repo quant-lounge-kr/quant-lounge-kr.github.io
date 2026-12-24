@@ -150,6 +150,12 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
 .line:has(> .toggle) { flex-wrap: nowrap; } .line:has(> .toggle) > div { min-width: 0; }
 .vol { opacity: .3; }
 .mine line { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; } .mine text { fill: var(--ink); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.rang line { stroke: var(--ink); stroke-width: 1; opacity: .35; } .rang circle { fill: var(--ink); stroke: var(--bg); stroke-width: 2.5px; } .rang text { fill: var(--ink); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.d-rang { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 11px 14px; border-radius: 14px; background: var(--card); font-size: 14px; } .d-rang svg { flex: none; }
+.log { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 9px 0; } .log > div { flex: 1; min-width: 0; } .log b, .log div small { display: block; } .log b { font-weight: 600; overflow-wrap: anywhere; }
+.log div small { white-space: pre-line; } .card.logs .log div small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .log-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; } .log-i { width: 34px; height: 34px; }
+.card.logs { padding: 14px 18px 8px; } .card.logs h3 { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin: 0; } .card.logs h3 .link { margin: -6px 0; color: var(--ink); }
+.dot-n { position: absolute; top: 3px; left: calc(50% + 5px); display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--ink); color: var(--on); font-size: 10.5px; font-weight: 700; }
 .legend { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; color: var(--sub); font-size: 13px; }
 .legend button { display: flex; align-items: center; gap: 12px; min-height: 40px; } .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .legend i { width: 12px; height: 2.5px; border-radius: 2px; } .legend i.bar-i { width: 7px; height: 11px; background: var(--sub); opacity: .5; } .legend em { font-style: normal; color: var(--ink); font-weight: 600; } .legend [aria-pressed=false] span { opacity: .45; }

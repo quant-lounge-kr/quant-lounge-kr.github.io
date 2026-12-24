@@ -38,6 +38,8 @@ export interface Sale {
   won: number;
   at: number;
 }
+/** 울린 알림. key 와 price 는 누르면 열 코인과 울릴 때 가격 */
+export interface Log { at: number; tag: string; title: string; body: string; key?: string; price?: number }
 /** 하루 자산: 날짜, 평가 금액, 산 금액, 그때까지 팔아서 번 돈 (원) */
 export interface Day { d: string; v: number; c: number; r: number }
 export interface Settings {
@@ -74,6 +76,12 @@ export interface State {
   holdings: Holding[];
   sales: Sale[];
   days: Day[];
+  /** 알림함 (오래된 것부터) */
+  log: Log[];
+  /** 서버에서 어디까지 받아 왔는지 */
+  logN: number;
+  /** 어디까지 읽었는지 (시각) */
+  logSeen: number;
   settings: Settings;
   lastEx: ExId;
 }
@@ -86,6 +94,9 @@ export const DEFAULTS: State = {
   holdings: [],
   sales: [],
   days: [],
+  log: [],
+  logN: 0,
+  logSeen: 0,
   settings: {
     theme: "system", awake: false, krw: true, color: "kr", chart: "line", home: "fav",
     sound: "chime", voice: true, notify: false, push: false, hideAmount: false, surge: 0,
@@ -94,7 +105,7 @@ export const DEFAULTS: State = {
   lastEx: "upbit",
 };
 
-const isKey = (k: unknown): k is string => typeof k === "string" && /^[a-z]+\|[^|]{1,30}\|[A-Z]{2,6}$/.test(k) && Object.keys(FEEDS).includes(k.split("|")[0]);
+export const isKey = (k: unknown): k is string => typeof k === "string" && /^[a-z]+\|[^|]{1,30}\|[A-Z]{2,6}$/.test(k) && Object.keys(FEEDS).includes(k.split("|")[0]);
 const pos = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
 
 /** 저장본·백업 파일을 믿지 않고 모양이 맞는 것만 받는다 */
@@ -129,6 +140,11 @@ export function clean(raw: unknown): State {
     days: (Array.isArray(r.days) ? r.days : [])
       .filter((x) => x && /^20\d\d-\d\d-\d\d$/.test(x.d) && fin(x.v, x.c, x.r) && x.v >= 0).slice(-1500)
       .map((x) => ({ d: x.d, v: x.v, c: x.c, r: x.r })),
+    log: (Array.isArray(r.log) ? r.log : [])
+      .filter((x) => x && pos(x.at) && [x.tag, x.title, x.body].every((t) => typeof t === "string" && t.length < 500)).slice(-100)
+      .map((x) => ({ at: x.at, tag: x.tag, title: x.title, body: x.body, key: isKey(x.key) ? x.key : undefined, price: pos(x.price) ? x.price : undefined })),
+    logN: pos(r.logN) ? r.logN : 0,
+    logSeen: pos(r.logSeen) ? r.logSeen : 0,
     settings: s as unknown as Settings,
     lastEx: r.lastEx && Object.keys(FEEDS).includes(r.lastEx) ? (r.lastEx as ExId) : "upbit",
   };

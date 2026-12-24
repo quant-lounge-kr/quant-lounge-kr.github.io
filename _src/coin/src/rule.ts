@@ -27,12 +27,25 @@ export function ruleText(a: Rule): string {
   const end = a.dir === "up" ? "이상" : "이하", quote = a.key.split("|")[2];
   return a.kind === "price" ? `${price(a.price, quote)} ${quote} ${end}` : `${a.kind === "pct" ? "등락률" : "프리미엄"} ${signed(a.price)} ${end}`;
 }
-export function ringText(a: Rule, v: number, now: number, ex: string): { title: string; body: string } {
+/** back: 잠깐 닿았다 돌아온 경우의 지금 가격 (now 는 그때 찍은 가격) */
+export function ringText(a: Rule, v: number, now: number, ex: string, back?: number): { title: string; body: string } {
   const [, base, quote] = a.key.split("|");
   return {
     title: a.kind === "prem" ? `${base} 프리미엄 ${signed(v)}` : a.kind === "pct" ? `${base} ${signed(v)}` : `${base} ${price(now, quote)} ${quote}`,
-    body: `${ex} · ${a.kind === "price" ? "" : `지금 ${price(now, quote)} ${quote} · `}${ruleText(a)} 도달`,
+    body: `${ex} · ${a.kind === "price" || back != null ? "" : `지금 ${price(now, quote)} ${quote} · `}${ruleText(a)} 도달${back == null ? "" : ` · 잠깐 닿고 지금 ${price(back, quote)} ${quote}`}`,
   };
+}
+
+/** 확인하는 사이에 찍은 최고·최저가. from: 이 시각 뒤에 나온 값이다 */
+export interface Edge { from: number; hi: number; lo: number }
+/** 사이에 잠깐 닿았으면 그때 가격. since: 알림을 켰거나 다시 울려도 되는 시각 (그 전에 찍은 것은 모른 척한다) */
+export function touched(a: Rule, edges: Edge[], open: number, since: number): number | null {
+  if (a.kind === "prem") return null;
+  for (const e of edges) {
+    const p = a.dir === "up" ? e.hi : e.lo;
+    if (e.from >= since && p > 0 && met(a, a.kind === "price" ? p : open > 0 ? (p / open - 1) * 100 : null)) return p;
+  }
+  return null;
 }
 
 /** 알림 글이 오른 소식인지 내린 소식인지 */

@@ -4,6 +4,7 @@ import { alertValue, jumpPlaces, play, sample } from "./alerts";
 import { Area, AreaChart, ChartTooltip, Grid, PieCenter, PieChart, PieSlice, YAxis } from "./charts";
 import * as F from "./fmt";
 import { exOf, localOnly, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
+import { InboxCard } from "./inbox";
 import { Empty, ExchangeList, label } from "./market-view";
 import { pretty, receive, send, tidy } from "./move";
 import { disablePush, enablePush, install, lastCheck, needsInstall, testBrief, testPush, useInstall, usePush } from "./push";
@@ -273,6 +274,7 @@ export function AlertsView() {
   return (
     <>
       <header className="top"><h1>알림</h1><button className="ib" onClick={add} aria-label="알림 추가"><Icon n="plus" /></button></header>
+      <InboxCard />
       <PushCard />
       <AutoCard />
       {groups.map(([k, list]) => {

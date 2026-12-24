@@ -6,7 +6,7 @@ import { chartKey, EXCHANGES, exOf, getTicker, peek, koName, krwPer, loadCandles
 import { Empty, label, yRange } from "./market-view";
 import { Lines, MA, Volume, withMa } from "./overlay";
 import { setSetting, toggleFav, useStore } from "./store";
-import { Coin, ExIcon, Flash, Icon, nav, Range, Rate, Seg, Sheet, toast, tone } from "./ui";
+import { Coin, ExIcon, Flash, Icon, nav, Range, Rate, Seg, Sheet, toast, tone, type Mark } from "./ui";
 
 /** 같은 코인의 다른 거래소 가격. 누르면 그 거래소 화면으로 바뀐다 */
 const PLACES = ([["upbit", "KRW"], ["bithumb", "KRW"], ["coinone", "KRW"], ["digitalx", "KRW"], ["binance", "USDT"], ["okx", "USDT"], ["bybit", "USDT"], ["coinbase", "USD"]] as [ExId, string][]).filter(([x]) => EXCHANGES.some((e) => e.id === x));
@@ -44,7 +44,12 @@ function candleRange(rows: Candle[]) {
   const lo = Math.min(...rows.map((r) => r.low)), hi = Math.max(...rows.map((r) => r.high)), pad = (hi - lo) * 0.05 || 1;
   return scaleLinear().domain([lo - pad, hi + pad]).nice().domain();
 }
-export function Detail({ k }: { k: string }) {
+/** 울린 때가 보이는 가장 짧은 기간 */
+const spanOf = (m?: Mark): Period => {
+  const d = m ? (Date.now() - m.at) / 864e5 : 0;
+  return d < 0.9 ? "1d" : d < 6.5 ? "1w" : d < 28 ? "1m" : "3m";
+};
+export function Detail({ k, mark }: { k: string; mark?: Mark }) {
   const t = useTicker(k);
   const { ex, base, quote } = parseKey(k);
   const fav = useStore((s) => s.favs.includes(k));
@@ -53,7 +58,7 @@ export function Detail({ k }: { k: string }) {
   const alerts = useStore((s) => s.alerts.filter((a) => a.key === k && a.on).length);
   const ma = useStore((s) => s.settings.ma);
   const [kind, setKind] = useState(first);
-  const [period, setPeriod] = useState<Period>("1d");
+  const [period, setPeriod] = useState<Period>(() => spanOf(mark));
   const [rows, set] = useState<Candle[] | null>(null);
   const [err, setErr] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -111,14 +116,17 @@ export function Detail({ k }: { k: string }) {
         {t && <p><Rate r={t.rate} /> <span className={"num " + tone(t.rate)}>{t.change > 0 ? "+" : ""}{F.price(t.change, quote)}</span><em>{exOf(ex).basis}</em></p>}
         {quote !== "KRW" && t && krwUnit > 0 && <p className="sub num">약 {F.krw(t.price * krwUnit)}원{usdKrw()?.src === "usdt" ? " (테더 기준)" : ""}</p>}
       </div>
+      {mark && (
+        <p className="d-rang"><Icon n="bell" size={18} /><span><b className="num">{F.when(new Date(mark.at), true)}</b>에 <b className="num">{F.price(mark.price, quote)}</b>에서 울렸어요{t && <>. 그 뒤 <Rate r={t.price / mark.price - 1} /></>}</span></p>
+      )}
       <div className="d-chart">
         {data ? (kind === "line" ? (
           <AreaChart key={period} data={data} yDomain={yRange(data)} {...common} animationDuration={700} yDomainTween={false}>
-            <Volume rows={data} />{inner}<Area dataKey="close" fill={color} stroke={color} fillOpacity={0.18} strokeWidth={2} /><Lines rows={data} ma={ma} avg={avg} />
+            <Volume rows={data} />{inner}<Area dataKey="close" fill={color} stroke={color} fillOpacity={0.18} strokeWidth={2} /><Lines rows={data} ma={ma} avg={avg} mark={mark} />
           </AreaChart>
         ) : (
           <CandlestickChart key={period} data={data} {...common} animationDuration={700} candleGap={0.3} yDomainTween={false}>
-            <Volume rows={data} />{inner}<Candlestick positiveFill="var(--up)" negativeFill="var(--down)" animate={false} fadedOpacity={0.45} /><Lines rows={data} ma={ma} avg={avg} />
+            <Volume rows={data} />{inner}<Candlestick positiveFill="var(--up)" negativeFill="var(--down)" animate={false} fadedOpacity={0.45} /><Lines rows={data} ma={ma} avg={avg} mark={mark} />
           </CandlestickChart>
         )) : err ? <Empty title="차트를 못 받았어요" body="잠시 뒤에 다시 받아 주세요."><button className="btn ghost" onClick={() => setAgain(again + 1)}>다시 받기</button></Empty>
           : <div className="chart-load"><i /><p>{slow ? "업비트는 10초에 한 번만 차트를 보내 줘요. 곧 떠요." : "차트 불러오는 중"}</p></div>}

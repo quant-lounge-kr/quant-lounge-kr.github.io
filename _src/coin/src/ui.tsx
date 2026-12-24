@@ -91,8 +91,11 @@ export function Flash({ v, children, className = "" }: { v: number; children: Re
 }
 
 /* ---------- 겹쳐 뜨는 화면 (뒤로가기로 닫힘) ---------- */
+/** 차트에 찍을 알림 자리 */
+export interface Mark { at: number; price: number }
 export type View =
-  | { t: "detail"; key: string }
+  | { t: "detail"; key: string; mark?: Mark }
+  | { t: "inbox" }
   | { t: "install" }
   | { t: "move" }
   | { t: "sell"; key: string; id: string }

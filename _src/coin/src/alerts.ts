@@ -1,5 +1,6 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
 import { exOf, hold, type ExId, getTicker, isNow, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
+import { addLog } from "./inbox";
 import { pushOn } from "./push";
 import { dirOf, met, moves, moveText, ringText, valueOf, type Rule } from "./rule";
 import { getState, subscribe, update, type Settings } from "./store";
@@ -58,15 +59,17 @@ export function sample(dir: "up" | "down") {
   speak("BTC 100,000,000 KRW", `업비트 · 100,000,000 KRW ${dir === "up" ? "이상" : "이하"} 도달`);
 }
 
-async function ring(title: string, body: string, tag: string, local = false) {
+async function ring(title: string, body: string, tag: string, local = false, go: { key?: string; price?: number } = {}) {
   const s = getState().settings;
+  const at = Date.now();
+  addLog([{ at, tag, title, body, ...go }]);
   speak(title, body);
   toast(title, body);
   // 잠금 화면 알림을 켰으면 휴대폰 알림창은 서버가 맡는다 (두 번 뜨지 않게)
   if ((s.push ? local : s.notify) && "Notification" in window && Notification.permission === "granted") {
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
-      await reg?.showNotification(title, { body, tag, icon: "./icon-192.png" });
+      await reg?.showNotification(title, { body, tag, icon: "./icon-192.png", data: { at, tag, ...go } });
     } catch {
       /* 화면 안 알림은 이미 떴다 */
     }
@@ -93,7 +96,7 @@ function check() {
     if (a.lastAt && now - a.lastAt < a.every * 60_000) continue;
     hit.push(a.id);
     const m = ringText(a, v, t.price, exOf(t.ex).name);
-    void ring(m.title, m.body, a.id, localOnly(a.key));
+    void ring(m.title, m.body, a.id, localOnly(a.key), { key: a.key, price: t.price });
   }
   if (hit.length)
     update((s) => ({ alerts: s.alerts.map((a) => (hit.includes(a.id) ? { ...a, lastAt: now, on: a.every > 0 } : a)) }));
@@ -117,7 +120,7 @@ function surge(s: Settings, now: number) {
       if (!list.length) continue;
       list.forEach((x) => told.set(dir + x.key, now));
       const m = moveText(exOf(ex).name, dir, list);
-      void ring(m.title, m.body, `jump-${ex}-${dir}`);
+      void ring(m.title, m.body, `jump-${ex}-${dir}`, false, { key: list.length === 1 ? list[0].key : undefined });
     }
   }
 }

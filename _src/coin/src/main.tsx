@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { startAlerts } from "./alerts";
 import { Detail } from "./detail";
 import { startHistory } from "./history";
+import { Inbox, startInbox, unread } from "./inbox";
 import { exOf, hold, loadFx, staleList } from "./market";
 import { MarketView } from "./market-view";
 import { AlertForm, AlertsView, AssetForm, AssetsView, Pick, SettingsView, InstallGuide, Move, Sales, SellForm } from "./mine";
@@ -110,16 +111,18 @@ function watchKeyboard() {
   v.addEventListener("scroll", set);
 }
 declare const __APP_VER__: string;
+/** 알림을 눌러 열었으면 인트로 없이 바로 그 코인을 보여 준다 */
+const viaAlert = startInbox();
 
 const TABS = [["market", "시세"], ["bell", "알림"], ["wallet", "자산"], ["gear", "설정"]] as const;
 const render = (v: View) =>
-  v.t === "detail" ? <Detail k={v.key} /> : v.t === "install" ? <InstallGuide /> : v.t === "move" ? <Move /> : v.t === "sales" ? <Sales /> : v.t === "sell" ? <SellForm k={v.key} id={v.id} /> : v.t === "pick" ? <Pick v={v} /> : v.t === "alert" ? <AlertForm k={v.key} id={v.id} /> : <AssetForm k={v.key} id={v.id} />;
+  v.t === "detail" ? <Detail k={v.key} mark={v.mark} /> : v.t === "inbox" ? <Inbox /> : v.t === "install" ? <InstallGuide /> : v.t === "move" ? <Move /> : v.t === "sales" ? <Sales /> : v.t === "sell" ? <SellForm k={v.key} id={v.id} /> : v.t === "pick" ? <Pick v={v} /> : v.t === "alert" ? <AlertForm k={v.key} id={v.id} /> : <AssetForm k={v.key} id={v.id} />;
 
 function App() {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("market");
   const [intro, setIntro] = useState(() => {
     try {
-      if (sessionStorage.getItem("ci") || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+      if (viaAlert || sessionStorage.getItem("ci") || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
       sessionStorage.setItem("ci", "1");
       return true;
     } catch {
@@ -127,6 +130,7 @@ function App() {
     }
   });
   const stack = useStack();
+  const news = useStore(unread);
   useAppearance();
   useEffect(() => void document.body.classList.toggle("lock", stack.length > 0), [stack.length > 0]);
   return (
@@ -141,6 +145,7 @@ function App() {
           <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => (setTab(id), scrollTo(0, 0))}>
             {tab === id && <motion.span layoutId="tab" className="tab-bg" transition={spring} />}
             <Icon n={id} /><span>{l}</span>
+            {id === "bell" && news > 0 && tab !== id && <motion.em className="dot-n num" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={spring} aria-label={`새 알림 ${news}개`}>{news > 9 ? "9+" : news}</motion.em>}
           </button>
         ))}
       </nav>

@@ -3,7 +3,7 @@ import { DurableObject } from "cloudflare:workers";
 import { FEEDS, type ExId, type Row } from "../coin/src/feeds";
 import { price } from "../coin/src/fmt";
 import names from "../coin/src/names.json";
-import { goodRule, KINDS, met, moves, moveText, ringText, signed, valueOf, type Kind } from "../coin/src/rule";
+import { goodRule, KINDS, met, moves, moveText, ringText, signed, touched, valueOf, type Edge, type Kind } from "../coin/src/rule";
 import { encrypt, goodEndpoint, newVapid, vapidHeader, type Vapid } from "./push";
 
 /** 한국 시간의 날짜와 자정부터 지난 분 */
@@ -21,6 +21,15 @@ const EX: Record<ExId, string> = {
   upbit: "업비트", bithumb: "빗썸", binance: "바이낸스", bybit: "바이비트", bybitf: "바이비트 선물", bitfinex: "비트파이넥스", coinbase: "코인베이스", coinone: "코인원",
   digitalx: "디지털엑스", htx: "HTX", htxf: "HTX 선물", okx: "OKX", okxf: "OKX 선물", kucoin: "쿠코인", gate: "Gate", mexc: "MEXC", bitget: "비트겟",
 };
+/** 1분 봉을 물어볼 수 있는 거래소: 목표에 가까운 알림은 20초 사이에 찍고 돌아온 가격까지 본다 */
+const MINUTE: Partial<Record<ExId, (base: string, quote: string) => string>> = {
+  upbit: (b, q) => `/v1/candles/minutes/1?count=3&market=${q}-${b}`, bithumb: (b, q) => `/v1/candles/minutes/1?count=3&market=${q}-${b}`,
+  binance: (b, q) => `/api/v3/klines?symbol=${encodeURIComponent(b + q)}&interval=1m&limit=3`,
+};
+/** 한 차례에 물어볼 1분 봉 수와, 목표까지 남은 폭 */
+const NEAR = { max: 6, gap: 0.03 };
+/** 알림함에 남기는 기간과 기기마다 남기는 수 */
+const LOG = { days: 14, max: 100 };
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; coin-prices)", Accept: "application/json" };
 
 async function getText(url: string) {
@@ -143,6 +152,8 @@ export default {
 };
 
 interface AlertRow { [k: string]: SqlStorageValue; id: string; endpoint: string; key: string; kind: Kind; dir: "up" | "down"; price: number; every: number; active: number; last: number; rev: number }
+interface Job { endpoint: string; title: string; body: string; tag: string; /** 누르면 열 코인과 그때 가격 */ key?: string; price?: number; done: () => void }
+export interface LogRow { [k: string]: SqlStorageValue; n: number; at: number; tag: string; title: string; body: string; key: string; price: number }
 interface Device { [k: string]: SqlStorageValue; endpoint: string; p256dh: string; auth: string; surge: number; /** 급등·급락: u 오름, d 내림, k 업비트, b 빗썸 */ jump: string; /** 브리핑 시각(한국 시간, 자정부터 분), -1 끔 */ brief: number; /** 마지막으로 보낸 날 */ bday: string; favs: string }
 
 export class Watch extends DurableObject<Env> {
@@ -161,6 +172,8 @@ export class Watch extends DurableObject<Env> {
       CREATE INDEX IF NOT EXISTS al_active ON al(active);
       CREATE TABLE IF NOT EXISTS stat(day TEXT, ex TEXT, n INTEGER, fail INTEGER, gap INTEGER, PRIMARY KEY(day, ex));
       CREATE TABLE IF NOT EXISTS move(id TEXT PRIMARY KEY, data TEXT, until INTEGER);
+      CREATE TABLE IF NOT EXISTS log(n INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT, at INTEGER, tag TEXT, title TEXT, body TEXT, key TEXT, price REAL);
+      CREATE INDEX IF NOT EXISTS log_dev ON log(endpoint, n);
       CREATE TABLE IF NOT EXISTS told(endpoint TEXT, key TEXT, at INTEGER, PRIMARY KEY(endpoint, key));`);
     // 먼저 만들어진 표에는 알림 종류 칸이 없다
     if (!this.sql.exec("SELECT 1 FROM pragma_table_info('al') WHERE name='kind'").toArray().length) this.sql.exec("ALTER TABLE al ADD COLUMN kind TEXT NOT NULL DEFAULT 'price'");
@@ -176,7 +189,7 @@ export class Watch extends DurableObject<Env> {
   }
   /** 점검용 가짜 기기(주소가 test- 로 시작)가 남아 있으면 지운다 */
   sweep() {
-    for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint LIKE 'https://web.push.apple.com/test-%'`);
+    for (const t of ["dev", "al", "told", "log"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint LIKE 'https://web.push.apple.com/test-%'`);
   }
   async survey() {
     const where = await getText("https://www.cloudflare.com/cdn-cgi/trace").then((t) => /colo=(\w+)/.exec(t)?.[1] ?? "").catch(() => "");
@@ -253,6 +266,7 @@ export class Watch extends DurableObject<Env> {
     if (Date.now() - (this.feed.get("okx")?.seen ?? 0) > 240_000) await this.load("okx", []).then(() => this.note("okx", true), () => this.note("okx", false));
     this.flush();
     this.keep();
+    this.sql.exec("DELETE FROM log WHERE at < ?", Date.now() - LOG.days * 864e5);
     await this.wake();
   }
   /** 1달러 = ? 원. 앱과 같은 곳에서 3시간마다 받는다 */
@@ -269,7 +283,12 @@ export class Watch extends DurableObject<Env> {
     return this.fx.rate || undefined;
   }
 
-  async sync(d: any): Promise<{ alerts: { id: string; on: boolean; lastAt: number; rev: number }[] } | { error: string }> {
+  /** 알림함에 남긴다. 폰이 꺼져 있어 못 받은 것도 앱을 열면 볼 수 있다 */
+  record(endpoint: string, tag: string, title: string, body: string, key = "", price = 0) {
+    this.sql.exec("INSERT INTO log(endpoint, at, tag, title, body, key, price) VALUES(?,?,?,?,?,?,?)", endpoint, Date.now(), tag, title, body, key, price);
+    this.sql.exec("DELETE FROM log WHERE endpoint=? AND n <= (SELECT n FROM log WHERE endpoint=? ORDER BY n DESC LIMIT 1 OFFSET ?)", endpoint, endpoint, LOG.max);
+  }
+  async sync(d: any): Promise<{ alerts: { id: string; on: boolean; lastAt: number; rev: number }[]; log: LogRow[] } | { error: string }> {
     const { endpoint, keys } = d.sub;
     if (!/^[\w-]{80,100}$/.test(keys?.p256dh ?? "") || !/^[\w-]{16,32}$/.test(keys?.auth ?? "")) return { error: "keys" };
     const known = this.sql.exec<Device>("SELECT * FROM dev WHERE endpoint=?", endpoint).toArray()[0];
@@ -297,7 +316,8 @@ export class Watch extends DurableObject<Env> {
       }
     });
     await this.wake();
-    return { alerts: this.sql.exec<AlertRow>("SELECT * FROM al WHERE endpoint=?", endpoint).toArray().map((r) => ({ id: r.id, on: !!r.active, lastAt: r.last, rev: r.rev })) };
+    return { alerts: this.sql.exec<AlertRow>("SELECT * FROM al WHERE endpoint=?", endpoint).toArray().map((r) => ({ id: r.id, on: !!r.active, lastAt: r.last, rev: r.rev })),
+      log: this.sql.exec<LogRow>("SELECT n, at, tag, title, body, key, price FROM log WHERE endpoint=? AND n>? ORDER BY n", endpoint, Number.isSafeInteger(d.logN) ? d.logN : 0).toArray() };
   }
   /** 폰 옮기기: 앱이 잠근 내용을 10분만 맡아 두고, 한 번 꺼내 가면 지운다 */
   put(id: string, data: string) {
@@ -312,7 +332,7 @@ export class Watch extends DurableObject<Env> {
     return r && r.until > Date.now() ? r.data : null;
   }
   off(endpoint: string) {
-    for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint=?`, endpoint);
+    for (const t of ["dev", "al", "told", "log"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint=?`, endpoint);
     return { ok: true };
   }
   async test(endpoint: string, brief = false) {
@@ -365,7 +385,10 @@ export class Watch extends DurableObject<Env> {
       if (!m) return;
       const r = await this.send(d, m.title, m.body, "brief", 3600);
       if (r === "gone") this.off(d.endpoint);
-      else if (r === "ok") this.sql.exec("UPDATE dev SET bday=? WHERE endpoint=?", t.day, d.endpoint);
+      else if (r === "ok") {
+        this.sql.exec("UPDATE dev SET bday=? WHERE endpoint=?", t.day, d.endpoint);
+        this.record(d.endpoint, "brief", m.title, m.body);
+      }
     }));
   }
   world: { at: number; body: Promise<{ krw: number; won: number | undefined; day: Map<string, { p: number; r: number }> }> } | null = null;
@@ -408,6 +431,21 @@ export class Watch extends DurableObject<Env> {
     }
     return f.parse(JSON.parse(await patient(ex, path)));
   }
+  /** 목표에 가까운 알림만 1분 봉으로 최고·최저가를 본다. 못 받으면 그냥 지금 가격만 본다 */
+  async minutes(keys: string[]): Promise<Map<string, Edge[]>> {
+    const out = new Map<string, Edge[]>();
+    await Promise.all(keys.map(async (k) => {
+      const [ex, base, quote] = k.split("|") as [ExId, string, string];
+      try {
+        const slow = new Promise<never>((_, no) => setTimeout(() => no(new Error("slow")), 5000));
+        const bars = FEEDS[ex].bars(JSON.parse(await Promise.race([getText(FEEDS[ex].host + MINUTE[ex]!(base, quote)), slow])));
+        out.set(k, bars.map((b) => ({ from: b[0], hi: b[2], lo: b[3] })));
+      } catch (e) {
+        console.warn("minute", k, String(e).slice(0, 60));
+      }
+    }));
+    return out;
+  }
   async check() {
     const alerts = this.sql.exec<AlertRow>("SELECT * FROM al WHERE active=1").toArray();
     const surge = this.sql.exec<Device>("SELECT * FROM dev WHERE surge>0").toArray();
@@ -416,7 +454,7 @@ export class Watch extends DurableObject<Env> {
     big.forEach((ex) => need.add(ex));
     const prem = alerts.some((a) => a.kind === "prem");
     if (prem) need.add("binance");
-    const px = new Map<string, number>(), rate = new Map<string, number>(), bad: string[] = [];
+    const px = new Map<string, number>(), rate = new Map<string, number>(), ends = new Map<string, [hi: number, lo: number, open: number]>(), bad: string[] = [];
     await Promise.all([...need].map(async (ex) => {
       try {
         const rows = this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key), ex === "bithumb" && big.has(ex));
@@ -425,6 +463,7 @@ export class Watch extends DurableObject<Env> {
           if (!(r[2] > 0)) continue;
           px.set(`${ex}|${r[0]}|${r[1]}`, r[2]);
           rate.set(`${ex}|${r[0]}|${r[1]}`, r[3] > 0 ? r[2] / r[3] - 1 : 0);
+          ends.set(`${ex}|${r[0]}|${r[1]}`, [r[4], r[5], r[3]]);
         }
         this.note(ex, true);
       } catch (e) {
@@ -435,16 +474,37 @@ export class Watch extends DurableObject<Env> {
     const now = Date.now();
     this.last = { at: now, exchanges: [...need], failed: bad };
     const won = prem ? ((await this.usdKrw()) ?? px.get("upbit|USDT|KRW")) : undefined;
-    const jobs: { endpoint: string; title: string; body: string; tag: string; done: () => void }[] = [];
-    for (const a of alerts) {
-      if (a.last && now - a.last < a.every * 60_000) continue;
-      const p = px.get(a.key), [ex, base] = a.key.split("|");
-      const v = valueOf(a, p ? { price: p, rate: rate.get(a.key)! } : undefined, px.get(`binance|${base}|USDT`), won);
-      if (!p || v == null || !met(a, v)) continue;
+    const jobs: Job[] = [], miss: { a: AlertRow; p: number; gap: number }[] = [];
+    const ring = (a: AlertRow, v: number, p: number, back?: number) => {
+      const ex = a.key.split("|")[0] as ExId;
       jobs.push({
-        endpoint: a.endpoint, tag: a.id, ...ringText(a, v, p, EX[ex as ExId]),
+        endpoint: a.endpoint, tag: a.id, key: a.key, price: p, ...ringText(a, v, p, EX[ex], back),
         done: () => this.sql.exec("UPDATE al SET last=?, active=? WHERE endpoint=? AND id=? AND rev=?", now, a.every > 0 ? 1 : 0, a.endpoint, a.id, a.rev),
       });
+    };
+    for (const a of alerts) {
+      if (a.last && now - a.last < a.every * 60_000) continue;
+      const p = px.get(a.key), base = a.key.split("|")[1];
+      const v = valueOf(a, p ? { price: p, rate: rate.get(a.key)! } : undefined, px.get(`binance|${base}|USDT`), won);
+      if (!p || v == null) continue;
+      if (met(a, v)) ring(a, v, p);
+      else if (a.kind !== "prem") miss.push({ a, p, gap: a.kind === "price" ? Math.abs(a.price / p - 1) : Math.abs(a.price - v) / 100 });
+    }
+    // 지난 차례보다 하루 최고가가 높아졌거나 최저가가 낮아졌으면, 그 값은 그 사이에 찍은 것이다
+    const was = this.get<Record<string, [at: number, hi: number, lo: number]>>("ends") ?? {}, next: typeof was = {};
+    for (const { key } of alerts) {
+      const e = ends.get(key);
+      if (e) next[key] = [now, e[0], e[1]];
+      else if (was[key]) next[key] = was[key];
+    }
+    this.set("ends", next);
+    const close = [...new Set(miss.filter((m) => m.gap <= NEAR.gap && MINUTE[m.a.key.split("|")[0] as ExId]).sort((x, y) => x.gap - y.gap).map((m) => m.a.key))].slice(0, NEAR.max);
+    const bars = await this.minutes(close);
+    for (const { a, p } of miss) {
+      const [hi, lo, open] = ends.get(a.key)!, w = was[a.key], edges = [...(bars.get(a.key) ?? [])];
+      if (w && now - w[0] < 600_000) edges.push({ from: w[0], hi: hi > w[1] ? hi : 0, lo: lo < w[2] ? lo : 0 });
+      const hit = touched(a, edges, open, Math.max(a.rev, a.last ? a.last + a.every * 60_000 : 0));
+      if (hit) ring(a, a.kind === "price" ? hit : (hit / open - 1) * 100, hit, p);
     }
     this.keep();
     if (big.size) jobs.push(...this.surge(surge, big, px, now));
@@ -453,14 +513,18 @@ export class Watch extends DurableObject<Env> {
     await Promise.all(jobs.slice(0, 25).map(async (j) => {
       const dev = this.sql.exec<Device>("SELECT * FROM dev WHERE endpoint=?", j.endpoint).toArray()[0];
       if (!dev) return;
-      const r = await this.send(dev, j.title, j.body, j.tag);
+      // 가격 알림은 폰이 꺼져 있어도 여섯 시간 동안 기다렸다가 전한다 (늦게 온 것은 울린 시각을 함께 보여 준다)
+      const r = await this.send(dev, j.title, j.body, j.tag, j.price ? 6 * 3600 : 600, j);
       if (r === "gone") this.off(j.endpoint);
-      else if (r === "ok") j.done();
+      else if (r === "ok") {
+        j.done();
+        this.record(j.endpoint, j.tag, j.title, j.body, j.key, j.price);
+      }
     }));
   }
   /** 10분 넘게 가격을 못 받는 거래소는 멈췄다고 한 번 알리고, 풀리면 다시 알린다 */
   outage(alerts: AlertRow[], surge: Device[], need: Set<ExId>, now: number) {
-    const jobs: { endpoint: string; title: string; body: string; tag: string; done: () => void }[] = [];
+    const jobs: Job[] = [];
     const told = this.sql.exec<{ endpoint: string; key: string }>("SELECT endpoint, key FROM told WHERE key LIKE 'down:%'").toArray();
     for (const ex of new Set([...need, ...told.map((t) => t.key.slice(5) as ExId)])) {
       const uses = new Set(alerts.filter((a) => a.key.startsWith(ex + "|") || (ex === "binance" && a.kind === "prem")).map((a) => a.endpoint));
@@ -479,7 +543,7 @@ export class Watch extends DurableObject<Env> {
   }
   /** 급등·급락: 최근 5분의 최저·최고가와 견준다. 같은 코인은 30분에 한 번 */
   surge(devs: Device[], big: Set<"upbit" | "bithumb">, px: Map<string, number>, now: number) {
-    const jobs: { endpoint: string; title: string; body: string; tag: string; done: () => void }[] = [];
+    const jobs: Job[] = [];
     this.sql.exec("DELETE FROM told WHERE (key LIKE 'jump:%' OR key LIKE 'upbit|%') AND at < ?", now - 30 * 60_000);
     const told = new Set(this.sql.exec<{ endpoint: string; key: string }>("SELECT endpoint, key FROM told WHERE key LIKE 'jump:%'").toArray().map((x) => x.endpoint + x.key));
     for (const ex of big) {
@@ -494,18 +558,18 @@ export class Watch extends DurableObject<Env> {
         if (all.length) for (const d of devs) {
           if (!d.jump.includes(CODE[ex]) || !d.jump.includes(dir[0])) continue;
           const tell = all.filter((x) => Math.abs(x.r) >= d.surge && !told.has(d.endpoint + `jump:${dir}:` + x.key));
-          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
+          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, key: tell.length === 1 ? tell[0].key : undefined, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
         }
       }
     }
     return jobs;
   }
-  async send(d: Device, title: string, body: string, tag: string, ttl = 600): Promise<"ok" | "gone" | "fail"> {
+  async send(d: Device, title: string, body: string, tag: string, ttl = 600, go: { key?: string; price?: number } = {}): Promise<"ok" | "gone" | "fail"> {
     try {
       const r = await fetch(d.endpoint, {
         method: "POST", signal: AbortSignal.timeout(9000),
         headers: { TTL: String(ttl), Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await vapidHeader(await this.vapid(), d.endpoint, SITE + "/coin/") },
-        body: await encrypt(JSON.stringify({ title, body, tag }), d.p256dh, d.auth),
+        body: await encrypt(JSON.stringify({ title, body, tag, at: Date.now(), key: go.key, price: go.price }), d.p256dh, d.auth),
       });
       if (r.ok) return "ok";
       console.warn("push", r.status, (await r.text()).slice(0, 120));

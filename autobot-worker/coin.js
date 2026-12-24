@@ -1,7 +1,7 @@
-// worker.ts
+// coin-worker/worker.ts
 import { DurableObject } from "cloudflare:workers";
 
-// ../coin/src/feeds.ts
+// coin/src/feeds.ts
 var N = Number;
 var per = (a, b, c, d, e) => ({ "1d": a, "1w": b, "1m": c, "3m": d, "1y": e });
 var split = (s, quotes) => {
@@ -174,7 +174,7 @@ var FEEDS = {
   }
 };
 
-// ../coin/src/fmt.ts
+// coin/src/fmt.ts
 var nf = (min, max) => new Intl.NumberFormat("ko-KR", { minimumFractionDigits: min, maximumFractionDigits: max });
 var F = Array.from({ length: 13 }, (_, i) => nf(0, i));
 var F2 = nf(2, 2);
@@ -188,10 +188,10 @@ function price(p, quote) {
   return F[Math.min(12, 4 - Math.floor(Math.log10(a)))].format(p);
 }
 
-// ../coin/src/names.json
+// coin/src/names.json
 var names_default = { "0G": "제로지", "1INCH": "1인치네트워크", "2Z": "더블제로", A: "볼타", A8: "에인션트8", AAVE: "에이브", ACE: "퓨저니스트", ACH: "알케미페이", ACM: "AC밀란", ACS: "액세스프로토콜", ACU: "아큐라스트", ADA: "에이다", ADP: "어댑터토큰", AEON: "이온", AERO: "에어로드롬파이낸스", AFC: "아스날", AGI: "델리시움", AGLD: "어드벤처골드", AHT: "아하토큰", AI: "젠신", AIA: "디에이전트에이아이", AIOZ: "아이오즈네트워크", AKT: "아카시네트워크", AL: "아치루트", ALGO: "알고랜드", ALICE: "마이네이버앨리스", ALLO: "알로라", ALT: "알트레이어", AMO: "아모코인", AMP: "앰프", AMP2: "앰프", ANIME: "애니메코인", ANKR: "앵커", APE: "에이프코인", API3: "에이피아이쓰리", APT: "앱토스", AR: "알위브", ARB: "아비트럼", ARDR: "아더", ARK: "아크", ARKM: "아캄", ARPA: "알파", ARX: "아르키움", ASTER: "아스터", ASTR: "아스타", AT: "아프로", ATH: "에이셔", ATM: "아틀레티코마드리드", ATOM: "코스모스", AUCTION: "바운스토큰", AUDIO: "오디우스", AVA: "트라발라", AVAIL: "어베일", AVAX: "아발란체", AVL: "아발론", AVNT: "베란타", AWE: "에이더블유이", AXIS: "액시스로보틱스", AXL: "엑셀라", AXS: "엑시인피니티", AZTEC: "아즈텍", B3: "비쓰리", BABY: "바빌론", BANK: "로렌조프로토콜", BAR: "FC바르셀로나", BARD: "롬바드", BASED: "베이스드", BAT: "베이직어텐션토큰", BB: "바운스빗", BCH: "비트코인캐시", BEAM: "빔", BEL: "벨라프로토콜", BERA: "베라체인", BFC: "바이프로스트", BICO: "바이코노미", BIGTIME: "빅타임", BILL: "빌리언즈", BIO: "바이오프로토콜", BIOT: "바이오패스포트", BIRB: "문버드", BLEND: "플루언트", BLESS: "블레스", BLUE: "블루핀", BMT: "버블맵스", BNB: "비앤비", BNT: "뱅코르", BOB: "비오비", BOBA: "보바토큰", BONK: "봉크", BORA: "보라", BOUNTY: "체인바운티", BR: "베드록", BRETT: "브렛", BREV: "브레비스", BSB: "블록스트리트", BSV: "비트코인에스브이", BTC: "비트코인", BTR: "비트레이어", BTT: "비트토렌트", BTW: "비트웨이", C: "체인베이스토큰", C98: "코인98", CAKE: "팬케이크스왑", CAP: "캡", CARDS: "콜렉터크립트", CARV: "카브", CASHCAT: "캐시캣", CBK: "코박토큰", CC: "캔톤", CELO: "셀로", CELR: "셀러네트워크", CFG: "센트리퓨즈", CFX: "콘플럭스", CHECK: "체크메이트", CHIP: "유에스디에이아이", CHR: "크로미아", CHZ: "칠리즈", CITY: "맨체스터시티", CKB: "너보스", CLEAR: "클리어풀", COMP: "컴파운드", COOKIE: "쿠키다오", COS: "콘텐토스", COTI: "코티", COW: "카우프로토콜", CP: "클러스터프로토콜", CRO: "크로노스", CRTS: "크라토스", CRV: "커브", CSPR: "캐스퍼", CT: "콘크리트", CTC: "크레딧코인", CTK: "셴투", CTR: "시트레아", CTSI: "카르테시", CVC: "시빅", CYBER: "사이버", CYS: "싸이식", DAO: "다오메이커", DATA: "데이터네트워크", DBR: "디브릿지", DEBIT: "텔러파이낸스", DEEP: "딥북", DEXE: "딕시", DGAI: "디그리드에이아이", DGB: "디지바이트", DIA: "디아", DKA: "디카르고", DNA: "네오소울", DOGE: "도지코인", DOOD: "두들즈", DOS: "댑오에스", DOT: "폴카닷", DRV: "디라이브", DYDX: "디와이디엑스", EDEN: "오픈에덴", EDGE: "디피니티브", EDGEX: "엣지엑스", EDU: "오픈캠퍼스", EGLD: "멀티버스엑스", EIGEN: "아이겐클라우드", EL: "엘리시아", ELF: "엘프", ELSA: "헤이엘사", ENA: "에테나", ENJ: "엔진코인", ENS: "이더리움네임서비스", ENSO: "엔소", EPT: "밸런스", ERA: "칼데라", ESP: "에스프레소", ETC: "이더리움클래식", ETH: "이더리움", ETHFI: "이더파이", EUL: "오일러", EURC: "이유알코인", F: "신퓨처스", FCT2: "피르마체인", FDUSD: "에프디유에스디", FF: "팔콘파이낸스", FHE: "마인드네트워크", FIGHT: "파이트", FIL: "파일코인", FLOCK: "플록", FLOKI: "플로키", FLR: "플레어", FLUID: "플루이드", FLUX: "플럭스", FOLD: "인터폴드", FORT: "포르타", FRAX: "프랙스", G: "그래비티", GAME2: "게임빌드", GAS: "가스", GEN: "젠레이어", GEOD: "지오드넷", GHX: "게이머코인", GLM: "골렘", GLMR: "문빔", GMT: "스테픈", GMX: "지엠엑스", GNO: "노시스", GPS: "고플러스", GRAM: "그램", GRASS: "그래스", GRND: "슈퍼워크", GRT: "더그래프", GRVT: "그래비티토큰", GTC: "깃코인", GWEI: "이더가스", HAEDAL: "해달프로토콜", HBAR: "헤데라", HEMI: "헤미", HFT: "해시플로우", HIVE: "하이브", HNT: "헬륨", HOLO: "홀로월드에이아이", HOME: "디파이앱", HP: "히포프로토콜", HPP: "하우스파티프로토콜", HUMA: "후마파이낸스", HUNT: "헌트", HYPE: "하이퍼리퀴드", HYPER: "하이퍼레인", ICNT: "임파서블클라우드네트워크", ICP: "인터넷컴퓨터", ID: "스페이스아이디", ILV: "일루비움", IMX: "이뮤터블엑스", IN: "인피닛", INIT: "이니시아", INJ: "인젝티브", INTER: "인터밀란", IO: "아이오넷", IOST: "아이오에스티", IOTA: "아이오타", IOTX: "아이오텍스", IQ: "아이큐", IRYS: "아이리스", JOE: "조", JPYC: "제이피와이코인", JST: "저스트", JTO: "지토", JUP: "주피터", JUV: "유벤투스", KAIA: "카이아", KAITO: "카이토", KAT: "카타나", KAVA: "카바", KERNEL: "커널다오", KGEN: "케이젠", KITE: "카이트", KMNO: "카미노파이낸스", KNC: "카이버네트워크", KNTQ: "키네틱", KSM: "쿠사마", LA: "라그랑주", LAYER: "솔레이어", LDO: "리도다오", LINEA: "리네아", LINK: "체인링크", LISTA: "리스타다오", LIT: "라이터", LM: "레저메타", LPT: "라이브피어", LSK: "리스크", LWP: "루미웨이브프로토콜", MAGIC: "매직", MAGMA: "마그마파이낸스", MANA: "디센트럴랜드", MANTA: "만타네트워크", MAPO: "맵프로토콜", MASK: "마스크네트워크", MAV: "매버릭프로토콜", MAY: "메이플라워", MBL: "무비블록", MBX: "마브렉스", ME: "매직에덴", MED: "메디블록", MEGA: "메가이더", MEME: "밈코인", MEME2: "밈코인", MERL: "멀린체인", MET: "메테오라", MET2: "메테오라", META: "메타디움", META2: "메타다오", METIS: "메티스다오", MEV: "미버스", MEW: "캣인어독스월드", MINA: "미나", MIRA: "미라네트워크", MLK: "밀크", MMT: "모멘텀", MNT: "맨틀", MOC: "모스코인", MOCA: "모카네트워크", MON: "모나드", MOODENG: "무뎅", MORPHO: "모포", MOVE: "무브먼트", MPLX: "메타플렉스", MTL: "메탈", MVC: "마일벌스", MVL: "엠블", NCT: "폴리스웜", NEAR: "니어프로토콜", NEO: "네오", NEWT: "뉴턴프로토콜", NEX: "넥서스", NEXO: "넥소", NFT: "에이아이앤에프티", NIL: "닐리온", NMR: "뉴메레르", NOT: "낫코인", NXPC: "넥스페이스", O: "오원익스체인지", OBSR: "옵저버", OBT: "오비터파이낸스", OCEAN: "오션프로토콜", OGN: "오리진프로토콜", ON: "오로치네트워크", ONDO: "온도파이낸스", ONG: "온톨로지가스", ONT: "온톨로지", OP: "옵티미즘", OPEN: "오픈렛저", OPG: "오픈그라디언트", ORBS: "오브스", ORCA: "오르카", ORDER: "오덜리", OSMO: "오스모시스", OUSD: "오픈유에스디", PARTI: "파티클네트워크", PAXG: "팍스골드", PCI: "페이코인", PEAQ: "피크", PENDLE: "펜들", PENGU: "펏지펭귄", PEPE: "페페", PHA: "팔라네트워크", PIEVERSE: "파이버스", PLUME: "플룸", POD: "돌핀", POKT: "포켓네트워크", POL: "폴리곤에코시스템토큰", POLYX: "폴리매쉬", PONKE: "폰케", PONS: "폰즈", POPCAT: "팝캣", POWR: "파워렛저", PRL: "펄", PROM: "프롬", PROMPT: "웨이파인더", PROS: "파로스", PROVE: "서싱트", PSG: "파리생제르맹", PUFFER: "퍼퍼", PUMP: "펌프펀", PUMPBTC: "펌프", PUNDIX: "펀디엑스", PYBOBO: "카피보보", PYR: "불칸포지드", PYTH: "피스네트워크", PYUSD: "페이팔유에스디", Q: "쿼크에이아이", QKC: "쿼크체인", QNT: "퀀트", QTUM: "퀀텀", QUID: "스퀴드", RAD: "래드웍스", RAY: "레이디움", RE: "리", RED: "레드스톤", REI: "레이", RENDER: "렌더토큰", REQ: "리퀘스트", REZ: "렌조", RITUAL: "리추얼", RLC: "아이젝", RLUSD: "리플유에스디", ROA: "로아코어", ROBO: "패브릭프로토콜", RON: "로닌", RPL: "로켓풀", RSR: "리저브라이트", S: "소닉", SAFE: "세이프", SAHARA: "사하라에이아이", SANC: "생텀", SAND: "샌드박스", SAPIEN: "사피엔", SC: "시아코인", SCR: "스크롤", SD: "스테이더", SEI: "세이", SENT: "센티언트", SFP: "세이프팔", SHELL: "마이쉘", SHIB: "시바이누", SIGN: "사인", SIX: "식스", SKL: "스케일", SKR: "시커", SKY: "스카이프로토콜", SLX: "솔스티스", SNT: "스테이터스네트워크토큰", SOL: "솔라나", SOLV: "솔브프로토콜", SOMI: "솜니아", SONIC: "소닉SVM", SOON: "쑨", SPACE: "스페이스코인", SPK: "스파크", SPX: "에스피엑스6900", SQD: "서브스퀴드", STABLE: "스테이블", STEEM: "스팀", STRAX: "저트라", STRK: "스타크넷", STRN: "새턴", STX: "스택스", SUI: "수이", SUN: "썬", SUPER: "슈퍼버스", SUSHI: "스시스왑", SWAP: "트러스트스왑", SWELL: "스웰네트워크", SXT: "스페이스앤드타임", SYRUP: "메이플파이낸스", T: "쓰레스홀드", TAIKO: "타이코", TAO: "비트텐서", TAVA: "알타바", TDROP: "티드랍", TFUEL: "쎄타퓨엘", THE: "테나", THETA: "쎄타토큰", THQ: "테오릭", TIA: "셀레스티아", TOKAMAK: "토카막네트워크", TOSHI: "토시", TOWNS: "타운즈", TRAC: "오리진트레일", TRB: "텔러", TREE: "트리하우스", TRUMP: "오피셜트럼프", TRUST: "인튜이션", TRX: "트론", TURBO: "터보", TUSD: "트루USD", UB: "유니베이스", UMA: "우마", UNI: "유니스왑", UOS: "울트라", UP: "슈퍼폼", UP2: "슈퍼폼", US: "탈루스", USD1: "월드리버티파이낸셜유에스디", USDC: "유에스디코인", USDE: "유에스디이", USDG: "글로벌달러", USDP: "팍스달러", USDS: "유에스디에스", USDT: "테더", USELESS: "유즈리스", VAL: "밸리디티", VANA: "바나", VERONA: "베로나", VET: "비체인", VIRTUAL: "버추얼프로토콜", VTHO: "비토르토큰", VVV: "베니스토큰", W: "웜홀", WAL: "월러스", WAVES: "웨이브", WAXL: "엑셀라", WAXP: "왁스", WCT: "월렛커넥트", WET: "휴미디파이", WIF: "도그위프햇", WLD: "월드코인", WLFI: "월드리버티파이낸셜", WNCG: "랩트나인크로니클골드", WOO: "우", XAI: "자이", XAN: "아노마", XAUT: "테더골드", XCN: "오닉스코인", XDP: "도플러파이낸스", XEC: "이캐시", XLM: "스텔라루멘", XPL: "플라즈마", XPLA: "콘엑스", XPR: "엑스피알네트워크", XRP: "엑스알피", XTER: "엑스테리오", XTZ: "테조스", XVS: "비너스", XYO: "엑스와이오", YB: "일드베이시스", YFI: "연파이낸스", YGG: "일드길드게임즈", ZAMA: "자마", ZBT: "제로베이스", ZEST: "제스트프로토콜", ZETA: "제타체인", ZK: "지케이싱크", ZKC: "바운드리스", ZKP: "지케이패스", ZORA: "조라", ZRC: "저킷", ZRO: "레이어제로", ZRX: "제로엑스" };
 
-// ../coin/src/rule.ts
+// coin/src/rule.ts
 var KINDS = ["price", "pct", "prem"];
 var signed = (n2) => (n2 > 0 ? "+" : "") + Number(n2.toFixed(2)) + "%";
 var canPrem = (key) => /^(upbit|bithumb)\|.+\|KRW$/.test(key) && !/\|USD[TC]\|/.test(key);
@@ -214,12 +214,20 @@ function ruleText(a) {
   const end = a.dir === "up" ? "이상" : "이하", quote = a.key.split("|")[2];
   return a.kind === "price" ? `${price(a.price, quote)} ${quote} ${end}` : `${a.kind === "pct" ? "등락률" : "프리미엄"} ${signed(a.price)} ${end}`;
 }
-function ringText(a, v, now, ex) {
+function ringText(a, v, now, ex, back) {
   const [, base, quote] = a.key.split("|");
   return {
     title: a.kind === "prem" ? `${base} 프리미엄 ${signed(v)}` : a.kind === "pct" ? `${base} ${signed(v)}` : `${base} ${price(now, quote)} ${quote}`,
-    body: `${ex} · ${a.kind === "price" ? "" : `지금 ${price(now, quote)} ${quote} · `}${ruleText(a)} 도달`
+    body: `${ex} · ${a.kind === "price" || back != null ? "" : `지금 ${price(now, quote)} ${quote} · `}${ruleText(a)} 도달${back == null ? "" : ` · 잠깐 닿고 지금 ${price(back, quote)} ${quote}`}`
   };
+}
+function touched(a, edges, open, since) {
+  if (a.kind === "prem") return null;
+  for (const e of edges) {
+    const p = a.dir === "up" ? e.hi : e.lo;
+    if (e.from >= since && p > 0 && met(a, a.kind === "price" ? p : open > 0 ? (p / open - 1) * 100 : null)) return p;
+  }
+  return null;
 }
 function moves(past, now, limit, dir) {
   const out = [];
@@ -236,7 +244,7 @@ var moveText = (ex, dir, list) => ({
   body: list.slice(0, 4).map((x) => `${x.key.split("|")[1]} ${x.r > 0 ? "+" : ""}${x.r.toFixed(1)}%`).join(", ") + (list.length > 4 ? ` 외 ${list.length - 4}개` : "") + " · 최근 5분"
 });
 
-// push.ts
+// coin-worker/push.ts
 var enc = new TextEncoder();
 var b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 var unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
@@ -285,7 +293,7 @@ function goodEndpoint(s) {
   }
 }
 
-// worker.ts
+// coin-worker/worker.ts
 var kst = (at = Date.now()) => {
   const d = new Date(at + 9 * 36e5);
   return { day: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() };
@@ -313,6 +321,13 @@ var EX = {
   mexc: "MEXC",
   bitget: "비트겟"
 };
+var MINUTE = {
+  upbit: (b, q) => `/v1/candles/minutes/1?count=3&market=${q}-${b}`,
+  bithumb: (b, q) => `/v1/candles/minutes/1?count=3&market=${q}-${b}`,
+  binance: (b, q) => `/api/v3/klines?symbol=${encodeURIComponent(b + q)}&interval=1m&limit=3`
+};
+var NEAR = { max: 6, gap: 0.03 };
+var LOG = { days: 14, max: 100 };
 var UA = { "User-Agent": "Mozilla/5.0 (compatible; coin-prices)", Accept: "application/json" };
 async function getText(url) {
   const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(9e3) });
@@ -444,6 +459,8 @@ var Watch = class extends DurableObject {
       CREATE INDEX IF NOT EXISTS al_active ON al(active);
       CREATE TABLE IF NOT EXISTS stat(day TEXT, ex TEXT, n INTEGER, fail INTEGER, gap INTEGER, PRIMARY KEY(day, ex));
       CREATE TABLE IF NOT EXISTS move(id TEXT PRIMARY KEY, data TEXT, until INTEGER);
+      CREATE TABLE IF NOT EXISTS log(n INTEGER PRIMARY KEY AUTOINCREMENT, endpoint TEXT, at INTEGER, tag TEXT, title TEXT, body TEXT, key TEXT, price REAL);
+      CREATE INDEX IF NOT EXISTS log_dev ON log(endpoint, n);
       CREATE TABLE IF NOT EXISTS told(endpoint TEXT, key TEXT, at INTEGER, PRIMARY KEY(endpoint, key));`);
     if (!this.sql.exec("SELECT 1 FROM pragma_table_info('al') WHERE name='kind'").toArray().length) this.sql.exec("ALTER TABLE al ADD COLUMN kind TEXT NOT NULL DEFAULT 'price'");
     const cols = new Set(this.sql.exec("SELECT name FROM pragma_table_info('dev')").toArray().map((x) => x.name));
@@ -458,7 +475,7 @@ var Watch = class extends DurableObject {
   }
   /** 점검용 가짜 기기(주소가 test- 로 시작)가 남아 있으면 지운다 */
   sweep() {
-    for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint LIKE 'https://web.push.apple.com/test-%'`);
+    for (const t of ["dev", "al", "told", "log"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint LIKE 'https://web.push.apple.com/test-%'`);
   }
   async survey() {
     const where = await getText("https://www.cloudflare.com/cdn-cgi/trace").then((t) => /colo=(\w+)/.exec(t)?.[1] ?? "").catch(() => "");
@@ -532,6 +549,7 @@ var Watch = class extends DurableObject {
     if (Date.now() - (this.feed.get("okx")?.seen ?? 0) > 24e4) await this.load("okx", []).then(() => this.note("okx", true), () => this.note("okx", false));
     this.flush();
     this.keep();
+    this.sql.exec("DELETE FROM log WHERE at < ?", Date.now() - LOG.days * 864e5);
     await this.wake();
   }
   /** 1달러 = ? 원. 앱과 같은 곳에서 3시간마다 받는다 */
@@ -545,6 +563,11 @@ var Watch = class extends DurableObject {
       }
     }
     return this.fx.rate || void 0;
+  }
+  /** 알림함에 남긴다. 폰이 꺼져 있어 못 받은 것도 앱을 열면 볼 수 있다 */
+  record(endpoint, tag, title, body, key = "", price2 = 0) {
+    this.sql.exec("INSERT INTO log(endpoint, at, tag, title, body, key, price) VALUES(?,?,?,?,?,?,?)", endpoint, Date.now(), tag, title, body, key, price2);
+    this.sql.exec("DELETE FROM log WHERE endpoint=? AND n <= (SELECT n FROM log WHERE endpoint=? ORDER BY n DESC LIMIT 1 OFFSET ?)", endpoint, endpoint, LOG.max);
   }
   async sync(d) {
     const { endpoint, keys } = d.sub;
@@ -583,7 +606,10 @@ var Watch = class extends DurableObject {
       }
     });
     await this.wake();
-    return { alerts: this.sql.exec("SELECT * FROM al WHERE endpoint=?", endpoint).toArray().map((r) => ({ id: r.id, on: !!r.active, lastAt: r.last, rev: r.rev })) };
+    return {
+      alerts: this.sql.exec("SELECT * FROM al WHERE endpoint=?", endpoint).toArray().map((r) => ({ id: r.id, on: !!r.active, lastAt: r.last, rev: r.rev })),
+      log: this.sql.exec("SELECT n, at, tag, title, body, key, price FROM log WHERE endpoint=? AND n>? ORDER BY n", endpoint, Number.isSafeInteger(d.logN) ? d.logN : 0).toArray()
+    };
   }
   /** 폰 옮기기: 앱이 잠근 내용을 10분만 맡아 두고, 한 번 꺼내 가면 지운다 */
   put(id, data) {
@@ -598,7 +624,7 @@ var Watch = class extends DurableObject {
     return r && r.until > Date.now() ? r.data : null;
   }
   off(endpoint) {
-    for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint=?`, endpoint);
+    for (const t of ["dev", "al", "told", "log"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint=?`, endpoint);
     return { ok: true };
   }
   async test(endpoint, brief = false) {
@@ -647,7 +673,10 @@ var Watch = class extends DurableObject {
       if (!m) return;
       const r = await this.send(d, m.title, m.body, "brief", 3600);
       if (r === "gone") this.off(d.endpoint);
-      else if (r === "ok") this.sql.exec("UPDATE dev SET bday=? WHERE endpoint=?", t.day, d.endpoint);
+      else if (r === "ok") {
+        this.sql.exec("UPDATE dev SET bday=? WHERE endpoint=?", t.day, d.endpoint);
+        this.record(d.endpoint, "brief", m.title, m.body);
+      }
     }));
   }
   world = null;
@@ -690,6 +719,21 @@ ${own}` : line };
     }
     return f.parse(JSON.parse(await patient(ex, path)));
   }
+  /** 목표에 가까운 알림만 1분 봉으로 최고·최저가를 본다. 못 받으면 그냥 지금 가격만 본다 */
+  async minutes(keys) {
+    const out = /* @__PURE__ */ new Map();
+    await Promise.all(keys.map(async (k) => {
+      const [ex, base, quote] = k.split("|");
+      try {
+        const slow = new Promise((_, no) => setTimeout(() => no(new Error("slow")), 5e3));
+        const bars = FEEDS[ex].bars(JSON.parse(await Promise.race([getText(FEEDS[ex].host + MINUTE[ex](base, quote)), slow])));
+        out.set(k, bars.map((b) => ({ from: b[0], hi: b[2], lo: b[3] })));
+      } catch (e) {
+        console.warn("minute", k, String(e).slice(0, 60));
+      }
+    }));
+    return out;
+  }
   async check() {
     const alerts = this.sql.exec("SELECT * FROM al WHERE active=1").toArray();
     const surge = this.sql.exec("SELECT * FROM dev WHERE surge>0").toArray();
@@ -698,7 +742,7 @@ ${own}` : line };
     big.forEach((ex) => need.add(ex));
     const prem = alerts.some((a) => a.kind === "prem");
     if (prem) need.add("binance");
-    const px = /* @__PURE__ */ new Map(), rate = /* @__PURE__ */ new Map(), bad = [];
+    const px = /* @__PURE__ */ new Map(), rate = /* @__PURE__ */ new Map(), ends = /* @__PURE__ */ new Map(), bad = [];
     await Promise.all([...need].map(async (ex) => {
       try {
         const rows = this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key), ex === "bithumb" && big.has(ex));
@@ -706,6 +750,7 @@ ${own}` : line };
           if (!(r[2] > 0)) continue;
           px.set(`${ex}|${r[0]}|${r[1]}`, r[2]);
           rate.set(`${ex}|${r[0]}|${r[1]}`, r[3] > 0 ? r[2] / r[3] - 1 : 0);
+          ends.set(`${ex}|${r[0]}|${r[1]}`, [r[4], r[5], r[3]]);
         }
         this.note(ex, true);
       } catch (e) {
@@ -716,18 +761,40 @@ ${own}` : line };
     const now = Date.now();
     this.last = { at: now, exchanges: [...need], failed: bad };
     const won = prem ? await this.usdKrw() ?? px.get("upbit|USDT|KRW") : void 0;
-    const jobs = [];
-    for (const a of alerts) {
-      if (a.last && now - a.last < a.every * 6e4) continue;
-      const p = px.get(a.key), [ex, base] = a.key.split("|");
-      const v = valueOf(a, p ? { price: p, rate: rate.get(a.key) } : void 0, px.get(`binance|${base}|USDT`), won);
-      if (!p || v == null || !met(a, v)) continue;
+    const jobs = [], miss = [];
+    const ring = (a, v, p, back) => {
+      const ex = a.key.split("|")[0];
       jobs.push({
         endpoint: a.endpoint,
         tag: a.id,
-        ...ringText(a, v, p, EX[ex]),
+        key: a.key,
+        price: p,
+        ...ringText(a, v, p, EX[ex], back),
         done: () => this.sql.exec("UPDATE al SET last=?, active=? WHERE endpoint=? AND id=? AND rev=?", now, a.every > 0 ? 1 : 0, a.endpoint, a.id, a.rev)
       });
+    };
+    for (const a of alerts) {
+      if (a.last && now - a.last < a.every * 6e4) continue;
+      const p = px.get(a.key), base = a.key.split("|")[1];
+      const v = valueOf(a, p ? { price: p, rate: rate.get(a.key) } : void 0, px.get(`binance|${base}|USDT`), won);
+      if (!p || v == null) continue;
+      if (met(a, v)) ring(a, v, p);
+      else if (a.kind !== "prem") miss.push({ a, p, gap: a.kind === "price" ? Math.abs(a.price / p - 1) : Math.abs(a.price - v) / 100 });
+    }
+    const was = this.get("ends") ?? {}, next = {};
+    for (const { key } of alerts) {
+      const e = ends.get(key);
+      if (e) next[key] = [now, e[0], e[1]];
+      else if (was[key]) next[key] = was[key];
+    }
+    this.set("ends", next);
+    const close = [...new Set(miss.filter((m) => m.gap <= NEAR.gap && MINUTE[m.a.key.split("|")[0]]).sort((x, y) => x.gap - y.gap).map((m) => m.a.key))].slice(0, NEAR.max);
+    const bars = await this.minutes(close);
+    for (const { a, p } of miss) {
+      const [hi, lo, open] = ends.get(a.key), w = was[a.key], edges = [...bars.get(a.key) ?? []];
+      if (w && now - w[0] < 6e5) edges.push({ from: w[0], hi: hi > w[1] ? hi : 0, lo: lo < w[2] ? lo : 0 });
+      const hit = touched(a, edges, open, Math.max(a.rev, a.last ? a.last + a.every * 6e4 : 0));
+      if (hit) ring(a, a.kind === "price" ? hit : (hit / open - 1) * 100, hit, p);
     }
     this.keep();
     if (big.size) jobs.push(...this.surge(surge, big, px, now));
@@ -735,9 +802,12 @@ ${own}` : line };
     await Promise.all(jobs.slice(0, 25).map(async (j) => {
       const dev = this.sql.exec("SELECT * FROM dev WHERE endpoint=?", j.endpoint).toArray()[0];
       if (!dev) return;
-      const r = await this.send(dev, j.title, j.body, j.tag);
+      const r = await this.send(dev, j.title, j.body, j.tag, j.price ? 6 * 3600 : 600, j);
       if (r === "gone") this.off(j.endpoint);
-      else if (r === "ok") j.done();
+      else if (r === "ok") {
+        j.done();
+        this.record(j.endpoint, j.tag, j.title, j.body, j.key, j.price);
+      }
     }));
   }
   /** 10분 넘게 가격을 못 받는 거래소는 멈췄다고 한 번 알리고, 풀리면 다시 알린다 */
@@ -774,19 +844,19 @@ ${own}` : line };
         if (all.length) for (const d of devs) {
           if (!d.jump.includes(CODE[ex]) || !d.jump.includes(dir[0])) continue;
           const tell = all.filter((x) => Math.abs(x.r) >= d.surge && !told.has(d.endpoint + `jump:${dir}:` + x.key));
-          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
+          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, key: tell.length === 1 ? tell[0].key : void 0, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
         }
       }
     }
     return jobs;
   }
-  async send(d, title, body, tag, ttl = 600) {
+  async send(d, title, body, tag, ttl = 600, go = {}) {
     try {
       const r = await fetch(d.endpoint, {
         method: "POST",
         signal: AbortSignal.timeout(9e3),
         headers: { TTL: String(ttl), Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await vapidHeader(await this.vapid(), d.endpoint, SITE + "/coin/") },
-        body: await encrypt(JSON.stringify({ title, body, tag }), d.p256dh, d.auth)
+        body: await encrypt(JSON.stringify({ title, body, tag, at: Date.now(), key: go.key, price: go.price }), d.p256dh, d.auth)
       });
       if (r.ok) return "ok";
       console.warn("push", r.status, (await r.text()).slice(0, 120));

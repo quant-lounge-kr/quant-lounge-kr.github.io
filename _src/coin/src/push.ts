@@ -1,7 +1,8 @@
 // 폰을 잠가도 오는 알림: 이 기기의 푸시 주소와 알림 조건만 서버에 맡긴다
 import { useSyncExternalStore } from "react";
 import { localOnly, SERVER } from "./market";
-import { getState, setSetting, subscribe, update } from "./store";
+import { addLog } from "./inbox";
+import { getState, isKey, setSetting, subscribe, update } from "./store";
 
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const installed = matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
@@ -128,7 +129,7 @@ export async function syncPush(): Promise<boolean> {
       return false;
     }
     const s = getState();
-    const r = await call("/sync", { sub: sub.toJSON(), ...extra(s), alerts: s.alerts.filter((a) => !localOnly(a.key)) });
+    const r = await call("/sync", { sub: sub.toJSON(), ...extra(s), logN: s.logN, alerts: s.alerts.filter((a) => !localOnly(a.key)) });
     const got = new Map<string, { on: boolean; lastAt: number; rev: number }>(r.alerts.map((a: any) => [a.id, a]));
     const next = getState().alerts.map((a) => {
       const g = got.get(a.id);
@@ -139,6 +140,7 @@ export async function syncPush(): Promise<boolean> {
       sent = shape(next);
       update(() => ({ alerts: next }));
     }
+    if (r.log?.length) addLog(r.log.map((x: any) => ({ at: x.at, tag: x.tag, title: x.title, body: x.body, key: isKey(x.key) ? x.key : undefined, price: x.price || undefined })), r.log[r.log.length - 1].n);
     setState("on");
     ok = true;
   } catch {
@@ -172,4 +174,6 @@ export function startPush() {
     void syncPush();
   });
   addEventListener("online", () => void syncPush());
+  // 서버가 알림을 보냈으면 알림함도 바로 채운다 (서버가 적을 틈을 잠깐 준다)
+  navigator.serviceWorker?.addEventListener("message", (e) => e.data?.t === "push" && setTimeout(() => void syncPush(), 1500));
 }
