@@ -43,3 +43,7 @@ export const diff = (n: number) => {
   const s = F[Math.abs(n) >= 100 ? 0 : 2].format(n);
   return s === "-0" ? "0" : n > 0 && s !== "0" ? "+" + s : s;
 };
+/** 거래량: 큰 수는 만·억으로, 작은 수는 네 자리만 */
+export const amount = (n: number) => (n >= 1e4 ? big(n) : F[8].format(Number(n.toPrecision(4))));
+/** 자정부터 지난 분 → 08:00 */
+export const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;

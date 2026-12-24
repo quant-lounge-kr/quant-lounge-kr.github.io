@@ -1,7 +1,7 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
 import { exOf, hold, type ExId, getTicker, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
 import { pushOn } from "./push";
-import { met, ringText, valueOf, type Rule } from "./rule";
+import { met, moves, moveText, ringText, valueOf, type Rule } from "./rule";
 import { getState, subscribe, update, type Settings } from "./store";
 import { toast } from "./ui";
 
@@ -75,30 +75,27 @@ function check() {
   }
   if (hit.length)
     update((s) => ({ alerts: s.alerts.map((a) => (hit.includes(a.id) ? { ...a, lastAt: now, on: a.every > 0 } : a)) }));
-  if (st.settings.surge && !away) surge(st.settings.surge, now);
+  if (st.settings.surge && !away) surge(st.settings, now);
 }
 
-/* 업비트 급등: 5분 전 가격과 비교, 같은 코인은 30분에 한 번 */
-const hist: { at: number; p: Map<string, number> }[] = [];
+/* 급등·급락: 최근 5분의 최저·최고가와 비교, 같은 코인은 30분에 한 번 */
+const hist: Partial<Record<ExId, { at: number; p: Map<string, number> }[]>> = {};
 const told = new Map<string, number>();
-function surge(limit: number, now: number) {
-  const last = hist[hist.length - 1];
-  if (!last || now - last.at > 30_000) {
-    hist.push({ at: now, p: new Map(tickersOf("upbit").map((t) => [t.key, t.price])) });
-    while (hist.length && now - hist[0].at > 5.5 * 60_000) hist.shift();
-  }
-  const up: { base: string; r: number }[] = [];
-  for (const t of tickersOf("upbit")) {
-    let min = Infinity;
-    for (const h of hist) min = Math.min(min, h.p.get(t.key) ?? Infinity);
-    const r = t.price / min - 1;
-    if (r * 100 < limit || now - (told.get(t.key) ?? 0) < 30 * 60_000) continue;
-    told.set(t.key, now);
-    up.push({ base: t.base, r });
-  }
-  if (up.length) {
-    up.sort((a, b) => b.r - a.r);
-    void ring("업비트 급등", up.slice(0, 4).map((u) => `${u.base} +${(u.r * 100).toFixed(1)}%`).join(", ") + " · 최근 5분", "surge");
+export const jumpPlaces = (s: Settings) => (s.surge ? ([["upbit", s.jumpUpbit], ["bithumb", s.jumpBithumb]] as [ExId, boolean][]).filter((x) => x[1]).map((x) => x[0]) : []);
+function surge(s: Settings, now: number) {
+  for (const ex of jumpPlaces(s)) {
+    const cur = new Map(tickersOf(ex).map((t) => [t.key, t.price]));
+    let past = (hist[ex] ?? []).filter((h) => now - h.at < 5.5 * 60_000);
+    if (!past.length || now - past[past.length - 1].at > 30_000) past = [...past, { at: now, p: cur }];
+    hist[ex] = past;
+    for (const dir of ["up", "down"] as const) {
+      if (!(dir === "up" ? s.jumpUp : s.jumpDown)) continue;
+      const list = moves(past.map((h) => h.p), cur, s.surge, dir).filter((x) => now - (told.get(dir + x.key) ?? 0) >= 30 * 60_000);
+      if (!list.length) continue;
+      list.forEach((x) => told.set(dir + x.key, now));
+      const m = moveText(exOf(ex).name, dir, list);
+      void ring(m.title, m.body, `jump-${ex}-${dir}`);
+    }
   }
 }
 
@@ -107,7 +104,7 @@ export function startAlerts() {
   const need = () => {
     const s = getState();
     const want = new Set<ExId>(s.alerts.filter((a) => a.on).map((a) => parseKey(a.key).ex));
-    if (s.settings.surge) want.add("upbit");
+    jumpPlaces(s.settings).forEach((ex) => want.add(ex));
     if (s.alerts.some((a) => a.on && a.kind === "prem")) want.add("binance");
     want.forEach((ex) => held.has(ex) || held.set(ex, hold(ex)));
     held.forEach((off, ex) => want.has(ex) || (off(), held.delete(ex)));

@@ -95,6 +95,8 @@ export type View =
   | { t: "detail"; key: string }
   | { t: "install" }
   | { t: "move" }
+  | { t: "sell"; key: string; id: string }
+  | { t: "sales" }
   | { t: "pick"; title: string; then: "detail" | "fav" | "alert" | "asset" }
   | { t: "alert"; key: string; id?: string }
   | { t: "asset"; key: string; id?: string };
@@ -182,4 +184,8 @@ export function Toasts() {
       </AnimatePresence>
     </div>
   );
+}
+/** 여러 개를 함께 고르는 단추 */
+export function Chips({ items, label }: { items: { label: string; on: boolean; set: (v: boolean) => void }[]; label: string }) {
+  return <div className="chips" role="group" aria-label={label}>{items.map((i) => <motion.button key={i.label} whileTap={{ scale: 0.95 }} aria-pressed={i.on} onClick={() => i.set(!i.on)}>{i.label}</motion.button>)}</div>;
 }

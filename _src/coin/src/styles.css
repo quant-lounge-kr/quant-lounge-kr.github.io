@@ -20,6 +20,7 @@
   --ink: #f3f1ec; --sub: #9a9ca2; --on: #0c0d0f;
   --red: #ff6058; --blue: #5b98ff; --green: #2fc48d;
   --s1: #e9dfc8; --s2: #b59a6a; --s3: #7e8c86; --s4: #a77f73; --s5: #55595f;
+  --ma5: #f0b84a; --ma20: #b48cf2;
   --up: var(--red); --down: var(--blue);
   --background: var(--bg); --foreground: var(--ink); --muted: var(--lift); --muted-foreground: var(--sub); --border: var(--line);
   --chart-line-primary: var(--up); --chart-line-secondary: var(--down);
@@ -34,7 +35,7 @@
   --bg: #f5f4f1; --card: #fff; --lift: #e9e7e2; --line: rgba(20,20,15,.09);
   --ink: #17181a; --sub: #66686d; --on: #fff;
   --red: #cf2f2a; --blue: #1c5fd0; --green: #0b7a52;
-  --s1: #2b2d30; --s2: #a4854f; --s3: #71827b; --s4: #b08375; --s5: #c3c1ba;
+  --s1: #2b2d30; --s2: #a4854f; --s3: #71827b; --s4: #b08375; --s5: #c3c1ba; --ma5: #b97a00; --ma20: #7a4fd0;
 }
 :root[data-color="global"] { --up: var(--green); --down: var(--red); }
 
@@ -147,6 +148,18 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
 .line + .line { border-top: 1px solid var(--line); }
 .line b { font-weight: 500; } .line small { display: block; }
 .line:has(> .toggle) { flex-wrap: nowrap; } .line:has(> .toggle) > div { min-width: 0; }
+.vol { opacity: .3; }
+.mine line { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; } .mine text { fill: var(--ink); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.legend { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; color: var(--sub); font-size: 13px; }
+.legend button { display: flex; align-items: center; gap: 12px; min-height: 40px; } .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { width: 12px; height: 2.5px; border-radius: 2px; } .legend i.bar-i { width: 7px; height: 11px; background: var(--sub); opacity: .5; } .legend em { font-style: normal; color: var(--ink); font-weight: 600; } .legend [aria-pressed=false] span { opacity: .45; }
+.growth .bar { margin: 0 0 6px; padding: 0; gap: 8px; } .g-chart { height: 190px; }
+.grow-wait { margin: 0; padding: 26px 8px; color: var(--sub); text-align: center; font-size: 14px; } .grow-wait b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 15.5px; }
+.sold h3 { display: flex; justify-content: space-between; margin: 0 0 6px; } .sold > .link { display: block; margin: 4px auto 0; }
+.sale { display: flex; align-items: center; gap: 12px; min-height: 58px; } .sale .cell { margin-left: auto; width: auto; }
+.jump { display: grid; justify-items: stretch; gap: 10px; padding: 4px 0 14px; } .chips { display: flex; gap: 8px; }
+.chips button { display: grid; place-items: center; flex: 1; min-height: 42px; border-radius: 12px; background: var(--lift); color: var(--sub); font-weight: 600; font-size: 14px; text-align: center; } .chips [aria-pressed=true] { background: var(--ink); color: var(--on); }
+.time { display: flex; align-items: center; gap: 12px; } .time input { min-height: 42px; padding: 0 12px; border-radius: 12px; background: var(--lift); color: var(--ink); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kind { margin: 16px 0 4px; }
 .steps { margin: 4px 0 18px; padding: 0; list-style: none; counter-reset: s; }
 .steps li { position: relative; padding: 12px 0 12px 44px; counter-increment: s; }
@@ -193,7 +206,7 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
 
 .conn { position: fixed; z-index: 35; left: 20px; right: 20px; bottom: calc(92px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; padding: 11px 16px; border-radius: 14px; background: var(--ink); color: var(--on); font-size: 13.5px; font-weight: 600; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .card.else h3 { margin: 0 0 4px; } .else button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; } .else button b { flex: 1; font-weight: 600; } .else .num:last-child { width: 64px; text-align: right; font-weight: 600; } .else small { display: block; margin-top: 6px; }
-.line .sub { color: var(--sub); font-weight: 600; }
+.line .sub, .jump .sub { color: var(--sub); font-weight: 600; }
 .toasts { position: fixed; z-index: 40; top: calc(10px + env(safe-area-inset-top)); left: 16px; right: 16px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 16px; max-width: 420px; padding: 12px 18px; border-radius: 18px; background: var(--ink); color: var(--on); pointer-events: auto; box-shadow: 0 10px 30px rgba(0,0,0,.3); } .toast p { font-size: 13.5px; opacity: .75; } .toast button { min-height: 40px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
@@ -208,6 +221,7 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
   .who b, .cell .p { font-size: 14.5px; } .who b i { font-size: 12px; }
   .cell.rate { width: 62px; font-size: 14px; } .range { width: 48px; }
   .hero-price b, .d-price { font-size: 32px; }
+  .else button { gap: 7px; font-size: 14px; } .else .num:last-child { width: 56px; }
   .share { gap: 14px; padding: 14px; } .share li { font-size: 13.5px; gap: 6px; }
   .btn { padding: 0 10px; font-size: 15px; }
 }

@@ -47,6 +47,17 @@ export async function testPush(): Promise<string | null> {
     return "10초 뒤에 다시 눌러 주세요. 계속 안 되면 알림을 껐다가 다시 켜 주세요.";
   }
 }
+/** 브리핑을 지금 한 번 받아 본다 */
+export async function testBrief(): Promise<string | null> {
+  try {
+    if (!(await syncPush())) return "알림 서버와 잠깐 끊겼어요. 잠시 뒤에 다시 눌러 주세요.";
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    await call("/brief", { sub: sub!.toJSON() });
+    return null;
+  } catch {
+    return "10초 뒤에 다시 눌러 주세요.";
+  }
+}
 /** 서버가 마지막으로 가격을 확인한 시각 */
 export const lastCheck = () => call("/").then((r) => (r.last?.at as number) ?? 0, () => 0);
 
@@ -92,6 +103,14 @@ export async function disablePush() {
 }
 
 let busy = false, again = false;
+/** 급등·급락과 브리핑 조건. 관심 코인 이름은 브리핑을 켰을 때만 보낸다 */
+function extra(st = getState()) {
+  const s = st.settings;
+  return {
+    surge: s.surge, jump: (s.jumpUp ? "u" : "") + (s.jumpDown ? "d" : "") + (s.jumpUpbit ? "k" : "") + (s.jumpBithumb ? "b" : ""),
+    brief: s.brief ? s.briefAt : -1, favs: s.brief ? [...new Set(st.favs.map((k) => k.split("|")[1]))].filter((b) => !/^(USDT|USDC|BTC)$/.test(b)) : [],
+  };
+}
 /** 알림 조건을 서버와 맞추고, 앱이 닫힌 사이 울린 기록을 받아 온다 */
 export async function syncPush(): Promise<boolean> {
   if (!getState().settings.push || !able) return false;
@@ -107,7 +126,7 @@ export async function syncPush(): Promise<boolean> {
       return false;
     }
     const s = getState();
-    const r = await call("/sync", { sub: sub.toJSON(), surge: s.settings.surge, alerts: s.alerts.filter((a) => !localOnly(a.key)) });
+    const r = await call("/sync", { sub: sub.toJSON(), ...extra(s), alerts: s.alerts.filter((a) => !localOnly(a.key)) });
     const got = new Map<string, { on: boolean; lastAt: number; rev: number }>(r.alerts.map((a: any) => [a.id, a]));
     const next = getState().alerts.map((a) => {
       const g = got.get(a.id);
@@ -132,7 +151,7 @@ export async function syncPush(): Promise<boolean> {
   return ok;
 }
 // 서버에 보낼 것만 견주어 쓸데없는 동기화를 줄인다
-const shape = (a = getState().alerts) => JSON.stringify([a, getState().settings.surge]);
+const shape = (a = getState().alerts) => JSON.stringify([a, extra()]);
 let sent = "";
 export function startPush() {
   let timer = 0;

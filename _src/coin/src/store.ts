@@ -26,6 +26,20 @@ export interface Holding {
   /** 평균 매수가 (해당 시장의 통화) */
   avg: number;
 }
+/** 판 기록 */
+export interface Sale {
+  id: string;
+  key: string;
+  qty: number;
+  /** 팔 때의 평균 매수가 */
+  avg: number;
+  price: number;
+  /** 팔 때 그 통화 1이 몇 원이었는지 */
+  won: number;
+  at: number;
+}
+/** 하루 자산: 날짜, 평가 금액, 산 금액, 그때까지 팔아서 번 돈 (원) */
+export interface Day { d: string; v: number; c: number; r: number }
 export interface Settings {
   theme: "system" | "dark" | "light";
   awake: boolean;
@@ -38,14 +52,26 @@ export interface Settings {
   /** 폰을 잠가도 오는 알림 */
   push: boolean;
   hideAmount: boolean;
-  /** 업비트 급등 알림: 0 = 끔, 그 외 = 5분 상승률(%) */
+  /** 급등·급락 알림: 0 = 끔, 그 외 = 5분 동안 움직인 폭(%) */
   surge: number;
+  jumpUp: boolean;
+  jumpDown: boolean;
+  jumpUpbit: boolean;
+  jumpBithumb: boolean;
+  /** 브리핑 */
+  brief: boolean;
+  /** 브리핑 시각: 한국 시간 자정부터 지난 분 */
+  briefAt: number;
+  /** 차트의 이동평균선 */
+  ma: boolean;
 }
 export interface State {
   v: 1;
   favs: string[];
   alerts: Alert[];
   holdings: Holding[];
+  sales: Sale[];
+  days: Day[];
   settings: Settings;
   lastEx: ExId;
 }
@@ -56,9 +82,12 @@ export const DEFAULTS: State = {
   favs: ["upbit|BTC|KRW", "binance|BTC|USDT", "upbit|ETH|KRW", "coinbase|USDT|USD"],
   alerts: [],
   holdings: [],
+  sales: [],
+  days: [],
   settings: {
     theme: "system", awake: false, krw: true, color: "kr", chart: "line", home: "fav",
     sound: "chime", notify: false, push: false, hideAmount: false, surge: 0,
+    jumpUp: true, jumpDown: false, jumpUpbit: true, jumpBithumb: false, brief: false, briefAt: 480, ma: true,
   },
   lastEx: "upbit",
 };
@@ -74,11 +103,15 @@ export function clean(raw: unknown): State {
     theme: ["system", "dark", "light"], color: ["kr", "global"], chart: ["line", "candle"],
     home: ["fav", "ex", "prem", "cap"], sound: ["chime", "bell", "pulse", "off"],
     awake: [true, false], krw: [true, false], notify: [true, false], push: [true, false], hideAmount: [true, false], surge: [0, 3, 5, 10],
+    jumpUp: [true, false], jumpDown: [true, false], jumpUpbit: [true, false], jumpBithumb: [true, false], brief: [true, false], ma: [true, false],
   };
   for (const [k, ok] of Object.entries(allowed)) {
     const v = (r.settings as unknown as Record<string, unknown> | undefined)?.[k];
     if (ok.includes(v)) s[k] = v;
   }
+  const at = (r.settings as Settings | undefined)?.briefAt;
+  if (Number.isInteger(at) && at! >= 0 && at! < 1440) s.briefAt = at;
+  const fin = (...n: unknown[]) => n.every((x) => typeof x === "number" && Number.isFinite(x));
   return {
     v: 1,
     favs: Array.isArray(r.favs) ? [...new Set(r.favs.filter(isKey))] : DEFAULTS.favs,
@@ -88,6 +121,12 @@ export function clean(raw: unknown): State {
     holdings: (Array.isArray(r.holdings) ? r.holdings : [])
       .filter((h) => h && isKey(h.key) && pos(h.qty) && pos(h.avg))
       .map((h) => ({ id: String(h.id || uid()), key: h.key, qty: h.qty, avg: h.avg })),
+    sales: (Array.isArray(r.sales) ? r.sales : [])
+      .filter((x) => x && isKey(x.key) && pos(x.qty) && pos(x.avg) && pos(x.price) && pos(x.won) && pos(x.at)).slice(-2000)
+      .map((x) => ({ id: String(x.id || uid()), key: x.key, qty: x.qty, avg: x.avg, price: x.price, won: x.won, at: x.at })),
+    days: (Array.isArray(r.days) ? r.days : [])
+      .filter((x) => x && /^20\d\d-\d\d-\d\d$/.test(x.d) && fin(x.v, x.c, x.r) && x.v >= 0).slice(-1500)
+      .map((x) => ({ d: x.d, v: x.v, c: x.c, r: x.r })),
     settings: s as unknown as Settings,
     lastEx: r.lastEx && Object.keys(FEEDS).includes(r.lastEx) ? (r.lastEx as ExId) : "upbit",
   };

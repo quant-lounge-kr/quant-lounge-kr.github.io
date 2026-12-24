@@ -454,12 +454,14 @@ export interface Candle extends Record<string, unknown> {
   high: number;
   low: number;
   close: number;
+  /** 거래량 (코인 수) */
+  vol?: number;
 }
 export const PERIODS: { id: Period; label: string }[] = [
   { id: "1d", label: "1일" }, { id: "1w", label: "1주" }, { id: "1m", label: "1달" }, { id: "3m", label: "3달" }, { id: "1y", label: "1년" },
 ];
 const cache = new Map<string, { at: number; rows: Candle[] }>();
-const toCandle = ([t, open, high, low, close]: Bar): Candle => ({ date: new Date(t), open, high, low, close });
+const toCandle = ([t, open, high, low, close, vol]: Bar): Candle => ({ date: new Date(t), open, high, low, close, vol: vol && vol > 0 ? vol : undefined });
 
 /** 차트를 빌려 올 곳. 코인원은 차트를 열어 두지 않아 업비트나 빗썸 것을 쓴다 */
 export function chartKey(key: string): string {
@@ -498,7 +500,7 @@ function weekly(rows: Candle[]): Candle[] {
   const out: Candle[] = [];
   for (let i = 0; i < rows.length; i += 7) {
     const g = rows.slice(i, i + 7);
-    out.push({ date: g[0].date, open: g[0].open, close: g[g.length - 1].close, high: Math.max(...g.map((x) => x.high)), low: Math.min(...g.map((x) => x.low)) });
+    out.push({ date: g[0].date, open: g[0].open, close: g[g.length - 1].close, high: Math.max(...g.map((x) => x.high)), low: Math.min(...g.map((x) => x.low)), vol: g.reduce((a, x) => a + (x.vol ?? 0), 0) || undefined });
   }
   return out;
 }
