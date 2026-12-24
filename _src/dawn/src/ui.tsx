@@ -35,7 +35,7 @@ export function Sheet({ open, close, title, children }: { open: boolean; close?:
     return () => { removeEventListener("keydown", k); was?.focus?.({ preventScroll: true }); };
   }, [open]);
   return <AnimatePresence>{open && <motion.div key="s" className="veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .18 }} onClick={close}>
-    <motion.div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="sheet" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 340, damping: 36 }}
+    <motion.div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="sheet" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: .2, ease: "easeIn" } }} transition={{ type: "spring", stiffness: 340, damping: 36 }}
       drag={close ? "y" : false} dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: .8 }} onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) close?.(); }} onClick={(e) => e.stopPropagation()}>
       {close && <div className="grab" onPointerDown={(e) => drag.start(e)}><i /></div>}
       <div className="sheet-in">{children}</div>

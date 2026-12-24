@@ -163,3 +163,10 @@ export const EVENTS: Ev[] = [
   { id: "center", win: w("1501", "2412"), if: (s) => (s.est.depot || 0) > 0, tag: "물류창고", title: "내 창고 앞에서", text: "새벽 3시, 내 창고에 트럭이 줄을 선다. 기사들이 찬 바닥에 앉아 밥을 먹는다.",
     opts: [{ t: "따뜻한 쉼터를 짓는다", sub: "8,000만원", ok: has(8e7), no: poor, go: (s) => { pay(s, 8e7); gain(s, "net", 15); s.flag.rest = 1; return "난로와 국물이 있는 방. 문에는 이렇게 적었다. ‘쉬었다 가세요.’ 회귀 전의 내가 가장 갖고 싶던 방이다."; } }, { t: "자판기를 놓는다", sub: "300만원", go: (s) => { pay(s, 3e6); gain(s, "net", 3); return "캔커피가 하루에 백 개씩 나간다."; } }] },
 ];
+
+/** 사건에 나오는 사람: [그림, 이름표] */
+export const CAST: Record<string, [string, string]> = {
+  bro1: ["bro", "동생 지훈"], bro2: ["bro", "동생 지훈"], mom1: ["mom", "엄마"], mom2: ["mom", "엄마"], mom3: ["mom", "엄마"], mom4: ["mom", "엄마"], gi1: ["gi", "기철이 형"],
+  boss: ["boss", "소장님"], cup: ["boss", "소장님"], snow: ["boss", "소장님"], strike: ["boss", "소장님"], granny: ["granny", "402호 할머니"], granny2: ["suit", "402호의 아들"], scam: ["suit", "수상한 동창"], rumor: ["suit", "명함을 내민 사람"],
+  rival: ["young", "새 기사"], kid2: ["young", "그때 그 후배"], drama: ["kid", "701호 초등학생"], lease: ["tenant", "세입자"], dog: ["dog", "송장이"], crash: ["me_tired", "나"], book: ["me", "나"], covid: ["me_tired", "나"], center: ["me", "나"],
+};
