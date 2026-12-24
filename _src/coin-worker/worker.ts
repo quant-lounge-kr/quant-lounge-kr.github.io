@@ -172,7 +172,10 @@ export class Watch extends DurableObject<Env> {
       this.fx = old.fx;
       this.last = old.last;
     }
-    // 점검용 가짜 기기(주소가 test- 로 시작)가 남아 있으면 지운다
+    this.sweep();
+  }
+  /** 점검용 가짜 기기(주소가 test- 로 시작)가 남아 있으면 지운다 */
+  sweep() {
     for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint LIKE 'https://web.push.apple.com/test-%'`);
   }
   async survey() {
@@ -246,6 +249,7 @@ export class Watch extends DurableObject<Env> {
     this.feed.set(ex, f);
   }
   async tick() {
+    this.sweep();
     if (Date.now() - (this.feed.get("okx")?.seen ?? 0) > 240_000) await this.load("okx", []).then(() => this.note("okx", true), () => this.note("okx", false));
     this.flush();
     this.keep();
