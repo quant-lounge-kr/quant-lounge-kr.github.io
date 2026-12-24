@@ -12,7 +12,7 @@ rm -rf src && mkdir src && cp -r bklit/packages/ui/src src/bklit
 (cd src/bklit && patch -sp1 < "$HERE/bklit-area.patch")
 cp "$HERE"/src/* src/ && cp "$HERE/tsconfig.json" .
 echo '{"name":"coin","private":true,"type":"module"}' > package.json
-npm i -s react@19 react-dom@19 @types/react@19 @types/react-dom@19 typescript@5 motion@12 animejs@4 d3-scale@4.0.2 d3-shape@3 d3-array@3.2.4 clsx@2 tailwind-merge@2 @number-flow/react@0.5 @base-ui/react esbuild tailwindcss@4 @tailwindcss/cli@4 @web3icons/core
+npm i -s react@19 react-dom@19 @types/react@19 @types/react-dom@19 typescript@5 motion@12 animejs@4 d3-scale@4.0.2 @types/d3-scale@4 d3-shape@3 d3-array@3.2.4 clsx@2 tailwind-merge@2 @number-flow/react@0.5 @base-ui/react esbuild tailwindcss@4 @tailwindcss/cli@4 @web3icons/core
 node "$HERE/icons.mjs" node_modules/@web3icons/core src/icons.json
 V=$(date +%Y%m%d%H%M)
 npx esbuild src/main.tsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='"production"' --define:__APP_VER__="\"$V\"" --legal-comments=none --outfile="$OUT/app.js"

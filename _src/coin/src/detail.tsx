@@ -1,3 +1,4 @@
+import { scaleLinear } from "d3-scale";
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, Candlestick, CandlestickChart, ChartTooltip, Grid, YAxis } from "./charts";
 import * as F from "./fmt";
@@ -38,6 +39,11 @@ function Elsewhere({ k }: { k: string }) {
   );
 }
 
+/** 봉 차트가 실제로 보여 주는 세로 범위 (Bklit 과 같은 계산) */
+function candleRange(rows: Candle[]) {
+  const lo = Math.min(...rows.map((r) => r.low)), hi = Math.max(...rows.map((r) => r.high)), pad = (hi - lo) * 0.05 || 1;
+  return scaleLinear().domain([lo - pad, hi + pad]).nice().domain();
+}
 export function Detail({ k }: { k: string }) {
   const t = useTicker(k);
   const { ex, base, quote } = parseKey(k);
@@ -78,7 +84,7 @@ export function Detail({ k }: { k: string }) {
   const common = { margin: { top: 14, right: t && t.price < 0.01 ? 88 : 62, bottom: 14, left: 0 }, style: { height: 268 }, aspectRatio: "auto" };
   const avg = holding?.avg;
   // 산 가격이 보이는 범위 밖이면 선 대신 글로 알려 준다
-  const seen = data && (kind === "line" ? yRange(data) : [Math.min(...data.map((r) => r.low)), Math.max(...data.map((r) => r.high))]);
+  const seen = data && (kind === "line" ? yRange(data) : candleRange(data));
   const away = avg && seen ? (avg > seen[1] ? "위" : avg < seen[0] ? "아래" : "") : "";
   const inner = [
     <Grid key="g" horizontal numTicksRows={4} />,

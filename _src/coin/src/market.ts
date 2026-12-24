@@ -80,11 +80,23 @@ function bump() {
     tickSubs.forEach((f) => f());
   }, 300);
 }
+const GAP = 60_000;
+const gotAt = new Map<ExId, number>(), since = new Map<ExId, number>(), seenAt = new Map<string, number>();
+/** 지금 믿을 수 있는 값인지. 앱을 오래 뒤에 뒀다가 열면 옛 가격이 잠깐 남아 있다 */
+export const isNow = (key: string) => {
+  const { ex } = parseKey(key);
+  return Date.now() - (gotAt.get(ex) ?? 0) < GAP && (seenAt.get(key) ?? 0) >= (since.get(ex) ?? 0);
+};
 function put(ex: ExId, base: string, quote: string, t: Omit<Ticker, "key" | "ex" | "base" | "quote">) {
   if (!(t.price > 0)) return false;
   const key = mk(ex, base, quote);
   const old = all.get(key);
-  lastAt.set(ex, Date.now());
+  const now = Date.now();
+  lastAt.set(ex, now);
+  // 1분 넘게 소식이 끊겼다가 다시 오면, 그 전에 받아 둔 값은 모두 옛것으로 친다
+  if (now - (gotAt.get(ex) ?? 0) > GAP) since.set(ex, now);
+  gotAt.set(ex, now);
+  seenAt.set(key, now);
   if (old && old.price === t.price && old.vol === t.vol && old.rate === t.rate) return true;
   const next = { key, ex, base, quote, ...t };
   all.set(key, next);
@@ -279,6 +291,7 @@ function poll(ex: ExId, ms: number, load: () => Promise<void>, wsUp: () => boole
   wake.push(() => !wsUp() && void run());
   setInterval(() => !wsUp() && void run(), ms);
   document.addEventListener("visibilitychange", () => !document.hidden && !wsUp() && void run());
+  return run;
 }
 
 const BIN_QUOTES = ["USDT", "USDC", "BTC"];
@@ -349,7 +362,7 @@ const starters: Partial<Record<ExId, () => void>> = {
   },
   binance() {
     let up = false;
-    poll("binance", 15_000, async () => {
+    const again = poll("binance", 15_000, async () => {
       const rows = await json<{ symbol: string; openPrice: string; highPrice: string; lowPrice: string; lastPrice: string; quoteVolume: string; count: number }[]>(
         "https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI", 25_000);
       for (const r of rows) if (r.count > 0) putBin(r.symbol, +r.openPrice, +r.lastPrice, +r.highPrice, +r.lowPrice, +r.quoteVolume);
@@ -358,7 +371,12 @@ const starters: Partial<Record<ExId, () => void>> = {
       if (!Array.isArray(d)) return false;
       for (const r of d) putBin(r.s, +r.o, +r.c, +r.h, +r.l, +r.q);
       return true;
-    }, (u) => (up = u));
+    }, (u) => {
+      const was = up;
+      up = u;
+      // 다시 이어지면 그사이 바뀐 것만 오므로, 끊긴 순간 전체를 한 번 받아 둔다
+      if (was && !u) void again();
+    });
   },
 };
 function putRows(ex: ExId, rows: Row[]) {

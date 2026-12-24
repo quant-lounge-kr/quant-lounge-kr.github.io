@@ -167,15 +167,23 @@ function PushCard() {
   const awake = useStore((s) => s.settings.awake);
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState(0);
+  const [quiet, setQuiet] = useState(false);
+  const active = useStore((s) => jumpPlaces(s.settings).length > 0 || s.alerts.some((a) => a.on && !localOnly(a.key)));
   useEffect(() => {
+    setQuiet(false);
     if (st !== "on") return;
-    const go = () => void lastCheck().then(setSeen);
+    let on = true;
+    const from = Date.now();
+    const go = () => void lastCheck().then((at) => {
+      if (!on) return;
+      setSeen(at);
+      // 막 켠 알림은 서버가 첫 확인을 할 시간을 준다
+      setQuiet(active && at > 0 && Date.now() - from > 45_000 && Date.now() - at > 180_000);
+    });
     const id = setInterval(go, 60_000);
     go();
-    return () => clearInterval(id);
-  }, [st]);
-  const active = useStore((s) => jumpPlaces(s.settings).length > 0 || s.alerts.some((a) => a.on && !localOnly(a.key)));
-  const quiet = st === "on" && active && seen > 0 && Date.now() - seen > 180_000;
+    return () => ((on = false), clearInterval(id));
+  }, [st, active]);
   const test = async () => {
     const why = await testPush();
     toast(why ? "시험 알림을 못 보냈어요" : "시험 알림을 보냈어요", why ?? "몇 초 안에 안 오면 휴대폰 설정에서 이 앱의 알림이 켜져 있는지 봐 주세요.");

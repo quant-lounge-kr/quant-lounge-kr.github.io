@@ -157,8 +157,8 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
 .grow-wait { margin: 0; padding: 26px 8px; color: var(--sub); text-align: center; font-size: 14px; } .grow-wait b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 15.5px; }
 .sold h3 { display: flex; justify-content: space-between; margin: 0 0 6px; } .sold > .link { display: block; margin: 4px auto 0; }
 .sale { display: flex; align-items: center; gap: 12px; min-height: 58px; } .sale .cell { margin-left: auto; width: auto; }
-.jump { display: grid; justify-items: stretch; gap: 10px; padding: 4px 0 14px; } .chips { display: flex; gap: 8px; }
-.chips button { display: grid; place-items: center; flex: 1; min-height: 42px; border-radius: 12px; background: var(--lift); color: var(--sub); font-weight: 600; font-size: 14px; text-align: center; } .chips [aria-pressed=true] { background: var(--ink); color: var(--on); }
+.jump { display: grid; justify-items: stretch; gap: 10px; padding: 4px 0 14px; } .picks { display: flex; gap: 8px; }
+.picks button { display: grid; place-items: center; flex: 1; min-height: 42px; border-radius: 12px; background: var(--lift); color: var(--sub); font-weight: 600; font-size: 14px; text-align: center; } .picks [aria-pressed=true] { background: var(--ink); color: var(--on); }
 .time { display: flex; align-items: center; gap: 12px; } .time input { min-height: 42px; padding: 0 12px; border-radius: 12px; background: var(--lift); color: var(--ink); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kind { margin: 16px 0 4px; }
 .steps { margin: 4px 0 18px; padding: 0; list-style: none; counter-reset: s; }

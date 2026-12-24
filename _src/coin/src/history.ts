@@ -1,5 +1,5 @@
 // 내 자산 기록: 하루에 한 줄씩 이 기기에만 남긴다
-import { getTicker, hold, krwPer, parseKey } from "./market";
+import { getTicker, hold, isNow, krwPer, parseKey } from "./market";
 import { getState, subscribe, update, type Day, type State } from "./store";
 
 export const dayOf = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -12,7 +12,7 @@ export function snapshot(): Day | null {
   let v = 0, c = 0;
   for (const h of holdings) {
     const t = getTicker(h.key), k = krwPer(parseKey(h.key).quote);
-    if (!t || !k) return null;
+    if (!t || !k || !isNow(h.key)) return null;
     v += h.qty * t.price * k;
     c += h.qty * h.avg * k;
   }

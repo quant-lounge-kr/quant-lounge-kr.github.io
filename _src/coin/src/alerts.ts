@@ -1,5 +1,5 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
-import { exOf, hold, type ExId, getTicker, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
+import { exOf, hold, type ExId, getTicker, isNow, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
 import { pushOn } from "./push";
 import { met, moves, moveText, ringText, valueOf, type Rule } from "./rule";
 import { getState, subscribe, update, type Settings } from "./store";
@@ -54,8 +54,9 @@ async function ring(title: string, body: string, tag: string, local = false) {
 
 /** 알림이 지켜보는 지금 값 (가격, 등락률 %, 프리미엄 %) */
 export function alertValue(a: Rule): number | null {
-  const t = getTicker(a.key);
-  return valueOf(a, t, t && getTicker(mk("binance", t.base, "USDT"))?.price, usdKrw()?.rate);
+  const t = getTicker(a.key), far = t && mk("binance", t.base, "USDT");
+  if (!isNow(a.key) || (a.kind === "prem" && !isNow(far!))) return null;
+  return valueOf(a, t, getTicker(far!)?.price, usdKrw()?.rate);
 }
 
 function check() {
@@ -84,7 +85,8 @@ const told = new Map<string, number>();
 export const jumpPlaces = (s: Settings) => (s.surge ? ([["upbit", s.jumpUpbit], ["bithumb", s.jumpBithumb]] as [ExId, boolean][]).filter((x) => x[1]).map((x) => x[0]) : []);
 function surge(s: Settings, now: number) {
   for (const ex of jumpPlaces(s)) {
-    const cur = new Map(tickersOf(ex).map((t) => [t.key, t.price]));
+    const cur = new Map(tickersOf(ex).filter((t) => isNow(t.key)).map((t) => [t.key, t.price]));
+    if (!cur.size) continue;
     let past = (hist[ex] ?? []).filter((h) => now - h.at < 5.5 * 60_000);
     if (!past.length || now - past[past.length - 1].at > 30_000) past = [...past, { at: now, p: cur }];
     hist[ex] = past;

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useDragControls, MotionConfig } from "motion/react";
+import { useIsPresent, AnimatePresence, motion, useDragControls, MotionConfig } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import icons from "./icons.json";
 import { exOf, type ExId, type Ticker } from "./market";
@@ -129,6 +129,8 @@ export const useStack = () => useSyncExternalStore((f) => (subs.add(f), () => vo
 
 export function Sheet({ title, children, full, right }: { title: ReactNode; children: ReactNode; full?: boolean; right?: ReactNode }) {
   const drag = useDragControls();
+  // 닫히는 중인 창은 눌리지 않게 한다 (빠르게 두 번 눌러 두 번 저장되는 일 막기)
+  const here = useIsPresent();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -136,7 +138,7 @@ export function Sheet({ title, children, full, right }: { title: ReactNode; chil
     return () => before?.focus?.({ preventScroll: true });
   }, []);
   return (
-    <div className="sheet-wrap">
+    <div className="sheet-wrap" style={here ? undefined : { pointerEvents: "none" }}>
       <motion.div className="scrim" onClick={nav.close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
       <motion.div
         ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}
@@ -187,5 +189,5 @@ export function Toasts() {
 }
 /** 여러 개를 함께 고르는 단추 */
 export function Chips({ items, label }: { items: { label: string; on: boolean; set: (v: boolean) => void }[]; label: string }) {
-  return <div className="chips" role="group" aria-label={label}>{items.map((i) => <motion.button key={i.label} whileTap={{ scale: 0.95 }} aria-pressed={i.on} onClick={() => i.set(!i.on)}>{i.label}</motion.button>)}</div>;
+  return <div className="picks" role="group" aria-label={label}>{items.map((i) => <motion.button key={i.label} whileTap={{ scale: 0.95 }} aria-pressed={i.on} onClick={() => i.set(!i.on)}>{i.label}</motion.button>)}</div>;
 }
