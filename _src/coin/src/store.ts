@@ -1,13 +1,16 @@
 // 이 기기에만 저장되는 상태 (관심코인, 알림, 자산, 설정)
 import { useSyncExternalStore } from "react";
 import { FEEDS, type ExId } from "./feeds";
+import { goodRule, KINDS, type Kind } from "./rule";
 
 export type AlertDir = "up" | "down";
 export interface Alert {
   id: string;
   /** 시세 키 (예: upbit|BTC|KRW) */
   key: string;
+  kind: Kind;
   dir: AlertDir;
+  /** 목표값: 가격이거나, 등락률·프리미엄이면 % */
   price: number;
   /** 0 = 한 번만, 그 외 = 분 간격 반복 */
   every: number;
@@ -80,8 +83,8 @@ export function clean(raw: unknown): State {
     v: 1,
     favs: Array.isArray(r.favs) ? [...new Set(r.favs.filter(isKey))] : DEFAULTS.favs,
     alerts: (Array.isArray(r.alerts) ? r.alerts : [])
-      .filter((a) => a && isKey(a.key) && pos(a.price) && (a.dir === "up" || a.dir === "down"))
-      .map((a) => ({ id: String(a.id || uid()), key: a.key, dir: a.dir, price: a.price, every: [0, 1, 5, 60].includes(a.every) ? a.every : 0, on: !!a.on, lastAt: pos(a.lastAt) ? a.lastAt : undefined, rev: pos(a.rev) ? a.rev : undefined })),
+      .filter((a) => a && isKey(a.key) && goodRule(a))
+      .map((a) => ({ id: String(a.id || uid()), key: a.key, kind: KINDS.includes(a.kind) ? a.kind : "price", dir: a.dir, price: a.price, every: [0, 1, 5, 60].includes(a.every) ? a.every : 0, on: !!a.on, lastAt: pos(a.lastAt) ? a.lastAt : undefined, rev: pos(a.rev) ? a.rev : undefined })),
     holdings: (Array.isArray(r.holdings) ? r.holdings : [])
       .filter((h) => h && isKey(h.key) && pos(h.qty) && pos(h.avg))
       .map((h) => ({ id: String(h.id || uid()), key: h.key, qty: h.qty, avg: h.avg })),

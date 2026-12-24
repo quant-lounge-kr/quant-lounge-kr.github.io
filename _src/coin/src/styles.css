@@ -147,6 +147,7 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
 .line + .line { border-top: 1px solid var(--line); }
 .line b { font-weight: 500; } .line small { display: block; }
 .line:has(> .toggle) { flex-wrap: nowrap; } .line:has(> .toggle) > div { min-width: 0; }
+.kind { margin: 16px 0 4px; }
 .steps { margin: 4px 0 18px; padding: 0; list-style: none; counter-reset: s; }
 .steps li { position: relative; padding: 12px 0 12px 44px; counter-increment: s; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lift); font-size: 14px; font-weight: 600; }

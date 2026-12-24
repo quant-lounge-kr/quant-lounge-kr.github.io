@@ -1,7 +1,7 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
-import { exOf, hold, type ExId, getTicker, localOnly, onTick, parseKey, tickersOf } from "./market";
-import { price } from "./fmt";
+import { exOf, hold, type ExId, getTicker, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
 import { pushOn } from "./push";
+import { met, ringText, valueOf, type Rule } from "./rule";
 import { getState, subscribe, update, type Settings } from "./store";
 import { toast } from "./ui";
 
@@ -52,6 +52,12 @@ async function ring(title: string, body: string, tag: string, local = false) {
   }
 }
 
+/** 알림이 지켜보는 지금 값 (가격, 등락률 %, 프리미엄 %) */
+export function alertValue(a: Rule): number | null {
+  const t = getTicker(a.key);
+  return valueOf(a, t, t && getTicker(mk("binance", t.base, "USDT"))?.price, usdKrw()?.rate);
+}
+
 function check() {
   // 앱이 뒤에 가려져 있으면 혼자 울리고 끝내지 않고, 잠금 화면에 띄울 수 있는 서버에 맡긴다
   const away = document.hidden && pushOn();
@@ -60,11 +66,12 @@ function check() {
   const st = getState();
   for (const a of st.alerts) {
     if (!a.on || (away && !localOnly(a.key))) continue;
-    const t = getTicker(a.key);
-    if (!t || !(a.dir === "up" ? t.price >= a.price : t.price <= a.price)) continue;
+    const t = getTicker(a.key), v = alertValue(a);
+    if (!t || v == null || !met(a, v)) continue;
     if (a.lastAt && now - a.lastAt < a.every * 60_000) continue;
     hit.push(a.id);
-    void ring(`${t.base} ${price(t.price, t.quote)} ${t.quote}`, `${exOf(t.ex).name} · ${price(a.price, t.quote)} ${a.dir === "up" ? "이상" : "이하"} 도달`, a.id, localOnly(a.key));
+    const m = ringText(a, v, t.price, exOf(t.ex).name);
+    void ring(m.title, m.body, a.id, localOnly(a.key));
   }
   if (hit.length)
     update((s) => ({ alerts: s.alerts.map((a) => (hit.includes(a.id) ? { ...a, lastAt: now, on: a.every > 0 } : a)) }));
@@ -101,6 +108,7 @@ export function startAlerts() {
     const s = getState();
     const want = new Set<ExId>(s.alerts.filter((a) => a.on).map((a) => parseKey(a.key).ex));
     if (s.settings.surge) want.add("upbit");
+    if (s.alerts.some((a) => a.on && a.kind === "prem")) want.add("binance");
     want.forEach((ex) => held.has(ex) || held.set(ex, hold(ex)));
     held.forEach((off, ex) => want.has(ex) || (off(), held.delete(ex)));
   };

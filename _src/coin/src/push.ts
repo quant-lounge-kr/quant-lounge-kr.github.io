@@ -131,6 +131,7 @@ export async function syncPush(): Promise<boolean> {
   }
   return ok;
 }
+// 서버에 보낼 것만 견주어 쓸데없는 동기화를 줄인다
 const shape = (a = getState().alerts) => JSON.stringify([a, getState().settings.surge]);
 let sent = "";
 export function startPush() {

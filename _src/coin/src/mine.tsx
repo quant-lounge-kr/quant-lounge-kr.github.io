@@ -1,12 +1,13 @@
 // 알림 · 자산 · 설정
 import { useEffect, useMemo, useState } from "react";
-import { play } from "./alerts";
+import { alertValue, play } from "./alerts";
 import { PieCenter, PieChart, PieSlice } from "./charts";
 import * as F from "./fmt";
 import { exOf, localOnly, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
 import { Empty, ExchangeList, label } from "./market-view";
 import { pretty, receive, send, tidy } from "./move";
 import { disablePush, enablePush, install, lastCheck, needsInstall, testPush, useInstall, usePush } from "./push";
+import { canPrem, goodRule, KINDS, met, ruleText, signed, type Kind } from "./rule";
 import { clean, getState, setSetting, toggleFav, uid, update, useStore, type Alert, type AlertDir, type Holding, type Settings } from "./store";
 import { Coin, Icon, motion, nav, Rate, Seg, Sheet, toast, Toggle, tone, type View } from "./ui";
 
@@ -46,37 +47,54 @@ export function AlertForm({ k, id }: { k: string; id?: string }) {
   const old = useMemo(() => getState().alerts.find((a) => a.id === id), [id]);
   const t = useTicker(k);
   const { ex, base, quote } = parseKey(k);
-  const [v, setV] = useState(old ? F.plain(old.price) : "");
+  const [kind, setKind] = useState<Kind>(old?.kind ?? "price");
+  const [v, setV] = useState(old ? F.plain(Math.abs(old.price)) : "");
   const [every, setEvery] = useState(String(old?.every ?? 0) as (typeof EVERY)[number]["id"]);
-  const p = F.num(v);
   const [dirSet, setDir] = useState<AlertDir | null>(old?.dir ?? null);
-  const dir: AlertDir = dirSet ?? (t && p && p < t.price ? "down" : "up");
+  // 프리미엄은 해외보다 쌀 때(마이너스)도 정할 수 있다
+  const [minus, setMinus] = useState(old?.kind === "prem" && old.price < 0);
+  useEffect(() => (kind === "prem" ? hold("binance") : undefined), [kind]);
+  useSlowTick(2000);
+  const n = F.num(v);
+  const dir: AlertDir = dirSet ?? (kind === "price" && t && n && n < t.price ? "down" : "up");
+  const p = kind === "pct" ? (dir === "up" ? n : -n) : kind === "prem" && minus ? -n : n;
+  const rule = { key: k, kind, dir, price: p };
+  const now = alertValue(rule);
+  const good = v !== "" && goodRule(rule);
+  const swap = (x: Kind) => (setKind(x), setV(""), setDir(null), setMinus(false));
   const jump = (r: number) => {
-    if (!t) return;
-    // 65,929,770 같은 끝자리 대신 읽기 쉬운 네 자리 유효숫자로
-    setV(F.plain(Number((t.price * (1 + r)).toPrecision(4))));
-    setDir(r < 0 ? "down" : "up");
+    if (kind === "price") {
+      if (!t) return;
+      // 65,929,770 같은 끝자리 대신 읽기 쉬운 네 자리 유효숫자로
+      setV(F.plain(Number((t.price * (1 + r / 100)).toPrecision(4))));
+    } else setV(F.plain(Math.abs(r)) || "0");
+    setMinus(kind === "prem" && r < 0);
+    setDir(kind === "prem" ? (r > (now ?? 0) ? "up" : "down") : r < 0 ? "down" : "up");
   };
-  const already = t && p > 0 && (dir === "up" ? t.price >= p : t.price <= p);
   const save = () => {
-    const a: Alert = { id: old?.id ?? uid(), key: k, dir, price: p, every: +every, on: true, rev: Date.now() };
-    if (getState().alerts.some((x) => x.id !== a.id && x.key === k && x.dir === dir && x.price === p)) return toast("같은 알림이 이미 있어요");
+    const a: Alert = { id: old?.id ?? uid(), ...rule, every: +every, on: true, rev: Date.now() };
+    if (getState().alerts.some((x) => x.id !== a.id && x.key === k && x.kind === kind && x.dir === dir && x.price === p)) return toast("같은 알림이 이미 있어요");
     const ok = update((s) => ({ alerts: old ? s.alerts.map((x) => (x.id === a.id ? a : x)) : [...s.alerts, a] }));
-    toast(ok ? "알림을 켰어요" : "저장 공간이 없어 이번에만 켜져요", `${base} ${F.price(p, quote)} ${quote} ${dir === "up" ? "이상" : "이하"}`);
+    toast(ok ? "알림을 켰어요" : "저장 공간이 없어 이번에만 켜져요", `${base} ${ruleText(a)}`);
     nav.close();
   };
+  const noPrem = kind === "prem" && t && now == null;
   return (
-    <Sheet title={old ? "알림 수정" : "가격 알림"}>
-      <div className="who-line"><Coin base={base} /><div><b>{label(k)}</b><small>{exOf(ex).name} · 지금 <span className="num">{t ? F.price(t.price, quote) : "–"}</span></small></div></div>
-      <Num big label="목표 가격" value={v} onChange={(s) => (setV(s), setDir(null))} unit={quote} autoFocus={!old} />
-      <div className="quick" aria-label="지금 가격에서 빠르게 고르기">
-        {[-0.05, -0.03, -0.01, 0.01, 0.03, 0.05].map((r) => <button key={r} disabled={!t} onClick={() => jump(r)} className={"num " + tone(r)}>{r > 0 ? "+" : ""}{Math.round(r * 100)}%</button>)}
+    <Sheet title={old ? "알림 수정" : "알림 만들기"}>
+      <div className="who-line"><Coin base={base} /><div><b>{label(k)}</b><small>{exOf(ex).name} · 지금 <span className="num">{kind !== "price" ? (now == null ? "–" : signed(now)) : t ? F.price(t.price, quote) : "–"}</span></small></div></div>
+      <div className="kind"><Seg id="kind-al" label="알림 종류" value={kind} onChange={swap} items={[{ id: "price", label: "가격" }, { id: "pct", label: "등락률" }, ...(canPrem(k) ? [{ id: "prem" as const, label: "프리미엄" }] : [])]} /></div>
+      <Num big label={kind === "price" ? "목표 가격" : kind === "pct" ? "몇 % 움직이면" : "프리미엄 몇 %"} value={v} onChange={(s) => (setV(s), kind === "price" && setDir(null))} unit={kind === "price" ? quote : "%"} autoFocus={!old} />
+      <div className="quick" aria-label="빠르게 고르기">
+        {(kind === "price" ? [-5, -3, -1, 1, 3, 5] : kind === "pct" ? [-10, -5, -3, 3, 5, 10] : [-2, -1, 0, 1, 3, 5]).map((r) => <button key={r} disabled={!t} onClick={() => jump(r)} className={"num " + tone(r)}>{r > 0 ? "+" : ""}{r}%</button>)}
       </div>
-      <div className="opt"><span>언제</span><Seg id="dir" label="조건" value={dir} onChange={setDir} items={[{ id: "up", label: "이상이면" }, { id: "down", label: "이하면" }]} /></div>
+      {kind === "prem" && <div className="opt"><span>국내가</span><Seg id="minus" label="해외와 비교" value={minus ? "m" : "p"} onChange={(x) => setMinus(x === "m")} items={[{ id: "p", label: "더 비쌈 (+)" }, { id: "m", label: "더 쌈 (−)" }]} /></div>}
+      <div className="opt"><span>언제</span><Seg id="dir" label="조건" value={dir} onChange={setDir} items={kind === "pct" ? [{ id: "up", label: "오르면" }, { id: "down", label: "내리면" }] : [{ id: "up", label: "이상이면" }, { id: "down", label: "이하면" }]} /></div>
       <div className="opt"><span>반복</span><Seg id="every" label="반복" value={every} onChange={setEvery} items={[...EVERY]} /></div>
-      {already && <p className="note">지금 가격이 이미 조건에 맞아서 저장하면 바로 울려요.</p>}
+      {kind === "pct" && <p className="note">앱에 보이는 등락률({exOf(ex).basis})을 기준으로 해요.</p>}
+      {kind === "prem" && <p className="note">{noPrem ? "바이낸스에 없는 코인이거나 시세를 받는 중이라 지금은 비교할 수 없어요." : "바이낸스 가격에 환율을 곱한 값과 비교해요."}</p>}
+      {good && met(rule, now) && <p className="note">지금 이미 조건에 맞아서 저장하면 바로 울려요.</p>}
       {localOnly(k) && <p className="note">{exOf(ex).name}은 서버 접속을 막아 둬서, 이 알림은 앱을 열어 둔 동안에만 울려요.</p>}
-      <div className="actions"><button className="btn" disabled={!(p > 0)} onClick={save}>{old ? "수정하고 켜기" : "알림 켜기"}</button></div>
+      <div className="actions"><button className="btn" disabled={!good} onClick={save}>{old ? "수정하고 켜기" : "알림 켜기"}</button></div>
     </Sheet>
   );
 }
@@ -155,6 +173,8 @@ function PushCard() {
     go();
     return () => clearInterval(id);
   }, [st]);
+  const active = useStore((s) => s.settings.surge > 0 || s.alerts.some((a) => a.on && !localOnly(a.key)));
+  const quiet = st === "on" && active && seen > 0 && Date.now() - seen > 180_000;
   const test = async () => {
     const why = await testPush();
     toast(why ? "시험 알림을 못 보냈어요" : "시험 알림을 보냈어요", why ?? "몇 초 안에 안 오면 휴대폰 설정에서 이 앱의 알림이 켜져 있는지 봐 주세요.");
@@ -171,7 +191,7 @@ function PushCard() {
   return (
     <section className="card lines">
       <div className="line"><div><b>폰을 잠가도 알림 받기</b>
-        <small>{busy ? "연결하는 중이에요" : st === "trouble" ? "서버와 잠깐 끊겼어요. 다시 잇는 중이에요" : st === "on" ? (seen && Date.now() - seen < 120_000 ? `켜져 있어요. ${F.when(new Date(seen), true)}에 가격을 확인했어요` : "켜져 있어요. 20초마다 가격을 확인해요") : needsInstall ? "먼저 홈 화면에 앱을 추가해야 해요" : "앱을 닫아도 서버가 대신 지켜봐요"}</small></div>
+        <small>{busy ? "연결하는 중이에요" : st === "trouble" ? "서버와 잠깐 끊겼어요. 다시 잇는 중이에요" : quiet ? "서버가 가격을 못 보고 있어요. 앱을 열어 두면 울려요" : st === "on" ? (seen && Date.now() - seen < 120_000 ? `켜져 있어요. ${F.when(new Date(seen), true)}에 가격을 확인했어요` : "켜져 있어요. 20초마다 가격을 확인해요") : needsInstall ? "먼저 홈 화면에 앱을 추가해야 해요" : "앱을 닫아도 서버가 대신 지켜봐요"}</small></div>
         {needsInstall ? <button className="link" onClick={() => nav.open({ t: "install" })}>방법 보기</button> : <Toggle on={st !== "off"} onChange={flip} label="폰을 잠가도 알림 받기" />}</div>
       {st === "on" && <div className="line"><div><b>잘 오는지 확인</b><small>누르고 바로 폰을 잠가 보세요</small></div><button className="link" onClick={test}>시험 알림</button></div>}
       {st === "off" && <div className="line"><div><b>화면 켜 두기</b><small>알림은 앱을 화면에 열어 둔 동안 울려요</small></div>
@@ -181,8 +201,8 @@ function PushCard() {
 }
 function AlertRow({ a }: { a: Alert }) {
   const t = useTicker(a.key);
-  const { quote } = parseKey(a.key);
-  const gap = t ? a.price / t.price - 1 : null;
+  useSlowTick(2000);
+  const now = alertValue(a);
   const del = () => {
     const before = getState().alerts;
     update((s) => ({ alerts: s.alerts.filter((x) => x.id !== a.id) }));
@@ -190,10 +210,10 @@ function AlertRow({ a }: { a: Alert }) {
   };
   return (
     <div className={"al" + (a.on ? "" : " off")}>
-      <Toggle on={a.on} label={`${F.price(a.price, quote)} 알림`} onChange={(on) => update((s) => ({ alerts: s.alerts.map((x) => (x.id === a.id ? { ...x, on, lastAt: undefined, rev: Date.now() } : x)) }))} />
+      <Toggle on={a.on} label={`${ruleText(a)} 알림`} onChange={(on) => update((s) => ({ alerts: s.alerts.map((x) => (x.id === a.id ? { ...x, on, lastAt: undefined, rev: Date.now() } : x)) }))} />
       <button className="al-main" onClick={() => nav.open({ t: "alert", key: a.key, id: a.id })}>
-        <b className="num">{F.price(a.price, quote)} <i>{quote} {a.dir === "up" ? "이상" : "이하"}</i></b>
-        <small>{gap != null && <>지금보다 <span className="num">{F.pct(gap)}</span> · </>}{everyText(a.every)}</small>
+        <b className="num">{ruleText(a)}</b>
+        <small>{t && now != null && (a.kind === "price" ? <>지금보다 <span className="num">{F.pct(a.price / t.price - 1)}</span> · </> : <>지금 <span className="num">{signed(now)}</span> · </>)}{everyText(a.every)}</small>
       </button>
       <button className="ib danger" onClick={del} aria-label="알림 삭제"><Icon n="trash" size={20} /></button>
     </div>
@@ -216,11 +236,11 @@ export function AlertsView() {
         return (
           <section className="card" key={k}>
             <div className="who-line"><Coin base={base} /><div><b>{label(k)}</b><small>{exOf(ex).name}</small></div><button className="link" onClick={() => nav.open({ t: "alert", key: k })}>추가</button></div>
-            {[...list].sort((a, b) => b.price - a.price).map((a) => <AlertRow key={a.id} a={a} />)}
+            {[...list].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || b.price - a.price).map((a) => <AlertRow key={a.id} a={a} />)}
           </section>
         );
       })}
-      {!alerts.length && <Empty title="아직 알림이 없어요" body="원하는 가격을 정해 두면 그 가격에 닿을 때 알려 드려요."><button className="btn" onClick={add}>첫 알림 만들기</button></Empty>}
+      {!alerts.length && <Empty title="아직 알림이 없어요" body="가격, 등락률, 김치 프리미엄을 정해 두면 그때 알려 드려요."><button className="btn" onClick={add}>첫 알림 만들기</button></Empty>}
     </>
   );
 }
