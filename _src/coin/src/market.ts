@@ -7,6 +7,8 @@ import upbitCodes from "./upbit.json";
 export type { ExId, Period };
 /** 알림 서버 겸 시세 중계 (coin-worker) */
 export const SERVER = "https://coin-lounge.dlwhdghks0118.workers.dev";
+/** 서버(coin-worker)를 배포한 뒤 true 로. 그전까지 서버가 필요한 거래소와 잠금 화면 알림을 숨긴다 */
+export const SERVER_READY: boolean = false;
 
 export interface Ticker {
   key: string;
@@ -49,7 +51,7 @@ export const EXCHANGES: Exchange[] = ([
   ["gate", "Gate", "Gate", "24시간 전 대비"],
   ["mexc", "MEXC", "MEXC", "24시간 전 대비"],
   ["bitget", "비트겟", "Bitget", "24시간 전 대비"],
-] as [ExId, string, string, string][]).map(([id, name, note, basis]) => ({ id, name, note, basis, icon: id.replace(/^(bybit|okx|htx)f$/, "$1"), quotes: FEEDS[id].quotes }));
+] as [ExId, string, string, string][]).map(([id, name, note, basis]) => ({ id, name, note, basis, icon: id.replace(/^(bybit|okx|htx)f$/, "$1"), quotes: FEEDS[id].quotes })).filter((x) => SERVER_READY || !FEEDS[x.id].proxy);
 export const exOf = (id: string) => EXCHANGES.find((e) => e.id === id) ?? EXCHANGES[0];
 export const mk = (ex: ExId, base: string, quote: string) => `${ex}|${base}|${quote}`;
 export const parseKey = (key: string) => {

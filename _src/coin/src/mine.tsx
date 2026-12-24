@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { play } from "./alerts";
 import { PieCenter, PieChart, PieSlice } from "./charts";
 import * as F from "./fmt";
-import { exOf, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
+import { SERVER_READY, exOf, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
 import { Empty, ExchangeList, label } from "./market-view";
 import { disablePush, enablePush, needsInstall, usePush } from "./push";
 import { clean, getState, setSetting, toggleFav, uid, update, useStore, type Alert, type AlertDir, type Holding, type Settings } from "./store";
@@ -94,10 +94,10 @@ function PushCard() {
   };
   return (
     <section className="card lines">
-      <div className="line"><div><b>폰을 잠가도 알림 받기</b>
+      {SERVER_READY && <div className="line"><div><b>폰을 잠가도 알림 받기</b>
         <small>{busy ? "연결하는 중이에요" : st === "trouble" ? "서버와 잠깐 끊겼어요. 다시 잇는 중이에요" : st === "on" ? "켜져 있어요. 20초마다 가격을 확인해요" : needsInstall ? "공유 버튼 → 홈 화면에 추가한 뒤 켤 수 있어요" : "앱을 닫아도 서버가 대신 지켜봐요"}</small></div>
-        <Toggle on={st !== "off"} onChange={flip} label="폰을 잠가도 알림 받기" /></div>
-      {st === "off" && <div className="line"><div><b>화면 켜 두기</b><small>잠금 화면 알림을 끄면 앱이 열려 있을 때만 울려요</small></div>
+        <Toggle on={st !== "off"} onChange={flip} label="폰을 잠가도 알림 받기" /></div>}
+      {st === "off" && <div className="line"><div><b>화면 켜 두기</b><small>알림은 앱을 화면에 열어 둔 동안 울려요</small></div>
         <Toggle on={awake} onChange={(v) => setSetting("awake", v)} label="화면 켜 두기" /></div>}
     </section>
   );
@@ -313,7 +313,7 @@ export function SettingsView() {
       <h3>알림</h3>
       <section className="card lines">
         <Line t="알림음"><Seg small id="sound" label="알림음" value={s.sound} onChange={(v) => (setSetting("sound", v), play(v))} items={[{ id: "chime", label: "차임" }, { id: "bell", label: "벨" }, { id: "pulse", label: "펄스" }, { id: "off", label: "끔" }]} /></Line>
-        <Line t="폰을 잠가도 알림 받기" d="알림 화면에서 켜고 꺼요"><span className="sub">{s.push ? "켜짐" : "꺼짐"}</span></Line>
+        {SERVER_READY && <Line t="폰을 잠가도 알림 받기" d="알림 화면에서 켜고 꺼요"><span className="sub">{s.push ? "켜짐" : "꺼짐"}</span></Line>}
         {!s.push && <Line t="휴대폰 알림창에도 표시" d="앱이 열려 있는 동안만 와요"><Toggle on={s.notify} onChange={askNotify} label="휴대폰 알림창에도 표시" /></Line>}
         <Line t="업비트 급등 코인" d="5분 사이 이만큼 오르면 알려요"><Seg small id="surge" label="업비트 급등 코인" value={String(s.surge)} onChange={(v) => setSetting("surge", +v)} items={[{ id: "0", label: "끔" }, { id: "3", label: "3%" }, { id: "5", label: "5%" }, { id: "10", label: "10%" }]} /></Line>
       </section>
@@ -322,7 +322,7 @@ export function SettingsView() {
         <Line t="백업 파일 저장" d="관심코인, 알림, 자산, 설정"><button className="link" onClick={backup}>저장</button></Line>
         <Line t="백업 불러오기" d="지금 내용을 백업 내용으로 바꿔요"><label className="link">파일 고르기<input type="file" accept="application/json,.json" hidden onChange={(e) => (void restore(e.target.files?.[0]), (e.target.value = ""))} /></label></Line>
       </section>
-      <p className="foot">시세는 각 거래소의 공개 자료예요. 늦거나 틀릴 수 있으니 주문 전에는 거래소에서 확인하세요.<br />잠금 화면 알림을 켜면 알림 조건과 이 기기의 알림 주소만 서버에 저장하고, 끄면 지워요. 자산은 보내지 않아요.<br />코인 라운지 {__APP_VER__}</p>
+      <p className="foot">시세는 각 거래소의 공개 자료예요. 늦거나 틀릴 수 있으니 주문 전에는 거래소에서 확인하세요.<br />{SERVER_READY && <>잠금 화면 알림을 켜면 알림 조건과 이 기기의 알림 주소만 서버에 저장하고, 끄면 지워요. 자산은 보내지 않아요.<br /></>}코인 라운지 {__APP_VER__}</p>
     </>
   );
 }

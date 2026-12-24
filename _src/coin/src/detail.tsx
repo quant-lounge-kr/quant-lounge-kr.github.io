@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, Candlestick, CandlestickChart, ChartTooltip, Grid, YAxis } from "./charts";
 import * as F from "./fmt";
-import { exOf, getTicker, peek, koName, krwPer, loadCandles, mk, parseKey, PERIODS, upbitWait, usdKrw, useTicker, useSlowTick, type Candle, type ExId, type Period } from "./market";
+import { EXCHANGES, exOf, getTicker, peek, koName, krwPer, loadCandles, mk, parseKey, PERIODS, upbitWait, usdKrw, useTicker, useSlowTick, type Candle, type ExId, type Period } from "./market";
 import { Empty, label, yRange } from "./market-view";
 import { toggleFav, useStore } from "./store";
 import { Coin, ExIcon, Flash, Icon, nav, Range, Rate, Seg, Sheet, toast, tone } from "./ui";
 
 /** 같은 코인의 다른 거래소 가격. 누르면 그 거래소 화면으로 바뀐다 */
-const PLACES: [ExId, string][] = [["upbit", "KRW"], ["bithumb", "KRW"], ["coinone", "KRW"], ["digitalx", "KRW"], ["binance", "USDT"], ["okx", "USDT"], ["bybit", "USDT"], ["coinbase", "USD"]];
+const PLACES = ([["upbit", "KRW"], ["bithumb", "KRW"], ["coinone", "KRW"], ["digitalx", "KRW"], ["binance", "USDT"], ["okx", "USDT"], ["bybit", "USDT"], ["coinbase", "USD"]] as [ExId, string][]).filter(([x]) => EXCHANGES.some((e) => e.id === x));
 function Elsewhere({ k }: { k: string }) {
   useSlowTick(1500);
   useEffect(() => {
