@@ -1,12 +1,21 @@
 // 코인 라운지 서버: (1) 폰이 잠겨 있어도 가격 알림 보내기 (2) 브라우저가 직접 못 부르는 거래소 시세 대신 받아 주기
 import { DurableObject } from "cloudflare:workers";
 import { FEEDS, type ExId, type Row } from "../coin/src/feeds";
-import { goodRule, KINDS, met, ringText, valueOf, type Kind } from "../coin/src/rule";
+import { price } from "../coin/src/fmt";
+import names from "../coin/src/names.json";
+import { goodRule, KINDS, met, moves, moveText, ringText, signed, valueOf, type Kind } from "../coin/src/rule";
 import { encrypt, goodEndpoint, newVapid, vapidHeader, type Vapid } from "./push";
+
+/** 한국 시간의 날짜와 자정부터 지난 분 */
+const kst = (at = Date.now()) => {
+  const d = new Date(at + 9 * 3600_000);
+  return { day: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() };
+};
 
 export interface Env { WATCH: DurableObjectNamespace<Watch>; /** 멈춤 안내까지 기다리는 시간 (시험할 때만 줄인다) */ DOWN_MS?: number }
 const SITE = "https://quant-lounge-kr.github.io";
 const EVERY = 20_000;
+const CODE = { upbit: "k", bithumb: "b" } as const;
 const MAX = { alerts: 50, devices: 2000 };
 const EX: Record<ExId, string> = {
   upbit: "업비트", bithumb: "빗썸", binance: "바이낸스", bybit: "바이비트", bybitf: "바이비트 선물", bitfinex: "비트파이넥스", coinbase: "코인베이스", coinone: "코인원",
@@ -102,10 +111,10 @@ export default {
       }
       if (req.method === "GET" && a === "key") return out({ key: await watch.publicKey() });
       if (req.method === "GET" && !a) return out({ ok: true, ...(await watch.health()) });
-      if (req.method === "POST" && ["sync", "off", "test", "put", "take"].includes(a)) {
+      if (req.method === "POST" && ["sync", "off", "test", "brief", "put", "take"].includes(a)) {
         if (origin && cors["Access-Control-Allow-Origin"] !== origin) return out({ error: "origin" }, 403);
         const text = await req.text();
-        if (text.length > (a === "put" ? 120_000 : 32_000)) return out({ error: "too large" }, 413);
+        if (text.length > (a === "put" ? 400_000 : 32_000)) return out({ error: "too large" }, 413);
         let d: any;
         try {
           d = JSON.parse(text);
@@ -113,12 +122,12 @@ export default {
           return out({ error: "bad request" }, 400);
         }
         if (a === "put" || a === "take") {
-          if (!/^[0-9a-f]{32}$/.test(d?.id ?? "") || (a === "put" && !/^[\w+/=]{16}\.[\w+/=]{20,110000}$/.test(d.data ?? ""))) return out({ error: "bad request" }, 400);
+          if (!/^[0-9a-f]{32}$/.test(d?.id ?? "") || (a === "put" && !/^[\w+/=]{16}\.[\w+/=]{20,380000}$/.test(d.data ?? ""))) return out({ error: "bad request" }, 400);
           const data = a === "put" ? await watch.put(d.id, d.data) : await watch.take(d.id);
           return data ? out(a === "put" ? { ok: true } : { data }) : out({ error: "none" }, a === "put" ? 503 : 404);
         }
         if (!goodEndpoint(d?.sub?.endpoint)) return out({ error: "endpoint" }, 400);
-        const r = a === "sync" ? await watch.sync(d) : a === "off" ? await watch.off(d.sub.endpoint) : await watch.test(d.sub.endpoint);
+        const r = a === "sync" ? await watch.sync(d) : a === "off" ? await watch.off(d.sub.endpoint) : await watch.test(d.sub.endpoint, a === "brief");
         return out(r, "error" in r ? 400 : 200);
       }
       return out({ error: "not found" }, 404);
@@ -134,16 +143,14 @@ export default {
 };
 
 interface AlertRow { [k: string]: SqlStorageValue; id: string; endpoint: string; key: string; kind: Kind; dir: "up" | "down"; price: number; every: number; active: number; last: number; rev: number }
-interface Device { [k: string]: SqlStorageValue; endpoint: string; p256dh: string; auth: string; surge: number }
+interface Device { [k: string]: SqlStorageValue; endpoint: string; p256dh: string; auth: string; surge: number; /** 급등·급락: u 오름, d 내림, k 업비트, b 빗썸 */ jump: string; /** 브리핑 시각(한국 시간, 자정부터 분), -1 끔 */ brief: number; /** 마지막으로 보낸 날 */ bday: string; favs: string }
 
 export class Watch extends DurableObject<Env> {
   sql = this.ctx.storage.sql;
-  hist: { at: number; p: Map<string, number> }[] = [];
   good = new Map<string, { at: number; text: string }>();
   /** 거래소별 마지막 성공·확인 시각과 아직 저장하지 않은 횟수 */
   feed = new Map<ExId, { ok: number; seen: number; n: number; fail: number; gap: number }>();
   last: { at: number; exchanges: string[]; failed: string[] } | null = null;
-  saved = Date.now();
   fx = { at: 0, rate: 0 };
   bithumb = { at: 0, codes: new Set<string>() };
   constructor(ctx: DurableObjectState, env: Env) {
@@ -157,6 +164,14 @@ export class Watch extends DurableObject<Env> {
       CREATE TABLE IF NOT EXISTS told(endpoint TEXT, key TEXT, at INTEGER, PRIMARY KEY(endpoint, key));`);
     // 먼저 만들어진 표에는 알림 종류 칸이 없다
     if (!this.sql.exec("SELECT 1 FROM pragma_table_info('al') WHERE name='kind'").toArray().length) this.sql.exec("ALTER TABLE al ADD COLUMN kind TEXT NOT NULL DEFAULT 'price'");
+    const cols = new Set(this.sql.exec<{ name: string }>("SELECT name FROM pragma_table_info('dev')").toArray().map((x) => x.name));
+    for (const [c, t] of [["jump", "TEXT NOT NULL DEFAULT 'uk'"], ["brief", "INTEGER NOT NULL DEFAULT -1"], ["bday", "TEXT NOT NULL DEFAULT ''"], ["favs", "TEXT NOT NULL DEFAULT '[]'"]]) if (!cols.has(c)) this.sql.exec(`ALTER TABLE dev ADD COLUMN ${c} ${t}`);
+    const old = this.get<{ feed: [ExId, { ok: number; seen: number; n: number; fail: number; gap: number }][]; fx: { at: number; rate: number }; last: any }>("state");
+    if (old) {
+      this.feed = new Map(old.feed);
+      this.fx = old.fx;
+      this.last = old.last;
+    }
     // 점검용 가짜 기기(주소가 test- 로 시작)가 남아 있으면 지운다
     for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint LIKE 'https://web.push.apple.com/test-%'`);
   }
@@ -193,15 +208,24 @@ export class Watch extends DurableObject<Env> {
     return (await this.vapid()).pub;
   }
   health() {
-    const last = this.last ?? JSON.parse(this.sql.exec<{ v: string }>("SELECT v FROM meta WHERE k='last'").toArray()[0]?.v ?? "null");
+    const last = this.last;
     this.flush();
+    this.keep();
     // n: 확인한 횟수, fail: 끝내 못 받은 횟수, gap: 가장 길게 못 받은 시간(초)
     return { last, stat: this.sql.exec("SELECT * FROM stat ORDER BY day DESC, ex LIMIT 40").toArray() };
   }
-  /** 쓰기 횟수를 아끼려고 기록은 모아서 저장한다 */
+  get<T>(k: string): T | null {
+    return JSON.parse(this.sql.exec<{ v: string }>("SELECT v FROM meta WHERE k=?", k).toArray()[0]?.v ?? "null");
+  }
+  set(k: string, v: unknown) {
+    this.sql.exec("INSERT OR REPLACE INTO meta VALUES(?, ?)", k, JSON.stringify(v));
+  }
+  /** 다음 차례(20초 뒤) 전에 잠들어 기억을 잃을 수 있어, 이어서 볼 것은 한 줄로 묶어 저장한다 */
+  keep() {
+    this.set("state", { feed: [...this.feed], fx: this.fx, last: this.last });
+  }
+  /** 거래소별 횟수를 날짜별 표에 더한다 */
   flush() {
-    this.saved = Date.now();
-    if (this.last) this.sql.exec("INSERT OR REPLACE INTO meta VALUES('last', ?)", JSON.stringify(this.last));
     const day = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
     for (const [ex, f] of this.feed) {
       if (!f.n) continue;
@@ -223,8 +247,8 @@ export class Watch extends DurableObject<Env> {
   }
   async tick() {
     if (Date.now() - (this.feed.get("okx")?.seen ?? 0) > 240_000) await this.load("okx", []).then(() => this.note("okx", true), () => this.note("okx", false));
-    // 볼 알림이 없으면 서버가 곧 잠들어 기억을 잃으므로 그때그때 저장한다
     this.flush();
+    this.keep();
     await this.wake();
   }
   /** 1달러 = ? 원. 앱과 같은 곳에서 3시간마다 받는다 */
@@ -244,7 +268,7 @@ export class Watch extends DurableObject<Env> {
   async sync(d: any): Promise<{ alerts: { id: string; on: boolean; lastAt: number; rev: number }[] } | { error: string }> {
     const { endpoint, keys } = d.sub;
     if (!/^[\w-]{80,100}$/.test(keys?.p256dh ?? "") || !/^[\w-]{16,32}$/.test(keys?.auth ?? "")) return { error: "keys" };
-    const known = this.sql.exec("SELECT 1 FROM dev WHERE endpoint=?", endpoint).toArray().length;
+    const known = this.sql.exec<Device>("SELECT * FROM dev WHERE endpoint=?", endpoint).toArray()[0];
     if (!known && this.sql.exec<{ n: number }>("SELECT count(*) n FROM dev").one().n >= MAX.devices) return { error: "full" };
     const list = (Array.isArray(d.alerts) ? d.alerts : []).filter((a: any) => {
       const [ex, base, quote] = String(a?.key).split("|");
@@ -253,7 +277,12 @@ export class Watch extends DurableObject<Env> {
     }).slice(0, MAX.alerts);
     const old = new Map(this.sql.exec<AlertRow>("SELECT * FROM al WHERE endpoint=?", endpoint).toArray().map((r) => [r.id, r]));
     this.ctx.storage.transactionSync(() => {
-      this.sql.exec("INSERT OR REPLACE INTO dev VALUES(?,?,?,?,?)", endpoint, keys.p256dh, keys.auth, [3, 5, 10].includes(d.surge) ? d.surge : 0, Date.now());
+      const brief = Number.isInteger(d.brief) && d.brief >= 0 && d.brief < 1440 ? d.brief : -1, now = kst();
+      // 이미 지난 시각으로 맞추면 오늘은 건너뛰고 내일부터 보낸다
+      const bday = known && known.brief === brief ? known.bday : now.min >= brief ? now.day : "";
+      const favs = brief < 0 || !Array.isArray(d.favs) ? [] : [...new Set(d.favs.filter((x: unknown) => typeof x === "string" && /^[A-Z0-9]{1,20}$/.test(x)))].slice(0, 60);
+      const jump = typeof d.jump === "string" ? [..."udkb"].filter((c) => d.jump.includes(c)).join("") : "uk";
+      this.sql.exec("INSERT OR REPLACE INTO dev(endpoint, p256dh, auth, surge, seen, jump, brief, bday, favs) VALUES(?,?,?,?,?,?,?,?,?)", endpoint, keys.p256dh, keys.auth, [3, 5, 10].includes(d.surge) ? d.surge : 0, Date.now(), jump, brief, bday, JSON.stringify(favs));
       this.sql.exec("DELETE FROM al WHERE endpoint=?", endpoint);
       for (const a of list) {
         const o = old.get(a.id), rev = Number(a.rev) || 0, last = Number(a.lastAt) || 0;
@@ -282,37 +311,91 @@ export class Watch extends DurableObject<Env> {
     for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint=?`, endpoint);
     return { ok: true };
   }
-  async test(endpoint: string) {
+  async test(endpoint: string, brief = false) {
     const dev = this.sql.exec<Device>("SELECT * FROM dev WHERE endpoint=?", endpoint).toArray()[0];
     if (!dev) return { error: "unknown" };
     // 같은 기기로 연달아 보내지 못하게 10초에 한 번
     const at = this.sql.exec<{ at: number }>("SELECT at FROM told WHERE endpoint=? AND key='test'", endpoint).toArray()[0]?.at ?? 0;
     if (Date.now() - at < 10_000) return { error: "wait" };
     this.sql.exec("INSERT OR REPLACE INTO told VALUES(?, 'test', ?)", endpoint, Date.now());
-    return (await this.send(dev, "알림이 준비됐어요", "이제 폰을 잠가도 이렇게 알려 드려요.", "test")) === "ok" ? { ok: true } : { error: "push" };
+    const m = brief ? await this.briefing(dev.favs) : { title: "알림이 준비됐어요", body: "이제 폰을 잠가도 이렇게 알려 드려요." };
+    if (!m) return { error: "price" };
+    return (await this.send(dev, m.title, m.body, brief ? "brief" : "test")) === "ok" ? { ok: true } : { error: "push" };
   }
 
   busy() {
-    return this.sql.exec("SELECT 1 FROM al WHERE active=1 LIMIT 1").toArray().length > 0 || this.sql.exec("SELECT 1 FROM dev WHERE surge>0 LIMIT 1").toArray().length > 0;
+    return this.sql.exec("SELECT 1 FROM al WHERE active=1 LIMIT 1").toArray().length > 0 || this.sql.exec("SELECT 1 FROM dev WHERE surge>0 AND (jump LIKE '%u%' OR jump LIKE '%d%') AND (jump LIKE '%k%' OR jump LIKE '%b%') LIMIT 1").toArray().length > 0;
+  }
+  /** 다음 브리핑까지 남은 시각. 없으면 null, 보낼 때가 지났으면 1분 뒤 다시 */
+  nextBrief(): number | null {
+    const now = Date.now(), t = kst(now), min = now - (now % 60_000);
+    const at = this.sql.exec<Device>("SELECT * FROM dev WHERE brief>=0").toArray().map((d) =>
+      this.due(d, t) ? now + 60_000 : min + ((d.brief - t.min + 1440) % 1440 || 1440) * 60_000);
+    return at.length ? Math.min(...at) : null;
+  }
+  /** 못 보냈으면 한 시간까지 다시 해 본다 */
+  due(d: Device, t = kst()) {
+    return d.brief >= 0 && d.bday !== t.day && t.min >= d.brief && t.min < d.brief + 60;
   }
   async wake() {
-    if (!this.busy()) return;
+    const next = this.busy() ? Date.now() + 500 : this.nextBrief();
+    if (next == null) return;
     const at = await this.ctx.storage.getAlarm();
-    if (at == null || at < Date.now() - 60_000) await this.ctx.storage.setAlarm(Date.now() + 500);
+    if (at == null || at < Date.now() - 60_000 || at > next + EVERY) await this.ctx.storage.setAlarm(next);
   }
   async alarm() {
     // 중간에 실패해도 다음 차례는 반드시 온다
-    if (this.busy()) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+    await this.ctx.storage.setAlarm(Date.now() + (this.busy() ? EVERY : 60_000));
     await this.check();
+    await this.briefs();
+    if (this.busy()) return;
+    const next = this.nextBrief();
+    await (next == null ? this.ctx.storage.deleteAlarm() : this.ctx.storage.setAlarm(next));
   }
-
-  async load(ex: ExId, keys: string[]): Promise<Row[]> {
+  /** 하루 한 번: 비트코인, 김치 프리미엄, 관심 코인 중 가장 오르고 내린 것 */
+  async briefs() {
+    const t = kst(), list = this.sql.exec<Device>("SELECT * FROM dev WHERE brief>=0").toArray().filter((d) => this.due(d, t)).slice(0, 25);
+    if (!list.length) return;
+    await Promise.all(list.map(async (d) => {
+      const m = await this.briefing(d.favs);
+      if (!m) return;
+      const r = await this.send(d, m.title, m.body, "brief", 3600);
+      if (r === "gone") this.off(d.endpoint);
+      else if (r === "ok") this.sql.exec("UPDATE dev SET bday=? WHERE endpoint=?", t.day, d.endpoint);
+    }));
+  }
+  world: { at: number; body: Promise<{ krw: number; won: number | undefined; day: Map<string, { p: number; r: number }> }> } | null = null;
+  async briefing(favs: string): Promise<{ title: string; body: string } | null> {
+    try {
+      // 여러 사람에게 한꺼번에 보낼 때 한 번만 받는다
+      if (!this.world || Date.now() - this.world.at > 30_000) this.world = { at: Date.now(), body: Promise.all([this.load("upbit", []), this.load("binance", []), this.usdKrw()]).then(([up, bin, fx]) => ({
+        krw: up.find((r) => r[0] === "BTC" && r[1] === "KRW")![2], won: fx ?? up.find((r) => r[0] === "USDT")?.[2],
+        day: new Map(bin.filter((r) => r[1] === "USDT" && r[3] > 0).map((r) => [r[0], { p: r[2], r: (r[2] / r[3] - 1) * 100 }])),
+      })) };
+      const w = await this.world.body, btc = w.day.get("BTC")!;
+      const line = [w.won ? `김치 프리미엄 ${signed((w.krw / (btc.p * w.won) - 1) * 100)}` : "", "24시간 기준"].filter(Boolean).join(" · ");
+      const mine = (JSON.parse(favs) as string[]).filter((b) => b !== "BTC" && w.day.has(b)).map((b) => ({ n: (names as Record<string, string>)[b] ?? b, r: w.day.get(b)!.r })).sort((a, b) => b.r - a.r);
+      const hi = mine[0], lo = mine[mine.length - 1];
+      const own = !hi ? "" : mine.length === 1 ? `관심 코인 ${hi.n} ${signed(hi.r)}` : `관심 코인 중 최고 ${hi.n} ${signed(hi.r)}, 최저 ${lo.n} ${signed(lo.r)}`;
+      return { title: `비트코인 ${price(w.krw, "KRW")}원 (${signed(btc.r)})`, body: own ? `${line}\n${own}` : line };
+    } catch (e) {
+      this.world = null;
+      console.warn("brief", String(e));
+      return null;
+    }
+  }
+  async load(ex: ExId, keys: string[], all = false): Promise<Row[]> {
     const f = FEEDS[ex];
     let path = f.tickers;
     if (ex === "bithumb") {
       if (Date.now() - this.bithumb.at > 3600_000) {
         const m = JSON.parse(await getText(f.host + "/v1/market/all")) as { market: string }[];
         this.bithumb = { at: Date.now(), codes: new Set(m.map((x) => x.market)) };
+      }
+      if (all) {
+        const codes = [...this.bithumb.codes].filter((c) => c.startsWith("KRW-")), parts: string[] = [];
+        for (let i = 0; i < codes.length; i += 100) parts.push(codes.slice(i, i + 100).join(","));
+        return (await Promise.all(parts.map(async (p) => f.parse(JSON.parse(await patient(ex, path + p)))))).flat();
       }
       // 한 번에 100개까지. 상장폐지된 코인이 섞이면 전체가 거절되므로 지금 있는 것만 묻는다
       const want = [...new Set(keys.map((k) => "KRW-" + k.split("|")[1]))].filter((c) => this.bithumb.codes.has(c)).slice(0, 100);
@@ -325,13 +408,14 @@ export class Watch extends DurableObject<Env> {
     const alerts = this.sql.exec<AlertRow>("SELECT * FROM al WHERE active=1").toArray();
     const surge = this.sql.exec<Device>("SELECT * FROM dev WHERE surge>0").toArray();
     const need = new Set(alerts.map((a) => a.key.split("|")[0] as ExId));
-    if (surge.length) need.add("upbit");
+    const big = new Set((["upbit", "bithumb"] as const).filter((ex) => surge.some((d) => d.jump.includes(CODE[ex]) && /[ud]/.test(d.jump))));
+    big.forEach((ex) => need.add(ex));
     const prem = alerts.some((a) => a.kind === "prem");
     if (prem) need.add("binance");
     const px = new Map<string, number>(), rate = new Map<string, number>(), bad: string[] = [];
     await Promise.all([...need].map(async (ex) => {
       try {
-        for (const r of await this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key))) {
+        for (const r of await this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key), ex === "bithumb" && big.has(ex))) {
           if (!(r[2] > 0)) continue;
           px.set(`${ex}|${r[0]}|${r[1]}`, r[2]);
           rate.set(`${ex}|${r[0]}|${r[1]}`, r[3] > 0 ? r[2] / r[3] - 1 : 0);
@@ -344,7 +428,6 @@ export class Watch extends DurableObject<Env> {
     }));
     const now = Date.now();
     this.last = { at: now, exchanges: [...need], failed: bad };
-    if (now - this.saved > 300_000) this.flush();
     const won = prem ? ((await this.usdKrw()) ?? px.get("upbit|USDT|KRW")) : undefined;
     const jobs: { endpoint: string; title: string; body: string; tag: string; done: () => void }[] = [];
     for (const a of alerts) {
@@ -357,7 +440,8 @@ export class Watch extends DurableObject<Env> {
         done: () => this.sql.exec("UPDATE al SET last=?, active=? WHERE endpoint=? AND id=? AND rev=?", now, a.every > 0 ? 1 : 0, a.endpoint, a.id, a.rev),
       });
     }
-    if (surge.length) jobs.push(...this.surge(surge, px, now));
+    this.keep();
+    if (big.size) jobs.push(...this.surge(surge, big, px, now));
     jobs.push(...this.outage(alerts, surge, need, now));
     // 한 번에 보낼 수 있는 바깥 요청 수가 정해져 있어 나머지는 다음 차례(20초 뒤)에 보낸다
     await Promise.all(jobs.slice(0, 25).map(async (j) => {
@@ -374,7 +458,7 @@ export class Watch extends DurableObject<Env> {
     const told = this.sql.exec<{ endpoint: string; key: string }>("SELECT endpoint, key FROM told WHERE key LIKE 'down:%'").toArray();
     for (const ex of new Set([...need, ...told.map((t) => t.key.slice(5) as ExId)])) {
       const uses = new Set(alerts.filter((a) => a.key.startsWith(ex + "|") || (ex === "binance" && a.kind === "prem")).map((a) => a.endpoint));
-      if (ex === "upbit") surge.forEach((d) => uses.add(d.endpoint));
+      if (ex === "upbit" || ex === "bithumb") surge.filter((d) => d.jump.includes(CODE[ex]) && /[ud]/.test(d.jump)).forEach((d) => uses.add(d.endpoint));
       const knows = new Set(told.filter((t) => t.key === "down:" + ex).map((t) => t.endpoint)), f = this.feed.get(ex);
       const forget = (e: string) => this.sql.exec("DELETE FROM told WHERE endpoint=? AND key=?", e, "down:" + ex);
       const down = !!f && now - f.ok > Number(this.env.DOWN_MS ?? 600_000), up = !!f && f.ok === f.seen;
@@ -387,28 +471,34 @@ export class Watch extends DurableObject<Env> {
     }
     return jobs;
   }
-  /** 업비트 급등: 최근 5분 최저가보다 몇 % 올랐는지, 같은 코인은 30분에 한 번 */
-  surge(devs: Device[], px: Map<string, number>, now: number) {
-    const cur = new Map([...px].filter(([k]) => k.startsWith("upbit|")));
-    if (!cur.size) return [];
-    this.hist = [...this.hist.filter((h) => now - h.at < 5.2 * 60_000), { at: now, p: cur }];
-    const rise = [...cur].map(([k, p]) => ({ k, r: (p / Math.min(...this.hist.map((h) => h.p.get(k) ?? Infinity)) - 1) * 100 })).filter((x) => x.r >= 3).sort((a, b) => b.r - a.r);
-    this.sql.exec("DELETE FROM told WHERE key LIKE 'upbit|%' AND at < ?", now - 30 * 60_000);
-    return devs.flatMap((d) => {
-      const told = new Set(this.sql.exec<{ key: string }>("SELECT key FROM told WHERE endpoint=?", d.endpoint).toArray().map((x) => x.key));
-      const up = rise.filter((x) => x.r >= d.surge && !told.has(x.k));
-      if (!up.length) return [];
-      return [{
-        endpoint: d.endpoint, tag: "surge", title: "업비트 급등", body: up.slice(0, 4).map((x) => `${x.k.split("|")[1]} +${x.r.toFixed(1)}%`).join(", ") + " · 최근 5분",
-        done: () => up.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, x.k, now)),
-      }];
-    });
+  /** 급등·급락: 최근 5분의 최저·최고가와 견준다. 같은 코인은 30분에 한 번 */
+  surge(devs: Device[], big: Set<"upbit" | "bithumb">, px: Map<string, number>, now: number) {
+    const jobs: { endpoint: string; title: string; body: string; tag: string; done: () => void }[] = [];
+    this.sql.exec("DELETE FROM told WHERE (key LIKE 'jump:%' OR key LIKE 'upbit|%') AND at < ?", now - 30 * 60_000);
+    const told = new Set(this.sql.exec<{ endpoint: string; key: string }>("SELECT endpoint, key FROM told WHERE key LIKE 'jump:%'").toArray().map((x) => x.endpoint + x.key));
+    for (const ex of big) {
+      const cur = new Map([...px].filter(([k]) => k.startsWith(ex + "|") && k.endsWith("|KRW")));
+      // 가격 알림 몇 개만 받은 차례와 섞이지 않게 거래소별로 따로 모은다
+      if (cur.size < 20) continue;
+      const past = (this.get<{ at: number; p: Record<string, number> }[]>("hist:" + ex) ?? []).filter((h) => now - h.at < 5.2 * 60_000);
+      this.set("hist:" + ex, [...past, { at: now, p: Object.fromEntries(cur) }]);
+      const seen = past.map((h) => new Map(Object.entries(h.p)));
+      for (const dir of ["up", "down"] as const) {
+        const all = moves(seen, cur, 3, dir);
+        if (all.length) for (const d of devs) {
+          if (!d.jump.includes(CODE[ex]) || !d.jump.includes(dir[0])) continue;
+          const tell = all.filter((x) => Math.abs(x.r) >= d.surge && !told.has(d.endpoint + `jump:${dir}:` + x.key));
+          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
+        }
+      }
+    }
+    return jobs;
   }
-  async send(d: Device, title: string, body: string, tag: string): Promise<"ok" | "gone" | "fail"> {
+  async send(d: Device, title: string, body: string, tag: string, ttl = 600): Promise<"ok" | "gone" | "fail"> {
     try {
       const r = await fetch(d.endpoint, {
         method: "POST", signal: AbortSignal.timeout(9000),
-        headers: { TTL: "600", Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await vapidHeader(await this.vapid(), d.endpoint, SITE + "/coin/") },
+        headers: { TTL: String(ttl), Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await vapidHeader(await this.vapid(), d.endpoint, SITE + "/coin/") },
         body: await encrypt(JSON.stringify({ title, body, tag }), d.p256dh, d.auth),
       });
       if (r.ok) return "ok";

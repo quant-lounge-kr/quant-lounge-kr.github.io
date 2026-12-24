@@ -3,8 +3,8 @@ export type ExId = "upbit" | "bithumb" | "binance" | "bybit" | "bybitf" | "bitfi
 export type Period = "1d" | "1w" | "1m" | "3m" | "1y";
 /** 코인, 통화, 가격, 비교 가격, 고가, 저가, 거래대금 */
 export type Row = [base: string, quote: string, price: number, open: number, high: number, low: number, vol: number];
-/** 시각(ms), 시가, 고가, 저가, 종가 */
-export type Bar = [number, number, number, number, number];
+/** 시각(ms), 시가, 고가, 저가, 종가, 거래량(코인 수) */
+export type Bar = [number, number, number, number, number, number?];
 export interface Feed {
   host: string;
   quotes: string[];
@@ -34,14 +34,14 @@ const kr = (d: any[]): Row[] => d.map((t) => {
   const [q, b] = t.market.split("-");
   return [b, q, t.trade_price, t.prev_closing_price, t.high_price, t.low_price, t.acc_trade_price_24h];
 });
-const krBars = (d: any[]): Bar[] => d.map((k) => [Date.parse(k.candle_date_time_utc + "Z"), k.opening_price, k.high_price, k.low_price, k.trade_price]);
+const krBars = (d: any[]): Bar[] => d.map((k) => [Date.parse(k.candle_date_time_utc + "Z"), k.opening_price, k.high_price, k.low_price, k.trade_price, k.candle_acc_trade_volume]);
 const krPath = per("minutes/10?count=144", "minutes/60?count=168", "minutes/240?count=180", "days?count=90", "weeks?count=52");
 const bybit = (cat: string): Feed => ({
   host: "https://api.bybit.com", quotes: cat === "spot" ? U : ["USDT"],
   tickers: `/v5/market/tickers?category=${cat}`,
   parse: (d) => joined(cat === "spot" ? U : ["USDT"], d.result.list, (r) => [r.symbol, N(r.lastPrice), N(r.prevPrice24h), N(r.highPrice24h), N(r.lowPrice24h), N(r.turnover24h)]),
   candles: (b, q, p) => `/v5/market/kline?category=${cat}&symbol=${b}${q}&interval=${per("15", "60", "240", "D", "W")[p]}&limit=${n[p]}`,
-  bars: (d) => d.result.list.map((k: string[]) => [N(k[0]), N(k[1]), N(k[2]), N(k[3]), N(k[4])]),
+  bars: (d) => d.result.list.map((k: string[]) => [N(k[0]), N(k[1]), N(k[2]), N(k[3]), N(k[4]), N(k[5])]),
 });
 const okx = (swap: boolean): Feed => ({
   host: "https://www.okx.com", quotes: swap ? ["USDT"] : U,
@@ -53,10 +53,10 @@ const okx = (swap: boolean): Feed => ({
     return [[b, q, N(r.last), N(r.open24h), N(r.high24h), N(r.low24h), N(r.volCcy24h) * (swap ? N(r.last) : 1)]];
   }),
   candles: (b, q, p) => `/api/v5/market/candles?instId=${b}-${q}${swap ? "-SWAP" : ""}&bar=${per("15m", "1H", "4H", "1D", "1W")[p]}&limit=${n[p]}`,
-  bars: (d) => d.data.map((k: string[]) => [N(k[0]), N(k[1]), N(k[2]), N(k[3]), N(k[4])]),
+  bars: (d) => d.data.map((k: string[]) => [N(k[0]), N(k[1]), N(k[2]), N(k[3]), N(k[4]), N(k[swap ? 6 : 5])]),
 });
 const hp = per("15min", "60min", "4hour", "1day", "1week");
-const htxBars = (d: any): Bar[] => d.data.map((k: any) => [k.id * 1000, k.open, k.high, k.low, k.close]);
+const htxBars = (d: any): Bar[] => d.data.map((k: any) => [k.id * 1000, k.open, k.high, k.low, k.close, N(k.amount)]);
 
 export const FEEDS: Record<ExId, Feed> = {
   upbit: { host: "https://api.upbit.com", quotes: ["KRW"], tickers: "/v1/ticker/all?quote_currencies=KRW", parse: kr, candles: (b, q, p) => `/v1/candles/${krPath[p]}&market=${q}-${b}`, bars: krBars },
@@ -66,7 +66,7 @@ export const FEEDS: Record<ExId, Feed> = {
     host: "https://data-api.binance.vision", quotes: ["USDT", "USDC", "BTC"], tickers: "/api/v3/ticker/24hr?type=MINI",
     parse: (d) => joined(["USDT", "USDC", "BTC"], d.filter((r: any) => r.count > 0), (r) => [r.symbol, N(r.lastPrice), N(r.openPrice), N(r.highPrice), N(r.lowPrice), N(r.quoteVolume)]),
     candles: (b, q, p) => `/api/v3/klines?symbol=${encodeURIComponent(b + q)}&interval=${per("15m", "1h", "4h", "1d", "1w")[p]}&limit=${n[p]}`,
-    bars: (d) => d.map((k: any[]) => [k[0], N(k[1]), N(k[2]), N(k[3]), N(k[4])]),
+    bars: (d) => d.map((k: any[]) => [k[0], N(k[1]), N(k[2]), N(k[3]), N(k[4]), N(k[5])]),
   },
   bybit: bybit("spot"),
   bybitf: bybit("linear"),
@@ -81,7 +81,7 @@ export const FEEDS: Record<ExId, Feed> = {
       const s = ({ USDT: "UST", USDC: "UDC" } as any)[b] ?? b;
       return `/v2/candles/trade:${per("15m", "1h", "6h", "1D", "1W")[p]}:t${s}${s.length > 3 ? ":" : ""}USD/hist?limit=${per(96, 168, 120, 90, 52)[p]}`;
     },
-    bars: (d) => d.map((k: number[]) => [k[0], k[1], k[3], k[4], k[2]]),
+    bars: (d) => d.map((k: number[]) => [k[0], k[1], k[3], k[4], k[2], k[5]]),
   },
   coinbase: {
     host: "https://api.exchange.coinbase.com", quotes: ["USD"], tickers: "/products/stats",
@@ -90,19 +90,19 @@ export const FEEDS: Record<ExId, Feed> = {
       return id.endsWith("-USD") && s ? [[id.slice(0, -4), "USD", N(s.last), N(s.open), N(s.high), N(s.low), N(s.volume) * N(s.last)] as Row] : [];
     }),
     candles: () => "", // 한 번에 300개까지라 market.ts 에서 나눠 받는다
-    bars: (d) => d.map((k: number[]) => [k[0] * 1000, k[3], k[2], k[1], k[4]]),
+    bars: (d) => d.map((k: number[]) => [k[0] * 1000, k[3], k[2], k[1], k[4], k[5]]),
   },
   coinone: {
     host: "https://api.coinone.co.kr", quotes: ["KRW"], proxy: true, tickers: "/public/v2/ticker_new/KRW",
     parse: (d) => d.tickers.map((r: any) => [r.target_currency.toUpperCase(), "KRW", N(r.last), N(r.first), N(r.high), N(r.low), N(r.quote_volume)]),
     candles: (b, q, p) => `/public/v2/chart/${q}/${b}?interval=${per("15m", "1h", "4h", "1d", "1w")[p]}&size=${n[p]}`,
-    bars: (d) => d.chart.map((k: any) => [k.timestamp, N(k.open), N(k.high), N(k.low), N(k.close)]),
+    bars: (d) => d.chart.map((k: any) => [k.timestamp, N(k.open), N(k.high), N(k.low), N(k.close), N(k.target_volume)]),
   },
   digitalx: {
     host: "https://api.korbit.co.kr", quotes: ["KRW"], proxy: true, tickers: "/v2/tickers",
     parse: (d) => d.data.filter((r: any) => r.symbol.endsWith("_krw")).map((r: any) => [r.symbol.slice(0, -4).toUpperCase(), "KRW", N(r.close), N(r.prevClose), N(r.high), N(r.low), N(r.quoteVolume)]),
     candles: (b, q, p) => `/v2/candles?symbol=${b.toLowerCase()}_${q.toLowerCase()}&interval=${per("15", "60", "240", "1D", "1W")[p]}&limit=${n[p]}`,
-    bars: (d) => d.data.map((k: any) => [k.timestamp, N(k.open), N(k.high), N(k.low), N(k.close)]),
+    bars: (d) => d.data.map((k: any) => [k.timestamp, N(k.open), N(k.high), N(k.low), N(k.close), N(k.volume)]),
   },
   htx: {
     host: "https://api.htx.com", quotes: U, tickers: "/market/tickers",
@@ -129,7 +129,7 @@ export const FEEDS: Record<ExId, Feed> = {
       const now = Math.floor(Date.now() / 3e5) * 300, sec = per(900, 3600, 14400, 86400, 604800)[p] * n[p];
       return `/api/v1/market/candles?type=${per("15min", "1hour", "4hour", "1day", "1week")[p]}&symbol=${b}-${q}&startAt=${now - sec}&endAt=${now + 300}`;
     },
-    bars: (d) => d.data.map((k: string[]) => [N(k[0]) * 1000, N(k[1]), N(k[3]), N(k[4]), N(k[2])]),
+    bars: (d) => d.data.map((k: string[]) => [N(k[0]) * 1000, N(k[1]), N(k[3]), N(k[4]), N(k[2]), N(k[5])]),
   },
   gate: {
     host: "https://api.gateio.ws", quotes: U, tickers: "/api/v4/spot/tickers",
@@ -138,13 +138,13 @@ export const FEEDS: Record<ExId, Feed> = {
       return [r.currency_pair.slice(0, i), r.currency_pair.slice(i + 1), c, c / (1 + N(r.change_percentage) / 100), N(r.high_24h), N(r.low_24h), N(r.quote_volume)];
     }),
     candles: (b, q, p) => `/api/v4/spot/candlesticks?currency_pair=${b}_${q}&interval=${per("15m", "1h", "4h", "1d", "7d")[p]}&limit=${n[p]}`,
-    bars: (d) => d.map((k: string[]) => [N(k[0]) * 1000, N(k[5]), N(k[3]), N(k[4]), N(k[2])]),
+    bars: (d) => d.map((k: string[]) => [N(k[0]) * 1000, N(k[5]), N(k[3]), N(k[4]), N(k[2]), N(k[6])]),
   },
   mexc: {
     host: "https://api.mexc.com", quotes: U, proxy: true, tickers: "/api/v3/ticker/24hr",
     parse: (d) => joined(U, d, (r) => [r.symbol, N(r.lastPrice), N(r.openPrice), N(r.highPrice), N(r.lowPrice), N(r.quoteVolume)]),
     candles: (b, q, p) => `/api/v3/klines?symbol=${b}${q}&interval=${per("15m", "60m", "4h", "1d", "1W")[p]}&limit=${n[p]}`,
-    bars: (d) => d.map((k: any[]) => [k[0], N(k[1]), N(k[2]), N(k[3]), N(k[4])]),
+    bars: (d) => d.map((k: any[]) => [k[0], N(k[1]), N(k[2]), N(k[3]), N(k[4]), N(k[5])]),
   },
   bitget: {
     host: "https://api.bitget.com", quotes: U, tickers: "/api/v2/spot/market/tickers",
@@ -154,6 +154,6 @@ export const FEEDS: Record<ExId, Feed> = {
       return joined(U, d.data, (r) => [r.symbol, N(r.lastPr), N(r.open), N(r.high24h), N(r.low24h), r.symbol[0] === "R" && N(r.usdtVolume) > btc / 10 ? 0 : N(r.usdtVolume)]);
     },
     candles: (b, q, p) => `/api/v2/spot/market/candles?symbol=${b}${q}&granularity=${per("15min", "1h", "4h", "1day", "1week")[p]}&limit=${n[p]}`,
-    bars: (d) => d.data.map((k: string[]) => [N(k[0]), N(k[1]), N(k[2]), N(k[3]), N(k[4])]),
+    bars: (d) => d.data.map((k: string[]) => [N(k[0]), N(k[1]), N(k[2]), N(k[3]), N(k[4]), N(k[5])]),
   },
 };
