@@ -1,7 +1,7 @@
-// ../coin-worker/worker.ts
+// worker.ts
 import { DurableObject } from "cloudflare:workers";
 
-// src/feeds.ts
+// ../coin/src/feeds.ts
 var N = Number;
 var per = (a, b, c, d, e) => ({ "1d": a, "1w": b, "1m": c, "3m": d, "1y": e });
 var split = (s, quotes) => {
@@ -174,7 +174,7 @@ var FEEDS = {
   }
 };
 
-// src/fmt.ts
+// ../coin/src/fmt.ts
 var nf = (min, max) => new Intl.NumberFormat("ko-KR", { minimumFractionDigits: min, maximumFractionDigits: max });
 var F = Array.from({ length: 13 }, (_, i) => nf(0, i));
 var F2 = nf(2, 2);
@@ -188,7 +188,38 @@ function price(p, quote) {
   return F[Math.min(12, 4 - Math.floor(Math.log10(a)))].format(p);
 }
 
-// ../coin-worker/push.ts
+// ../coin/src/rule.ts
+var KINDS = ["price", "pct", "prem"];
+var signed = (n2) => (n2 > 0 ? "+" : "") + Number(n2.toFixed(2)) + "%";
+var canPrem = (key) => /^(upbit|bithumb)\|.+\|KRW$/.test(key) && !/\|USD[TC]\|/.test(key);
+function goodRule(a) {
+  if (!Number.isFinite(a?.price) || a.dir !== "up" && a.dir !== "down") return false;
+  if (a.kind === "pct") return a.price !== 0 && Math.abs(a.price) <= 1e3;
+  if (a.kind === "prem") return canPrem(String(a.key)) && Math.abs(a.price) <= 50;
+  return a.price > 0;
+}
+function valueOf(a, now, abroad, usdKrw) {
+  if (!now) return null;
+  if (a.kind === "price") return now.price;
+  if (a.kind === "pct") return now.rate * 100;
+  if (!abroad || !usdKrw) return null;
+  const p = (now.price / (abroad * usdKrw) - 1) * 100;
+  return Math.abs(p) > 50 ? null : p;
+}
+var met = (a, v) => v != null && (a.dir === "up" ? v >= a.price : v <= a.price);
+function ruleText(a) {
+  const end = a.dir === "up" ? "이상" : "이하", quote = a.key.split("|")[2];
+  return a.kind === "price" ? `${price(a.price, quote)} ${quote} ${end}` : `${a.kind === "pct" ? "등락률" : "프리미엄"} ${signed(a.price)} ${end}`;
+}
+function ringText(a, v, now, ex) {
+  const [, base, quote] = a.key.split("|");
+  return {
+    title: a.kind === "prem" ? `${base} 프리미엄 ${signed(v)}` : a.kind === "pct" ? `${base} ${signed(v)}` : `${base} ${price(now, quote)} ${quote}`,
+    body: `${ex} · ${a.kind === "price" ? "" : `지금 ${price(now, quote)} ${quote} · `}${ruleText(a)} 도달`
+  };
+}
+
+// push.ts
 var enc = new TextEncoder();
 var b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 var unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
@@ -237,7 +268,7 @@ function goodEndpoint(s) {
   }
 }
 
-// ../coin-worker/worker.ts
+// worker.ts
 var SITE = "https://quant-lounge-kr.github.io";
 var EVERY = 2e4;
 var MAX = { alerts: 50, devices: 2e3 };
@@ -370,15 +401,20 @@ var worker_default = {
       return out({ error: "upstream" }, 502);
     }
   },
-  // 알람이 어떤 이유로든 끊겼을 때 되살리는 안전줄
+  // 5분마다: 끊긴 알람을 되살리고 OKX 가 얼마나 자주 막히는지 잰다
   async scheduled(_, env) {
-    await env.WATCH.get(env.WATCH.idFromName("all"), { locationHint: "apac" }).wake();
+    await env.WATCH.get(env.WATCH.idFromName("all"), { locationHint: "apac" }).tick();
   }
 };
 var Watch = class extends DurableObject {
   sql = this.ctx.storage.sql;
   hist = [];
   good = /* @__PURE__ */ new Map();
+  /** 거래소별 마지막 성공·확인 시각과 아직 저장하지 않은 횟수 */
+  feed = /* @__PURE__ */ new Map();
+  last = null;
+  saved = Date.now();
+  fx = { at: 0, rate: 0 };
   bithumb = { at: 0, codes: /* @__PURE__ */ new Set() };
   constructor(ctx, env) {
     super(ctx, env);
@@ -386,8 +422,10 @@ var Watch = class extends DurableObject {
       CREATE TABLE IF NOT EXISTS dev(endpoint TEXT PRIMARY KEY, p256dh TEXT, auth TEXT, surge INTEGER, seen INTEGER);
       CREATE TABLE IF NOT EXISTS al(id TEXT, endpoint TEXT, key TEXT, dir TEXT, price REAL, every INTEGER, active INTEGER, last INTEGER, rev INTEGER, PRIMARY KEY(endpoint, id));
       CREATE INDEX IF NOT EXISTS al_active ON al(active);
+      CREATE TABLE IF NOT EXISTS stat(day TEXT, ex TEXT, n INTEGER, fail INTEGER, gap INTEGER, PRIMARY KEY(day, ex));
       CREATE TABLE IF NOT EXISTS move(id TEXT PRIMARY KEY, data TEXT, until INTEGER);
       CREATE TABLE IF NOT EXISTS told(endpoint TEXT, key TEXT, at INTEGER, PRIMARY KEY(endpoint, key));`);
+    if (!this.sql.exec("SELECT 1 FROM pragma_table_info('al') WHERE name='kind'").toArray().length) this.sql.exec("ALTER TABLE al ADD COLUMN kind TEXT NOT NULL DEFAULT 'price'");
   }
   async survey() {
     const where = await getText("https://www.cloudflare.com/cdn-cgi/trace").then((t) => /colo=(\w+)/.exec(t)?.[1] ?? "").catch(() => "");
@@ -421,8 +459,48 @@ var Watch = class extends DurableObject {
     return (await this.vapid()).pub;
   }
   health() {
-    const last = this.sql.exec("SELECT v FROM meta WHERE k='last'").toArray()[0]?.v;
-    return { last: last ? JSON.parse(last) : null };
+    const last = this.last ?? JSON.parse(this.sql.exec("SELECT v FROM meta WHERE k='last'").toArray()[0]?.v ?? "null");
+    this.flush();
+    return { last, stat: this.sql.exec("SELECT * FROM stat ORDER BY day DESC, ex LIMIT 40").toArray() };
+  }
+  /** 쓰기 횟수를 아끼려고 기록은 모아서 저장한다 */
+  flush() {
+    this.saved = Date.now();
+    if (this.last) this.sql.exec("INSERT OR REPLACE INTO meta VALUES('last', ?)", JSON.stringify(this.last));
+    const day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+    for (const [ex, f] of this.feed) {
+      if (!f.n) continue;
+      this.sql.exec("INSERT INTO stat VALUES(?,?,?,?,?) ON CONFLICT(day, ex) DO UPDATE SET n=n+excluded.n, fail=fail+excluded.fail, gap=max(gap, excluded.gap)", day, ex, f.n, f.fail, Math.round(f.gap / 1e3));
+      f.n = f.fail = f.gap = 0;
+    }
+    this.sql.exec("DELETE FROM stat WHERE day < ?", new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10));
+  }
+  note(ex, ok) {
+    const now = Date.now(), f = this.feed.get(ex) ?? { ok: now, seen: now, n: 0, fail: 0, gap: 0 };
+    if (now - f.seen > 9e4) f.ok = now;
+    f.n++;
+    if (!ok) f.fail++;
+    f.gap = Math.max(f.gap, now - f.ok);
+    if (ok) f.ok = now;
+    f.seen = now;
+    this.feed.set(ex, f);
+  }
+  async tick() {
+    if (Date.now() - (this.feed.get("okx")?.seen ?? 0) > 24e4) await this.load("okx", []).then(() => this.note("okx", true), () => this.note("okx", false));
+    if (Date.now() - this.saved > 24e4) this.flush();
+    await this.wake();
+  }
+  /** 1달러 = ? 원. 앱과 같은 곳에서 3시간마다 받는다 */
+  async usdKrw() {
+    if (Date.now() - this.fx.at > 3 * 36e5) {
+      try {
+        const rate = JSON.parse(await getText("https://open.er-api.com/v6/latest/USD")).rates.KRW;
+        if (rate > 500) this.fx = { at: Date.now(), rate };
+      } catch {
+        this.fx.at = Date.now() - 3 * 36e5 + 6e5;
+      }
+    }
+    return this.fx.rate || void 0;
   }
   async sync(d) {
     const { endpoint, keys } = d.sub;
@@ -431,7 +509,8 @@ var Watch = class extends DurableObject {
     if (!known && this.sql.exec("SELECT count(*) n FROM dev").one().n >= MAX.devices) return { error: "full" };
     const list = (Array.isArray(d.alerts) ? d.alerts : []).filter((a) => {
       const [ex, base, quote] = String(a?.key).split("|");
-      return typeof a?.id === "string" && a.id.length <= 40 && FEEDS[ex]?.quotes.includes(quote) && base.length > 0 && base.length <= 30 && Number.isFinite(a.price) && a.price > 0 && (a.dir === "up" || a.dir === "down");
+      if (a && !KINDS.includes(a.kind)) a.kind = "price";
+      return typeof a?.id === "string" && a.id.length <= 40 && FEEDS[ex]?.quotes.includes(quote) && base.length > 0 && base.length <= 30 && goodRule(a);
     }).slice(0, MAX.alerts);
     const old = new Map(this.sql.exec("SELECT * FROM al WHERE endpoint=?", endpoint).toArray().map((r) => [r.id, r]));
     this.ctx.storage.transactionSync(() => {
@@ -441,7 +520,7 @@ var Watch = class extends DurableObject {
         const o = old.get(a.id), rev = Number(a.rev) || 0, last = Number(a.lastAt) || 0;
         const same = o && o.rev === rev;
         this.sql.exec(
-          "INSERT OR REPLACE INTO al VALUES(?,?,?,?,?,?,?,?,?)",
+          "INSERT OR REPLACE INTO al(id, endpoint, key, dir, price, every, active, last, rev, kind) VALUES(?,?,?,?,?,?,?,?,?,?)",
           a.id,
           endpoint,
           a.key,
@@ -450,7 +529,8 @@ var Watch = class extends DurableObject {
           [0, 1, 5, 60].includes(a.every) ? a.every : 0,
           a.on && (!same || o.active) ? 1 : 0,
           same ? Math.max(o.last, last) : last,
-          rev
+          rev,
+          a.kind
         );
       }
     });
@@ -512,30 +592,41 @@ var Watch = class extends DurableObject {
     const surge = this.sql.exec("SELECT * FROM dev WHERE surge>0").toArray();
     const need = new Set(alerts.map((a) => a.key.split("|")[0]));
     if (surge.length) need.add("upbit");
-    const px = /* @__PURE__ */ new Map(), bad = [];
+    const prem = alerts.some((a) => a.kind === "prem");
+    if (prem) need.add("binance");
+    const px = /* @__PURE__ */ new Map(), rate = /* @__PURE__ */ new Map(), bad = [];
     await Promise.all([...need].map(async (ex) => {
       try {
-        for (const r of await this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key))) if (r[2] > 0) px.set(`${ex}|${r[0]}|${r[1]}`, r[2]);
+        for (const r of await this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key))) {
+          if (!(r[2] > 0)) continue;
+          px.set(`${ex}|${r[0]}|${r[1]}`, r[2]);
+          rate.set(`${ex}|${r[0]}|${r[1]}`, r[3] > 0 ? r[2] / r[3] - 1 : 0);
+        }
+        this.note(ex, true);
       } catch (e) {
+        this.note(ex, false);
         bad.push(`${ex}: ${String(e).slice(0, 60)}`);
       }
     }));
     const now = Date.now();
-    this.sql.exec("INSERT OR REPLACE INTO meta VALUES('last', ?)", JSON.stringify({ at: now, exchanges: [...need], failed: bad }));
+    this.last = { at: now, exchanges: [...need], failed: bad };
+    if (now - this.saved > 3e5) this.flush();
+    const won = prem ? await this.usdKrw() ?? px.get("upbit|USDT|KRW") : void 0;
     const jobs = [];
     for (const a of alerts) {
-      const p = px.get(a.key);
-      if (!p || !(a.dir === "up" ? p >= a.price : p <= a.price) || a.last && now - a.last < a.every * 6e4) continue;
-      const [ex, base, quote] = a.key.split("|");
+      if (a.last && now - a.last < a.every * 6e4) continue;
+      const p = px.get(a.key), [ex, base] = a.key.split("|");
+      const v = valueOf(a, p ? { price: p, rate: rate.get(a.key) } : void 0, px.get(`binance|${base}|USDT`), won);
+      if (!p || v == null || !met(a, v)) continue;
       jobs.push({
         endpoint: a.endpoint,
         tag: a.id,
-        title: `${base} ${price(p, quote)} ${quote}`,
-        body: `${EX[ex]} · ${price(a.price, quote)} ${a.dir === "up" ? "이상" : "이하"} 도달`,
+        ...ringText(a, v, p, EX[ex]),
         done: () => this.sql.exec("UPDATE al SET last=?, active=? WHERE endpoint=? AND id=? AND rev=?", now, a.every > 0 ? 1 : 0, a.endpoint, a.id, a.rev)
       });
     }
     if (surge.length) jobs.push(...this.surge(surge, px, now));
+    jobs.push(...this.outage(alerts, surge, need, now));
     await Promise.all(jobs.slice(0, 25).map(async (j) => {
       const dev = this.sql.exec("SELECT * FROM dev WHERE endpoint=?", j.endpoint).toArray()[0];
       if (!dev) return;
@@ -544,13 +635,31 @@ var Watch = class extends DurableObject {
       else if (r === "ok") j.done();
     }));
   }
+  /** 10분 넘게 가격을 못 받는 거래소는 멈췄다고 한 번 알리고, 풀리면 다시 알린다 */
+  outage(alerts, surge, need, now) {
+    const jobs = [];
+    const told = this.sql.exec("SELECT endpoint, key FROM told WHERE key LIKE 'down:%'").toArray();
+    for (const ex of /* @__PURE__ */ new Set([...need, ...told.map((t) => t.key.slice(5))])) {
+      const uses = new Set(alerts.filter((a) => a.key.startsWith(ex + "|") || ex === "binance" && a.kind === "prem").map((a) => a.endpoint));
+      if (ex === "upbit") surge.forEach((d) => uses.add(d.endpoint));
+      const knows = new Set(told.filter((t) => t.key === "down:" + ex).map((t) => t.endpoint)), f = this.feed.get(ex);
+      const forget = (e) => this.sql.exec("DELETE FROM told WHERE endpoint=? AND key=?", e, "down:" + ex);
+      const down = !!f && now - f.ok > Number(this.env.DOWN_MS ?? 6e5), up = !!f && f.ok === f.seen;
+      for (const e of uses) {
+        if (down && !knows.has(e)) jobs.push({ endpoint: e, tag: "down-" + ex, title: `${EX[ex]} 알림이 잠시 멈췄어요`, body: "거래소에서 가격을 못 받고 있어요. 다시 되면 알려 드릴게요.", done: () => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", e, "down:" + ex, now) });
+        if (up && need.has(ex) && knows.has(e)) jobs.push({ endpoint: e, tag: "down-" + ex, title: `${EX[ex]} 알림이 다시 돼요`, body: "가격을 다시 확인하고 있어요.", done: () => forget(e) });
+      }
+      for (const e of knows) if (!uses.has(e)) forget(e);
+    }
+    return jobs;
+  }
   /** 업비트 급등: 최근 5분 최저가보다 몇 % 올랐는지, 같은 코인은 30분에 한 번 */
   surge(devs, px, now) {
     const cur = new Map([...px].filter(([k]) => k.startsWith("upbit|")));
     if (!cur.size) return [];
     this.hist = [...this.hist.filter((h) => now - h.at < 5.2 * 6e4), { at: now, p: cur }];
     const rise = [...cur].map(([k, p]) => ({ k, r: (p / Math.min(...this.hist.map((h) => h.p.get(k) ?? Infinity)) - 1) * 100 })).filter((x) => x.r >= 3).sort((a, b) => b.r - a.r);
-    this.sql.exec("DELETE FROM told WHERE at < ?", now - 30 * 6e4);
+    this.sql.exec("DELETE FROM told WHERE key LIKE 'upbit|%' AND at < ?", now - 30 * 6e4);
     return devs.flatMap((d) => {
       const told = new Set(this.sql.exec("SELECT key FROM told WHERE endpoint=?", d.endpoint).toArray().map((x) => x.key));
       const up = rise.filter((x) => x.r >= d.surge && !told.has(x.k));
