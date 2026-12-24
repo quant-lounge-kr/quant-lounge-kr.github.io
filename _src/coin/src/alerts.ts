@@ -1,5 +1,5 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
-import { exOf, hold, type ExId, getTicker, onTick, parseKey, tickersOf } from "./market";
+import { exOf, hold, type ExId, getTicker, localOnly, onTick, parseKey, tickersOf } from "./market";
 import { price } from "./fmt";
 import { pushOn } from "./push";
 import { getState, subscribe, update, type Settings } from "./store";
@@ -37,12 +37,12 @@ export function play(kind: Settings["sound"]) {
   }
 }
 
-async function ring(title: string, body: string, tag: string) {
+async function ring(title: string, body: string, tag: string, local = false) {
   const s = getState().settings;
   play(s.sound);
   toast(title, body);
   // 잠금 화면 알림을 켰으면 휴대폰 알림창은 서버가 맡는다 (두 번 뜨지 않게)
-  if (s.notify && !s.push && "Notification" in window && Notification.permission === "granted") {
+  if ((s.push ? local : s.notify) && "Notification" in window && Notification.permission === "granted") {
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       await reg?.showNotification(title, { body, tag, icon: "./icon-192.png" });
@@ -54,21 +54,21 @@ async function ring(title: string, body: string, tag: string) {
 
 function check() {
   // 앱이 뒤에 가려져 있으면 혼자 울리고 끝내지 않고, 잠금 화면에 띄울 수 있는 서버에 맡긴다
-  if (document.hidden && pushOn()) return;
+  const away = document.hidden && pushOn();
   const now = Date.now();
   const hit: string[] = [];
   const st = getState();
   for (const a of st.alerts) {
-    if (!a.on) continue;
+    if (!a.on || (away && !localOnly(a.key))) continue;
     const t = getTicker(a.key);
     if (!t || !(a.dir === "up" ? t.price >= a.price : t.price <= a.price)) continue;
     if (a.lastAt && now - a.lastAt < a.every * 60_000) continue;
     hit.push(a.id);
-    void ring(`${t.base} ${price(t.price, t.quote)} ${t.quote}`, `${exOf(t.ex).name} · ${price(a.price, t.quote)} ${a.dir === "up" ? "이상" : "이하"} 도달`, a.id);
+    void ring(`${t.base} ${price(t.price, t.quote)} ${t.quote}`, `${exOf(t.ex).name} · ${price(a.price, t.quote)} ${a.dir === "up" ? "이상" : "이하"} 도달`, a.id, localOnly(a.key));
   }
   if (hit.length)
     update((s) => ({ alerts: s.alerts.map((a) => (hit.includes(a.id) ? { ...a, lastAt: now, on: a.every > 0 } : a)) }));
-  if (st.settings.surge) surge(st.settings.surge, now);
+  if (st.settings.surge && !away) surge(st.settings.surge, now);
 }
 
 /* 업비트 급등: 5분 전 가격과 비교, 같은 코인은 30분에 한 번 */

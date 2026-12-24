@@ -1,6 +1,6 @@
 // 폰을 잠가도 오는 알림: 이 기기의 푸시 주소와 알림 조건만 서버에 맡긴다
 import { useSyncExternalStore } from "react";
-import { SERVER } from "./market";
+import { localOnly, SERVER } from "./market";
 import { getState, setSetting, subscribe, update } from "./store";
 
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -80,7 +80,7 @@ export async function syncPush(): Promise<boolean> {
       return false;
     }
     const s = getState();
-    const r = await call("/sync", { sub: sub.toJSON(), surge: s.settings.surge, alerts: s.alerts });
+    const r = await call("/sync", { sub: sub.toJSON(), surge: s.settings.surge, alerts: s.alerts.filter((a) => !localOnly(a.key)) });
     const got = new Map<string, { on: boolean; lastAt: number; rev: number }>(r.alerts.map((a: any) => [a.id, a]));
     const next = getState().alerts.map((a) => {
       const g = got.get(a.id);

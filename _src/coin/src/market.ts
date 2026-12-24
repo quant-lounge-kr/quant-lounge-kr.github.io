@@ -5,10 +5,12 @@ import names from "./names.json";
 import upbitCodes from "./upbit.json";
 
 export type { ExId, Period };
-/** 알림 서버 겸 시세 중계 (coin-worker) */
-export const SERVER = "https://coin-lounge.dlwhdghks0118.workers.dev";
-/** 서버(coin-worker)를 배포한 뒤 true 로. 그전까지 서버가 필요한 거래소와 잠금 화면 알림을 숨긴다 */
-export const SERVER_READY: boolean = false;
+/** 알림 서버 겸 시세 중계 (_src/coin-worker) */
+export const SERVER = "https://arena-autobot.dlwhdghks0118.workers.dev/coin";
+/** 브라우저도 서버도 시세를 받을 수 없는 거래소: 목록에서 뺀다 (서버 주소/check 로 확인) */
+const SHUT: ExId[] = ["coinone", "digitalx"];
+/** 브라우저는 되지만 서버는 막힌 거래소: 알림은 앱이 열려 있을 때만 울린다 */
+export const localOnly = (key: string) => key.startsWith("bitget|");
 
 export interface Ticker {
   key: string;
@@ -51,7 +53,7 @@ export const EXCHANGES: Exchange[] = ([
   ["gate", "Gate", "Gate", "24시간 전 대비"],
   ["mexc", "MEXC", "MEXC", "24시간 전 대비"],
   ["bitget", "비트겟", "Bitget", "24시간 전 대비"],
-] as [ExId, string, string, string][]).map(([id, name, note, basis]) => ({ id, name, note, basis, icon: id.replace(/^(bybit|okx|htx)f$/, "$1"), quotes: FEEDS[id].quotes })).filter((x) => SERVER_READY || !FEEDS[x.id].proxy);
+] as [ExId, string, string, string][]).map(([id, name, note, basis]) => ({ id, name, note, basis, icon: id.replace(/^(bybit|okx|htx)f$/, "$1"), quotes: FEEDS[id].quotes })).filter((x) => !SHUT.includes(x.id));
 export const exOf = (id: string) => EXCHANGES.find((e) => e.id === id) ?? EXCHANGES[0];
 export const mk = (ex: ExId, base: string, quote: string) => `${ex}|${base}|${quote}`;
 export const parseKey = (key: string) => {
@@ -349,9 +351,11 @@ function putRows(ex: ExId, rows: Row[]) {
     if (FEEDS[ex].quotes.includes(quote)) put(ex, base, quote, { price: p, rate: open > 0 ? p / open - 1 : 0, change: p - open, vol, high, low });
 }
 /** 웹소켓 없이 주기적으로 받는 거래소들 */
-const pollFeed = (ex: ExId) => poll(ex, 10_000, async () => {
+const pollFeed = (ex: ExId) => poll(ex, FEEDS[ex].proxy ? 20_000 : 10_000, async () => {
   const f = FEEDS[ex];
-  putRows(ex, f.proxy ? await json<Row[]>(`${SERVER}/t/${ex}`, 20_000) : f.parse(await json(f.host + f.tickers, 20_000)));
+  const relay = () => json<Row[]>(`${SERVER}/t/${ex}`, 20_000);
+  const direct = async () => f.parse(await json(f.host + f.tickers, 20_000));
+  putRows(ex, f.proxy ? await relay() : ex.startsWith("bybit") ? await direct().catch(relay) : await direct());
 });
 const started = new Set<ExId>();
 /** 화면이나 알림이 쓰는 동안만 연결해 두고, 돌려받은 함수로 놓는다 (데이터·배터리 절약) */
@@ -458,8 +462,11 @@ export async function loadCandles(key: string, p: Period, alive?: () => boolean)
       parts.push(json(`${f.host}/products/${encodeURIComponent(`${base}-${quote}`)}/candles?granularity=${g}&start=${new Date(from).toISOString()}&end=${new Date(to).toISOString()}`));
     }
     bars = f.bars((await Promise.all(parts)).flat());
-  } else if (f.proxy) bars = await json<Bar[]>(`${SERVER}/c/${ex}?b=${encodeURIComponent(base)}&q=${quote}&p=${p}`);
-  else bars = f.bars(ex === "upbit" ? await upbit(f.candles(base, quote, p), alive) : await json(f.host + f.candles(base, quote, p)));
+  } else {
+    const relay = () => json<Bar[]>(`${SERVER}/c/${ex}?b=${encodeURIComponent(base)}&q=${quote}&p=${p}`);
+    const direct = async () => f.bars(ex === "upbit" ? await upbit(f.candles(base, quote, p), alive) : await json(f.host + f.candles(base, quote, p)));
+    bars = f.proxy ? await relay() : ex.startsWith("bybit") ? await direct().catch(relay) : await direct();
+  }
   let rows = [...new Map(bars.map((b) => [b[0], b])).values()].sort((a, b) => a[0] - b[0]).map(toCandle);
   if (ex === "coinbase" && p === "1y") rows = weekly(rows);
   if (!rows.length) throw new Error("empty");

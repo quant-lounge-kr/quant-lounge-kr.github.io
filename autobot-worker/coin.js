@@ -280,24 +280,16 @@ async function getFrom(ex, path) {
 }
 var relayed = (ex) => !!FEEDS[ex]?.proxy || ex === "bybit" || ex === "bybitf";
 var mem = /* @__PURE__ */ new Map();
-var good = /* @__PURE__ */ new Map();
 function relay(ex, path, load) {
   const live = path === FEEDS[ex].tickers, id = ex + path, hit = mem.get(id);
   if (hit && Date.now() - hit.at < (live ? 8e3 : 6e4)) return hit.body;
   const body = load(ex, path);
   mem.set(id, { at: Date.now(), body });
-  body.then(() => good.set(id, { at: Date.now(), body }), () => mem.delete(id));
+  body.catch(() => mem.delete(id));
   if (mem.size > 200) {
     for (const [k, v] of mem) if (Date.now() - v.at > 6e4) mem.delete(k);
   }
-  if (good.size > 200) {
-    for (const [k, v] of good) if (Date.now() - v.at > 12e4) good.delete(k);
-  }
-  return body.catch((e) => {
-    const old = good.get(id);
-    if (old && Date.now() - old.at < 12e4) return old.body;
-    throw e;
-  });
+  return body;
 }
 async function survey() {
   const out = {};
@@ -371,6 +363,7 @@ var worker_default = {
 var Watch = class extends DurableObject {
   sql = this.ctx.storage.sql;
   hist = [];
+  good = /* @__PURE__ */ new Map();
   bithumb = { at: 0, codes: /* @__PURE__ */ new Set() };
   constructor(ctx, env) {
     super(ctx, env);
@@ -387,8 +380,17 @@ var Watch = class extends DurableObject {
   /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
   async relay(ex, path) {
     const f = FEEDS[ex], again = () => new Promise((r) => setTimeout(r, 900)).then(() => getFrom(ex, path));
-    const d = JSON.parse(await getFrom(ex, path).catch(again).catch(again));
-    return JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
+    try {
+      const d = JSON.parse(await getFrom(ex, path).catch(again).catch(again));
+      const text = JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
+      this.good.set(ex + path, { at: Date.now(), text });
+      if (this.good.size > 150) this.good.delete(this.good.keys().next().value);
+      return text;
+    } catch (e) {
+      const old = this.good.get(ex + path);
+      if (old && Date.now() - old.at < (path === f.tickers ? 6e4 : 6e5)) return old.text;
+      throw e;
+    }
   }
   /** 서명 열쇠는 처음 한 번 여기서 만들고 밖으로 내보내지 않는다 */
   async vapid() {

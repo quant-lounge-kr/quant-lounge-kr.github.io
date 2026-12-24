@@ -146,6 +146,7 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 60px; padding: 8px 0; }
 .line + .line { border-top: 1px solid var(--line); }
 .line b { font-weight: 500; } .line small { display: block; }
+.line:has(> .toggle) { flex-wrap: nowrap; } .line:has(> .toggle) > div { min-width: 0; }
 .line .seg.small { margin-right: -6px; }
 .share { display: flex; align-items: center; gap: 22px; }
 .pie { flex: none; width: 148px; height: 148px; }

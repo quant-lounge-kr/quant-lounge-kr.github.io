@@ -38,21 +38,15 @@ async function getFrom(ex: ExId, path: string) {
 const relayed = (ex: string) => !!FEEDS[ex as ExId]?.proxy || ex === "bybit" || ex === "bybitf";
 
 /* ---------- 시세 대신 받아 주기 ---------- */
-const mem = new Map<string, { at: number; body: Promise<string> }>(), good = new Map<string, { at: number; body: Promise<string> }>();
+const mem = new Map<string, { at: number; body: Promise<string> }>();
 function relay(ex: ExId, path: string, load: (ex: ExId, path: string) => Promise<string>): Promise<string> {
   const live = path === FEEDS[ex].tickers, id = ex + path, hit = mem.get(id);
   if (hit && Date.now() - hit.at < (live ? 8000 : 60_000)) return hit.body;
   const body = load(ex, path);
   mem.set(id, { at: Date.now(), body });
-  // 요청이 몰려 잠깐 거절되면 2분 안의 직전 값을 돌려준다
-  body.then(() => good.set(id, { at: Date.now(), body }), () => mem.delete(id));
+  body.catch(() => mem.delete(id));
   if (mem.size > 200) for (const [k, v] of mem) if (Date.now() - v.at > 60_000) mem.delete(k);
-  if (good.size > 200) for (const [k, v] of good) if (Date.now() - v.at > 120_000) good.delete(k);
-  return body.catch((e) => {
-    const old = good.get(id);
-    if (old && Date.now() - old.at < 120_000) return old.body;
-    throw e;
-  });
+  return body;
 }
 
 /** 거래소마다 이 서버에서 시세가 받아지는지 (점검용, 10초에 한 번만 실제로 부른다) */
@@ -129,6 +123,7 @@ interface Device { [k: string]: SqlStorageValue; endpoint: string; p256dh: strin
 export class Watch extends DurableObject<Env> {
   sql = this.ctx.storage.sql;
   hist: { at: number; p: Map<string, number> }[] = [];
+  good = new Map<string, { at: number; text: string }>();
   bithumb = { at: 0, codes: new Set<string>() };
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -146,8 +141,18 @@ export class Watch extends DurableObject<Env> {
   async relay(ex: ExId, path: string): Promise<string> {
     const f = FEEDS[ex], again = () => new Promise((r) => setTimeout(r, 900)).then(() => getFrom(ex, path));
     // 여럿이 함께 쓰는 주소라 순간적으로 거절될 때가 있다. 두 번까지 다시 묻는다
-    const d = JSON.parse(await getFrom(ex, path).catch(again).catch(again));
-    return JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
+    try {
+      const d = JSON.parse(await getFrom(ex, path).catch(again).catch(again));
+      const text = JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
+      this.good.set(ex + path, { at: Date.now(), text });
+      if (this.good.size > 150) this.good.delete(this.good.keys().next().value!);
+      return text;
+    } catch (e) {
+      // 그래도 안 되면 직전 값 (시세는 1분, 차트는 10분 안의 것만)
+      const old = this.good.get(ex + path);
+      if (old && Date.now() - old.at < (path === f.tickers ? 60_000 : 600_000)) return old.text;
+      throw e;
+    }
   }
   /** 서명 열쇠는 처음 한 번 여기서 만들고 밖으로 내보내지 않는다 */
   async vapid(): Promise<Vapid> {
