@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-14">
+<meta name="qf-ver" content="2026.12.24-15">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -6692,6 +6692,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
             <div class="ent-rk-pills" id="entRkPills" role="tablist" aria-label="순위 종류">
               <button class="ent-rk-p on" type="button" data-rk-tab="lotto" role="tab" aria-selected="true">🎱 로또</button>
               <button class="ent-rk-p" type="button" data-rk-tab="cg" role="tab" aria-selected="false">🚚 택배기사</button>
+              <button class="ent-rk-p" type="button" data-rk-tab="dawn" role="tab" aria-selected="false">🌅 두 번째 새벽</button>
               <button class="ent-rk-p" type="button" data-rk-tab="exp" role="tab" aria-selected="false">👑 성실왕</button>
             </div>
             <button class="ent-rk-more" id="entRkMore" type="button">전체 순위 보기</button>
@@ -7889,7 +7890,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-14';
+const QF_VER = '2026.12.24-15';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -16072,6 +16073,80 @@ function mgDsAnime(el,props){
 }
 function mgDsCss(el,cls){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
+/* 🌅 두 번째 새벽 기록 맞추기 (v2026.12.24-15) — 게임은 이 기기에만 저장하고, 로그인하면 여기서 계정 묶음 data.dawn으로 실어 보낸다.
+   한 판은 통째로 옮긴다 (글자 한 줄 s로: 서버는 빈 목록을 지우기 때문). 고르는 순서:
+   ① 상대 판을 지우고 새로 시작한 판 ② 같은 판이면 더 진행한 쪽 ③ 서로 모르는 판이면 더 진행한 쪽 */
+var DW_KEY='dawn.save.v1', DW_HALL='dawn.hall.v1', DW_BEST='dawn.best.v1', DW_LAST=347;
+var DW={open:false,cloud:null,at:0,t:0};
+function dwLs(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+function dwSave(o){ return (o&&typeof o==='object'&&o.v===2&&isFinite(o.cash)&&typeof o.cash==='number'&&Array.isArray(o.hist)&&typeof o.seed==='number'&&typeof o.t==='number')?o:null; }
+function dwHall(a){
+  var seen={}, o=[];
+  (Array.isArray(a)?a:[]).forEach(function(h){
+    if(!h||typeof h.title!=='string'||typeof h.worth!=='number'||!isFinite(h.worth)) return;
+    var k=h.title+'|'+h.worth+'|'+h.saved; if(seen[k]) return; seen[k]=1;
+    o.push({title:h.title,worth:h.worth,saved:Number(h.saved)||0});
+  });
+  return o.sort(function(a,b){ return b.worth-a.worth; }).slice(0,10);
+}
+function dwPeak(s){ var m=0,i; if(s&&s.t>0) for(i=1;i<s.hist.length&&i<=DW_LAST;i++) if(s.hist[i]>m) m=s.hist[i]; return m; }
+function dwGet(){
+  var s=dwSave(dwLs(DW_KEY)), h=dwHall(dwLs(DW_HALL)), was=Number(dwLs(DW_BEST))||0;
+  if(!s&&!h.length&&!was) return null;
+  var best=Math.floor(Math.max(was,h.length?h[0].worth:0,dwPeak(s)));
+  if(best>was){ try{ localStorage.setItem(DW_BEST,String(best)); }catch(e){} }
+  return {s:s,hall:h,best:best};
+}
+function dwUnpack(c){
+  if(!c||typeof c!=='object') return null;
+  var s=null; try{ s=dwSave(JSON.parse(c.s||'null')); }catch(e){}
+  return {s:s,hall:dwHall(c.hall),best:Math.max(0,Math.floor(Number(c.best)||0))};
+}
+function dwPick(a,b){
+  if(!a||!b) return a||b;
+  var ap=Array.isArray(a.past)?a.past:[], bp=Array.isArray(b.past)?b.past:[], w;
+  if(a.seed===b.seed) w=(b.t>a.t||(b.t===a.t&&(b.at||0)>(a.at||0)))?b:a;
+  else if(ap.indexOf(b.seed)>=0) w=a;
+  else if(bp.indexOf(a.seed)>=0) w=b;
+  else w=((b.runs||0)>(a.runs||0)||((b.runs||0)===(a.runs||0)&&b.t>a.t))?b:a;
+  var l=w===a?b:a, past=(l.past||[]).concat(w.past||[]);
+  if(l.seed!==w.seed) past.push(l.seed);
+  past=past.filter(function(x,i){ return x!==w.seed&&past.indexOf(x)===i; }).slice(-30);
+  if(JSON.stringify(past)===JSON.stringify(w.past||[])) return w;
+  w=JSON.parse(JSON.stringify(w)); w.past=past; return w;
+}
+function dwMerge(a,b){
+  if(!a||!b) return a||b;
+  return {s:dwPick(a.s,b.s),hall:dwHall(a.hall.concat(b.hall)),best:Math.max(a.best,b.best)};
+}
+/* 계정에 올릴 묶음: 게임이 열려 있어 아직 못 옮긴 계정 기록도 함께 합쳐 올린다 */
+function dwPack(){
+  var m=dwMerge(dwGet(),DW.cloud); if(!m) return null;
+  return {s:m.s?JSON.stringify(m.s):'',hall:m.hall,best:m.best};
+}
+function dwApplyCloud(c){
+  var r=dwUnpack(c); if(!r) return false;
+  if(DW.open){ DW.cloud=dwMerge(DW.cloud,r); return false; }   /* 하는 중에는 건드리지 않고 나올 때 맞춘다 */
+  var L=dwGet(), M=dwMerge(L,r), ch=false;
+  try{
+    if(M.s&&(!L||JSON.stringify(M.s)!==JSON.stringify(L.s))){ localStorage.setItem(DW_KEY,JSON.stringify(M.s)); ch=true; }
+    if(JSON.stringify(M.hall)!==JSON.stringify(L?L.hall:[])){ localStorage.setItem(DW_HALL,JSON.stringify(M.hall)); ch=true; }
+    if(M.best>(L?L.best:0)){ localStorage.setItem(DW_BEST,String(M.best)); ch=true; }
+  }catch(e){}
+  return ch;
+}
+/* 게임을 열기 전에 계정의 최신 판을 받아 온다. 늦으면(3초) 그냥 연다 */
+function dwPull(){
+  if(!authLoggedIn()||navigator.onLine===false) return Promise.resolve();
+  var got=authEnsureToken().then(function(){ return qfSyncGetOnce(qfSyncPath()); }).then(function(b){ if(b&&b.data) dwApplyCloud(b.data.dawn); }).then(null,function(){});
+  return Promise.race([got,new Promise(function(res){ setTimeout(res,3000); })]);
+}
+/* 하는 동안에는 30초에 한 번만 올린다 */
+function dwTouch(){
+  if(DW.t) return;
+  DW.t=setTimeout(function(){ DW.t=0; DW.at=Date.now(); dwGet(); qfCloudTouch(); },Math.max(0,DW.at+30000-Date.now()));
+}
+window.addEventListener('storage',function(e){ if(DW.open&&(e.key===DW_KEY||e.key===DW_HALL)) dwTouch(); });
 /* 🌅 두 번째 새벽 (v2026.12.24-14) — 새벽 질주 배송 자리에 넣은 게임. 본체는 dawn/ 폴더, 누를 때만 불러온다.
    저장은 게임이 스스로 한다 (localStorage 'dawn.save.v1'). 나가면 화면을 통째로 치워 소리와 움직임을 멈춘다. EXP와는 관계없다. */
 mgDefine({
@@ -16091,7 +16166,7 @@ mgDefine({
     });
     document.body.appendChild(b); g.box=b;
     document.documentElement.classList.add('mg-dawn-lock');
-    g.load();
+    dwPull().then(function(){ if(g.box===b){ DW.open=true; g.load(); } });
     try{ b.querySelector('button').focus({preventScroll:true}); }catch(e){}
   },
   load:function(){
@@ -16119,6 +16194,11 @@ mgDefine({
     var g=this; clearInterval(g.t);
     if(g.box){ if(g.box.parentNode) g.box.parentNode.removeChild(g.box); g.box=null; }
     document.documentElement.classList.remove('mg-dawn-lock');
+    if(DW.open){
+      DW.open=false; clearTimeout(DW.t); DW.t=0;
+      var c=DW.cloud; DW.cloud=null; if(c) dwApplyCloud({s:c.s?JSON.stringify(c.s):'',hall:c.hall,best:c.best});
+      dwGet(); try{ qfCloudTouch(); rankPublish(true).then(function(){ if(ENT_OPEN) entRankPaint(); }); }catch(e){}
+    }
     if(g.bgm){ g.bgm=false; try{ bgmPlay(); }catch(e){} }
   }
 });
@@ -16132,6 +16212,7 @@ var QFR={tab:'lotto',map:{},at:0,busy:false,err:'',pub:0};
 var QFR_TABS=[
   {id:'lotto',ic:'🎱', nm:'로또',      full:'로또추첨 · 당첨 손익', unit:'EXP', sign:true},
   {id:'cg',   ic:'🚚', nm:'택배기사',  full:'택배기사 키우기 · 총 자산 (게임 속 돈)', unit:'원'},
+  {id:'dawn', ic:'🌅', nm:'두 번째 새벽', full:'두 번째 새벽 · 2026년까지 가장 많았던 순자산 (게임 속 돈)', unit:'원'},
   {id:'exp',  ic:'👑', nm:'성실왕',    full:'성실왕 · 총 EXP', unit:'EXP'}
 ];
 function rankTabOf(t){ for(var i=0;i<QFR_TABS.length;i++) if(QFR_TABS[i].id===t) return QFR_TABS[i]; return QFR_TABS[0]; }
@@ -16139,7 +16220,9 @@ function rankTabId(t){ if(t==='game') return 'lotto'; return rankTabOf(t).id; }
 function rankMyGames(){
   var g={}, by=mgByGame();
   if(Object.prototype.hasOwnProperty.call(by,'lotto')) g.lotto=Math.round(Number(by.lotto)||0);
-  try{ var cgs=cgGet(), cw=cgs?Number(cgs.worth):0; if(isFinite(cw)&&cw>0) g.cg=Math.floor(cw); }catch(e){}   /* 🚚 택배기사 키우기 총 자산 (v2026.12.12-20) */
+  try{ var cgs=cgGet(), cw=cgs?Number(cgs.worth):0; if(isFinite(cw)&&cw>0) g.cg=Math.floor(cw); }catch(e){}
+  try{ var dwb=dwGet(); if(dwb&&dwb.best>0) g.dawn=dwb.best; }catch(e){}
+     /* 🚚 택배기사 키우기 총 자산 (v2026.12.12-20) */
   return g;
 }
 function rankVal(e,tab){ if(tab==='exp') return e.exp; var v=e.games?e.games[tab]:undefined; return (typeof v==='number')?v:null; }
@@ -16230,8 +16313,10 @@ function rankPublish(force){
     cid:qfCid(),
     updatedAt:now
   };
-  return lgApi(QR_PATH+'/'+encodeURIComponent(key)+'.json',{method:'PUT',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(){
+  var put=function(){ return lgApi(QR_PATH+'/'+encodeURIComponent(key)+'.json',{method:'PUT',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); };
+  /* 서버가 새 칸(dawn)을 안 받으면 그 칸만 빼고 다시 올려 다른 순위는 지킨다 */
+  return put().then(null,function(e){ if(body.games.dawn===undefined||!e||!(e.status>=400&&e.status<500)) throw e; delete body.games.dawn; return put(); }).then(function(){
       QFR.map[key]=rankNorm(key,body); return body;
     },function(){ return null; });
 }
@@ -16245,7 +16330,7 @@ function rankNorm(k,v){
     lv:Math.max(1,Math.min(100,parseInt(v.lv,10)||1)),
     exp:Math.max(0,Math.round(Number(v.exp)||0)),
     gameDelta:Math.round(Number(v.gameDelta)||0),
-    games:(function(g){ var o={},k; if(g&&typeof g==='object'&&!Array.isArray(g)){ for(k in g){ if(k==='btc'||k==='lotto'||k==='cg'){ var n=Number(g[k]); if(isFinite(n)) o[k]=Math.round(n); } } } return o; })(v.games),
+    games:(function(g){ var o={},k; if(g&&typeof g==='object'&&!Array.isArray(g)){ for(k in g){ if(k==='btc'||k==='lotto'||k==='cg'||k==='dawn'){ var n=Number(g[k]); if(isFinite(n)) o[k]=Math.round(n); } } } return o; })(v.games),
     isAdmin:(v.isAdmin===1||v.isAdmin===true),
     uid:String(v.uid||''),
     cid:String(v.cid||''),
@@ -16293,7 +16378,7 @@ function rankSplit(tab){
 }
 function rankValTxt(e,tab){
   var T=rankTabOf(rankTabId(tab)), v=rankVal(e,T.id); if(v===null) return '—';
-  if(T.id==='cg') return rankBigWon(v);
+  if(T.id==='cg'||T.id==='dawn') return rankBigWon(v);
   return (v>0&&T.sign?'+':'')+won(v)+(T.unit==='점'?'점':'');
 }
 /* 🚚 큰 금액은 만·억·조·경·해로 줄여 보여 준다 */
@@ -23400,6 +23485,7 @@ function qfBundle(){
   try{ b.data.gift={m:mgGiftLedger()}; }catch(e){}
   try{ var fp=ftProfileRaw(); if(fp) b.data.fortune=fp; }catch(e){}
   try{ cgFlush(); var cgs=cgGet(); if(cgs) b.data.courier=cgs; }catch(e){}
+  try{ var dws=dwPack(); if(dws) b.data.dawn=dws; }catch(e){}
   return b;
 }
 function qfSyncLabel(){
@@ -23514,6 +23600,7 @@ function mgApplyCloud(b){
   }catch(e){}
   /* 🚚 택배기사 키우기 — 항목별로 합친다 (cgMerge) */
   try{ if(cgApplyCloud(b&&b.data&&b.data.courier)) ch=true; }catch(e){}
+  try{ if(dwApplyCloud(b&&b.data&&b.data.dawn)) ch=true; }catch(e){}
   /* 💵 가상 USDT 지갑 (v2026.12.11-13) — 계정 쪽이 더 최신이면 가져온다 */
   try{
     var uw=b&&b.data&&b.data.usdt;
@@ -25049,7 +25136,7 @@ var HG_TOPICS=[
   {id:'dawn',cat:'fun',ic:'🌅',t:'두 번째 새벽 하는 법',
     s:'배송 기사가 1998년으로 돌아가 다시 사는 게임이에요.',at:'미니게임 라운지 → 두 번째 새벽',
     st:['미니게임 라운지에서 <b>두 번째 새벽</b>을 누르세요.','한 달 동안 할 일을 고르고 <b>다음 달</b>을 누르세요.','번 돈으로 주식을 사거나, 직원을 뽑아 <b>내 배송 회사</b>를 키우세요.'],
-    more:['주식 값은 1998년부터 실제로 움직인 그대로예요.','한 번에 끝까지 안 해도 돼요. 하던 데까지 저절로 저장돼요.','저장은 이 휴대폰에만 돼요. 다른 휴대폰에서는 처음부터 시작해요.','그만하려면 맨 위 <b>← 게임 목록</b>을 누르세요.','게임 속 돈이에요. 진짜 돈이나 앱 점수(EXP)와는 관계없어요.'],
+    more:['주식 값은 1998년부터 실제로 움직인 그대로예요.','한 번에 끝까지 안 해도 돼요. 하던 데까지 저절로 저장돼요.','퀵플렉스에 로그인해 두면 다른 휴대폰에서도 하던 데부터 이어서 할 수 있어요.','순위표에서 <b>🌅 두 번째 새벽</b>을 누르면 누가 돈을 많이 모았는지 볼 수 있어요. 내 기록은 참가를 고른 뒤에만 올라가요.','그만하려면 맨 위 <b>← 게임 목록</b>을 누르세요.','게임 속 돈이에요. 진짜 돈이나 앱 점수(EXP)와는 관계없어요.'],
     go:[['미니게임 열기','game']],kw:'두번째새벽 두 번째 새벽 회귀 인생게임 주식 1998 회사 키우기 새벽질주 새벽 질주 배송'},
   {id:'level',cat:'fun',ic:'👑',t:'레벨 올리기, 점수 선물하기',
     s:'앱을 쓸수록 점수(EXP)가 쌓여요.',at:'홈 위쪽 Lv 배지',

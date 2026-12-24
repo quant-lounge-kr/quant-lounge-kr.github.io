@@ -148,7 +148,7 @@ function Ending({ s, more, again }: { s: S; more: () => void; again: () => void 
 
 function Game({ first, leave, again }: { first: S; leave: () => void; again: (s: S) => void }) {
   const [s, setS] = useState(first), cur = useRef(first), [tab, setTab] = useState<Tab>("home"), [drive, setDrive] = useState(false), [duel, setDuel] = useState<Duel | null>(null), [reading, setReading] = useState(false), [msg, setMsg] = useState<{ id: number; t: string } | null>(null), body = useRef<HTMLDivElement>(null);
-  const act = useCallback((f: (s: S) => void) => { const n = structuredClone(cur.current); f(n); n.worth = G.worthOf(n); cur.current = n; setS(n); store(KEY, n); }, []);
+  const act = useCallback((f: (s: S) => void) => { const n = structuredClone(cur.current); f(n); n.worth = G.worthOf(n); n.at = Date.now(); cur.current = n; setS(n); store(KEY, n); }, []);
   const [play, setPlay] = useState<Play | null>(null), over = useRef(0), ended = useCallback(() => { clearTimeout(over.current); setPlay(null); }, []);
   const tm = useRef(0), toast = useCallback((t: string) => { setMsg({ id: Date.now(), t }); clearTimeout(tm.current); tm.current = window.setTimeout(() => setMsg(null), 2400); }, []);
   const go = useCallback((t: Tab) => { setTab(t); body.current?.scrollTo(0, 0); }, []);
@@ -170,7 +170,7 @@ function Game({ first, leave, again }: { first: S; leave: () => void; again: (s:
 
 function App() {
   const [view, setView] = useState<"title" | "intro" | "game">("title"), [game, setGame] = useState<S | null>(() => { const s = load<S>(KEY); return s && s.v === 2 && Number.isFinite(s.cash) && s.hist ? s : null; }), [hall, setHall] = useState<Rec[]>(() => load<Rec[]>(HALL) || []), [ask, setAsk] = useState(false);
-  const fresh = (runs: number, seen: string[] = []) => { const s = G.newGame(Math.floor(Math.random() * 2 ** 31), runs, seen); store(KEY, s); setGame(s); return s; };
+  const fresh = (runs: number, seen: string[] = []) => { const s = G.newGame(Math.floor(Math.random() * 2 ** 31), runs, seen), old = load<S>(KEY); s.at = Date.now(); s.past = old?.seed ? [...(old.past || []), old.seed].slice(-30) : []; store(KEY, s); setGame(s); return s; };
   const again = (s: S) => { const e = G.ending(s), h = [...hall, { title: e.title, worth: e.worth, saved: e.saved }].sort((a, b) => b.worth - a.worth).slice(0, 10); setHall(h); store(HALL, h); fresh(s.runs + 1, s.seen); setView("intro"); };
   const start = () => { fresh(hall.length, game?.seen); setAsk(false); setView("intro"); };
   return <MotionConfig reducedMotion="user">

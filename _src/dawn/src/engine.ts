@@ -14,6 +14,7 @@ export interface State {
   reg: { bro: Reg; mom: Reg; gi: Reg }; flag: Record<string, number>; done: string[]; ev: string | null;
   bonus: number; played: number; best: number; drops: number; hist: number[]; worth: number;
   last: Report | null; sick: number; todo: string[]; over: boolean; free: boolean; runs: number; know4: number;
+  at?: number; past?: number[]; // 저장한 때, 이 판을 시작하며 지운 판들 (기기끼리 맞출 때 씀)
 }
 export interface Report { t: number; lines: [string, number][]; notes: string[]; news: number; before: number; after: number; bad: boolean }
 
