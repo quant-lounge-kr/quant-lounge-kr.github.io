@@ -1,10 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, Candlestick, CandlestickChart, ChartTooltip, Grid, YAxis } from "./charts";
 import * as F from "./fmt";
-import { exOf, koName, krwPer, loadCandles, parseKey, PERIODS, upbitWait, usdKrw, useTicker, type Candle, type Period } from "./market";
+import { exOf, getTicker, hold, koName, krwPer, loadCandles, mk, parseKey, PERIODS, upbitWait, usdKrw, useTicker, useSlowTick, type Candle, type ExId, type Period } from "./market";
 import { Empty, label, yRange } from "./market-view";
 import { toggleFav, useStore } from "./store";
-import { Coin, Flash, Icon, nav, Range, Rate, Seg, Sheet, toast, tone } from "./ui";
+import { Coin, ExIcon, Flash, Icon, nav, Range, Rate, Seg, Sheet, toast, tone } from "./ui";
+
+/** 같은 코인의 다른 거래소 가격. 누르면 그 거래소 화면으로 바뀐다 */
+const PLACES: [ExId, string][] = [["upbit", "KRW"], ["bithumb", "KRW"], ["binance", "USDT"], ["bybit", "USDT"], ["coinbase", "USD"]];
+function Elsewhere({ k }: { k: string }) {
+  useSlowTick(1500);
+  useEffect(() => {
+    const off = PLACES.map(([x]) => hold(x));
+    return () => off.forEach((f) => f());
+  }, []);
+  const { base, quote } = parseKey(k);
+  const me = getTicker(k), mine = me ? me.price * krwPer(quote) : 0;
+  const rows = PLACES.flatMap(([ex, q]) => {
+    const t = getTicker(mk(ex, base, q)), won = t ? t.price * krwPer(q) : 0;
+    // 이름만 같은 다른 코인은 가격이 크게 다르다
+    return t && t.key !== k && won && mine && Math.abs(won / mine - 1) < 0.5 ? [{ t, won, gap: won / mine - 1 }] : [];
+  });
+  if (!rows.length) return null;
+  return (
+    <section className="card else">
+      <h3>다른 거래소 가격</h3>
+      {rows.map(({ t, won, gap }) => (
+        <button key={t.key} onClick={() => nav.replace({ t: "detail", key: t.key })}>
+          <ExIcon ex={t.ex} size={22} /><b>{exOf(t.ex).name}</b><span className="num">{F.krw(won)}원</span><Rate r={gap} />
+        </button>
+      ))}
+      <small>지금 보는 거래소보다 얼마나 비싸고 싼지예요. 해외는 환율로 바꾼 값이에요.</small>
+    </section>
+  );
+}
 
 export function Detail({ k }: { k: string }) {
   const t = useTicker(k);
@@ -25,7 +54,11 @@ export function Detail({ k }: { k: string }) {
     setErr(false);
     setSlow(ex === "upbit" && upbitWait() > 1500);
     loadCandles(k, period, () => on).then((r) => on && set(r), () => on && setErr(true));
-    return () => void (on = false);
+    // 오래 열어 두면 새 봉이 생기므로 조용히 다시 받는다
+    const more = () => !document.hidden && loadCandles(k, period, () => on).then((r) => on && set(r), () => {});
+    const id = setInterval(more, 120_000);
+    document.addEventListener("visibilitychange", more);
+    return () => ((on = false), clearInterval(id), document.removeEventListener("visibilitychange", more));
   }, [k, period, again]);
   // 마지막 봉은 지금 가격으로 이어 준다. 촛대는 좁은 화면에서도 보이게 최근 60개만.
   const data = useMemo(() => {
@@ -91,6 +124,7 @@ export function Detail({ k }: { k: string }) {
           </dl>
         </section>
       )}
+      <Elsewhere k={k} />
       <div className="actions">
         <button className="btn ghost" onClick={() => nav.open({ t: "asset", key: k, id: holding?.id })}>{holding ? "자산 수정" : "자산에 추가"}</button>
         <button className="btn" onClick={() => nav.open({ t: "alert", key: k })}>가격 알림 만들기</button>

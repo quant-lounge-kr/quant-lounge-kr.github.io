@@ -2,7 +2,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart } from "./charts";
 import * as F from "./fmt";
-import { ensure, EXCHANGES, exOf, koName, krwPer, loadCandles, loadCaps, mk, parseKey, tickersOf, usdKrw, useSlowTick, useStatus, useTicker, useUsdKrw, type Candle, type Cap, type ExId, type Ticker } from "./market";
+import { EXCHANGES, exOf, hold, koName, krwPer, loadCandles, loadCaps, mk, parseKey, tickersOf, usdKrw, useSlowTick, useStatus, useTicker, useUsdKrw, type Candle, type Cap, type ExId, type Ticker } from "./market";
 import { getState, toggleFav, update, useStore, type Settings } from "./store";
 import { Coin, ExIcon, Flash, Icon, motion, nav, Range, Rate, Seg, toast, tone } from "./ui";
 
@@ -10,13 +10,13 @@ export const label = (key: string) => {
   const { base, quote } = parseKey(key);
   return `${base}/${quote}`;
 };
-export function PriceCell({ t }: { t: Ticker }) {
+export function PriceCell({ t, vol }: { t: Ticker; vol?: boolean }) {
   const showKrw = useStore((s) => s.settings.krw);
   const k = krwPer(t.quote);
   return (
     <span className="cell">
       <Flash v={t.price} className="p">{F.price(t.price, t.quote)}</Flash>
-      <small className="num">{t.quote !== "KRW" && showKrw && k > 0 ? F.krw(t.price * k) + "원" : t.quote === "KRW" ? F.big(t.vol) : t.quote}</small>
+      <small className="num">{t.quote !== "KRW" && showKrw && k > 0 ? (vol ? F.big(t.vol * k) : F.krw(t.price * k) + "원") : t.quote === "KRW" ? F.big(t.vol) : t.quote}</small>
     </span>
   );
 }
@@ -139,20 +139,22 @@ function Favs() {
 }
 
 /* ---------- 거래소 목록 (검색 화면과 같이 쓴다) ---------- */
-function TRow({ t, onPick, mark }: { t: Ticker; onPick: (key: string) => void; mark: "none" | "fav" }) {
+function TRow({ t, onPick, mark, place, sort }: { place?: boolean; sort?: string; t: Ticker; onPick: (key: string) => void; mark: "none" | "fav" }) {
   const live = useTicker(t.key) ?? t;
+  // 거래대금 순으로 볼 때는 모든 거래소에서 거래대금을 보여 준다
+  const vol = sort === "vol";
   const fav = useStore((s) => s.favs.includes(t.key));
   return (
     <button className="row" onClick={() => onPick(t.key)} aria-pressed={mark === "fav" ? fav : undefined}>
       <Coin base={t.base} />
-      <span className="who"><b>{t.base}{t.quote !== "KRW" && <i>/{t.quote}</i>}</b><small>{koName(t.base) || t.quote}</small></span>
-      <PriceCell t={live} />
+      <span className="who"><b>{t.base}{t.quote !== "KRW" && <i>/{t.quote}</i>}</b><small>{place ? exOf(t.ex).name : koName(t.base) || t.quote}</small></span>
+      <PriceCell t={live} vol={vol} />
       {mark === "fav" ? <span className={"pickstar" + (fav ? " on" : "")}><Icon n="star" fill={fav} /></span> : <RateCell t={live} />}
     </button>
   );
 }
 const SORTS = [{ id: "vol", label: "거래대금" }, { id: "up", label: "상승" }, { id: "down", label: "하락" }] as const;
-export function ExchangeList({ onPick, mark = "none", autoFocus }: { onPick: (key: string) => void; mark?: "none" | "fav"; autoFocus?: boolean }) {
+export function ExchangeList({ onPick, mark = "none", autoFocus, everywhere }: { onPick: (key: string) => void; mark?: "none" | "fav"; autoFocus?: boolean; everywhere?: boolean }) {
   const ex = useStore((s) => s.lastEx);
   const e = exOf(ex);
   const [quote, setQuote] = useState(e.quotes[0]);
@@ -162,7 +164,14 @@ export function ExchangeList({ onPick, mark = "none", autoFocus }: { onPick: (ke
   const st = useStatus(ex);
   const v = useSlowTick(2000);
   const qt = e.quotes.includes(quote) ? quote : e.quotes[0];
-  useEffect(() => ensure(ex), [ex]);
+  useEffect(() => hold(ex), [ex]);
+  // 찾기 창에서는 고른 거래소에 없어도 다른 거래소 결과를 이어서 보여 준다
+  const wide = !!everywhere && q.trim().length > 0;
+  useEffect(() => {
+    if (!wide) return;
+    const off = EXCHANGES.map((x) => hold(x.id));
+    return () => off.forEach((f) => f());
+  }, [wide]);
   useEffect(() => setMax(40), [ex, qt, sort, q]);
   const rows = useMemo(() => {
     const s = q.trim().toUpperCase();
@@ -172,6 +181,14 @@ export function ExchangeList({ onPick, mark = "none", autoFocus }: { onPick: (ke
     if (s) r.sort((a, b) => +(b.base === s || koName(b.base) === s) - +(a.base === s || koName(a.base) === s));
     return r;
   }, [ex, qt, sort, q, v]);
+  const others = useMemo(() => {
+    const s = q.trim().toUpperCase();
+    if (!wide) return [];
+    const hit = (t: Ticker) => t.base === s || koName(t.base).toUpperCase() === s ? 2 : t.base.startsWith(s) || koName(t.base).toUpperCase().startsWith(s) ? 1 : 0;
+    return EXCHANGES.filter((x) => x.id !== ex)
+      .flatMap((x) => tickersOf(x.id).filter((t) => t.quote === x.quotes[0] && hit(t)))
+      .sort((a, b) => hit(b) - hit(a) || b.vol * (krwPer(b.quote) || 1) - a.vol * (krwPer(a.quote) || 1)).slice(0, 20);
+  }, [wide, q, ex, v]);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!end.current) return;
@@ -195,11 +212,12 @@ export function ExchangeList({ onPick, mark = "none", autoFocus }: { onPick: (ke
         {e.quotes.length > 1 && <Seg small id={"quote" + mark} label="시장" value={qt} onChange={setQuote} items={e.quotes.map((x) => ({ id: x, label: x }))} />}
       </div>
       <div className="list">
-        {rows.slice(0, max).map((t) => <TRow key={t.key} t={t} onPick={onPick} mark={mark} />)}
+        {rows.slice(0, max).map((t) => <TRow key={t.key} t={t} onPick={onPick} mark={mark} sort={sort} />)}
         {rows.length > max && <div ref={end} style={{ height: 1 }} />}
-        {!rows.length && (tickersOf(ex).length ? <Empty title="찾는 코인이 없어요" body={`${e.name} ${qt} 시장에 '${q}'가 없어요. 다른 거래소를 골라 보세요.`} />
+        {!rows.length && !others.length && (tickersOf(ex).length ? <Empty title="찾는 코인이 없어요" body={everywhere ? `연결된 거래소 어디에도 '${q}' 이름이 없어요. 철자를 확인해 주세요.` : `${e.name} ${qt} 시장에 '${q}' 이름이 없어요. 다른 거래소를 골라 보세요.`} />
           : st === "error" ? <Empty title={`${e.name}에 연결하지 못했어요`} body="인터넷 연결을 확인해 주세요. 자동으로 다시 시도하고 있어요." /> : <Skeleton />)}
       </div>
+      {others.length > 0 && <><h3>다른 거래소</h3><div className="list">{others.map((t) => <TRow key={t.key} t={t} onPick={onPick} mark={mark} place />)}</div></>}
       {rows.length > 0 && <p className="foot">등락률은 {e.basis}예요.</p>}
     </>
   );
@@ -216,7 +234,8 @@ function Premium() {
   const fx = useUsdKrw();
   const v = useSlowTick(2000);
   const st = useStatus(home), sb = useStatus("binance");
-  useEffect(() => (ensure(home), ensure("binance")), [home]);
+  useEffect(() => hold(home), [home]);
+  useEffect(() => hold("binance"), []);
   const { rows, avg } = useMemo(() => {
     const g = new Map(tickersOf("binance").filter((t) => t.quote === "USDT").map((t) => [t.base, t]));
     const r = tickersOf(home).flatMap((t) => {
@@ -263,7 +282,11 @@ function Caps() {
   const [rows, set] = useState<Cap[] | null>(null);
   const [err, setErr] = useState(false);
   const load = () => (setErr(false), loadCaps().then(set, () => setErr(true)));
-  useEffect(() => void load(), []);
+  useEffect(() => {
+    void load();
+    const id = setInterval(() => !document.hidden && void load(), 180_000);
+    return () => clearInterval(id);
+  }, []);
   const open = (c: Cap) => {
     const b = c.symbol.toUpperCase();
     for (const [ex, q] of [["upbit", "KRW"], ["binance", "USDT"], ["bithumb", "KRW"], ["bybit", "USDT"], ["coinbase", "USD"]] as [ExId, string][])

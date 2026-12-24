@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { play } from "./alerts";
 import { PieCenter, PieChart, PieSlice } from "./charts";
 import * as F from "./fmt";
-import { exOf, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, ensure } from "./market";
+import { exOf, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
 import { Empty, ExchangeList, label } from "./market-view";
 import { clean, getState, setSetting, toggleFav, uid, update, useStore, type Alert, type AlertDir, type Holding, type Settings } from "./store";
 import { Coin, Icon, motion, nav, Rate, Seg, Sheet, toast, Toggle, tone, type View } from "./ui";
@@ -15,7 +15,7 @@ const everyText = (n: number) => (n ? `${n === 60 ? "1시간" : n + "분"} 간�
 export function Pick({ v }: { v: Extract<View, { t: "pick" }> }) {
   return (
     <Sheet full title={v.title} right={v.then === "fav" ? <button className="link" onClick={nav.close}>완료</button> : undefined}>
-      <ExchangeList autoFocus={v.then === "detail"} mark={v.then === "fav" ? "fav" : "none"}
+      <ExchangeList autoFocus={v.then === "detail"} everywhere mark={v.then === "fav" ? "fav" : "none"}
         onPick={(key) => (v.then === "fav" ? toggleFav(key) : nav.replace({ t: v.then as "detail" | "alert" | "asset", key }))} />
     </Sheet>
   );
@@ -24,7 +24,17 @@ export function Pick({ v }: { v: Extract<View, { t: "pick" }> }) {
 function Num({ value, onChange, unit, label: l, big, autoFocus }: { value: string; onChange: (s: string) => void; unit: string; label: string; big?: boolean; autoFocus?: boolean }) {
   return (
     <label className={"field" + (big ? " big" : "")}><span>{l}</span>
-      <div><input inputMode="decimal" autoComplete="off" value={value} placeholder="0" autoFocus={autoFocus} onChange={(e) => onChange(F.typed(e.target.value))} /><em>{unit}</em></div>
+      <div><input inputMode="decimal" autoComplete="off" value={value} placeholder="0" autoFocus={autoFocus} onChange={(e) => {
+        // 콤마가 새로 끼어도 커서가 쓰던 숫자 뒤에 남게 한다
+        const el = e.target, left = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/[^\d.]/g, "").length;
+        const next = F.typed(el.value);
+        onChange(next);
+        requestAnimationFrame(() => {
+          let i = 0;
+          for (let n = 0; i < next.length && n < left; i++) if (next[i] !== ",") n++;
+          el.setSelectionRange(i, i);
+        });
+      }} /><em>{unit}</em></div>
     </label>
   );
 }
@@ -48,6 +58,7 @@ export function AlertForm({ k, id }: { k: string; id?: string }) {
   const already = t && p > 0 && (dir === "up" ? t.price >= p : t.price <= p);
   const save = () => {
     const a: Alert = { id: old?.id ?? uid(), key: k, dir, price: p, every: +every, on: true };
+    if (getState().alerts.some((x) => x.id !== a.id && x.key === k && x.dir === dir && x.price === p)) return toast("같은 알림이 이미 있어요");
     const ok = update((s) => ({ alerts: old ? s.alerts.map((x) => (x.id === a.id ? a : x)) : [...s.alerts, a] }));
     toast(ok ? "알림을 켰어요" : "저장 공간이 없어 이번에만 켜져요", `${base} ${F.price(p, quote)} ${quote} ${dir === "up" ? "이상" : "이하"}`);
     nav.close();
@@ -88,6 +99,7 @@ function AlertRow({ a }: { a: Alert }) {
 }
 export function AlertsView() {
   const alerts = useStore((s) => s.alerts);
+  const awake = useStore((s) => s.settings.awake);
   const groups = useMemo(() => {
     const m = new Map<string, Alert[]>();
     alerts.forEach((a) => m.set(a.key, [...(m.get(a.key) ?? []), a]));
@@ -97,7 +109,10 @@ export function AlertsView() {
   return (
     <>
       <header className="top"><h1>알림</h1><button className="ib" onClick={add} aria-label="알림 추가"><Icon n="plus" /></button></header>
-      {alerts.length > 0 && <p className="note">이 앱을 화면에 열어 둔 동안 울려요. 닫거나 폰을 잠그면 쉬어요.</p>}
+      {alerts.length > 0 && (
+        <section className="card lines"><div className="line"><div><b>화면 켜 두고 알림 기다리기</b><small>앱을 닫거나 폰을 잠그면 알림이 쉬어요</small></div>
+          <Toggle on={awake} onChange={(v) => setSetting("awake", v)} label="화면 켜 두기" /></div></section>
+      )}
       {groups.map(([k, list]) => {
         const { ex, base } = parseKey(k);
         return (
@@ -159,7 +174,10 @@ export function AssetsView() {
   const hide = useStore((s) => s.settings.hideAmount);
   const fx = useUsdKrw();
   const v = useSlowTick(1000);
-  useEffect(() => holdings.forEach((h) => ensure(parseKey(h.key).ex)), [holdings]);
+  useEffect(() => {
+    const off = [...new Set(holdings.map((h) => parseKey(h.key).ex))].map(hold);
+    return () => off.forEach((f) => f());
+  }, [holdings]);
   const { rows, total, cost, missing } = useMemo(() => {
     const rows = holdings.map((h) => {
       const { quote } = parseKey(h.key);

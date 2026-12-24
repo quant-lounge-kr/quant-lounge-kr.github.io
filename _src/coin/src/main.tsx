@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { startAlerts } from "./alerts";
 import { Detail } from "./detail";
-import { ensure, loadFx } from "./market";
+import { exOf, hold, loadFx, staleList } from "./market";
 import { MarketView } from "./market-view";
 import { AlertForm, AlertsView, AssetForm, AssetsView, Pick, SettingsView } from "./mine";
 import { useStore } from "./store";
-import { AnimatePresence, Icon, motion, MotionConfig, spring, Toasts, useStack, type View } from "./ui";
+import { AnimatePresence, Icon, motion, MotionConfig, spring, toast, Toasts, useStack, type View } from "./ui";
 
 /** 로고 인트로: 시세 선이 그려지고, 끝에 '지금'을 뜻하는 점이 찍힌다 */
 function Intro({ done }: { done: () => void }) {
@@ -61,6 +61,53 @@ function useAppearance() {
   }, [awake]);
 }
 
+/** 시세가 멈췄으면 숨기지 않고 알린다 */
+function Connection() {
+  const [msg, set] = useState("");
+  useEffect(() => {
+    const look = () => {
+      const s = staleList();
+      set(!navigator.onLine ? "인터넷이 끊겼어요. 지금 보이는 가격은 멈춘 값이고 알림도 쉬어요."
+        : s.length && !document.hidden ? `${[...new Set(s.map((x) => exOf(x).name))].join(", ")} 시세가 멈췄어요. 다시 잇는 중이에요.` : "");
+    };
+    const id = setInterval(look, 2000);
+    addEventListener("offline", look);
+    addEventListener("online", look);
+    return () => (clearInterval(id), removeEventListener("offline", look), removeEventListener("online", look));
+  }, []);
+  return <AnimatePresence>{msg && <motion.p role="alert" className="conn" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={spring}>{msg}</motion.p>}</AnimatePresence>;
+}
+
+/** 앱으로 돌아왔을 때 새 버전이 나와 있으면 알려 준다 */
+function watchVersion() {
+  let told = false, last = Date.now();
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || told || Date.now() - last < 10 * 60_000) return;
+    last = Date.now();
+    try {
+      const { ver } = await (await fetch("./version.json", { cache: "no-store" })).json();
+      if (ver && ver !== __APP_VER__ && !told) {
+        told = true;
+        toast("새 버전이 나왔어요", undefined, () => location.reload(), "새로 열기");
+      }
+    } catch {
+      /* 다음에 다시 본다 */
+    }
+  });
+}
+/** 키보드가 올라오면 그만큼 창을 올려 저장 버튼이 가려지지 않게 한다 */
+function watchKeyboard() {
+  const v = window.visualViewport;
+  if (!v) return;
+  const set = () => {
+    const kb = v.scale > 1.01 ? 0 : Math.max(0, innerHeight - v.height - v.offsetTop);
+    document.documentElement.style.setProperty("--kb", kb > 80 ? kb + "px" : "0px");
+  };
+  v.addEventListener("resize", set);
+  v.addEventListener("scroll", set);
+}
+declare const __APP_VER__: string;
+
 const TABS = [["market", "시세"], ["bell", "알림"], ["wallet", "자산"], ["gear", "설정"]] as const;
 const render = (v: View) =>
   v.t === "detail" ? <Detail k={v.key} /> : v.t === "pick" ? <Pick v={v} /> : v.t === "alert" ? <AlertForm k={v.key} id={v.id} /> : <AssetForm k={v.key} id={v.id} />;
@@ -97,16 +144,19 @@ function App() {
       <AnimatePresence>
         {stack.map(({ n, v }, i) => <motion.div key={n} exit={{ opacity: 1 }} inert={i < stack.length - 1}>{render(v)}</motion.div>)}
       </AnimatePresence>
+      <Connection />
       <Toasts />
       {intro && <Intro done={() => setIntro(false)} />}
     </MotionConfig>
   );
 }
 
-ensure("binance");
-ensure("upbit");
+hold("binance");
+hold("upbit");
 void loadFx();
 setInterval(() => void loadFx(), 30 * 60_000);
 startAlerts();
+watchVersion();
+watchKeyboard();
 createRoot(document.getElementById("app")!).render(<App />);
 if ("serviceWorker" in navigator && location.protocol === "https:") void navigator.serviceWorker.register("./sw.js").catch(() => {});

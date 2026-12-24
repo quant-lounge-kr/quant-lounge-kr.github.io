@@ -153,16 +153,16 @@ export function Sheet({ title, children, full, right }: { title: ReactNode; chil
 }
 
 /* ---------- 잠깐 뜨는 알림 ---------- */
-type T = { id: number; title: string; body?: string; undo?: () => void };
+type T = { id: number; title: string; body?: string; undo?: () => void; act?: string };
 let toasts: T[] = [];
 const tsubs = new Set<() => void>();
 const drop = (id: number) => {
   toasts = toasts.filter((x) => x.id !== id);
   tsubs.forEach((f) => f());
 };
-export function toast(title: string, body?: string, undo?: () => void) {
+export function toast(title: string, body?: string, undo?: () => void, act = "되돌리기") {
   const id = ++n;
-  toasts = [...toasts.slice(-2), { id, title, body, undo }];
+  toasts = [...toasts.slice(-2), { id, title, body, undo, act }];
   tsubs.forEach((f) => f());
   setTimeout(() => drop(id), undo || body ? 6000 : 2600);
 }
@@ -174,7 +174,7 @@ export function Toasts() {
         {list.map((t) => (
           <motion.div key={t.id} layout className="toast" initial={{ opacity: 0, y: -24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -16 }} transition={spring}>
             <div><b>{t.title}</b>{t.body && <p>{t.body}</p>}</div>
-            {t.undo && <button onClick={() => (t.undo!(), drop(t.id))}>되돌리기</button>}
+            {t.undo && <button onClick={() => (t.undo!(), drop(t.id))}>{t.act}</button>}
           </motion.div>
         ))}
       </AnimatePresence>

@@ -64,6 +64,7 @@ function put(ex: ExId, base: string, quote: string, t: Omit<Ticker, "key" | "ex"
   if (!(t.price > 0)) return false;
   const key = mk(ex, base, quote);
   const old = all.get(key);
+  lastAt.set(ex, Date.now());
   if (old && old.price === t.price && old.vol === t.vol && old.rate === t.rate) return true;
   const next = { key, ex, base, quote, ...t };
   all.set(key, next);
@@ -81,7 +82,7 @@ export const onTick = (f: () => void) => (tickSubs.add(f), () => void tickSubs.d
 
 const sub = (f: () => void) => (subs.add(f), () => void subs.delete(f));
 export function useTicker(key: string) {
-  useEffect(() => ensure(parseKey(key).ex), [key]);
+  useEffect(() => hold(parseKey(key).ex), [key]);
   return useSyncExternalStore(sub, () => all.get(key));
 }
 /** 목록 정렬용: ms 마다만 다시 그린다 */
@@ -107,6 +108,14 @@ export function useSlowTick(ms: number) {
 }
 
 /* ---------- 연결 상태 ---------- */
+const users = new Map<ExId, number>();
+const idleAt = new Map<ExId, number>();
+const lastAt = new Map<ExId, number>();
+const wake: (() => void)[] = [];
+/** 쓰는 곳이 없어도 20초는 붙여 둔다 (화면을 오갈 때 끊겼다 붙지 않게) */
+const inUse = (ex: ExId) => (users.get(ex) ?? 0) > 0 || Date.now() - (idleAt.get(ex) ?? 0) < 20_000;
+// 화면으로 막 돌아온 순간을 '멈춤'으로 오해하지 않게 시계를 다시 맞춘다
+document.addEventListener("visibilitychange", () => !document.hidden && lastAt.forEach((_, ex) => lastAt.set(ex, Date.now())));
 export type Status = "idle" | "loading" | "live" | "error";
 const status = new Map<ExId, Status>();
 function setStatus(ex: ExId, s: Status) {
@@ -173,7 +182,7 @@ function putKr(ex: ExId, t: KrTicker) {
 }
 
 /** 끊기면 간격을 늘려 가며 다시 잇는 웹소켓 */
-function socket(url: string, hello: () => string | null, onMsg: (d: any) => unknown, onUp: (up: boolean) => void) {
+function socket(ex: ExId, url: string, hello: () => string | null, onMsg: (d: any) => unknown, onUp: (up: boolean) => void) {
   let ws: WebSocket | null = null;
   let tries = 0;
   let last = 0;
@@ -181,7 +190,7 @@ function socket(url: string, hello: () => string | null, onMsg: (d: any) => unkn
   const dec = new TextDecoder();
   const open = () => {
     clearTimeout(retry);
-    if (ws && ws.readyState <= 1) return;
+    if (!inUse(ex) || (ws && ws.readyState <= 1)) return;
     let s: WebSocket;
     try {
       s = ws = new WebSocket(url);
@@ -212,8 +221,10 @@ function socket(url: string, hello: () => string | null, onMsg: (d: any) => unkn
     };
   };
   open();
+  wake.push(() => ((tries = 0), open()));
   // 열려 있는데 소식이 없는 연결(폰이 잠들었다 깬 경우)은 끊고 다시 잇는다
   const check = () => {
+    if (ws && !inUse(ex)) return ws.close();
     if (document.hidden) return;
     if (ws && ws.readyState === 1 && Date.now() - last > 25_000) ws.close();
   };
@@ -231,7 +242,7 @@ function socket(url: string, hello: () => string | null, onMsg: (d: any) => unkn
 function poll(ex: ExId, ms: number, load: () => Promise<void>, wsUp: () => boolean = () => false) {
   let busy = false;
   const run = async () => {
-    if (busy || (document.hidden && status.get(ex) === "live")) return;
+    if (busy || !inUse(ex) || (document.hidden && status.get(ex) === "live")) return;
     busy = true;
     try {
       await load();
@@ -242,6 +253,7 @@ function poll(ex: ExId, ms: number, load: () => Promise<void>, wsUp: () => boole
     busy = false;
   };
   void run();
+  wake.push(() => !wsUp() && void run());
   setInterval(() => !wsUp() && void run(), ms);
   document.addEventListener("visibilitychange", () => !document.hidden && !wsUp() && void run());
 }
@@ -260,6 +272,7 @@ const starters: Record<ExId, () => void> = {
     let up = false;
     const load = async () => (await upbit<KrTicker[]>("/v1/ticker/all?quote_currencies=KRW")).forEach((t) => putKr("upbit", t));
     socket(
+      "upbit",
       "wss://api.upbit.com/websocket/v1",
       () => JSON.stringify([
         { ticket: "coin-lounge" },
@@ -290,6 +303,7 @@ const starters: Record<ExId, () => void> = {
       if (!sockOn) {
         sockOn = true;
         socket(
+          "bithumb",
           "wss://ws-api.bithumb.com/websocket/v1",
           () => JSON.stringify([{ ticket: "coin-lounge" }, { type: "ticker", codes }, { format: "DEFAULT" }]),
           (d) => d.type === "ticker" && putKr("bithumb", d),
@@ -305,7 +319,7 @@ const starters: Record<ExId, () => void> = {
         "https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI", 25_000);
       for (const r of rows) if (r.count > 0) putBin(r.symbol, +r.openPrice, +r.lastPrice, +r.highPrice, +r.lowPrice, +r.quoteVolume);
     }, () => up);
-    socket("wss://data-stream.binance.vision/ws/!miniTicker@arr", () => null, (d) => {
+    socket("binance", "wss://data-stream.binance.vision/ws/!miniTicker@arr", () => null, (d) => {
       if (!Array.isArray(d)) return false;
       for (const r of d) putBin(r.s, +r.o, +r.c, +r.h, +r.l, +r.q);
       return true;
@@ -340,13 +354,39 @@ function bybit(ex: ExId, category: string) {
   });
 }
 const started = new Set<ExId>();
-/** 필요한 거래소만 연결한다 */
-export function ensure(ex: ExId) {
-  if (started.has(ex) || !starters[ex]) return;
-  started.add(ex);
-  setStatus(ex, "loading");
-  starters[ex]();
+/** 화면이나 알림이 쓰는 동안만 연결해 두고, 돌려받은 함수로 놓는다 (데이터·배터리 절약) */
+export function hold(ex: ExId): () => void {
+  const was = inUse(ex);
+  users.set(ex, (users.get(ex) ?? 0) + 1);
+  if (starters[ex]) {
+    if (!started.has(ex)) {
+      started.add(ex);
+      setStatus(ex, "loading");
+      starters[ex]();
+    } else if (!was) {
+      if (lastAt.has(ex)) lastAt.set(ex, Date.now());
+      wake.forEach((f) => f());
+    }
+  }
+  idleAt.delete(ex);
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    const n = (users.get(ex) ?? 1) - 1;
+    users.set(ex, n);
+    if (!n) idleAt.set(ex, Date.now());
+  };
 }
+
+/* ---------- 멈춘 시세 알아채기 ---------- */
+/** 붙들고 있는 거래소 중 30초 넘게 소식이 없는 곳 */
+export function staleList(): ExId[] {
+  const now = Date.now();
+  return [...started].filter((ex) => (users.get(ex) ?? 0) > 0 && lastAt.has(ex) && now - lastAt.get(ex)! > 30_000);
+}
+
+addEventListener("online", () => wake.forEach((f) => f()));
 
 /* ---------- 환율 ---------- */
 let fx: { rate: number; at: number } | null = null;

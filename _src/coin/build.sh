@@ -17,6 +17,7 @@ node "$HERE/icons.mjs" node_modules/@web3icons/core src/icons.json
 V=$(date +%Y%m%d%H%M)
 npx esbuild src/main.tsx --bundle --minify --format=esm --target=es2020 --jsx=automatic --define:process.env.NODE_ENV='"production"' --define:__APP_VER__="\"$V\"" --legal-comments=none --outfile="$OUT/app.js"
 npx @tailwindcss/cli -i src/styles.css -o "$OUT/app.css" --minify
+printf '{"ver":"%s"}\n' "$V" > "$OUT/version.json"
 sed "s/__V__/$V/g" src/sw.js > "$OUT/sw.js"
 cp src/theme.js "$OUT/theme.js"
 cp bklit/LICENSE "$OUT/LICENSE-bklit.txt"

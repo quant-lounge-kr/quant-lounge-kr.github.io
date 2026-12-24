@@ -1,5 +1,5 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
-import { ensure, exOf, getTicker, onTick, parseKey, tickersOf } from "./market";
+import { exOf, hold, type ExId, getTicker, onTick, parseKey, tickersOf } from "./market";
 import { price } from "./fmt";
 import { getState, subscribe, update, type Settings } from "./store";
 import { toast } from "./ui";
@@ -92,10 +92,13 @@ function surge(limit: number, now: number) {
 }
 
 export function startAlerts() {
+  const held = new Map<ExId, () => void>();
   const need = () => {
     const s = getState();
-    s.alerts.forEach((a) => a.on && ensure(parseKey(a.key).ex));
-    if (s.settings.surge) ensure("upbit");
+    const want = new Set<ExId>(s.alerts.filter((a) => a.on).map((a) => parseKey(a.key).ex));
+    if (s.settings.surge) want.add("upbit");
+    want.forEach((ex) => held.has(ex) || held.set(ex, hold(ex)));
+    held.forEach((off, ex) => want.has(ex) || (off(), held.delete(ex)));
   };
   need();
   subscribe(need);
