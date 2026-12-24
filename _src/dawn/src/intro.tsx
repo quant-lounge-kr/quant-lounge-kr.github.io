@@ -27,7 +27,7 @@ export function Title({ go, cont, hall }: { go: () => void; cont?: { label: stri
       {cont && <div className="t-in"><Btn kind="sun" className="wide" onClick={cont.on}>이어서 하기 <small>{cont.label}</small></Btn></div>}
       <div className="t-in"><Btn kind={cont ? "line" : "sun"} className={cont ? "wide ghost" : "wide"} onClick={go}>{cont ? "처음부터 새로" : "시작하기"}</Btn></div>
       {hall.length > 0 && <ol className="t-in hall" aria-label="지난 생 기록">{hall.slice(0, 3).map((h, i) => <li key={i}><b>{h.title}</b><span>{won(h.worth)}원 · 구한 사람 {h.saved}</span></li>)}</ol>}
-      <p className="t-in tiny">실제 역사의 큰 흐름을 본떠 지어낸 이야기예요. 회사와 시세는 가상이고, 투자 조언이 아니에요.</p></div>
+      <p className="t-in tiny">주가는 1998년부터의 실제 기록이에요. 이야기는 지어낸 것이고, 나오는 회사들과 관계없으며, 투자 조언이 아니에요.</p></div>
   </main>;
 }
 

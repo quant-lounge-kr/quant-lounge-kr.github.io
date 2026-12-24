@@ -2,7 +2,9 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as G from "./engine";
+import * as C from "./company";
 import { Drive } from "./drive";
+import { type Duel, Firm, Raid } from "./firm";
 import { josa, pct, price, won } from "./fmt";
 import { Intro, Title } from "./intro";
 import { Actors, HOMES, img, loadGfx, type Play, Scene, seasonOf } from "./scene";
@@ -11,7 +13,7 @@ import { CAST, MEMOS, NEWS } from "./story";
 import { Btn, Chips, Count, cx, Icon, Series, Sheet, Spark, spring, Up } from "./ui";
 import { ASSETS, ESTATES, estateFrom, estatePrice, type Group, LAST, monthOf, RIDES, yearOf } from "./world";
 
-type S = G.State; type Tab = "home" | "invest" | "own" | "note";
+type S = G.State; type Tab = "home" | "invest" | "firm" | "own" | "note";
 const KEY = "dawn.save.v1", HALL = "dawn.hall.v1";
 interface Rec { title: string; worth: number; saved: number }
 const load = <T,>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
@@ -66,7 +68,7 @@ function AssetSheet({ s, act, toast, id, close }: Px & { id: string | null; clos
     {h && <dl className="kv"><div><dt>내가 가진 값</dt><dd >{won(v, false)}원</dd></div><div><dt>수익</dt><dd ><Up x={v - h.cost}>{won(Math.abs(v - h.cost))}원 ({pct(Math.abs(v / h.cost - 1)).replace("+", "")})</Up></dd></div></dl>}
     {no ? <p className="lock"><Icon n="key" s={18} />{no}. 공부를 하면 올라요.</p> : <><h3>사기 <span className="mut">현금 {won(s.cash)}원</span></h3><div className="four">{([[.1, "10%"], [.25, "25%"], [.5, "절반"], [1, "전부"]] as const).map(([f, t]) => <Btn key={t} kind="ink" onClick={() => doBuy(f)}>{t}</Btn>)}</div></>}
     {h && <><h3>팔기</h3><div className="four">{([[.1, "10%"], [.25, "25%"], [.5, "절반"], [1, "전부"]] as const).map(([f, t]) => <Btn key={t} onClick={() => doSell(f)}>{t}</Btn>)}</div></>}
-    <p className="tiny mut">{room < s.cash ? `시장이 작아서 지금은 ${won(Math.max(0, room))}원까지만 더 살 수 있어요. ` : ""}사고팔 때 0.3%가 수수료로 나가요.</p>
+    <p className="tiny mut">{room < s.cash ? `시장이 작아서 지금은 ${won(Math.max(0, room))}원까지만 더 살 수 있어요. ` : ""}{s.t <= LAST ? `그달의 실제 마지막 값이에요. 주식을 쪼갠 건 지금 기준으로 맞췄어요.${a.group === "us" || a.group === "coin" ? " 그때 환율로 바꾼 원화예요." : ""} ` : "2027년부터는 아무도 모르는 값이에요. "}사고팔 때 0.3%가 수수료로 나가요.</p>
   </Sheet>;
 }
 
@@ -75,13 +77,17 @@ const Badge = ({ id }: { id: string }) => <i className="badge" style={{ backgrou
 function Invest(p: Px) {
   const { s } = p, [f, setF] = useState<"all" | "mine" | Group>("all"), [id, setId] = useState<string | null>(null);
   const v = G.stockVal(s), cost = Object.values(s.hold).reduce((a, h) => a + h.cost, 0);
-  const list = ASSETS.filter((a) => G.live(s, a.id) && (f === "all" || (f === "mine" ? s.hold[a.id] : a.group === f))).sort((a, b) => G.holdVal(s, b.id) - G.holdVal(s, a.id));
+  const [q, setQ] = useState(""), [by, setBy] = useState<"hot" | "up" | "dn">("hot"), [more, setMore] = useState(30), find = q.trim().toLowerCase().replace(/\s/g, "");
+  const chg = (id: string) => { const a = Math.max(G.market(s).from[id], s.t - 12); return G.priceOf(s, id) / G.priceOf(s, id, a) - 1; };
+  const all = ASSETS.filter((a) => G.live(s, a.id) && (!find || (a.name + a.what + a.id).toLowerCase().replace(/\s/g, "").includes(find)) && (f === "all" || (f === "mine" ? s.hold[a.id] : a.group === f))).sort((a, b) => (by === "hot" ? G.holdVal(s, b.id) - G.holdVal(s, a.id) : (chg(b.id) - chg(a.id)) * (by === "up" ? 1 : -1))), list = all.slice(0, more);
   return <>
     <section className="card two"><div><span>투자한 돈</span><b ><Count v={v} />원</b>{v > 0 && <small ><Up x={v - cost}>{won(Math.abs(v - cost))} ({pct(Math.abs(v / cost - 1)).replace("+", "")})</Up></small>}</div><div><span>남은 현금</span><b ><Count v={s.cash} />원</b></div></section>
-    <Chips label="종류" list={[["all", "전체"], ["mine", "내 것"], ["kr", "국내"], ["safe", "안전"], ["us", "해외"], ["coin", "코인"]]} v={f} set={setF} />
-    <ul className="list card">{list.map((a) => { const x = G.priceOf(s, a.id), y = G.priceOf(s, a.id, Math.max(G.market(s).from[a.id], s.t - 1)), c = x / y - 1, d = Array.from(G.market(s).p[a.id].slice(Math.max(G.market(s).from[a.id], s.t - 24), s.t + 1)), h = G.holdVal(s, a.id);
+    <Chips label="종류" list={[["all", "전체"], ["mine", "내 것"], ["kr", "국내"], ["safe", "묶음·금"], ["us", "해외"], ["coin", "코인"]]} v={f} set={(x) => { setF(x); setMore(30); }} />
+    <div className="find"><input type="search" value={q} placeholder="회사 이름 찾기" aria-label="회사 이름 찾기" onChange={(e) => { setQ(e.target.value); setMore(30); }} /><button type="button" className="chip" onClick={() => setBy(by === "hot" ? "up" : by === "up" ? "dn" : "hot")} aria-label="순서 바꾸기">{by === "hot" ? "인기순" : by === "up" ? "1년 많이 오른" : "1년 많이 내린"}</button></div>
+    <ul className="list card">{list.map((a) => { const x = G.priceOf(s, a.id), y = G.priceOf(s, a.id, Math.max(G.market(s).from[a.id], s.t - 1)), c = by === "hot" ? x / y - 1 : chg(a.id), d = Array.from(G.market(s).p[a.id].slice(Math.max(G.market(s).from[a.id], s.t - 24), s.t + 1)), h = G.holdVal(s, a.id);
       return <li key={a.id}><motion.button type="button" whileTap={{ scale: .985 }} onClick={() => setId(a.id)}><Badge id={a.id} /><span className="nm"><b>{a.name}</b><small>{h ? `보유 ${won(h)}원` : a.what}</small></span>{d.length > 2 ? <Spark d={d} up={d[d.length - 1] >= d[0]} /> : G.market(s).from[a.id] > 0 ? <em className="new">새로 나옴</em> : <i />}<span className="pr"><b>{price(x)}</b><Up x={c}>{pct(Math.abs(c)).replace("+", "")}</Up></span></motion.button></li>; })}
-      {!list.length && <li className="empty mut">{f === "coin" ? "아직 세상에 없어요. 2011년에 나와요" : f === "us" ? "아직 없어요" : "아직 가진 게 없어요"}</li>}</ul>
+      {!list.length && <li className="empty mut">{find ? "그런 이름은 지금 없어요. 아직 생기지 않은 회사일 수도 있어요" : f === "coin" ? "아직 세상에 없어요. 2011년에 나와요" : f === "us" ? "아직 없어요" : "아직 가진 게 없어요"}</li>}</ul>
+    {all.length > more && <Btn className="wide" onClick={() => setMore(more + 40)}>더 보기 ({all.length - more}개 남음)</Btn>}
     <AssetSheet {...p} id={id} close={() => setId(null)} />
   </>;
 }
@@ -116,15 +122,15 @@ function Note({ s, act, toast, reset }: Px & { reset: () => void }) {
   </>;
 }
 
-function EventSheet({ s, act, hold }: { s: S; act: Px["act"]; hold: boolean }) {
+function EventSheet({ s, act, hold, busy }: { s: S; act: Px["act"]; hold: boolean; busy: (on: boolean) => void }) {
   const [res, setRes] = useState<{ e: string; t: string; good: boolean } | null>(null), id = res?.e ?? (hold ? null : s.ev), keep = useRef(id), box = useRef<HTMLDivElement>(null); if (id) keep.current = id;
   useEffect(() => { if (id) box.current?.focus({ preventScroll: true }); }, [id, res]); useEffect(() => { if (id && !res) sfx("event"); }, [id]);
   const e = keep.current ? G.evOf(keep.current) : null; if (!e) return null; const [who, name] = CAST[e.id];
   return <AnimatePresence>{id && <motion.div key={e.id} className={cx("vn", e.tag.startsWith("후회") && "hot")} role="dialog" aria-modal="true" aria-label={e.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
     <h2 className="vn-t"><small>{e.tag}</small>{e.title}</h2>
     <div className="vn-p"><Actors who={[who]} react={res ? (res.good ? "good" : "bad") : null} /></div>
-    <div className="vn-b" ref={box} tabIndex={-1}><span className="plate">{name}</span><AnimatePresence mode="wait" initial={false}>{res ? <motion.div key="r" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}><p className="story">{res.t}</p><Btn kind="sun" className="wide" onClick={() => setRes(null)}>새벽으로 돌아가기</Btn></motion.div>
-      : <motion.div key="q" exit={{ opacity: 0 }} transition={{ duration: .12 }}><p className="story">{e.text}</p><div className="opts">{e.opts.map((o, i) => { const ok = !o.ok || o.ok(s); return <motion.button key={o.t} type="button" disabled={!ok} whileTap={ok ? { scale: .97 } : undefined} onClick={() => { beep(500, .08); let t = "", good = true; const was = Object.values(s.reg).filter((r) => r === "saved").length; act((x) => { const v = (y: S) => Math.log(Math.max(1e5, G.worthOf(y))) * 6 + (y.fam + y.trust + y.net + y.know + y.body) / 10 - y.tired / 20 + REG.reduce((a, [k]) => a + (y.reg[k] === "saved" ? 9 : y.reg[k] === "lost" ? -9 : 0), 0), a = v(x); t = G.choose(x, i); good = e.tag.startsWith("후회") ? Object.values(x.reg).filter((r) => r === "saved").length > was : v(x) >= a - .02; }); sfx(good ? "good" : "bad"); setRes({ e: e.id, t, good }); }}><b>{o.t}</b>{(o.sub || !ok) && <small>{ok ? o.sub : `${o.sub ? o.sub + " · " : ""}${o.no}`}</small>}</motion.button>; })}</div></motion.div>}</AnimatePresence></div>
+    <div className="vn-b" ref={box} tabIndex={-1}><span className="plate">{name}</span><AnimatePresence mode="wait" initial={false}>{res ? <motion.div key="r" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}><p className="story">{res.t}</p><Btn kind="sun" className="wide" onClick={() => { setRes(null); busy(false); }}>새벽으로 돌아가기</Btn></motion.div>
+      : <motion.div key="q" exit={{ opacity: 0 }} transition={{ duration: .12 }}><p className="story">{e.text}</p><div className="opts">{e.opts.map((o, i) => { const ok = !o.ok || o.ok(s); return <motion.button key={o.t} type="button" disabled={!ok} whileTap={ok ? { scale: .97 } : undefined} onClick={() => { beep(500, .08); busy(true); let t = "", good = true; const was = Object.values(s.reg).filter((r) => r === "saved").length; act((x) => { const v = (y: S) => Math.log(Math.max(1e5, G.worthOf(y))) * 6 + (y.fam + y.trust + y.net + y.know + y.body) / 10 - y.tired / 20 + REG.reduce((a, [k]) => a + (y.reg[k] === "saved" ? 9 : y.reg[k] === "lost" ? -9 : 0), 0), a = v(x); t = G.choose(x, i); good = e.tag.startsWith("후회") ? Object.values(x.reg).filter((r) => r === "saved").length > was : v(x) >= a - .02; }); sfx(good ? "good" : "bad"); setRes({ e: e.id, t, good }); }}><b>{o.t}</b>{(() => { const u = typeof o.sub === "function" ? o.sub(s) : o.sub; return (u || !ok) && <small>{ok ? u : typeof o.sub === "function" ? o.no : `${u ? u + " · " : ""}${o.no}`}</small>; })()}</motion.button>; })}</div></motion.div>}</AnimatePresence></div>
   </motion.div>}</AnimatePresence>;
 }
 
@@ -136,36 +142,37 @@ function Ending({ s, more, again }: { s: S; more: () => void; again: () => void 
   return <main className="ending"><div className="crew"><Actors who={crew} crew /></div><motion.div className="label" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 160, damping: 20 }}>
     <p className="mut">1998.01 → 2026.12</p><h1>{e.title}</h1><p>{e.sub}</p><p className="price"><Count v={e.worth} />원</p><Series data={s.hist.slice(0, LAST + 1)} from={0} fmt={(v) => won(v) + "원"} name="순자산" />
     <ul className="regs">{REG.map(([k, n, d]) => <li key={k} className={s.reg[k]}><span className="face"><img src={img(k)} alt="" /></span><div className="grow"><b>{n}</b><small>{d}</small></div><em>{s.reg[k] === "saved" ? "지켰다" : "놓쳤다"}</em></li>)}</ul><p className="story">{e.heart}</p>
-    <dl className="kv"><div><dt>직접 나른 상자</dt><dd >{s.drops.toLocaleString()}개</dd></div><div><dt>한 번에 가장 많이</dt><dd >{s.best}개</dd></div></dl></motion.div>
+    <dl className="kv"><div><dt>직접 나른 상자</dt><dd >{s.drops.toLocaleString()}개</dd></div><div><dt>한 번에 가장 많이</dt><dd >{s.best}개</dd></div>{s.co && <><div><dt>{s.co.name}</dt><dd>{won(C.valueOf(s))}원짜리 회사</dd></div><div><dt>1등 구역</dt><dd>{C.ZONES.filter((z) => (s.co!.zone[z.id] || 0) >= 60).length}곳 / {C.ZONES.length}곳</dd></div></>}</dl></motion.div>
     <div className="end-b"><Btn kind="sun" className="wide" onClick={more}>모르는 미래로 계속 살기</Btn><p className="tiny">2027년부터는 기억이 없어요. 진짜 실력으로 살아요.</p><Btn className="wide ghost" onClick={again}>다시 회귀하기 (기억 조각 +1)</Btn><Btn className="wide ghost" onClick={share}>결과 보내기</Btn><p role="status">{msg}</p></div></main>;
 }
 
 function Game({ first, leave, again }: { first: S; leave: () => void; again: (s: S) => void }) {
-  const [s, setS] = useState(first), cur = useRef(first), [tab, setTab] = useState<Tab>("home"), [drive, setDrive] = useState(false), [msg, setMsg] = useState<{ id: number; t: string } | null>(null), body = useRef<HTMLDivElement>(null);
+  const [s, setS] = useState(first), cur = useRef(first), [tab, setTab] = useState<Tab>("home"), [drive, setDrive] = useState(false), [duel, setDuel] = useState<Duel | null>(null), [reading, setReading] = useState(false), [msg, setMsg] = useState<{ id: number; t: string } | null>(null), body = useRef<HTMLDivElement>(null);
   const act = useCallback((f: (s: S) => void) => { const n = structuredClone(cur.current); f(n); n.worth = G.worthOf(n); cur.current = n; setS(n); store(KEY, n); }, []);
   const [play, setPlay] = useState<Play | null>(null), over = useRef(0), ended = useCallback(() => { clearTimeout(over.current); setPlay(null); }, []);
   const tm = useRef(0), toast = useCallback((t: string) => { setMsg({ id: Date.now(), t }); clearTimeout(tm.current); tm.current = window.setTimeout(() => setMsg(null), 2400); }, []);
   const go = useCallback((t: Tab) => { setTab(t); body.current?.scrollTo(0, 0); }, []);
-  const next = (many: boolean) => { if (cur.current.ev) { ended(); return; } let k = 1; const o = cur.current, plan = o.sick ? ["rest" as const] : o.plan.slice(0, G.slots(o)); act((x) => { if (many) k = G.skip(x, 6); else G.nextMonth(x); }); const x = cur.current; beep(x.last!.after >= x.last!.before ? 440 : 260, .12); if (x.last!.bad) toast(x.last!.notes[0] || "몸이 무거워요"); else if (many) toast(`${k}달이 지났어요`); { const pay = x.last!.lines.filter(([n]) => n.includes("배송")).reduce((a, [, v]) => a + v, 0), id = Date.now(); setPlay({ id, plan, many, caps: { work: pay > 0 ? `+${won(pay)}원` : "배송 출발!", study: "지식이 늘었어요", body: "힘이 세졌어요", people: "더 친해졌어요", home: "집밥이 최고!", rest: "푹 쉬었어요" } }); clearTimeout(over.current); over.current = window.setTimeout(ended, 5000); } if (tab !== "home") go("home"); else body.current?.scrollTo({ top: 0, behavior: "smooth" }); };
-  useEffect(() => { tempo.bpm = drive ? 104 : 76; }, [drive]);
+  const next = (many: boolean) => { if (cur.current.ev || cur.current.co?.fight || (cur.current.over && !cur.current.free)) { ended(); return; } let k = 1; const o = cur.current, plan = o.sick ? ["rest" as const] : o.plan.slice(0, G.slots(o)); act((x) => { if (many) k = G.skip(x, 6); else G.nextMonth(x); }); const x = cur.current; beep(x.last!.after >= x.last!.before ? 440 : 260, .12); if (x.last!.bad) toast(x.last!.notes[0] || "몸이 무거워요"); else if (many) toast(`${k}달이 지났어요`); { const pay = x.last!.lines.filter(([n]) => n.includes("배송")).reduce((a, [, v]) => a + v, 0), id = Date.now(); setPlay({ id, plan, many, caps: { work: pay > 0 ? `+${won(pay)}원` : "배송 출발!", study: "지식이 늘었어요", body: "힘이 세졌어요", people: "더 친해졌어요", home: "집밥이 최고!", rest: "푹 쉬었어요" } }); clearTimeout(over.current); over.current = window.setTimeout(ended, 5000); } if (tab !== "home") go("home"); else body.current?.scrollTo({ top: 0, behavior: "smooth" }); };
+  useEffect(() => { tempo.bpm = drive || duel ? 104 : 76; }, [drive, duel]);
   const worthMini = (score: number) => G.workPay(s, 1) * Math.min(1.6, score / 26);
   if (s.over && !s.free && !play) return <Ending s={s} more={() => act((x) => { x.free = true; x.over = false; })} again={() => again(s)} />;
   const p = { s, act, toast };
   return <div className={cx("app", tab === "home" && "at-home")}><header className="head"><div className="date"><b >{when(s.t)}</b><span>{20 + Math.floor(s.t / 12)}살 · {s.free ? "모르는 미래" : `그날까지 ${Math.floor((LAST - s.t) / 12)}년 ${(LAST - s.t) % 12}달`}</span></div><div className="money"><span className="lab">순자산</span><b ><Count v={s.worth} />원</b><small >현금 {won(s.cash)}{s.debt > 0 && ` · 빚 ${won(s.debt)}`}</small></div></header>
-    <div className="body" ref={body}><AnimatePresence mode="wait" initial={false}><motion.div key={tab} className="page" initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: .15 }}>{tab === "home" ? <Home {...p} drive={() => (s.played === s.t || s.sick ? toast("이번 달은 이미 했어요") : setDrive(true))} go={go} play={play} played={ended} /> : tab === "invest" ? <Invest {...p} /> : tab === "own" ? <Own {...p} /> : <Note {...p} reset={leave} />}</motion.div></AnimatePresence></div>
+    <div className="body" ref={body}><AnimatePresence mode="wait" initial={false}><motion.div key={tab} className="page" initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: .15 }}>{tab === "home" ? <Home {...p} drive={() => (s.played === s.t || s.sick ? toast("이번 달은 이미 했어요") : setDrive(true))} go={go} play={play} played={ended} /> : tab === "invest" ? <Invest {...p} /> : tab === "firm" ? <Firm {...p} duel={setDuel} /> : tab === "own" ? <Own {...p} /> : <Note {...p} reset={leave} />}</motion.div></AnimatePresence></div>
     <footer className="foot"><div className="go"><Btn kind="sun" onClick={() => next(false)}>다음 달 <Icon n="play" s={16} /></Btn><Btn kind="ink" onClick={() => next(true)} label="최대 6달 빨리 넘기기"><Icon n="ff" s={18} />6달</Btn></div>
-      <nav aria-label="메뉴">{([["home", "work", "홈"], ["invest", "chart", "투자"], ["own", "truck", "집·차"], ["note", "note", "수첩"]] as [Tab, string, string][]).map(([k, i, t]) => <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}>{tab === k && <motion.i layoutId="tab" transition={spring} />}<Icon n={i} /><span>{t}{k === "note" && s.piece > 0 && <em  aria-label={`기억 조각 ${s.piece}개`}>{s.piece}</em>}</span></button>)}</nav></footer>
-    <EventSheet s={s} act={act} hold={!!play} />
+      <nav aria-label="메뉴">{([["home", "work", "홈"], ["invest", "chart", "투자"], ["firm", "truck", "회사"], ["own", "home", "집·차"], ["note", "note", "수첩"]] as [Tab, string, string][]).map(([k, i, t]) => <button key={k} type="button" aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}>{tab === k && <motion.i layoutId="tab" transition={spring} />}<Icon n={i} /><span>{t}{k === "firm" && s.co && C.GOALS[s.co.goal]?.ok(s, s.co) && <em aria-label="받을 선물이 있어요">!</em>}{k === "note" && s.piece > 0 && <em  aria-label={`기억 조각 ${s.piece}개`}>{s.piece}</em>}</span></button>)}</nav></footer>
+    <EventSheet s={s} act={act} hold={!!play} busy={setReading} /><Raid s={s} act={act} toast={toast} duel={setDuel} hold={!!play || !!duel || reading} />
+    <AnimatePresence>{duel && s.co && (() => { const z = C.zoneOf(duel.zone), need = C.need(s, z), [rival, color] = C.RIVALS[z.rival]; return <Drive key="v" worth={worthMini} duel={{ need, rival, color, zone: z.name, attack: duel.attack }} quit={() => setDuel(null)} done={(b) => { act((x) => { C.settleFight(x, z.id, b >= need, duel.attack); x.drops += b; x.best = Math.max(x.best, b); G.tire(x, 3); }); sfx(b >= need ? "good" : "bad"); setDuel(null); }} />; })()}</AnimatePresence>
     <AnimatePresence>{drive && <Drive key="d" worth={worthMini} quit={() => setDrive(false)} done={(b, sc) => { act((x) => { x.played = x.t; x.bonus = Math.round(worthMini(sc)); x.drops += b; x.best = Math.max(x.best, b); G.tire(x, 3); x.trust = Math.min(100, x.trust + (b >= 18 ? .6 : .2)); G.todo(x, "drive"); }); setDrive(false); }} />}</AnimatePresence>
     <div role="status" className="toast-w"><AnimatePresence>{msg && <motion.div key={msg.id} className="toast" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>{msg.t}</motion.div>}</AnimatePresence></div>
   </div>;
 }
 
 function App() {
-  const [view, setView] = useState<"title" | "intro" | "game">("title"), [game, setGame] = useState<S | null>(() => { const s = load<S>(KEY); return s && s.v === 1 && Number.isFinite(s.cash) && s.hist ? s : null; }), [hall, setHall] = useState<Rec[]>(() => load<Rec[]>(HALL) || []), [ask, setAsk] = useState(false);
-  const fresh = (runs: number) => { const s = G.newGame(Math.floor(Math.random() * 2 ** 31), runs); store(KEY, s); setGame(s); return s; };
-  const again = (s: S) => { const e = G.ending(s), h = [...hall, { title: e.title, worth: e.worth, saved: e.saved }].sort((a, b) => b.worth - a.worth).slice(0, 10); setHall(h); store(HALL, h); fresh(s.runs + 1); setView("intro"); };
-  const start = () => { fresh(hall.length); setAsk(false); setView("intro"); };
+  const [view, setView] = useState<"title" | "intro" | "game">("title"), [game, setGame] = useState<S | null>(() => { const s = load<S>(KEY); return s && s.v === 2 && Number.isFinite(s.cash) && s.hist ? s : null; }), [hall, setHall] = useState<Rec[]>(() => load<Rec[]>(HALL) || []), [ask, setAsk] = useState(false);
+  const fresh = (runs: number, seen: string[] = []) => { const s = G.newGame(Math.floor(Math.random() * 2 ** 31), runs, seen); store(KEY, s); setGame(s); return s; };
+  const again = (s: S) => { const e = G.ending(s), h = [...hall, { title: e.title, worth: e.worth, saved: e.saved }].sort((a, b) => b.worth - a.worth).slice(0, 10); setHall(h); store(HALL, h); fresh(s.runs + 1, s.seen); setView("intro"); };
+  const start = () => { fresh(hall.length, game?.seen); setAsk(false); setView("intro"); };
   return <MotionConfig reducedMotion="user">
     {view === "title" ? <><Title hall={hall} go={() => (game && game.t > 0 ? setAsk(true) : start())} cont={game && game.t > 0 ? { label: when(game.t), on: () => setView("game") } : undefined} /><Sheet open={ask} close={() => setAsk(false)} title="처음부터 새로"><h2>처음부터 새로 할까요?</h2><p className="mut">하던 판({game ? when(game.t) : ""}, {game ? won(game.worth) : ""}원)은 사라져요.</p><div className="two-b"><Btn onClick={() => setAsk(false)}>아니요</Btn><Btn kind="ink" onClick={start}>새로 시작</Btn></div></Sheet></>
       : view === "intro" ? <Intro done={() => setView("game")} /> : game && <Game key={game.seed} first={game} leave={() => { setGame(load<S>(KEY)); setView("title"); }} again={again} />}

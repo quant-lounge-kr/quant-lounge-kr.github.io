@@ -216,7 +216,7 @@ class Porch {
 }
 
 /** 사건에서 말하는 인물, 엔딩에서 함께 선 사람들 */
-const PLACE: Record<string, string> = { mom: "home", bro: "home", gi: "people", me: "study", me_tired: "rest", granny: "door", tenant: "door", kid: "door", boss: "depot", young: "depot", dog: "depot", suit: "street" };
+const PLACE: Record<string, string> = { mom: "home", bro: "home", gi: "people", me: "study", me_tired: "rest", granny: "door", tenant: "door", kid: "door", boss: "depot", young: "depot", dog: "depot", suit: "street", love: "door" };
 class Talk {
   s = new T.Scene(); cam = new T.PerspectiveCamera(30, 1, .5, 90); L: ReturnType<typeof lights>; sky = new Sky(); bg = new T.Group(); cast = new T.Group(); dolls: Doll[] = []; t0 = 0; until = 0; mood = ""; mt = 9; papers: Pops; hearts: Pops; crew = false; now = 0; clouds = new T.Group();
   constructor(gl: T.WebGLRenderer) { this.L = lights(this.s, true, gl); this.s.add(this.sky.mesh, this.bg, this.cast, this.clouds); this.papers = new Pops(this.s, paper, 60, 1); this.hearts = new Pops(this.s, heart, 8, .42, true); for (let i = 0; i < 4; i++) { const o = cloud(); o.position.set(-6 + i * 4, 4.4 + (i % 2) * 1.2, -9); this.clouds.add(o); } }

@@ -1,17 +1,18 @@
-import { ASSETS, costOf, ESTATES, estateFrom, estatePrice, type Fate, LAST, makeMarket, type Market, rateOf, RIDES, wageOf } from "./world";
+import { ASSETS, costOf, ESTATES, estateFrom, estatePrice, LAST, makeMarket, type Market, rateOf, RIDES, wageOf } from "./world";
 import { type Ev, EVENTS, MEMOS, NEWS } from "./story";
 import { ym } from "./world";
 import { josa, won } from "./fmt";
+import { type Co, monthCo, valueOf } from "./company";
 
 export type Act = "work" | "study" | "body" | "people" | "home" | "rest";
 export type Reg = "open" | "saved" | "lost";
 export interface State {
-  v: 1; seed: number; t: number; cash: number; debt: number;
+  v: 2; co: Co | null; love?: number; seen: string[]; calm: number; seed: number; t: number; cash: number; debt: number;
   know: number; body: number; net: number; trust: number; fam: number; tired: number;
   piece: number; memo: string[]; plan: Act[]; ride: string; live: "semi" | "room" | string;
   hold: Record<string, { n: number; cost: number }>; est: Record<string, number>; estCost: Record<string, number>;
   reg: { bro: Reg; mom: Reg; gi: Reg }; flag: Record<string, number>; done: string[]; ev: string | null;
-  bonus: number; played: number; best: number; drops: number; hist: number[]; worth: number; fate: Record<string, Fate>;
+  bonus: number; played: number; best: number; drops: number; hist: number[]; worth: number;
   last: Report | null; sick: number; todo: string[]; over: boolean; free: boolean; runs: number; know4: number;
 }
 export interface Report { t: number; lines: [string, number][]; notes: string[]; news: number; before: number; after: number; bad: boolean }
@@ -24,7 +25,7 @@ export const priceOf = (s: State, id: string, t = s.t) => market(s).p[id][Math.m
 export const holdVal = (s: State, id: string) => (s.hold[id]?.n || 0) * (live(s, id) ? priceOf(s, id) : 0);
 export const stockVal = (s: State) => Object.keys(s.hold).reduce((a, id) => a + holdVal(s, id), 0);
 export const estVal = (s: State) => Object.keys(s.est).reduce((a, id) => a + s.est[id] * estatePrice(id, s.t), 0);
-export const worthOf = (s: State) => s.cash + stockVal(s) + estVal(s) - s.debt;
+export const worthOf = (s: State) => s.cash + stockVal(s) + estVal(s) + valueOf(s) - s.debt;
 
 const clamp = (x: number, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 export const gain = (s: State, k: "know" | "body" | "net", n: number) => {
@@ -45,12 +46,13 @@ export const workPay = (s: State, n = 1) => {
 };
 const soft = (s: State) => 1 - s.body / 260;
 export const tireOf = (s: State, a: Act) => ({ work: (12 - ride(s).ease) * soft(s), study: 6 * soft(s), body: 5 * soft(s), people: 4 * soft(s), home: -8, rest: -26 })[a];
-export const restOf = (s: State) => (s.live === "semi" ? 9 : s.live === "room" ? 15 : ESTATES.find((e) => e.id === s.live)!.rest) + (s.flag.dog ? 3 : 0);
+export const restOf = (s: State) => (s.live === "semi" ? 9 : s.live === "room" ? 15 : ESTATES.find((e) => e.id === s.live)!.rest) + (s.flag.dog ? 3 : 0) + (s.flag.wed ? 3 : 0) + (s.flag.meal ? 2 : 0);
 export const rentOf = (s: State) => (s.live === "semi" ? 130_000 : s.live === "room" ? 300_000 : 60_000) * costOf(s.t);
 export const costLive = (s: State) => 330_000 * costOf(s.t) * (1 + Math.min(1.5, Math.max(0, Math.log10(Math.max(1, s.worth / 1e8))) * .35));
 export const rentIn = (s: State) => ESTATES.reduce((a, e) => a + Math.max(0, (s.est[e.id] || 0) - (s.live === e.id ? 1 : 0)) * estatePrice(e.id, s.t) * e.yield / 12, 0);
+const DIV: Record<string, number> = { KOSPI: .018, "069500": .018, SPY: .015, SCHD: .034, QQQ: .006, "133690": .006, SOXX: .008, KO: .03, "033780": .045, "017670": .04, TSLA: 0, AMZN: 0, "207940": 0, "BRK-B": 0 };
 /** 배당: 한 해치를 열둘로 나눠 매달 */
-export const dividend = (s: State) => Object.keys(s.hold).reduce((a, id) => a + holdVal(s, id) * ({ kr: .015, safe: id === "fund" ? .022 : 0, us: .006, coin: 0 })[asset(id).group] / 12, 0);
+export const dividend = (s: State) => Object.keys(s.hold).reduce((a, id) => a + holdVal(s, id) * (DIV[id] ?? ({ kr: .015, safe: 0, us: .008, coin: 0 })[asset(id).group]) / 12, 0);
 export const holdTax = (s: State) => estVal(s) * (estVal(s) > 12e8 ? .008 : .003) / 12;
 export const loanRate = (s: State) => rateOf(s.t) - s.trust / 100;
 export const loanCap = (s: State) => Math.floor((workPay({ ...s, tired: 0 }, 2) * 10 * (s.trust / 50) + estVal(s) * .6) / 1e5) * 1e5;
@@ -126,19 +128,19 @@ export const TODO: { id: string; t: string; how: string }[] = [
 ];
 export function todo(s: State, id: string) { if (!s.todo.includes(id)) { s.todo.push(id); if (s.todo.length === TODO.length) s.piece++; } }
 
-export function newGame(seed: number, runs = 0): State {
+export function newGame(seed: number, runs = 0, seen: string[] = []): State {
   const s: State = {
-    v: 1, seed, t: 0, cash: 300_000, debt: 0, know: 8, body: 14, net: 6, trust: 20, fam: 22, tired: 10,
+    v: 2, co: null, love: 0, seen, calm: 0, seed, t: 0, cash: 300_000, debt: 0, know: 8, body: 14, net: 6, trust: 20, fam: 22, tired: 10,
     piece: 2 + Math.min(4, runs), memo: ["imf", "mom"], plan: ["work", "work", "study"], ride: "bike", live: "semi",
     hold: {}, est: {}, estCost: {}, reg: { bro: "open", mom: "open", gi: "open" }, flag: {}, done: [], ev: null,
-    bonus: 0, played: -1, best: 0, drops: 0, hist: [300_000], worth: 300_000, fate: {}, last: null, sick: 0, todo: [], over: false, free: false, runs, know4: 0,
+    bonus: 0, played: -1, best: 0, drops: 0, hist: [300_000], worth: 300_000, last: null, sick: 0, todo: [], over: false, free: false, runs, know4: 0,
   };
-  s.fate = market(s).fate; return s;
+  return s;
 }
-const evOk = (s: State, e: Ev) => (e.again || !s.done.includes(e.id)) && (!e.if || e.if(s));
+const evOk = (s: State, e: Ev) => (e.again || !s.done.includes(e.id)) && (!e.if || e.if(s)) && e.opts.some((o) => !o.ok || o.ok(s));
 export const evOf = (id: string) => EVENTS.find((e) => e.id === id)!;
 export function choose(s: State, i: number): string {
-  const e = evOf(s.ev!), r = e.opts[i].go(s); if (!s.done.includes(e.id)) s.done.push(e.id); s.ev = null; settle(s, []); s.worth = worthOf(s); return r;
+  const e = evOf(s.ev!), r = e.opts[i].go(s); if (!s.done.includes(e.id)) s.done.push(e.id); if (!s.seen.includes(e.id)) s.seen.push(e.id); s.ev = null; settle(s, []); s.worth = worthOf(s); return r;
 }
 /** 돈이 마이너스면 대출 → 주식 → 집 순서로 메운다 */
 function settle(s: State, notes: string[]) {
@@ -168,7 +170,8 @@ export function nextMonth(s: State): Report {
     if (a === "home") s.fam = clamp(s.fam + 7);
   }
   if (s.sick) s.sick--;
-  s.fam = clamp(s.fam - .45); tire(s, -restOf(s)); s.bonus = 0;
+  if (s.co) { const p = monthCo(s, notes); lines.push([`${s.co.name} 이익`, p]); s.cash += p; }
+  s.fam = clamp(s.fam - (s.flag.wed ? .3 : .45)); tire(s, -restOf(s)); s.bonus = 0;
   const live0 = costLive(s) + rentOf(s); lines.push(["생활비·집세", -live0]); s.cash -= live0;
   const ri = rentIn(s); if (ri) { lines.push(["받은 월세", ri]); s.cash += ri; }
   const dd = dividend(s); if (dd >= 1) { lines.push(["배당", dd]); s.cash += dd; }
@@ -187,7 +190,10 @@ export function nextMonth(s: State): Report {
   // 사건
   const timed = EVENTS.find((e) => e.at === s.t && evOk(s, e));
   if (timed) s.ev = timed.id;
-  else if (R() < .2 && !s.free) { const p = EVENTS.filter((e) => e.win && s.t >= e.win[0] && s.t <= e.win[1] && evOk(s, e)); if (p.length) s.ev = p[Math.floor(R() * p.length)].id; }
+  else if (!s.co?.fight && R() < s.calm * .034) { // 조용할수록 일이 생긴다. 지난 생에 못 본 이야기가 먼저
+    const p = EVENTS.filter((e) => e.win && s.t >= e.win[0] && (s.t <= e.win[1] || (s.free && e.win[1] >= LAST - 1)) && evOk(s, e)), n = p.filter((e) => !s.seen.includes(e.id)), q = n.length && R() < .9 ? n : R() < .5 ? p : [], wait = q.filter((e) => e.win![1] - s.t < 24), own = p.filter((e) => e.id !== "bye" && /^(love|wed|baby|kid_|bro_|mom_|gi_)/.test(e.id)), l = own.length && R() < .4 ? own : wait.length && R() < .5 ? wait : q; // 시작한 인연은 이어진다
+    if (l.length) s.ev = l[Math.floor(R() * l.length)].id; }
+  s.calm = s.ev ? 0 : s.calm + 1;
   s.worth = worthOf(s); s.hist.push(Math.round(s.worth));
   if (s.t === LAST && !s.free) s.over = true;
   const news = NEWS.findIndex((x) => ym(x[0]) === s.t);
@@ -196,7 +202,7 @@ export function nextMonth(s: State): Report {
 /** 빨리 넘기기: 멈춰야 할 일이 생기면 거기서 멈춘다 */
 export function skip(s: State, max = 6) {
   const before = s.worth; let k = 0; const sum = new Map<string, number>(), notes: string[] = []; let r!: Report;
-  while (k < max) { r = nextMonth(s); k++; r.lines.forEach(([a, b]) => sum.set(a, (sum.get(a) || 0) + b)); notes.push(...r.notes); if (s.ev || s.over || r.bad || s.tired >= 82 || (r.news >= 0 && NEWS[r.news][3])) break; }
+  while (k < max) { r = nextMonth(s); k++; r.lines.forEach(([a, b]) => sum.set(a, (sum.get(a) || 0) + b)); notes.push(...r.notes); if (s.ev || s.co?.fight || s.over || r.bad || s.tired >= 82 || (r.news >= 0 && NEWS[r.news][3])) break; }
   s.last = { ...r, lines: [...sum], notes: [...new Set(notes)], before }; return k;
 }
 

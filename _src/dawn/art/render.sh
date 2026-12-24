@@ -5,7 +5,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="$HERE/../../../dawn/img"; W="${WORK:
 [ -d "$W/venv" ] || { python3 -m venv "$W/venv" && "$W/venv/bin/pip" -q install bpy==5.3.1 pillow; }
 P="$W/venv/bin/python"; cd "$HERE"
 if [ "${1:-}" != "pack" ]; then
-  $P people.py "$W/png" 72 me me_tired mom bro gi boss granny suit young tenant kid dog
+  $P people.py "$W/png" 72 me me_tired mom bro gi boss granny suit young tenant love kid dog
   $P town.py "$W/png" 56 th:bike th:van th:truck th:cold th:ev th:villa th:newtown th:gangnam th:shop th:depot sp:bike sp:van sp:truck sp:cold sp:ev sp:me sp:me_tired title
   $P town.py "$W/png" 40 $(for k in semi room villa newtown gangnam; do for s in spring summer fall winter; do printf 'bg:%s:%s ' $k $s; done; done)
   $P models.py "$W/raw" "$W/png"  # 움직이는 3D 모형과 할 일 버튼 그림

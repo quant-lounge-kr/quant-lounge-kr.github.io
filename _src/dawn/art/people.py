@@ -86,6 +86,7 @@ WHO = {
     "suit": dict(style="part", hair="#1f1a1e", top="#2f3550", low="#2f3550", glasses=True, mouth="smile"),
     "young": dict(style="bowl", hair="#7a4a2c", top="#f4a742", low="#3b4a78", vest="#3fa7d6", mouth="open"),
     "tenant": dict(style="bob", hair="#3b2620", top="#f1d8a8", low="#5d7aa8", mouth="sad", brow=-1),
+    "love": dict(style="bob", hair="#7b3f2c", top="#fff0e6", low="#6fae8c", vest="#5fb08a", eyes="smile", mouth="open", arm="hold"),
     "kid": dict(style="bob", hair="#2e2020", top="#ff9db0", low="#6ea4e0", arm="wave", mouth="open", sc=.78),
 }
 def dog(par):
