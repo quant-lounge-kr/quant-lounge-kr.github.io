@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-15">
+<meta name="qf-ver" content="2026.12.24-16">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -287,7 +287,7 @@ svg{display:block}
 .stat b span{font-size:calc(10px * var(--fs-scale));font-weight:500;color:var(--tx-3);margin-left:1px}
 .stat s{display:block;font-size:calc(10px * var(--fs-scale));color:var(--tx-2);text-decoration:none;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 총 가구 보조줄은 큰 글자(1.32x)에서도 잘리지 않고 두 줄로 흐르게 */
-#sHHSub{white-space:normal;overflow:visible;line-height:1.28}
+#sHHSub,#sDays2{white-space:normal;overflow:visible;line-height:1.28}
 #sHHSub .hhseg{white-space:nowrap}
 
 /* ---------- 오늘 날씨 바 ---------- */
@@ -2884,6 +2884,9 @@ html.theme-light .bp-item.on em{color:#0f766e}
 .per-inp input{width:42px;text-align:right;font-size:calc(13px * var(--fs-scale));font-weight:700;color:var(--tx);
   font-variant-numeric:tabular-nums}
 .per-inp span{font-size:calc(10.5px * var(--fs-scale));color:var(--tx-3)}
+.per-last{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--field);flex:none;
+  font-size:calc(12px * var(--fs-scale));font-weight:700;color:var(--tx-2)}
+.per-last.on{background:rgba(var(--mint-rgb),.16);border-color:rgba(var(--mint-rgb),.5);color:var(--mint-tx)}
 .per-prev{margin:10px 0 0;font-size:calc(10px * var(--fs-scale));line-height:1.6;color:var(--tx-3);letter-spacing:-.01em}
 .per-prev b{color:var(--mint-tx);font-weight:700}
 .per-prev i{font-style:normal;color:var(--amber-tx);font-weight:650}
@@ -2953,6 +2956,7 @@ html.theme-light .hero-rate b,
 html.theme-light .dp-foot .hr b{color:#0f766e}
 html.theme-light .dp-foot .net b{color:#0f766e}
 html.theme-light .tax-amt b{color:#0f766e}
+.tax-amt b.neg,html.theme-light .tax-amt b.neg{color:var(--rose)}
 html.theme-light .odo-quick button.primary{color:#0f766e;background:rgba(13,148,136,.12);border-color:rgba(13,148,136,.3)}
 html.theme-light .wear-done{color:#0f766e;background:rgba(13,148,136,.1);border-color:rgba(13,148,136,.26)}
 html.theme-light .bd-like{color:#0f766e}
@@ -5707,7 +5711,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
       <section class="hero card">
         <div class="hero-top">
-          <div class="hero-lab" id="heroLab"><b>11월</b> 예상 수입</div>
+          <div class="hero-lab" id="heroLab"><b>11월</b> 지금까지 번 돈</div>
           <div class="seg" id="seg">
             <button data-mode="gross" class="on">총수입</button>
             <button data-mode="net">순수익</button>
@@ -5767,7 +5771,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 
         <div class="stats">
           <div class="stat">
-            <k>총 배송</k>
+            <k>배송</k>
             <b id="sCount">0<span>건</span></b>
             <s id="sDays2">&nbsp;</s>
           </div>
@@ -5815,7 +5819,7 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6L8.4 20.5 6 18.9V3.5Z"/><path d="M9.2 8.3h5.6M9.2 11.7h3.4"/></svg>
           정산 영수증
         </button>
-        <span class="hint">이 기기에만 저장</span>
+        <span class="hint" id="saveHint">이 기기에만 저장</span>
       </div>
     </div>
 
@@ -7063,8 +7067,13 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <div class="per-inp"><input id="perEndDay" inputmode="numeric" maxlength="2" placeholder="25" aria-label="마감일"><span>일</span></div>
       </div>
       <div class="per-field">
-        <span class="per-k">입금 예정일 <em>(선택)</em></span>
-        <div class="per-inp"><input id="perPayDay" inputmode="numeric" maxlength="2" placeholder="—" aria-label="입금 예정일"><span>일</span></div>
+        <span class="per-k">돈 들어오는 날 <em>(선택)</em></span>
+        <button type="button" class="per-last" id="perPayLast" aria-pressed="false">말일</button>
+        <div class="per-inp"><input id="perPayDay" inputmode="numeric" maxlength="2" placeholder="—" aria-label="돈 들어오는 날"><span>일</span></div>
+      </div>
+      <div class="cal-seg" id="perPaySeg" role="group" aria-label="돈 들어오는 달" style="margin-top:7px">
+        <button type="button" data-paym="same" aria-pressed="false">같은 달에 받아요</button>
+        <button type="button" data-paym="next" aria-pressed="true">다음 달에 받아요</button>
       </div>
       <p class="per-prev" id="perPreview">이번 정산 기간 <b>—</b></p>
       <div class="sheet-sep"></div>
@@ -7890,7 +7899,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-15';
+const QF_VER = '2026.12.24-16';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8432,16 +8441,20 @@ function dayObj(key,create){
 }
 function dGross(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].rate||0)*(d.items[i].count||0);return s;}
 function dCount(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.items.length;i++)s+=(d.items[i].count||0);return s;}
-/* 달력에 보이는 배송 개수: 프레시백·반품/기타는 빼고 센다 (금액·합계 계산에는 dCount·dGross를 그대로 쓴다) */
-function dDeliv(k){
-  var d=state.days[k], s=0; if(!d) return 0;
+/* 하루 개수를 배송(g)·프레시백(f)·반품/기타(r)로 나눠 센다.
+   화면의 '배송' 개수는 g만 쓴다 (금액·기록 있는 날 판단에는 dCount·dGross를 그대로 쓴다) */
+function dParts(k){
+  var d=state.days[k], o={g:0,f:0,r:0}; if(!d) return o;
   d.items.forEach(function(i){
-    var p=i.presetId?state.presets.filter(function(x){ return x.id===i.presetId; })[0]:null;
-    if(p&&p.set?p.kind!=='g':/프레[시쉬]|후레[시쉬]|fresh|반품|회수|불량|기타/i.test(i.name||'')) return;
-    s+=i.count||0;
+    var p=i.presetId?state.presets.filter(function(x){ return x.id===i.presetId; })[0]:null, nm=i.name||'', t;
+    if(p&&p.set) t=(p.kind==='f'||p.kind==='r')?p.kind:'g';
+    else t=/프레[시쉬]|후레[시쉬]|fresh/i.test(nm)?'f':(/반품|회수|불량|기타/i.test(nm)?'r':'g');
+    o[t]+=i.count||0;
   });
-  return s;
+  return o;
 }
+function dDeliv(k){ return dParts(k).g; }
+function partsAdd(o,k){ var p=dParts(k); o.g+=p.g; o.f+=p.f; o.r+=p.r; }
 function dExpOwn(k){var d=state.days[k];if(!d)return 0;var s=0;for(var i=0;i<d.expenses.length;i++)s+=(d.expenses[i].amount||0);return s;}
 /* v-25: 차량관리 주유·정비비도 그날 지출로 (정산 설정에서 끌 수 있음) */
 function dExp(k){return dExpOwn(k)+dExpCar(k);}
@@ -8467,33 +8480,33 @@ function dHoursShow(k){
 
 function monthAgg(y,m){
   var pre=y+'-'+pad(m+1)+'-',g=0,e=0,c=0,dd=0,h=0;
-  var hhD=0,hhT=0,hhG=0,hhA=0;
+  var pt={g:0,f:0,r:0}; var hhD=0,hhT=0,hhG=0,hhA=0;
   for(var k in dayKeysMap()){
     if(k.indexOf(pre)!==0) continue;
     var cc=dCount(k), hh=dHours(k);
     if(cc>0||hh>0) dd++;
-    c+=cc; h+=hh; g+=dGross(k); e+=dExp(k);
+    partsAdd(pt,k); c+=cc; h+=hh; g+=dGross(k); e+=dExp(k);
     var hus=dayHouse(k);
     if(hus>0){ hhD++; hhT+=hus; hhG+=generalDeliv(k); hhA+=cc; }
   }
-  return {gross:g,exp:e,count:c,days:dd,hours:h,hhDays:hhD,hhTotal:hhT,hhGen:hhG,hhAll:hhA};
+  return {gross:g,exp:e,count:c,parts:pt,days:dd,hours:h,hhDays:hhD,hhTotal:hhT,hhGen:hhG,hhAll:hhA};
 }
 function yearAgg(y){
-  var pre=y+'-',g=0,e=0,c=0,dd=0,h=0,i;
+  var pt={g:0,f:0,r:0}, pre=y+'-',g=0,e=0,c=0,dd=0,h=0,i;
   var months=[];
-  for(i=0;i<12;i++) months.push({m:i,gross:0,exp:0,count:0,days:0,hours:0});
+  for(i=0;i<12;i++) months.push({m:i,gross:0,exp:0,count:0,parts:{g:0,f:0,r:0},days:0,hours:0});
   for(var k in dayKeysMap()){   /* 주유만 한 날의 지출도 월 합계와 똑같이 센다 */
     if(k.indexOf(pre)!==0) continue;
     var mi=parseInt(k.slice(5,7),10)-1;
     if(!(mi>=0&&mi<12)) continue;
     var cc=dCount(k), hh=dHours(k), gg=dGross(k), ee=dExp(k), wk=(cc>0||hh>0);
     if(wk) dd++;
-    c+=cc; h+=hh; g+=gg; e+=ee;
+    partsAdd(pt,k); c+=cc; h+=hh; g+=gg; e+=ee;
     var mo=months[mi];
-    mo.gross+=gg; mo.exp+=ee; mo.count+=cc; mo.hours+=hh;
+    mo.gross+=gg; mo.exp+=ee; mo.count+=cc; partsAdd(mo.parts,k); mo.hours+=hh;
     if(wk) mo.days++;
   }
-  return {gross:g,exp:e,count:c,days:dd,hours:h,months:months};
+  return {gross:g,exp:e,count:c,parts:pt,days:dd,hours:h,months:months};
 }
 function weekAgg(){
   var now=new Date();
@@ -8596,7 +8609,7 @@ function renderHero(){
   var amt=mode==='net'?net:a.gross;
 
   var lab=$('#heroLab');
-  lab.innerHTML='<b>'+(view.m+1)+'월</b> '+(mode==='net'?'순수익':'예상 수입');
+  lab.innerHTML='<b>'+(view.m+1)+'월</b> '+(mode==='net'?'순수익':(qfTodayKey()<=spPeriod(view.y,view.m).to?'지금까지 번&nbsp;돈':'번&nbsp;돈'));
   var hn=$('#heroNum');
   hn.textContent=won(Math.abs(amt));
   hn.classList.toggle('neg',amt<0);
@@ -8614,19 +8627,15 @@ function renderHero(){
   }else if(g>0){
     sub.innerHTML='목표 달성 <b>+' +wonW(a.gross-g)+'</b>';
   }else{
-    sub.innerHTML='배송 <b>'+won(a.count)+'건</b> · 근무 <b>'+a.days+'일</b>';
+    sub.innerHTML='배송 <b>'+won(a.parts.g)+'건</b> · 근무 <b>'+a.days+'일</b>';
   }
   // 정산 기간 배지 (기본 1일~말일이면 표시하지 않음)
   var peEl=$('#heroPeriod');
   if(peEl){
-    if(SP.mode==='month'){
-      peEl.hidden=true; peEl.innerHTML='';
-    }else{
-      var pp=spPeriod(view.y,view.m);
-      peEl.hidden=false;
-      peEl.innerHTML='<span class="per-badge">정산 기간 '+pp.label+'</span>'+
-        (SP.payDay?'<span class="per-badge pay">익월 '+SP.payDay+'일 입금</span>':'');
-    }
+    var pp=spPeriod(view.y,view.m), pl=spPayLabel();
+    peEl.innerHTML=(SP.mode==='month'?'':'<span class="per-badge">정산 기간 '+pp.label+'</span>')+
+      (pl?'<span class="per-badge pay">'+pl+'</span>':'');
+    peEl.hidden=!peEl.innerHTML;
   }
 
   // 월간 평균 시급
@@ -8670,8 +8679,10 @@ function renderHero(){
   renderPace();
 
   // stats
-  $('#sCount').innerHTML=won(a.count)+'<span>건</span>';
-  $('#sDays2').innerHTML=a.days?('하루 평균 '+won(a.count/a.days)+'건'):'&nbsp;';
+  $('#sCount').innerHTML=won(a.parts.g)+'<span>건</span>';
+  $('#sDays2').innerHTML=(a.days?('<span class="hhseg">하루 평균 '+won(a.parts.g/a.days)+'건</span>'):'&nbsp;')+
+    (a.parts.f?'<br><span class="hhseg">프레시백 '+won(a.parts.f)+'건</span>':'')+
+    (a.parts.r?'<br><span class="hhseg">반품·기타 '+won(a.parts.r)+'건</span>':'');
   $('#sDays').innerHTML=a.days+'<span>일</span>';
   $('#sAvg').textContent=a.days?won(a.gross/a.days)+'원':'—';
   $('#sWeek').innerHTML=won(weekAgg())+'<span>원</span>';
@@ -9042,12 +9053,12 @@ function renderPace(){
   if(inp&&document.activeElement!==inp) inp.value=String(c.days);
 
   if(subEl){
-    var avg=a.days>0?(a.count/a.days):null;
+    var avg=a.days>0?(a.gross/a.days):null;   /* 하루 평균 번 돈 — 100원짜리 프레시백을 배송 한 개로 치지 않게 돈으로 견준다 */
     var h='<span>일반 단가 <b>'+(pr.rate>0?wonW(pr.rate):'—')+'</b> 기준</span>'+
           '<span class="sep">·</span>'+
-          '<span>현재 일평균 <b>'+(avg===null?'—':won(Math.round(avg))+'개')+'</b></span>';
+          '<span>지금 하루 평균 <b>'+(avg===null?'—':paceAmountTxt(avg))+'</b></span>';
     if(avg!==null&&needCnt>0){
-      var diff=Math.round(avg)-needCnt;
+      var diff=Math.round(avg/pr.rate)-needCnt;
       h+=diff>=0?('<em class="pchip ok">하루 '+won(diff)+'개 여유</em>')
                 :('<em class="pchip low">하루 '+won(-diff)+'개 부족</em>');
     }
@@ -9304,7 +9315,7 @@ function renderCalHead(r){
     tEl.title=on&&r.per?(r.per.from+' ~ '+r.per.to):'';
   }
   if(dEl){
-    dEl.textContent=(on&&SP.payDay)?('익월 '+SP.payDay+'일 입금'):'';
+    dEl.textContent=on?spPayLabel():'';
     dEl.hidden=!(on&&SP.payDay);
   }
   var sw=$('#calModeBtn'), swTx=$('#calModeTx');
@@ -9967,7 +9978,7 @@ function updatePanelTotals(){
   var day=state.days[sel];
   $('#dpTotal').textContent=won(g);
   var hh=dayHouse(sel);
-  var sub=(c>0||!hh)?(won(c)+'건'):'';
+  var sub=(c>0||!hh)?('배송 '+won(dDeliv(sel))+'건'):'';
   if(hh>0) sub+=(sub?' · ':'')+won(hh)+'가구';
   if(hrs>0) sub+=(sub?' · ':'')+fmtH(hrs)+'시간';
   if(mode==='net') sub+=' · 순수익 '+wonW(net);
@@ -10333,8 +10344,20 @@ function bind(){
     var t=e.target; if(!t.hasAttribute('data-edel')) return;
     var er=t.closest('.exp-row');
     var day=state.days[sel]; if(!day) return;
-    day.expenses=day.expenses.filter(function(x){return x.id!==er.getAttribute('data-eid');});
+    var key=sel, at=-1;
+    day.expenses.forEach(function(x,i){ if(x.id===er.getAttribute('data-eid')) at=i; });
+    if(at<0) return;
+    var gone=day.expenses.splice(at,1)[0];
     renderPanel(); refresh();
+    if(!(gone.amount>0)&&!(gone.name||'').trim()) return;
+    toastUndo((gone.name||'지출')+(gone.amount>0?' '+wonW(gone.amount):'')+' 지웠어요',function(){
+      var d=dayObj(key,true);
+      if(d.expenses.some(function(x){ return x.id===gone.id; })) return;
+      d.expenses.splice(Math.min(at,d.expenses.length),0,gone);
+      if(sel===key) expOpen=true;
+      if(sel) renderPanel();
+      refresh(); toast('지출을 되돌렸어요');
+    },7000);
   });
 
   // goal
@@ -11252,14 +11275,24 @@ function renderPerSheet(){
   if(ei&&document.activeElement!==ei) ei.value=(d.mode==='custom'&&d.endDay)?d.endDay:'';
   var pi=$('#perPayDay');
   if(pi&&document.activeElement!==pi) pi.value=d.payDay?d.payDay:'';
+  perPayPaint();
   var pv=$('#perPreview');
   if(pv){
     var pp=spPeriodOf(d,view.y,view.m);
-    pv.innerHTML='이번 정산 기간 <b>'+pp.label+'</b>'+(d.payDay?(' · <i>익월 '+d.payDay+'일 입금</i>'):'');
+    pv.innerHTML='이번 정산 기간 <b>'+pp.label+'</b>'+(d.payDay?(' · <i>'+spPayLabel(d)+'</i>'):'');
   }
 }
+/* 입금 달(같은 달·다음 달)과 말일 버튼 */
+function perPayPaint(){
+  var d=spDraftCfg();
+  Array.prototype.forEach.call(document.querySelectorAll('#perPaySeg [data-paym]'),function(b){
+    var on=(b.getAttribute('data-paym')==='same')===!!d.paySame;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var l=$('#perPayLast'); if(l){ l.classList.toggle('on',d.payDay===31); l.setAttribute('aria-pressed',d.payDay===31?'true':'false'); }
+}
 function openPeriodSheet(){
-  spDraft={mode:SP.mode,endDay:SP.endDay,payDay:SP.payDay};
+  spDraft={mode:SP.mode,endDay:SP.endDay,payDay:SP.payDay,paySame:SP.paySame};
   renderPerSheet();
   renderCalHead();
   openMS('mPeriodWrap');
@@ -11268,23 +11301,32 @@ function bindPeriodSheet(){
   var box=$('#perOpts');
   if(box) box.addEventListener('click',function(e){
     var b=e.target.closest('[data-per]'); if(!b) return;
-    if(!spDraft) spDraft={mode:SP.mode,endDay:SP.endDay,payDay:SP.payDay};
+    if(!spDraft) spDraft={mode:SP.mode,endDay:SP.endDay,payDay:SP.payDay,paySame:SP.paySame};
     spDraft.mode=b.getAttribute('data-per');
     renderPerSheet();
+  });
+  var ps=$('#perPaySeg'), pl=$('#perPayLast');
+  if(ps) ps.addEventListener('click',function(e){
+    var b=e.target.closest('[data-paym]'); if(!b||!spDraft) return;
+    spDraft.paySame=b.getAttribute('data-paym')==='same'; renderPerSheet();
+  });
+  if(pl) pl.addEventListener('click',function(){
+    if(!spDraft) return;
+    spDraft.payDay=spDraft.payDay===31?0:31; $('#perPayDay').value=spDraft.payDay||''; renderPerSheet();
   });
   ['#perEndDay','#perPayDay'].forEach(function(sel){
     var inp=$(sel); if(!inp) return;
     inp.addEventListener('input',function(){
       var v=inp.value.replace(/[^0-9]/g,'').slice(0,2);
       if(v!==inp.value) inp.value=v;
-      if(!spDraft) spDraft={mode:SP.mode,endDay:SP.endDay,payDay:SP.payDay};
+      if(!spDraft) spDraft={mode:SP.mode,endDay:SP.endDay,payDay:SP.payDay,paySame:SP.paySame};
       var n=parseInt(v,10)||0;
       if(sel==='#perEndDay'){ if(n>=1&&n<=28) spDraft.endDay=n; }
-      else spDraft.payDay=(n>=1&&n<=28)?n:0;
+      else{ spDraft.payDay=(n>=1&&n<=31)?n:0; perPayPaint(); }
       var pv=$('#perPreview');
       if(pv){
         var pp=spPeriodOf(spDraft,view.y,view.m);
-        pv.innerHTML='이번 정산 기간 <b>'+pp.label+'</b>'+(spDraft.payDay?(' · <i>익월 '+spDraft.payDay+'일 입금</i>'):'');
+        pv.innerHTML='이번 정산 기간 <b>'+pp.label+'</b>'+(spDraft.payDay?(' · <i>'+spPayLabel(spDraft)+'</i>'):'');
       }
     });
   });
@@ -11297,7 +11339,8 @@ function bindPeriodSheet(){
       d.endDay=ed;
     }
     var pd=parseInt(($('#perPayDay')||{}).value,10)||0;
-    d.payDay=(pd>=1&&pd<=28)?pd:0;
+    if(pd>31){ toast('입금일은 1~31일 사이로 입력해 주세요'); return; }
+    d.payDay=pd;
     SP=normSP(d);
     /* 정산 기간을 정하면 홈 달력도 그 기간으로 바로 보여준다 */
     if(SP.mode!=='month') calMode='period';
@@ -11364,15 +11407,15 @@ function rcBarcode(ctx,x,y,maxW,h,seed){
 
 function monthData(y,m){
   var pre=y+'-'+pad(m+1)+'-';
-  var g=0,e=0,c=0,days=0,h=0,best=null,bestV=0;
+  var pt={g:0,f:0,r:0}; var g=0,e=0,c=0,days=0,h=0,best=null,bestV=0;
   Object.keys(dayKeysMap()).filter(function(k){return k.indexOf(pre)===0;}).forEach(function(k){
     var cc=dCount(k), hh=dHours(k), gg=dGross(k), ee=dExp(k);
     if(!cc&&!hh&&!gg&&!ee) return;
-    g+=gg; e+=ee; c+=cc; h+=hh;
+    partsAdd(pt,k); g+=gg; e+=ee; c+=cc; h+=hh;
     if(cc>0||hh>0) days++;
     if(gg>bestV){ bestV=gg; best=k; }
   });
-  return {gross:g,exp:e,count:c,days:days,hours:h,best:best,bestV:bestV};
+  return {gross:g,exp:e,count:c,parts:pt,days:days,hours:h,best:best,bestV:bestV};
 }
 
 function drawReceipt(a,y,m){
@@ -11443,7 +11486,7 @@ function drawReceipt(a,y,m){
   rcText(ctx,'SETTLEMENT',RX,a.period?262:276,rcFont(700,15),'rgba(45,212,191,.55)','right',5);
   if(a.period){
     rcText(ctx,'정산 기간 '+a.period.label,RX,300,rcFont(650,17),'rgba(94,234,212,.9)','right',0.4);
-    if(a.period.payDay) rcText(ctx,'익월 '+a.period.payDay+'일 입금',RX,326,rcFont(500,15),'rgba(251,191,36,.85)','right',0.2);
+    if(a.period.payDay) rcText(ctx,spPayLabel(SP,y,m),RX,326,rcFont(500,15),'rgba(251,191,36,.85)','right',0.2);
   }
 
   rcDash(ctx,LX,RX,352);
@@ -11473,22 +11516,23 @@ function drawReceipt(a,y,m){
 
   /* 상세 행 */
   var rows=[
-    ['총 배송 건수', won(a.count)+'건'],
+    ['배송 건수', won(a.parts.g)+'건'],
+    ['프레시백 · 반품/기타', won(a.parts.f)+'건 · '+won(a.parts.r)+'건'],
     ['근무일수', a.days+'일'],
     ['총 근무 시간', a.hours>0?fmtH(a.hours)+'시간':'—'],
     ['일평균', a.days?wonW(a.gross/a.days):'—'],
     ['평균 시급', a.hours>0?wonW(rateBase(a.gross,a.exp).v/a.hours)+' /h':'—'],
-    ['건당 평균', a.count?wonW(a.gross/a.count):'—'],
-    ['하루 평균 건수', a.days?(Math.round(a.count/a.days*10)/10)+'건':'—'],
+    ['1건 평균 (전체)', a.count?wonW(a.gross/a.count):'—'],
+    ['하루 평균 배송', a.days?(Math.round(a.parts.g/a.days*10)/10)+'건':'—'],
     ['최고 매출일', a.best?((+a.best.slice(5,7))+'월 '+(+a.best.slice(8,10))+'일 ('+DOW[new Date(a.best+'T00:00:00').getDay()]+') · '+wonW(a.bestV)):'—']
   ];
-  var ry=608, step=52;
+  var ry=604, step=47;
   rows.forEach(function(r,i){
     var lw=ctx;
     lw.save(); lw.font=rcFont(500,20);
     var wdet=lw.measureText(r[0]).width; lw.restore();
     var rw=ctx; rw.save(); rw.font=rcFont(650,22); var vw=rw.measureText(r[1]).width; rw.restore();
-    var hi=(i===4&&a.hours>0);
+    var hi=(i===5&&a.hours>0);
     if(RX-vw-18>LX+wdet+24) rcDots(ctx,LX+wdet+16,RX-vw-18,ry-6);
     rcText(ctx,r[0],LX,ry,rcFont(hi?700:500,20),hi?'#cfe9ff':TX2,'left',0.2);
     rcText(ctx,r[1],RX,ry,rcFont(650,22),hi?'#8fe6ff':TX,'right',-0.2);
@@ -11521,7 +11565,7 @@ function drawReceipt(a,y,m){
   rcText(ctx,'퀵플렉스 정산 · QUICKFLEX',LX,1228,rcFont(600,16),TX3,'left',1);
   rcText(ctx,'이 기기에 저장된 기록으로 만든 영수증입니다',LX,1256,rcFont(400,14),'rgba(102,116,138,.72)','left',0);
   rcBarcode(ctx,RX-232,1210,232,42,a.count+a.gross);
-  rcText(ctx,'QF '+String(y).slice(2)+pad(m+1)+' · '+won(a.count)+'건',RX,1276,rcFont(500,13),'rgba(102,116,138,.7)','right',0.6);
+  rcText(ctx,'QF '+String(y).slice(2)+pad(m+1)+' · '+won(a.parts.g)+'건',RX,1276,rcFont(500,13),'rgba(102,116,138,.7)','right',0.6);
 }
 
 function receiptName(){
@@ -11589,7 +11633,7 @@ function openReceipt(){
   }
   var meta=$('#rcMeta');
   if(meta){
-    meta.textContent=(view.y)+'년 '+(view.m+1)+'월'+(a.period?(' · '+a.period.label):'')+' · '+won(a.count)+'건 · 근무 '+(a.hours>0?fmtH(a.hours)+'시간':'미입력')+' · 1080×1350 PNG';
+    meta.textContent=(view.y)+'년 '+(view.m+1)+'월'+(a.period?(' · '+a.period.label):'')+' · 배송 '+won(a.parts.g)+'건 · 근무 '+(a.hours>0?fmtH(a.hours)+'시간':'미입력')+' · 1080×1350 PNG';
   }
   $('#rcWrap').hidden=false;
   syncLock();
@@ -11673,15 +11717,15 @@ function shareReceipt(){
 }
 
 /* ---------------- 정산 기간 (settlement period) ---------------- */
-var SP={mode:'month',endDay:25,payDay:0};
+var SP={mode:'month',endDay:25,payDay:0,paySame:false};
 function normSP(p){
   p=(p&&typeof p==='object')?p:{};
   var mode=(p.mode==='fixed26'||p.mode==='custom')?p.mode:'month';
   var ed=Math.round(Number(p.endDay)||0);
   if(!(ed>=1&&ed<=28)) ed=25;
   var pd=Math.round(Number(p.payDay)||0);
-  if(!(pd>=1&&pd<=28)) pd=0;
-  return {mode:mode,endDay:ed,payDay:pd};
+  if(!(pd>=1&&pd<=31)) pd=0;   /* 31 = 말일. 그 달에 없는 날이면 그 달 마지막 날로 */
+  return {mode:mode,endDay:ed,payDay:pd,paySame:p.paySame===true};
 }
 function spDim(yy,mm){ return new Date(yy,mm+1,0).getDate(); }
 /* cfg(정산 기간 설정) + 보고 있는 달(y,m) → 그 달의 정산 기간 */
@@ -11705,9 +11749,16 @@ function spPeriodOf(cfg,y,m){
           label:(+from.slice(5,7))+'.'+(+from.slice(8,10))+' ~ '+(+to.slice(5,7))+'.'+(+to.slice(8,10))};
 }
 function spPeriod(y,m){ return spPeriodOf(SP,y,m); }
-function spPayLabel(cfg){
+/* y년 m월(0부터) 정산분이 들어오는 날 */
+function spPayDate(cfg,y,m){
+  if(!cfg.payDay) return null;
+  var f=new Date(y,m+(cfg.paySame?0:1),1);
+  return new Date(f.getFullYear(),f.getMonth(),Math.min(cfg.payDay,spDim(f.getFullYear(),f.getMonth())));
+}
+function spPayLabel(cfg,y,m){
   cfg=cfg||SP;
-  return cfg.payDay?('익월 '+cfg.payDay+'일 입금'):'';
+  var d=spPayDate(cfg,y==null?view.y:y,m==null?view.m:m);
+  return d?((d.getMonth()+1)+'월 '+d.getDate()+'일 입금'):'';
 }
 function spSummary(cfg){
   cfg=cfg||SP;
@@ -11718,22 +11769,22 @@ function spSummary(cfg){
 /* 기간(from~to) 합계 */
 function rangeAgg(from,to){
   var g=0,e=0,c=0,dd=0,h=0,best=null,bestV=0;
-  var hhD=0,hhT=0,hhG=0,hhA=0;
+  var pt={g:0,f:0,r:0}; var hhD=0,hhT=0,hhG=0,hhA=0;
   var d=new Date(from+'T00:00:00'), end=new Date(to+'T00:00:00');
-  if(isNaN(d.getTime())||isNaN(end.getTime())) return {gross:0,exp:0,count:0,days:0,hours:0,best:null,bestV:0,hhDays:0,hhTotal:0,hhGen:0,hhAll:0};
+  if(isNaN(d.getTime())||isNaN(end.getTime())) return {gross:0,exp:0,count:0,parts:{g:0,f:0,r:0},days:0,hours:0,best:null,bestV:0,hhDays:0,hhTotal:0,hhGen:0,hhAll:0};
   var guard=0;
   while(d<=end&&guard<400){
     guard++;
     var k=dkey(d.getFullYear(),d.getMonth(),d.getDate());
     var cc=dCount(k), hh=dHours(k), gg=dGross(k), ee=dExp(k);
     if(cc>0||hh>0) dd++;
-    c+=cc; h+=hh; g+=gg; e+=ee;
+    partsAdd(pt,k); c+=cc; h+=hh; g+=gg; e+=ee;
     var hus=dayHouse(k);
     if(hus>0){ hhD++; hhT+=hus; hhG+=generalDeliv(k); hhA+=cc; }
     if(gg>bestV){ bestV=gg; best=k; }
     d.setDate(d.getDate()+1);
   }
-  return {gross:g,exp:e,count:c,days:dd,hours:h,best:best,bestV:bestV,hhDays:hhD,hhTotal:hhT,hhGen:hhG,hhAll:hhA};
+  return {gross:g,exp:e,count:c,parts:pt,days:dd,hours:h,best:best,bestV:bestV,hhDays:hhD,hhTotal:hhT,hhGen:hhG,hhAll:hhA};
 }
 /* 홈·통계용: 기본(1일~말일)이면 기존 monthAgg 그대로 */
 function periodAgg(y,m){
@@ -11806,13 +11857,13 @@ function weekdayAgg(y,m,range){
     if(range?!(k>=range.from&&k<=range.to):k.indexOf(pre)!==0) continue;
     var wd=new Date(k+'T00:00:00').getDay();
     if(isNaN(wd)) continue;
-    var dc=dCount(k), dg=dGross(k);
+    var dc=dDeliv(k), dg=dGross(k);
     g[wd]+=dg; c[wd]+=dc;
     /* 요일별 최고 기록 (기간·역대) */
     if(dg>mxg[wd]){ mxg[wd]=dg; mxgk[wd]=k; }
     if(dc>mxc[wd]){ mxc[wd]=dc; mxck[wd]=k; }
     /* 그 요일에 실제로 일한 날 수 — 일평균의 분모 */
-    if(dc>0||dg>0) n[wd]++;
+    if(hasWork(k)||dg>0) n[wd]++;
   }
   return {g:g,c:c,days:n,mxg:mxg,mxgk:mxgk,mxc:mxc,mxck:mxck};
 }
@@ -11854,22 +11905,22 @@ function trLab(v){
 
 /* 모든 연도의 기록 합산 (전체 모드) */
 function allAgg(){
-  var g=0,e=0,c=0,dd=0,h=0,map={},keys=[],k;
+  var pt={g:0,f:0,r:0}, g=0,e=0,c=0,dd=0,h=0,map={},keys=[],k;
   for(k in dayKeysMap()){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
     var mk=k.slice(0,7);
     if(!Object.prototype.hasOwnProperty.call(map,mk)){
-      map[mk]={key:mk,gross:0,exp:0,count:0,days:0,hours:0}; keys.push(mk);
+      map[mk]={key:mk,gross:0,exp:0,count:0,parts:{g:0,f:0,r:0},days:0,hours:0}; keys.push(mk);
     }
     var cc=dCount(k), hh=dHours(k), gg=dGross(k), ee=dExp(k), wk=(cc>0||hh>0);
     if(wk) dd++;
-    c+=cc; h+=hh; g+=gg; e+=ee;
+    partsAdd(pt,k); c+=cc; h+=hh; g+=gg; e+=ee;
     var mo=map[mk];
-    mo.gross+=gg; mo.exp+=ee; mo.count+=cc; mo.hours+=hh;
+    mo.gross+=gg; mo.exp+=ee; mo.count+=cc; partsAdd(mo.parts,k); mo.hours+=hh;
     if(wk) mo.days++;
   }
   keys.sort();
-  return {gross:g,exp:e,count:c,days:dd,hours:h,months:keys.map(function(x){ return map[x]; })};
+  return {gross:g,exp:e,count:c,parts:pt,days:dd,hours:h,months:keys.map(function(x){ return map[x]; })};
 }
 /* 하루 단위 포인트 */
 function tdDayPts(from,to){
@@ -11878,7 +11929,7 @@ function tdDayPts(from,to){
   while(d<=end&&guard<400){
     guard++;
     var k=dkey(d.getFullYear(),d.getMonth(),d.getDate());
-    pts.push({key:k,kind:'day',gross:dGross(k),exp:dExp(k),count:dCount(k)});
+    pts.push({key:k,kind:'day',gross:dGross(k),exp:dExp(k),count:dDeliv(k),work:hasWork(k)});
     d.setDate(d.getDate()+1);
   }
   return pts;
@@ -11891,13 +11942,13 @@ function tdSeries(){
   var pts=[], unit='day', label='', yearLab=false;
   if(stPeriod==='all'){
     unit='month'; label='전체';
-    pts=allAgg().months.map(function(x){ return {key:x.key,kind:'month',gross:x.gross,exp:x.exp,count:x.count}; });
+    pts=allAgg().months.map(function(x){ return {key:x.key,kind:'month',gross:x.gross,exp:x.exp,count:x.parts.g,work:x.days>0}; });
   } else if(stPeriod==='year'){
     unit='month'; yearLab=true; label=y+'년';
     var ya=yearAgg(y), lim=(y===now.getFullYear())?(now.getMonth()+1):12, i;
     for(i=0;i<lim;i++){
       var x=ya.months[i];
-      pts.push({key:y+'-'+pad(i+1),kind:'month',gross:x.gross,exp:x.exp,count:x.count});
+      pts.push({key:y+'-'+pad(i+1),kind:'month',gross:x.gross,exp:x.exp,count:x.parts.g,work:x.days>0});
     }
   } else if(stPeriod==='day'||stPeriod==='week'){
     pts=tdDayPts(qfDayShift(today,-6),today);
@@ -11924,7 +11975,7 @@ function renderTrendLine(){
   }
   TD.pts=pts; TD.idx=idx; TD.mode=wkMode; TD.unit=ts.unit; TD.year=ts.year; TD.label=ts.label;
   var isCount=(wkMode==='count');
-  var t=$('#tdTitle'); if(t) t.textContent=isCount?'📈 건수 추이':'📈 수입 추이';
+  var t=$('#tdTitle'); if(t) t.textContent=isCount?'📈 배송 건수 추이':'📈 수입 추이';
   var sg=$('#tdSeg');
   if(sg) Array.prototype.forEach.call(sg.children,function(b){
     var on=b.getAttribute('data-td')===wkMode;
@@ -11946,7 +11997,7 @@ function paintTrend(){
       +'<div class="tds-cells">'
       +'<div class="tds-cell"><span class="tds-k">총수입</span><b class="tds-v">—</b></div>'
       +'<div class="tds-cell"><span class="tds-k">순수익</span><b class="tds-v">—</b></div>'
-      +'<div class="tds-cell"><span class="tds-k">건수</span><b class="tds-v">—</b></div></div>';
+      +'<div class="tds-cell"><span class="tds-k">배송</span><b class="tds-v">—</b></div></div>';
     if(noteEl) noteEl.textContent='기록을 넣으면 여기에 기간 흐름이 그려져요.';
     return;
   }
@@ -11982,7 +12033,7 @@ function paintTrend(){
       +'<div class="tds-cells">'
       +'<div class="tds-cell"><span class="tds-k">총수입</span><b class="tds-v">'+esc(wonW(sel.gross||0))+'</b></div>'
       +'<div class="tds-cell"><span class="tds-k">순수익 <i>지출 제외</i></span><b class="tds-v'+(net<0?' neg':'')+'">'+esc(wonW(net))+'</b></div>'
-      +'<div class="tds-cell"><span class="tds-k">건수</span><b class="tds-v">'+esc(won(sel.count||0))+'건</b></div></div>';
+      +'<div class="tds-cell"><span class="tds-k">배송</span><b class="tds-v">'+esc(won(sel.count||0))+'건</b></div></div>';
   }
 
   /* ---- 꺾은선 + 영역 차트 ---- */
@@ -12019,12 +12070,13 @@ function paintTrend(){
     if(f>0) gridLab+='<text x="'+(padL+1)+'" y="'+tdR(gy-4)+'" font-size="7.5" font-weight="600" fill="var(--tx-2)" stroke="var(--card-a)" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">'+esc(tdShort(scale*f,isCount))+'</text>';
   });
 
-  var avg=0;
-  for(i=0;i<n;i++) avg+=vof(pts[i]);
-  avg=avg/n;
+  /* 평균은 일한 날(달)로만 나눈다 — 홈의 일평균과 같은 기준 */
+  var avg=0, wn=0;
+  for(i=0;i<n;i++){ avg+=vof(pts[i]); if(pts[i].work) wn++; }
+  avg=wn?avg/wn:0;
   var avgY=Y(avg);
-  var avgLab='<line x1="'+padL+'" y1="'+tdR(avgY)+'" x2="'+tdR(W-padR)+'" y2="'+tdR(avgY)+'" stroke="rgba(var(--mint-rgb),.5)" stroke-width="1" stroke-dasharray="4 4"/>'
-    +'<text x="'+tdR(W-padR)+'" y="'+tdR(avgY-4)+'" text-anchor="end" font-size="8" font-weight="700" fill="var(--mint-tx)" stroke="var(--card-a)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">'+esc('평균 '+tdShort(Math.round(avg),isCount))+'</text>';
+  var avgL=TD.idx>n*0.55, avgLab='<line x1="'+padL+'" y1="'+tdR(avgY)+'" x2="'+tdR(W-padR)+'" y2="'+tdR(avgY)+'" stroke="rgba(var(--mint-rgb),.5)" stroke-width="1" stroke-dasharray="4 4"/>'
+    +'<text x="'+tdR(avgL?padL+34:W-padR)+'" y="'+tdR(avgY-4)+'" text-anchor="'+(avgL?'start':'end')+'" font-size="8" font-weight="700" fill="var(--mint-tx)" stroke="var(--card-a)" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">'+esc('평균 '+tdShort(Math.round(avg),isCount))+'</text>';
 
   var step=n<=12?1:Math.ceil(n/6);
   var xl='';
@@ -12072,7 +12124,7 @@ function paintTrend(){
     +avgLab+dots+hl+dot+vlab+xl
     +'</svg>';
 
-  if(noteEl) noteEl.textContent='점선 = 이 기간 평균 '+tdVal(Math.round(avg),isCount)
+  if(noteEl) noteEl.textContent='점선 = '+(TD.unit==='month'?'기록 있는 달':'일한 날')+' 평균 '+tdVal(Math.round(avg),isCount)
     +' · 점을 누르면 그 '+(TD.unit==='month'?'달':'날')+' 상세가 위에 나와요';
 }
 function renderStats(){
@@ -12122,7 +12174,7 @@ function renderStats(){
   /* 세금·수수료 */
   var fee=Math.round(a.gross*taxRate/100);
   var net=a.gross-a.exp-fee;
-  $('#taxNet').textContent=won(Math.max(0,net));
+  var tn=$('#taxNet'); tn.textContent=(net<0?'−':'')+won(Math.abs(net)); tn.classList.toggle('neg',net<0);
   $('#taxGross').textContent=wonW(a.gross);
   var exEl=$('#taxExp'); if(exEl) exEl.textContent='−'+wonW(a.exp);
   $('#taxFee').textContent='−'+wonW(fee);
@@ -12161,7 +12213,7 @@ function renderStats(){
   var facts=$('#taxFacts');
   if(facts){
     var tf=[
-      {k:'총 건수',v:won(a.count)+'건'},
+      {k:'배송',v:won(a.parts.g)+'건'},
       {k:'근무일',v:won(a.days)+'일'},
       {k:'평균 시급',v:avgR?won(avgR)+'원':'—'}
     ];
@@ -12228,7 +12280,7 @@ function renderStats(){
       +'<b>'+lab+'</b><span>'+labs[i]+'</span></div>';
   }).join('');
   var wkTitle=$('#wkTitle');
-  if(wkTitle) wkTitle.textContent=isCntWk?'요일별 건수':'요일별 수입';
+  if(wkTitle) wkTitle.textContent=isCntWk?'요일별 배송 건수':'요일별 수입';
   Array.prototype.forEach.call($('#wkSeg').children,function(b){
     b.classList.toggle('on',b.getAttribute('data-wk')===wkMode);
   });
@@ -12261,16 +12313,16 @@ function renderMonthBars(){
   var isCount=(wkMode==='count');
   var arr=[], i;
   if(stPeriod==='all'){
-    arr=allAgg().months.map(function(x){ return {key:x.key,gross:x.gross,exp:x.exp,count:x.count}; });
+    arr=allAgg().months.map(function(x){ return {key:x.key,gross:x.gross,exp:x.exp,count:x.parts.g}; });
   } else {
     var ya=yearAgg(view.y);
     for(i=0;i<12;i++){
       var x=ya.months[i];
-      arr.push({key:view.y+'-'+pad(i+1),gross:x.gross,exp:x.exp,count:x.count});
+      arr.push({key:view.y+'-'+pad(i+1),gross:x.gross,exp:x.exp,count:x.parts.g});
     }
   }
   var tax=taxRate;
-  var netOf=function(p){ return Math.max(0,(p.gross||0)-(p.exp||0)-Math.round((p.gross||0)*tax/100)); };
+  var netOf=function(p){ return (p.gross||0)-(p.exp||0)-Math.round((p.gross||0)*tax/100); };
   var vals=arr.map(function(p){ return isCount?p.count:p.gross; });
   var mx=Math.max.apply(null,vals.concat([0]));
   var top=-1;
@@ -12302,7 +12354,7 @@ function renderMonthBars(){
     leg.innerHTML=leg.hidden?'':'<span><s class="o"></s>총수입</span><span><s class="n"></s>실수령</span>';
   }
   var tt=$('#trTitle');
-  if(tt) tt.textContent=isCount?'📊 월별 건수':'📊 월별 수입·실수령';
+  if(tt) tt.textContent=isCount?'📊 월별 배송 건수':'📊 월별 수입·실수령';
   var ts=$('#trSeg');
   if(ts) Array.prototype.forEach.call(ts.children,function(b){
     var on=b.getAttribute('data-tr')===wkMode;
@@ -23501,8 +23553,13 @@ function qfSyncLabel(){
   }
   return '동기화 대기';
 }
+function saveHintPaint(){
+  var h=$('#saveHint'); if(!h) return;
+  h.textContent=!authLoggedIn()?'이 기기에만 저장':(qfSyncState==='err'?'계정 저장 실패 · 이 기기엔 있어요':(AUTH.syncAt?'계정에도 저장':'계정 저장 준비 중'));
+}
 function qfSyncUI(state){
   qfSyncState=state||'';
+  saveHintPaint();
   var el=$('#pfSync');
   if(el){ el.textContent=qfSyncLabel(); el.className='pf-sync'+(state==='err'?' err':(state==='busy'?' wait':'')); }
   var lt=$('#lgLoginTx');
@@ -23726,6 +23783,7 @@ function qfSyncManual(){
 
 /* ---- 로그인 UI ---- */
 function authPaint(){
+  saveHintPaint();
   document.dispatchEvent(new CustomEvent('qf-notes-profile'));
   var nm=$('#pfName'), ava=$('#pfAva'), mail=$('#pfMail'), box=$('#pfAuth');
   if(nm) nm.textContent=LGS.nick||'퀵플렉서';
@@ -24340,7 +24398,7 @@ function tyRender(){
   var html=txeHTML(tyYear)+'<div class="ty-sec">'+tyYear+'년 합계</div><div class="tax-rows ty-rows">'+
     '<div class="wide"><k>'+tyYear+'년 총수입 (세전)</k><b>'+wonW(t.gross)+'</b></div>'+
     '<div><k>지출 합계'+(r.withCar?' <i>차량 포함</i>':'')+'</k><b class="minus">−'+wonW(t.exp)+'</b></div>'+
-    '<div><k>근무일 · 배송</k><b>'+won(t.days)+'일 · '+won(t.count)+'건</b></div>'+
+    '<div><k>근무일 · 전체 건수</k><b>'+won(t.days)+'일 · '+won(t.count)+'건</b></div>'+
     '</div>';
   html+='<div class="ty-sec">월별</div><div class="ty-tbl"><div class="ty-tr ty-th"><span>월</span><span>총수입</span><span>지출</span><span>건수</span></div>';
   r.months.forEach(function(M){
@@ -24373,9 +24431,9 @@ function tyCSV(){
   rows.push(['차량 주유·정비'+(r.withCar?'':' (계산에서 빼 둠)'),t.car]);
   rows.push(['지출 합계',t.exp]);
   rows.push(['근무일',t.days]);
-  rows.push(['총 배송 건수',t.count]);
+  rows.push(['전체 건수(배송+프레시백+반품)',t.count]);
   rows.push([]);
-  rows.push(['월','총수입','정산 지출','차량 지출','세전 순수익','배송 건수','근무일']);
+  rows.push(['월','총수입','정산 지출','차량 지출','세전 순수익','전체 건수','근무일']);
   r.months.forEach(function(M){
     rows.push([M.m+'월',M.gross,M.own,M.car,M.gross-M.own-M.car,M.count,M.days]);
   });
