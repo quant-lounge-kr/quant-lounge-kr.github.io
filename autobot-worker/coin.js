@@ -293,7 +293,7 @@ var kst = (at = Date.now()) => {
 var SITE = "https://quant-lounge-kr.github.io";
 var EVERY = 2e4;
 var CODE = { upbit: "k", bithumb: "b" };
-var MAX = { alerts: 50, devices: 2e3 };
+var MAX = { alerts: 200, devices: 2e3 };
 var EX = {
   upbit: "업비트",
   bithumb: "빗썸",
@@ -401,7 +401,7 @@ var worker_default = {
       if (req.method === "POST" && ["sync", "off", "test", "brief", "put", "take"].includes(a)) {
         if (origin && cors["Access-Control-Allow-Origin"] !== origin) return out({ error: "origin" }, 403);
         const text = await req.text();
-        if (text.length > (a === "put" ? 4e5 : 32e3)) return out({ error: "too large" }, 413);
+        if (text.length > (a === "put" ? 4e5 : 1e5)) return out({ error: "too large" }, 413);
         let d;
         try {
           d = JSON.parse(text);
@@ -696,7 +696,8 @@ ${own}` : line };
     const px = /* @__PURE__ */ new Map(), rate = /* @__PURE__ */ new Map(), bad = [];
     await Promise.all([...need].map(async (ex) => {
       try {
-        for (const r of await this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key), ex === "bithumb" && big.has(ex))) {
+        const rows = this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key), ex === "bithumb" && big.has(ex));
+        for (const r of await Promise.race([rows, new Promise((_, no) => setTimeout(() => no(new Error("slow")), 1e4))])) {
           if (!(r[2] > 0)) continue;
           px.set(`${ex}|${r[0]}|${r[1]}`, r[2]);
           rate.set(`${ex}|${r[0]}|${r[1]}`, r[3] > 0 ? r[2] / r[3] - 1 : 0);

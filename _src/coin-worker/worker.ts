@@ -16,7 +16,7 @@ export interface Env { WATCH: DurableObjectNamespace<Watch>; /** 멈춤 안내�
 const SITE = "https://quant-lounge-kr.github.io";
 const EVERY = 20_000;
 const CODE = { upbit: "k", bithumb: "b" } as const;
-const MAX = { alerts: 50, devices: 2000 };
+const MAX = { alerts: 200, devices: 2000 };
 const EX: Record<ExId, string> = {
   upbit: "업비트", bithumb: "빗썸", binance: "바이낸스", bybit: "바이비트", bybitf: "바이비트 선물", bitfinex: "비트파이넥스", coinbase: "코인베이스", coinone: "코인원",
   digitalx: "디지털엑스", htx: "HTX", htxf: "HTX 선물", okx: "OKX", okxf: "OKX 선물", kucoin: "쿠코인", gate: "Gate", mexc: "MEXC", bitget: "비트겟",
@@ -114,7 +114,7 @@ export default {
       if (req.method === "POST" && ["sync", "off", "test", "brief", "put", "take"].includes(a)) {
         if (origin && cors["Access-Control-Allow-Origin"] !== origin) return out({ error: "origin" }, 403);
         const text = await req.text();
-        if (text.length > (a === "put" ? 400_000 : 32_000)) return out({ error: "too large" }, 413);
+        if (text.length > (a === "put" ? 400_000 : 100_000)) return out({ error: "too large" }, 413);
         let d: any;
         try {
           d = JSON.parse(text);
@@ -415,7 +415,9 @@ export class Watch extends DurableObject<Env> {
     const px = new Map<string, number>(), rate = new Map<string, number>(), bad: string[] = [];
     await Promise.all([...need].map(async (ex) => {
       try {
-        for (const r of await this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key), ex === "bithumb" && big.has(ex))) {
+        const rows = this.load(ex, alerts.filter((a) => a.key.startsWith(ex + "|")).map((a) => a.key), ex === "bithumb" && big.has(ex));
+        // 한 거래소가 대답이 없어도 다른 거래소 알림이 밀리지 않게 10초까지만 기다린다
+        for (const r of await Promise.race([rows, new Promise<never>((_, no) => setTimeout(() => no(new Error("slow")), 10_000))])) {
           if (!(r[2] > 0)) continue;
           px.set(`${ex}|${r[0]}|${r[1]}`, r[2]);
           rate.set(`${ex}|${r[0]}|${r[1]}`, r[3] > 0 ? r[2] / r[3] - 1 : 0);

@@ -17,7 +17,9 @@ export const pushOn = () => state === "on";
 export const usePush = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), () => state);
 
 async function call(path: string, body?: unknown) {
-  const r = await fetch(SERVER + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) } : { signal: AbortSignal.timeout(12_000) });
+  const text = body ? JSON.stringify(body) : "";
+  // keepalive: 저장하고 바로 폰을 잠가도 끝까지 보낸다 (64KB 까지만 된다)
+  const r = await fetch(SERVER + path, text ? { method: "POST", headers: { "Content-Type": "application/json" }, body: text, keepalive: text.length < 30_000, signal: AbortSignal.timeout(12_000) } : { signal: AbortSignal.timeout(12_000) });
   if (!r.ok) throw new Error("server " + r.status);
   return r.json();
 }

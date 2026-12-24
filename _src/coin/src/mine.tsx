@@ -75,6 +75,7 @@ export function AlertForm({ k, id }: { k: string; id?: string }) {
   const save = () => {
     const a: Alert = { id: old?.id ?? uid(), ...rule, every: +every, on: true, rev: Date.now() };
     if (getState().alerts.some((x) => x.id !== a.id && x.key === k && x.kind === kind && x.dir === dir && x.price === p)) return toast("같은 알림이 이미 있어요");
+    if (!old && getState().alerts.length >= 200) return toast("알림은 200개까지 만들 수 있어요", "안 쓰는 알림을 지우고 다시 해 주세요.");
     const ok = update((s) => ({ alerts: old ? s.alerts.map((x) => (x.id === a.id ? a : x)) : [...s.alerts, a] }));
     toast(ok ? "알림을 켰어요" : "저장 공간이 없어 이번에만 켜져요", `${base} ${ruleText(a)}`);
     nav.close();
