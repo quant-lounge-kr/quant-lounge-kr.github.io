@@ -1,6 +1,6 @@
 // 이 기기에만 저장되는 상태 (관심코인, 알림, 자산, 설정)
 import { useSyncExternalStore } from "react";
-import type { ExId } from "./market";
+import { FEEDS, type ExId } from "./feeds";
 
 export type AlertDir = "up" | "down";
 export interface Alert {
@@ -13,6 +13,8 @@ export interface Alert {
   every: number;
   on: boolean;
   lastAt?: number;
+  /** 사용자가 마지막으로 고친 때 (서버와 맞출 때 쓴다) */
+  rev?: number;
 }
 export interface Holding {
   id: string;
@@ -30,6 +32,8 @@ export interface Settings {
   home: "fav" | "ex" | "prem" | "cap";
   sound: "chime" | "bell" | "pulse" | "off";
   notify: boolean;
+  /** 폰을 잠가도 오는 알림 */
+  push: boolean;
   hideAmount: boolean;
   /** 업비트 급등 알림: 0 = 끔, 그 외 = 5분 상승률(%) */
   surge: number;
@@ -51,12 +55,12 @@ export const DEFAULTS: State = {
   holdings: [],
   settings: {
     theme: "system", awake: false, krw: true, color: "kr", chart: "line", home: "fav",
-    sound: "chime", notify: false, hideAmount: false, surge: 0,
+    sound: "chime", notify: false, push: false, hideAmount: false, surge: 0,
   },
   lastEx: "upbit",
 };
 
-const isKey = (k: unknown): k is string => typeof k === "string" && /^[a-z]+\|[^|]{1,30}\|[A-Z]{2,6}$/.test(k);
+const isKey = (k: unknown): k is string => typeof k === "string" && /^[a-z]+\|[^|]{1,30}\|[A-Z]{2,6}$/.test(k) && Object.keys(FEEDS).includes(k.split("|")[0]);
 const pos = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
 
 /** 저장본·백업 파일을 믿지 않고 모양이 맞는 것만 받는다 */
@@ -66,7 +70,7 @@ export function clean(raw: unknown): State {
   const allowed: Record<string, unknown[]> = {
     theme: ["system", "dark", "light"], color: ["kr", "global"], chart: ["line", "candle"],
     home: ["fav", "ex", "prem", "cap"], sound: ["chime", "bell", "pulse", "off"],
-    awake: [true, false], krw: [true, false], notify: [true, false], hideAmount: [true, false], surge: [0, 3, 5, 10],
+    awake: [true, false], krw: [true, false], notify: [true, false], push: [true, false], hideAmount: [true, false], surge: [0, 3, 5, 10],
   };
   for (const [k, ok] of Object.entries(allowed)) {
     const v = (r.settings as unknown as Record<string, unknown> | undefined)?.[k];
@@ -77,12 +81,12 @@ export function clean(raw: unknown): State {
     favs: Array.isArray(r.favs) ? [...new Set(r.favs.filter(isKey))] : DEFAULTS.favs,
     alerts: (Array.isArray(r.alerts) ? r.alerts : [])
       .filter((a) => a && isKey(a.key) && pos(a.price) && (a.dir === "up" || a.dir === "down"))
-      .map((a) => ({ id: String(a.id || uid()), key: a.key, dir: a.dir, price: a.price, every: [0, 1, 5, 60].includes(a.every) ? a.every : 0, on: !!a.on, lastAt: pos(a.lastAt) ? a.lastAt : undefined })),
+      .map((a) => ({ id: String(a.id || uid()), key: a.key, dir: a.dir, price: a.price, every: [0, 1, 5, 60].includes(a.every) ? a.every : 0, on: !!a.on, lastAt: pos(a.lastAt) ? a.lastAt : undefined, rev: pos(a.rev) ? a.rev : undefined })),
     holdings: (Array.isArray(r.holdings) ? r.holdings : [])
       .filter((h) => h && isKey(h.key) && pos(h.qty) && pos(h.avg))
       .map((h) => ({ id: String(h.id || uid()), key: h.key, qty: h.qty, avg: h.avg })),
     settings: s as unknown as Settings,
-    lastEx: ["upbit", "bithumb", "binance", "bybit", "bybitf", "coinbase"].includes(r.lastEx as string) ? (r.lastEx as ExId) : "upbit",
+    lastEx: r.lastEx && Object.keys(FEEDS).includes(r.lastEx) ? (r.lastEx as ExId) : "upbit",
   };
 }
 

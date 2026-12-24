@@ -1,6 +1,6 @@
 // 코인 라운지 서비스 워커: 앱 파일만 캐시한다. 시세 요청은 건드리지 않는다.
-const CACHE = "coin-202612241300";
-const FILES = ["./", "./app.js?v=202612241300", "./app.css?v=202612241300", "./theme.js", "./icon-192.png"];
+const CACHE = "coin-202612241318";
+const FILES = ["./", "./app.js?v=202612241318", "./app.css?v=202612241318", "./theme.js", "./icon-192.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("coin-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
@@ -11,6 +11,12 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => { if (r.ok && u.pathname.includes("/icons/")) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); } return r; })));
+});
+// 서버가 보낸 가격 알림 (폰이 잠겨 있어도 온다)
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || "가격 알림", { body: d.body || "", tag: d.tag || "price", renotify: true, icon: "./icon-192.png", badge: "./icon-192.png" }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

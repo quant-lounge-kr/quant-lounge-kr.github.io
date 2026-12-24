@@ -5,6 +5,7 @@ import { PieCenter, PieChart, PieSlice } from "./charts";
 import * as F from "./fmt";
 import { exOf, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
 import { Empty, ExchangeList, label } from "./market-view";
+import { disablePush, enablePush, needsInstall, usePush } from "./push";
 import { clean, getState, setSetting, toggleFav, uid, update, useStore, type Alert, type AlertDir, type Holding, type Settings } from "./store";
 import { Coin, Icon, motion, nav, Rate, Seg, Sheet, toast, Toggle, tone, type View } from "./ui";
 
@@ -57,7 +58,7 @@ export function AlertForm({ k, id }: { k: string; id?: string }) {
   };
   const already = t && p > 0 && (dir === "up" ? t.price >= p : t.price <= p);
   const save = () => {
-    const a: Alert = { id: old?.id ?? uid(), key: k, dir, price: p, every: +every, on: true };
+    const a: Alert = { id: old?.id ?? uid(), key: k, dir, price: p, every: +every, on: true, rev: Date.now() };
     if (getState().alerts.some((x) => x.id !== a.id && x.key === k && x.dir === dir && x.price === p)) return toast("같은 알림이 이미 있어요");
     const ok = update((s) => ({ alerts: old ? s.alerts.map((x) => (x.id === a.id ? a : x)) : [...s.alerts, a] }));
     toast(ok ? "알림을 켰어요" : "저장 공간이 없어 이번에만 켜져요", `${base} ${F.price(p, quote)} ${quote} ${dir === "up" ? "이상" : "이하"}`);
@@ -77,6 +78,30 @@ export function AlertForm({ k, id }: { k: string; id?: string }) {
     </Sheet>
   );
 }
+/** 잠금 화면 알림 켜기. 못 켜는 상황이면 까닭과 방법을 그 자리에서 보여 준다 */
+function PushCard() {
+  const st = usePush();
+  const awake = useStore((s) => s.settings.awake);
+  const [busy, setBusy] = useState(false);
+  const flip = async (on: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    if (on) {
+      const why = await enablePush();
+      if (why) toast("아직 켤 수 없어요", why);
+    } else await disablePush();
+    setBusy(false);
+  };
+  return (
+    <section className="card lines">
+      <div className="line"><div><b>폰을 잠가도 알림 받기</b>
+        <small>{busy ? "연결하는 중이에요" : st === "trouble" ? "서버와 잠깐 끊겼어요. 다시 잇는 중이에요" : st === "on" ? "켜져 있어요. 20초마다 가격을 확인해요" : needsInstall ? "공유 버튼 → 홈 화면에 추가한 뒤 켤 수 있어요" : "앱을 닫아도 서버가 대신 지켜봐요"}</small></div>
+        <Toggle on={st !== "off"} onChange={flip} label="폰을 잠가도 알림 받기" /></div>
+      {st === "off" && <div className="line"><div><b>화면 켜 두기</b><small>잠금 화면 알림을 끄면 앱이 열려 있을 때만 울려요</small></div>
+        <Toggle on={awake} onChange={(v) => setSetting("awake", v)} label="화면 켜 두기" /></div>}
+    </section>
+  );
+}
 function AlertRow({ a }: { a: Alert }) {
   const t = useTicker(a.key);
   const { quote } = parseKey(a.key);
@@ -88,7 +113,7 @@ function AlertRow({ a }: { a: Alert }) {
   };
   return (
     <div className={"al" + (a.on ? "" : " off")}>
-      <Toggle on={a.on} label={`${F.price(a.price, quote)} 알림`} onChange={(on) => update((s) => ({ alerts: s.alerts.map((x) => (x.id === a.id ? { ...x, on, lastAt: undefined } : x)) }))} />
+      <Toggle on={a.on} label={`${F.price(a.price, quote)} 알림`} onChange={(on) => update((s) => ({ alerts: s.alerts.map((x) => (x.id === a.id ? { ...x, on, lastAt: undefined, rev: Date.now() } : x)) }))} />
       <button className="al-main" onClick={() => nav.open({ t: "alert", key: a.key, id: a.id })}>
         <b className="num">{F.price(a.price, quote)} <i>{quote} {a.dir === "up" ? "이상" : "이하"}</i></b>
         <small>{gap != null && <>지금보다 <span className="num">{F.pct(gap)}</span> · </>}{everyText(a.every)}</small>
@@ -99,7 +124,6 @@ function AlertRow({ a }: { a: Alert }) {
 }
 export function AlertsView() {
   const alerts = useStore((s) => s.alerts);
-  const awake = useStore((s) => s.settings.awake);
   const groups = useMemo(() => {
     const m = new Map<string, Alert[]>();
     alerts.forEach((a) => m.set(a.key, [...(m.get(a.key) ?? []), a]));
@@ -109,10 +133,7 @@ export function AlertsView() {
   return (
     <>
       <header className="top"><h1>알림</h1><button className="ib" onClick={add} aria-label="알림 추가"><Icon n="plus" /></button></header>
-      {alerts.length > 0 && (
-        <section className="card lines"><div className="line"><div><b>화면 켜 두고 알림 기다리기</b><small>앱을 닫거나 폰을 잠그면 알림이 쉬어요</small></div>
-          <Toggle on={awake} onChange={(v) => setSetting("awake", v)} label="화면 켜 두기" /></div></section>
-      )}
+      <PushCard />
       {groups.map(([k, list]) => {
         const { ex, base } = parseKey(k);
         return (
@@ -122,7 +143,7 @@ export function AlertsView() {
           </section>
         );
       })}
-      {!alerts.length && <Empty title="아직 알림이 없어요" body="원하는 가격을 정해 두면 그 가격에 닿을 때 소리로 알려 드려요. 앱을 화면에 열어 둔 동안 울려요."><button className="btn" onClick={add}>첫 알림 만들기</button></Empty>}
+      {!alerts.length && <Empty title="아직 알림이 없어요" body="원하는 가격을 정해 두면 그 가격에 닿을 때 알려 드려요."><button className="btn" onClick={add}>첫 알림 만들기</button></Empty>}
     </>
   );
 }
@@ -267,7 +288,8 @@ export function SettingsView() {
       const raw = JSON.parse(await f.text());
       if (raw?.v !== 1 || !Array.isArray(raw.favs)) throw new Error();
       const before = getState();
-      update(() => clean(raw));
+      const next = clean(raw);
+      update(() => ({ ...next, settings: { ...next.settings, push: before.settings.push }, alerts: next.alerts.map((a) => ({ ...a, rev: Date.now() })) }));
       toast("백업을 불러왔어요", undefined, () => update(() => before));
     } catch {
       toast("이 앱의 백업 파일이 아니에요");
@@ -291,7 +313,8 @@ export function SettingsView() {
       <h3>알림</h3>
       <section className="card lines">
         <Line t="알림음"><Seg small id="sound" label="알림음" value={s.sound} onChange={(v) => (setSetting("sound", v), play(v))} items={[{ id: "chime", label: "차임" }, { id: "bell", label: "벨" }, { id: "pulse", label: "펄스" }, { id: "off", label: "끔" }]} /></Line>
-        <Line t="휴대폰 알림창에도 표시" d="앱이 열려 있는 동안만 와요"><Toggle on={s.notify} onChange={askNotify} label="휴대폰 알림창에도 표시" /></Line>
+        <Line t="폰을 잠가도 알림 받기" d="알림 화면에서 켜고 꺼요"><span className="sub">{s.push ? "켜짐" : "꺼짐"}</span></Line>
+        {!s.push && <Line t="휴대폰 알림창에도 표시" d="앱이 열려 있는 동안만 와요"><Toggle on={s.notify} onChange={askNotify} label="휴대폰 알림창에도 표시" /></Line>}
         <Line t="업비트 급등 코인" d="5분 사이 이만큼 오르면 알려요"><Seg small id="surge" label="업비트 급등 코인" value={String(s.surge)} onChange={(v) => setSetting("surge", +v)} items={[{ id: "0", label: "끔" }, { id: "3", label: "3%" }, { id: "5", label: "5%" }, { id: "10", label: "10%" }]} /></Line>
       </section>
       <h3>내 데이터</h3>
@@ -299,7 +322,7 @@ export function SettingsView() {
         <Line t="백업 파일 저장" d="관심코인, 알림, 자산, 설정"><button className="link" onClick={backup}>저장</button></Line>
         <Line t="백업 불러오기" d="지금 내용을 백업 내용으로 바꿔요"><label className="link">파일 고르기<input type="file" accept="application/json,.json" hidden onChange={(e) => (void restore(e.target.files?.[0]), (e.target.value = ""))} /></label></Line>
       </section>
-      <p className="foot">시세는 각 거래소의 공개 자료예요. 늦거나 틀릴 수 있으니 주문 전에는 거래소에서 확인하세요.<br />코인 라운지 {__APP_VER__}</p>
+      <p className="foot">시세는 각 거래소의 공개 자료예요. 늦거나 틀릴 수 있으니 주문 전에는 거래소에서 확인하세요.<br />잠금 화면 알림을 켜면 알림 조건과 이 기기의 알림 주소만 서버에 저장하고, 끄면 지워요. 자산은 보내지 않아요.<br />코인 라운지 {__APP_VER__}</p>
     </>
   );
 }

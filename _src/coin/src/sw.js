@@ -12,6 +12,12 @@ self.addEventListener("fetch", (e) => {
   }
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((r) => { if (r.ok && u.pathname.includes("/icons/")) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); } return r; })));
 });
+// 서버가 보낸 가격 알림 (폰이 잠겨 있어도 온다)
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || "가격 알림", { body: d.body || "", tag: d.tag || "price", renotify: true, icon: "./icon-192.png", badge: "./icon-192.png" }));
+});
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window" }).then((cs) => (cs[0] ? cs[0].focus() : self.clients.openWindow("./"))));

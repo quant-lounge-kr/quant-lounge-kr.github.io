@@ -1,9 +1,13 @@
 // 거래소 공개 시세: 웹소켓이 있으면 실시간, 없으면 주기적으로 다시 받기
 import { useEffect, useSyncExternalStore, useState } from "react";
+import { FEEDS, type Bar, type ExId, type Period, type Row } from "./feeds";
 import names from "./names.json";
 import upbitCodes from "./upbit.json";
 
-export type ExId = "upbit" | "bithumb" | "binance" | "bybit" | "bybitf" | "coinbase";
+export type { ExId, Period };
+/** 알림 서버 겸 시세 중계 (coin-worker) */
+export const SERVER = "https://coin-lounge.dlwhdghks0118.workers.dev";
+
 export interface Ticker {
   key: string;
   ex: ExId;
@@ -27,14 +31,25 @@ export interface Exchange {
   basis: string;
   quotes: string[];
 }
-export const EXCHANGES: Exchange[] = [
-  { id: "upbit", name: "업비트", note: "Upbit", icon: "upbit", basis: "전일 종가 대비", quotes: ["KRW"] },
-  { id: "bithumb", name: "빗썸", note: "Bithumb", icon: "bithumb", basis: "전일 종가 대비", quotes: ["KRW"] },
-  { id: "binance", name: "바이낸스", note: "Binance", icon: "binance", basis: "24시간 전 대비", quotes: ["USDT", "USDC", "BTC"] },
-  { id: "bybit", name: "바이비트", note: "Bybit 현물", icon: "bybit", basis: "24시간 전 대비", quotes: ["USDT", "USDC"] },
-  { id: "bybitf", name: "바이비트 선물", note: "Bybit 무기한", icon: "bybit", basis: "24시간 전 대비", quotes: ["USDT"] },
-  { id: "coinbase", name: "코인베이스", note: "Coinbase", icon: "coinbase", basis: "24시간 전 대비", quotes: ["USD"] },
-];
+export const EXCHANGES: Exchange[] = ([
+  ["upbit", "업비트", "Upbit", "전일 종가 대비"],
+  ["bithumb", "빗썸", "Bithumb", "전일 종가 대비"],
+  ["binance", "바이낸스", "Binance", "24시간 전 대비"],
+  ["bybit", "바이비트", "Bybit 현물", "24시간 전 대비"],
+  ["bybitf", "바이비트 선물", "Bybit 무기한", "24시간 전 대비"],
+  ["coinbase", "코인베이스", "Coinbase", "24시간 전 대비"],
+  ["coinone", "코인원", "Coinone", "24시간 전 대비"],
+  ["digitalx", "디지털엑스", "Digital X (코빗)", "24시간 전 대비"],
+  ["bitfinex", "비트파이넥스", "Bitfinex", "24시간 전 대비"],
+  ["okx", "OKX", "OKX 현물", "24시간 전 대비"],
+  ["okxf", "OKX 선물", "OKX 무기한", "24시간 전 대비"],
+  ["htx", "HTX", "HTX 현물", "당일 시가 대비"],
+  ["htxf", "HTX 선물", "HTX 무기한", "당일 시가 대비"],
+  ["kucoin", "쿠코인", "KuCoin", "24시간 전 대비"],
+  ["gate", "Gate", "Gate", "24시간 전 대비"],
+  ["mexc", "MEXC", "MEXC", "24시간 전 대비"],
+  ["bitget", "비트겟", "Bitget", "24시간 전 대비"],
+] as [ExId, string, string, string][]).map(([id, name, note, basis]) => ({ id, name, note, basis, icon: id.replace(/^(bybit|okx|htx)f$/, "$1"), quotes: FEEDS[id].quotes }));
 export const exOf = (id: string) => EXCHANGES.find((e) => e.id === id) ?? EXCHANGES[0];
 export const mk = (ex: ExId, base: string, quote: string) => `${ex}|${base}|${quote}`;
 export const parseKey = (key: string) => {
@@ -81,8 +96,9 @@ export const allTickers = () => all.values();
 export const onTick = (f: () => void) => (tickSubs.add(f), () => void tickSubs.delete(f));
 
 const sub = (f: () => void) => (subs.add(f), () => void subs.delete(f));
-export function useTicker(key: string) {
-  useEffect(() => hold(parseKey(key).ex), [key]);
+/** quiet: 이미 받아 둔 값만 보고 연결은 붙들지 않는다 */
+export function useTicker(key: string, quiet?: boolean) {
+  useEffect(() => (quiet ? undefined : hold(parseKey(key).ex)), [key, quiet]);
   return useSyncExternalStore(sub, () => all.get(key));
 }
 /** 목록 정렬용: ms 마다만 다시 그린다 */
@@ -242,7 +258,7 @@ function socket(ex: ExId, url: string, hello: () => string | null, onMsg: (d: an
 function poll(ex: ExId, ms: number, load: () => Promise<void>, wsUp: () => boolean = () => false) {
   let busy = false;
   const run = async () => {
-    if (busy || !inUse(ex) || (document.hidden && status.get(ex) === "live")) return;
+    if (busy || !((users.get(ex) ?? 0) > 0) || (document.hidden && status.get(ex) === "live")) return;
     busy = true;
     try {
       await load();
@@ -265,7 +281,7 @@ function putBin(sym: string, o: number, c: number, h: number, l: number, q: numb
   put("binance", sym.slice(0, -quote.length), quote, { price: c, rate: o ? c / o - 1 : 0, change: c - o, vol: q, high: h, low: l });
 }
 
-const starters: Record<ExId, () => void> = {
+const starters: Partial<Record<ExId, () => void>> = {
   upbit() {
     // 시세는 웹소켓으로만 받고, 10초에 한 번뿐인 REST는 차트 몫으로 남긴다.
     // 목록에 없는 새 상장 코인은 1분 뒤 REST로 한 번 받아 다음 연결부터 넣는다.
@@ -325,44 +341,26 @@ const starters: Record<ExId, () => void> = {
       return true;
     }, (u) => (up = u));
   },
-  bybit: () => bybit("bybit", "spot"),
-  bybitf: () => bybit("bybitf", "linear"),
-  coinbase() {
-    poll("coinbase", 10_000, async () => {
-      const d = await json<Record<string, { stats_24hour: { open: string; high: string; low: string; last: string; volume: string } }>>(
-        "https://api.exchange.coinbase.com/products/stats");
-      for (const [id, v] of Object.entries(d)) {
-        const i = id.lastIndexOf("-");
-        const s = v.stats_24hour;
-        if (id.slice(i + 1) !== "USD" || !s) continue;
-        const o = +s.open, c = +s.last;
-        put("coinbase", id.slice(0, i), "USD", { price: c, rate: o ? c / o - 1 : 0, change: c - o, vol: +s.volume * c, high: +s.high, low: +s.low });
-      }
-    });
-  },
 };
-function bybit(ex: ExId, category: string) {
-  poll(ex, 8_000, async () => {
-    const d = await json<{ retCode: number; result: { list: Record<string, string>[] } }>(`https://api.bybit.com/v5/market/tickers?category=${category}`);
-    if (d.retCode !== 0) throw new Error("bybit");
-    for (const r of d.result.list) {
-      const quote = exOf(ex).quotes.find((q) => r.symbol.endsWith(q));
-      if (!quote) continue;
-      const c = +r.lastPrice, o = +r.prevPrice24h;
-      put(ex, r.symbol.slice(0, -quote.length), quote, { price: c, rate: +r.price24hPcnt, change: c - o, vol: +r.turnover24h, high: +r.highPrice24h, low: +r.lowPrice24h });
-    }
-  });
+function putRows(ex: ExId, rows: Row[]) {
+  for (const [base, quote, p, open, high, low, vol] of rows)
+    if (FEEDS[ex].quotes.includes(quote)) put(ex, base, quote, { price: p, rate: open > 0 ? p / open - 1 : 0, change: p - open, vol, high, low });
 }
+/** 웹소켓 없이 주기적으로 받는 거래소들 */
+const pollFeed = (ex: ExId) => poll(ex, 10_000, async () => {
+  const f = FEEDS[ex];
+  putRows(ex, f.proxy ? await json<Row[]>(`${SERVER}/t/${ex}`, 20_000) : f.parse(await json(f.host + f.tickers, 20_000)));
+});
 const started = new Set<ExId>();
 /** 화면이나 알림이 쓰는 동안만 연결해 두고, 돌려받은 함수로 놓는다 (데이터·배터리 절약) */
 export function hold(ex: ExId): () => void {
   const was = inUse(ex);
   users.set(ex, (users.get(ex) ?? 0) + 1);
-  if (starters[ex]) {
+  if (FEEDS[ex]) {
     if (!started.has(ex)) {
       started.add(ex);
       setStatus(ex, "loading");
-      starters[ex]();
+      (starters[ex] ?? (() => pollFeed(ex)))();
     } else if (!was) {
       if (lastAt.has(ex)) lastAt.set(ex, Date.now());
       wake.forEach((f) => f());
@@ -377,6 +375,11 @@ export function hold(ex: ExId): () => void {
     users.set(ex, n);
     if (!n) idleAt.set(ex, Date.now());
   };
+}
+
+/** 여러 거래소를 한 번씩만 받아 온다 (전체 찾기, 가격 비교) */
+export function peek(list: ExId[]) {
+  for (const ex of list) if (Date.now() - (lastAt.get(ex) ?? 0) > 20_000) hold(ex)();
 }
 
 /* ---------- 멈춘 시세 알아채기 ---------- */
@@ -431,44 +434,32 @@ export interface Candle extends Record<string, unknown> {
   low: number;
   close: number;
 }
-export type Period = "1d" | "1w" | "1m" | "3m" | "1y";
 export const PERIODS: { id: Period; label: string }[] = [
   { id: "1d", label: "1일" }, { id: "1w", label: "1주" }, { id: "1m", label: "1달" }, { id: "3m", label: "3달" }, { id: "1y", label: "1년" },
 ];
 const cache = new Map<string, { at: number; rows: Candle[] }>();
-const c5 = (t: number, o: unknown, h: unknown, l: unknown, c: unknown): Candle => ({ date: new Date(t), open: +o!, high: +h!, low: +l!, close: +c! });
+const toCandle = ([t, open, high, low, close]: Bar): Candle => ({ date: new Date(t), open, high, low, close });
 
 export async function loadCandles(key: string, p: Period, alive?: () => boolean): Promise<Candle[]> {
   const id = key + p;
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < 60_000) return hit.rows;
   const { ex, base, quote } = parseKey(key);
-  let rows: Candle[];
-  if (ex === "upbit" || ex === "bithumb") {
-    const path = { "1d": "minutes/10?count=144", "1w": "minutes/60?count=168", "1m": "minutes/240?count=180", "3m": "days?count=90", "1y": "weeks?count=52" }[p];
-    const d = await (ex === "upbit" ? upbit<any[]>(`/v1/candles/${path}&market=${quote}-${base}`, alive) : bithumb<any[]>(`/v1/candles/${path}&market=${quote}-${base}`));
-    rows = d.map((k) => c5(Date.parse(k.candle_date_time_utc + "Z"), k.opening_price, k.high_price, k.low_price, k.trade_price)).reverse();
-  } else if (ex === "binance") {
-    const [i, n] = { "1d": ["15m", 96], "1w": ["1h", 168], "1m": ["4h", 180], "3m": ["1d", 90], "1y": ["1w", 52] }[p];
-    const d = await json<any[][]>(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(base + quote)}&interval=${i}&limit=${n}`);
-    rows = d.map((k) => c5(k[0], k[1], k[2], k[3], k[4]));
-  } else if (ex === "coinbase") {
+  const f = FEEDS[ex];
+  let bars: Bar[];
+  if (ex === "coinbase") {
     const [g, days] = { "1d": [900, 1], "1w": [3600, 7], "1m": [21600, 30], "3m": [86400, 90], "1y": [86400, 364] }[p];
     // 한 번에 300개까지만 주므로 긴 기간은 나눠 받는다
     const end = Date.now(), parts: Promise<number[][]>[] = [];
     for (let to = end; to > end - days * 864e5; to -= 290 * g * 1000) {
       const from = Math.max(to - 290 * g * 1000, end - days * 864e5);
-      parts.push(json(`https://api.exchange.coinbase.com/products/${encodeURIComponent(`${base}-${quote}`)}/candles?granularity=${g}&start=${new Date(from).toISOString()}&end=${new Date(to).toISOString()}`));
+      parts.push(json(`${f.host}/products/${encodeURIComponent(`${base}-${quote}`)}/candles?granularity=${g}&start=${new Date(from).toISOString()}&end=${new Date(to).toISOString()}`));
     }
-    const seen = new Set<number>();
-    rows = (await Promise.all(parts)).flat().filter((k) => !seen.has(k[0]) && seen.add(k[0])).sort((a, b) => a[0] - b[0])
-      .map((k) => c5(k[0] * 1000, k[3], k[2], k[1], k[4]));
-    if (p === "1y") rows = weekly(rows);
-  } else {
-    const [i, n] = { "1d": ["15", 96], "1w": ["60", 168], "1m": ["240", 180], "3m": ["D", 90], "1y": ["W", 52] }[p];
-    const d = await json<{ result: { list: string[][] } }>(`https://api.bybit.com/v5/market/kline?category=${ex === "bybit" ? "spot" : "linear"}&symbol=${base + quote}&interval=${i}&limit=${n}`);
-    rows = d.result.list.map((k) => c5(+k[0], k[1], k[2], k[3], k[4])).reverse();
-  }
+    bars = f.bars((await Promise.all(parts)).flat());
+  } else if (f.proxy) bars = await json<Bar[]>(`${SERVER}/c/${ex}?b=${encodeURIComponent(base)}&q=${quote}&p=${p}`);
+  else bars = f.bars(ex === "upbit" ? await upbit(f.candles(base, quote, p), alive) : await json(f.host + f.candles(base, quote, p)));
+  let rows = [...new Map(bars.map((b) => [b[0], b])).values()].sort((a, b) => a[0] - b[0]).map(toCandle);
+  if (ex === "coinbase" && p === "1y") rows = weekly(rows);
   if (!rows.length) throw new Error("empty");
   cache.set(id, { at: Date.now(), rows });
   return rows;

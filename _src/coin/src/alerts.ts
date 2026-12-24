@@ -1,6 +1,7 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
 import { exOf, hold, type ExId, getTicker, onTick, parseKey, tickersOf } from "./market";
 import { price } from "./fmt";
+import { pushOn } from "./push";
 import { getState, subscribe, update, type Settings } from "./store";
 import { toast } from "./ui";
 
@@ -40,7 +41,8 @@ async function ring(title: string, body: string, tag: string) {
   const s = getState().settings;
   play(s.sound);
   toast(title, body);
-  if (s.notify && "Notification" in window && Notification.permission === "granted") {
+  // 잠금 화면 알림을 켰으면 휴대폰 알림창은 서버가 맡는다 (두 번 뜨지 않게)
+  if (s.notify && !s.push && "Notification" in window && Notification.permission === "granted") {
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       await reg?.showNotification(title, { body, tag, icon: "./icon-192.png" });
@@ -51,6 +53,8 @@ async function ring(title: string, body: string, tag: string) {
 }
 
 function check() {
+  // 앱이 뒤에 가려져 있으면 혼자 울리고 끝내지 않고, 잠금 화면에 띄울 수 있는 서버에 맡긴다
+  if (document.hidden && pushOn()) return;
   const now = Date.now();
   const hit: string[] = [];
   const st = getState();

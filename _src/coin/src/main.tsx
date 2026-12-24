@@ -6,6 +6,7 @@ import { Detail } from "./detail";
 import { exOf, hold, loadFx, staleList } from "./market";
 import { MarketView } from "./market-view";
 import { AlertForm, AlertsView, AssetForm, AssetsView, Pick, SettingsView } from "./mine";
+import { startPush } from "./push";
 import { useStore } from "./store";
 import { AnimatePresence, Icon, motion, MotionConfig, spring, toast, Toasts, useStack, type View } from "./ui";
 
@@ -156,6 +157,7 @@ hold("upbit");
 void loadFx();
 setInterval(() => void loadFx(), 30 * 60_000);
 startAlerts();
+startPush();
 watchVersion();
 watchKeyboard();
 createRoot(document.getElementById("app")!).render(<App />);

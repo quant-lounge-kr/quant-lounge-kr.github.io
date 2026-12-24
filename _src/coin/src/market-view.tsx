@@ -2,7 +2,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Area, AreaChart } from "./charts";
 import * as F from "./fmt";
-import { EXCHANGES, exOf, hold, koName, krwPer, loadCandles, loadCaps, mk, parseKey, tickersOf, usdKrw, useSlowTick, useStatus, useTicker, useUsdKrw, type Candle, type Cap, type ExId, type Ticker } from "./market";
+import { EXCHANGES, exOf, hold, peek, koName, krwPer, loadCandles, loadCaps, mk, parseKey, tickersOf, usdKrw, useSlowTick, useStatus, useTicker, useUsdKrw, type Candle, type Cap, type ExId, type Ticker } from "./market";
 import { getState, toggleFav, update, useStore, type Settings } from "./store";
 import { Coin, ExIcon, Flash, Icon, motion, nav, Range, Rate, Seg, toast, tone } from "./ui";
 
@@ -16,7 +16,7 @@ export function PriceCell({ t, vol }: { t: Ticker; vol?: boolean }) {
   return (
     <span className="cell">
       <Flash v={t.price} className="p">{F.price(t.price, t.quote)}</Flash>
-      <small className="num">{t.quote !== "KRW" && showKrw && k > 0 ? (vol ? F.big(t.vol * k) : F.krw(t.price * k) + "원") : t.quote === "KRW" ? F.big(t.vol) : t.quote}</small>
+      <small className="num">{t.quote !== "KRW" && showKrw && k > 0 ? (vol && t.vol > 0 ? F.big(t.vol * k) : F.krw(t.price * k) + "원") : t.quote === "KRW" ? F.big(t.vol) : t.quote}</small>
     </span>
   );
 }
@@ -139,8 +139,13 @@ function Favs() {
 }
 
 /* ---------- 거래소 목록 (검색 화면과 같이 쓴다) ---------- */
+/** 고른 거래소가 화면 밖에 있으면 가운데로 밀어 온다 */
+const center = (el: HTMLElement | null) => {
+  const box = el?.parentElement;
+  if (el && box) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+};
 function TRow({ t, onPick, mark, place, sort }: { place?: boolean; sort?: string; t: Ticker; onPick: (key: string) => void; mark: "none" | "fav" }) {
-  const live = useTicker(t.key) ?? t;
+  const live = useTicker(t.key, place) ?? t;
   // 거래대금 순으로 볼 때는 모든 거래소에서 거래대금을 보여 준다
   const vol = sort === "vol";
   const fav = useStore((s) => s.favs.includes(t.key));
@@ -169,8 +174,7 @@ export function ExchangeList({ onPick, mark = "none", autoFocus, everywhere }: {
   const wide = !!everywhere && q.trim().length > 0;
   useEffect(() => {
     if (!wide) return;
-    const off = EXCHANGES.map((x) => hold(x.id));
-    return () => off.forEach((f) => f());
+    peek(EXCHANGES.map((x) => x.id));
   }, [wide]);
   useEffect(() => setMax(40), [ex, qt, sort, q]);
   const rows = useMemo(() => {
@@ -204,7 +208,7 @@ export function ExchangeList({ onPick, mark = "none", autoFocus, everywhere }: {
       </label>
       <div className="chips" role="radiogroup" aria-label="거래소">
         {EXCHANGES.map((x) => (
-          <button key={x.id} role="radio" aria-checked={x.id === ex} onClick={() => update(() => ({ lastEx: x.id }))}><ExIcon ex={x.id} />{x.name}</button>
+          <button key={x.id} ref={x.id === ex ? center : undefined} role="radio" aria-checked={x.id === ex} onClick={() => update(() => ({ lastEx: x.id }))}><ExIcon ex={x.id} />{x.name}</button>
         ))}
       </div>
       <div className="bar">
@@ -289,7 +293,7 @@ function Caps() {
   }, []);
   const open = (c: Cap) => {
     const b = c.symbol.toUpperCase();
-    for (const [ex, q] of [["upbit", "KRW"], ["binance", "USDT"], ["bithumb", "KRW"], ["bybit", "USDT"], ["coinbase", "USD"]] as [ExId, string][])
+    for (const [ex, q] of [["upbit", "KRW"], ["binance", "USDT"], ["bithumb", "KRW"], ["okx", "USDT"], ["bitget", "USDT"], ["gate", "USDT"], ["bybit", "USDT"], ["coinbase", "USD"]] as [ExId, string][])
       if (tickersOf(ex).some((t) => t.base === b && t.quote === q)) return nav.open({ t: "detail", key: mk(ex, b, q) });
     toast("연결된 거래소에 없는 코인이에요");
   };

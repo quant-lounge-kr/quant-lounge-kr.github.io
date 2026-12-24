@@ -18,7 +18,10 @@ for (const s of readFileSync(join(here, "symbols.txt"), "utf8").split(/\s+/).fil
   writeFileSync(join(out, s + ".svg"), x);
   have.push(s);
 }
-for (const e of ["upbit", "bithumb", "binance", "bybit", "coinbase"])
-  writeFileSync(join(out, `ex-${e}.svg`), svg(join(pkg, `dist/svgs/exchanges/background/${e}.svg.js`)));
+for (const e of ["upbit", "bithumb", "binance", "bybit", "coinbase", "okx", "kucoin", "gate-io", "bitget"])
+  writeFileSync(join(out, `ex-${e.replace("-io", "")}.svg`), svg(join(pkg, `dist/svgs/exchanges/background/${e}.svg.js`)));
+// 아이콘 모음에 없는 거래소는 대표 색과 머리글자로
+for (const [e, t, bg] of [["coinone", "C", "#0a5cff"], ["digitalx", "X", "#ff5a00"], ["bitfinex", "Bf", "#03a383"], ["htx", "H", "#0b1f8f"], ["mexc", "M", "#1972e2"]])
+  writeFileSync(join(out, `ex-${e}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${bg}" d="M0 0h24v24H0z"/><text x="12" y="16.8" text-anchor="middle" font-family="-apple-system,Arial,sans-serif" font-weight="700" font-size="${t.length > 1 ? 11 : 13.5}" fill="#fff">${t}</text></svg>`);
 writeFileSync(list, JSON.stringify(have));
 console.log("icons", have.length);
