@@ -266,23 +266,43 @@ async function getText(url) {
   if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).replace(/<[^>]*>|\s+/g, " ").trim().slice(0, 80)}`);
   return r.text();
 }
+var ALT = { binance: ["https://api.binance.com", "https://api-gcp.binance.com"], bybit: ["https://api.bytick.com"], bybitf: ["https://api.bytick.com"] };
+async function getFrom(ex, path) {
+  let err;
+  for (const h of [FEEDS[ex].host, ...ALT[ex] ?? []]) {
+    try {
+      return await getText(h + path);
+    } catch (e) {
+      err ??= e;
+    }
+  }
+  throw err;
+}
 var mem = /* @__PURE__ */ new Map();
+var good = /* @__PURE__ */ new Map();
 function relay(ex, path, load) {
   const live = path === FEEDS[ex].tickers, id = ex + path, hit = mem.get(id);
   if (hit && Date.now() - hit.at < (live ? 8e3 : 6e4)) return hit.body;
   const body = load(ex, path);
   mem.set(id, { at: Date.now(), body });
-  body.catch(() => mem.delete(id));
+  body.then(() => good.set(id, { at: Date.now(), body }), () => mem.delete(id));
   if (mem.size > 200) {
     for (const [k, v] of mem) if (Date.now() - v.at > 6e4) mem.delete(k);
   }
-  return body;
+  if (good.size > 200) {
+    for (const [k, v] of good) if (Date.now() - v.at > 12e4) good.delete(k);
+  }
+  return body.catch((e) => {
+    const old = good.get(id);
+    if (old && Date.now() - old.at < 12e4) return old.body;
+    throw e;
+  });
 }
 async function survey() {
   const out = {};
   await Promise.all(Object.keys(FEEDS).map(async (ex) => {
     try {
-      const f = FEEDS[ex], n2 = f.parse(JSON.parse(await getText(f.host + f.tickers + (ex === "bithumb" ? "KRW-BTC" : "")))).length;
+      const f = FEEDS[ex], n2 = f.parse(JSON.parse(await getFrom(ex, f.tickers + (ex === "bithumb" ? "KRW-BTC" : "")))).length;
       out[ex] = "ok " + n2;
     } catch (e) {
       out[ex] = String(e).slice(0, 120);
@@ -317,7 +337,7 @@ var worker_default = {
         return out(await relay(b, FEEDS[b].candles(base, quote, p), load));
       }
       if (req.method === "GET" && a === "check") {
-        if (!seen || Date.now() - seen.at > 6e4) seen = { at: Date.now(), body: Promise.all([watch.survey(), survey()]).then(([asia, edge]) => ({ colo: req.cf?.colo, asia, edge })) };
+        if (!seen || Date.now() - seen.at > 1e4) seen = { at: Date.now(), body: Promise.all([watch.survey(), survey()]).then(([asia, edge]) => ({ colo: req.cf?.colo, asia, edge })) };
         return out(await seen.body);
       }
       if (req.method === "GET" && a === "key") return out({ key: await watch.publicKey() });
@@ -365,7 +385,7 @@ var Watch = class extends DurableObject {
   }
   /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
   async relay(ex, path) {
-    const f = FEEDS[ex], d = JSON.parse(await getText(f.host + path));
+    const f = FEEDS[ex], d = JSON.parse(await getFrom(ex, path));
     return JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
   }
   /** 서명 열쇠는 처음 한 번 여기서 만들고 밖으로 내보내지 않는다 */
@@ -453,12 +473,7 @@ var Watch = class extends DurableObject {
       if (!want.length) return [];
       path += want.join(",");
     }
-    try {
-      return f.parse(JSON.parse(await getText(f.host + path)));
-    } catch (e) {
-      if (ex !== "bybit" && ex !== "bybitf") throw e;
-      return f.parse(JSON.parse(await getText("https://api.bytick.com" + path)));
-    }
+    return f.parse(JSON.parse(await getFrom(ex, path)));
   }
   async check() {
     const alerts = this.sql.exec("SELECT * FROM al WHERE active=1").toArray();

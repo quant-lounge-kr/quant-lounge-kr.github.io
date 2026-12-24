@@ -20,24 +20,44 @@ async function getText(url: string) {
   return r.text();
 }
 
+/** 거래소가 안내하는 공식 예비 주소 */
+const ALT: Partial<Record<ExId, string[]>> = { binance: ["https://api.binance.com", "https://api-gcp.binance.com"], bybit: ["https://api.bytick.com"], bybitf: ["https://api.bytick.com"] };
+async function getFrom(ex: ExId, path: string) {
+  let err: unknown;
+  for (const h of [FEEDS[ex].host, ...(ALT[ex] ?? [])]) {
+    try {
+      return await getText(h + path);
+    } catch (e) {
+      err ??= e;
+    }
+  }
+  throw err;
+}
+
 /* ---------- 시세 대신 받아 주기 ---------- */
-const mem = new Map<string, { at: number; body: Promise<string> }>();
+const mem = new Map<string, { at: number; body: Promise<string> }>(), good = new Map<string, { at: number; body: Promise<string> }>();
 function relay(ex: ExId, path: string, load: (ex: ExId, path: string) => Promise<string>): Promise<string> {
   const live = path === FEEDS[ex].tickers, id = ex + path, hit = mem.get(id);
   if (hit && Date.now() - hit.at < (live ? 8000 : 60_000)) return hit.body;
   const body = load(ex, path);
   mem.set(id, { at: Date.now(), body });
-  body.catch(() => mem.delete(id));
+  // 요청이 몰려 잠깐 거절되면 2분 안의 직전 값을 돌려준다
+  body.then(() => good.set(id, { at: Date.now(), body }), () => mem.delete(id));
   if (mem.size > 200) for (const [k, v] of mem) if (Date.now() - v.at > 60_000) mem.delete(k);
-  return body;
+  if (good.size > 200) for (const [k, v] of good) if (Date.now() - v.at > 120_000) good.delete(k);
+  return body.catch((e) => {
+    const old = good.get(id);
+    if (old && Date.now() - old.at < 120_000) return old.body;
+    throw e;
+  });
 }
 
-/** 거래소마다 이 서버에서 시세가 받아지는지 (점검용, 1분에 한 번만 실제로 부른다) */
+/** 거래소마다 이 서버에서 시세가 받아지는지 (점검용, 10초에 한 번만 실제로 부른다) */
 async function survey() {
   const out: Record<string, string> = {};
   await Promise.all((Object.keys(FEEDS) as ExId[]).map(async (ex) => {
     try {
-      const f = FEEDS[ex], n = f.parse(JSON.parse(await getText(f.host + f.tickers + (ex === "bithumb" ? "KRW-BTC" : "")))).length;
+      const f = FEEDS[ex], n = f.parse(JSON.parse(await getFrom(ex, f.tickers + (ex === "bithumb" ? "KRW-BTC" : "")))).length;
       out[ex] = "ok " + n;
     } catch (e) {
       out[ex] = String(e).slice(0, 120);
@@ -69,7 +89,7 @@ export default {
         return out(await relay(b as ExId, FEEDS[b as ExId].candles(base, quote, p as any), load));
       }
       if (req.method === "GET" && a === "check") {
-        if (!seen || Date.now() - seen.at > 60_000) seen = { at: Date.now(), body: Promise.all([watch.survey(), survey()]).then(([asia, edge]) => ({ colo: (req as any).cf?.colo, asia, edge })) };
+        if (!seen || Date.now() - seen.at > 10_000) seen = { at: Date.now(), body: Promise.all([watch.survey(), survey()]).then(([asia, edge]) => ({ colo: (req as any).cf?.colo, asia, edge })) };
         return out(await seen.body);
       }
       if (req.method === "GET" && a === "key") return out({ key: await watch.publicKey() });
@@ -121,7 +141,7 @@ export class Watch extends DurableObject<Env> {
   }
   /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
   async relay(ex: ExId, path: string): Promise<string> {
-    const f = FEEDS[ex], d = JSON.parse(await getText(f.host + path));
+    const f = FEEDS[ex], d = JSON.parse(await getFrom(ex, path));
     return JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
   }
   /** 서명 열쇠는 처음 한 번 여기서 만들고 밖으로 내보내지 않는다 */
@@ -206,13 +226,7 @@ export class Watch extends DurableObject<Env> {
       if (!want.length) return [];
       path += want.join(",");
     }
-    try {
-      return f.parse(JSON.parse(await getText(f.host + path)));
-    } catch (e) {
-      // 바이비트는 막힌 지역이 있어 공식 보조 주소로 한 번 더
-      if (ex !== "bybit" && ex !== "bybitf") throw e;
-      return f.parse(JSON.parse(await getText("https://api.bytick.com" + path)));
-    }
+    return f.parse(JSON.parse(await getFrom(ex, path)));
   }
   async check() {
     const alerts = this.sql.exec<AlertRow>("SELECT * FROM al WHERE active=1").toArray();
