@@ -1,0 +1,104 @@
+// 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
+import { ensure, exOf, getTicker, onTick, parseKey, tickersOf } from "./market";
+import { price } from "./fmt";
+import { getState, subscribe, update, type Settings } from "./store";
+import { toast } from "./ui";
+
+let ctx: AudioContext | null = null;
+/** 아이폰은 한 번 눌러야 소리를 낼 수 있다 */
+export function unlock() {
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state !== "running") void ctx.resume();
+  } catch {
+    /* 소리를 못 쓰는 브라우저 */
+  }
+}
+const TONES: Record<string, [number, number, OscillatorType][]> = {
+  chime: [[784, 0, "sine"], [1047, 0.14, "sine"], [1319, 0.28, "sine"]],
+  bell: [[1175, 0, "triangle"], [1175, 0.35, "triangle"]],
+  pulse: [[660, 0, "square"], [660, 0.12, "square"], [660, 0.24, "square"]],
+};
+export function play(kind: Settings["sound"]) {
+  if (kind === "off") return;
+  unlock();
+  if (!ctx) return;
+  for (const [f, at, type] of TONES[kind]) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+    o.type = type;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(type === "square" ? 0.07 : 0.22, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === "pulse" ? 0.09 : 0.6));
+    o.connect(g).connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.7);
+  }
+}
+
+async function ring(title: string, body: string, tag: string) {
+  const s = getState().settings;
+  play(s.sound);
+  toast(title, body);
+  if (s.notify && "Notification" in window && Notification.permission === "granted") {
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      await reg?.showNotification(title, { body, tag, icon: "./icon-192.png" });
+    } catch {
+      /* 화면 안 알림은 이미 떴다 */
+    }
+  }
+}
+
+function check() {
+  const now = Date.now();
+  const hit: string[] = [];
+  const st = getState();
+  for (const a of st.alerts) {
+    if (!a.on) continue;
+    const t = getTicker(a.key);
+    if (!t || !(a.dir === "up" ? t.price >= a.price : t.price <= a.price)) continue;
+    if (a.lastAt && now - a.lastAt < a.every * 60_000) continue;
+    hit.push(a.id);
+    void ring(`${t.base} ${price(t.price, t.quote)} ${t.quote}`, `${exOf(t.ex).name} · ${price(a.price, t.quote)} ${a.dir === "up" ? "이상" : "이하"} 도달`, a.id);
+  }
+  if (hit.length)
+    update((s) => ({ alerts: s.alerts.map((a) => (hit.includes(a.id) ? { ...a, lastAt: now, on: a.every > 0 } : a)) }));
+  if (st.settings.surge) surge(st.settings.surge, now);
+}
+
+/* 업비트 급등: 5분 전 가격과 비교, 같은 코인은 30분에 한 번 */
+const hist: { at: number; p: Map<string, number> }[] = [];
+const told = new Map<string, number>();
+function surge(limit: number, now: number) {
+  const last = hist[hist.length - 1];
+  if (!last || now - last.at > 30_000) {
+    hist.push({ at: now, p: new Map(tickersOf("upbit").map((t) => [t.key, t.price])) });
+    while (hist.length && now - hist[0].at > 5.5 * 60_000) hist.shift();
+  }
+  const up: { base: string; r: number }[] = [];
+  for (const t of tickersOf("upbit")) {
+    let min = Infinity;
+    for (const h of hist) min = Math.min(min, h.p.get(t.key) ?? Infinity);
+    const r = t.price / min - 1;
+    if (r * 100 < limit || now - (told.get(t.key) ?? 0) < 30 * 60_000) continue;
+    told.set(t.key, now);
+    up.push({ base: t.base, r });
+  }
+  if (up.length) {
+    up.sort((a, b) => b.r - a.r);
+    void ring("업비트 급등", up.slice(0, 4).map((u) => `${u.base} +${(u.r * 100).toFixed(1)}%`).join(", ") + " · 최근 5분", "surge");
+  }
+}
+
+export function startAlerts() {
+  const need = () => {
+    const s = getState();
+    s.alerts.forEach((a) => a.on && ensure(parseKey(a.key).ex));
+    if (s.settings.surge) ensure("upbit");
+  };
+  need();
+  subscribe(need);
+  onTick(check);
+  addEventListener("pointerdown", unlock, { once: true });
+}

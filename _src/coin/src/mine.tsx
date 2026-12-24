@@ -1,0 +1,288 @@
+// 알림 · 자산 · 설정
+import { useEffect, useMemo, useState } from "react";
+import { play } from "./alerts";
+import { PieCenter, PieChart, PieSlice } from "./charts";
+import * as F from "./fmt";
+import { exOf, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, ensure } from "./market";
+import { Empty, ExchangeList, label } from "./market-view";
+import { clean, getState, setSetting, toggleFav, uid, update, useStore, type Alert, type AlertDir, type Holding, type Settings } from "./store";
+import { Coin, Icon, motion, nav, Rate, Seg, Sheet, toast, Toggle, tone, type View } from "./ui";
+
+const EVERY = [{ id: "0", label: "한 번" }, { id: "1", label: "1분마다" }, { id: "5", label: "5분마다" }, { id: "60", label: "1시간마다" }] as const;
+const everyText = (n: number) => (n ? `${n === 60 ? "1시간" : n + "분"} 간격으로 반복` : "한 번만");
+
+/* ---------- 코인 고르기 ---------- */
+export function Pick({ v }: { v: Extract<View, { t: "pick" }> }) {
+  return (
+    <Sheet full title={v.title} right={v.then === "fav" ? <button className="link" onClick={nav.close}>완료</button> : undefined}>
+      <ExchangeList autoFocus={v.then === "detail"} mark={v.then === "fav" ? "fav" : "none"}
+        onPick={(key) => (v.then === "fav" ? toggleFav(key) : nav.replace({ t: v.then as "detail" | "alert" | "asset", key }))} />
+    </Sheet>
+  );
+}
+
+function Num({ value, onChange, unit, label: l, big, autoFocus }: { value: string; onChange: (s: string) => void; unit: string; label: string; big?: boolean; autoFocus?: boolean }) {
+  return (
+    <label className={"field" + (big ? " big" : "")}><span>{l}</span>
+      <div><input inputMode="decimal" autoComplete="off" value={value} placeholder="0" autoFocus={autoFocus} onChange={(e) => onChange(F.typed(e.target.value))} /><em>{unit}</em></div>
+    </label>
+  );
+}
+
+/* ---------- 알림 ---------- */
+export function AlertForm({ k, id }: { k: string; id?: string }) {
+  const old = useMemo(() => getState().alerts.find((a) => a.id === id), [id]);
+  const t = useTicker(k);
+  const { ex, base, quote } = parseKey(k);
+  const [v, setV] = useState(old ? F.plain(old.price) : "");
+  const [every, setEvery] = useState(String(old?.every ?? 0) as (typeof EVERY)[number]["id"]);
+  const p = F.num(v);
+  const [dirSet, setDir] = useState<AlertDir | null>(old?.dir ?? null);
+  const dir: AlertDir = dirSet ?? (t && p && p < t.price ? "down" : "up");
+  const jump = (r: number) => {
+    if (!t) return;
+    // 65,929,770 같은 끝자리 대신 읽기 쉬운 네 자리 유효숫자로
+    setV(F.plain(Number((t.price * (1 + r)).toPrecision(4))));
+    setDir(r < 0 ? "down" : "up");
+  };
+  const already = t && p > 0 && (dir === "up" ? t.price >= p : t.price <= p);
+  const save = () => {
+    const a: Alert = { id: old?.id ?? uid(), key: k, dir, price: p, every: +every, on: true };
+    const ok = update((s) => ({ alerts: old ? s.alerts.map((x) => (x.id === a.id ? a : x)) : [...s.alerts, a] }));
+    toast(ok ? "알림을 켰어요" : "저장 공간이 없어 이번에만 켜져요", `${base} ${F.price(p, quote)} ${quote} ${dir === "up" ? "이상" : "이하"}`);
+    nav.close();
+  };
+  return (
+    <Sheet title={old ? "알림 수정" : "가격 알림"}>
+      <div className="who-line"><Coin base={base} /><div><b>{label(k)}</b><small>{exOf(ex).name} · 지금 <span className="num">{t ? F.price(t.price, quote) : "–"}</span></small></div></div>
+      <Num big label="목표 가격" value={v} onChange={(s) => (setV(s), setDir(null))} unit={quote} autoFocus={!old} />
+      <div className="quick" aria-label="지금 가격에서 빠르게 고르기">
+        {[-0.05, -0.03, -0.01, 0.01, 0.03, 0.05].map((r) => <button key={r} disabled={!t} onClick={() => jump(r)} className={"num " + tone(r)}>{r > 0 ? "+" : ""}{Math.round(r * 100)}%</button>)}
+      </div>
+      <div className="opt"><span>언제</span><Seg id="dir" label="조건" value={dir} onChange={setDir} items={[{ id: "up", label: "이상이면" }, { id: "down", label: "이하면" }]} /></div>
+      <div className="opt"><span>반복</span><Seg id="every" label="반복" value={every} onChange={setEvery} items={[...EVERY]} /></div>
+      {already && <p className="note">지금 가격이 이미 조건에 맞아서 저장하면 바로 울려요.</p>}
+      <div className="actions"><button className="btn" disabled={!(p > 0)} onClick={save}>{old ? "수정하고 켜기" : "알림 켜기"}</button></div>
+    </Sheet>
+  );
+}
+function AlertRow({ a }: { a: Alert }) {
+  const t = useTicker(a.key);
+  const { quote } = parseKey(a.key);
+  const gap = t ? a.price / t.price - 1 : null;
+  const del = () => {
+    const before = getState().alerts;
+    update((s) => ({ alerts: s.alerts.filter((x) => x.id !== a.id) }));
+    toast("알림을 지웠어요", undefined, () => update(() => ({ alerts: before })));
+  };
+  return (
+    <div className={"al" + (a.on ? "" : " off")}>
+      <Toggle on={a.on} label={`${F.price(a.price, quote)} 알림`} onChange={(on) => update((s) => ({ alerts: s.alerts.map((x) => (x.id === a.id ? { ...x, on, lastAt: undefined } : x)) }))} />
+      <button className="al-main" onClick={() => nav.open({ t: "alert", key: a.key, id: a.id })}>
+        <b className="num">{F.price(a.price, quote)} <i>{quote} {a.dir === "up" ? "이상" : "이하"}</i></b>
+        <small>{gap != null && <>지금보다 <span className="num">{F.pct(gap)}</span> · </>}{everyText(a.every)}</small>
+      </button>
+      <button className="ib danger" onClick={del} aria-label="알림 삭제"><Icon n="trash" size={20} /></button>
+    </div>
+  );
+}
+export function AlertsView() {
+  const alerts = useStore((s) => s.alerts);
+  const groups = useMemo(() => {
+    const m = new Map<string, Alert[]>();
+    alerts.forEach((a) => m.set(a.key, [...(m.get(a.key) ?? []), a]));
+    return [...m];
+  }, [alerts]);
+  const add = () => nav.open({ t: "pick", title: "알림 받을 코인", then: "alert" });
+  return (
+    <>
+      <header className="top"><h1>알림</h1><button className="ib" onClick={add} aria-label="알림 추가"><Icon n="plus" /></button></header>
+      {alerts.length > 0 && <p className="note">이 앱을 화면에 열어 둔 동안 울려요. 닫거나 폰을 잠그면 쉬어요.</p>}
+      {groups.map(([k, list]) => {
+        const { ex, base } = parseKey(k);
+        return (
+          <section className="card" key={k}>
+            <div className="who-line"><Coin base={base} /><div><b>{label(k)}</b><small>{exOf(ex).name}</small></div><button className="link" onClick={() => nav.open({ t: "alert", key: k })}>추가</button></div>
+            {[...list].sort((a, b) => b.price - a.price).map((a) => <AlertRow key={a.id} a={a} />)}
+          </section>
+        );
+      })}
+      {!alerts.length && <Empty title="아직 알림이 없어요" body="원하는 가격을 정해 두면 그 가격에 닿을 때 소리로 알려 드려요. 앱을 화면에 열어 둔 동안 울려요."><button className="btn" onClick={add}>첫 알림 만들기</button></Empty>}
+    </>
+  );
+}
+
+/* ---------- 자산 ---------- */
+export function AssetForm({ k, id }: { k: string; id?: string }) {
+  const same = useMemo(() => getState().holdings.find((h) => (id ? h.id === id : h.key === k)), [k, id]);
+  const editing = !!id && !!same;
+  const t = useTicker(k);
+  const { ex, base, quote } = parseKey(k);
+  const [q, setQ] = useState(editing ? F.plain(same!.qty) : "");
+  const [a, setA] = useState(editing ? F.plain(same!.avg) : "");
+  const qty = F.num(q), avg = F.num(a);
+  // 이미 가진 코인을 또 넣으면 평균 매수가를 다시 계산한다
+  const next = !editing && same && qty && avg ? { qty: same.qty + qty, avg: (same.qty * same.avg + qty * avg) / (same.qty + qty) } : { qty, avg };
+  const save = () => {
+    const h: Holding = { id: same?.id ?? uid(), key: k, ...next };
+    const ok = update((s) => ({ holdings: same ? s.holdings.map((x) => (x.id === h.id ? h : x)) : [...s.holdings, h] }));
+    toast(ok ? "자산을 저장했어요" : "저장 공간이 없어 이번에만 보여요");
+    nav.close();
+  };
+  const del = () => {
+    const before = getState().holdings;
+    update((s) => ({ holdings: s.holdings.filter((x) => x.id !== same!.id) }));
+    toast(`${base}를 자산에서 지웠어요`, undefined, () => update(() => ({ holdings: before })));
+    nav.close();
+  };
+  return (
+    <Sheet title={editing ? "자산 수정" : "자산 추가"} right={editing ? <button className="ib danger" onClick={del} aria-label="자산 삭제"><Icon n="trash" size={20} /></button> : undefined}>
+      <div className="who-line"><Coin base={base} /><div><b>{label(k)}</b><small>{exOf(ex).name} · 지금 <span className="num">{t ? F.price(t.price, quote) : "–"}</span></small></div></div>
+      <Num big label={!editing && same ? "더 산 수량" : "보유 수량"} value={q} onChange={setQ} unit={base} autoFocus={!editing} />
+      <Num big label={!editing && same ? "이번 매수가" : "평균 매수가"} value={a} onChange={setA} unit={quote} />
+      {t && <div className="quick"><button onClick={() => setA(F.typed(F.price(t.price, quote)))}>지금 가격 넣기</button></div>}
+      {qty > 0 && avg > 0 && (
+        <dl className="kv sum">
+          <div><dt>매수 금액</dt><dd className="num">{F.price(qty * avg, quote)} {quote}</dd></div>
+          {!editing && same && <div><dt>합친 뒤</dt><dd className="num">{F.qty(next.qty)} {base} · 평균 {F.price(next.avg, quote)}</dd></div>}
+          {t && <div><dt>수익률</dt><dd><Rate r={t.price / next.avg - 1} /></dd></div>}
+        </dl>
+      )}
+      <div className="actions"><button className="btn" disabled={!(qty > 0 && avg > 0)} onClick={save}>저장</button></div>
+    </Sheet>
+  );
+}
+// 비중은 오르내림 색과 헷갈리지 않는 차분한 색으로
+const SHARE = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
+export function AssetsView() {
+  const holdings = useStore((s) => s.holdings);
+  const hide = useStore((s) => s.settings.hideAmount);
+  const fx = useUsdKrw();
+  const v = useSlowTick(1000);
+  useEffect(() => holdings.forEach((h) => ensure(parseKey(h.key).ex)), [holdings]);
+  const { rows, total, cost, missing } = useMemo(() => {
+    const rows = holdings.map((h) => {
+      const { quote } = parseKey(h.key);
+      const t = getTicker(h.key), k = krwPer(quote);
+      return { h, t, value: t && k ? h.qty * t.price * k : null, cost: k ? h.qty * h.avg * k : null };
+    }).sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+    const ok = rows.filter((r) => r.value != null);
+    return { rows, total: ok.reduce((s, r) => s + r.value!, 0), cost: ok.reduce((s, r) => s + r.cost!, 0), missing: rows.length - ok.length };
+  }, [holdings, v, fx]);
+  const pie = useMemo(() => {
+    const m = new Map<string, number>();
+    rows.forEach((r) => r.value && m.set(parseKey(r.h.key).base, (m.get(parseKey(r.h.key).base) ?? 0) + r.value));
+    const s = [...m].sort((a, b) => b[1] - a[1]);
+    const top = s.length > 5 ? [...s.slice(0, 4), ["나머지", s.slice(4).reduce((a, x) => a + x[1], 0)] as [string, number]] : s;
+    return top.map(([l, value], i) => ({ label: l, value, color: SHARE[i] }));
+  }, [rows]);
+  const won = (n: number) => (hide ? "••••" : F.krw(Math.round(n)));
+  const add = () => nav.open({ t: "pick", title: "가진 코인 고르기", then: "asset" });
+  const pl = total - cost;
+  return (
+    <>
+      <header className="top"><h1>자산</h1>
+        <button className="ib" aria-label={hide ? "금액 보이기" : "금액 숨기기"} onClick={() => setSetting("hideAmount", !hide)}><Icon n={hide ? "eyeoff" : "eye"} /></button>
+        <button className="ib" onClick={add} aria-label="자산 추가"><Icon n="plus" /></button>
+      </header>
+      {!holdings.length ? <Empty title="가진 코인을 넣어 보세요" body="수량과 산 가격만 적으면 평가 금액과 수익률을 실시간으로 계산해요. 내용은 이 기기에만 저장돼요."><button className="btn" onClick={add}>코인 추가</button></Empty> : (
+        <>
+          <section className="total">
+            <span>총 평가 금액</span>
+            <b className="num">{won(total)}<i>원</i></b>
+            {cost > 0 && <p className={"num " + tone(pl / cost)}>{pl > 0 && !hide ? "+" : ""}{won(pl)}원 ({F.pct(pl / cost)})</p>}
+            {missing > 0 && <small>시세를 기다리는 {missing}개는 아직 빠져 있어요</small>}
+          </section>
+          {pie.length > 1 && (
+            <section className="card share">
+              <div className="pie"><PieChart data={pie} size={148} innerRadius={50} padAngle={0.03} cornerRadius={3} hoverOffset={4}>
+                {pie.map((p, i) => <PieSlice key={p.label} index={i} hoverEffect="grow" />)}
+                <PieCenter>{({ isHovered, label: l, value }) => <span className="pie-c"><small>{isHovered ? l : "코인"}</small><b className="num">{isHovered ? Math.round((value / total) * 100) + "%" : pie.length < 5 ? pie.length : rows.length}</b></span>}</PieCenter>
+              </PieChart></div>
+              <ul>{pie.map((p) => <li key={p.label}><i style={{ background: p.color }} />{p.label}<span className="num">{((p.value / total) * 100).toFixed(1)}%</span></li>)}</ul>
+            </section>
+          )}
+          <div className="list">
+            {rows.map(({ h, t, value }) => {
+              const { base, ex, quote } = parseKey(h.key);
+              return (
+                <motion.button layout="position" className="row" key={h.id} onClick={() => nav.open({ t: "asset", key: h.key, id: h.id })}>
+                  <Coin base={base} />
+                  <span className="who"><b>{base}</b><small className="num">{hide ? exOf(ex).name : `${F.qty(h.qty)}개 · ${exOf(ex).name}`}</small></span>
+                  <span className="cell"><span className="num p">{value == null ? "–" : won(value) + "원"}</span><small className="num">평균 {F.price(h.avg, quote)}</small></span>
+                  <span className="cell rate">{t ? <Rate r={t.price / h.avg - 1} /> : "–"}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+          <p className="foot">해외 거래소 자산은 지금 환율로 바꿔 계산해요. 환율 차익은 수익률에 넣지 않아요.</p>
+        </>
+      )}
+    </>
+  );
+}
+
+/* ---------- 설정 ---------- */
+const Line = ({ t, d, children }: { t: string; d?: string; children: React.ReactNode }) => (
+  <div className="line"><div><b>{t}</b>{d && <small>{d}</small>}</div>{children}</div>
+);
+export function SettingsView() {
+  const s = useStore((x) => x.settings);
+  const pick = <K extends keyof Settings>(k: K) => (v: Settings[K]) => void setSetting(k, v);
+  const askNotify = async (on: boolean) => {
+    if (!on) return void setSetting("notify", false);
+    if (!("Notification" in window)) return toast("이 브라우저는 휴대폰 알림을 못 써요", "아이폰은 공유 버튼 → 홈 화면에 추가한 뒤 켤 수 있어요.");
+    const r = await Notification.requestPermission();
+    setSetting("notify", r === "granted");
+    if (r !== "granted") toast("알림 권한이 꺼져 있어요", "휴대폰 설정에서 이 앱의 알림을 켜 주세요.");
+  };
+  const backup = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(getState())], { type: "application/json" }));
+    a.download = `coin-lounge-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  const restore = async (f?: File) => {
+    if (!f) return;
+    try {
+      const raw = JSON.parse(await f.text());
+      if (raw?.v !== 1 || !Array.isArray(raw.favs)) throw new Error();
+      const before = getState();
+      update(() => clean(raw));
+      toast("백업을 불러왔어요", undefined, () => update(() => before));
+    } catch {
+      toast("이 앱의 백업 파일이 아니에요");
+    }
+  };
+  return (
+    <>
+      <header className="top"><h1>설정</h1></header>
+      <h3>화면</h3>
+      <section className="card lines">
+        <Line t="화면 모드"><Seg small id="theme" label="화면 모드" value={s.theme} onChange={pick("theme")} items={[{ id: "system", label: "자동" }, { id: "dark", label: "어둡게" }, { id: "light", label: "밝게" }]} /></Line>
+        <Line t="오르내림 색"><Seg small id="color" label="오르내림 색" value={s.color} onChange={pick("color")} items={[{ id: "kr", label: "빨강·파랑" }, { id: "global", label: "초록·빨강" }]} /></Line>
+        <Line t="원화 함께 표시" d="해외 거래소 가격 아래에 원화를 보여줘요"><Toggle on={s.krw} onChange={pick("krw")} label="원화 함께 표시" /></Line>
+        <Line t="화면 켜짐 유지" d="앱을 보는 동안 화면이 꺼지지 않아요"><Toggle on={s.awake} onChange={pick("awake")} label="화면 켜짐 유지" /></Line>
+      </section>
+      <h3>첫 화면</h3>
+      <section className="card lines">
+        <Line t="앱을 열면"><Seg small id="home" label="첫 화면" value={s.home} onChange={pick("home")} items={[{ id: "fav", label: "관심" }, { id: "ex", label: "거래소" }, { id: "prem", label: "프리미엄" }, { id: "cap", label: "시총" }]} /></Line>
+        <Line t="차트 모양"><Seg small id="chartk" label="차트 모양" value={s.chart} onChange={pick("chart")} items={[{ id: "line", label: "선" }, { id: "candle", label: "봉" }]} /></Line>
+      </section>
+      <h3>알림</h3>
+      <section className="card lines">
+        <Line t="알림음"><Seg small id="sound" label="알림음" value={s.sound} onChange={(v) => (setSetting("sound", v), play(v))} items={[{ id: "chime", label: "차임" }, { id: "bell", label: "벨" }, { id: "pulse", label: "펄스" }, { id: "off", label: "끔" }]} /></Line>
+        <Line t="휴대폰 알림창에도 표시" d="앱이 열려 있는 동안만 와요"><Toggle on={s.notify} onChange={askNotify} label="휴대폰 알림창에도 표시" /></Line>
+        <Line t="업비트 급등 코인" d="5분 사이 이만큼 오르면 알려요"><Seg small id="surge" label="업비트 급등 코인" value={String(s.surge)} onChange={(v) => setSetting("surge", +v)} items={[{ id: "0", label: "끔" }, { id: "3", label: "3%" }, { id: "5", label: "5%" }, { id: "10", label: "10%" }]} /></Line>
+      </section>
+      <h3>내 데이터</h3>
+      <section className="card lines">
+        <Line t="백업 파일 저장" d="관심코인, 알림, 자산, 설정"><button className="link" onClick={backup}>저장</button></Line>
+        <Line t="백업 불러오기" d="지금 내용을 백업 내용으로 바꿔요"><label className="link">파일 고르기<input type="file" accept="application/json,.json" hidden onChange={(e) => (void restore(e.target.files?.[0]), (e.target.value = ""))} /></label></Line>
+      </section>
+      <p className="foot">시세는 각 거래소의 공개 자료예요. 늦거나 틀릴 수 있으니 주문 전에는 거래소에서 확인하세요.<br />코인 라운지 {__APP_VER__}</p>
+    </>
+  );
+}
+declare const __APP_VER__: string;

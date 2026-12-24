@@ -1,0 +1,42 @@
+diff --git a/charts/area-chart.tsx b/charts/area-chart.tsx
+index 0d52239..140fd16 100644
+--- a/charts/area-chart.tsx
++++ b/charts/area-chart.tsx
+@@ -71,6 +71,8 @@ export interface AreaChartProps {
+   yDomainTweenDuration?: number;
+   /** Animate y-domain when status or target domain changes. Default: true */
+   yDomainTween?: boolean;
++  /** Fixed y-domain (coin price charts must not start at 0). */
++  yDomain?: [number, number];
+   /** Visible x-domain for brush zoom. */
+   xDomain?: [Date, Date];
+   /** Full dataset length for x-scale padding when `xDomain` is set. */
+@@ -181,6 +183,7 @@ export function AreaChart({
+   loadingLabel,
+   yDomainTweenDuration = DEFAULT_Y_DOMAIN_TWEEN_MS,
+   yDomainTween = true,
++  yDomain,
+   xDomain,
+   xDomainSlotCount,
+   tweenYDomainOnXDomainChange = false,
+@@ -227,6 +230,11 @@ export function AreaChart({
+     [data, lines, stackOffset, stacked]
+   );
+   const yDomainOverrides = useMemo(() => {
++    if (yDomain) {
++      return Object.fromEntries(
++        lines.map((line) => [normalizeYAxisId(line.yAxisId), yDomain])
++      );
++    }
+     if (!stacked || stackOffset !== "expand") {
+       return undefined;
+     }
+@@ -235,7 +243,7 @@ export function AreaChart({
+       overrides[normalizeYAxisId(line.yAxisId)] = EXPAND_Y_DOMAIN;
+     }
+     return overrides;
+-  }, [lines, stackOffset, stacked]);
++  }, [lines, stackOffset, stacked, yDomain]);
+   const [chartPhase, setChartPhase] = useState<ChartPhase>(() =>
+     resolveRestingChartPhase(status)
+   );
