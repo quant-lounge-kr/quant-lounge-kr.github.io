@@ -90,6 +90,13 @@ def house(kind, par, q=None):
             box((x, -.95, .72), (.8, .06, 1.0), "#4a5684" if i == 1 else "#f3f1ee", .02, par=par); box((x, -1.12, .2), (.86, .4, .22), "#ffc24a", .03, par=par)
             if i != 1: [box((x, -.99, .35 + k * .17), (.78, .02, .02), "#c7c0cc", 0, par=par) for k in range(6)]
         parcel((-.18, -.98, .5), .34, par); parcel((.2, -.98, .5), .3, par, 10, "#e0b277"); parcel((0, -.98, .82), .3, par, 4)
+def snow(kind, par):
+    """겨울에만 보이는 지붕 눈"""
+    g = part(node(par=par), "snow"); w = mat("#ffffff", .9)
+    if kind in ("villa", "depot"):
+        W, D, h, z = (2.7, 1.8, 1.0, 1.98) if kind == "villa" else (3.3, 1.9, .5, 1.78); gable(0, 0, z, W - .1, D - .1, h, w, g)
+    else:
+        for x, y, z, a, b in {"semi": ((0, 0, 2.47, 2.7, 1.7),), "room": ((0, 0, 3.26, 2.26, 1.66),), "shop": ((0, 0, 3.35, 2.56, 1.66),), "newtown": ((-.85, 0, 4.86, 1.0, .76), (.95, .7, 5.66, 1.0, .76)), "gangnam": ((-1.25, 0, 4.55, .78, .76), (.1, .7, 6.25, .78, .76), (1.4, .4, 5.35, .78, .76))}[kind]: box((x, y, z), (a, b, .16), w, .07, par=g)
 def tree(x, y, s, col, par, bare=False):
     n = node((x, y, 0), sc=s, par=par); cyl((0, 0, .45), .08, .95, "#8a5f48", par=n, r2=.055)
     for a, b, c, r in ((0, 0, 1.2, .46), (-.28, -.05, 1.0, .31), (.29, .02, 1.03, .33), (.05, -.15, 1.52, .29)): ball((a, b, c), r, mat(col, .85, sss=.1), par=n)

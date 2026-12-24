@@ -2,6 +2,7 @@
 import bpy, math, os, sys
 from mathutils import Vector
 R = math.radians
+FINE = [1.0]  # 가까이서 보는 사람은 더 곱게
 LOW = [False]  # 게임 안에서 움직이는 모형은 가볍게
 def part(o, name): o["part"] = name; return o
 def reset(w, h, samples=64, clear=False):
@@ -21,7 +22,7 @@ def mat(col, rough=.45, glow=0, sss=0, metal=0, coat=0):
     I["Base Color"].default_value = lin(col); I["Roughness"].default_value = rough; I["Metallic"].default_value = metal; I["Coat Weight"].default_value = coat
     if sss: I["Subsurface Weight"].default_value = sss; I["Subsurface Scale"].default_value = .12; I["Subsurface Radius"].default_value = (1, .35, .2)
     if glow: I["Emission Color"].default_value = lin(col); I["Emission Strength"].default_value = glow
-    MATS[k] = m; return m
+    m["col"] = col; m["cls"] = "leaf" if col == "#00ff00" else "tint" if col == "#0000ff" else "glow" if glow else "gloss" if (rough < .36 or coat or metal) else "clay"; MATS[k] = m; return m
 def fin(o, m, par=None, smooth=True):
     o.data.materials.append(m if not isinstance(m, str) else mat(m))
     if smooth: o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
@@ -32,7 +33,7 @@ def node(loc=(0, 0, 0), rot=(0, 0, 0), sc=1, par=None):
     if par: e.parent = par
     return e
 def ball(loc, r, m, sc=(1, 1, 1), rot=(0, 0, 0), par=None):
-    n = max(10, min(28, int(10 + r * 26))) if LOW[0] else 40
+    n = int(max(10, min(28, int(10 + r * 26))) * FINE[0]) if LOW[0] else 40
     bpy.ops.mesh.primitive_uv_sphere_add(segments=n, ring_count=n * 3 // 5, radius=r, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = sc; return fin(o, m, par)
 def box(loc, size, m, bev=.05, rot=(0, 0, 0), par=None, seg=4):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = size; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
@@ -44,7 +45,7 @@ def cyl(loc, r, h, m, rot=(0, 0, 0), par=None, r2=None, bev=.02, v=40):
     if bev: b = o.modifiers.new("b", "BEVEL"); b.width = bev; b.segments = 3; b.limit_method = "ANGLE"
     fin(o, m, par); return o
 def ring(loc, R1, r, m, rot=(0, 0, 0), par=None, sc=(1, 1, 1)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R1, minor_radius=r, major_segments=20 if LOW[0] else 48, minor_segments=6 if LOW[0] else 14, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = sc; return fin(o, m, par)
+    bpy.ops.mesh.primitive_torus_add(major_radius=R1, minor_radius=r, major_segments=int(20 * FINE[0]) if LOW[0] else 48, minor_segments=6 if LOW[0] else 14, location=loc, rotation=[R(a) for a in rot]); o = bpy.context.object; o.scale = sc; return fin(o, m, par)
 def tube(pts, r, m, par=None, r1=None):
     c = bpy.data.curves.new("c", "CURVE"); c.dimensions = "3D"; c.bevel_depth = r; c.bevel_resolution = 1 if LOW[0] else 6; c.use_fill_caps = True; sp = c.splines.new("NURBS"); sp.points.add(len(pts) - 1)
     for i, p in enumerate(pts): sp.points[i].co = (*p, 1); sp.points[i].radius = 1 if r1 is None else 1 + (r1 / r - 1) * i / (len(pts) - 1)

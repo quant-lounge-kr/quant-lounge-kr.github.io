@@ -5,8 +5,8 @@ import * as G from "./engine";
 import { Drive } from "./drive";
 import { josa, pct, price, won } from "./fmt";
 import { Intro, Title } from "./intro";
-import { HOMES, img, loadGfx, type Play, Scene, seasonOf } from "./scene";
-import { beep, setSnd, snd } from "./sound";
+import { Actors, HOMES, img, loadGfx, type Play, Scene, seasonOf } from "./scene";
+import { beep, setBgm, setSnd, sfx, snd, tempo } from "./sound";
 import { CAST, MEMOS, NEWS } from "./story";
 import { Btn, Chips, Count, cx, Icon, Series, Sheet, Spark, spring, Up } from "./ui";
 import { ASSETS, ESTATES, estateFrom, estatePrice, type Group, LAST, monthOf, RIDES, yearOf } from "./world";
@@ -21,8 +21,11 @@ const when = (t: number) => `${yearOf(t)}.${String(monthOf(t)).padStart(2, "0")}
 interface Px { s: S; act: (f: (s: S) => void) => void; toast: (t: string) => void }
 
 function Meter({ n, i, v, warn, hint, tap }: { n: string; i: string; v: number; warn?: boolean; hint: string; tap: (t: string) => void }) {
+  const was = useRef(v), [d, setD] = useState<{ id: number; x: number } | null>(null);
+  useEffect(() => { const x = Math.round(v) - Math.round(was.current); was.current = v; if (!x) return; setD({ id: Date.now(), x }); const h = setTimeout(() => setD(null), 1700); return () => clearTimeout(h); }, [v]);
   return <motion.button type="button" className={cx("meter", i, warn && "warn")} whileTap={{ scale: .92 }} onClick={() => tap(`${n} ${Math.round(v)} · ${hint}`)} aria-label={`${n} ${Math.round(v)}. ${hint}`}>
-    <span className="dial"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx={22} cy={22} r={19} /><motion.circle cx={22} cy={22} r={19} className="arc" pathLength={100} strokeDasharray="100 100" animate={{ strokeDashoffset: 100 - v }} transition={spring} /></svg><b>{Math.round(v)}</b></span><small>{n}</small></motion.button>;
+    <span className="dial"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx={22} cy={22} r={19} /><motion.circle cx={22} cy={22} r={19} className="arc" pathLength={100} strokeDasharray="100 100" animate={{ strokeDashoffset: 100 - v }} transition={spring} /></svg><b>{Math.round(v)}</b>
+      <AnimatePresence>{d && <motion.em key={d.id} className={(n === "피로" ? d.x < 0 : d.x > 0) ? "plus" : "minus"} aria-hidden="true" initial={{ y: 8, scale: .4, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -8, opacity: 0 }} transition={spring}>{d.x > 0 ? "+" : ""}{d.x}</motion.em>}</AnimatePresence></span><small>{n}</small></motion.button>;
 }
 
 function Home({ s, act, toast, drive, go, play, played: done }: Px & { drive: () => void; go: (t: Tab) => void; play: Play | null; played: () => void }) {
@@ -32,7 +35,7 @@ function Home({ s, act, toast, drive, go, play, played: done }: Px & { drive: ()
   const put = (a: G.Act) => { beep(330, .05); act((x) => { const p = x.plan.slice(0, n); if (p.length >= n) p.pop(); p.push(a); x.plan = p; }); };
   const home = HOMES[tier];
   return <div className="home">
-    <div className="stage"><Scene month={monthOf(s.t)} home={home} ride={s.ride} tired={s.tired >= 70 || !!s.sick} play={play} done={done} />
+    <div className="stage"><Scene month={monthOf(s.t)} year={yearOf(s.t)} home={home} ride={s.ride} tired={s.tired >= 70 || !!s.sick} play={play} done={done} />
       {!play && <>{todo && <motion.button type="button" className="todo" whileTap={{ scale: .95 }} onClick={() => (todo.id === "drive" ? drive() : go(todo.id === "memo" ? "note" : todo.id === "stock" ? "invest" : "own"))}><small>할 일 {s.todo.length + 1}/{G.TODO.length}</small><b>{todo.t}</b></motion.button>}
       <motion.button type="button" className={cx("drive-b", played && "done")} disabled={played || !!s.sick} whileTap={{ scale: .93 }} onClick={drive}><Icon n="work" s={24} /><span>{played ? <>+{won(s.bonus)}원<small>다음 달에 받아요</small></> : <>직접 배송<small>30초 게임</small></>}</span></motion.button></>}
       <AnimatePresence mode="wait">{item && !play && <motion.article key={item[1]} className="news" initial={{ y: 26, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={spring}><h2>{item[1]}</h2><p>{item[2]}</p></motion.article>}</AnimatePresence></div>
@@ -100,7 +103,7 @@ function Own({ s, act, toast }: Px) {
 
 const REG: [keyof S["reg"], string, string][] = [["bro", "동생 지훈", "2003년, 카드 빚"], ["mom", "엄마", "2009년 봄"], ["gi", "기철이 형", "2013년 겨울"]];
 function Note({ s, act, toast, reset }: Px & { reset: () => void }) {
-  const [on, setOn] = useState(snd.on), [ask, setAsk] = useState(false);
+  const [on, setOn] = useState(snd.on), [bgm, setMus] = useState(snd.bgm), [ask, setAsk] = useState(false);
   const memos = MEMOS.filter((m) => s.t >= m.from - 12 && (s.t <= m.until || s.memo.includes(m.id))).sort((a, b) => Number(s.t > a.until) - Number(s.t > b.until) || a.until - b.until);
   const years = s.hist.map((v, i) => [i, v] as const).filter(([i]) => i % 12 === 11 || i === s.hist.length - 1).reverse();
   return <>
@@ -108,28 +111,29 @@ function Note({ s, act, toast, reset }: Px & { reset: () => void }) {
     <section className="card"><header className="row"><h2>기억 수첩</h2><span className="piece">기억 조각 {s.piece}</span></header><p className="mut">조각을 쓰면 흐릿한 기억이 또렷해져요. 지식을 20 올릴 때마다 하나 생겨요.</p>
       <ul className="memos">{memos.map((m) => { const open = s.memo.includes(m.id), past = s.t > m.until; return <li key={m.id} className={cx(open && "open", past && "past")}><AnimatePresence mode="wait" initial={false}>{open ? <motion.div key="o" initial={{ filter: "blur(9px)", opacity: .3 }} animate={{ filter: "blur(0px)", opacity: 1 }} transition={{ duration: .7 }}><b>{m.dim}</b><p>{m.clear(s)}</p></motion.div> : <motion.div key="c" className="dim" exit={{ opacity: 0 }}><b>{m.dim}</b><p aria-hidden="true">기억이 날 듯 말 듯 하다. 무언가 크게 오르고 내렸던 것 같은데</p><Btn kind="sun" off={s.piece < m.cost} onClick={() => act((x) => { const e = G.openMemo(x, m.id); if (e) toast(e); else beep(700, .5, "sine", .12, 1400); })}>조각 {m.cost}개로 펼치기</Btn></motion.div>}</AnimatePresence></li>; })}</ul></section>
     <section className="card"><h2>내 순자산</h2><Series key={s.t} data={s.hist} from={0} fmt={(v) => won(v) + "원"} name="순자산" /><details><summary>해마다 표로 보기</summary><table><thead><tr><th>때</th><th>순자산</th></tr></thead><tbody>{years.map(([i, v]) => <tr key={i}><td >{when(i)}</td><td >{won(v)}원</td></tr>)}</tbody></table></details></section>
-    <section className="card row wrap"><Btn onClick={() => { setSnd(!on); setOn(!on); }}>소리 {on ? "끄기" : "켜기"}</Btn><Btn onClick={() => setAsk(true)}>제목 화면으로</Btn></section>
+    <section className="card row wrap"><Btn onClick={() => { setSnd(!on); setOn(!on); }}>효과음 {on ? "끄기" : "켜기"}</Btn><Btn onClick={() => { setBgm(!bgm); setMus(!bgm); }}>음악 {bgm ? "끄기" : "켜기"}</Btn><Btn onClick={() => setAsk(true)}>제목 화면으로</Btn></section>
     <Sheet open={ask} close={() => setAsk(false)} title="제목 화면으로"><h2>제목 화면으로 갈까요?</h2><p className="mut">지금까지 한 건 저장돼 있어요. ‘이어서 하기’로 돌아올 수 있어요.</p><div className="two-b"><Btn onClick={() => setAsk(false)}>계속하기</Btn><Btn kind="ink" onClick={reset}>나가기</Btn></div></Sheet>
   </>;
 }
 
 function EventSheet({ s, act, hold }: { s: S; act: Px["act"]; hold: boolean }) {
-  const [res, setRes] = useState<{ e: string; t: string } | null>(null), id = res?.e ?? (hold ? null : s.ev), keep = useRef(id), box = useRef<HTMLDivElement>(null); if (id) keep.current = id;
-  useEffect(() => { if (id) box.current?.focus({ preventScroll: true }); }, [id, res]);
+  const [res, setRes] = useState<{ e: string; t: string; good: boolean } | null>(null), id = res?.e ?? (hold ? null : s.ev), keep = useRef(id), box = useRef<HTMLDivElement>(null); if (id) keep.current = id;
+  useEffect(() => { if (id) box.current?.focus({ preventScroll: true }); }, [id, res]); useEffect(() => { if (id && !res) sfx("event"); }, [id]);
   const e = keep.current ? G.evOf(keep.current) : null; if (!e) return null; const [who, name] = CAST[e.id];
   return <AnimatePresence>{id && <motion.div key={e.id} className={cx("vn", e.tag.startsWith("후회") && "hot")} role="dialog" aria-modal="true" aria-label={e.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
     <h2 className="vn-t"><small>{e.tag}</small>{e.title}</h2>
-    <div className="vn-p"><motion.img src={img(who)} alt="" initial={{ y: 60, scale: .9, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 240, damping: 22, delay: .08 }} /></div>
+    <div className="vn-p"><Actors who={[who]} react={res ? (res.good ? "good" : "bad") : null} /></div>
     <div className="vn-b" ref={box} tabIndex={-1}><span className="plate">{name}</span><AnimatePresence mode="wait" initial={false}>{res ? <motion.div key="r" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}><p className="story">{res.t}</p><Btn kind="sun" className="wide" onClick={() => setRes(null)}>새벽으로 돌아가기</Btn></motion.div>
-      : <motion.div key="q" exit={{ opacity: 0 }} transition={{ duration: .12 }}><p className="story">{e.text}</p><div className="opts">{e.opts.map((o, i) => { const ok = !o.ok || o.ok(s); return <motion.button key={o.t} type="button" disabled={!ok} whileTap={ok ? { scale: .97 } : undefined} onClick={() => { beep(500, .08); let t = ""; act((x) => { t = G.choose(x, i); }); setRes({ e: e.id, t }); }}><b>{o.t}</b>{(o.sub || !ok) && <small>{ok ? o.sub : `${o.sub ? o.sub + " · " : ""}${o.no}`}</small>}</motion.button>; })}</div></motion.div>}</AnimatePresence></div>
+      : <motion.div key="q" exit={{ opacity: 0 }} transition={{ duration: .12 }}><p className="story">{e.text}</p><div className="opts">{e.opts.map((o, i) => { const ok = !o.ok || o.ok(s); return <motion.button key={o.t} type="button" disabled={!ok} whileTap={ok ? { scale: .97 } : undefined} onClick={() => { beep(500, .08); let t = "", good = true; const was = Object.values(s.reg).filter((r) => r === "saved").length; act((x) => { const v = (y: S) => Math.log(Math.max(1e5, G.worthOf(y))) * 6 + (y.fam + y.trust + y.net + y.know + y.body) / 10 - y.tired / 20 + REG.reduce((a, [k]) => a + (y.reg[k] === "saved" ? 9 : y.reg[k] === "lost" ? -9 : 0), 0), a = v(x); t = G.choose(x, i); good = e.tag.startsWith("후회") ? Object.values(x.reg).filter((r) => r === "saved").length > was : v(x) >= a - .02; }); sfx(good ? "good" : "bad"); setRes({ e: e.id, t, good }); }}><b>{o.t}</b>{(o.sub || !ok) && <small>{ok ? o.sub : `${o.sub ? o.sub + " · " : ""}${o.no}`}</small>}</motion.button>; })}</div></motion.div>}</AnimatePresence></div>
   </motion.div>}</AnimatePresence>;
 }
 
 function Ending({ s, more, again }: { s: S; more: () => void; again: () => void }) {
   const e = G.ending(s), [msg, setMsg] = useState("");
   const share = async () => { const text = `두 번째 새벽 — ${e.title}\n순자산 ${won(e.worth)}원 · 지킨 사람 ${e.saved}/3\nhttps://quant-lounge-kr.github.io/dawn/`; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); setMsg("복사했어요. 붙여 넣으면 돼요"); } } catch (x) { if ((x as Error).name !== "AbortError") setMsg("이 기기에서는 보낼 수 없어요"); } };
+  useEffect(() => { sfx("party"); }, []);
   const crew = ["me", ...REG.map(([k]) => k).filter((k) => s.reg[k] === "saved")];
-  return <main className="ending"><div className="crew" style={{ ["--n" as string]: crew.length }}>{crew.map((k, i) => <motion.img key={k} src={img(k)} alt="" initial={{ y: 120, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 180, damping: 18, delay: .25 + i * .18 }} />)}</div><motion.div className="label" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 160, damping: 20 }}>
+  return <main className="ending"><div className="crew"><Actors who={crew} crew /></div><motion.div className="label" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 160, damping: 20 }}>
     <p className="mut">1998.01 → 2026.12</p><h1>{e.title}</h1><p>{e.sub}</p><p className="price"><Count v={e.worth} />원</p><Series data={s.hist.slice(0, LAST + 1)} from={0} fmt={(v) => won(v) + "원"} name="순자산" />
     <ul className="regs">{REG.map(([k, n, d]) => <li key={k} className={s.reg[k]}><span className="face"><img src={img(k)} alt="" /></span><div className="grow"><b>{n}</b><small>{d}</small></div><em>{s.reg[k] === "saved" ? "지켰다" : "놓쳤다"}</em></li>)}</ul><p className="story">{e.heart}</p>
     <dl className="kv"><div><dt>직접 나른 상자</dt><dd >{s.drops.toLocaleString()}개</dd></div><div><dt>한 번에 가장 많이</dt><dd >{s.best}개</dd></div></dl></motion.div>
@@ -143,6 +147,7 @@ function Game({ first, leave, again }: { first: S; leave: () => void; again: (s:
   const tm = useRef(0), toast = useCallback((t: string) => { setMsg({ id: Date.now(), t }); clearTimeout(tm.current); tm.current = window.setTimeout(() => setMsg(null), 2400); }, []);
   const go = useCallback((t: Tab) => { setTab(t); body.current?.scrollTo(0, 0); }, []);
   const next = (many: boolean) => { if (cur.current.ev) { ended(); return; } let k = 1; const o = cur.current, plan = o.sick ? ["rest" as const] : o.plan.slice(0, G.slots(o)); act((x) => { if (many) k = G.skip(x, 6); else G.nextMonth(x); }); const x = cur.current; beep(x.last!.after >= x.last!.before ? 440 : 260, .12); if (x.last!.bad) toast(x.last!.notes[0] || "몸이 무거워요"); else if (many) toast(`${k}달이 지났어요`); { const pay = x.last!.lines.filter(([n]) => n.includes("배송")).reduce((a, [, v]) => a + v, 0), id = Date.now(); setPlay({ id, plan, many, caps: { work: pay > 0 ? `+${won(pay)}원` : "배송 출발!", study: "지식이 늘었어요", body: "힘이 세졌어요", people: "더 친해졌어요", home: "집밥이 최고!", rest: "푹 쉬었어요" } }); clearTimeout(over.current); over.current = window.setTimeout(ended, 5000); } if (tab !== "home") go("home"); else body.current?.scrollTo({ top: 0, behavior: "smooth" }); };
+  useEffect(() => { tempo.bpm = drive ? 104 : 76; }, [drive]);
   const worthMini = (score: number) => G.workPay(s, 1) * Math.min(1.6, score / 26);
   if (s.over && !s.free && !play) return <Ending s={s} more={() => act((x) => { x.free = true; x.over = false; })} again={() => again(s)} />;
   const p = { s, act, toast };

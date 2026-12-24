@@ -5,22 +5,29 @@ def person(par, skin=SKIN, hair="#2b1d18", style="short", top="#3d6fd1", low="#2
     p = node(par=par, sc=sc); sk = mat(skin, .5, sss=.25); hm = mat(hair, .55); tm = mat(top, .75); lm = mat(low, .8); dark = mat("#22161a", .25, coat=.6)
     # 다리·몸
     for x in (-.17, .17):
-        g = part(node((x, 0, .46), par=p), "legL" if x < 0 else "legR"); cyl((0, 0, -.21), .135, .42, lm, par=g, r2=.15); box((0, -.06, -.4), (.24, .38, .14), "#f4efe6" if not old else "#7a5a48", .07, par=g)
+        g = part(node((x, 0, .46), par=p), "legL" if x < 0 else "legR"); cyl((0, 0, -.21), .135, .42, lm, par=g, r2=.15); box((0, -.06, -.4), (.24, .38, .14), "#f4efe6" if not old else "#7a5a48", .07, par=g); box((0, -.06, -.45), (.25, .4, .05), "#c9b8a8" if not old else "#4f382c", .02, par=g); ring((0, 0, -.3), .142, .022, low, par=g)
     ball((0, 0, .72), .39, tm, (1, .82, 1.08), par=p); ball((0, 0, .5), .355, tm, (1, .85, .6), par=p)
     if vest:
         v = ball((0, 0, .74), .408, mat(vest, .6), (1, .84, 1.02), par=p); cut(v, box((0, -.4, .8), (.2, .5, 1.4), "#fff", 0, par=p)); ring((0, 0, .66), .392, .028, mat("#f7f7ee", .25, glow=.25), par=p, sc=(1.02, .85, 1))
+    ring((0, -.01, 1.07), .235, .05, tm, (6, 0, 0), p, (1.05, 1, 1)); ring((0, 0, .42), .325, .03, mat(low, .8), par=p, sc=(1.02, .87, 1))
+    if vest:
+        for x in (-.2, .2): box((x, -.352, .53), (.17, .05, .13), mat(vest, .6), .025, (4, 0, x * 60), par=p); box((x, -.38, .575), (.18, .03, .035), "#ffffff", .01, (4, 0, x * 60), par=p)
+        box((.2, -.352, .84), (.13, .02, .08), "#fff8ea", .01, (-8, 0, 22), par=p)
+    elif style != "part":
+        for z in (.82, .68, .54): ball((0, -.335 + abs(z - .68) * .12, z), .026, mat("#fff3df", .5), par=p)
     # 팔
     def armt(a, b, c):
-        g = part(node(a, par=p), "armL" if a[0] < 0 else "armR"); f = lambda q: tuple(u - v for u, v in zip(q, a)); tube([(0, 0, 0), f(b), f(c)], .112, tm, g, .1); ball(f(c), .115, sk, par=g); ball((0, 0, 0), .125, tm, par=g)
+        g = part(node(a, par=p), "armL" if a[0] < 0 else "armR"); f = lambda q: tuple(u - v for u, v in zip(q, a)); tube([(0, 0, 0), f(b), f(c)], .112, tm, g, .1); ball(f(c), .115, sk, par=g); ball((0, 0, 0), .125, tm, par=g); d = (Vector(f(c)) - Vector(f(b))).normalized(); w = Vector(f(c)) - d * .1; q = d.to_track_quat("Z", "Y").to_euler(); ring(tuple(w), .098, .026, mat("#fff3df" if vest else top, .7), [math.degrees(v) for v in q], g); ball(tuple(Vector(f(c)) + Vector((-.07 if a[0] > 0 else .07, -.07, .03))), .045, sk, par=g)
     L = {"down": ((-.34, 0, .92), (-.52, -.03, .72), (-.47, -.1, .47)), "wave": ((-.34, 0, .92), (-.66, -.08, .95), (-.72, -.14, 1.34)), "hold": ((-.33, -.05, .9), (-.5, -.26, .68), (-.25, -.5, .66)), "chin": ((-.34, 0, .92), (-.5, -.28, .72), (-.2, -.47, 1.0))}
     l = L[arm]; r = L["hold" if arm == "hold" else "down"]; armt(*l); armt(*[(-a, b, c) for a, b, c in r])
     # 머리
     h = part(node((0, -.02, 1.6), par=p), "head"); ball((0, 0, 0), .56, sk, (1.04, .95, .95), par=h)
     for x in (-1, 1): ball((x * .575, .02, -.04), .105, sk, (.6, 1, 1.1), par=h)
     ball((0, -.545, -.08), .05, mat("#e79f77", .5, sss=.3), (1, .8, .8), par=h)
+    ey = part(node((0, 0, .02), par=h), "eyes")
     for x in (-.2, .2):
         if eyes == "dot":
-            ball((x, -.497, .02), .066, dark, (.85, .45, 1.15), par=h); ball((x - .02, -.53, .05), .019, mat("#ffffff", .2, glow=1), par=h)
+            ball((x, -.497, 0), .072, dark, (.86, .45, 1.18), par=ey); ball((x - .022, -.533, .034), .023, mat("#ffffff", .2, glow=1), par=ey); ball((x + .02, -.531, -.032), .011, mat("#ffffff", .2, glow=1), par=ey)
         elif eyes == "smile": tube([(x - .08, -.505, 0), (x, -.525, .062), (x + .08, -.505, 0)], .017, dark, h)
         elif eyes == "closed": tube([(x - .08, -.505, .03), (x, -.525, -.02), (x + .08, -.505, .03)], .017, dark, h)
         if tired: tube([(x - .06, -.51, -.09), (x, -.52, -.115), (x + .06, -.51, -.09)], .012, mat("#b9785f", .6), h)
@@ -29,10 +36,14 @@ def person(par, skin=SKIN, hair="#2b1d18", style="short", top="#3d6fd1", low="#2
     if glasses:
         for x in (-.2, .2): ring((x, -.56, .015), .125, .014, "#3a2c2c", (90, 0, 0), h)
         tube([(-.08, -.565, .03), (0, -.585, .045), (.08, -.565, .03)], .012, "#3a2c2c", h)
+    mo = part(node((0, -.5, -.24), par=h), "mouth"); tk = part(node((0, -.49, -.245), par=h), "talk")  # talk: 말할 때 벌어지는 입
+    ball((0, 0, 0), .085, mat("#8c2f35", .4), (1, .5, .9), par=tk); ball((0, -.03, -.04), .05, mat("#ef7f7a", .4), (1.1, .4, .6), par=tk); ball((0, -.035, .035), .05, mat("#ffffff", .3), (1.15, .3, .3), par=tk)
+    H = h; h = node((0, .5, .24), par=mo)
     if mouth == "smile": tube([(-.09, -.508, -.22), (0, -.512, -.265), (.09, -.508, -.22)], .017, dark, h)
     elif mouth == "open": ball((0, -.49, -.245), .08, mat("#8c2f35", .4), (1.15, .5, .85), par=h); ball((0, -.525, -.215), .05, mat("#ffffff", .3), (1.3, .3, .3), par=h)
     elif mouth == "flat": tube([(-.07, -.51, -.24), (0, -.515, -.24), (.07, -.51, -.24)], .016, dark, h)
     elif mouth == "sad": tube([(-.08, -.505, -.27), (0, -.51, -.23), (.08, -.505, -.27)], .017, dark, h)
+    h = H
     # 머리카락
     if style != "bald":
         c = ball((0, .035, .045 if not cap else -.02), .605 if not cap else .6, hm, (1.03, .98, .985), par=h)
@@ -41,7 +52,7 @@ def person(par, skin=SKIN, hair="#2b1d18", style="short", top="#3d6fd1", low="#2
         if style in ("short", "part", "bowl"): cut(c, box((0, .1, -.62), (2, 1.6, .62), "#fff", .1, par=h))
         if style == "short" and not cap:
             for a, z, r in ((-.3, .33, .15), (-.1, .38, .17), (.12, .37, .16), (.32, .3, .14)): ball((a, -.42 + abs(a) * .3, z), r, hm, (1.1, .7, .75), (0, a * 60, 0), par=h)
-            ball((.1, 0, .63), .14, hm, (1.3, 1, .7), (0, 25, 0), par=h)
+            ball((.1, 0, .6), .1, hm, (1.3, 1, .7), (0, 25, 0), par=h)
         if style == "part": ball((-.16, -.38, .4), .24, hm, (1.5, .62, .6), (0, -14, 0), par=h); ball((.3, -.34, .36), .16, hm, (1.1, .7, .8), (0, 34, 0), par=h)
         if style == "bowl":
             for a in (-.36, -.2, -.02, .16, .33): ball((a, -.43 + abs(a) * .3, .27), .135, hm, (.95, .6, 1.1), par=h)
@@ -78,6 +89,7 @@ WHO = {
     "kid": dict(style="bob", hair="#2e2020", top="#ff9db0", low="#6ea4e0", arm="wave", mouth="open", sc=.78),
 }
 def dog(par):
+    par = part(node(par=par), "head") if LOW[0] else par
     f = mat("#e8b878", .8); w = mat("#fff3e0", .8); d = mat("#22161a", .25, coat=.6)
     ball((0, .1, .4), .34, f, (.9, 1.1, .95), par=par); ball((0, -.18, .36), .22, w, (.9, .6, 1.1), par=par); ball((0, -.18, .92), .36, f, (1.05, .95, .92), par=par); ball((0, -.47, .82), .16, w, (1.15, .8, .8), par=par); ball((0, -.6, .87), .06, d, (1.2, .7, .8), par=par)
     for s in (-1, 1):

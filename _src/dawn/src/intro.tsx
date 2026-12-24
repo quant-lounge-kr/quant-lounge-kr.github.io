@@ -1,7 +1,7 @@
 import { animate, createScope, createTimeline, stagger, utils } from "animejs";
 import { useEffect, useRef, useState } from "react";
 import { Btn } from "./ui";
-import { img } from "./scene";
+import { img, TitleArt } from "./scene";
 import { won } from "./fmt";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,7 +14,6 @@ export function Title({ go, cont, hall }: { go: () => void; cont?: { label: stri
     if (calm()) return;
     const sc = createScope({ root: el }).add(() => {
       createTimeline({ defaults: { ease: "outExpo" } })
-        .add(".t-art", { translateY: [70, 0], scale: [1.12, 1], duration: 1900 }, 0)
         .add(".t-ch", { translateY: [-360, 0], rotate: () => [utils.random(-40, 40), utils.random(-5, 5)], opacity: [0, 1], duration: 1000, delay: stagger(100), ease: "outBounce" }, 250)
         .add(".t-in", { translateY: [24, 0], opacity: [0, 1], duration: 700, delay: stagger(90) }, 1250);
       animate(".t-row", { translateY: [0, -6], duration: 1600, delay: stagger(300, { start: 2300 }), loop: true, alternate: true, ease: "inOutSine" });
@@ -22,7 +21,7 @@ export function Title({ go, cont, hall }: { go: () => void; cont?: { label: stri
     return () => sc.revert();
   }, []);
   return <main ref={el} className="title">
-    <i className="cloud c1" /><i className="cloud c2" /><img className="t-art" src={img("title")} alt="" />
+    <TitleArt />
     <h1 aria-label="두 번째 새벽">{["두번째", "새벽"].map((w) => <span key={w} className="t-row" aria-hidden="true">{[...w].map((c, i) => <span key={i} className="t-ch">{c}</span>)}</span>)}</h1>
     <div className="t-foot"><p className="t-in">새벽배송 기사, 1998년으로 돌아가다</p>
       {cont && <div className="t-in"><Btn kind="sun" className="wide" onClick={cont.on}>이어서 하기 <small>{cont.label}</small></Btn></div>}

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { beep } from "./sound";
+import { beep, buzz, sfx } from "./sound";
 import { Btn, cx, Icon } from "./ui";
 import { won } from "./fmt";
 import { useGfx } from "./scene";
@@ -25,18 +25,18 @@ export function Drive({ done, quit, worth }: { done: (boxes: number, score: numb
   const hit = useCallback((d: string) => {
     if (phase !== "go" || performance.now() < g.current.lock) return;
     const b = q[0], right = away.includes(b.to) ? "desk" : b.to, s = g.current;
-    if (d !== right) { s.combo = 0; g3?.porch?.miss(); s.lock = performance.now() + 450; setBad(d); setTimeout(() => setBad(null), 420); beep(150, .18, "sawtooth", .07); draw((x) => x + 1); return; }
+    if (d !== right) { s.combo = 0; g3?.porch?.miss(); buzz([30, 40, 30]); s.lock = performance.now() + 450; setBad(d); setTimeout(() => setBad(null), 420); beep(150, .18, "sawtooth", .07); draw((x) => x + 1); return; }
     s.combo++; s.max = Math.max(s.max, s.combo); s.boxes++; const p = (b.rush ? 2 : 1) * (1 + Math.min(1, s.combo * .06)); s.score += p;
     setPop({ id: b.id, t: s.combo > 2 ? `${s.combo}연속` : b.rush ? "급송!" : "딩동" }); if (d !== "desk") setLit((l) => ({ ...l, [d]: (l[d] || 0) + 1 }));
-    g3?.porch?.hit(d); beep(520 + Math.min(12, s.combo) * 45, .09);
+    g3?.porch?.hit(d, s.combo); buzz(12); if (d !== "desk") sfx("bell"); if (s.combo % 10 === 0) sfx("good"); beep(520 + Math.min(12, s.combo) * 45, .09);
     const nq = [q[1], q[2], mk(q[2].to)]; setQ(nq);
     setAway((a) => { const n = a.filter((x) => x !== b.to); return s.boxes > 3 && n.length < 4 && Math.random() < .3 ? [...n, pick(nq[0].to)] : n; });
   }, [phase, q, away]);
   const g3 = useGfx(), root = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const h = host.current, r = root.current; if (!g3 || !h || !r) return; const old = g3.host; g3.mount(h, "porch");
+    const h = host.current, r = root.current; if (!g3 || !h || !r) return; g3.mount(h, "porch");
     const lay = () => { const o = r.getBoundingClientRect(); g3.porch!.lay(o.width, o.height, [...r.querySelectorAll<HTMLElement>("[data-d]")].map((e) => [e.dataset.d!, e.getBoundingClientRect()]), r.querySelector(".belt")!.getBoundingClientRect(), o.left, o.top); };
-    lay(); const ro = new ResizeObserver(lay); ro.observe(r); return () => { ro.disconnect(); g3.unmount(h); if (old?.isConnected) g3.mount(old, "stage"); };
+    lay(); const ro = new ResizeObserver(lay); ro.observe(r); return () => { ro.disconnect(); g3.unmount(h); };
   }, [g3]);
   const k = 1 - left / TIME, s = g.current;
   return <motion.div ref={root} className={cx("drive", g3 && "g3")} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="직접 배송" style={{ background: `linear-gradient(color-mix(in oklab, #2b2466, #7d6fe0 ${Math.round(k * 100)}%), color-mix(in oklab, #51408f, #ffb08a ${Math.round(k * 100)}%))` }}>
