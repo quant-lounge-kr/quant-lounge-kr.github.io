@@ -249,7 +249,7 @@ export class Gfx {
   loop = (n: number) => {
     this.raf = requestAnimationFrame(this.loop); const st = this.mode === "stage", busy = !st || this.stage.busy; if (document.hidden) { this.last = n; return; }
     if (this.calm && this.mode !== "porch") { if (this.stage.dirty) { this.stage.dirty = false; this.redraw(); } return; } if (!busy && (this.skip = !this.skip)) return;
-    const ms = this.last ? n - this.last : 16; this.last = n; if (busy && ms < 400) { this.slow = this.slow * .95 + ms * .05; if (this.slow > 30) { this.slow = 16; if (this.ratio > 1) { this.ratio = max(1, this.ratio - .5); this.gl.setPixelRatio(this.ratio); this.fit(); } else if (this.gl.shadowMap.enabled) { this.gl.shadowMap.enabled = false; Object.values(MAT).forEach((m) => { m.needsUpdate = true; }); } } } const dt = min(.06, ms / 1000); this.clock += dt; this.draw(this.clock, dt);
+    const ms = this.last ? n - this.last : 16; this.last = n; if (busy && ms < 400) { this.slow = this.slow * .95 + ms * .05; if (this.slow > 30) { this.slow = 16; if (this.ratio > 1) { this.ratio = max(1, this.ratio - .5); this.gl.setPixelRatio(this.ratio); this.fit(); } else if (this.gl.shadowMap.enabled) { this.gl.shadowMap.enabled = false; Object.values(MAT).forEach((m) => { m.needsUpdate = true; }); } } } const dt = min(this.stage.run ? .2 : .06, ms / 1000); this.clock += dt; this.draw(this.clock, dt);
   };
 }
 export async function boot(base: string, v: string) {

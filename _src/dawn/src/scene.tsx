@@ -23,6 +23,7 @@ export const Scene = memo(function Scene({ month, year, home, ride, tired, play,
   const s = seasonOf(month), g = useGfx(), host = useRef<HTMLDivElement>(null), [cap, setCap] = useState<{ k: string; a: ActId } | null>(null), bits = useMemo(() => { const r = rng(5); return Array.from({ length: 22 }, () => ({ left: `${r() * 104}%`, d: 5 + r() * 6, o: -r() * 11, z: .5 + r() * .8 })); }, []);
   useEffect(() => { const h = host.current; if (!g || !h) return; g.mount(h, "stage"); return () => g.unmount(h); }, [g]);
   useEffect(() => { g?.stage.set({ month, year, home, ride, tired }); }, [g, month, year, home, ride, tired]);
+  useEffect(() => { if (g && !play && g.stage.run) g.stage.stop(); }, [g, play]);  // 느린 기기에서 시간이 넘으면 장면도 함께 끝낸다
   useEffect(() => {
     if (!play || play.id <= seen) return; seen = play.id; if (!g || g.calm || !play.plan.length) { done?.(); return; }
     const acts = [...new Set(play.plan)]; g.stage.play(play.plan, play.many, (i) => { setCap(i < 0 ? null : { k: `${play.id}-${i}`, a: acts[i] }); if (i >= 0) { if (i) sfx("whoosh"); sfx(acts[i]); } }, () => { setCap(null); done?.(); });
