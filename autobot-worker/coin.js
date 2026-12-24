@@ -488,7 +488,7 @@ var Watch = class extends DurableObject {
   }
   async tick() {
     if (Date.now() - (this.feed.get("okx")?.seen ?? 0) > 24e4) await this.load("okx", []).then(() => this.note("okx", true), () => this.note("okx", false));
-    if (Date.now() - this.saved > 24e4) this.flush();
+    this.flush();
     await this.wake();
   }
   /** 1달러 = ? 원. 앱과 같은 곳에서 3시간마다 받는다 */

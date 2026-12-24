@@ -223,7 +223,8 @@ export class Watch extends DurableObject<Env> {
   }
   async tick() {
     if (Date.now() - (this.feed.get("okx")?.seen ?? 0) > 240_000) await this.load("okx", []).then(() => this.note("okx", true), () => this.note("okx", false));
-    if (Date.now() - this.saved > 240_000) this.flush();
+    // 볼 알림이 없으면 서버가 곧 잠들어 기억을 잃으므로 그때그때 저장한다
+    this.flush();
     await this.wake();
   }
   /** 1달러 = ? 원. 앱과 같은 곳에서 3시간마다 받는다 */
