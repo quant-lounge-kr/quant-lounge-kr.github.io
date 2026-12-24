@@ -16,7 +16,9 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data.json(); } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.title || "가격 알림", { body: d.body || "", tag: d.tag || "price", renotify: true, icon: "./icon-192.png", badge: "./icon-192.png" }));
+  // 앱이 열려 있으면 말로 읽을 수 있게 알려 준다
+  const tell = self.clients.matchAll({ type: "window" }).then((cs) => { const c = cs.find((x) => x.visibilityState === "visible") || cs[0]; if (c) c.postMessage({ t: "push", title: d.title || "", body: d.body || "", tag: d.tag || "" }); }).catch(() => {});
+  e.waitUntil(Promise.all([tell, self.registration.showNotification(d.title || "가격 알림", { body: d.body || "", tag: d.tag || "price", renotify: true, icon: "./icon-192.png", badge: "./icon-192.png" })]));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

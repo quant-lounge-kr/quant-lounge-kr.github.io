@@ -1,6 +1,6 @@
 // 알림 · 자산 · 설정
-import { useEffect, useMemo, useState } from "react";
-import { alertValue, jumpPlaces, play } from "./alerts";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { alertValue, jumpPlaces, play, sample } from "./alerts";
 import { Area, AreaChart, ChartTooltip, Grid, PieCenter, PieChart, PieSlice, YAxis } from "./charts";
 import * as F from "./fmt";
 import { exOf, localOnly, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
@@ -11,6 +11,8 @@ import { canPrem, goodRule, KINDS, met, ruleText, signed, type Kind } from "./ru
 import { dayOf, realized } from "./history";
 import { clean, getState, setSetting, toggleFav, uid, update, useStore, type Alert, type AlertDir, type Holding, type Sale, type Settings } from "./store";
 import { Chips, Coin, Icon, motion, nav, Rate, Seg, Sheet, toast, Toggle, tone, type View } from "./ui";
+import { canRecord, dropClip, MAX, record, useClips, type Dir } from "./mic";
+import { canSpeak, hush } from "./voice";
 
 const EVERY = [{ id: "0", label: "한 번" }, { id: "1", label: "1분마다" }, { id: "5", label: "5분마다" }, { id: "60", label: "1시간마다" }] as const;
 const everyText = (n: number) => (n ? `${n === 60 ? "1시간" : n + "분"} 간격으로 반복` : "한 번만");
@@ -512,6 +514,48 @@ export function AssetsView() {
 const Line = ({ t, d, children }: { t: string; d?: string; children: React.ReactNode }) => (
   <div className="line"><div><b>{t}</b>{d && <small>{d}</small>}</div>{children}</div>
 );
+/** 오를 때·내릴 때 나올 말을 듣고, 내 목소리로 바꾼다 */
+function MyVoice({ d }: { d: Dir }) {
+  const mine = !!useClips()[d];
+  const [left, setLeft] = useState(0);
+  const stop = useRef<(() => void) | null>(null), gone = useRef(false);
+  const name = d === "up" ? "오를 때" : "내릴 때";
+  useEffect(() => ((gone.current = false), () => ((gone.current = true), stop.current?.())), []);
+  useEffect(() => {
+    if (!left) return;
+    const id = setTimeout(() => setLeft((n) => Math.max(1, n - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [left]);
+  const start = async () => {
+    hush();
+    setLeft(MAX);
+    try {
+      stop.current = await record(d, (r) => {
+        stop.current = null;
+        setLeft(0);
+        if (gone.current) return;
+        if (r === "ok") toast("녹음했어요", "듣기를 눌러 확인해 보세요.");
+        else toast(r === "quiet" ? "소리가 안 들렸어요" : "녹음을 저장하지 못했어요", "다시 한 번 해 주세요.");
+      });
+      setLeft(MAX);
+      if (gone.current) stop.current();
+    } catch {
+      setLeft(0);
+      toast("마이크를 쓸 수 없어요", "마이크 사용을 허용한 뒤 다시 해 주세요.");
+    }
+  };
+  return (
+    <Line t={name} d={left ? `말해 보세요 · ${left}초` : mine ? "내 목소리" : "기본 목소리"}>
+      <span className="pair">
+        {left ? <button className="link" aria-label={name + " 녹음 멈추기"} onClick={() => stop.current?.()}>멈추기</button> : <>
+          <button className="link" aria-label={name + " 들어 보기"} onClick={() => sample(d)}>듣기</button>
+          {canRecord && <button className="link" aria-label={name + " 녹음"} onClick={start}>{mine ? "다시 녹음" : "녹음"}</button>}
+          {mine && <button className="link" aria-label={name + " 녹음 지우기"} onClick={() => void dropClip(d)}>지우기</button>}
+        </>}
+      </span>
+    </Line>
+  );
+}
 export function SettingsView() {
   const s = useStore((x) => x.settings);
   const pick = <K extends keyof Settings>(k: K) => (v: Settings[K]) => void setSetting(k, v);
@@ -557,6 +601,8 @@ export function SettingsView() {
       <h3>알림</h3>
       <section className="card lines">
         <Line t="알림음"><Seg small id="sound" label="알림음" value={s.sound} onChange={(v) => (setSetting("sound", v), play(v))} items={[{ id: "chime", label: "차임" }, { id: "bell", label: "벨" }, { id: "pulse", label: "펄스" }, { id: "off", label: "끔" }]} /></Line>
+        {(canSpeak || canRecord) && <Line t="음성으로 읽어 주기" d="앱이 열려 있을 때 알림을 말로 알려 줘요"><Toggle on={s.voice} onChange={(v) => (setSetting("voice", v), v ? sample("up") : hush())} label="음성으로 읽어 주기" /></Line>}
+        {s.voice && (canSpeak || canRecord) && (["up", "down"] as const).map((d) => <MyVoice key={d} d={d} />)}
         <Line t="폰을 잠가도 알림 받기" d="브리핑, 급등·급락도 알림 화면에 있어요"><span className="sub">{s.push ? "켜짐" : "꺼짐"}</span></Line>
         {!s.push && <Line t="휴대폰 알림창에도 표시" d="앱이 열려 있는 동안만 와요"><Toggle on={s.notify} onChange={askNotify} label="휴대폰 알림창에도 표시" /></Line>}
       </section>

@@ -1,9 +1,11 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
 import { exOf, hold, type ExId, getTicker, isNow, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
 import { pushOn } from "./push";
-import { met, moves, moveText, ringText, valueOf, type Rule } from "./rule";
+import { dirOf, met, moves, moveText, ringText, valueOf, type Rule } from "./rule";
 import { getState, subscribe, update, type Settings } from "./store";
 import { toast } from "./ui";
+import { loadClips, playClip } from "./mic";
+import { fresh, say } from "./voice";
 
 let ctx: AudioContext | null = null;
 /** 아이폰은 한 번 눌러야 소리를 낼 수 있다 */
@@ -20,26 +22,45 @@ const TONES: Record<string, [number, number, OscillatorType][]> = {
   bell: [[1175, 0, "triangle"], [1175, 0.35, "triangle"]],
   pulse: [[660, 0, "square"], [660, 0.12, "square"], [660, 0.24, "square"]],
 };
-export function play(kind: Settings["sound"]) {
+/** 오를 때는 통통 올라가고, 내릴 때는 미끄러지듯 내려가는 가락 */
+const TUNE = { up: [523, 659, 784, 1047, 1319], down: [1319, 1047, 880, 659, 523] };
+export function play(kind: Settings["sound"], dir?: "up" | "down") {
   if (kind === "off") return;
   unlock();
   if (!ctx) return;
-  for (const [f, at, type] of TONES[kind]) {
+  for (const [f, at, type] of dir ? TUNE[dir].map((f, i) => [f, i * 0.1, TONES[kind][0][2]] as const) : TONES[kind]) {
     const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
     o.type = type;
     o.frequency.value = f;
+    if (dir) o.frequency.exponentialRampToValueAtTime(f * (dir === "up" ? 1.06 : 0.86), t + 0.16);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(type === "square" ? 0.07 : 0.22, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === "pulse" ? 0.09 : 0.6));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === "pulse" ? 0.09 : dir ? 0.3 : 0.6));
     o.connect(g).connect(ctx.destination);
     o.start(t);
     o.stop(t + 0.7);
   }
 }
 
+/** 알림음 → 내 목소리(없으면 기본 말) → 내용 읽기 */
+function speak(title: string, body: string) {
+  const s = getState().settings, dir = dirOf(title + body);
+  play(s.sound, dir);
+  if (!s.voice) return;
+  const wait = s.sound === "off" ? 0 : 800;
+  if (dir) unlock();
+  const mine = playClip(ctx, dir, wait);
+  say(title, body, wait + (mine && mine + 150), !mine);
+}
+/** 들어 보기 */
+export function sample(dir: "up" | "down") {
+  fresh();
+  speak("BTC 100,000,000 KRW", `업비트 · 100,000,000 KRW ${dir === "up" ? "이상" : "이하"} 도달`);
+}
+
 async function ring(title: string, body: string, tag: string, local = false) {
   const s = getState().settings;
-  play(s.sound);
+  speak(title, body);
   toast(title, body);
   // 잠금 화면 알림을 켰으면 휴대폰 알림창은 서버가 맡는다 (두 번 뜨지 않게)
   if ((s.push ? local : s.notify) && "Notification" in window && Notification.permission === "granted") {
@@ -102,6 +123,7 @@ function surge(s: Settings, now: number) {
 }
 
 export function startAlerts() {
+  void loadClips();
   const held = new Map<ExId, () => void>();
   const need = () => {
     const s = getState();

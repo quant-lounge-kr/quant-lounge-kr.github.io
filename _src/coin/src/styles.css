@@ -225,3 +225,4 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
   .share { gap: 14px; padding: 14px; } .share li { font-size: 13.5px; gap: 6px; }
   .btn { padding: 0 10px; font-size: 15px; }
 }
+.pair { display: flex; gap: 10px; flex: none; }

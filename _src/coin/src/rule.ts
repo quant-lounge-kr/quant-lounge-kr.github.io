@@ -35,6 +35,9 @@ export function ringText(a: Rule, v: number, now: number, ex: string): { title: 
   };
 }
 
+/** 알림 글이 오른 소식인지 내린 소식인지 */
+export const dirOf = (text: string): "up" | "down" | undefined => (/이상 도달|급등/.test(text) ? "up" : /이하 도달|급락/.test(text) ? "down" : undefined);
+
 /* ---------- 급등·급락 ---------- */
 /** 어느 쪽 움직임을 어느 거래소에서 볼지. (기준 surge 가 0이면 모두 쉰다) */
 export interface Jump { up: boolean; down: boolean; upbit: boolean; bithumb: boolean }

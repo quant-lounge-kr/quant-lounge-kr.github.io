@@ -9,6 +9,7 @@ import { MarketView } from "./market-view";
 import { AlertForm, AlertsView, AssetForm, AssetsView, Pick, SettingsView, InstallGuide, Move, Sales, SellForm } from "./mine";
 import { startPush } from "./push";
 import { useStore } from "./store";
+import { startVoice } from "./voice";
 import { AnimatePresence, Icon, motion, MotionConfig, spring, toast, Toasts, useStack, type View } from "./ui";
 
 /** 로고 인트로: 시세 선이 그려지고, 끝에 '지금'을 뜻하는 점이 찍힌다 */
@@ -158,6 +159,7 @@ hold("upbit");
 void loadFx();
 setInterval(() => void loadFx(), 30 * 60_000);
 startAlerts();
+startVoice();
 startPush();
 startHistory();
 watchVersion();

@@ -48,6 +48,8 @@ export interface Settings {
   chart: "line" | "candle";
   home: "fav" | "ex" | "prem" | "cap";
   sound: "chime" | "bell" | "pulse" | "off";
+  /** 알림을 말로 읽어 주기 */
+  voice: boolean;
   notify: boolean;
   /** 폰을 잠가도 오는 알림 */
   push: boolean;
@@ -86,7 +88,7 @@ export const DEFAULTS: State = {
   days: [],
   settings: {
     theme: "system", awake: false, krw: true, color: "kr", chart: "line", home: "fav",
-    sound: "chime", notify: false, push: false, hideAmount: false, surge: 0,
+    sound: "chime", voice: true, notify: false, push: false, hideAmount: false, surge: 0,
     jumpUp: true, jumpDown: false, jumpUpbit: true, jumpBithumb: false, brief: false, briefAt: 480, ma: true,
   },
   lastEx: "upbit",
@@ -102,7 +104,7 @@ export function clean(raw: unknown): State {
   const allowed: Record<string, unknown[]> = {
     theme: ["system", "dark", "light"], color: ["kr", "global"], chart: ["line", "candle"],
     home: ["fav", "ex", "prem", "cap"], sound: ["chime", "bell", "pulse", "off"],
-    awake: [true, false], krw: [true, false], notify: [true, false], push: [true, false], hideAmount: [true, false], surge: [0, 3, 5, 10],
+    awake: [true, false], krw: [true, false], notify: [true, false], voice: [true, false], push: [true, false], hideAmount: [true, false], surge: [0, 3, 5, 10],
     jumpUp: [true, false], jumpDown: [true, false], jumpUpbit: [true, false], jumpBithumb: [true, false], brief: [true, false], ma: [true, false],
   };
   for (const [k, ok] of Object.entries(allowed)) {
