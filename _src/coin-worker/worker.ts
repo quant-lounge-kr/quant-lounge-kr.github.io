@@ -4,6 +4,7 @@ import { FEEDS, type ExId, type Row } from "../coin/src/feeds";
 import { price } from "../coin/src/fmt";
 import names from "../coin/src/names.json";
 import { goodRule, KINDS, met, moves, moveText, ringText, signed, touched, valueOf, type Edge, type Kind } from "../coin/src/rule";
+import { crowd, hour, rival, whyText, type Hour } from "../coin/src/why";
 import { encrypt, goodEndpoint, newVapid, vapidHeader, type Vapid } from "./push";
 
 /** 한국 시간의 날짜와 자정부터 지난 분 */
@@ -28,6 +29,8 @@ const MINUTE: Partial<Record<ExId, (base: string, quote: string) => string>> = {
 };
 /** 한 차례에 물어볼 1분 봉 수와, 목표까지 남은 폭 */
 const NEAR = { max: 6, gap: 0.03 };
+/** 울릴 때 상황을 알아보려고 한 차례에 부르는 차트 수 */
+const WHY = 6;
 /** 알림함에 남기는 기간과 기기마다 남기는 수 */
 const LOG = { days: 14, max: 100 };
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; coin-prices)", Accept: "application/json" };
@@ -152,7 +155,7 @@ export default {
 };
 
 interface AlertRow { [k: string]: SqlStorageValue; id: string; endpoint: string; key: string; kind: Kind; dir: "up" | "down"; price: number; every: number; active: number; last: number; rev: number }
-interface Job { endpoint: string; title: string; body: string; tag: string; /** 누르면 열 코인과 그때 가격 */ key?: string; price?: number; done: () => void }
+interface Job { endpoint: string; title: string; body: string; tag: string; /** 누르면 열 코인과 그때 가격 */ key?: string; price?: number; /** 보내는 순간의 가격 */ now?: number; prem?: boolean; done: () => void }
 export interface LogRow { [k: string]: SqlStorageValue; n: number; at: number; tag: string; title: string; body: string; key: string; price: number }
 interface Device { [k: string]: SqlStorageValue; endpoint: string; p256dh: string; auth: string; surge: number; /** 급등·급락: u 오름, d 내림, k 업비트, b 빗썸 */ jump: string; /** 브리핑 시각(한국 시간, 자정부터 분), -1 끔 */ brief: number; /** 마지막으로 보낸 날 */ bday: string; favs: string }
 
@@ -446,6 +449,31 @@ export class Watch extends DurableObject<Env> {
     }));
     return out;
   }
+  /** 울린 알림에 지금 상황 한 줄을 붙인다. 4초 안에 못 알아내면 기다리지 않고 그냥 보낸다 */
+  async explain(jobs: Job[], px: Map<string, number>, rate: Map<string, number>) {
+    const plan = jobs.filter((j) => j.key || j.tag.startsWith("jump-")).map((j) => {
+      // 여러 코인이 함께 급등·급락했으면 비트코인과 시장 분위기만 본다
+      const key = j.key ?? "", ex = (key || j.tag.slice(5)).split(/[|-]/)[0] as ExId;
+      return { j, key, ex, other: key ? rival(key, !!j.prem) : `${ex}|BTC|KRW` };
+    });
+    const want = [...new Set(plan.flatMap((p) => [p.key, p.other]))].filter((k): k is string => !!k).slice(0, WHY), got = new Map<string, Hour>();
+    await Promise.all(want.map(async (k) => {
+      const [ex, base, quote] = k.split("|") as [ExId, string, string], path = FEEDS[ex].candles(base, quote, "1d");
+      if (!path) return;
+      try {
+        const slow = new Promise<never>((_, no) => setTimeout(() => no(new Error("slow")), 4000));
+        const bars = FEEDS[ex].bars(JSON.parse(await Promise.race([getText(FEEDS[ex].host + path), slow])));
+        got.set(k, hour(bars, px.get(k) ?? [...bars].sort((a, b) => b[0] - a[0])[0]?.[4]));
+      } catch (e) {
+        console.warn("why", k, String(e).slice(0, 60));
+      }
+    }));
+    for (const { j, key, ex, other } of plan) {
+      const quote = key.split("|")[2] ?? "KRW", all = [...rate].filter(([k]) => k.startsWith(ex + "|") && k.endsWith("|" + quote)).map((x) => x[1]);
+      const text = whyText(!!j.prem, got.get(key) ?? null, got.get(other ?? "") ?? null, crowd(all, EX[ex]));
+      if (text) j.body += "\n" + text;
+    }
+  }
   async check() {
     const alerts = this.sql.exec<AlertRow>("SELECT * FROM al WHERE active=1").toArray();
     const surge = this.sql.exec<Device>("SELECT * FROM dev WHERE surge>0").toArray();
@@ -478,7 +506,7 @@ export class Watch extends DurableObject<Env> {
     const ring = (a: AlertRow, v: number, p: number, back?: number) => {
       const ex = a.key.split("|")[0] as ExId;
       jobs.push({
-        endpoint: a.endpoint, tag: a.id, key: a.key, price: p, ...ringText(a, v, p, EX[ex], back),
+        endpoint: a.endpoint, tag: a.id, key: a.key, price: p, now: back ?? p, prem: a.kind === "prem", ...ringText(a, v, p, EX[ex], back),
         done: () => this.sql.exec("UPDATE al SET last=?, active=? WHERE endpoint=? AND id=? AND rev=?", now, a.every > 0 ? 1 : 0, a.endpoint, a.id, a.rev),
       });
     };
@@ -510,7 +538,9 @@ export class Watch extends DurableObject<Env> {
     if (big.size) jobs.push(...this.surge(surge, big, px, now));
     jobs.push(...this.outage(alerts, surge, need, now));
     // 한 번에 보낼 수 있는 바깥 요청 수가 정해져 있어 나머지는 다음 차례(20초 뒤)에 보낸다
-    await Promise.all(jobs.slice(0, 25).map(async (j) => {
+    const out = jobs.slice(0, 25);
+    await this.explain(out, px, rate).catch((e) => console.warn("why", String(e)));
+    await Promise.all(out.map(async (j) => {
       const dev = this.sql.exec<Device>("SELECT * FROM dev WHERE endpoint=?", j.endpoint).toArray()[0];
       if (!dev) return;
       // 가격 알림은 폰이 꺼져 있어도 여섯 시간 동안 기다렸다가 전한다 (늦게 온 것은 울린 시각을 함께 보여 준다)
@@ -558,18 +588,18 @@ export class Watch extends DurableObject<Env> {
         if (all.length) for (const d of devs) {
           if (!d.jump.includes(CODE[ex]) || !d.jump.includes(dir[0])) continue;
           const tell = all.filter((x) => Math.abs(x.r) >= d.surge && !told.has(d.endpoint + `jump:${dir}:` + x.key));
-          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, key: tell.length === 1 ? tell[0].key : undefined, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
+          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, key: tell.length === 1 ? tell[0].key : undefined, now: tell.length === 1 ? cur.get(tell[0].key) : undefined, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
         }
       }
     }
     return jobs;
   }
-  async send(d: Device, title: string, body: string, tag: string, ttl = 600, go: { key?: string; price?: number } = {}): Promise<"ok" | "gone" | "fail"> {
+  async send(d: Device, title: string, body: string, tag: string, ttl = 600, go: { key?: string; price?: number; now?: number } = {}): Promise<"ok" | "gone" | "fail"> {
     try {
       const r = await fetch(d.endpoint, {
         method: "POST", signal: AbortSignal.timeout(9000),
         headers: { TTL: String(ttl), Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await vapidHeader(await this.vapid(), d.endpoint, SITE + "/coin/") },
-        body: await encrypt(JSON.stringify({ title, body, tag, at: Date.now(), key: go.key, price: go.price }), d.p256dh, d.auth),
+        body: await encrypt(JSON.stringify({ title, body, tag, at: Date.now(), key: go.key, price: go.price, now: go.now }), d.p256dh, d.auth),
       });
       if (r.ok) return "ok";
       console.warn("push", r.status, (await r.text()).slice(0, 120));

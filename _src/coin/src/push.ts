@@ -157,7 +157,17 @@ export async function syncPush(): Promise<boolean> {
 // 서버에 보낼 것만 견주어 쓸데없는 동기화를 줄인다
 const shape = (a = getState().alerts) => JSON.stringify([a, extra()]);
 let sent = "";
+/** 알림에 내 수익률을 붙일 수 있게 평균 매수가를 이 기기의 서비스 워커에만 알려 준다 (서버로는 보내지 않는다) */
+let kept: string | null = null;
+function keepMine() {
+  const s = getState(), text = JSON.stringify(s.settings.hideAmount ? {} : Object.fromEntries(s.holdings.map((h) => [h.key, h.avg])));
+  if (text === kept || !("caches" in window)) return;
+  kept = text;
+  void caches.open("lounge-coin-mine").then((c) => c.put("./mine.json", new Response(text))).catch(() => (kept = null));
+}
 export function startPush() {
+  keepMine();
+  subscribe(keepMine);
   let timer = 0;
   sent = shape();
   subscribe(() => {

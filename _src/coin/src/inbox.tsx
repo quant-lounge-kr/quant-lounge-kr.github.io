@@ -14,6 +14,9 @@ export function addLog(list: Log[], n?: number) {
   if (!fresh.length && !n) return;
   update((s) => ({ log: [...s.log, ...fresh].sort((a, b) => a.at - b.at).slice(-KEEP), logN: Math.max(s.logN, n ?? 0) }));
 }
+/** 남긴 알림에 상황 한 줄을 덧붙인다 */
+export const amendLog = (tag: string, at: number, line: string) =>
+  update((s) => ({ log: s.log.map((x) => (x.tag === tag && x.at === at ? { ...x, body: x.body + "\n" + line } : x)) }));
 export const unread = (s: { log: Log[]; logSeen: number }) => s.log.filter((x) => x.at > s.logSeen).length;
 
 /** 알림을 눌렀을 때: 코인을 알면 그 차트, 여러 코인이면 알림함 */

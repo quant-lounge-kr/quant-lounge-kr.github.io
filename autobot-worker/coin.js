@@ -244,6 +244,40 @@ var moveText = (ex, dir, list) => ({
   body: list.slice(0, 4).map((x) => `${x.key.split("|")[1]} ${x.r > 0 ? "+" : ""}${x.r.toFixed(1)}%`).join(", ") + (list.length > 4 ? ` 외 ${list.length - 4}개` : "") + " · 최근 5분"
 });
 
+// coin/src/why.ts
+var HOUR = 36e5;
+function hour(bars, price2, now = Date.now()) {
+  const all = [...bars].sort((a, b) => a[0] - b[0]), i = all.findIndex((b) => b[0] > now - HOUR);
+  if (i < 1 || !(price2 > 0) || !(all[i][1] > 0)) return null;
+  const from = all[i][0], sum = (l) => l.reduce((s, b) => s + (b[5] ?? 0), 0);
+  if (now - from < HOUR * 0.6) return null;
+  const old = sum(all.slice(0, i)) / ((from - all[0][0]) / HOUR), cur = sum(all.slice(i)) / ((now - from) / HOUR);
+  return { r: (price2 / all[i][1] - 1) * 100, vol: from - all[0][0] >= 12 * HOUR && old > 0 && cur > 0 ? cur / old : void 0 };
+}
+function rival(key, prem) {
+  const [ex, base, quote] = key.split("|");
+  if (prem) return canPrem(key) ? `binance|${base}|USDT` : null;
+  return base === "BTC" ? null : `${ex}|BTC|${quote === "BTC" ? "USDT" : quote}`;
+}
+function crowd(rates, ex) {
+  if (rates.length < 30) return "";
+  const up = rates.filter((r) => r > 0).length / rates.length, down = rates.filter((r) => r < 0).length / rates.length;
+  const side = Math.max(up, down);
+  return side < 0.7 ? "" : `하루 기준 ${ex} 코인 ${Math.round(side * 100)}%가 ${up > down ? "상승" : "하락"}`;
+}
+function whyText(prem, me, other, many = "") {
+  if (prem) return me && other ? `1시간 새 국내 ${signed(me.r)}, 해외 ${signed(other.r)}` : "";
+  const out = [];
+  if (me) {
+    out.push(`1시간 새 ${signed(me.r)}`);
+    if (me.vol && me.vol >= 1.5) out.push(`거래량 하루 평균의 ${me.vol >= 10 ? Math.round(me.vol) : me.vol.toFixed(1)}배`);
+    else if (me.vol && me.vol <= 0.5) out.push("거래량은 평소보다 적음");
+  }
+  if (other) out.push(`비트코인${me && me.r * other.r > 0 && Math.abs(other.r) >= 0.5 ? "도" : "은"} ${me ? "" : "1시간 새 "}${signed(other.r)}`);
+  if (many) out.push(many);
+  return out.slice(0, 3).join(" · ");
+}
+
 // coin-worker/push.ts
 var enc = new TextEncoder();
 var b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -327,6 +361,7 @@ var MINUTE = {
   binance: (b, q) => `/api/v3/klines?symbol=${encodeURIComponent(b + q)}&interval=1m&limit=3`
 };
 var NEAR = { max: 6, gap: 0.03 };
+var WHY = 6;
 var LOG = { days: 14, max: 100 };
 var UA = { "User-Agent": "Mozilla/5.0 (compatible; coin-prices)", Accept: "application/json" };
 async function getText(url) {
@@ -734,6 +769,30 @@ ${own}` : line };
     }));
     return out;
   }
+  /** 울린 알림에 지금 상황 한 줄을 붙인다. 4초 안에 못 알아내면 기다리지 않고 그냥 보낸다 */
+  async explain(jobs, px, rate) {
+    const plan = jobs.filter((j) => j.key || j.tag.startsWith("jump-")).map((j) => {
+      const key = j.key ?? "", ex = (key || j.tag.slice(5)).split(/[|-]/)[0];
+      return { j, key, ex, other: key ? rival(key, !!j.prem) : `${ex}|BTC|KRW` };
+    });
+    const want = [...new Set(plan.flatMap((p) => [p.key, p.other]))].filter((k) => !!k).slice(0, WHY), got = /* @__PURE__ */ new Map();
+    await Promise.all(want.map(async (k) => {
+      const [ex, base, quote] = k.split("|"), path = FEEDS[ex].candles(base, quote, "1d");
+      if (!path) return;
+      try {
+        const slow = new Promise((_, no) => setTimeout(() => no(new Error("slow")), 4e3));
+        const bars = FEEDS[ex].bars(JSON.parse(await Promise.race([getText(FEEDS[ex].host + path), slow])));
+        got.set(k, hour(bars, px.get(k) ?? [...bars].sort((a, b) => b[0] - a[0])[0]?.[4]));
+      } catch (e) {
+        console.warn("why", k, String(e).slice(0, 60));
+      }
+    }));
+    for (const { j, key, ex, other } of plan) {
+      const quote = key.split("|")[2] ?? "KRW", all = [...rate].filter(([k]) => k.startsWith(ex + "|") && k.endsWith("|" + quote)).map((x) => x[1]);
+      const text = whyText(!!j.prem, got.get(key) ?? null, got.get(other ?? "") ?? null, crowd(all, EX[ex]));
+      if (text) j.body += "\n" + text;
+    }
+  }
   async check() {
     const alerts = this.sql.exec("SELECT * FROM al WHERE active=1").toArray();
     const surge = this.sql.exec("SELECT * FROM dev WHERE surge>0").toArray();
@@ -769,6 +828,8 @@ ${own}` : line };
         tag: a.id,
         key: a.key,
         price: p,
+        now: back ?? p,
+        prem: a.kind === "prem",
         ...ringText(a, v, p, EX[ex], back),
         done: () => this.sql.exec("UPDATE al SET last=?, active=? WHERE endpoint=? AND id=? AND rev=?", now, a.every > 0 ? 1 : 0, a.endpoint, a.id, a.rev)
       });
@@ -799,7 +860,9 @@ ${own}` : line };
     this.keep();
     if (big.size) jobs.push(...this.surge(surge, big, px, now));
     jobs.push(...this.outage(alerts, surge, need, now));
-    await Promise.all(jobs.slice(0, 25).map(async (j) => {
+    const out = jobs.slice(0, 25);
+    await this.explain(out, px, rate).catch((e) => console.warn("why", String(e)));
+    await Promise.all(out.map(async (j) => {
       const dev = this.sql.exec("SELECT * FROM dev WHERE endpoint=?", j.endpoint).toArray()[0];
       if (!dev) return;
       const r = await this.send(dev, j.title, j.body, j.tag, j.price ? 6 * 3600 : 600, j);
@@ -844,7 +907,7 @@ ${own}` : line };
         if (all.length) for (const d of devs) {
           if (!d.jump.includes(CODE[ex]) || !d.jump.includes(dir[0])) continue;
           const tell = all.filter((x) => Math.abs(x.r) >= d.surge && !told.has(d.endpoint + `jump:${dir}:` + x.key));
-          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, key: tell.length === 1 ? tell[0].key : void 0, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
+          if (tell.length) jobs.push({ endpoint: d.endpoint, tag: `jump-${ex}-${dir}`, key: tell.length === 1 ? tell[0].key : void 0, now: tell.length === 1 ? cur.get(tell[0].key) : void 0, ...moveText(EX[ex], dir, tell), done: () => tell.forEach((x) => this.sql.exec("INSERT OR REPLACE INTO told VALUES(?,?,?)", d.endpoint, `jump:${dir}:` + x.key, now)) });
         }
       }
     }
@@ -856,7 +919,7 @@ ${own}` : line };
         method: "POST",
         signal: AbortSignal.timeout(9e3),
         headers: { TTL: String(ttl), Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await vapidHeader(await this.vapid(), d.endpoint, SITE + "/coin/") },
-        body: await encrypt(JSON.stringify({ title, body, tag, at: Date.now(), key: go.key, price: go.price }), d.p256dh, d.auth)
+        body: await encrypt(JSON.stringify({ title, body, tag, at: Date.now(), key: go.key, price: go.price, now: go.now }), d.p256dh, d.auth)
       });
       if (r.ok) return "ok";
       console.warn("push", r.status, (await r.text()).slice(0, 120));

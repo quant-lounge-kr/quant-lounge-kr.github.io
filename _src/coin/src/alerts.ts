@@ -1,12 +1,13 @@
 // 가격 알림: 화면이 열려 있는 동안 시세를 보고 울린다
-import { exOf, hold, type ExId, getTicker, isNow, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
-import { addLog } from "./inbox";
+import { exOf, hold, type ExId, getTicker, isNow, loadCandles, localOnly, mk, onTick, parseKey, tickersOf, usdKrw } from "./market";
+import { addLog, amendLog } from "./inbox";
 import { pushOn } from "./push";
 import { dirOf, met, moves, moveText, ringText, valueOf, type Rule } from "./rule";
 import { getState, subscribe, update, type Settings } from "./store";
 import { toast } from "./ui";
 import { loadClips, playClip } from "./mic";
 import { fresh, say } from "./voice";
+import { crowd, hour, rival, whyText } from "./why";
 
 let ctx: AudioContext | null = null;
 /** 아이폰은 한 번 눌러야 소리를 낼 수 있다 */
@@ -43,6 +44,17 @@ export function play(kind: Settings["sound"], dir?: "up" | "down") {
   }
 }
 
+/** 화면에서 바로 울린 알림은 먼저 울리고, 상황 한 줄은 알아낸 뒤 알림함에 덧붙인다 */
+async function explain(tag: string, at: number, key: string, prem: boolean) {
+  const one = async (k: string | null) => {
+    if (!k) return null;
+    const rows = await loadCandles(k, "1d").catch(() => []);
+    return rows.length ? hour(rows.map((c) => [+c.date, c.open, c.high, c.low, c.close, c.vol]), isNow(k) ? getTicker(k)!.price : rows[rows.length - 1].close) : null;
+  };
+  const { ex, quote } = parseKey(key), [me, other] = await Promise.all([one(key), one(rival(key, prem))]);
+  const text = whyText(prem, me, other, crowd(tickersOf(ex).filter((t) => t.quote === quote && isNow(t.key)).map((t) => t.rate), exOf(ex).name));
+  if (text) amendLog(tag, at, text);
+}
 /** 알림음 → 내 목소리(없으면 기본 말) → 내용 읽기 */
 function speak(title: string, body: string) {
   const s = getState().settings, dir = dirOf(title + body);
@@ -59,10 +71,11 @@ export function sample(dir: "up" | "down") {
   speak("BTC 100,000,000 KRW", `업비트 · 100,000,000 KRW ${dir === "up" ? "이상" : "이하"} 도달`);
 }
 
-async function ring(title: string, body: string, tag: string, local = false, go: { key?: string; price?: number } = {}) {
+async function ring(title: string, body: string, tag: string, local = false, { prem, ...go }: { key?: string; price?: number; prem?: boolean } = {}) {
   const s = getState().settings;
   const at = Date.now();
   addLog([{ at, tag, title, body, ...go }]);
+  if (go.key) void explain(tag, at, go.key, !!prem);
   speak(title, body);
   toast(title, body);
   // 잠금 화면 알림을 켰으면 휴대폰 알림창은 서버가 맡는다 (두 번 뜨지 않게)
@@ -96,7 +109,7 @@ function check() {
     if (a.lastAt && now - a.lastAt < a.every * 60_000) continue;
     hit.push(a.id);
     const m = ringText(a, v, t.price, exOf(t.ex).name);
-    void ring(m.title, m.body, a.id, localOnly(a.key), { key: a.key, price: t.price });
+    void ring(m.title, m.body, a.id, localOnly(a.key), { key: a.key, price: t.price, prem: a.kind === "prem" });
   }
   if (hit.length)
     update((s) => ({ alerts: s.alerts.map((a) => (hit.includes(a.id) ? { ...a, lastAt: now, on: a.every > 0 } : a)) }));
