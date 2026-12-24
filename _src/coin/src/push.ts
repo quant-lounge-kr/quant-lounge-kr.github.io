@@ -23,6 +23,33 @@ async function call(path: string, body?: unknown) {
 }
 const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
+/** 안드로이드·컴퓨터 크롬이 주는 설치 창 */
+let prompt: (Event & { prompt: () => Promise<unknown> }) | null = null;
+addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  prompt = e as any;
+  subs.forEach((f) => f());
+});
+addEventListener("appinstalled", () => ((prompt = null), subs.forEach((f) => f())));
+const canPrompt = () => !!prompt;
+/** 설치 창을 띄울 수 있는지 */
+export const useInstall = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), canPrompt);
+export const install = () => void prompt?.prompt().then(() => ((prompt = null), subs.forEach((f) => f())));
+
+/** 시험 알림. 실패하면 까닭을 돌려준다 */
+export async function testPush(): Promise<string | null> {
+  try {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (!sub) return "이 기기의 알림 등록이 풀렸어요. 껐다가 다시 켜 주세요.";
+    await call("/test", { sub: sub.toJSON() });
+    return null;
+  } catch {
+    return "10초 뒤에 다시 눌러 주세요. 계속 안 되면 알림을 껐다가 다시 켜 주세요.";
+  }
+}
+/** 서버가 마지막으로 가격을 확인한 시각 */
+export const lastCheck = () => call("/").then((r) => (r.last?.at as number) ?? 0, () => 0);
+
 /** 켜기. 실패하면 사용자에게 보여 줄 까닭을 돌려준다 */
 export async function enablePush(): Promise<string | null> {
   if (needsInstall) return "아이폰은 홈 화면에 추가한 앱에서만 켤 수 있어요. 사파리 공유 버튼 → 홈 화면에 추가를 눌러 주세요.";

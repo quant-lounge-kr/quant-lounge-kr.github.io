@@ -34,6 +34,17 @@ async function getFrom(ex: ExId, path: string) {
   throw err;
 }
 
+/** 여럿이 함께 쓰는 주소라 순간적으로 거절될 때가 있다. 간격을 벌리며 세 번까지 다시 묻는다 */
+async function patient(ex: ExId, path: string) {
+  for (let i = 0; ; i++) {
+    try {
+      return await getFrom(ex, path);
+    } catch (e) {
+      if (i >= 3) throw e;
+      await new Promise((r) => setTimeout(r, 700 + i * 700 + Math.random() * 400));
+    }
+  }
+}
 /** 중계하는 거래소: 브라우저가 직접 못 부르는 곳 + 지역에 따라 막히는 바이비트 */
 const relayed = (ex: string) => !!FEEDS[ex as ExId]?.proxy || ex === "bybit" || ex === "bybitf";
 
@@ -91,15 +102,20 @@ export default {
       }
       if (req.method === "GET" && a === "key") return out({ key: await watch.publicKey() });
       if (req.method === "GET" && !a) return out({ ok: true, ...(await watch.health()) });
-      if (req.method === "POST" && ["sync", "off", "test"].includes(a)) {
+      if (req.method === "POST" && ["sync", "off", "test", "put", "take"].includes(a)) {
         if (origin && cors["Access-Control-Allow-Origin"] !== origin) return out({ error: "origin" }, 403);
         const text = await req.text();
-        if (text.length > 32_000) return out({ error: "too large" }, 413);
+        if (text.length > (a === "put" ? 120_000 : 32_000)) return out({ error: "too large" }, 413);
         let d: any;
         try {
           d = JSON.parse(text);
         } catch {
           return out({ error: "bad request" }, 400);
+        }
+        if (a === "put" || a === "take") {
+          if (!/^[0-9a-f]{32}$/.test(d?.id ?? "") || (a === "put" && !/^[\w+/=]{16}\.[\w+/=]{20,110000}$/.test(d.data ?? ""))) return out({ error: "bad request" }, 400);
+          const data = a === "put" ? await watch.put(d.id, d.data) : await watch.take(d.id);
+          return data ? out(a === "put" ? { ok: true } : { data }) : out({ error: "none" }, a === "put" ? 503 : 404);
         }
         if (!goodEndpoint(d?.sub?.endpoint)) return out({ error: "endpoint" }, 400);
         const r = a === "sync" ? await watch.sync(d) : a === "off" ? await watch.off(d.sub.endpoint) : await watch.test(d.sub.endpoint);
@@ -131,6 +147,7 @@ export class Watch extends DurableObject<Env> {
       CREATE TABLE IF NOT EXISTS dev(endpoint TEXT PRIMARY KEY, p256dh TEXT, auth TEXT, surge INTEGER, seen INTEGER);
       CREATE TABLE IF NOT EXISTS al(id TEXT, endpoint TEXT, key TEXT, dir TEXT, price REAL, every INTEGER, active INTEGER, last INTEGER, rev INTEGER, PRIMARY KEY(endpoint, id));
       CREATE INDEX IF NOT EXISTS al_active ON al(active);
+      CREATE TABLE IF NOT EXISTS move(id TEXT PRIMARY KEY, data TEXT, until INTEGER);
       CREATE TABLE IF NOT EXISTS told(endpoint TEXT, key TEXT, at INTEGER, PRIMARY KEY(endpoint, key));`);
   }
   async survey() {
@@ -139,10 +156,9 @@ export class Watch extends DurableObject<Env> {
   }
   /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
   async relay(ex: ExId, path: string): Promise<string> {
-    const f = FEEDS[ex], again = () => new Promise((r) => setTimeout(r, 900)).then(() => getFrom(ex, path));
-    // 여럿이 함께 쓰는 주소라 순간적으로 거절될 때가 있다. 두 번까지 다시 묻는다
+    const f = FEEDS[ex];
     try {
-      const d = JSON.parse(await getFrom(ex, path).catch(again).catch(again));
+      const d = JSON.parse(await patient(ex, path));
       const text = JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
       this.good.set(ex + path, { at: Date.now(), text });
       if (this.good.size > 150) this.good.delete(this.good.keys().next().value!);
@@ -195,6 +211,18 @@ export class Watch extends DurableObject<Env> {
     await this.wake();
     return { alerts: this.sql.exec<AlertRow>("SELECT * FROM al WHERE endpoint=?", endpoint).toArray().map((r) => ({ id: r.id, on: !!r.active, lastAt: r.last, rev: r.rev })) };
   }
+  /** 폰 옮기기: 앱이 잠근 내용을 10분만 맡아 두고, 한 번 꺼내 가면 지운다 */
+  put(id: string, data: string) {
+    this.sql.exec("DELETE FROM move WHERE until < ?", Date.now());
+    if (this.sql.exec<{ n: number }>("SELECT count(*) n FROM move").one().n >= 300) return false;
+    this.sql.exec("INSERT OR REPLACE INTO move VALUES(?,?,?)", id, data, Date.now() + 600_000);
+    return true;
+  }
+  take(id: string): string | null {
+    const r = this.sql.exec<{ data: string; until: number }>("SELECT data, until FROM move WHERE id=?", id).toArray()[0];
+    this.sql.exec("DELETE FROM move WHERE id=? OR until < ?", id, Date.now());
+    return r && r.until > Date.now() ? r.data : null;
+  }
   off(endpoint: string) {
     for (const t of ["dev", "al", "told"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint=?`, endpoint);
     return { ok: true };
@@ -236,7 +264,7 @@ export class Watch extends DurableObject<Env> {
       if (!want.length) return [];
       path += want.join(",");
     }
-    return f.parse(JSON.parse(await getFrom(ex, path)));
+    return f.parse(JSON.parse(await patient(ex, path)));
   }
   async check() {
     const alerts = this.sql.exec<AlertRow>("SELECT * FROM al WHERE active=1").toArray();

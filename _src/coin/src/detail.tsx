@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, Candlestick, CandlestickChart, ChartTooltip, Grid, YAxis } from "./charts";
 import * as F from "./fmt";
-import { EXCHANGES, exOf, getTicker, peek, koName, krwPer, loadCandles, mk, parseKey, PERIODS, upbitWait, usdKrw, useTicker, useSlowTick, type Candle, type ExId, type Period } from "./market";
+import { chartKey, EXCHANGES, exOf, getTicker, peek, koName, krwPer, loadCandles, mk, parseKey, PERIODS, upbitWait, usdKrw, useTicker, useSlowTick, type Candle, type ExId, type Period } from "./market";
 import { Empty, label, yRange } from "./market-view";
 import { toggleFav, useStore } from "./store";
 import { Coin, ExIcon, Flash, Icon, nav, Range, Rate, Seg, Sheet, toast, tone } from "./ui";
@@ -54,7 +54,7 @@ export function Detail({ k }: { k: string }) {
     let on = true;
     set(null);
     setErr(false);
-    setSlow(ex === "upbit" && upbitWait() > 1500);
+    setSlow(chartKey(k).startsWith("upbit|") && upbitWait() > 1500);
     loadCandles(k, period, () => on).then((r) => on && set(r), () => on && setErr(true));
     // 오래 열어 두면 새 봉이 생기므로 조용히 다시 받는다
     const more = () => !document.hidden && loadCandles(k, period, () => on).then((r) => on && set(r), () => {});
@@ -114,6 +114,7 @@ export function Detail({ k }: { k: string }) {
         <Seg small id="period" label="기간" value={period} onChange={setPeriod} items={PERIODS} />
         <Seg small id="kind" label="차트 모양" value={kind} onChange={setKind} items={[{ id: "line", label: "선" }, { id: "candle", label: "봉" }]} />
       </div>
+      {chartKey(k) !== k && <p className="note">{exOf(ex).name}은 차트를 열어 두지 않아 {exOf(parseKey(chartKey(k)).ex).name} 차트를 보여 줘요. 가격은 {exOf(ex).name} 가격이에요.</p>}
       {data && <p className="d-span">{kind === "candle" && rows!.length > 60 ? "보이는 구간" : PERIODS.find((p) => p.id === period)!.label + " 동안"} <Rate r={span} /></p>}
       {t && (
         <section className="card">

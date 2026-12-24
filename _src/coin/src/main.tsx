@@ -5,7 +5,7 @@ import { startAlerts } from "./alerts";
 import { Detail } from "./detail";
 import { exOf, hold, loadFx, staleList } from "./market";
 import { MarketView } from "./market-view";
-import { AlertForm, AlertsView, AssetForm, AssetsView, Pick, SettingsView } from "./mine";
+import { AlertForm, AlertsView, AssetForm, AssetsView, Pick, SettingsView, InstallGuide, Move } from "./mine";
 import { startPush } from "./push";
 import { useStore } from "./store";
 import { AnimatePresence, Icon, motion, MotionConfig, spring, toast, Toasts, useStack, type View } from "./ui";
@@ -111,7 +111,7 @@ declare const __APP_VER__: string;
 
 const TABS = [["market", "시세"], ["bell", "알림"], ["wallet", "자산"], ["gear", "설정"]] as const;
 const render = (v: View) =>
-  v.t === "detail" ? <Detail k={v.key} /> : v.t === "pick" ? <Pick v={v} /> : v.t === "alert" ? <AlertForm k={v.key} id={v.id} /> : <AssetForm k={v.key} id={v.id} />;
+  v.t === "detail" ? <Detail k={v.key} /> : v.t === "install" ? <InstallGuide /> : v.t === "move" ? <Move /> : v.t === "pick" ? <Pick v={v} /> : v.t === "alert" ? <AlertForm k={v.key} id={v.id} /> : <AssetForm k={v.key} id={v.id} />;
 
 function App() {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("market");

@@ -147,6 +147,11 @@ main h3, .sheet h3 { margin: 22px 0 -2px; color: var(--sub); font-size: 13.5px; 
 .line + .line { border-top: 1px solid var(--line); }
 .line b { font-weight: 500; } .line small { display: block; }
 .line:has(> .toggle) { flex-wrap: nowrap; } .line:has(> .toggle) > div { min-width: 0; }
+.steps { margin: 4px 0 18px; padding: 0; list-style: none; counter-reset: s; }
+.steps li { position: relative; padding: 12px 0 12px 44px; counter-increment: s; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 12px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lift); font-size: 14px; font-weight: 600; }
+.steps b { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; } .steps small { display: block; margin-top: 2px; color: var(--sub); }
+.code { margin: 2px 0 8px; text-align: center; font-size: 26px; font-weight: 700; letter-spacing: .04em; user-select: all; -webkit-user-select: all; }
 .line .seg.small { margin-right: -6px; }
 .share { display: flex; align-items: center; gap: 22px; }
 .pie { flex: none; width: 148px; height: 148px; }

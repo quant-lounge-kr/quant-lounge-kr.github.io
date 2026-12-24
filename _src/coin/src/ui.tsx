@@ -93,6 +93,8 @@ export function Flash({ v, children, className = "" }: { v: number; children: Re
 /* ---------- 겹쳐 뜨는 화면 (뒤로가기로 닫힘) ---------- */
 export type View =
   | { t: "detail"; key: string }
+  | { t: "install" }
+  | { t: "move" }
   | { t: "pick"; title: string; then: "detail" | "fav" | "alert" | "asset" }
   | { t: "alert"; key: string; id?: string }
   | { t: "asset"; key: string; id?: string };

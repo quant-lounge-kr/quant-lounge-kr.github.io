@@ -2,15 +2,16 @@
 import { useEffect, useSyncExternalStore, useState } from "react";
 import { FEEDS, type Bar, type ExId, type Period, type Row } from "./feeds";
 import names from "./names.json";
+import coinoneCodes from "./coinone.json";
 import upbitCodes from "./upbit.json";
 
 export type { ExId, Period };
 /** 알림 서버 겸 시세 중계 (_src/coin-worker) */
 export const SERVER = "https://arena-autobot.dlwhdghks0118.workers.dev/coin";
 /** 브라우저도 서버도 시세를 받을 수 없는 거래소: 목록에서 뺀다 (서버 주소/check 로 확인) */
-const SHUT: ExId[] = ["coinone", "digitalx"];
-/** 브라우저는 되지만 서버는 막힌 거래소: 알림은 앱이 열려 있을 때만 울린다 */
-export const localOnly = (key: string) => key.startsWith("bitget|");
+const SHUT: ExId[] = ["digitalx"];
+/** 폰은 되지만 서버는 막힌 거래소: 알림은 앱이 열려 있을 때만 울린다 */
+export const localOnly = (key: string) => /^(bitget|coinone)\|/.test(key);
 
 export interface Ticker {
   key: string;
@@ -202,7 +203,7 @@ function putKr(ex: ExId, t: KrTicker) {
 }
 
 /** 끊기면 간격을 늘려 가며 다시 잇는 웹소켓 */
-function socket(ex: ExId, url: string, hello: () => string | null, onMsg: (d: any) => unknown, onUp: (up: boolean) => void) {
+function socket(ex: ExId, url: string, hello: () => string | string[] | null, onMsg: (d: any) => unknown, onUp: (up: boolean) => void) {
   let ws: WebSocket | null = null;
   let tries = 0;
   let last = 0;
@@ -221,7 +222,7 @@ function socket(ex: ExId, url: string, hello: () => string | null, onMsg: (d: an
     s.onopen = () => {
       last = Date.now();
       const h = hello();
-      if (h) s.send(h);
+      if (h) [h].flat().forEach((x) => s.send(x));
     };
     s.onmessage = (e) => {
       last = Date.now();
@@ -269,6 +270,8 @@ function poll(ex: ExId, ms: number, load: () => Promise<void>, wsUp: () => boole
       setStatus(ex, "live");
     } catch {
       if (!wsUp()) setStatus(ex, "error");
+      // 아직 한 번도 못 받았으면 다음 차례까지 기다리지 않는다
+      if (!lastAt.has(ex)) setTimeout(run, 3000);
     }
     busy = false;
   };
@@ -286,6 +289,18 @@ function putBin(sym: string, o: number, c: number, h: number, l: number, q: numb
 }
 
 const starters: Partial<Record<ExId, () => void>> = {
+  coinone() {
+    // 코인원은 목록 조회를 다른 사이트에 열어 두지 않아 공개 실시간 통로만 쓴다
+    socket("coinone", "wss://stream.coinone.co.kr",
+      () => (coinoneCodes as string[]).map((c) => JSON.stringify({ request_type: "SUBSCRIBE", channel: "TICKER", topic: { quote_currency: "KRW", target_currency: c }, format: "DEFAULT" })),
+      (d) => {
+        if (d.response_type !== "DATA") return false;
+        const r = d.data;
+        putRows("coinone", [[r.target_currency.toUpperCase(), "KRW", +r.last, +r.first, +r.high, +r.low, +r.quote_volume]]);
+        return true;
+      },
+      (u) => setStatus("coinone", u ? "live" : "error"));
+  },
   upbit() {
     // 시세는 웹소켓으로만 받고, 10초에 한 번뿐인 REST는 차트 몫으로 남긴다.
     // 목록에 없는 새 상장 코인은 1분 뒤 REST로 한 번 받아 다음 연결부터 넣는다.
@@ -446,11 +461,17 @@ export const PERIODS: { id: Period; label: string }[] = [
 const cache = new Map<string, { at: number; rows: Candle[] }>();
 const toCandle = ([t, open, high, low, close]: Bar): Candle => ({ date: new Date(t), open, high, low, close });
 
+/** 차트를 빌려 올 곳. 코인원은 차트를 열어 두지 않아 업비트나 빗썸 것을 쓴다 */
+export function chartKey(key: string): string {
+  const { ex, base, quote } = parseKey(key);
+  return ex === "coinone" ? mk((upbitCodes as string[]).includes(base) ? "upbit" : "bithumb", base, quote) : key;
+}
+
 export async function loadCandles(key: string, p: Period, alive?: () => boolean): Promise<Candle[]> {
   const id = key + p;
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < 60_000) return hit.rows;
-  const { ex, base, quote } = parseKey(key);
+  const { ex, base, quote } = parseKey(chartKey(key));
   const f = FEEDS[ex];
   let bars: Bar[];
   if (ex === "coinbase") {

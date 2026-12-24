@@ -5,7 +5,8 @@ import { PieCenter, PieChart, PieSlice } from "./charts";
 import * as F from "./fmt";
 import { exOf, localOnly, getTicker, koName, krwPer, parseKey, useSlowTick, useTicker, useUsdKrw, hold } from "./market";
 import { Empty, ExchangeList, label } from "./market-view";
-import { disablePush, enablePush, needsInstall, usePush } from "./push";
+import { pretty, receive, send, tidy } from "./move";
+import { disablePush, enablePush, install, lastCheck, needsInstall, testPush, useInstall, usePush } from "./push";
 import { clean, getState, setSetting, toggleFav, uid, update, useStore, type Alert, type AlertDir, type Holding, type Settings } from "./store";
 import { Coin, Icon, motion, nav, Rate, Seg, Sheet, toast, Toggle, tone, type View } from "./ui";
 
@@ -74,16 +75,90 @@ export function AlertForm({ k, id }: { k: string; id?: string }) {
       <div className="opt"><span>언제</span><Seg id="dir" label="조건" value={dir} onChange={setDir} items={[{ id: "up", label: "이상이면" }, { id: "down", label: "이하면" }]} /></div>
       <div className="opt"><span>반복</span><Seg id="every" label="반복" value={every} onChange={setEvery} items={[...EVERY]} /></div>
       {already && <p className="note">지금 가격이 이미 조건에 맞아서 저장하면 바로 울려요.</p>}
-      {localOnly(k) && <p className="note">비트겟은 서버 접속을 막아 둬서, 이 알림은 앱을 열어 둔 동안에만 울려요.</p>}
+      {localOnly(k) && <p className="note">{exOf(ex).name}은 서버 접속을 막아 둬서, 이 알림은 앱을 열어 둔 동안에만 울려요.</p>}
       <div className="actions"><button className="btn" disabled={!(p > 0)} onClick={save}>{old ? "수정하고 켜기" : "알림 켜기"}</button></div>
     </Sheet>
   );
 }
 /** 잠금 화면 알림 켜기. 못 켜는 상황이면 까닭과 방법을 그 자리에서 보여 준다 */
+/** 홈 화면에 추가하는 방법 (아이폰) */
+export function InstallGuide() {
+  return (
+    <Sheet title="앱으로 설치하기">
+      <ol className="steps">
+        <li><b>사파리로 이 화면을 열어요</b><small>카카오톡 같은 앱 안에서 열었다면 사파리로 다시 열어 주세요.</small></li>
+        <li><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2" /></svg>공유 버튼을 눌러요</b><small>화면 아래나 위에 있어요. 안 보이면 ··· 버튼 안을 봐 주세요.</small></li>
+        <li><b>‘홈 화면에 추가’를 눌러요</b><small>목록을 아래로 내리면 나와요.</small></li>
+        <li><b>새로 생긴 앱을 열고 알림을 켜요</b><small>알림 화면의 ‘폰을 잠가도 알림 받기’예요.</small></li>
+      </ol>
+      <p className="note">사파리에서 저장한 관심코인과 자산은 새 앱에 자동으로 옮겨지지 않아요. 설정의 ‘다른 폰으로 옮기기’로 가져올 수 있어요.</p>
+      <div className="actions"><button className="btn" onClick={nav.close}>알겠어요</button></div>
+    </Sheet>
+  );
+}
+
+/** 백업 내용으로 바꾼다. 이 기기의 잠금 화면 알림 상태는 그대로 둔다 */
+function apply(text: string) {
+  const raw = JSON.parse(text);
+  if (raw?.v !== 1 || !Array.isArray(raw.favs)) throw new Error();
+  const before = getState(), next = clean(raw);
+  update(() => ({ ...next, settings: { ...next.settings, push: before.settings.push }, alerts: next.alerts.map((a) => ({ ...a, rev: Date.now() })) }));
+  return () => update(() => before);
+}
+
+/** 다른 폰으로 옮기기 */
+export function Move() {
+  const [code, setCode] = useState("");
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const run = (f: () => Promise<void>) => async () => {
+    if (busy) return;
+    setBusy(true);
+    await f().catch(() => toast("서버에 연결하지 못했어요", "잠시 뒤에 다시 해 주세요."));
+    setBusy(false);
+  };
+  const give = run(async () => setCode(await send(JSON.stringify(getState()))));
+  const take = run(async () => {
+    const text = await receive(typed);
+    if (!text) return toast("코드가 맞지 않아요", "10분이 지났거나 이미 쓴 코드일 수 있어요. 새 코드를 만들어 주세요.");
+    const undo = apply(text);
+    nav.close();
+    toast("모두 옮겨 왔어요", undefined, undo);
+  });
+  return (
+    <Sheet title="다른 폰으로 옮기기">
+      <h3>이 폰에서 보내기</h3>
+      <section className="card">
+        {code ? <><p className="code num" aria-label="옮기기 코드">{pretty(code)}</p><p className="note">새 폰의 이 화면에 적어 주세요. 10분 동안 한 번만 쓸 수 있어요.</p></>
+          : <p className="note">관심코인, 알림, 자산, 설정을 이 폰에서 잠근 뒤 10분만 맡겨 둬요. 코드를 모르면 서버도 열어 볼 수 없어요.</p>}
+        <button className="btn ghost" disabled={busy} onClick={give}>{code ? "새 코드 만들기" : "코드 만들기"}</button>
+      </section>
+      <h3>다른 폰에서 가져오기</h3>
+      <section className="card">
+        <label className="field"><span>코드 12자리</span><div><input value={pretty(typed)} placeholder="ABCD-EFGH-JKMN" autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} onChange={(e) => setTyped(tidy(e.target.value))} /></div></label>
+        <p className="note">지금 이 폰의 내용은 가져온 내용으로 바뀌어요.</p>
+        <button className="btn" disabled={busy || typed.length < 12} onClick={take}>가져오기</button>
+      </section>
+    </Sheet>
+  );
+}
+
 function PushCard() {
   const st = usePush();
   const awake = useStore((s) => s.settings.awake);
   const [busy, setBusy] = useState(false);
+  const [seen, setSeen] = useState(0);
+  useEffect(() => {
+    if (st !== "on") return;
+    const go = () => void lastCheck().then(setSeen);
+    const id = setInterval(go, 60_000);
+    go();
+    return () => clearInterval(id);
+  }, [st]);
+  const test = async () => {
+    const why = await testPush();
+    toast(why ? "시험 알림을 못 보냈어요" : "시험 알림을 보냈어요", why ?? "몇 초 안에 안 오면 휴대폰 설정에서 이 앱의 알림이 켜져 있는지 봐 주세요.");
+  };
   const flip = async (on: boolean) => {
     if (busy) return;
     setBusy(true);
@@ -96,8 +171,9 @@ function PushCard() {
   return (
     <section className="card lines">
       <div className="line"><div><b>폰을 잠가도 알림 받기</b>
-        <small>{busy ? "연결하는 중이에요" : st === "trouble" ? "서버와 잠깐 끊겼어요. 다시 잇는 중이에요" : st === "on" ? "켜져 있어요. 20초마다 가격을 확인해요" : needsInstall ? "공유 버튼 → 홈 화면에 추가한 뒤 켤 수 있어요" : "앱을 닫아도 서버가 대신 지켜봐요"}</small></div>
-        <Toggle on={st !== "off"} onChange={flip} label="폰을 잠가도 알림 받기" /></div>
+        <small>{busy ? "연결하는 중이에요" : st === "trouble" ? "서버와 잠깐 끊겼어요. 다시 잇는 중이에요" : st === "on" ? (seen && Date.now() - seen < 120_000 ? `켜져 있어요. ${F.when(new Date(seen), true)}에 가격을 확인했어요` : "켜져 있어요. 20초마다 가격을 확인해요") : needsInstall ? "먼저 홈 화면에 앱을 추가해야 해요" : "앱을 닫아도 서버가 대신 지켜봐요"}</small></div>
+        {needsInstall ? <button className="link" onClick={() => nav.open({ t: "install" })}>방법 보기</button> : <Toggle on={st !== "off"} onChange={flip} label="폰을 잠가도 알림 받기" />}</div>
+      {st === "on" && <div className="line"><div><b>잘 오는지 확인</b><small>누르고 바로 폰을 잠가 보세요</small></div><button className="link" onClick={test}>시험 알림</button></div>}
       {st === "off" && <div className="line"><div><b>화면 켜 두기</b><small>알림은 앱을 화면에 열어 둔 동안 울려요</small></div>
         <Toggle on={awake} onChange={(v) => setSetting("awake", v)} label="화면 켜 두기" /></div>}
     </section>
@@ -269,6 +345,7 @@ const Line = ({ t, d, children }: { t: string; d?: string; children: React.React
 export function SettingsView() {
   const s = useStore((x) => x.settings);
   const pick = <K extends keyof Settings>(k: K) => (v: Settings[K]) => void setSetting(k, v);
+  const canInstall = useInstall();
   const askNotify = async (on: boolean) => {
     if (!on) return void setSetting("notify", false);
     if (!("Notification" in window)) return toast("이 브라우저는 휴대폰 알림을 못 써요", "아이폰은 공유 버튼 → 홈 화면에 추가한 뒤 켤 수 있어요.");
@@ -286,12 +363,7 @@ export function SettingsView() {
   const restore = async (f?: File) => {
     if (!f) return;
     try {
-      const raw = JSON.parse(await f.text());
-      if (raw?.v !== 1 || !Array.isArray(raw.favs)) throw new Error();
-      const before = getState();
-      const next = clean(raw);
-      update(() => ({ ...next, settings: { ...next.settings, push: before.settings.push }, alerts: next.alerts.map((a) => ({ ...a, rev: Date.now() })) }));
-      toast("백업을 불러왔어요", undefined, () => update(() => before));
+      toast("백업을 불러왔어요", undefined, apply(await f.text()));
     } catch {
       toast("이 앱의 백업 파일이 아니에요");
     }
@@ -299,6 +371,7 @@ export function SettingsView() {
   return (
     <>
       <header className="top"><h1>설정</h1></header>
+      {(needsInstall || canInstall) && <section className="card lines"><Line t="앱으로 설치하기" d="홈 화면에서 바로 열고 알림도 받아요"><button className="link" onClick={() => (canInstall ? install() : nav.open({ t: "install" }))}>{canInstall ? "설치" : "방법 보기"}</button></Line></section>}
       <h3>화면</h3>
       <section className="card lines">
         <Line t="화면 모드"><Seg small id="theme" label="화면 모드" value={s.theme} onChange={pick("theme")} items={[{ id: "system", label: "자동" }, { id: "dark", label: "어둡게" }, { id: "light", label: "밝게" }]} /></Line>
@@ -320,10 +393,11 @@ export function SettingsView() {
       </section>
       <h3>내 데이터</h3>
       <section className="card lines">
+        <Line t="다른 폰으로 옮기기" d="코드 하나로 모두 옮겨요"><button className="link" onClick={() => nav.open({ t: "move" })}>열기</button></Line>
         <Line t="백업 파일 저장" d="관심코인, 알림, 자산, 설정"><button className="link" onClick={backup}>저장</button></Line>
         <Line t="백업 불러오기" d="지금 내용을 백업 내용으로 바꿔요"><label className="link">파일 고르기<input type="file" accept="application/json,.json" hidden onChange={(e) => (void restore(e.target.files?.[0]), (e.target.value = ""))} /></label></Line>
       </section>
-      <p className="foot">시세는 각 거래소의 공개 자료예요. 늦거나 틀릴 수 있으니 주문 전에는 거래소에서 확인하세요.<br />잠금 화면 알림을 켜면 알림 조건과 이 기기의 알림 주소만 서버에 저장하고, 끄면 지워요. 자산은 보내지 않아요.<br />코인 라운지 {__APP_VER__}</p>
+      <p className="foot">시세는 각 거래소의 공개 자료예요. 늦거나 틀릴 수 있으니 주문 전에는 거래소에서 확인하세요.<br />잠금 화면 알림을 켜면 알림 조건과 이 기기의 알림 주소만 서버에 저장하고, 끄면 지워요. 자산은 다른 폰으로 옮길 때만, 서버가 열어 볼 수 없게 잠가서 10분 동안 맡겨요.<br />코인 라운지 {__APP_VER__}</p>
     </>
   );
 }
