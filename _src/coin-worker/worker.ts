@@ -4,7 +4,7 @@ import { FEEDS, type ExId, type Row } from "../coin/src/feeds";
 import { price } from "../coin/src/fmt";
 import { encrypt, goodEndpoint, newVapid, vapidHeader, type Vapid } from "./push";
 
-interface Env { WATCH: DurableObjectNamespace<Watch> }
+export interface Env { WATCH: DurableObjectNamespace<Watch> }
 const SITE = "https://quant-lounge-kr.github.io";
 const EVERY = 20_000;
 const MAX = { alerts: 50, devices: 2000 };
@@ -22,14 +22,13 @@ async function getText(url: string) {
 
 /* ---------- 시세 대신 받아 주기 ---------- */
 const mem = new Map<string, { at: number; body: Promise<string> }>();
-function relay(ex: ExId, path: string): Promise<string> {
-  const f = FEEDS[ex], live = path === f.tickers, id = ex + path, hit = mem.get(id);
-  if (hit && Date.now() - hit.at < (live ? 4000 : 30_000)) return hit.body;
-  // 목록은 원본이 1MB 안팎이라 필요한 값만 추려서 보낸다
-  const body = getText(f.host + path).then((t) => JSON.stringify(live ? f.parse(JSON.parse(t)).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(JSON.parse(t))));
+function relay(ex: ExId, path: string, load: (ex: ExId, path: string) => Promise<string>): Promise<string> {
+  const live = path === FEEDS[ex].tickers, id = ex + path, hit = mem.get(id);
+  if (hit && Date.now() - hit.at < (live ? 8000 : 60_000)) return hit.body;
+  const body = load(ex, path);
   mem.set(id, { at: Date.now(), body });
   body.catch(() => mem.delete(id));
-  if (mem.size > 200) for (const [k, v] of mem) if (Date.now() - v.at > 30_000) mem.delete(k);
+  if (mem.size > 200) for (const [k, v] of mem) if (Date.now() - v.at > 60_000) mem.delete(k);
   return body;
 }
 
@@ -43,17 +42,19 @@ export default {
     };
     const out = (d: unknown, status = 200) => new Response(typeof d === "string" ? d : JSON.stringify(d), { status, headers: cors });
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    const u = new URL(req.url), [, a, b] = u.pathname.split("/");
+    const u = new URL(req.url), [, a, b] = u.pathname.replace(/^\/coin/, "").split("/");
+    const watch = env.WATCH.get(env.WATCH.idFromName("all"), { locationHint: "apac" });
+    // 큰 목록을 푸는 일은 계산 시간 한도가 넉넉한 Durable Object 에 맡긴다
+    const load = (ex: ExId, path: string) => watch.relay(ex, path) as Promise<string>;
     try {
-      if (req.method === "GET" && a === "t" && FEEDS[b as ExId]?.proxy) return out(await relay(b as ExId, FEEDS[b as ExId].tickers));
+      if (req.method === "GET" && a === "t" && FEEDS[b as ExId]?.proxy) return out(await relay(b as ExId, FEEDS[b as ExId].tickers, load));
       if (req.method === "GET" && a === "c" && FEEDS[b as ExId]?.proxy) {
         const base = u.searchParams.get("b") ?? "", quote = u.searchParams.get("q") ?? "", p = u.searchParams.get("p") ?? "";
         if (!/^[A-Z0-9._]{1,20}$/i.test(base) || !FEEDS[b as ExId].quotes.includes(quote) || !["1d", "1w", "1m", "3m", "1y"].includes(p)) return out({ error: "bad request" }, 400);
-        return out(await relay(b as ExId, FEEDS[b as ExId].candles(base, quote, p as any)));
+        return out(await relay(b as ExId, FEEDS[b as ExId].candles(base, quote, p as any), load));
       }
-      const watch = env.WATCH.get(env.WATCH.idFromName("all"), { locationHint: "apac" });
       if (req.method === "GET" && a === "key") return out({ key: await watch.publicKey() });
-      if (req.method === "GET" && a === "") return out({ ok: true, ...(await watch.health()) });
+      if (req.method === "GET" && !a) return out({ ok: true, ...(await watch.health()) });
       if (req.method === "POST" && ["sync", "off", "test"].includes(a)) {
         if (origin && cors["Access-Control-Allow-Origin"] !== origin) return out({ error: "origin" }, 403);
         const text = await req.text();
@@ -94,6 +95,11 @@ export class Watch extends DurableObject<Env> {
       CREATE TABLE IF NOT EXISTS al(id TEXT, endpoint TEXT, key TEXT, dir TEXT, price REAL, every INTEGER, active INTEGER, last INTEGER, rev INTEGER, PRIMARY KEY(endpoint, id));
       CREATE INDEX IF NOT EXISTS al_active ON al(active);
       CREATE TABLE IF NOT EXISTS told(endpoint TEXT, key TEXT, at INTEGER, PRIMARY KEY(endpoint, key));`);
+  }
+  /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
+  async relay(ex: ExId, path: string): Promise<string> {
+    const f = FEEDS[ex], d = JSON.parse(await getText(f.host + path));
+    return JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
   }
   /** 서명 열쇠는 처음 한 번 여기서 만들고 밖으로 내보내지 않는다 */
   async vapid(): Promise<Vapid> {
