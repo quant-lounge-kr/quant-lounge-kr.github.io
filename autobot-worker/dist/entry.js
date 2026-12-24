@@ -9284,6 +9284,7 @@ async function getFrom(ex, path) {
   throw err;
 }
 __name(getFrom, "getFrom");
+var relayed = /* @__PURE__ */ __name((ex) => !!FEEDS[ex]?.proxy || ex === "bybit" || ex === "bybitf", "relayed");
 var mem = /* @__PURE__ */ new Map();
 var good = /* @__PURE__ */ new Map();
 function relay(ex, path, load) {
@@ -9338,8 +9339,8 @@ var worker_default2 = {
     const watch = env.WATCH.get(env.WATCH.idFromName("all"), { locationHint: "apac" });
     const load = /* @__PURE__ */ __name((ex, path) => watch.relay(ex, path), "load");
     try {
-      if (req.method === "GET" && a === "t" && FEEDS[b]?.proxy) return out(await relay(b, FEEDS[b].tickers, load));
-      if (req.method === "GET" && a === "c" && FEEDS[b]?.proxy) {
+      if (req.method === "GET" && a === "t" && relayed(b)) return out(await relay(b, FEEDS[b].tickers, load));
+      if (req.method === "GET" && a === "c" && relayed(b)) {
         const base = u.searchParams.get("b") ?? "", quote = u.searchParams.get("q") ?? "", p = u.searchParams.get("p") ?? "";
         if (!/^[A-Z0-9._]{1,20}$/i.test(base) || !FEEDS[b].quotes.includes(quote) || !["1d", "1w", "1m", "3m", "1y"].includes(p)) return out({ error: "bad request" }, 400);
         return out(await relay(b, FEEDS[b].candles(base, quote, p), load));
@@ -9396,7 +9397,8 @@ var Watch = class extends DurableObject {
   }
   /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
   async relay(ex, path) {
-    const f = FEEDS[ex], d = JSON.parse(await getFrom(ex, path));
+    const f = FEEDS[ex], again = /* @__PURE__ */ __name(() => new Promise((r) => setTimeout(r, 900)).then(() => getFrom(ex, path)), "again");
+    const d = JSON.parse(await getFrom(ex, path).catch(again).catch(again));
     return JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
   }
   /** 서명 열쇠는 처음 한 번 여기서 만들고 밖으로 내보내지 않는다 */

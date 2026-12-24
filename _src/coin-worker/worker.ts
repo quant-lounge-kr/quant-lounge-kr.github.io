@@ -34,6 +34,9 @@ async function getFrom(ex: ExId, path: string) {
   throw err;
 }
 
+/** 중계하는 거래소: 브라우저가 직접 못 부르는 곳 + 지역에 따라 막히는 바이비트 */
+const relayed = (ex: string) => !!FEEDS[ex as ExId]?.proxy || ex === "bybit" || ex === "bybitf";
+
 /* ---------- 시세 대신 받아 주기 ---------- */
 const mem = new Map<string, { at: number; body: Promise<string> }>(), good = new Map<string, { at: number; body: Promise<string> }>();
 function relay(ex: ExId, path: string, load: (ex: ExId, path: string) => Promise<string>): Promise<string> {
@@ -82,8 +85,8 @@ export default {
     // 큰 목록을 푸는 일은 계산 시간 한도가 넉넉한 Durable Object 에 맡긴다
     const load = (ex: ExId, path: string) => watch.relay(ex, path) as Promise<string>;
     try {
-      if (req.method === "GET" && a === "t" && FEEDS[b as ExId]?.proxy) return out(await relay(b as ExId, FEEDS[b as ExId].tickers, load));
-      if (req.method === "GET" && a === "c" && FEEDS[b as ExId]?.proxy) {
+      if (req.method === "GET" && a === "t" && relayed(b)) return out(await relay(b as ExId, FEEDS[b as ExId].tickers, load));
+      if (req.method === "GET" && a === "c" && relayed(b)) {
         const base = u.searchParams.get("b") ?? "", quote = u.searchParams.get("q") ?? "", p = u.searchParams.get("p") ?? "";
         if (!/^[A-Z0-9._]{1,20}$/i.test(base) || !FEEDS[b as ExId].quotes.includes(quote) || !["1d", "1w", "1m", "3m", "1y"].includes(p)) return out({ error: "bad request" }, 400);
         return out(await relay(b as ExId, FEEDS[b as ExId].candles(base, quote, p as any), load));
@@ -141,7 +144,9 @@ export class Watch extends DurableObject<Env> {
   }
   /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
   async relay(ex: ExId, path: string): Promise<string> {
-    const f = FEEDS[ex], d = JSON.parse(await getFrom(ex, path));
+    const f = FEEDS[ex], again = () => new Promise((r) => setTimeout(r, 900)).then(() => getFrom(ex, path));
+    // 여럿이 함께 쓰는 주소라 순간적으로 거절될 때가 있다. 두 번까지 다시 묻는다
+    const d = JSON.parse(await getFrom(ex, path).catch(again).catch(again));
     return JSON.stringify(path === f.tickers ? f.parse(d).filter((r) => f.quotes.includes(r[1]) && r[2] > 0) : f.bars(d));
   }
   /** 서명 열쇠는 처음 한 번 여기서 만들고 밖으로 내보내지 않는다 */
