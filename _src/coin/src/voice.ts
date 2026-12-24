@@ -16,11 +16,14 @@ function short(text: string, unit: string) {
   const man = Math.round(n / 1e4), eok = Math.floor(man / 1e4);
   return [eok && `${eok}억`, man % 1e4 && `${(man % 1e4).toLocaleString("en-US")}만`].filter(Boolean).join(" ");
 }
-export const CHEER = { up: "가즈아~!", down: "아이고~!" };
+/** 먼저 외치는 말. 물결표는 기호 이름으로 읽는 폰이 있어 소리 나는 대로 늘여 적고, 높낮이와 빠르기로 흥을 낸다 */
+export const CHEER = {
+  up: { text: "취금이뉘이이이!!", pitch: 1.7, rate: 1.1 },
+  down: { text: "롱충이, 꽈추함 볼까아?", pitch: 0.7, rate: 0.95 },
+};
 /** 알림 글을 귀로 듣기 좋은 말로 바꾼다 */
-export function spoken(title: string, body: string, cheer = true): string {
-  const dir = dirOf(title + body);
-  return (dir && cheer ? CHEER[dir] + " " : "") + [title, body].join("\n")
+export function spoken(title: string, body: string): string {
+  return [title, body].join("\n")
     .replace(/([\d,]+(?:\.\d+)?) ?(KRW|USDT|USDC|USD|BTC|원)(?![A-Za-z])/g, (_, n, u) => `${short(n, UNIT[u] ?? u)} ${UNIT[u] ?? u}`)
     .replace(/(^|[\s,])([A-Z0-9]*[A-Z][A-Z0-9]*)(?= [\d+-]| 프리미엄)/g, (_, a, c) => a + (koName(c) || c))
     .replace(/\+([\d,.]+)%/g, "플러스 $1퍼센트").replace(/-([\d,.]+)%/g, "마이너스 $1퍼센트").replace(/%/g, "퍼센트")
@@ -46,17 +49,29 @@ export function say(title: string, body: string, delay = 0, cheer = true) {
   waiting++;
   setTimeout(() => {
     if (apple && document.hidden) return void waiting--;
-    const u = new SpeechSynthesisUtterance(spoken(title, body, cheer));
-    u.lang = "ko-KR";
+    const dir = cheer ? dirOf(title + body) : undefined, shout = dir && CHEER[dir];
     const v = synth!.getVoices().filter((x) => x.lang.replace("_", "-").startsWith("ko"));
     const best = v.find((x) => x.default) ?? v.find((x) => x.localService) ?? v[0];
-    if (best) u.voice = best;
+    const talk = (text: string, pitch = 1, rate = 1) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ko-KR";
+      u.pitch = pitch;
+      u.rate = rate;
+      if (best) u.voice = best;
+      return u;
+    };
+    const u = talk(spoken(title, body)), yell = shout && talk(shout.text, shout.pitch, shout.rate);
     // 다 읽기 전에 치워지면 끝났다는 신호가 안 오는 브라우저가 있다
     keep.add(u);
     const end = () => void (keep.delete(u) && waiting--);
     u.onend = u.onerror = end;
     setTimeout(end, 30_000);
     synth!.resume();
+    if (yell) {
+      keep.add(yell);
+      yell.onend = yell.onerror = () => void keep.delete(yell);
+      synth!.speak(yell);
+    }
     synth!.speak(u);
   }, delay);
 }
