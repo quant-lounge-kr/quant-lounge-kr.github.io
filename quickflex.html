@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="퀵플렉스 정산">
 <meta name="theme-color" content="#0b0f17">
-<meta name="qf-ver" content="2026.12.24-16">
+<meta name="qf-ver" content="2026.12.24-17">
 <script>
 (function(){try{
   if(localStorage.getItem('quickflex.theme.v1')!=='light') return;
@@ -5495,6 +5495,9 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
 .cd-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px}
 .cd-chip span{font-weight:600;opacity:.85}
 #cdBox{align-items:flex-start}
+.cd-one{margin:10px 0 12px}
+.cd-one[hidden]{display:none}
+.cd-one button{height:auto;min-height:44px;padding:4px 6px;font-size:calc(13px * var(--fs-scale));font-weight:700}
 #cdBox .zn-k{padding-top:12px}
 .cd-f{flex:1 1 130px;display:flex;align-items:center;gap:6px;min-width:0;font-size:calc(12.5px * var(--fs-scale));color:var(--tx-2);white-space:nowrap}
 .cd-f input{flex:1;width:60px;text-align:right}
@@ -5848,6 +5851,10 @@ html .ent .mg-action{background:linear-gradient(180deg,rgba(12,18,34,0),rgba(12,
         <div class="zn-box" id="cdBox" hidden>
           <span class="zn-k">설정</span>
           <div class="zn-chips" id="cdChips" role="group" aria-label="이 날 쓸 단가 설정"></div>
+        </div>
+        <div class="cal-seg cd-one" id="cdOne" role="group" aria-label="개수 적는 칸" hidden>
+          <button type="button" data-one="0" aria-pressed="true">따로 적기</button>
+          <button type="button" data-one="1" aria-pressed="false">한 칸에 적기</button>
         </div>
         <div class="items" id="itemsList"></div>
         <button class="add-item" id="addItem">＋ 다른 단가로 추가</button>
@@ -7899,7 +7906,7 @@ footer{margin:18px auto 0;padding-bottom:max(22px,env(safe-area-inset-bottom));l
 'use strict';
 
 /* ---------------- build version ---------------- */
-const QF_VER = '2026.12.24-16';
+const QF_VER = '2026.12.24-17';
 
 /* ---------------- helpers ---------------- */
 var KEY='quickflex.settle.v1';
@@ -8140,7 +8147,7 @@ function normalize(d){
   });
   return {presets:presets,goal:Math.max(0,num(d.goal)||3000000),days:days,mode:d.mode==='net'?'net':'gross',
           paceDays:normPaceDays(d.paceDays),restDays:normRestDays(d.restDays),restOverrides:normRestOv(d.restOverrides),
-          dayAt:dayAt,dayDel:dayDel,cfgAt:Math.max(0,Number(d.cfgAt)||0),carNet:d.carNet!==false,codeOn:d.codeOn===true,setNames:normSetNames(d.setNames),zoneCfg:normZoneCfg(d.zoneCfg)};
+          dayAt:dayAt,dayDel:dayDel,cfgAt:Math.max(0,Number(d.cfgAt)||0),carNet:d.carNet!==false,codeOn:d.codeOn===true,codeOne:d.codeOne===true,setNames:normSetNames(d.setNames),zoneCfg:normZoneCfg(d.zoneCfg)};
 }
 /* 🔤 코드별 단가 (기본 꺼짐). 코드마다 단가 프리셋을 따로 두어서 건수·금액·통계·백업은 기존 계산을 그대로 탄다. */
 function codeClean(v){ return String(v==null?'':v).replace(/[^0-9A-Za-z가-힣\-]/g,'').slice(0,8).replace(/[a-z]/g,function(c){ return c.toUpperCase(); }); }
@@ -8243,6 +8250,74 @@ function daySet(k){
     if(u.length) return u[0];
   }
   return ids[0]||'';
+}
+/* ---- 한 칸에 적기 (state.codeOne): 단가가 같은 코드끼리 개수를 한 칸에 모은다 ----
+   모은 개수는 첫 코드에 넣고 항목 이름을 'C·D 일반 배송'으로 남긴다. 그래서 나중에 방식을 바꿔도 지난날은 적은 그대로 보인다.
+   단가가 다른 코드는 금액이 틀어지므로 합치지 않는다. */
+function oneMark(it){ return !!it&&/^[^\s·]+·\S+/.test(it.name||''); }
+function oneName(g){ return codeName(g.map(function(p){ return p.code; }).join('·'),g[0].kind); }
+function oneGroups(id){
+  var out=[]; if(!codesOn()||!id) return out;
+  ['g','f','r'].forEach(function(k){
+    var by={};
+    codeList(id).forEach(function(c){ var p=codeOf(id,c,k); if(p) (by[p.rate]=by[p.rate]||[]).push(p); });
+    Object.keys(by).forEach(function(r){ if(by[r].length>1) out.push(by[r]); });
+  });
+  return out;
+}
+/* 그날 한 칸으로 보일 묶음들: 이미 적은 날은 적은 모양대로, 빈 날은 고른 방식대로 */
+function oneOnDay(id,k){
+  var its=((state.days[k]||{}).items||[]).filter(function(i){ return i.count>0; });
+  return oneGroups(id).filter(function(g){
+    var on=its.filter(function(i){ return g.some(function(p){ return p.id===i.presetId; }); });
+    if(!on.length) return !!state.codeOne;
+    return on.every(function(i){ return i.presetId===g[0].id&&oneMark(i); });
+  });
+}
+/* 그날 개수를 묶음마다 한 칸으로 모은다. 그날만 단가를 고쳐서 서로 다르면 그대로 둔다(false) */
+function oneFold(d,id){
+  var ok=true;
+  oneGroups(id).forEach(function(g){
+    var ids=g.map(function(p){ return p.id; }), its=d.items.filter(function(i){ return i.count>0&&ids.indexOf(i.presetId)>=0; });
+    if(!its.length) return;
+    if(its.some(function(i){ return i.rate!==its[0].rate; })){ ok=false; return; }
+    var sum=its.reduce(function(a,i){ return a+i.count; },0); if(sum>99999){ ok=false; return; }
+    d.items=d.items.filter(function(i){ return i===its[0]||ids.indexOf(i.presetId)<0; });
+    its[0].presetId=g[0].id; its[0].name=oneName(g); its[0].count=sum;
+  });
+  return ok;
+}
+var ONE_SNAP={};
+function oneSet(on){
+  if(!sel) return;
+  prune(sel);
+  var d=dayObj(sel,true), id=daySet(sel), was=JSON.stringify(d.items), sn=ONE_SNAP[sel], ok=true, msg='';
+  state.codeOne=on; rateEdit=null; SET_SNAP[sel]={}; delete SET_LAST[sel];
+  /* 방금 바꾼 것을 손대지 않고 되돌리면 처음 나눠 적은 그대로 */
+  if(sn&&sn.on!==on&&sn.after===was) d.items=JSON.parse(sn.items);
+  else if(on) ok=oneFold(d,id);
+  else oneGroups(id).forEach(function(g){
+    d.items.forEach(function(i){
+      if(i.presetId!==g[0].id||!oneMark(i)) return;
+      i.name=g[0].name;
+      if(i.count>0&&!msg) msg=won(i.count)+'개가 '+g[0].code+' 칸에 있어요. '+g.slice(1).map(function(p){ return p.code; }).join('·')+' 개수를 나눠 적어 주세요';
+    });
+  });
+  ONE_SNAP[sel]={on:on,items:was,after:JSON.stringify(d.items)};
+  var sv=save();
+  renderPanel(); refresh();
+  toast(!sv?'기기에 저장할 수 없어요':(!ok?'이 날은 단가가 서로 달라서 따로 두었어요':(msg||(on?'한 칸에 모아 적어요':'코드마다 따로 적어요'))),msg||!ok?4200:undefined);
+}
+function onePaint(){
+  var b=$('#cdOne'); if(!b) return;
+  var id=sel&&codesOn()?daySet(sel):'', g=oneGroups(id);
+  b.hidden=!g.length; if(b.hidden) return;
+  var on=oneOnDay(id,sel).length>0, nm=g[0].map(function(p){ return p.code; }).join('·'), sh=nm.length<=7;
+  Array.prototype.forEach.call(b.children,function(x){
+    var o=(x.getAttribute('data-one')==='1')===on;
+    x.classList.toggle('on',o); x.setAttribute('aria-pressed',o?'true':'false');
+    x.textContent=(sh?nm+' ':'')+(x.getAttribute('data-one')==='1'?'한 칸에 적기':'따로 적기');
+  });
 }
 /* 예전 '구역별 수익'(v2026.12.24-8에서 없앰) 기록: 화면에는 안 쓰지만 백업·동기화에서 지워지지 않게 보관만 한다. {on, list:[{id,name,off}], def, from}. 기본은 꺼짐(고정기사). 지운 구역은 off로 남겨 지난 기록의 이름을 지킨다. */
 function zoneIdClean(v){ v=String(v==null?'':v); return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''; }
@@ -9514,7 +9589,8 @@ function ensureItem(pid,iid){
   var r=rowOf(pid,iid);
   if(r.item) return r.item;
   if(r.preset){
-    var it={id:uid(),presetId:r.preset.id,name:r.preset.name,rate:r.preset.rate,count:0};
+    var g=r.preset.set?oneOnDay(r.preset.set,sel).filter(function(x){ return x[0]===r.preset; })[0]:null;
+    var it={id:uid(),presetId:r.preset.id,name:g?oneName(g):r.preset.name,rate:r.preset.rate,count:0};
     r.day.items.push(it);
     return it;
   }
@@ -9535,7 +9611,7 @@ var _fresh=null, _freshExp=null;
 
 function rowHTML(pid,iid,r){
   var item=r.item, preset=r.preset;
-  var name=item?item.name:(preset?preset.name:'');
+  var name=r.name||(item?item.name:(preset?preset.name:''));
   var rate=item?item.rate:(preset?preset.rate:0);
   var count=item?item.count:0;
   var amt=rate*count;
@@ -9661,12 +9737,13 @@ function setApply(id){
   toast(ok?'‘'+setName(id)+'’ 단가로 바꿨어요 · '+wonW(dGross(sel)):'기기에 저장할 수 없어요');
 }
 function setMove(d,id){
-  var T=codeList(id), map={}, left=T.slice(), src=[], bg=codeBase('g'), bf=codeBase('f'), br=codeBase('r'), mv=[];
+  var T=codeList(id), map={}, one=false, left=T.slice(), src=[], bg=codeBase('g'), bf=codeBase('f'), br=codeBase('r'), mv=[];
   d.items.forEach(function(it){
     if(!(it.count>0)||!it.presetId) return;
     var p=state.presets.filter(function(x){ return x.id===it.presetId; })[0];
     if(!p||(p.set?p.set===id:(p!==bg&&p!==bf&&p!==br))) return;
     var kind=p.set?p.kind:(p===bg?'g':(p===bf?'f':'r')), key=(p.set||'')+'|'+(p.code||'');
+    if(oneMark(it)||(state.codeOne&&!p.set)) one=true;
     mv.push({it:it,kind:kind,key:key,code:p.code||''});
     if((p.code||kind==='g')&&!src.some(function(x){ return x.key===key; })) src.push({key:key,code:p.code||'',no:p.code?state.presets.indexOf(codeOf(p.set,p.code,'g',true)):-1});
   });
@@ -9684,6 +9761,7 @@ function setMove(d,id){
     if(cur){ cur.count=Math.min(99999,cur.count+n); d.items=d.items.filter(function(i){ return i!==m.it; }); }
     else{ d.items=d.items.filter(function(i){ return i.presetId!==to.id; }); m.it.presetId=to.id; m.it.name=to.name; m.it.rate=to.rate; }
   });
+  if(one) oneFold(d,id);
 }
 /* ---- 🔤 저장한 설정 (코드별 단가 한 벌씩) ---- */
 var CODE_KIND={g:'일반 배송',f:'프레시백 회수',r:'반품/기타'};
@@ -9757,9 +9835,15 @@ function codeRename(set,old,nm){
     var was=p.name; p.code=nm; p.name=codeName(nm,p.kind);
     Object.keys(state.days).forEach(function(k){ state.days[k].items.forEach(function(i){ if(i.presetId===p.id&&i.name===was) i.name=p.name; }); });
   });
+  /* 한 칸에 모아 적은 날의 이름(C·D)도 같이 */
+  var mine={}; state.presets.forEach(function(p){ if(p.set===set) mine[p.id]=1; });
+  Object.keys(state.days).forEach(function(k){ state.days[k].items.forEach(function(i){
+    if(mine[i.presetId]&&oneMark(i)) i.name=i.name.replace(/^\S+/,function(w){ return w.split('·').map(function(c){ return c===old?nm:c; }).join('·'); });
+  }); });
 }
 function codeBind(){
   $('#cdChips').addEventListener('click',function(e){ var b=e.target.closest('[data-set]'); if(b) setApply(b.getAttribute('data-set')); });
+  $('#cdOne').addEventListener('click',function(e){ var b=e.target.closest('[data-one]'); if(b&&!b.classList.contains('on')) oneSet(b.getAttribute('data-one')==='1'); });
   $('#cdModes').addEventListener('click',function(e){
     var b=e.target.closest('[data-cdmode]'); if(!b) return;
     state.codeOn=b.getAttribute('data-cdmode')==='1';
@@ -9842,7 +9926,7 @@ function renderPanel(){
   if(!sel){
     panel.classList.add('is-empty');
     $('#itemsList').innerHTML='';
-    codePaint(false);
+    codePaint(false); onePaint();
     $('#legend').innerHTML=presetsNow(daySet(qfTodayKey())).map(function(p){
       return '<span><b>'+esc(p.name)+'</b><s>'+won(p.rate)+'원</s></span>';
     }).join('');
@@ -9870,11 +9954,15 @@ function renderPanel(){
     if(rows.indexOf(p)<0&&day.items.some(function(i){ return i.presetId===p.id&&i.count>0; })) rows.push(p);
   });
   codePaint(codesOn());
+  onePaint();
+  /* 한 칸에 적기: 묶음의 첫 코드 칸 하나만 남긴다 */
+  var ones=oneOnDay(codesOn()?daySet(sel):'',sel), oneNm={};
+  ones.forEach(function(g){ oneNm[g[0].id]=oneName(g); rows=rows.filter(function(p){ return g.indexOf(p)<1; }); });
   rows.forEach(function(p){ if(genPid===null&&/일반\s*배송/.test(p.name||'')) genPid=p.id; });
   if(genPid===null&&rows.length) genPid=rows[0].id;
   rows.forEach(function(p){
     var it=day.items.filter(function(i){return i.presetId===p.id;})[0]||null;
-    html+=rowHTML(p.id,null,{item:it,preset:p,house:(p.id===genPid)});
+    html+=rowHTML(p.id,null,{item:it,preset:p,name:oneNm[p.id],house:(p.id===genPid)});
   });
   /* 프리셋을 지운 뒤에도 그날 기록은 보이고 고칠 수 있게 */
   day.items.filter(function(i){return !i.presetId||!state.presets.some(function(p){ return p.id===i.presetId; });}).forEach(function(it){
@@ -24038,7 +24126,7 @@ function cfgCanon(s){
   return JSON.stringify([
     (s.presets||[]).map(function(p){ return [p.id,String(p.name||''),+p.rate||0].concat(p.set?[p.code||'',p.kind||'g',!!p.off,p.set]:[]); }),
     +s.goal||0, s.restDays||[], s.restOverrides||{}, s.paceDays||{}, s.carNet!==false, s.zoneCfg||null
-  ].concat(s.codeOn?[1]:[]).concat(Object.keys(s.setNames||{}).length?[Object.keys(s.setNames).sort().map(function(k){ return [k,s.setNames[k]]; })]:[]));
+  ].concat(s.codeOn?[1]:[]).concat(s.codeOne?['one']:[]).concat(Object.keys(s.setNames||{}).length?[Object.keys(s.setNames).sort().map(function(k){ return [k,s.setNames[k]]; })]:[]));
 }
 var _sSnap=null;
 function settleSnapOf(s){
@@ -24110,12 +24198,12 @@ function mergeSettle(a,b){
   else if(tb===ta&&!Object.keys(a.days).length&&Object.keys(b.days).length) cfgB=true;   /* 새 기기 */
   if(cfgB){
     if(cfgCanon(a)!==cfgCanon(b)) ch++;
-    out.presets=b.presets; out.codeOn=b.codeOn; out.setNames=b.setNames; out.goal=b.goal; out.restDays=b.restDays; out.carNet=b.carNet; out.cfgAt=tb;
+    out.presets=b.presets; out.codeOn=b.codeOn; out.codeOne=b.codeOne; out.setNames=b.setNames; out.goal=b.goal; out.restDays=b.restDays; out.carNet=b.carNet; out.cfgAt=tb;
     out.restOverrides=b.restOverrides; out.paceDays=b.paceDays;
     var za=a.zoneCfg; out.zoneCfg=b.zoneCfg; if(zoneListUnion(out.zoneCfg,za)) ch++;
   }else if(!ta&&!tb){
     /* 둘 다 예전 기록(시각 없음): 이 기기 값이 기본값이면 계정 값으로 채우고, 날짜별 값은 합친다 */
-    if(presetsLookDefault(a.presets)&&!presetsLookDefault(b.presets)){ out.presets=b.presets; out.codeOn=b.codeOn; out.setNames=b.setNames; ch++; }
+    if(presetsLookDefault(a.presets)&&!presetsLookDefault(b.presets)){ out.presets=b.presets; out.codeOn=b.codeOn; out.codeOne=b.codeOne; out.setNames=b.setNames; ch++; }
     if(a.goal===3000000&&b.goal&&b.goal!==3000000){ out.goal=b.goal; ch++; }
     if(!a.restDays.length&&b.restDays.length){ out.restDays=b.restDays; ch++; }
     ['restOverrides','paceDays'].forEach(function(f){
@@ -24254,7 +24342,7 @@ function restoreFillSettle(src){
   var b=normalize(src), n=0, k;
   var fresh=!Object.keys(state.days).length;
   for(k in b.days){ if(!state.days[k]){ state.days[k]=b.days[k]; n++; } }
-  if(fresh){ state.presets=b.presets; state.codeOn=b.codeOn; state.setNames=b.setNames; state.goal=b.goal; state.restDays=b.restDays; state.carNet=b.carNet; state.zoneCfg=b.zoneCfg; }
+  if(fresh){ state.presets=b.presets; state.codeOn=b.codeOn; state.codeOne=b.codeOne; state.setNames=b.setNames; state.goal=b.goal; state.restDays=b.restDays; state.carNet=b.carNet; state.zoneCfg=b.zoneCfg; }
   else zoneListUnion(state.zoneCfg,b.zoneCfg);
   ['restOverrides','paceDays'].forEach(function(f){
     if(!state[f]||typeof state[f]!=='object') state[f]={};
@@ -25086,8 +25174,8 @@ var HG_TOPICS=[
   {id:'code',cat:'money',ic:'🔤',t:'타는 곳마다 단가 다르게 하기',isNew:1,
     s:'코드마다 한 개 값이 다른 분만 쓰세요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
     st:['<b>코드마다 달라요</b>를 누르고 설정 이름, 코드, 단가를 적으세요.','단가가 다른 곳이 또 있으면 <b>＋ 저장하고 새 설정 만들기</b>를 누르고 똑같이 적으세요.','날짜를 누르고 <b>저장한 이름</b>을 누른 다음 개수를 넣으세요.'],
-    more:['이름은 “201 202 203 204 205”처럼 마음대로 적어요. 안 적으면 코드 이름으로 나와요.','개수를 먼저 넣고 이름을 눌러도 그 단가로 바뀌어요.','근무시간도 넣으면 <b>통계</b>에서 어느 설정이 시급이 높은지 비교해 줘요.','<b>🎤 말로 입력</b>에서 “A 120 B 80”처럼 말해도 돼요.','단가를 바꿔도 지난 기록의 금액은 그대로예요.'],
-    go:[['코드별 단가 정하기','preset']],kw:'구역 지역 노선 동네 시급 비교 구역별 수익 비교 어느 동네가 더 버는지 백업기사 백업 용차 설정값 저장 번호 1번 2번 3번 A, B 코드마다 단가 다르게 하기 코드 a b c d 에이 비 단가 다르게 개별 설정 라우트 코드별 여러 단가'},
+    more:['이름은 “201 202 203 204 205”처럼 마음대로 적어요. 안 적으면 코드 이름으로 나와요.','개수를 먼저 넣고 이름을 눌러도 그 단가로 바뀌어요.','단가가 같은 코드는 날짜 화면에서 <b>따로 적기</b>와 <b>한 칸에 적기</b> 중에 고를 수 있어요.','근무시간도 넣으면 <b>통계</b>에서 어느 설정이 시급이 높은지 비교해 줘요.','<b>🎤 말로 입력</b>에서 “A 120 B 80”처럼 말해도 돼요.','단가를 바꿔도 지난 기록의 금액은 그대로예요.'],
+    go:[['코드별 단가 정하기','preset']],kw:'구역 지역 노선 동네 시급 비교 구역별 수익 비교 어느 동네가 더 버는지 한 칸 통합 합치기 따로 백업기사 백업 용차 설정값 저장 번호 1번 2번 3번 A, B 코드마다 단가 다르게 하기 코드 a b c d 에이 비 단가 다르게 개별 설정 라우트 코드별 여러 단가'},
   {id:'bulk',cat:'money',ic:'📅',t:'지난 날 한 개 값 고치기',
     s:'배달 한 개 값이 바뀌었을 때 한 번에 고쳐요.',at:'더보기 → 정산 설정 → 단가 프리셋 관리',
     st:['<b>📅 기간 단가 한꺼번에 바꾸기</b>를 누르세요.','무엇을, 얼마로, 언제부터 언제까지 바꿀지 고르세요.','<b>바꾸기</b>를 누르세요.'],
@@ -26005,7 +26093,8 @@ function qiKeyList(){
       });
     });
     /* 코드 없이 '일반 250'이라고 하면: 타는 코드가 하나일 때만 그 코드로 */
-    var solo=one?codeOf(st,one,'g').id:null;
+    var og=oneOnDay(st,QI.key||sel||qfTodayKey()).filter(function(g){ return g[0].kind==='g'&&g.length===codeList(st).length; })[0];
+    var solo=one?codeOf(st,one,'g').id:(og?og[0].id:null);
     ['일반배송','일반','배송완료','배송'].forEach(function(w){ add(w,solo,{kind:'g',nocode:!solo}); });
   }
   if(first.f) ['프레시백회수','프레시백','프레쉬백','후레시백','후레쉬백','프레시','프레쉬','fresh'].forEach(function(w){ add(w,first.f,{kind:'f'}); });
@@ -26291,13 +26380,19 @@ function qiStop(){
   var im=$('#qiImg'); if(im){ im.removeAttribute('src'); im.hidden=true; }
 }
 function qiShow(r){
-  var plist=presetsNow(QI.set||daySet(QI.key));
+  var plist=presetsNow(QI.set||daySet(QI.key)), oneNm={};
+  /* 한 칸에 적는 날: 'C 100 D 120'이라고 해도 한 칸에 더해서 */
+  oneOnDay(codesOn()?(QI.set||daySet(QI.key)):'',QI.key).forEach(function(g){
+    var sum=0, any=false; g.forEach(function(p){ if(r.c[p.id]!==undefined){ sum+=r.c[p.id]; any=true; delete r.c[p.id]; } });
+    if(any) r.c[g[0].id]=sum;
+    oneNm[g[0].id]=oneName(g); plist=plist.filter(function(p){ return g.indexOf(p)<1; });
+  });
   state.presets.forEach(function(p){ if(plist.indexOf(p)<0&&r.c[p.id]!==undefined) plist.push(p); });
   var rows=plist.map(function(p){
     var d=state.days[QI.key], now=0;
     if(d) d.items.forEach(function(i){ if(i.presetId===p.id) now+=i.count||0; });
     var v=r.c[p.id], id='qiv_'+p.id;
-    return '<div class="qi-r" data-qp="'+escAttr(p.id)+'"><label for="'+escAttr(id)+'">'+esc(p.name)+(now?'<small>지금 '+won(now)+'건 → 바뀌어요</small>':'')+'</label>'+
+    return '<div class="qi-r" data-qp="'+escAttr(p.id)+'"><label for="'+escAttr(id)+'">'+esc(oneNm[p.id]||p.name)+(now?'<small>지금 '+won(now)+'건 → 바뀌어요</small>':'')+'</label>'+
       '<input id="'+escAttr(id)+'" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="그대로" value="'+(v===undefined?'':v)+'"><em>건</em></div>';
   });
   var hhNow=dayHouse(QI.key);
