@@ -16,7 +16,7 @@ const UA = { "User-Agent": "Mozilla/5.0 (compatible; coin-prices)", Accept: "app
 
 async function getText(url: string) {
   const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(9000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).replace(/<[^>]*>|\s+/g, " ").trim().slice(0, 80)}`);
   return r.text();
 }
 
@@ -31,6 +31,21 @@ function relay(ex: ExId, path: string, load: (ex: ExId, path: string) => Promise
   if (mem.size > 200) for (const [k, v] of mem) if (Date.now() - v.at > 60_000) mem.delete(k);
   return body;
 }
+
+/** 거래소마다 이 서버에서 시세가 받아지는지 (점검용, 1분에 한 번만 실제로 부른다) */
+async function survey() {
+  const out: Record<string, string> = {};
+  await Promise.all((Object.keys(FEEDS) as ExId[]).map(async (ex) => {
+    try {
+      const f = FEEDS[ex], n = f.parse(JSON.parse(await getText(f.host + f.tickers + (ex === "bithumb" ? "KRW-BTC" : "")))).length;
+      out[ex] = "ok " + n;
+    } catch (e) {
+      out[ex] = String(e).slice(0, 120);
+    }
+  }));
+  return out;
+}
+let seen: { at: number; body: Promise<unknown> } | null = null;
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -52,6 +67,10 @@ export default {
         const base = u.searchParams.get("b") ?? "", quote = u.searchParams.get("q") ?? "", p = u.searchParams.get("p") ?? "";
         if (!/^[A-Z0-9._]{1,20}$/i.test(base) || !FEEDS[b as ExId].quotes.includes(quote) || !["1d", "1w", "1m", "3m", "1y"].includes(p)) return out({ error: "bad request" }, 400);
         return out(await relay(b as ExId, FEEDS[b as ExId].candles(base, quote, p as any), load));
+      }
+      if (req.method === "GET" && a === "check") {
+        if (!seen || Date.now() - seen.at > 60_000) seen = { at: Date.now(), body: Promise.all([watch.survey(), survey()]).then(([asia, edge]) => ({ colo: (req as any).cf?.colo, asia, edge })) };
+        return out(await seen.body);
       }
       if (req.method === "GET" && a === "key") return out({ key: await watch.publicKey() });
       if (req.method === "GET" && !a) return out({ ok: true, ...(await watch.health()) });
@@ -95,6 +114,10 @@ export class Watch extends DurableObject<Env> {
       CREATE TABLE IF NOT EXISTS al(id TEXT, endpoint TEXT, key TEXT, dir TEXT, price REAL, every INTEGER, active INTEGER, last INTEGER, rev INTEGER, PRIMARY KEY(endpoint, id));
       CREATE INDEX IF NOT EXISTS al_active ON al(active);
       CREATE TABLE IF NOT EXISTS told(endpoint TEXT, key TEXT, at INTEGER, PRIMARY KEY(endpoint, key));`);
+  }
+  async survey() {
+    const where = await getText("https://www.cloudflare.com/cdn-cgi/trace").then((t) => /colo=(\w+)/.exec(t)?.[1] ?? "").catch(() => "");
+    return { where, ...(await survey()) };
   }
   /** 원본 목록은 1MB 안팎이라 필요한 값만 추려서 돌려준다 */
   async relay(ex: ExId, path: string): Promise<string> {
