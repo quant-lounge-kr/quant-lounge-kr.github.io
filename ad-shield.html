@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="아이폰 팝업·리다이렉트 광고 차단 설정 대시보드 — 브라우저별 단계, 비교, AdGuard 규칙 만들기">
+<title>Ad Shield · 아이폰 광고 차단 설정</title>
+<style>
+  :root{
+    --bg:#0c0c0f;
+    --bg-2:#141418;
+    --surface:rgba(255,255,255,.028);
+    --surface-2:rgba(255,255,255,.05);
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --text:#eae6dd;
+    --ivory:#f5f1e8;
+    --muted:#918c82;
+    --faint:#67635b;
+    --gold:#c9a96b;
+    --gold-hi:#e2c891;
+    --gold-soft:rgba(201,169,107,.12);
+    --gold-line:rgba(201,169,107,.42);
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;overflow-x:hidden}
+  html{background:var(--bg)}
+  body{
+    background:
+      radial-gradient(460px 320px at 100% -8%, rgba(201,169,107,.10), transparent 62%),
+      linear-gradient(180deg, #101014 0%, var(--bg) 520px);
+    background-color:var(--bg);
+    background-repeat:no-repeat;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    min-height:100vh;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .app{
+    width:100%;max-width:420px;margin:0 auto;
+    padding:calc(30px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom));
+  }
+  /* ---------- hero ---------- */
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;
+    font-size:10.5px;font-weight:600;letter-spacing:.22em;
+    color:var(--gold);text-transform:uppercase;margin-bottom:18px;
+  }
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--gold-line)}
+  .hero h1{
+    margin:0 0 8px;
+    font-size:33px;line-height:1.1;font-weight:600;letter-spacing:-.035em;
+    color:var(--ivory);
+  }
+  .hero p{margin:0;font-size:14px;color:var(--muted);letter-spacing:-.01em}
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:flex;gap:2px;margin:24px 0 12px;padding:3px;
+    background:rgba(255,255,255,.035);
+    border:1px solid var(--line);border-radius:999px;
+  }
+  .tab{
+    flex:1;min-width:0;border:0;background:none;cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;
+    color:var(--muted);padding:10px 4px;border-radius:999px;
+    transition:color .18s ease, background .18s ease;
+    white-space:nowrap;
+  }
+  .tab[aria-selected="true"]{
+    color:var(--gold-hi);
+    background:linear-gradient(180deg, #1e1e23, #17171b);
+    box-shadow:inset 0 0 0 1px rgba(201,169,107,.28);
+  }
+  .combo{
+    position:relative; padding-left:13px;
+    margin:0 2px 16px;font-size:12.5px;line-height:1.5;color:var(--muted);
+    letter-spacing:-.01em;
+  }
+  .combo::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+  .combo b{color:var(--text);font-weight:600}
+  /* ---------- card ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .card-pad{padding:18px}
+  /* ---------- checklist head ---------- */
+  .check-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .progress-text{font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--muted);font-variant-numeric:tabular-nums}
+  .progress-text b{color:var(--gold-hi);font-weight:700}
+  .reset-btn{
+    border:0;background:none;cursor:pointer;padding:2px 0;
+    font-family:inherit;font-size:12px;color:var(--faint);letter-spacing:-.01em;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.18);
+  }
+  .reset-btn:active{color:var(--muted)}
+  .bar{height:2px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:6px}
+  .bar i{
+    display:block;height:100%;width:0%;border-radius:2px;
+    background:linear-gradient(90deg,#a7884d,var(--gold-hi));
+    transition:width .32s cubic-bezier(.3,.8,.3,1);
+  }
+  /* ---------- steps ---------- */
+  .steps{list-style:none;margin:0;padding:0}
+  .step{border-top:1px solid var(--line);padding:16px 0 15px}
+  .step:first-child{border-top:0;padding-top:14px}
+  .step-main{
+    display:flex;align-items:flex-start;gap:13px;width:100%;
+    border:0;background:none;cursor:pointer;padding:0;margin:0;
+    text-align:left;font-family:inherit;color:inherit;
+  }
+  .box{
+    flex:0 0 auto;width:22px;height:22px;margin-top:1px;border-radius:7px;
+    border:1px solid var(--line-2);background:rgba(0,0,0,.25);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .18s ease, border-color .18s ease, transform .12s ease;
+  }
+  .box svg{width:12px;height:12px;opacity:0;transform:scale(.6);transition:opacity .16s ease, transform .16s ease}
+  .box svg path{stroke:#14120d;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .step[data-done="true"] .box{background:linear-gradient(160deg,var(--gold-hi),var(--gold));border-color:var(--gold)}
+  .step[data-done="true"] .box svg{opacity:1;transform:scale(1)}
+  .step-main:active .box{transform:scale(.93)}
+  .step-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .step-title{font-size:15px;font-weight:600;color:var(--ivory);letter-spacing:-.015em;line-height:1.35;transition:color .18s ease}
+  .step[data-done="true"] .step-title{color:var(--muted)}
+  .step-path{
+    font-size:12px;line-height:1.55;color:var(--muted);letter-spacing:-.005em;
+    word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .step-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .tag{
+    font-size:10.5px;font-weight:600;letter-spacing:.04em;
+    padding:2px 8px;border-radius:999px;
+    color:var(--muted);border:1px solid var(--line);
+  }
+  .tag.warn{color:var(--gold-hi);border-color:var(--gold-line);background:var(--gold-soft)}
+  .step-extra{padding:9px 0 0 35px}
+  .go{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:600;letter-spacing:-.005em;
+    color:var(--gold-hi);text-decoration:none;
+    border:1px solid var(--gold-line);border-radius:999px;
+    padding:7px 13px;background:var(--gold-soft);
+    transition:background .15s ease, transform .08s ease;
+  }
+  .go:active{transform:scale(.97);background:rgba(201,169,107,.2)}
+  .go span{font-size:11px;opacity:.8}
+  /* ---------- section label ---------- */
+  .sec-label{
+    margin:30px 2px 12px;
+    font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--faint);
+    display:flex;align-items:center;gap:10px;
+  }
+  .sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  /* ---------- details / accordion ---------- */
+  details.card{background:var(--surface)}
+  details.card summary{
+    list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:16px 18px;cursor:pointer;
+    font-size:14.5px;font-weight:600;color:var(--ivory);letter-spacing:-.015em;
+  }
+  details.card summary::-webkit-details-marker{display:none}
+  details.card summary .sub{
+    display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:-.005em;
+  }
+  .plus{
+    flex:0 0 auto;position:relative;width:14px;height:14px;
+  }
+  .plus::before,.plus::after{
+    content:"";position:absolute;left:50%;top:50%;background:var(--muted);
+    transition:transform .22s ease, opacity .22s ease;
+  }
+  .plus::before{width:12px;height:1px;transform:translate(-50%,-50%)}
+  .plus::after{width:1px;height:12px;transform:translate(-50%,-50%)}
+  details[open] > summary .plus::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}
+  details[open] > summary .plus::before{background:var(--gold)}
+  .details-body{padding:0 18px 18px;border-top:1px solid var(--line)}
+  .hint{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted);letter-spacing:-.01em}
+  /* ---------- compare table ---------- */
+  .cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px;letter-spacing:-.01em}
+  .cmp th{
+    text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.03em;color:var(--faint);
+    padding:0 4px 8px;border-bottom:1px solid var(--line);vertical-align:bottom;white-space:nowrap;
+  }
+  .cmp th:first-child,.cmp td:first-child{padding-left:0}
+  .cmp td{padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.055);vertical-align:top;line-height:1.4;color:var(--muted)}
+  .cmp tr:last-child td{border-bottom:0;padding-bottom:2px}
+  .cmp td:first-child{color:var(--ivory);font-weight:600;white-space:normal;word-break:keep-all;padding-right:8px}
+  .cmp .good{color:var(--gold-hi);font-weight:600}
+  .cmp .bad{color:var(--faint)}
+  /* ---------- rule generator ---------- */
+  .field-label{display:block;margin:14px 0 8px;font-size:12px;color:var(--muted);letter-spacing:-.01em}
+  .rule-input{
+    width:100%;height:48px;padding:0 14px;
+    font-size:15px;font-family:inherit;color:var(--text);letter-spacing:-.01em;
+    background:rgba(0,0,0,.3);border:1px solid var(--line-2);border-radius:12px;outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .rule-input::placeholder{color:rgba(255,255,255,.22);font-size:13.5px}
+  .rule-input:focus{border-color:var(--gold-line);box-shadow:0 0 0 3px rgba(201,169,107,.1)}
+  .rule-actions{display:flex;gap:8px;margin-top:10px}
+  .btn{
+    border:0;cursor:pointer;font-family:inherit;font-weight:600;font-size:13.5px;letter-spacing:-.01em;
+    border-radius:12px;padding:12px 16px;color:var(--ivory);
+    transition:transform .08s ease, background .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-gold{
+    flex:1;color:#16130c;
+    background:linear-gradient(160deg,var(--gold-hi),var(--gold));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .btn-line{background:rgba(255,255,255,.045);border:1px solid var(--line);color:#d8d4cb}
+  .rule-err{margin-top:10px;font-size:12.5px;line-height:1.5;color:#e0a99a}
+  .rule-result{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .rule-host{margin:0 0 10px;font-size:12px;color:var(--muted);letter-spacing:-.01em;word-break:break-all}
+  .rule-host b{color:var(--gold-hi);font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+  .rule-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .rule-row{
+    display:flex;align-items:center;gap:8px;
+    background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:11px;
+    padding:8px 8px 8px 12px;min-width:0;
+  }
+  .rule-text{
+    flex:1;min-width:0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;line-height:1.45;color:#ddd7ca;
+    word-break:break-all;overflow-wrap:anywhere;
+  }
+  .rule-text small{display:block;font-family:inherit;font-size:10.5px;color:var(--faint);letter-spacing:-.01em;margin-bottom:1px}
+  .copy-btn{
+    flex:0 0 auto;min-width:56px;
+    border:1px solid var(--line-2);background:rgba(255,255,255,.04);
+    color:var(--text);font-family:inherit;font-size:11.5px;font-weight:600;
+    padding:7px 10px;border-radius:9px;cursor:pointer;letter-spacing:-.01em;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .copy-btn:active{background:rgba(255,255,255,.09)}
+  .copy-btn.copied{
+    color:#16130c;border-color:var(--gold);background:linear-gradient(160deg,var(--gold-hi),var(--gold));
+  }
+  /* ---------- troubleshooting ---------- */
+  .acc-list{display:flex;flex-direction:column;gap:10px}
+  .acc-list details.card{margin-bottom:0}
+  .acc-list summary{padding:15px 18px;font-size:14px}
+  .acc-body{padding:0 18px 16px;border-top:1px solid var(--line)}
+  .bullets{list-style:none;margin:13px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .bullets li{
+    position:relative;padding-left:14px;
+    font-size:12.5px;line-height:1.6;color:var(--muted);letter-spacing:-.01em;
+    word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .bullets li::before{
+    content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;
+    background:rgba(201,169,107,.55);
+  }
+  .bullets b{color:var(--text);font-weight:600}
+  /* ---------- footer / toast ---------- */
+  .foot{
+    margin-top:28px;text-align:center;
+    font-size:11px;line-height:1.7;color:var(--faint);letter-spacing:-.005em;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
+    transform:translate(-50%, 8px);
+    max-width:calc(100vw - 40px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:rgba(24,24,29,.97);border:1px solid var(--gold-line);
+    color:var(--ivory);font-size:12.5px;font-weight:600;letter-spacing:-.01em;
+    padding:10px 18px;border-radius:999px;z-index:50;
+    box-shadow:0 12px 32px rgba(0,0,0,.55);
+    opacity:0;transition:opacity .18s ease, transform .18s ease;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="hero">
+    <div class="eyebrow">Ad Shield · iOS</div>
+    <h1>광고 차단 설정</h1>
+    <p>팝업·리다이렉트 광고, 5분이면 끝.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="브라우저 선택">
+    <button class="tab" type="button" role="tab" id="tab-safari" data-tab="safari" aria-selected="true" aria-controls="checklist">사파리</button>
+    <button class="tab" type="button" role="tab" id="tab-chrome" data-tab="chrome" aria-selected="false" aria-controls="checklist">크롬·인앱</button>
+    <button class="tab" type="button" role="tab" id="tab-brave" data-tab="brave" aria-selected="false" aria-controls="checklist">Brave 추천</button>
+  </div>
+  <p class="combo" id="comboText"></p>
+
+  <section class="card card-pad" id="checklist" role="tabpanel" aria-labelledby="tab-safari">
+    <div class="check-head">
+      <span class="progress-text" id="progressText"></span>
+      <button class="reset-btn" id="resetBtn" type="button">전체 초기화</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+    <ol class="steps" id="stepList"></ol>
+  </section>
+
+  <div class="sec-label">더 보기</div>
+
+  <details class="card" id="compareDetails">
+    <summary>
+      <span>무료 vs 유료 한눈에<span class="sub">팝업·인앱·난이도·비용</span></span>
+      <span class="plus" aria-hidden="true"></span>
+    </summary>
+    <div class="details-body">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>옵션</th>
+            <th>팝업<br>리다이렉트</th>
+            <th>인앱<br>광고</th>
+            <th>난이도</th>
+            <th>비용</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>사파리<br>+ AdGuard 무료</td>
+            <td class="good">강력</td>
+            <td class="bad">안 됨</td>
+            <td>보통</td>
+            <td>무료</td>
+          </tr>
+          <tr>
+            <td>AdGuard DNS</td>
+            <td class="good">강력</td>
+            <td class="good">대부분</td>
+            <td>쉬움</td>
+            <td>무료</td>
+          </tr>
+          <tr>
+            <td>Brave</td>
+            <td class="good">강력</td>
+            <td class="bad">안 됨</td>
+            <td>쉬움</td>
+            <td>무료</td>
+          </tr>
+          <tr>
+            <td>AdGuard Pro</td>
+            <td class="good">강력</td>
+            <td class="good">강력</td>
+            <td>쉬움</td>
+            <td>유료</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="hint">Brave는 Brave 안에서만 막혀. 인스타·유튜브 앱 안 광고는 DNS나 유료가 필요해.</p>
+    </div>
+  </details>
+
+  <details class="card" id="ruleDetails">
+    <summary>
+      <span>사용자 규칙 만들기<span class="sub">성가신 광고 주소 → AdGuard 규칙 3개</span></span>
+      <span class="plus" aria-hidden="true"></span>
+    </summary>
+    <div class="details-body">
+      <label class="field-label" for="ruleInput">광고 도메인이나 주소 붙여넣기</label>
+      <input id="ruleInput" class="rule-input" type="url" inputmode="url" placeholder="https://ads.example.com/pop"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <div class="rule-actions">
+        <button class="btn btn-gold" id="buildBtn" type="button">규칙 만들기</button>
+        <button class="btn btn-line" id="clearRuleBtn" type="button">지우기</button>
+      </div>
+      <div class="rule-err" id="ruleErr" role="alert" hidden></div>
+      <div class="rule-result" id="ruleResult" hidden>
+        <p class="rule-host">도메인 <b id="ruleHost"></b></p>
+        <ul class="rule-list" id="ruleList"></ul>
+      </div>
+    </div>
+  </details>
+
+  <div class="sec-label">막힐 때</div>
+  <div class="acc-list">
+    <details class="card acc">
+      <summary>
+        <span>새 탭 리다이렉트가 계속 뜰 때</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="acc-body">
+        <ul class="bullets">
+          <li><b>Safari 팝업 차단</b>과 AdGuard가 둘 다 켜져 있는지 확인</li>
+          <li>주소창 왼쪽 아이콘 → <b>모든 웹사이트 허용</b>으로 변경</li>
+          <li>AdGuard 앱 → 필터에서 <b>업데이트</b> 한 번 누르기</li>
+          <li>그래도 뚫리면 그 사이트는 <b>Brave</b>로 열기</li>
+        </ul>
+      </div>
+    </details>
+    <details class="card acc">
+      <summary>
+        <span>은행·본인인증 페이지가 안 열릴 때</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="acc-body">
+        <ul class="bullets">
+          <li><b>AdGuard DNS</b>만 잠깐 끄기 · 설정 → 일반 → VPN 및 기기 관리 → AdGuard DNS</li>
+          <li>인증이 끝나면 <b>그대로 다시 켜기</b></li>
+          <li>Safari 확장(AdGuard)은 은행 사이트에서 거의 문제없어</li>
+        </ul>
+      </div>
+    </details>
+    <details class="card acc">
+      <summary>
+        <span>무료로 못 막는 한계</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="acc-body">
+        <ul class="bullets">
+          <li><b>인스타·유튜브 앱 안 광고</b>는 Safari 차단이 안 통함</li>
+          <li>앱 안 광고까지 막으려면 <b>AdGuard Pro</b>(유료)</li>
+          <li>무료 조합(DNS + Safari 확장)으로 웹 팝업·리다이렉트는 대부분 막혀</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <footer class="foot">설정은 이 기기에만 저장돼 · 사이트마다 차단 효과는 달라</footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'adShield.v1';
+  var ADGUARD_URL = 'https://apps.apple.com/kr/app/adguard-adblock-privacy/id1047223162';
+  var BRAVE_URL = 'https://apps.apple.com/kr/app/brave-browser-search-engine/id1052879175';
+  var DNS_URL = 'https://adguard-dns.io/ko/public-dns.html';
+
+  var DATA = {
+    safari: {
+      label: '사파리',
+      combo: '<b>Safari + AdGuard 무료</b> · 웹 팝업 대부분 차단',
+      steps: [
+        { title: 'Safari 팝업 차단 켜기', path: '설정 → 앱 → Safari → 팝업 차단', tag: '무료' },
+        { title: 'AdGuard 무료 설치', path: 'App Store · AdGuard Ad Blocker for Safari', tag: '무료',
+          link: { href: ADGUARD_URL, label: 'App Store 열기' } },
+        { title: '확장 프로그램 전부 켜기', path: '설정 → 앱 → Safari → 확장 프로그램', tag: '무료' },
+        { title: '필수 필터 켜기', path: 'AdGuard → 기본 필터 · 한국어 필터 · 방해 요소(Annoyances)', tag: '무료' },
+        { title: '주소창 콘텐츠 차단기 확인', path: 'Safari 주소창 → 왼쪽 아이콘 → 모든 웹사이트 허용', tag: '무료' }
+      ]
+    },
+    chrome: {
+      label: '크롬·인앱',
+      combo: '<b>AdGuard DNS 프로필</b> · 크롬·인앱 광고까지 차단',
+      steps: [
+        { title: 'AdGuard DNS 공용 페이지 열기', path: 'adguard-dns.io → 공용 DNS', tag: '무료',
+          link: { href: DNS_URL, label: '페이지 열기' } },
+        { title: 'iOS 수동 구성 프로필 다운로드', path: '공용 DNS 페이지 → iOS → .mobileconfig 받기', tag: '무료' },
+        { title: '프로필 설치', path: '설정 → 일반 → VPN 및 기기 관리 → AdGuard DNS', tag: '무료' },
+        { title: '은행·본인인증 막힐 때 DNS 끄는 법 확인', path: '설정 → 일반 → VPN 및 기기 관리 → AdGuard DNS', tag: '주의' }
+      ]
+    },
+    brave: {
+      label: 'Brave 추천',
+      combo: '<b>Brave + Shields 강력</b> · 광고 사이트 전용',
+      steps: [
+        { title: 'Brave 브라우저 설치', path: 'App Store · Brave 비공개 브라우저', tag: '무료',
+          link: { href: BRAVE_URL, label: 'App Store 열기' } },
+        { title: 'Shields & Privacy 열기', path: '설정 → Brave Shields & Privacy', tag: '무료' },
+        { title: '트래커 및 광고 차단 강력함으로', path: 'Shields → 트래커 및 광고 차단 → 강력함(Aggressive)', tag: '무료' },
+        { title: '광고 많은 사이트만 Brave로 열기', path: '스트리밍 · 웹툰 · 링크 이동용', tag: '무료' }
+      ]
+    }
+  };
+
+  var TABS = ['safari', 'chrome', 'brave'];
+
+  function $(id){ return document.getElementById(id); }
+  var comboText = $('comboText'), progressText = $('progressText'), barFill = $('barFill'),
+      stepList = $('stepList'), resetBtn = $('resetBtn'), checklist = $('checklist'),
+      ruleInput = $('ruleInput'), buildBtn = $('buildBtn'), clearRuleBtn = $('clearRuleBtn'),
+      ruleErr = $('ruleErr'), ruleResult = $('ruleResult'), ruleHost = $('ruleHost'), ruleList = $('ruleList'),
+      toastEl = $('toast');
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+  var state = loadState();
+  var toastTimer = null;
+
+  function loadState(){
+    var s = { tab: 'safari', done: { safari: [], chrome: [], brave: [] } };
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (TABS.indexOf(raw.tab) !== -1) s.tab = raw.tab;
+        TABS.forEach(function(k){
+          var arr = raw.done && Array.isArray(raw.done[k]) ? raw.done[k] : [];
+          var n = DATA[k].steps.length;
+          s.done[k] = [];
+          for (var i = 0; i < n; i++) s.done[k].push(!!arr[i]);
+        });
+      }
+    } catch(e){}
+    return s;
+  }
+  function saveState(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  }
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1700);
+  }
+
+  /* ---------------- render ---------------- */
+  function renderTabs(){
+    tabBtns.forEach(function(btn){
+      var on = btn.getAttribute('data-tab') === state.tab;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+    var data = DATA[state.tab];
+    comboText.innerHTML = data.combo;
+    checklist.setAttribute('aria-labelledby', 'tab-' + state.tab);
+  }
+
+  function renderSteps(){
+    var data = DATA[state.tab];
+    var done = state.done[state.tab];
+    stepList.innerHTML = '';
+
+    data.steps.forEach(function(step, idx){
+      var li = document.createElement('li');
+      li.className = 'step';
+      li.setAttribute('data-done', done[idx] ? 'true' : 'false');
+
+      var main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'step-main';
+      main.setAttribute('role', 'checkbox');
+      main.setAttribute('aria-checked', done[idx] ? 'true' : 'false');
+      main.setAttribute('aria-label', step.title);
+
+      var box = document.createElement('span');
+      box.className = 'box';
+      box.setAttribute('aria-hidden', 'true');
+      box.innerHTML = '<svg viewBox="0 0 14 14"><path d="M2.5 7.5 L5.6 10.4 L11.5 3.8"/></svg>';
+
+      var copy = document.createElement('span');
+      copy.className = 'step-copy';
+
+      var title = document.createElement('span');
+      title.className = 'step-title';
+      title.textContent = step.title;
+
+      var path = document.createElement('span');
+      path.className = 'step-path';
+      path.textContent = step.path;
+
+      copy.appendChild(title);
+      copy.appendChild(path);
+
+      if (step.tag) {
+        var tags = document.createElement('span');
+        tags.className = 'step-tags';
+        var tag = document.createElement('span');
+        tag.className = 'tag' + (step.tag === '주의' ? ' warn' : '');
+        tag.textContent = step.tag;
+        tags.appendChild(tag);
+        copy.appendChild(tags);
+      }
+
+      main.appendChild(box);
+      main.appendChild(copy);
+      main.addEventListener('click', function(){ toggleStep(idx); });
+      li.appendChild(main);
+
+      if (step.link) {
+        var extra = document.createElement('div');
+        extra.className = 'step-extra';
+        var a = document.createElement('a');
+        a.className = 'go';
+        a.href = step.link.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.appendChild(document.createTextNode(step.link.label + ' '));
+        var arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+        a.appendChild(arrow);
+        extra.appendChild(a);
+        li.appendChild(extra);
+      }
+
+      stepList.appendChild(li);
+    });
+
+    renderProgress();
+  }
+
+  function renderProgress(){
+    var total = DATA[state.tab].steps.length;
+    var done = state.done[state.tab].filter(Boolean).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    progressText.innerHTML = '<b>' + done + '</b> / ' + total + ' 완료';
+    barFill.style.width = pct + '%';
+  }
+
+  function toggleStep(idx){
+    var arr = state.done[state.tab];
+    arr[idx] = !arr[idx];
+    saveState();
+    var li = stepList.children[idx];
+    if (li) {
+      var on = !!arr[idx];
+      li.setAttribute('data-done', on ? 'true' : 'false');
+      var main = li.querySelector('.step-main');
+      if (main) main.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    renderProgress();
+    var total = DATA[state.tab].steps.length;
+    var done = arr.filter(Boolean).length;
+    if (done === total && total > 0) toast('설정 끝! 이제 광고가 덜 튀어나올 거야');
+  }
+
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var t = btn.getAttribute('data-tab');
+      if (TABS.indexOf(t) === -1 || t === state.tab) return;
+      state.tab = t;
+      saveState();
+      renderTabs();
+      renderSteps();
+    });
+    btn.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var i = TABS.indexOf(state.tab);
+      i = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
+      state.tab = TABS[i];
+      saveState();
+      renderTabs();
+      renderSteps();
+      var next = document.getElementById('tab-' + state.tab);
+      if (next) next.focus();
+      e.preventDefault();
+    });
+  });
+
+  resetBtn.addEventListener('click', function(){
+    var had = TABS.some(function(k){ return state.done[k].some(Boolean); });
+    if (!had) { toast('지울 체크가 없어'); return; }
+    TABS.forEach(function(k){ state.done[k] = state.done[k].map(function(){ return false; }); });
+    saveState();
+    renderSteps();
+    toast('체크를 모두 지웠어');
+  });
+
+  /* ---------------- rule generator ---------------- */
+  var lastRules = [];
+
+  function extractHost(raw){
+    var s = (raw || '').trim();
+    if (!s) return { err: '주소를 붙여넣어 줘. 예: ads.example.com/pop' };
+    if (/\s/.test(s)) return { err: '주소에 공백이 있어. 한 개만 넣어 줘.' };
+    var withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s;
+    var u;
+    try { u = new URL(withScheme); } catch(e){ return { err: '주소가 올바르지 않아. ads.example.com 처럼 넣어 줘.' }; }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return { err: 'http/https 주소만 넣어 줘.' };
+    var host = (u.hostname || '').toLowerCase().replace(/\.$/, '');
+    if (host.indexOf('www.') === 0) host = host.slice(4);
+    if (!/^[a-z0-9\u00a1-\uffff]([a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(\.[a-z0-9\u00a1-\uffff]([a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)+$/.test(host)) {
+      return { err: '도메인처럼 보이지 않아. ads.example.com 처럼 넣어 줘.' };
+    }
+    return { host: host };
+  }
+
+  function showRuleErr(msg){
+    ruleErr.textContent = msg;
+    ruleErr.hidden = false;
+  }
+  function hideRuleErr(){
+    ruleErr.hidden = true;
+    ruleErr.textContent = '';
+  }
+
+  function buildRules(rawOverride){
+    hideRuleErr();
+    var raw = typeof rawOverride === 'string' ? rawOverride : ruleInput.value;
+    var r = extractHost(raw);
+    if (r.err) {
+      ruleResult.hidden = true;
+      showRuleErr(r.err);
+      try { ruleInput.focus(); } catch(e){}
+      return;
+    }
+    var host = r.host;
+    lastRules = [
+      { label: '도메인 전체 차단', rule: '||' + host + '^' },
+      { label: '팝업 차단', rule: '||' + host + '^$popup' },
+      { label: '서드파티 차단', rule: '||' + host + '^$third-party' }
+    ];
+    ruleHost.textContent = host;
+    ruleList.innerHTML = '';
+    lastRules.forEach(function(item){
+      var li = document.createElement('li');
+      li.className = 'rule-row';
+
+      var code = document.createElement('div');
+      code.className = 'rule-text';
+      var small = document.createElement('small');
+      small.textContent = item.label;
+      code.appendChild(small);
+      code.appendChild(document.createTextNode(item.rule));
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = '복사';
+      btn.setAttribute('aria-label', item.label + ' 규칙 복사');
+      btn.addEventListener('click', function(){
+        copyText(item.rule).then(function(ok){
+          if (!ok) { toast('복사에 실패했어. 규칙을 길게 눌러서 복사해줘'); return; }
+          btn.classList.add('copied');
+          btn.textContent = '복사됨! ✓';
+          toast('복사됨! ✓');
+          if (btn._t) clearTimeout(btn._t);
+          btn._t = setTimeout(function(){
+            btn.classList.remove('copied');
+            btn.textContent = '복사';
+          }, 1700);
+        });
+      });
+
+      li.appendChild(code);
+      li.appendChild(btn);
+      ruleList.appendChild(li);
+    });
+    ruleResult.hidden = false;
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+
+  buildBtn.addEventListener('click', function(){ buildRules(); });
+  ruleInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); buildRules(); }
+  });
+  ruleInput.addEventListener('input', hideRuleErr);
+  clearRuleBtn.addEventListener('click', function(){
+    ruleInput.value = '';
+    hideRuleErr();
+    ruleResult.hidden = true;
+    ruleList.innerHTML = '';
+    try { ruleInput.focus(); } catch(e){}
+  });
+
+  /* ---------------- init ---------------- */
+  renderTabs();
+  renderSteps();
+})();
+</script>
+</body>
+</html>
