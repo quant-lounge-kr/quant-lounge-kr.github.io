@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06060b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="인스타 공유 링크에서 추적 파라미터를 떼고 원본 링크만 뽑아주는 링크 세탁기">
+<title>링크 세탁기 · 인스타 추적 떼고 원본만</title>
+<style>
+  :root{
+    --bg:#06060b;
+    --text:#f4f4f7;
+    --muted:#9c9cae;
+    --line:rgba(255,255,255,.09);
+    --card:rgba(255,255,255,.055);
+    --accent1:#8b5cf6;
+    --accent2:#ec4899;
+    --ok:#34d399;
+    --err:#fb7185;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;overflow-x:hidden}
+  body{
+    background:
+      radial-gradient(620px 420px at 12% -8%, rgba(139,92,246,.30), transparent 62%),
+      radial-gradient(520px 380px at 104% 2%, rgba(236,72,153,.18), transparent 60%),
+      radial-gradient(600px 480px at 50% 110%, rgba(56,189,248,.10), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    min-height:100vh;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .bg-bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bg-bubbles span{
+    position:absolute;bottom:-80px;border-radius:50%;
+    border:1px solid rgba(196,181,253,.16);
+    background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.16), rgba(139,92,246,.05) 55%, transparent 70%);
+    animation:floatUp linear infinite;
+    opacity:0;
+  }
+  .bg-bubbles span:nth-child(1){left:8%;width:26px;height:26px;animation-duration:16s;animation-delay:0s}
+  .bg-bubbles span:nth-child(2){left:78%;width:40px;height:40px;animation-duration:21s;animation-delay:3s}
+  .bg-bubbles span:nth-child(3){left:34%;width:16px;height:16px;animation-duration:13s;animation-delay:6s}
+  .bg-bubbles span:nth-child(4){left:58%;width:30px;height:30px;animation-duration:19s;animation-delay:9s}
+  .bg-bubbles span:nth-child(5){left:90%;width:14px;height:14px;animation-duration:14s;animation-delay:2s}
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0);opacity:0}
+    10%{opacity:.9}
+    50%{transform:translateY(-55vh) translateX(14px);opacity:.7}
+    100%{transform:translateY(-112vh) translateX(-10px);opacity:0}
+  }
+  .app{
+    position:relative;z-index:1;
+    width:100%;max-width:430px;margin:0 auto;
+    padding:calc(22px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));
+  }
+  .hero{margin:6px 2px 16px}
+  .logo{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:11px;font-weight:800;letter-spacing:.16em;
+    color:#c4b5fd;background:rgba(139,92,246,.14);
+    border:1px solid rgba(139,92,246,.32);
+    padding:5px 11px;border-radius:999px;margin-bottom:12px;
+  }
+  .hero h1{
+    margin:0 0 6px;font-size:32px;line-height:1.12;font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(100deg,#ffffff 10%,#c4b5fd 55%,#fda4af 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{margin:0;font-size:14.5px;color:var(--muted)}
+  .hero p b{color:#e9e6ff;font-weight:700}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 14px 36px rgba(0,0,0,.35);
+    -webkit-backdrop-filter:blur(14px);
+    backdrop-filter:blur(14px);
+  }
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* ---------- input ---------- */
+  #urlInput{
+    width:100%;height:52px;padding:0 14px;
+    font-size:16px;font-family:inherit;color:var(--text);
+    background:rgba(0,0,0,.34);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  #urlInput::placeholder{color:rgba(255,255,255,.26);font-size:14.5px}
+  #urlInput:focus{border-color:rgba(139,92,246,.75);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+  .input-actions{display:flex;gap:8px;margin-top:10px}
+  .input-actions .btn{flex:1}
+  .btn{
+    border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:14.5px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border-radius:14px;padding:12px 14px;
+    transition:transform .08s ease, opacity .15s ease, background .15s ease;
+    text-decoration:none;color:var(--text);
+  }
+  .btn:active{transform:scale(.975)}
+  .btn.ghost{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.09);color:#e7e7f0}
+  .btn.ghost:active{background:rgba(255,255,255,.11)}
+  .btn.primary{
+    width:100%;margin-top:10px;padding:15px 16px;font-size:16px;color:#fff;
+    background:linear-gradient(135deg,#8b5cf6 0%,#c04be0 48%,#ec4899 100%);
+    box-shadow:0 10px 26px rgba(139,92,246,.38), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .btn.primary.loading{opacity:.72;pointer-events:none}
+  .spinner{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:spin .7s linear infinite;display:none;
+  }
+  .btn.primary.loading .spinner{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .error{
+    margin-top:11px;padding:11px 13px;border-radius:12px;
+    font-size:13.5px;line-height:1.45;color:#fecdd3;
+    background:rgba(244,63,94,.11);border:1px solid rgba(244,63,94,.32);
+  }
+  /* ---------- result ---------- */
+  .result-card{
+    background:
+      linear-gradient(160deg, rgba(139,92,246,.17), rgba(236,72,153,.07) 55%, rgba(255,255,255,.03)),
+      rgba(255,255,255,.03);
+    border-color:rgba(139,92,246,.42);
+    animation:pop .28s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  .result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .result-title{font-size:13px;font-weight:700;color:#c4b5fd;letter-spacing:.02em}
+  .badge{
+    font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;
+    background:rgba(139,92,246,.24);color:#ddd0ff;border:1px solid rgba(139,92,246,.42);
+    white-space:nowrap;
+  }
+  .url-box{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:14px;line-height:1.5;letter-spacing:-.01em;
+    word-break:break-all;overflow-wrap:anywhere;
+    color:#eef0ff;background:rgba(0,0,0,.42);
+    border:1px solid rgba(255,255,255,.1);border-radius:13px;
+    padding:13px 13px;user-select:all;-webkit-user-select:all;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{
+    font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;
+    background:rgba(52,211,153,.12);color:#6ee7b7;border:1px solid rgba(52,211,153,.28);
+  }
+  .chip.none{background:rgba(255,255,255,.05);color:var(--muted);border-color:rgba(255,255,255,.09)}
+  .result-actions{display:flex;gap:8px;margin-top:12px}
+  .result-actions .btn.primary{flex:1;margin-top:0;padding:15px 12px}
+  .result-actions .btn.primary.copied{
+    background:linear-gradient(135deg,#10b981,#34d399);
+    box-shadow:0 10px 26px rgba(52,211,153,.32), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .open-btn{flex:0 0 auto;padding:15px 18px;font-size:15px;color:#e7e7f0}
+  /* ---------- history ---------- */
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .section-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.01em}
+  .link-btn{
+    background:none;border:0;padding:4px 2px;cursor:pointer;
+    font-family:inherit;font-size:12.5px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:2px;
+  }
+  .history-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .hist-item{
+    width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+    border-radius:12px;padding:11px 12px;cursor:pointer;font-family:inherit;color:#dcdce8;
+    transition:background .15s, border-color .15s;
+  }
+  .hist-item:active{background:rgba(255,255,255,.09)}
+  .hist-item.flash{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.1)}
+  .hist-url{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;line-height:1.4;word-break:break-all;overflow-wrap:anywhere;min-width:0;
+  }
+  .hist-meta{flex:0 0 auto;font-size:11px;color:var(--muted);white-space:nowrap}
+  /* ---------- shortcut guide ---------- */
+  .guide-card{padding:0;overflow:hidden}
+  .guide-card summary{
+    list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:15px 16px;cursor:pointer;font-size:15px;font-weight:800;color:#e9e6ff;
+  }
+  .guide-card summary::-webkit-details-marker{display:none}
+  .guide-card .chev{font-size:13px;color:var(--muted);transition:transform .2s ease}
+  .guide-card[open] .chev{transform:rotate(180deg)}
+  .guide-body{padding:0 16px 16px;border-top:1px solid rgba(255,255,255,.07)}
+  .guide-desc{margin:12px 0 0;font-size:13px;color:var(--muted)}
+  .endpoint-box{
+    display:flex;align-items:center;gap:8px;margin:12px 0 14px;
+    background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;padding:9px 8px 9px 12px;
+  }
+  #endpointBox{
+    flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11.5px;line-height:1.45;color:#c4b5fd;word-break:break-all;overflow-wrap:anywhere;
+    user-select:all;-webkit-user-select:all;
+  }
+  .btn.tiny{
+    flex:0 0 auto;padding:8px 12px;font-size:12.5px;border-radius:10px;
+    background:rgba(139,92,246,.25);border:1px solid rgba(139,92,246,.45);color:#e9e0ff;
+  }
+  .steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.6;color:#d9d9e8}
+  .steps li{margin-bottom:9px}
+  .steps li::marker{color:#c4b5fd;font-weight:800}
+  .steps b{color:#fff;font-weight:700}
+  .guide-note{margin:10px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+  /* ---------- footer / toast ---------- */
+  .foot{
+    text-align:center;font-size:11.5px;color:rgba(255,255,255,.32);
+    padding:4px 8px 0;line-height:1.5;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
+    transform:translate(-50%, 10px);
+    max-width:min(88vw, 360px);text-align:center;
+    background:rgba(22,22,34,.96);border:1px solid rgba(255,255,255,.14);
+    color:#fff;font-size:13.5px;font-weight:700;
+    padding:11px 18px;border-radius:999px;z-index:50;
+    box-shadow:0 10px 34px rgba(0,0,0,.55);
+    opacity:0;transition:opacity .18s ease, transform .18s ease;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translate(-50%, 0)}
+</style>
+</head>
+<body>
+<div class="bg-bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+<main class="app">
+  <header class="hero">
+    <div class="logo">🫧 LINK CLEANER</div>
+    <h1>링크 세탁기</h1>
+    <p>인스타 공유 링크에서 추적 꼬리표 떼고 <b>원본만</b> 뽑아줘</p>
+  </header>
+
+  <section class="card input-card" aria-label="링크 입력">
+    <label for="urlInput" class="sr-only">세탁할 링크</label>
+    <input id="urlInput" type="url" inputmode="url" placeholder="https://www.instagram.com/share/..."
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <div class="input-actions">
+      <button id="pasteBtn" class="btn ghost" type="button">📋 붙여넣기</button>
+      <button id="clearBtn" class="btn ghost" type="button">✕ 지우기</button>
+    </div>
+    <button id="convertBtn" class="btn primary" type="button">
+      <span class="spinner" aria-hidden="true"></span><span id="convertLabel">원본 링크 뽑기</span>
+    </button>
+    <div id="errorBox" class="error" role="alert" hidden></div>
+  </section>
+
+  <section id="resultCard" class="card result-card" hidden aria-live="polite">
+    <div class="result-head">
+      <span class="result-title">뽑아낸 원본 링크</span>
+      <span id="typeBadge" class="badge">릴스</span>
+    </div>
+    <div id="cleanUrl" class="url-box"></div>
+    <div id="removedChips" class="chips"></div>
+    <div class="result-actions">
+      <button id="copyBtn" class="btn primary" type="button">복사하기</button>
+      <a id="openBtn" class="btn ghost open-btn" href="#" target="_blank" rel="noopener noreferrer">열기 ↗</a>
+    </div>
+  </section>
+
+  <section id="historyCard" class="card" hidden aria-label="최근 기록">
+    <div class="section-head">
+      <h2>최근 기록</h2>
+      <button id="clearHistoryBtn" class="link-btn" type="button">전체 삭제</button>
+    </div>
+    <ul id="historyList" class="history-list"></ul>
+  </section>
+
+  <details id="shortcutDetails" class="card guide-card">
+    <summary>
+      <span>⌘ 아이폰 단축어 연결법</span>
+      <span class="chev" aria-hidden="true">▾</span>
+    </summary>
+    <div class="guide-body">
+      <p class="guide-desc">인스타 공유 시트에서 한 번에 세탁 + 복사까지</p>
+      <div class="endpoint-box">
+        <code id="endpointBox">https://link-cleaner.dlwhdghks0118.workers.dev/clean?format=text&amp;url=</code>
+        <button id="copyEndpointBtn" class="btn tiny" type="button">복사</button>
+      </div>
+      <ol class="steps">
+        <li><b>단축어 앱</b> → + 새 단축어 → 정보에서 <b>‘공유 시트에 표시’</b>를 켜고 입력 유형을 <b>URL</b>로.</li>
+        <li><b>‘URL의 내용 가져오기’</b> 동작 추가 → 주소 칸에 위 템플릿을 붙이고 바로 뒤에 <b>‘단축어 입력’</b> 변수를 붙여. (쿼리가 여러 개인 링크까지 안전하게 하려면 <b>‘URL 인코딩’</b> 동작을 먼저 넣고 그 결과를 붙이는 걸 추천)</li>
+        <li><b>‘클립보드에 복사’</b> 동작 추가 (입력: 가져온 내용). 인스타 <b>공유 → 만든 단축어</b> 탭 → 끝난 링크가 클립보드에 바로 복사돼.</li>
+      </ol>
+      <p class="guide-note">※ 서버는 인코딩 안 된 주소가 그대로 붙어도 풀어서 받아줘. ‘URL 인코딩’은 쿼리 파라미터가 2개 이상인 링크를 대비한 안전장치야.</p>
+    </div>
+  </details>
+
+  <footer class="foot">링크 세탁기는 브라우저에서만 돌아 · 기록은 이 폰에만 저장돼</footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var WORKER_BASE = 'https://link-cleaner.dlwhdghks0118.workers.dev';
+  var ENDPOINT = WORKER_BASE + '/clean?format=text&url=';
+  var HISTORY_KEY = 'linkCleaner.history.v1';
+  var HISTORY_MAX = 10;
+
+  var TYPE_LABEL = { reel:'릴스', post:'게시물', tv:'TV', story:'스토리', profile:'프로필', instagram:'인스타', link:'일반 링크' };
+
+  function $(id){ return document.getElementById(id); }
+  var urlInput = $('urlInput'), pasteBtn = $('pasteBtn'), clearBtn = $('clearBtn'), convertBtn = $('convertBtn'),
+      convertLabel = $('convertLabel'), errorBox = $('errorBox'), resultCard = $('resultCard'), typeBadge = $('typeBadge'),
+      cleanUrl = $('cleanUrl'), removedChips = $('removedChips'), copyBtn = $('copyBtn'), openBtn = $('openBtn'),
+      historyCard = $('historyCard'), historyList = $('historyList'), clearHistoryBtn = $('clearHistoryBtn'),
+      endpointBox = $('endpointBox'), copyEndpointBtn = $('copyEndpointBtn'), toastEl = $('toast');
+
+  var lastResult = null;
+  var converting = false;
+  var toastTimer = null;
+
+  endpointBox.textContent = ENDPOINT;
+
+  /* ---------------- toast / error ---------------- */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1700);
+  }
+  function showError(msg){
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
+  }
+  function hideError(){
+    errorBox.hidden = true;
+    errorBox.textContent = '';
+  }
+
+  /* ---------------- clipboard ---------------- */
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+
+  /* ---------------- history ---------------- */
+  function loadHistory(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function(x){ return x && typeof x.clean === 'string'; }) : [];
+    } catch(e){ return []; }
+  }
+  function saveHistory(arr){
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, HISTORY_MAX))); } catch(e){}
+  }
+  function timeAgo(ts){
+    var diff = Date.now() - ts;
+    if (diff < 60000) return '방금 전';
+    if (diff < 3600000) return Math.floor(diff/60000) + '분 전';
+    if (diff < 86400000) return Math.floor(diff/3600000) + '시간 전';
+    if (diff < 86400000 * 7) return Math.floor(diff/86400000) + '일 전';
+    var d = new Date(ts);
+    return (d.getMonth()+1) + '/' + d.getDate();
+  }
+  function shortUrl(u){
+    try {
+      var o = new URL(u);
+      var host = o.hostname.replace(/^www\./,'');
+      var s = host + o.pathname;
+      return s.length > 34 ? s.slice(0, 33) + '…' : s;
+    } catch(e){ return u; }
+  }
+  function addHistory(data){
+    var item = { clean: data.clean, input: data.input || '', type: data.type || 'link', removed: data.removedParams || [], at: Date.now() };
+    var arr = loadHistory().filter(function(x){ return x.clean !== item.clean; });
+    arr.unshift(item);
+    saveHistory(arr);
+    renderHistory();
+  }
+  function renderHistory(){
+    var arr = loadHistory();
+    historyCard.hidden = arr.length === 0;
+    historyList.innerHTML = '';
+    arr.forEach(function(it){
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'hist-item';
+      var u = document.createElement('span'); u.className = 'hist-url'; u.textContent = it.clean;
+      var m = document.createElement('span'); m.className = 'hist-meta'; m.textContent = timeAgo(it.at) + ' · 복사';
+      btn.appendChild(u); btn.appendChild(m);
+      btn.addEventListener('click', function(){
+        copyText(it.clean).then(function(ok){
+          if (ok) {
+            toast('복사했어! ' + shortUrl(it.clean));
+            btn.classList.add('flash');
+            setTimeout(function(){ btn.classList.remove('flash'); }, 700);
+          } else {
+            toast('복사에 실패했어. 길게 눌러서 복사해줘');
+          }
+        });
+      });
+      li.appendChild(btn);
+      historyList.appendChild(li);
+    });
+  }
+  clearHistoryBtn.addEventListener('click', function(){
+    if (loadHistory().length === 0) return;
+    saveHistory([]);
+    renderHistory();
+    toast('최근 기록을 지웠어');
+  });
+
+  /* ---------------- result rendering ---------------- */
+  function resetCopyBtn(){
+    copyBtn.classList.remove('copied');
+    copyBtn.textContent = '복사하기';
+  }
+  function renderResult(data){
+    lastResult = data;
+    cleanUrl.textContent = data.clean;
+    typeBadge.textContent = TYPE_LABEL[data.type] || '링크';
+    removedChips.innerHTML = '';
+    var removed = data.removedParams || [];
+    if (removed.length) {
+      removed.forEach(function(name){
+        var c = document.createElement('span');
+        c.className = 'chip';
+        c.textContent = name + ' 제거';
+        removedChips.appendChild(c);
+      });
+    } else {
+      var c2 = document.createElement('span');
+      c2.className = 'chip none';
+      c2.textContent = '제거할 추적 파라미터 없음';
+      removedChips.appendChild(c2);
+    }
+    openBtn.href = data.clean;
+    resetCopyBtn();
+    var wasHidden = resultCard.hidden;
+    resultCard.hidden = false;
+    if (wasHidden) {
+      try { resultCard.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch(e){}
+    }
+  }
+
+  /* ---------------- convert ---------------- */
+  function looksLikeUrl(s){
+    return /^https?:\/\//i.test(s) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(s);
+  }
+  function setLoading(on){
+    converting = on;
+    if (on) {
+      convertBtn.classList.add('loading');
+      convertLabel.textContent = '세탁 중…';
+    } else {
+      convertBtn.classList.remove('loading');
+      convertLabel.textContent = '원본 링크 뽑기';
+    }
+  }
+  function convert(rawOverride){
+    var raw = (typeof rawOverride === 'string' ? rawOverride : urlInput.value).trim();
+    hideError();
+    if (!raw) {
+      showError('링크를 붙여넣어 줘. 인스타 공유 링크를 넣으면 돼.');
+      try { urlInput.focus(); } catch(e){}
+      return;
+    }
+    if (!looksLikeUrl(raw)) {
+      showError('올바른 링크가 아니야. https:// 로 시작하는 주소를 넣어 줘.');
+      return;
+    }
+    if (converting) return;
+    setLoading(true);
+
+    var ctrl = null, timer = null;
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController();
+      timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 20000);
+    }
+
+    fetch(WORKER_BASE + '/clean?url=' + encodeURIComponent(raw), {
+      method: 'GET',
+      signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'Accept': 'application/json' }
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; });
+    }).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!r.res.ok || !r.data || !r.data.ok) {
+        showError((r.data && r.data.error) || ('링크를 세탁하지 못했어. (오류 ' + r.res.status + ')'));
+        return;
+      }
+      renderResult(r.data);
+      addHistory(r.data);
+    }).catch(function(e){
+      if (timer) clearTimeout(timer);
+      if (e && e.name === 'AbortError') showError('응답이 너무 늦어. 잠깐 뒤에 다시 시도해 줘.');
+      else showError('네트워크에 연결하지 못했어. 연결을 확인하고 다시 시도해 줘.');
+    }).then(function(){
+      setLoading(false);
+    });
+  }
+
+  convertBtn.addEventListener('click', function(){ convert(); });
+  urlInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); convert(); }
+  });
+  urlInput.addEventListener('input', hideError);
+
+  clearBtn.addEventListener('click', function(){
+    urlInput.value = '';
+    hideError();
+    resetCopyBtn();
+    try { urlInput.focus(); } catch(e){}
+  });
+
+  pasteBtn.addEventListener('click', function(){
+    hideError();
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(text){
+        var t = (text || '').trim();
+        if (!t) { showError('클립보드가 비어 있어. 인스타에서 링크를 먼저 복사해 줘.'); return; }
+        urlInput.value = t;
+        convert(t);
+      }).catch(function(){
+        try { urlInput.focus(); } catch(e){}
+        showError('클립보드를 못 읽었어. 입력칸을 길게 눌러서 붙여넣기 해줘.');
+      });
+    } else {
+      try { urlInput.focus(); } catch(e){}
+      showError('이 브라우저는 클립보드 읽기가 안 돼. 입력칸을 길게 눌러서 붙여넣기 해줘.');
+    }
+  });
+
+  // Auto-convert when a URL is pasted (Ctrl/Cmd+V or long-press paste)
+  urlInput.addEventListener('paste', function(){
+    setTimeout(function(){
+      var v = urlInput.value.trim();
+      if (v && looksLikeUrl(v)) convert(v);
+    }, 40);
+  });
+
+  copyBtn.addEventListener('click', function(){
+    if (!lastResult || !lastResult.clean) return;
+    copyText(lastResult.clean).then(function(ok){
+      if (ok) {
+        copyBtn.classList.add('copied');
+        copyBtn.textContent = '복사됨! ✓';
+        toast('원본 링크를 복사했어!');
+        setTimeout(resetCopyBtn, 1800);
+      } else {
+        toast('복사에 실패했어. 주소를 길게 눌러서 복사해줘');
+      }
+    });
+  });
+
+  copyEndpointBtn.addEventListener('click', function(){
+    copyText(ENDPOINT).then(function(ok){
+      if (ok) {
+        var prev = copyEndpointBtn.textContent;
+        copyEndpointBtn.textContent = '복사됨 ✓';
+        toast('단축어용 주소를 복사했어');
+        setTimeout(function(){ copyEndpointBtn.textContent = prev; }, 1600);
+      } else {
+        toast('복사에 실패했어. 주소를 길게 눌러서 복사해줘');
+      }
+    });
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
