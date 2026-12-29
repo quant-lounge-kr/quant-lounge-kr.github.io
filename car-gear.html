@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080b">
+<meta name="description" content="차량·배송 꿀템 10선 — 1~5만 원대 실사용 아이템을 번호(#01~#10)로 바로 찾고 쿠팡에서 확인하는 모음 페이지">
+<title>차량·배송 꿀템 10 · 번호로 찾는 쿠팡 모음</title>
+<style>
+  :root{
+    --bg:#06080b;
+    --panel:#0e1319;
+    --panel2:#121a23;
+    --text:#f2f5f7;
+    --muted:#8e9aa8;
+    --line:rgba(255,255,255,.08);
+    --line2:rgba(255,255,255,.14);
+    --accent:#d8ff3e;
+    --accent-ink:#0b0f04;
+    --amber:#ffc233;
+    --amber-ink:#1a1203;
+    --radius:18px;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;overflow-x:clip;max-width:100%}
+  body{
+    background:
+      radial-gradient(560px 360px at 88% -6%, rgba(216,255,62,.10), transparent 62%),
+      radial-gradient(520px 420px at -12% 18%, rgba(88,158,255,.09), transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    min-height:100vh;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+  }
+
+  /* ── 쿠팡 파트너스 필수 고지 — 페이지 맨 위, 스크롤해도 사라지지 않음 ── */
+  .disclosure{
+    position:sticky;
+    top:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:9px 14px;
+    padding-top:calc(9px + env(safe-area-inset-top, 0px));
+    background:var(--amber);
+    color:var(--amber-ink);
+    border-bottom:2px solid #000;
+    font-size:12.5px;
+    font-weight:700;
+    line-height:1.38;
+    letter-spacing:-.01em;
+    text-align:left;
+  }
+  .disclosure .dot{
+    flex:none;
+    width:8px;height:8px;border-radius:50%;
+    background:var(--amber-ink);
+    box-shadow:0 0 0 3px rgba(26,18,3,.14);
+  }
+  .disclosure p{margin:0}
+
+  .wrap{
+    width:100%;
+    max-width:760px;
+    margin:0 auto;
+    padding:22px 16px 40px;
+  }
+
+  /* ── 헤더 ── */
+  .hero{padding:2px 2px 18px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.16em;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--accent);opacity:.8}
+  h1{
+    margin:0 0 8px;
+    font-size:30px;
+    line-height:1.14;
+    font-weight:800;
+    letter-spacing:-.035em;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .sub{
+    margin:0 0 14px;
+    font-size:14.5px;
+    color:#b7c2ce;
+    line-height:1.5;
+  }
+  .meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .meta span{
+    font-size:11.5px;
+    font-weight:600;
+    color:#c7d1db;
+    padding:4px 9px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(255,255,255,.03);
+    white-space:nowrap;
+  }
+
+  /* ── 검색 + 카테고리 ── */
+  .controls{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .searchbox{
+    position:relative;
+    display:flex;
+    align-items:center;
+    background:var(--panel);
+    border:1px solid var(--line2);
+    border-radius:14px;
+    height:50px;
+    padding:0 8px 0 14px;
+    transition:border-color .12s, box-shadow .12s;
+  }
+  .searchbox:focus-within{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(216,255,62,.14);
+  }
+  .searchbox svg{flex:none;width:18px;height:18px;color:var(--muted);margin-right:9px}
+  .searchbox input{
+    flex:1;
+    min-width:0;
+    height:100%;
+    background:transparent;
+    border:0;
+    outline:0;
+    color:var(--text);
+    font:inherit;
+    font-size:16px;
+    letter-spacing:-.01em;
+  }
+  .searchbox input::placeholder{color:#6d7987}
+  .clear{
+    flex:none;
+    display:none;
+    align-items:center;justify-content:center;
+    width:34px;height:34px;
+    border-radius:9px;
+    border:0;
+    background:rgba(255,255,255,.07);
+    color:#cfd8e2;
+    font-size:15px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .clear.show{display:inline-flex}
+
+  .chips{
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+    padding:1px 0 2px;
+    margin:0 -16px;
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;
+    height:36px;
+    padding:0 13px;
+    border-radius:999px;
+    border:1px solid var(--line2);
+    background:rgba(255,255,255,.03);
+    color:#c2ccd7;
+    font:inherit;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .12s, color .12s, border-color .12s;
+  }
+  .chip[aria-pressed="true"]{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--accent-ink);
+  }
+
+  .resultbar{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    padding:0 2px 10px;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .resultbar b{color:var(--text);font-weight:700}
+
+  /* ── 상품 카드 ── */
+  .list{display:grid;grid-template-columns:1fr;gap:12px}
+  .card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:15px 15px 14px;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:linear-gradient(180deg,var(--panel2) 0%,var(--panel) 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset;
+    overflow:hidden;
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .num{
+    font-family:var(--mono);
+    font-size:27px;
+    font-weight:800;
+    line-height:1;
+    letter-spacing:-.03em;
+    color:var(--accent);
+  }
+  .cat{
+    font-size:11.5px;
+    font-weight:700;
+    color:#cdd7e2;
+    padding:4px 9px;
+    border-radius:999px;
+    border:1px solid var(--line2);
+    background:rgba(255,255,255,.04);
+    white-space:nowrap;
+  }
+  .title{
+    margin:0;
+    font-size:18px;
+    line-height:1.3;
+    font-weight:800;
+    letter-spacing:-.025em;
+    color:#fff;
+  }
+  .price{display:flex;flex-direction:column;gap:2px}
+  .price b{
+    font-size:16.5px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#fff;
+  }
+  .price span{font-size:11.5px;color:var(--muted);line-height:1.4}
+  .hook{
+    display:flex;
+    gap:9px;
+    align-items:flex-start;
+    padding:9px 11px;
+    border-left:3px solid var(--accent);
+    border-radius:0 10px 10px 0;
+    background:rgba(216,255,62,.065);
+    font-size:14px;
+    line-height:1.45;
+    color:#e9efd6;
+  }
+  .hook b, .tip b{
+    flex:none;
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:.01em;
+    white-space:nowrap;
+    padding-top:3px;
+  }
+  .hook b{color:var(--accent)}
+  .hook p, .tip p{margin:0;min-width:0}
+  .tip{
+    display:flex;
+    gap:9px;
+    align-items:flex-start;
+    font-size:13px;
+    line-height:1.5;
+    color:#aeb9c5;
+  }
+  .tip b{color:var(--amber)}
+  .cta{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    height:46px;
+    margin-top:2px;
+    border-radius:12px;
+    background:var(--accent);
+    color:var(--accent-ink);
+    font-size:15px;
+    font-weight:800;
+    letter-spacing:-.01em;
+    text-decoration:none;
+    transition:transform .08s ease, filter .12s ease;
+  }
+  .cta:active{transform:scale(.985);filter:brightness(.95)}
+  .cta .arrow{font-size:14px;transform:translateY(-1px)}
+
+  /* ── 빈 결과 ── */
+  .empty{
+    padding:30px 16px;
+    border:1px dashed var(--line2);
+    border-radius:var(--radius);
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.55;
+  }
+  .empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+
+  /* ── 푸터 ── */
+  footer{
+    margin-top:26px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    font-size:11.5px;
+    line-height:1.6;
+    color:#77838f;
+  }
+  footer .legal{
+    margin:0 0 8px;
+    color:#a9b4c0;
+    font-weight:600;
+  }
+  footer p{margin:0}
+
+  @media (min-width:720px){
+    .wrap{padding:30px 24px 48px}
+    h1{font-size:36px}
+    .list{grid-template-columns:1fr 1fr}
+    .chips{margin:0;padding:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="disclosure" id="disclosure" role="note" aria-label="쿠팡 파트너스 고지">
+  <span class="dot" aria-hidden="true"></span>
+  <p>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <span class="eyebrow">Car · Delivery Gear</span>
+    <h1>차량·배송 <em>꿀템 10</em></h1>
+    <p class="sub">1~5만 원대, 차 안에서 바로 써본 것만.<br>번호(#01~#10)나 이름으로 찾고 쿠팡에서 확인하세요.</p>
+    <div class="meta">
+      <span>10개 아이템</span>
+      <span>1~5만 원대</span>
+      <span>가격 2026.12.30 확인</span>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="검색과 카테고리">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
+             placeholder="번호(03) · 이름 · 키워드 검색" aria-label="상품 번호, 이름, 키워드 검색">
+      <button class="clear" id="clearBtn" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <nav class="chips" id="chips" aria-label="카테고리 필터"></nav>
+  </section>
+
+  <div class="resultbar" aria-live="polite">
+    <span id="count"></span>
+    <span id="hint"></span>
+  </div>
+
+  <section id="list" class="list" aria-label="상품 목록"></section>
+
+  <div id="empty" class="empty" hidden></div>
+
+  <footer>
+    <p class="legal">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <p>표시한 가격은 2026-12-30 쿠팡 검색 기준 최저~일반 판매가 범위이며, 옵션·배송비·할인에 따라 달라집니다. 결제 전 쿠팡에서 최종 가격을 확인하세요.</p>
+  </footer>
+</main>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   ▶ 쿠팡 파트너스 링크 넣는 법 (여기만 고치면 됩니다)
+   1) 쿠팡 파트너스에서 상품 링크를 복사 →  https://link.coupang.com/a/xxxxx
+   2) 아래 PRODUCTS 배열에서 해당 번호 상품의
+        affiliateUrl: ''
+      에 주소를 붙여넣습니다.   예) affiliateUrl: 'https://link.coupang.com/a/abcd1234'
+   3) 저장 → 커밋/푸시. 페이지를 새로고침하면
+        · affiliateUrl 이 있으면 → 버튼이 "쿠팡에서 보기" 로 바뀌고
+          링크에 rel="noopener noreferrer sponsored" 가 자동으로 붙습니다.
+        · affiliateUrl 이 비어 있으면 → 버튼이 "쿠팡에서 검색" 으로
+          쿠팡 검색 결과(searchUrl)로 보냅니다(수수료 없음).
+   ※ 링크가 등록된 상품에만 수수료가 붙습니다. 비어 있으면 0원입니다.
+   ※ 맨 위 노란 고지문("쿠팡 파트너스 활동의 일환으로…")은 지우지 마세요. 필수 표기입니다.
+   ══════════════════════════════════════════════════════════════════ */
+
+// 쿠팡 검색 주소 만들기 (상품 코드·가짜 링크 없음, 검색어만 넣습니다)
+const coupangSearch = (q) => 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q);
+
+const PRODUCTS = [
+  {
+    num: '01',
+    category: '겨울·결빙',
+    title: '차량용 성에방지커버 (앞유리 덮개)',
+    price: '약 7,700~10,300원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 대형 세단/SUV용은 2만 원대',
+    hook: '새벽 출차 때 앞유리 성에 긁는 5분이 사라짐. 덮고 내리면 끝.',
+    tip: '자석형은 문틈에 끼워 고정해야 바람에 안 날아감. 내 차 전장·유리 폭 먼저 확인.',
+    keywords: ['성에방지커버', '성에커버', '앞유리', '덮개', '서리', '눈', '자석'],
+    searchUrl: coupangSearch('차량용 성에방지커버'),
+    affiliateUrl: ''   // ← 쿠팡 파트너스 링크 붙여넣는 곳
+  },
+  {
+    num: '02',
+    category: '겨울·결빙',
+    title: '차량용 성에제거기 (스크래퍼)',
+    price: '약 5,900~11,200원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 메이튼 5,900원, 길이조절형 11,200원',
+    hook: '얼음이 두꺼운 날 커버로 안 되는 성에, 한 번에 밀어내는 기본템.',
+    tip: '금속 날은 유리에 흠집. 플라스틱 날 + 손잡이 긴 제품, 각도 낮게 밀어내기.',
+    keywords: ['성에제거기', '스크래퍼', '제설', '눈제거', '얼음', '브러시', '헤라'],
+    searchUrl: coupangSearch('차량용 성에제거기 스크래퍼'),
+    affiliateUrl: ''
+  },
+  {
+    num: '03',
+    category: '겨울·결빙',
+    title: '김서림 방지제 (유리 스프레이)',
+    price: '약 5,000~7,000원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 불스원 레인OK 280ml 6,350원',
+    hook: '히터 켜면 앞유리가 하얗게 되는 날, 한 번 코팅으로 최대 7일 버팀.',
+    tip: '실내 썬팅 유리에 직접 뿌리면 필름 손상 우려. 마른 천에 묻혀 닦고 안 보이는 곳에 먼저 테스트.',
+    keywords: ['김서림방지', '방지제', '스프레이', '불스원', '레인OK', '실내유리', '습기'],
+    searchUrl: coupangSearch('불스원 김서림방지 스프레이'),
+    affiliateUrl: ''
+  },
+  {
+    num: '04',
+    category: '충전·거치',
+    title: '맥세이프 차량용 무선 충전 거치대',
+    price: '약 15,000~40,000원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 신지모루 18,900원, 벨킨 39,900원',
+    hook: '송풍구에 끼우고 던지듯 올리면 고정＋충전. 배달앱 보면서 배터리까지.',
+    tip: '15W라도 아이폰은 7.5W로 떨어짐. 두꺼운 케이스는 자석이 약해지니 얇은 맥세이프 케이스.',
+    keywords: ['맥세이프', '거치대', '무선충전', '송풍구', '마그네틱', '고속', '차량용 거치대'],
+    searchUrl: coupangSearch('맥세이프 차량용 무선충전 거치대'),
+    affiliateUrl: ''
+  },
+  {
+    num: '05',
+    category: '충전·거치',
+    title: '시거잭 4구 멀티 초고속 충전기 (PD)',
+    price: '약 12,800~22,400원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 4포트 PD 12,800원~4구 스위치형 22,400원',
+    hook: '네비·블랙박스·보조배터리·폰을 동시에. 시거잭 하나로 4개 충전.',
+    tip: '소켓 총출력(W)과 퓨즈 확인. 차량 시거잭 퓨즈(보통 15~20A)를 넘기면 같이 나가요.',
+    keywords: ['시거잭', '멀티', '충전기', '4구', 'PD', '초고속', 'C타입', '소켓'],
+    searchUrl: coupangSearch('시거잭 4구 멀티 초고속 충전기 PD'),
+    affiliateUrl: ''
+  },
+  {
+    num: '06',
+    category: '청소·수납',
+    title: '무선 차량용 핸디 청소기 (에어건 겸용)',
+    price: '약 10,000~35,000원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 인기 제품 프리라벨 26,900원',
+    hook: '시트 틈새 흙, 매트 모래, 과자 부스러기. 충전해 두면 1분이면 끝.',
+    tip: '흡입력(Pa) 수치는 과장이 많음. 1만 원대는 보조용, 에어건 겸용이 체감이 좋고 필터 물세척 되는 모델로.',
+    keywords: ['핸디청소기', '무선청소기', '차량용청소기', '에어건', '진공', '틈새', '청소기'],
+    searchUrl: coupangSearch('무선 차량용 핸디 청소기 에어건'),
+    affiliateUrl: ''
+  },
+  {
+    num: '07',
+    category: '청소·수납',
+    title: '차량용 쓰레기통 (컵홀더형·문걸이형)',
+    price: '약 6,000~12,000원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 문걸이형 5,980원, 컵홀더형 9,310원',
+    hook: '배달 영수증·컵·포장지가 쌓이는 조수석, 통 하나면 눈에 안 보임.',
+    tip: '봉투 고리가 있는 제품으로. 컵홀더형은 컵홀더 한 칸을 포기해야 해요.',
+    keywords: ['쓰레기통', '휴지통', '문걸이', '컵홀더', '수납', '정리', '봉투'],
+    searchUrl: coupangSearch('차량용 쓰레기통 컵홀더 문걸이'),
+    affiliateUrl: ''
+  },
+  {
+    num: '08',
+    category: '청소·수납',
+    title: '시트 틈새 수납함 (사이드 포켓)',
+    price: '약 5,900~8,900원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 가죽형 5,900원~2개 세트 8,890원',
+    hook: '폰·볼펜·충전선이 시트 틈새로 사라지는 일 방지＋수납 두 배.',
+    tip: '가죽형은 두꺼워서 시트가 안 밀착되면 흔들림. 2개 세트가 가성비 좋음.',
+    keywords: ['틈새', '수납함', '사이드포켓', '콘솔', '시트', '정리함', '포켓'],
+    searchUrl: coupangSearch('차량용 시트 틈새 수납함 사이드포켓'),
+    affiliateUrl: ''
+  },
+  {
+    num: '09',
+    category: '방한·야간',
+    title: '방한 터치 방수 작업장갑',
+    price: '약 8,000~20,000원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 핏코드 터치 방수장갑 12,900원',
+    hook: '영하에 장갑 벗고 폰 누르다 손이 시려 일이 안 됨. 터치＋방수면 그대로.',
+    tip: '터치 패널은 손끝이 딱 붙어야 반응. 두꺼운 기모형은 터치가 둔하고, 방수 등급 확인.',
+    keywords: ['방한장갑', '작업장갑', '터치', '방수', '기모', '겨울', '장갑'],
+    searchUrl: coupangSearch('방한 터치 방수 작업장갑'),
+    affiliateUrl: ''
+  },
+  {
+    num: '10',
+    category: '방한·야간',
+    title: '충전식 LED 헤드랜턴 (작업등)',
+    price: '약 17,900~24,100원',
+    priceNote: '2026-12-30 쿠팡 확인가 · 3구 헤드랜턴 17,900~24,100원',
+    hook: '밤 배송·짐 내릴 때 양손 자유. 트렁크·문 앞 번호 비추기.',
+    tip: '루멘 수치는 과장됨. KC 인증품, 18650 배터리 여분, 밝기보다 사용 시간 보기.',
+    keywords: ['헤드랜턴', 'LED', '충전식', '작업등', '랜턴', '야간', '손전등'],
+    searchUrl: coupangSearch('충전식 LED 헤드랜턴 작업등'),
+    affiliateUrl: ''
+  }
+];
+
+const CATEGORIES = ['전체', '겨울·결빙', '충전·거치', '청소·수납', '방한·야간'];
+
+/* ───────────────────────── 이 아래는 화면 로직 ───────────────────────── */
+const state = { q: '', cat: '전체' };
+const $ = (sel) => document.querySelector(sel);
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// affiliateUrl 이 있으면 제휴 링크 + sponsored, 없으면 쿠팡 검색으로
+function resolveLink(p) {
+  const aff = (p.affiliateUrl || '').trim();
+  if (aff && /^https?:\/\//i.test(aff)) {
+    return { href: aff, label: '쿠팡에서 보기', sponsored: true };
+  }
+  return { href: p.searchUrl, label: '쿠팡에서 검색', sponsored: false };
+}
+
+function cardHTML(p) {
+  const l = resolveLink(p);
+  const rel = l.sponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer';
+  return '' +
+    '<article class="card" id="item-' + p.num + '" data-num="' + p.num + '">' +
+      '<div class="card-head">' +
+        '<span class="num">#' + p.num + '</span>' +
+        '<span class="cat">' + esc(p.category) + '</span>' +
+      '</div>' +
+      '<h2 class="title">' + esc(p.title) + '</h2>' +
+      '<div class="price"><b>' + esc(p.price) + '</b><span>' + esc(p.priceNote) + '</span></div>' +
+      '<div class="hook"><b>왜 필요함</b><p>' + esc(p.hook) + '</p></div>' +
+      '<div class="tip"><b>솔직 팁</b><p>' + esc(p.tip) + '</p></div>' +
+      '<a class="cta" href="' + esc(l.href) + '" target="_blank" rel="' + rel + '" data-cta="' + p.num + '">' +
+        l.label + '<span class="arrow" aria-hidden="true">↗</span>' +
+      '</a>' +
+    '</article>';
+}
+
+function norm(s) {
+  return String(s).toLowerCase().replace(/\s+/g, '');
+}
+
+function render() {
+  const q = norm(state.q);
+  const numMatch = q.match(/^#?(\d{1,2})번?$/);
+  // 번호(03·3·#7번)로 찾을 때는 카테고리 칩과 상관없이 바로 그 번호만 보여줍니다.
+  let items = numMatch
+    ? PRODUCTS.filter((p) => p.num === numMatch[1].padStart(2, '0'))
+    : PRODUCTS.filter((p) => state.cat === '전체' || p.category === state.cat);
+  if (q && !numMatch) {
+    items = items.filter((p) => {
+      const hay = norm([p.num, p.title, p.category, p.hook, p.tip, p.price, (p.keywords || []).join(' ')].join(' '));
+      return hay.includes(q);
+    });
+  }
+
+  $('#list').innerHTML = items.map(cardHTML).join('');
+
+  const filtered = q || state.cat !== '전체';
+  $('#count').textContent = items.length === PRODUCTS.length
+    ? '전체 ' + PRODUCTS.length + '개'
+    : PRODUCTS.length + '개 중 ' + items.length + '개';
+  $('#hint').textContent = filtered ? '번호(#01~#10)로 바로 찾기' : '';
+
+  const empty = $('#empty');
+  if (!items.length) {
+    let msg;
+    if (numMatch) {
+      msg = '<b>#' + esc(numMatch[1].padStart(2, '0')) + '번은 없는 번호예요</b>01번부터 10번까지만 있습니다.';
+    } else {
+      msg = '<b>찾는 물건이 없어요</b>"' + esc(state.q.trim()) + '" 결과가 없습니다. 번호(01~10)나 다른 키워드로 검색해 보세요.';
+    }
+    empty.innerHTML = msg;
+    empty.hidden = false;
+    $('#list').hidden = true;
+  } else {
+    empty.hidden = true;
+    $('#list').hidden = false;
+  }
+}
+
+function renderChips() {
+  const box = $('#chips');
+  box.innerHTML = CATEGORIES.map((c) =>
+    '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (c === state.cat) + '">' + esc(c) + '</button>'
+  ).join('');
+  box.querySelectorAll('.chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cat = btn.dataset.cat;
+      box.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+      render();
+    });
+  });
+}
+
+(function init() {
+  const input = $('#q');
+  const clearBtn = $('#clearBtn');
+  renderChips();
+  render();
+
+  input.addEventListener('input', () => {
+    state.q = input.value;
+    clearBtn.classList.toggle('show', input.value.length > 0);
+    render();
+  });
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    state.q = '';
+    clearBtn.classList.remove('show');
+    render();
+    input.focus();
+  });
+  // 검색창에서 엔터 → 첫 결과로 스크롤
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = document.querySelector('#list .card');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+})();
+</script>
+</body>
+</html>
