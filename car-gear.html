@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="차량·배송 큐레이션 — 직접 쓰기 좋은 1~5만 원대 실용 아이템 10을 번호(01~10)나 이름으로 찾고 쿠팡에서 확인하는 셀렉트 페이지">
+<meta name="description" content="차량·배송 큐레이션 — 차량·배송에 쓸 만한 1~5만 원대 실용 아이템 11을 번호(01~11)나 이름으로 찾고 쿠팡에서 확인하는 셀렉트 페이지">
 <title>차량·배송 큐레이션 · CAR &amp; DELIVERY SELECT</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -43,14 +43,17 @@
     position:sticky;
     top:0;
     z-index:40;
-    background:#F6F6F4;
-    color:#555555;
-    font-size:11px;
-    line-height:1.35;
+    background:#FFF8E1;
+    color:#2B2B2B;
+    font-size:12px;
+    font-weight:500;
+    line-height:1.45;
     letter-spacing:-.01em;
-    border-bottom:1px solid #EAEAE8;
-    padding:7px 16px;
+    border-bottom:1px solid #EFE3BC;
+    padding:8px 14px;
     text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
   }
 
   .wrap{
@@ -62,8 +65,23 @@
 
   /* ── 헤더 ── */
   .hero{padding:18px 0 0}
-  .kicker{
+  .hero-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
     margin:0 0 6px;
+  }
+  .brand{
+    margin:0;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--ink2);
+    white-space:nowrap;
+  }
+  .kicker{
+    margin:0;
     font-size:10px;
     font-weight:600;
     letter-spacing:.16em;
@@ -139,6 +157,54 @@
     cursor:pointer;
   }
   .clear.show{display:flex}
+
+  /* ── 쿠팡 홈 바로가기 (특정 상품이 아닌 일반 안내 CTA) ── */
+  .home-cta{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:12px;
+    padding:10px 12px;
+    border:1px solid #111111;
+    border-radius:10px;
+    background:#FFFFFF;
+    text-decoration:none;
+    transition:background .15s ease;
+  }
+  .home-cta:active{background:#F4F4F2}
+  .home-cta-txt{min-width:0}
+  .home-cta-title{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    line-height:1.35;
+    letter-spacing:-.02em;
+    color:var(--ink);
+  }
+  .home-cta-sub{
+    display:block;
+    margin-top:2px;
+    font-size:10.5px;
+    line-height:1.35;
+    letter-spacing:-.01em;
+    color:var(--ink3);
+  }
+  .home-cta-go{
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    height:32px;
+    padding:0 11px;
+    border-radius:999px;
+    background:#111111;
+    color:#FFFFFF;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+  }
 
   /* ── 카테고리 탭 (밑줄형) ── */
   .tabs{
@@ -271,6 +337,14 @@
     font-variant-numeric:tabular-nums;
     color:var(--ink);
   }
+  .card .img-note{
+    display:block;
+    margin-top:3px;
+    font-size:10.5px;
+    line-height:1.3;
+    letter-spacing:-.01em;
+    color:var(--ink3);
+  }
   .card:focus-visible .thumb{outline:2px solid #111111;outline-offset:2px}
 
   /* ── 빈 결과 ── */
@@ -300,6 +374,7 @@
     letter-spacing:-.01em;
   }
   footer p{margin:0 0 4px}
+  footer .brand-line{margin-top:8px;color:#555555;font-weight:600;letter-spacing:0}
   footer .date{color:#555555;font-variant-numeric:tabular-nums}
 
   /* ── 상세 바텀시트 ── */
@@ -387,6 +462,13 @@
     height:100%;
     object-fit:cover;
   }
+  .sheet-img-note{
+    margin:6px 0 0;
+    font-size:11px;
+    line-height:1.35;
+    letter-spacing:-.01em;
+    color:var(--ink3);
+  }
   .sheet-kicker{
     margin:14px 0 0;
     font-size:11.5px;
@@ -461,6 +543,7 @@
     h1{font-size:32px}
     .sub{font-size:14px}
     .searchwrap{max-width:360px;margin-top:22px}
+    .home-cta{max-width:440px}
     .tabs{margin:22px 0 0;padding:0;gap:28px}
     .grid{grid-template-columns:repeat(4, minmax(0, 1fr));column-gap:16px;row-gap:36px}
     .card .name{font-size:14px}
@@ -470,13 +553,16 @@
 </head>
 <body>
 
-<div class="disclosure" role="note" aria-label="쿠팡 파트너스 고지">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</div>
+<div class="disclosure" role="note" aria-label="쿠팡 파트너스 고지">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
 
 <main class="wrap">
   <header class="hero">
-    <p class="kicker">CAR &amp; DELIVERY SELECT</p>
+    <div class="hero-top">
+      <p class="kicker">CAR &amp; DELIVERY SELECT</p>
+      <span class="brand">@goodtem8822 · 생활꿀템</span>
+    </div>
     <h1>차량·배송 큐레이션</h1>
-    <p class="sub">직접 쓰기 좋은 1~5만 원대 실용 아이템 10</p>
+    <p class="sub">차량·배송에 쓸 만한 1~5만 원대 실용 아이템 11</p>
 
     <div class="searchwrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
@@ -484,13 +570,22 @@
              placeholder="번호(03) 또는 상품명 검색" aria-label="상품 번호 또는 상품명 검색">
       <button class="clear" id="clearBtn" type="button" aria-label="검색어 지우기">✕</button>
     </div>
+
+    <!-- 쿠팡 홈 파트너스 링크: 특정 상품이 아닌 '쿠팡 홈으로 가는' 용도임을 라벨로 분명히 표시 -->
+    <a class="home-cta" id="homeCta" href="https://link.coupang.com/a/jUNuqFtIo8" target="_blank" rel="noopener sponsored" aria-label="쿠팡 바로가기 — 원하는 상품 쿠팡 홈에서 직접 찾기">
+      <span class="home-cta-txt">
+        <span class="home-cta-title">원하는 상품 쿠팡 홈에서 직접 찾기</span>
+        <span class="home-cta-sub">이 목록에 없는 상품은 쿠팡에서 검색해 확인하세요</span>
+      </span>
+      <span class="home-cta-go">쿠팡 바로가기 <span aria-hidden="true">↗</span></span>
+    </a>
   </header>
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리"></nav>
 
   <div class="resultbar" aria-live="polite">
     <span id="count"></span>
-    <span>가격 2026.12.30 확인</span>
+    <span>가격 2026.12.30~31 확인</span>
   </div>
 
   <section id="grid" class="grid" aria-label="상품 목록"></section>
@@ -499,8 +594,9 @@
 
   <footer>
     <p>대표 이미지는 이해를 돕기 위한 연출 컷이며, 실제 상품 옵션·가격은 쿠팡에서 확인해 주세요.</p>
-    <p>쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</p>
-    <p class="date">2026.12.30</p>
+    <p>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <p class="brand-line">생활꿀템 · @goodtem8822</p>
+    <p class="date">2026.12.31</p>
   </footer>
 </main>
 
@@ -525,7 +621,7 @@
    2) 상품 사진
       · assets/car-gear/ 폴더에 600×600 JPEG 로 넣고
         해당 상품의  image: 'assets/car-gear/01.jpg'  경로만 바꾸면 됩니다.
-      · 파일 이름은 번호(01.jpg~10.jpg)와 맞춰 두면 관리하기 쉽습니다.
+      · 파일 이름은 번호(01.jpg~11.jpg)와 맞춰 두면 관리하기 쉽습니다.
    3) 맨 위·맨 아래 고지문("쿠팡 파트너스 활동의 일환으로…")은 지우지 마세요. 필수 표기입니다.
    ══════════════════════════════════════════════════════════════════ */
 
@@ -536,18 +632,34 @@ const PRODUCTS = [
   {
     num: '01',
     category: '겨울·결빙',
+    title: '차량용 미끄럼방지 스노우체인',
+    price: '약 13,900원대',
+    priceNote: '2026-12-31 쿠팡 확인가 · 20개입 기준 · 정확한 옵션·가격은 쿠팡에서 확인',
+    checkedDate: '2026-12-31',
+    hook: '눈·빙판길에 바퀴가 헛돌 때 타이어에 감아 고정하는 미끄럼방지 체인. 20개입 구성.',
+    tip: '내 차 타이어 폭과 마찰 간격이 맞는지 먼저 확인. 옵션(개수·형태)마다 구성과 가격이 다르니 쿠팡 상품 페이지에서 확인하세요.',
+    keywords: ['스노우체인', '미끄럼방지', '체인', '눈길', '빙판', '타이어', '20개입', '눈'],
+    image: 'assets/car-gear/01.jpg',
+    imageNote: '*AI 연출 이미지',
+    searchUrl: coupangSearch('차량용 미끄럼방지 스노우체인'),
+    affiliateUrl: 'https://link.coupang.com/a/jUMLQ9X6Ci',   // 쿠팡 파트너스 상품 링크 (상품 ID 8476337598)
+    coupangProductId: '8476337598'
+  },
+  {
+    num: '02',
+    category: '겨울·결빙',
     title: '차량용 성에방지커버 (앞유리 덮개)',
     price: '약 7,700~10,300원',
     priceNote: '2026-12-30 쿠팡 확인가 · 대형 세단/SUV용은 2만 원대',
     hook: '새벽 출차 때 앞유리 성에 긁는 5분이 사라짐. 덮고 내리면 끝.',
     tip: '자석형은 문틈에 끼워 고정해야 바람에 안 날아감. 내 차 전장·유리 폭 먼저 확인.',
     keywords: ['성에방지커버', '성에커버', '앞유리', '덮개', '서리', '눈', '자석'],
-    image: 'assets/car-gear/01.jpg',
+    image: 'assets/car-gear/02.jpg',
     searchUrl: coupangSearch('차량용 성에방지커버'),
     affiliateUrl: ''   // ← 쿠팡 파트너스 링크 붙여넣는 곳
   },
   {
-    num: '02',
+    num: '03',
     category: '겨울·결빙',
     title: '차량용 성에제거기 (스크래퍼)',
     price: '약 5,900~11,200원',
@@ -555,12 +667,12 @@ const PRODUCTS = [
     hook: '얼음이 두꺼운 날 커버로 안 되는 성에, 한 번에 밀어내는 기본템.',
     tip: '금속 날은 유리에 흠집. 플라스틱 날 + 손잡이 긴 제품, 각도 낮게 밀어내기.',
     keywords: ['성에제거기', '스크래퍼', '제설', '눈제거', '얼음', '브러시', '헤라'],
-    image: 'assets/car-gear/02.jpg',
+    image: 'assets/car-gear/03.jpg',
     searchUrl: coupangSearch('차량용 성에제거기 스크래퍼'),
     affiliateUrl: ''
   },
   {
-    num: '03',
+    num: '04',
     category: '겨울·결빙',
     title: '김서림 방지제 (유리 스프레이)',
     price: '약 5,000~7,000원',
@@ -568,12 +680,12 @@ const PRODUCTS = [
     hook: '히터 켜면 앞유리가 하얗게 되는 날, 한 번 코팅으로 최대 7일 버팀.',
     tip: '실내 썬팅 유리에 직접 뿌리면 필름 손상 우려. 마른 천에 묻혀 닦고 안 보이는 곳에 먼저 테스트.',
     keywords: ['김서림방지', '방지제', '스프레이', '불스원', '레인OK', '실내유리', '습기'],
-    image: 'assets/car-gear/03.jpg',
+    image: 'assets/car-gear/04.jpg',
     searchUrl: coupangSearch('불스원 김서림방지 스프레이'),
     affiliateUrl: ''
   },
   {
-    num: '04',
+    num: '05',
     category: '충전·거치',
     title: '맥세이프 차량용 무선 충전 거치대',
     price: '약 15,000~40,000원',
@@ -581,12 +693,12 @@ const PRODUCTS = [
     hook: '송풍구에 끼우고 던지듯 올리면 고정＋충전. 배달앱 보면서 배터리까지.',
     tip: '15W라도 아이폰은 7.5W로 떨어짐. 두꺼운 케이스는 자석이 약해지니 얇은 맥세이프 케이스.',
     keywords: ['맥세이프', '거치대', '무선충전', '송풍구', '마그네틱', '고속', '차량용 거치대'],
-    image: 'assets/car-gear/04.jpg',
+    image: 'assets/car-gear/05.jpg',
     searchUrl: coupangSearch('맥세이프 차량용 무선충전 거치대'),
     affiliateUrl: ''
   },
   {
-    num: '05',
+    num: '06',
     category: '충전·거치',
     title: '시거잭 4구 멀티 초고속 충전기 (PD)',
     price: '약 12,800~22,400원',
@@ -594,12 +706,12 @@ const PRODUCTS = [
     hook: '네비·블랙박스·보조배터리·폰을 동시에. 시거잭 하나로 4개 충전.',
     tip: '소켓 총출력(W)과 퓨즈 확인. 차량 시거잭 퓨즈(보통 15~20A)를 넘기면 같이 나가요.',
     keywords: ['시거잭', '멀티', '충전기', '4구', 'PD', '초고속', 'C타입', '소켓'],
-    image: 'assets/car-gear/05.jpg',
+    image: 'assets/car-gear/06.jpg',
     searchUrl: coupangSearch('시거잭 4구 멀티 초고속 충전기 PD'),
     affiliateUrl: ''
   },
   {
-    num: '06',
+    num: '07',
     category: '청소·수납',
     title: '무선 차량용 핸디 청소기 (에어건 겸용)',
     price: '약 10,000~35,000원',
@@ -607,12 +719,12 @@ const PRODUCTS = [
     hook: '시트 틈새 흙, 매트 모래, 과자 부스러기. 충전해 두면 1분이면 끝.',
     tip: '흡입력(Pa) 수치는 과장이 많음. 1만 원대는 보조용, 에어건 겸용이 체감이 좋고 필터 물세척 되는 모델로.',
     keywords: ['핸디청소기', '무선청소기', '차량용청소기', '에어건', '진공', '틈새', '청소기'],
-    image: 'assets/car-gear/06.jpg',
+    image: 'assets/car-gear/07.jpg',
     searchUrl: coupangSearch('무선 차량용 핸디 청소기 에어건'),
     affiliateUrl: ''
   },
   {
-    num: '07',
+    num: '08',
     category: '청소·수납',
     title: '차량용 쓰레기통 (컵홀더형·문걸이형)',
     price: '약 6,000~12,000원',
@@ -620,12 +732,12 @@ const PRODUCTS = [
     hook: '배달 영수증·컵·포장지가 쌓이는 조수석, 통 하나면 눈에 안 보임.',
     tip: '봉투 고리가 있는 제품으로. 컵홀더형은 컵홀더 한 칸을 포기해야 해요.',
     keywords: ['쓰레기통', '휴지통', '문걸이', '컵홀더', '수납', '정리', '봉투'],
-    image: 'assets/car-gear/07.jpg',
+    image: 'assets/car-gear/08.jpg',
     searchUrl: coupangSearch('차량용 쓰레기통 컵홀더 문걸이'),
     affiliateUrl: ''
   },
   {
-    num: '08',
+    num: '09',
     category: '청소·수납',
     title: '시트 틈새 수납함 (사이드 포켓)',
     price: '약 5,900~8,900원',
@@ -633,12 +745,12 @@ const PRODUCTS = [
     hook: '폰·볼펜·충전선이 시트 틈새로 사라지는 일 방지＋수납 두 배.',
     tip: '가죽형은 두꺼워서 시트가 안 밀착되면 흔들림. 2개 세트가 가성비 좋음.',
     keywords: ['틈새', '수납함', '사이드포켓', '콘솔', '시트', '정리함', '포켓'],
-    image: 'assets/car-gear/08.jpg',
+    image: 'assets/car-gear/09.jpg',
     searchUrl: coupangSearch('차량용 시트 틈새 수납함 사이드포켓'),
     affiliateUrl: ''
   },
   {
-    num: '09',
+    num: '10',
     category: '방한·야간',
     title: '방한 터치 방수 작업장갑',
     price: '약 8,000~20,000원',
@@ -646,12 +758,12 @@ const PRODUCTS = [
     hook: '영하에 장갑 벗고 폰 누르다 손이 시려 일이 안 됨. 터치＋방수면 그대로.',
     tip: '터치 패널은 손끝이 딱 붙어야 반응. 두꺼운 기모형은 터치가 둔하고, 방수 등급 확인.',
     keywords: ['방한장갑', '작업장갑', '터치', '방수', '기모', '겨울', '장갑'],
-    image: 'assets/car-gear/09.jpg',
+    image: 'assets/car-gear/10.jpg',
     searchUrl: coupangSearch('방한 터치 방수 작업장갑'),
     affiliateUrl: ''
   },
   {
-    num: '10',
+    num: '11',
     category: '방한·야간',
     title: '충전식 LED 헤드랜턴 (작업등)',
     price: '약 17,900~24,100원',
@@ -659,7 +771,7 @@ const PRODUCTS = [
     hook: '밤 배송·짐 내릴 때 양손 자유. 트렁크·문 앞 번호 비추기.',
     tip: '루멘 수치는 과장됨. KC 인증품, 18650 배터리 여분, 밝기보다 사용 시간 보기.',
     keywords: ['헤드랜턴', 'LED', '충전식', '작업등', '랜턴', '야간', '손전등'],
-    image: 'assets/car-gear/10.jpg',
+    image: 'assets/car-gear/11.jpg',
     searchUrl: coupangSearch('충전식 LED 헤드랜턴 작업등'),
     affiliateUrl: ''
   }
@@ -695,6 +807,11 @@ function priceExtra(p) {
   return String(p.priceNote || '').replace(/^\d{4}-\d{2}-\d{2}\s*쿠팡\s*확인가\s*·?\s*/, '').trim();
 }
 
+// 상품별 가격 확인일 (없으면 2026-12-30)
+function checkedOn(p) {
+  return String(p.checkedDate || '2026-12-30').replace(/-/g, '.');
+}
+
 // affiliateUrl 이 있으면 제휴 링크 + sponsored, 없으면 쿠팡 검색으로
 function resolveLink(p) {
   const aff = (p.affiliateUrl || '').trim();
@@ -714,6 +831,7 @@ function cardHTML(p) {
       '<span class="cat">' + esc(p.category) + '</span>' +
       '<h2 class="name">' + esc(p.title) + '</h2>' +
       '<div class="price">' + esc(shortPrice(p)) + '</div>' +
+      (p.imageNote ? '<span class="img-note">' + esc(p.imageNote) + '</span>' : '') +
     '</article>';
 }
 
@@ -746,9 +864,9 @@ function render() {
   if (!items.length) {
     let msg;
     if (numMatch) {
-      msg = '<b>#' + esc(numMatch[1].padStart(2, '0')) + '번은 없는 번호예요</b><p>01번부터 10번까지만 있습니다.</p>';
+      msg = '<b>#' + esc(numMatch[1].padStart(2, '0')) + '번은 없는 번호예요</b><p>01번부터 ' + String(PRODUCTS.length).padStart(2, '0') + '번까지만 있습니다.</p>';
     } else {
-      msg = '<b>찾는 물건이 없어요</b><p>“' + esc(state.q.trim()) + '” 결과가 없습니다.<br>번호(01~10)나 다른 상품명으로 검색해 보세요.</p>';
+      msg = '<b>찾는 물건이 없어요</b><p>“' + esc(state.q.trim()) + '” 결과가 없습니다.<br>번호(01~11)나 다른 상품명으로 검색해 보세요.</p>';
     }
     emptyEl.innerHTML = msg + '<button type="button" class="empty-reset" id="emptyReset">검색 초기화</button>';
     emptyEl.hidden = false;
@@ -782,15 +900,16 @@ function openSheet(num) {
   const p = PRODUCTS.find((x) => x.num === num);
   if (!p) return;
   const l = resolveLink(p);
-  const rel = l.sponsored ? 'noopener noreferrer sponsored' : 'noopener noreferrer';
+  const rel = l.sponsored ? 'noopener sponsored' : 'noopener noreferrer';
   const extra = priceExtra(p);
 
   sheetBodyEl.innerHTML = '' +
     '<div class="sheet-media"><img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" width="600" height="600"></div>' +
+    (p.imageNote ? '<p class="sheet-img-note">' + esc(p.imageNote) + '</p>' : '') +
     '<p class="sheet-kicker"><b>' + esc(p.num) + '</b> · ' + esc(p.category) + '</p>' +
     '<h2 class="sheet-title" id="sheetTitle">' + esc(p.title) + '</h2>' +
     '<p class="sheet-price">' + esc(shortPrice(p)) + '</p>' +
-    '<p class="sheet-note">2026.12.30 검색 확인가' + (extra ? ' · ' + esc(extra) : '') + '</p>' +
+    '<p class="sheet-note">' + esc(checkedOn(p)) + ' 검색 확인가' + (extra ? ' · ' + esc(extra) : '') + '</p>' +
     '<div class="sheet-block"><h3>왜 좋은가</h3><p>' + esc(p.hook) + '</p></div>' +
     '<div class="sheet-block"><h3>구매 전 참고</h3><p>' + esc(p.tip) + '</p></div>' +
     '<a class="sheet-cta" id="sheetCta" href="' + esc(l.href) + '" target="_blank" rel="' + rel + '" data-cta="' + p.num + '">' +
